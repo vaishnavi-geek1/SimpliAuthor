@@ -1,0 +1,681 @@
+
+
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import * as db from '@/lib/db';
+import { Course, Module, Lesson, Template, GeneratedLesson, User } from '@/types/course';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { FileText, Pencil, Trash2, AlertTriangle, PlusCircle, UploadCloud, ArrowLeft, Eye, ImageIcon, Sparkles, Copy, Save, MoreHorizontal, Globe } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
+import { generateImage } from '@/ai/flows/generate-image';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+
+type PopulatedModule = Module & { lessons: Lesson[] };
+
+type SheetType = 'add-module' | 'edit-module' | 'add-lesson' | 'edit-course';
+
+type LessonCreationMode = 'scratch' | 'generate' | 'template';
+
+type SheetState = {
+  open: boolean;
+  type: SheetType | null;
+  moduleId?: string;
+  courseId?: string;
+  title?: string;
+  description?: string;
+  profileImage?: string;
+  language?: string;
+}
+
+export default function CourseDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
+  const courseIdParam = params.courseId;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const courseImageInputRef = useRef<HTMLInputElement>(null);
+  const [user] = useLocalStorage<User | null>('user', null);
+
+  const [course, setCourse] = useState<Course | null>(null);
+  const [modules, setModules] = useState<PopulatedModule[]>([]);
+  const [lessonTemplates, setLessonTemplates] = useState<Template[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+  
+  const [sheetState, setSheetState] = useState<SheetState>({ open: false, type: null });
+  const [newItemTitle, setNewItemTitle] = useState('');
+  const [newItemDescription, setNewItemDescription] = useState('');
+  const [newItemProfileImage, setNewItemProfileImage] = useState<string | undefined>(undefined);
+  
+  const [lessonMode, setLessonMode] = useState<LessonCreationMode>('scratch');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('none');
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiImagePrompt, setAiImagePrompt] = useState('');
+
+
+  const fetchCourseData = useCallback(async () => {
+    if (typeof courseIdParam !== 'string') return;
+    setLoading(true);
+    
+    const courseData = await db.getById('courses', courseIdParam);
+    if (courseData) {
+      setCourse(courseData);
+      
+      const moduleData = await db.getModulesByCourse(courseIdParam);
+      const populatedModules = await Promise.all(
+        moduleData.map(async (module) => {
+          const lessons = await db.getLessonsByModule(module.id);
+          return { ...module, lessons };
+        })
+      );
+      setModules(populatedModules);
+    }
+    
+    const allTemplates = await db.getAll('templates');
+    setLessonTemplates(allTemplates.filter(t => t.type === 'lesson'));
+
+    setLoading(false);
+  }, [courseIdParam]);
+
+  useEffect(() => {
+    fetchCourseData();
+  }, [fetchCourseData]);
+
+  const handleEditLesson = (lessonId: string) => {
+    router.push(`/editor/${lessonId}`);
+  };
+
+  const confirmDeleteLesson = (lesson: Lesson) => {
+    setLessonToDelete(lesson);
+  };
+
+  const handleDeleteLesson = async () => {
+    if (!lessonToDelete || !lessonToDelete.moduleId) return;
+
+    await db.deleteById('lessons', lessonToDelete.id);
+
+    toast({
+      title: 'Lesson Deleted',
+      description: `"${lessonToDelete.title}" has been permanently deleted.`,
+    });
+
+    setLessonToDelete(null);
+    fetchCourseData();
+  };
+
+  const handleCloneLesson = async (lessonId: string) => {
+    try {
+        await db.cloneLesson(lessonId);
+        toast({ title: "Lesson Cloned", description: "A copy of the lesson has been created in the same module." });
+        fetchCourseData();
+    } catch(error) {
+        console.error("Failed to clone lesson:", error);
+        toast({ variant: 'destructive', title: "Clone Failed", description: "There was an error cloning the lesson." });
+    }
+  }
+
+  const handleSaveLessonAsTemplate = async (lessonId: string) => {
+     try {
+        await db.saveLessonAsTemplate(lessonId);
+        toast({ title: "Saved as Template", description: "This lesson can now be reused from the template library." });
+    } catch(error) {
+        console.error("Failed to save lesson as template:", error);
+        toast({ variant: 'destructive', title: "Save Failed", description: "There was an error saving the lesson as a template." });
+    }
+  }
+
+  const readFileAsDataURL = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(file);
+    });
+  };
+
+  const handleSheetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sheetState.type) return;
+
+    switch (sheetState.type) {
+        case 'add-module':
+            if (typeof courseIdParam === 'string' && newItemTitle.trim()) {
+                const newModule: Module = {
+                    id: crypto.randomUUID(),
+                    courseId: courseIdParam,
+                    title: newItemTitle,
+                    lessons: [],
+                };
+                await db.addOrUpdate('modules', newModule);
+                toast({ title: "Module Added", description: `"${newItemTitle}" has been added.`});
+            }
+            break;
+        case 'edit-module':
+            if (sheetState.moduleId && newItemTitle.trim()) {
+                const moduleToUpdate = await db.getById('modules', sheetState.moduleId);
+                if (moduleToUpdate) {
+                    const updatedModule = { ...moduleToUpdate, title: newItemTitle };
+                    await db.addOrUpdate('modules', updatedModule);
+                    toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".`});
+                }
+            }
+            break;
+        case 'add-lesson':
+             if (sheetState.moduleId) {
+                if (lessonMode === 'scratch') {
+                  if (!newItemTitle.trim()) {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Title is required',
+                        description: 'Please enter a title for your lesson.'
+                    });
+                    return;
+                  }
+                  await db.createLessonFromTemplate(sheetState.moduleId, 'template-standard', newItemTitle);
+                  toast({ title: "Lesson Added", description: `"${newItemTitle}" has been added from scratch.`});
+                } else if (lessonMode === 'template') {
+                    if (selectedTemplateId === 'none') {
+                        toast({ variant: 'destructive', title: 'No Template Selected', description: 'Please choose a template to create the lesson from.' });
+                        return;
+                    }
+                    await db.createLessonFromTemplate(sheetState.moduleId, selectedTemplateId, newItemTitle || undefined);
+                    toast({ title: "Lesson Added", description: `A new lesson has been added from the template.`});
+
+                } else if (lessonMode === 'generate') {
+                  if (uploadedFiles.length === 0) {
+                    toast({ variant: 'destructive', title: 'No files selected', description: 'Please upload at least one document to generate the lesson.' });
+                    return;
+                  }
+                  setIsGenerating(true);
+                  try {
+                    const fileDataUris = await Promise.all(uploadedFiles.map(readFileAsDataURL));
+                    
+                    toast({ title: 'Generating Lesson...', description: 'The AI is creating your lesson. This may take a moment.' });
+                    
+                    const generatedLesson: GeneratedLesson = await generateLessonFromDocument({ fileDataUris });
+                    
+                    const newLesson: Lesson = {
+                        id: crypto.randomUUID(),
+                        moduleId: sheetState.moduleId,
+                        title: generatedLesson.title,
+                        blocks: generatedLesson.blocks.map(b => ({ ...b, id: crypto.randomUUID() })),
+                    };
+
+                    await db.addOrUpdate('lessons', newLesson);
+                    toast({ title: "Lesson Generated!", description: `"${newLesson.title}" has been created by AI.` });
+
+                  } catch(error) {
+                      console.error('Lesson generation failed:', error);
+                      toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the lesson. Please try again.' });
+                  } finally {
+                      setIsGenerating(false);
+                  }
+                }
+            }
+            break;
+        case 'edit-course':
+            if (course && newItemTitle.trim() && user) {
+                const updatedCourse: Course = {
+                    ...course,
+                    title: newItemTitle,
+                    description: newItemDescription,
+                    profileImage: newItemProfileImage,
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: `${user.firstName} ${user.lastName}`
+                };
+                await db.addOrUpdate('courses', updatedCourse);
+                toast({ title: "Course Updated", description: "The course details have been saved." });
+            }
+            break;
+    }
+    
+    fetchCourseData();
+    closeSheet();
+  };
+  
+    const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            readFileAsDataURL(file).then(dataUrl => {
+                setNewItemProfileImage(dataUrl);
+            });
+        }
+    };
+
+    const handleGenerateCourseImage = async () => {
+        if (!aiImagePrompt) {
+            toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate an image." });
+            return;
+        }
+        setIsGenerating(true);
+        try {
+            const result = await generateImage({ prompt: `${aiImagePrompt}, vector logo, simple background, 500x500` });
+            setNewItemProfileImage(result.imageUrl);
+            toast({ title: "Image Generated!", description: "The AI has generated a new image for you." });
+        } catch (error) {
+            console.error("AI image generation failed:", error);
+            toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the image. Please try again." });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+  const openSheet = (type: SheetType, context?: { moduleId?: string; title?: string, description?: string, profileImage?: string, language?: string }) => {
+    setNewItemTitle(context?.title || '');
+    setNewItemDescription(context?.description || '');
+    setNewItemProfileImage(context?.profileImage || undefined);
+    setSheetState({
+        open: true,
+        type: type,
+        moduleId: context?.moduleId,
+        ...context
+    });
+  };
+
+  const closeSheet = () => {
+    setSheetState({ open: false, type: null });
+    setNewItemTitle('');
+    setNewItemDescription('');
+    setNewItemProfileImage(undefined);
+    setUploadedFiles([]);
+    setLessonMode('scratch');
+    setAiImagePrompt('');
+    setSelectedTemplateId('none');
+  }
+
+  const getSheetInfo = () => {
+    switch (sheetState.type) {
+      case 'add-module':
+        return { title: 'Add New Module', description: 'Create a new module to organize your lessons.' };
+      case 'edit-module':
+        return { title: 'Edit Module', description: 'Rename your existing module.' };
+      case 'add-lesson':
+        return { title: 'Add New Lesson', description: 'Create a new lesson within this module.' };
+      case 'edit-course':
+        return { title: 'Edit Course', description: 'Update the title, description, and profile image for your course.' };
+      default:
+        return { title: '', description: '' };
+    }
+  };
+
+  const sheetInfo = getSheetInfo();
+
+  if (loading) {
+    return (
+      <div className="container mx-auto p-4 md:p-8">
+        <Skeleton className="h-10 w-2/3 mb-2" />
+        <Skeleton className="h-5 w-full mb-8" />
+        <div className="space-y-4">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="container mx-auto p-4 md:p-8 text-center">
+        <h1 className="text-2xl font-bold">Course Not Found</h1>
+        <p className="text-muted-foreground">The course you are looking for does not exist.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-4 md:p-8">
+      <div className="mb-6">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/courses">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Courses
+          </Link>
+        </Button>
+      </div>
+
+      <Card className="mb-8">
+        <CardHeader className="flex flex-row items-start justify-between">
+          <div className="flex items-start gap-4">
+             {course.profileImage && (
+                <Image src={course.profileImage} alt={course.title} width={100} height={100} className="rounded-md object-cover" />
+            )}
+            <div>
+                <CardTitle className="text-3xl">{course.title}</CardTitle>
+                <CardDescription className='flex items-center gap-4'>
+                  <span>{course.description}</span>
+                   {course.language && (
+                    <div className='flex items-center gap-1 text-xs text-muted-foreground border-l pl-4'>
+                      <Globe className="h-3 w-3" />
+                      {course.language}
+                    </div>
+                  )}
+                </CardDescription>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+                <Link href={`/preview/course/${course.id}`}>
+                    <Eye className="mr-2 h-4 w-4" />
+                    Preview Course
+                </Link>
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => openSheet('edit-course', { title: course.title, description: course.description || '', profileImage: course.profileImage, language: course.language })}>
+                <Pencil className="h-4 w-4" />
+            </Button>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold">Course Content</h2>
+        <Button onClick={() => openSheet('add-module')}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          New Module
+        </Button>
+      </div>
+      
+      <Accordion type="multiple" defaultValue={modules.map(m => m.id)} className="w-full space-y-4">
+        {modules.map((module) => (
+          <AccordionItem value={module.id} key={module.id} className="border rounded-lg bg-card">
+             <div className="flex items-center w-full p-6">
+                <AccordionTrigger className="p-0 text-lg font-semibold hover:no-underline flex-1 text-left">
+                    <span>{module.title}</span>
+                </AccordionTrigger>
+                <div className="flex items-center gap-2 ml-4">
+                    <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); openSheet('edit-module', { moduleId: module.id, title: module.title })}}>
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                </div>
+            </div>
+            <AccordionContent className="p-6 pt-0">
+              {module.lessons.length > 0 ? (
+                <ul className="space-y-2">
+                  {module.lessons.map((lesson) => (
+                    <li key={lesson.id} className="flex items-center justify-between rounded-md p-3 hover:bg-muted/50">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <Link href={`/editor/${lesson.id}`}><span className="font-medium cursor-pointer">{lesson.title}</span></Link>
+                      </div>
+                      <div className="flex items-center gap-2">
+                         <Button variant="ghost" size="icon" onClick={() => handleEditLesson(lesson.id)}>
+                            <Pencil className="h-4 w-4" />
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleCloneLesson(lesson.id)}>
+                                    <Copy className="mr-2 h-4 w-4" /> Clone
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleSaveLessonAsTemplate(lesson.id)}>
+                                    <Save className="mr-2 h-4 w-4" /> Save as Template
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => confirmDeleteLesson(lesson)}>
+                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-center p-4">No lessons in this module yet.</p>
+              )}
+               <Button variant="outline" size="sm" className="mt-4" onClick={() => openSheet('add-lesson', { moduleId: module.id })}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Lesson
+              </Button>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+
+      <AlertDialog open={!!lessonToDelete} onOpenChange={() => setLessonToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="text-destructive"/> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the lesson "{lessonToDelete?.title}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDeleteLesson}
+            >
+              Delete Forever
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      <Sheet open={sheetState.open} onOpenChange={(open) => !open && closeSheet()}>
+        <SheetContent className="sm:max-w-lg overflow-y-auto">
+            <SheetHeader>
+                <SheetTitle>{sheetInfo.title}</SheetTitle>
+                <SheetDescription>{sheetInfo.description}</SheetDescription>
+            </SheetHeader>
+            <form onSubmit={handleSheetSubmit} className="grid gap-4 py-4">
+                {sheetState.type !== 'add-lesson' && (
+                  <div className="space-y-4">
+                      <Label htmlFor="item-title">
+                          Title
+                      </Label>
+                      <Input
+                          id="item-title"
+                          value={newItemTitle}
+                          onChange={(e) => setNewItemTitle(e.target.value)}
+                          placeholder={sheetState.type === 'edit-course' ? "Your course title" : "Your module title"}
+                      />
+                  </div>
+                )}
+                 {sheetState.type === 'edit-course' && (
+                    <div className="space-y-4">
+                        <Label htmlFor="item-description">
+                            Description
+                        </Label>
+                        <Textarea
+                            id="item-description"
+                            value={newItemDescription}
+                            onChange={(e) => setNewItemDescription(e.target.value)}
+                            placeholder="A brief summary of your course."
+                            rows={3}
+                        />
+                    </div>
+                )}
+                 {sheetState.type === 'edit-course' && (
+                   <div className="space-y-4">
+                        <Label>Course Image</Label>
+                         <div className="flex items-center gap-4">
+                            <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
+                                {newItemProfileImage ? (
+                                    <Image src={newItemProfileImage} alt="Course profile image" width={96} height={96} className="object-cover" />
+                                ) : (
+                                    <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                                )}
+                            </div>
+                            <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="upload">Upload</TabsTrigger>
+                                    <TabsTrigger value="generate">Generate</TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="upload" className="pt-2">
+                                     <Button type="button" variant="outline" className="w-full" onClick={() => courseImageInputRef.current?.click()}>
+                                        <UploadCloud className="mr-2 h-4 w-4" />
+                                        Upload Image
+                                    </Button>
+                                    <Input 
+                                        ref={courseImageInputRef}
+                                        type="file" 
+                                        className="hidden" 
+                                        accept="image/png, image/jpeg, image/jpg, image/svg+xml"
+                                        onChange={handleCourseImageUpload} 
+                                    />
+                                </TabsContent>
+                                 <TabsContent value="generate" className="pt-2 space-y-2">
+                                     <Input 
+                                        value={aiImagePrompt}
+                                        onChange={(e) => setAiImagePrompt(e.target.value)}
+                                        placeholder="e.g., a simple logo for a marketing course"
+                                    />
+                                    <Button type="button" onClick={handleGenerateCourseImage} disabled={isGenerating} className="w-full">
+                                        <Sparkles className="mr-2 h-4 w-4" />
+                                        {isGenerating ? 'Generating...' : 'Generate with AI'}
+                                    </Button>
+                                </TabsContent>
+                            </Tabs>
+                        </div>
+                   </div>
+                )}
+                 {sheetState.type === 'edit-course' && sheetState.language && (
+                    <div className="space-y-2">
+                        <Label htmlFor="course-language">Language</Label>
+                        <Input id="course-language" value={sheetState.language} disabled />
+                    </div>
+                 )}
+
+
+                {sheetState.type === 'add-lesson' && (
+                  <div className="space-y-6">
+                    <RadioGroup value={lessonMode} onValueChange={(value: LessonCreationMode) => setLessonMode(value as LessonCreationMode)}>
+                        <Label className="font-medium">How would you like to create this lesson?</Label>
+                        <div className="flex items-center space-x-2 pt-2">
+                            <RadioGroupItem value="scratch" id="scratch" />
+                            <Label htmlFor="scratch">Create from scratch</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="template" id="template" />
+                            <Label htmlFor="template">Use a template</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="generate" id="generate" />
+                            <Label htmlFor="generate">Generate from document</Label>
+                        </div>
+                    </RadioGroup>
+
+                    {lessonMode === 'scratch' && (
+                      <div className="space-y-2">
+                         <Label htmlFor="lesson-title">
+                            Lesson Title <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="lesson-title"
+                          value={newItemTitle}
+                          onChange={(e) => setNewItemTitle(e.target.value)}
+                          placeholder="e.g., Understanding Your Audience"
+                        />
+                      </div>
+                    )}
+
+                    {lessonMode === 'template' && (
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="lesson-template">Lesson Template</Label>
+                                <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
+                                    <SelectTrigger id="lesson-template"><SelectValue placeholder="Select a template" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none" disabled>Choose a template</SelectItem>
+                                        {lessonTemplates.map(template => (
+                                            <SelectItem key={template.id} value={template.id}>{template.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="lesson-template-title">New Lesson Title (Optional)</Label>
+                                <Input id="lesson-template-title" value={newItemTitle} onChange={(e) => setNewItemTitle(e.target.value)} placeholder="Overrides template title" />
+                            </div>
+                        </div>
+                    )}
+                    
+                    {lessonMode === 'generate' && (
+                       <div className="space-y-4">
+                        <Label>Upload Documents</Label>
+                        <div 
+                          className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                            <UploadCloud className="h-8 w-8 text-muted-foreground"/>
+                            <p className="mt-2 text-sm text-muted-foreground">Click to upload files (PDF, DOC, PPT)</p>
+                            <Input
+                                ref={fileInputRef}
+                                id="file-upload"
+                                type="file"
+                                accept=".pdf,.doc,.docx,.ppt,.pptx"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => setUploadedFiles(Array.from(e.target.files || []))}
+                            />
+                        </div>
+                        {uploadedFiles.length > 0 && (
+                            <div className="space-y-2">
+                                <h4 className="font-medium text-sm">Selected files:</h4>
+                                <ul className="list-disc list-inside text-sm text-muted-foreground bg-muted/50 rounded-md p-2">
+                                    {uploadedFiles.map((file, i) => <li key={i}>{file.name}</li>)}
+                                </ul>
+                            </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex justify-end space-x-2 pt-4">
+                    <Button variant="outline" type="button" onClick={closeSheet}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" disabled={isGenerating}>
+                        {isGenerating ? 'Generating...' : (sheetState.type?.startsWith('add') ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add') : 'Save Changes')}
+                    </Button>
+                </div>
+            </form>
+        </SheetContent>
+      </Sheet>
+
+    </div>
+  );
+}
+
+    

@@ -1,0 +1,1603 @@
+
+'use client';
+
+import { useEffect, useState, useCallback, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Lesson, Block, QuizQuestion, BlockType, QuizQuestionType } from '@/types/course';
+import * as db from '@/lib/db';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { Eye, Save, Sparkles, Wand2, PlusCircle, Type, Image as ImageIcon, Video, HelpCircle, Trash2, GripVertical, FileText, ArrowLeft, Pilcrow, Quote, Columns, Baseline, ChevronDown, PictureInPicture, PictureInPicture2, GalleryVertical, GalleryHorizontal, ChevronsUpDown, ChevronsDownUp } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { generateSampleText } from '@/ai/flows/generate-sample-text';
+import { suggestQuizQuestions } from '@/ai/flows/suggest-quiz-questions';
+import { generateImage } from '@/ai/flows/generate-image';
+import { generateVideo as generateVideoFlow } from '@/ai/flows/generate-video';
+import { generateSummary } from '@/ai/flows/generate-summary';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuSubContent,
+    DropdownMenuPortal,
+} from "@/components/ui/dropdown-menu"
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+const blockIcons: Record<BlockType, React.ElementType> = {
+    'title': Type,
+    'text': Type,
+    'heading-text': Pilcrow,
+    'quote': Quote,
+    'two-column-text': Columns,
+    'three-column-text': Baseline,
+    'image': ImageIcon,
+    'two-column-image': GalleryHorizontal,
+    'three-column-image': GalleryVertical,
+    'image-text-bottom': ChevronsDownUp,
+    'text-image-bottom': ChevronsUpDown,
+    'image-text-right': PictureInPicture,
+    'text-image-left': PictureInPicture2,
+    'video': Video,
+    'two-column-video': GalleryHorizontal,
+    'three-column-video': GalleryVertical,
+    'video-text-bottom': ChevronsDownUp,
+    'text-video-bottom': ChevronsUpDown,
+    'video-text-right': PictureInPicture,
+    'text-video-left': PictureInPicture2,
+    'quiz': HelpCircle,
+    'summary': FileText,
+};
+
+function renderBlockPreview(block: Block) {
+    switch (block.type) {
+        case 'title':
+            return <h2 className="text-xl font-bold truncate">{block.content}</h2>;
+        case 'text':
+            return <p className="text-sm text-muted-foreground truncate">{block.content}</p>;
+        case 'heading-text':
+             return (
+                <div>
+                    <h3 className="font-semibold truncate">{block.content.heading}</h3>
+                    <p className="text-sm text-muted-foreground truncate">{block.content.text}</p>
+                </div>
+            );
+        case 'quote':
+             return (
+                <blockquote className="pl-2 border-l-2">
+                    <p className="text-sm text-muted-foreground italic truncate">"{block.content.text}"</p>
+                </blockquote>
+            );
+        case 'image':
+            return <Image src={block.content.url} alt={block.content.alt} width={80} height={45} className="rounded-sm object-cover" />;
+        case 'video':
+            return <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center"><Video className="h-6 w-6 text-white" /></div>;
+        case 'quiz':
+            const questions = Array.isArray(block.content) ? block.content : [];
+            return (
+                <div>
+                     <p className="text-sm font-semibold">{questions.length} Question(s)</p>
+                    {questions.slice(0, 2).map((q: QuizQuestion, index: number) => (
+                         <div key={q.id || index} className="mt-1">
+                            <p className="text-xs text-muted-foreground uppercase">{(q.questionType || 'single-choice').replace('-', ' ')}</p>
+                            <p className="text-sm text-muted-foreground truncate">{index + 1}. {q.question}</p>
+                        </div>
+                    ))}
+                </div>
+            )
+        case 'summary':
+            const summaryText = typeof block.content === 'string' ? block.content : block.content?.summary || '';
+            return <p className="text-sm text-muted-foreground italic truncate">{summaryText}</p>;
+        case 'two-column-text':
+            return <p className="text-sm text-muted-foreground truncate">[Two column text]</p>;
+        case 'three-column-text':
+            return <p className="text-sm text-muted-foreground truncate">[Three column text]</p>;
+        case 'two-column-image':
+            return <p className="text-sm text-muted-foreground truncate">[Two column image]</p>;
+        case 'three-column-image':
+            return <p className="text-sm text-muted-foreground truncate">[Three column image]</p>;
+        case 'image-text-bottom':
+        case 'text-image-bottom':
+        case 'image-text-right':
+        case 'text-image-left':
+            return <p className="text-sm text-muted-foreground truncate">[Image & Text]</p>;
+        case 'two-column-video':
+            return <p className="text-sm text-muted-foreground truncate">[Two column video]</p>;
+        case 'three-column-video':
+            return <p className="text-sm text-muted-foreground truncate">[Three column video]</p>;
+        case 'video-text-bottom':
+        case 'text-video-bottom':
+        case 'video-text-right':
+        case 'text-video-left':
+            return <p className="text-sm text-muted-foreground truncate">[Video & Text]</p>;
+        default:
+            return <p className="text-sm text-muted-foreground">No preview available.</p>;
+    }
+}
+
+
+function AddBlockMenu({ onAddBlock, trigger }: { onAddBlock: (type: BlockType) => void, trigger: React.ReactNode }) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+            <DropdownMenuContent className="w-60">
+                <DropdownMenuSub>
+                     <DropdownMenuSubTrigger>
+                        <Type className="mr-2 h-4 w-4" />
+                        Text
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => onAddBlock('text')}>
+                                <Type className="mr-2 h-4 w-4" />
+                                Text
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('heading-text')}>
+                                <Pilcrow className="mr-2 h-4 w-4" />
+                                Heading + Text
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('quote')}>
+                                <Quote className="mr-2 h-4 w-4" />
+                                Quote
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('two-column-text')}>
+                                <Columns className="mr-2 h-4 w-4" />
+                                Two Column Text
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('three-column-text')}>
+                                <Baseline className="mr-2 h-4 w-4" />
+                                Three Column Text
+                            </DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
+                 <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <ImageIcon className="mr-2 h-4 w-4" />
+                        Image
+                    </DropdownMenuSubTrigger>
+                     <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => onAddBlock('image')}>
+                                <ImageIcon className="mr-2 h-4 w-4" />
+                                Single Image
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('two-column-image')}>
+                                <GalleryHorizontal className="mr-2 h-4 w-4" />
+                                Two Column Image
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('three-column-image')}>
+                                <GalleryVertical className="mr-2 h-4 w-4" />
+                                Three Column Image
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('image-text-bottom')}>
+                                <ChevronsDownUp className="mr-2 h-4 w-4" />
+                                Image on top, text on bottom
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('text-image-bottom')}>
+                                <ChevronsUpDown className="mr-2 h-4 w-4" />
+                                Text on top, image on bottom
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('image-text-right')}>
+                                <PictureInPicture className="mr-2 h-4 w-4" />
+                                Image on left, text on right
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('text-image-left')}>
+                                <PictureInPicture2 className="mr-2 h-4 w-4" />
+                                Image on right, text on left
+                            </DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <Video className="mr-2 h-4 w-4" />
+                        Video
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => onAddBlock('video')}>
+                                <Video className="mr-2 h-4 w-4" />
+                                Single Video
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('two-column-video')}>
+                                <GalleryHorizontal className="mr-2 h-4 w-4" />
+                                Two Column Video
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('three-column-video')}>
+                                <GalleryVertical className="mr-2 h-4 w-4" />
+                                Three Column Video
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('video-text-bottom')}>
+                                <ChevronsDownUp className="mr-2 h-4 w-4" />
+                                Video on top, text on bottom
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('text-video-bottom')}>
+                                <ChevronsUpDown className="mr-2 h-4 w-4" />
+                                Text on top, video on bottom
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('video-text-right')}>
+                                <PictureInPicture className="mr-2 h-4 w-4" />
+                                Video on left, text on right
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onAddBlock('text-video-left')}>
+                                <PictureInPicture2 className="mr-2 h-4 w-4" />
+                                Video on right, text on left
+                            </DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
+                <DropdownMenuItem onClick={() => onAddBlock('quiz')}>
+                    <HelpCircle className="mr-2 h-4 w-4" />
+                    Quiz
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock('summary')}>
+                    <FileText className="mr-2 h-4 w-4" />
+                    Summary
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+function SortableBlockItem({
+    block,
+    onSelectBlock,
+    onRemoveBlock,
+    onAddBlock,
+    selectedBlockId,
+    index,
+}: {
+    block: Block;
+    onSelectBlock: (id: string) => void;
+    onRemoveBlock: (id: string) => void;
+    onAddBlock: (type: BlockType, index: number) => void;
+    selectedBlockId: string | null;
+    index: number;
+}) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id: block.id, disabled: block.type === 'title' });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : undefined,
+    };
+    
+    const Icon = blockIcons[block.type] || Type;
+
+    return (
+        <div className="relative group/item">
+            <div
+                ref={setNodeRef}
+                style={style}
+                onClick={() => onSelectBlock(block.id)}
+                className={cn(
+                'rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4',
+                selectedBlockId === block.id
+                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+                    : 'hover:bg-muted/50',
+                isDragging && 'opacity-50'
+                )}
+            >
+                {block.type !== 'title' && (
+                    <div {...attributes} {...listeners} className="touch-none self-start pt-1 text-muted-foreground hover:text-foreground">
+                        <GripVertical className="h-5 w-5" />
+                    </div>
+                )}
+                {block.type === 'title' && <div className="w-7"></div> }
+
+                <div className="flex-1">
+                     <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
+                        <Icon className="h-3 w-3" />
+                        {block.type.replace(/-/g, ' ')}
+                    </div>
+                    <div className="mt-2">
+                        {renderBlockPreview(block)}
+                    </div>
+                </div>
+
+                 {block.type !== 'title' && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onRemoveBlock(block.id);
+                        }}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                    )}
+            </div>
+            <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
+                <AddBlockMenu 
+                    onAddBlock={(type) => onAddBlock(type, index + 1)}
+                    trigger={
+                        <Button variant="ghost" size="sm" className="h-7 text-xs">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Insert block here
+                        </Button>
+                    }
+                />
+            </div>
+        </div>
+    );
+}
+
+function EditorCanvas({
+  lesson,
+  selectedBlockId,
+  onSelectBlock,
+  onRemoveBlock,
+  onAddBlock,
+  onSortEnd,
+}: {
+  lesson: Lesson;
+  selectedBlockId: string | null;
+  onSelectBlock: (blockId: string) => void;
+  onRemoveBlock: (blockId: string) => void;
+  onAddBlock: (type: BlockType, index: number) => void;
+  onSortEnd: (event: DragEndEvent) => void;
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+  
+  if (!lesson || !lesson.blocks) {
+      return (
+        <div className="flex-1 rounded-lg bg-background p-8 shadow-inner overflow-auto relative flex items-center justify-center">
+            <p>Error: Lesson data is invalid.</p>
+        </div>
+      );
+  }
+  
+  return (
+    <div className="flex-1 rounded-lg bg-background p-4 md:p-8 shadow-inner overflow-auto relative">
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onSortEnd}>
+        <SortableContext items={lesson.blocks.map(b => b.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-0">
+            {lesson.blocks.map((block, index) => (
+              <SortableBlockItem
+                key={block.id}
+                index={index}
+                block={block}
+                onSelectBlock={onSelectBlock}
+                onRemoveBlock={onRemoveBlock}
+                onAddBlock={onAddBlock}
+                selectedBlockId={selectedBlockId}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+       {lesson.blocks.length === 0 && (
+         <div className="text-center">
+             <AddBlockMenu 
+                onAddBlock={(type) => onAddBlock(type, 0)}
+                trigger={
+                    <Button>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add your first block
+                    </Button>
+                }
+            />
+         </div>
+      )}
+    </div>
+  );
+}
+
+function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson: Lesson, block: Block, onBlockUpdate: (updatedBlock: Block) => void, onLessonUpdate: (updatedLesson: Lesson) => void }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [wordCount, setWordCount] = useState<number | undefined>(100);
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleGenerateText = async (targetField: 'text' | 'column1' | 'column2' | 'column3' = 'text') => {
+    if (!aiPrompt) {
+        toast({ variant: 'destructive', title: 'Prompt is required', description: 'Please enter a prompt for the AI.'});
+        return;
+    };
+    setIsLoading(true);
+    try {
+      const result = await generateSampleText({ prompt: aiPrompt, wordCount });
+      
+      let newContent = { ...block.content };
+
+      if (block.type === 'text' || block.type === 'summary' || block.type === 'quote') {
+          newContent.text = result.text;
+      } else if (typeof newContent === 'object' && newContent !== null) {
+          newContent[targetField] = result.text;
+      }
+
+      onBlockUpdate({ ...block, content: newContent });
+
+    } catch (error) {
+      console.error("AI text generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Error",
+        description: "Failed to generate sample text.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSuggestQuiz = async () => {
+    if (block.type !== 'quiz') return;
+    setIsLoading(true);
+    try {
+      const textContent = lesson.blocks
+        .filter(b => b.type.includes('text') || b.type === 'summary')
+        .map(b => {
+            if (typeof b.content === 'string') return b.content;
+            if (b.content.text) return b.content.text;
+            if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
+            return '';
+        })
+        .join('\n\n');
+
+      if (!textContent.trim()) {
+        toast({
+          variant: 'destructive',
+          title: 'No content to base quiz on',
+          description: 'Please add some text blocks to the lesson first.',
+        });
+        return;
+      }
+
+      const result = await suggestQuizQuestions({ lessonContent: textContent as string });
+      if (result.questions && result.questions.length > 0) {
+        onBlockUpdate({ ...block, content: result.questions.map((q, i) => ({...q, id: `q${Date.now()}${i}`, questionType: 'single-choice'})) });
+      }
+    } catch (error) {
+      console.error("AI quiz suggestion failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Error",
+        description: "Failed to suggest quiz questions.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGenerateSummary = async () => {
+    if (block.type !== 'summary') return;
+    setIsLoading(true);
+    try {
+      const textContent = lesson.blocks
+         .filter(b => b.type.includes('text') || b.type === 'summary')
+        .map(b => {
+            if (typeof b.content === 'string') return b.content;
+            if (b.content.text) return b.content.text;
+            if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
+            if (typeof b.content === 'object' && b.content?.summary) return b.content.summary;
+            return '';
+        })
+        .join('\n\n');
+
+      if (!textContent.trim()) {
+        toast({
+          variant: 'destructive',
+          title: 'No content to summarize',
+          description: 'Please add some text blocks to the lesson first.',
+        });
+        return;
+      }
+      
+      const result = await generateSummary({ lessonContent: textContent });
+      onBlockUpdate({ ...block, content: { summary: result.summary } });
+
+    } catch (error) {
+      console.error("AI summary generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Error",
+        description: "Failed to generate summary.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+    const handleGenerateImage = async (field?: 'image' | number) => {
+        if (!aiPrompt) {
+            toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate an image."});
+            return;
+        }
+        setIsLoading(true);
+        try {
+            const result = await generateImage({ prompt: aiPrompt });
+            let newContent = {...block.content};
+            if (field === 'image') {
+                newContent.image = { ...newContent.image, url: result.imageUrl };
+            } else if (typeof field === 'number') {
+                newContent.images[field] = { ...newContent.images[field], url: result.imageUrl };
+            } else {
+                newContent = { ...newContent, url: result.imageUrl };
+            }
+            onBlockUpdate({ ...block, content: newContent });
+            toast({ title: "Image Generated!", description: "The AI has generated a new image for you." });
+        } catch (error) {
+            console.error("AI image generation failed:", error);
+            toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the image. Please try again." });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleGenerateVideo = async (field?: 'video' | number) => {
+      if (!aiPrompt) {
+          toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate a video." });
+          return;
+      }
+      setIsLoading(true);
+      try {
+          const result = await generateVideoFlow({ prompt: aiPrompt });
+           let newContent = {...block.content};
+            if (field === 'video') {
+                newContent.video = { ...newContent.video, url: result.videoUrl };
+            } else if (typeof field === 'number') {
+                newContent.videos[field] = { ...newContent.videos[field], url: result.videoUrl };
+            } else {
+                newContent = { ...newContent, url: result.videoUrl };
+            }
+            onBlockUpdate({ ...block, content: newContent });
+          toast({ title: "Video Generated!", description: "The AI has generated a new video for you." });
+      } catch (error) {
+          console.error("AI video generation failed:", error);
+          toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the video. Please try again." });
+      } finally {
+          setIsLoading(false);
+      }
+  };
+
+    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field?: 'image' | number) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const dataUrl = reader.result as string;
+                let newContent = {...block.content};
+                if (field === 'image') {
+                    newContent.image = { ...newContent.image, url: dataUrl };
+                } else if (typeof field === 'number') {
+                    newContent.images[field] = { ...newContent.images[field], url: dataUrl };
+                } else {
+                    newContent = { ...newContent, url: dataUrl };
+                }
+                onBlockUpdate({ ...block, content: newContent });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>, field?: 'video' | number) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+              const dataUrl = reader.result as string;
+               let newContent = {...block.content};
+                if (field === 'video') {
+                    newContent.video = { ...newContent.video, url: dataUrl };
+                } else if (typeof field === 'number') {
+                    newContent.videos[field] = { ...newContent.videos[field], url: dataUrl };
+                } else {
+                    newContent = { ...newContent, url: dataUrl };
+                }
+                onBlockUpdate({ ...block, content: newContent });
+          };
+          reader.readAsDataURL(file);
+      }
+  };
+  
+  const renderImageEditor = (opts: {field?: 'image' | number, alt: string, onAltChange: (val: string) => void}) => {
+    return (
+       <div className="space-y-4">
+            <Tabs defaultValue="url">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="url">URL</TabsTrigger>
+                    <TabsTrigger value="upload">Upload</TabsTrigger>
+                    <TabsTrigger value="generate">Generate</TabsTrigger>
+                </TabsList>
+                <TabsContent value="url" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>Image URL</Label>
+                        <Input
+                            value={opts.field === 'image' ? block.content.image.url : (typeof opts.field === 'number' ? block.content.images[opts.field].url : block.content.url)}
+                            onChange={(e) => {
+                                const newUrl = e.target.value;
+                                let newContent = {...block.content};
+                                if (opts.field === 'image') {
+                                    newContent.image = { ...newContent.image, url: newUrl };
+                                } else if (typeof opts.field === 'number') {
+                                    newContent.images[opts.field] = { ...newContent.images[opts.field], url: newUrl };
+                                } else {
+                                    newContent.url = newUrl;
+                                }
+                                onBlockUpdate({ ...block, content: newContent });
+                            }}
+                            placeholder="https://example.com/image.jpg"
+                        />
+                    </div>
+                </TabsContent>
+                <TabsContent value="upload" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>Upload from Desktop</Label>
+                        <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, opts.field)} />
+                    </div>
+                </TabsContent>
+                <TabsContent value="generate" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>AI Generation Prompt</Label>
+                         <Textarea placeholder='e.g., "A photorealistic cat wearing a wizard hat"' value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} rows={3}/>
+                        <Button onClick={() => handleGenerateImage(opts.field)} disabled={isLoading} className="w-full">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            {isLoading ? 'Generating...' : 'Generate Image'}
+                        </Button>
+                    </div>
+                </TabsContent>
+            </Tabs>
+            <div className="space-y-2 pt-4">
+                <Label>Alt Text</Label>
+                <Input value={opts.alt} onChange={(e) => opts.onAltChange(e.target.value)} placeholder="Descriptive text for the image" />
+            </div>
+        </div>
+    )
+  }
+
+  const renderVideoEditor = (opts: {field?: 'video' | number}) => {
+    return (
+       <div className="space-y-4">
+            <Tabs defaultValue="url">
+                <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="url">URL</TabsTrigger>
+                    <TabsTrigger value="upload">Upload</TabsTrigger>
+                    <TabsTrigger value="generate">Generate</TabsTrigger>
+                </TabsList>
+                <TabsContent value="url" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>Video URL</Label>
+                        <Input
+                            value={opts.field === 'video' ? block.content.video.url : (typeof opts.field === 'number' ? block.content.videos[opts.field].url : block.content.url)}
+                             onChange={(e) => {
+                                const newUrl = e.target.value;
+                                let newContent = {...block.content};
+                                if (opts.field === 'video') {
+                                    newContent.video = { ...newContent.video, url: newUrl };
+                                } else if (typeof opts.field === 'number') {
+                                    newContent.videos[opts.field] = { ...newContent.videos[opts.field], url: newUrl };
+                                } else {
+                                    newContent.url = newUrl;
+                                }
+                                onBlockUpdate({ ...block, content: newContent });
+                            }}
+                            placeholder="https://example.com/video.mp4"
+                        />
+                    </div>
+                </TabsContent>
+                <TabsContent value="upload" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>Upload from Desktop</Label>
+                        <Input type="file" accept="video/*" onChange={(e) => handleVideoUpload(e, opts.field)} />
+                    </div>
+                </TabsContent>
+                <TabsContent value="generate" className="pt-4">
+                    <div className="space-y-2">
+                        <Label>AI Generation Prompt</Label>
+                         <Textarea placeholder='e.g., "A cinematic shot of a majestic dragon soaring over a mystical forest"' value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} rows={3}/>
+                        <Button onClick={() => handleGenerateVideo(opts.field)} disabled={isLoading} className="w-full">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            {isLoading ? 'Generating...' : 'Generate Video'}
+                        </Button>
+                    </div>
+                </TabsContent>
+            </Tabs>
+        </div>
+    )
+  }
+
+
+  const renderEditor = () => {
+    switch (block.type) {
+      case 'title':
+        return (
+          <div className="space-y-2">
+            <Label htmlFor="title-content">Title</Label>
+            <Textarea
+              id="title-content"
+              value={block.content}
+              onChange={(e) => onBlockUpdate({ ...block, content: e.target.value })}
+              className="text-lg font-bold"
+            />
+          </div>
+        );
+      case 'text':
+        return (
+          <div className="space-y-4">
+            <div>
+                <Label>Text Content</Label>
+                <Textarea
+                    value={block.content}
+                    onChange={(e) => onBlockUpdate({ ...block, content: e.target.value })}
+                    rows={8}
+                />
+            </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+                <div className="space-y-1">
+                    <h4 className="text-sm font-semibold flex items-center gap-2">
+                        <Wand2 className="h-4 w-4" />
+                        AI Content Generation
+                    </h4>
+                    <p className="text-xs text-muted-foreground">
+                        Generate content for this block using an AI prompt.
+                    </p>
+                </div>
+
+                 <div className="space-y-2">
+                    <Label htmlFor="ai-text-prompt">Prompt</Label>
+                     <Textarea
+                        id="ai-text-prompt"
+                        placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                        value={aiPrompt}
+                        onChange={(e) => setAiPrompt(e.target.value)}
+                        rows={3}
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="ai-word-count">Approximate Word Count</Label>
+                    <Input 
+                        id="ai-word-count"
+                        type="number"
+                        value={wordCount}
+                        onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
+                        placeholder="e.g., 150"
+                    />
+                </div>
+
+                <Button onClick={() => handleGenerateText()} disabled={isLoading} className="w-full">
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  {isLoading ? 'Generating...' : 'Generate with AI'}
+                </Button>
+            </div>
+          </div>
+        );
+      case 'heading-text':
+        return (
+            <div className="space-y-4">
+                <div>
+                    <Label htmlFor="heading-content">Heading</Label>
+                    <Textarea
+                        id="heading-content"
+                        value={block.content.heading}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, heading: e.target.value }})}
+                        className="text-lg font-bold"
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="text-content">Text Content</Label>
+                    <Textarea
+                        id="text-content"
+                        value={block.content.text}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
+                        rows={8}
+                    />
+                </div>
+                 <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+                    <div className="space-y-1">
+                        <h4 className="text-sm font-semibold flex items-center gap-2">
+                            <Wand2 className="h-4 w-4" />
+                            AI Content Generation
+                        </h4>
+                        <p className="text-xs text-muted-foreground">
+                            Generate content for the text section.
+                        </p>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="ai-text-prompt">Prompt</Label>
+                         <Textarea
+                            id="ai-text-prompt"
+                            placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                            value={aiPrompt}
+                            onChange={(e) => setAiPrompt(e.target.value)}
+                            rows={3}
+                        />
+                    </div>
+                     <Button onClick={() => handleGenerateText('text')} disabled={isLoading} className="w-full">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        {isLoading ? 'Generating...' : 'Generate with AI'}
+                    </Button>
+                </div>
+            </div>
+        );
+      case 'quote':
+        return (
+            <div className="space-y-4">
+                <div>
+                    <Label htmlFor="quote-text">Quote Text</Label>
+                    <Textarea
+                        id="quote-text"
+                        value={block.content.text}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
+                        rows={4}
+                        placeholder='"The journey of a thousand miles begins with a single step."'
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="quote-author">Author</Label>
+                    <Textarea
+                        id="quote-author"
+                        value={block.content.author}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, author: e.target.value }})}
+                        placeholder="Lao Tzu"
+                        rows={1}
+                    />
+                </div>
+            </div>
+        );
+      case 'two-column-text':
+        return (
+            <div className="space-y-4">
+                <div>
+                    <Label htmlFor="col1-text">Column 1 Text</Label>
+                    <Textarea
+                        id="col1-text"
+                        value={block.content.column1}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column1: e.target.value }})}
+                        rows={8}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="col2-text">Column 2 Text</Label>
+                    <Textarea
+                        id="col2-text"
+                        value={block.content.column2}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column2: e.target.value }})}
+                        rows={8}
+                    />
+                </div>
+            </div>
+        );
+      case 'three-column-text':
+        return (
+            <div className="space-y-4">
+                <div>
+                    <Label htmlFor="col1-text-3">Column 1 Text</Label>
+                    <Textarea
+                        id="col1-text-3"
+                        value={block.content.column1}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column1: e.target.value }})}
+                        rows={6}
+                    />
+                </div>
+                <div>
+                    <Label htmlFor="col2-text-3">Column 2 Text</Label>
+                    <Textarea
+                        id="col2-text-3"
+                        value={block.content.column2}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column2: e.target.value }})}
+                        rows={6}
+                    />
+                </div>
+                 <div>
+                    <Label htmlFor="col3-text-3">Column 3 Text</Label>
+                    <Textarea
+                        id="col3-text-3"
+                        value={block.content.column3}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column3: e.target.value }})}
+                        rows={6}
+                    />
+                </div>
+            </div>
+        );
+      case 'summary':
+        return (
+            <div className="space-y-4">
+                <div>
+                    <Label htmlFor="summary-content">Summary</Label>
+                    <Textarea
+                        id="summary-content"
+                        value={block.content.summary}
+                        onChange={(e) => onBlockUpdate({ ...block, content: { summary: e.target.value } })}
+                        rows={5}
+                        className="italic"
+                    />
+                </div>
+                <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+                    <div className="space-y-1">
+                        <h4 className="text-sm font-semibold flex items-center gap-2">
+                            <Wand2 className="h-4 w-4" />
+                            AI Summary Generation
+                        </h4>
+                        <p className="text-xs text-muted-foreground">
+                            Generate a summary from the lesson's text content.
+                        </p>
+                    </div>
+                    <Button onClick={handleGenerateSummary} disabled={isLoading} className="w-full">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        {isLoading ? 'Generating...' : 'Generate with AI'}
+                    </Button>
+                </div>
+            </div>
+        );
+      case 'image':
+        return renderImageEditor({
+            alt: block.content.alt,
+            onAltChange: (val) => onBlockUpdate({ ...block, content: {...block.content, alt: val }})
+        });
+      case 'two-column-image':
+      case 'three-column-image':
+        return (
+            <div className="space-y-6">
+                {block.content.images.map((img: {url: string, alt: string}, index: number) => (
+                    <div key={index} className="space-y-4 rounded-md border p-4">
+                        <Label className="font-semibold">Image {index + 1}</Label>
+                        {renderImageEditor({
+                            field: index,
+                            alt: img.alt,
+                            onAltChange: (val) => {
+                                const newImages = [...block.content.images];
+                                newImages[index].alt = val;
+                                onBlockUpdate({ ...block, content: {...block.content, images: newImages }});
+                            }
+                        })}
+                    </div>
+                ))}
+            </div>
+        )
+      case 'image-text-bottom':
+      case 'text-image-bottom':
+      case 'image-text-right':
+      case 'text-image-left':
+        return (
+            <div className="space-y-6">
+                <div className="space-y-4 rounded-md border p-4">
+                    <Label className="font-semibold">Image</Label>
+                    {renderImageEditor({
+                        field: 'image',
+                        alt: block.content.image.alt,
+                        onAltChange: (val) => onBlockUpdate({ ...block, content: {...block.content, image: { ...block.content.image, alt: val}}})
+                    })}
+                </div>
+                 <div className="space-y-4 rounded-md border p-4">
+                    <Label className="font-semibold">Text</Label>
+                    <Textarea
+                        value={block.content.text}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
+                        rows={6}
+                    />
+                </div>
+            </div>
+        )
+      case 'quiz':
+        const quizContent: QuizQuestion[] = Array.isArray(block.content) ? block.content : [];
+        
+        const handleQuestionChange = (qIndex: number, field: keyof QuizQuestion, value: any) => {
+            const updatedContent = [...quizContent];
+            const oldQuestion = updatedContent[qIndex];
+            
+            // Create a new question object with the changed field
+            const newQuestion: QuizQuestion = { ...oldQuestion, [field]: value };
+        
+            // If questionType is changed, reset related fields
+            if (field === 'questionType') {
+                switch(value as QuizQuestionType) {
+                    case 'single-choice':
+                        newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+                        newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer[0] || '' : oldQuestion.answer as string;
+                        break;
+                    case 'multiple-choice':
+                        newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+                        newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer : [oldQuestion.answer as string];
+                        break;
+                    case 'true-false':
+                        newQuestion.options = ['True', 'False'];
+                        newQuestion.answer = 'True';
+                        break;
+                    case 'fill-in-the-blanks':
+                        delete newQuestion.options;
+                        newQuestion.answer = '';
+                        break;
+                }
+            }
+        
+            updatedContent[qIndex] = newQuestion;
+            onBlockUpdate({ ...block, content: updatedContent });
+        };
+        
+        const handleOptionChange = (qIndex: number, optIndex: number, value: string) => {
+            const updatedContent = [...quizContent];
+            const newOptions = [...updatedContent[qIndex].options!];
+            newOptions[optIndex] = value;
+            handleQuestionChange(qIndex, 'options', newOptions);
+        };
+
+        const handleAnswerChange = (qIndex: number, answer: string | string[]) => {
+            handleQuestionChange(qIndex, 'answer', answer);
+        }
+
+        const handleMultiChoiceAnswerChange = (qIndex: number, option: string, isChecked: boolean) => {
+            const oldAnswers = (quizContent[qIndex].answer as string[] | undefined) || [];
+            let newAnswers: string[];
+            if (isChecked) {
+                newAnswers = [...oldAnswers, option];
+            } else {
+                newAnswers = oldAnswers.filter(a => a !== option);
+            }
+            handleAnswerChange(qIndex, newAnswers);
+        }
+
+        const handleAddQuestion = () => {
+          const newQuestion: QuizQuestion = {
+            id: `q${Date.now()}`,
+            questionType: 'single-choice',
+            question: 'New Question',
+            options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
+            answer: 'Option 1'
+          };
+          onBlockUpdate({ ...block, content: [...quizContent, newQuestion] });
+        };
+
+        const handleRemoveQuestion = (qIndex: number) => {
+          const updatedContent = quizContent.filter((_, index) => index !== qIndex);
+          onBlockUpdate({ ...block, content: updatedContent });
+        }
+
+        return (
+            <div className="space-y-4">
+                {quizContent.map((question, qIndex) => (
+                    <div key={question.id || qIndex} className="space-y-4 rounded-md border p-4 relative">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive"
+                            onClick={() => handleRemoveQuestion(qIndex)}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2 col-span-2">
+                                <Label htmlFor={`quiz-question-${qIndex}`}>Question {qIndex + 1}</Label>
+                                <Textarea
+                                    id={`quiz-question-${qIndex}`}
+                                    value={question.question}
+                                    onChange={(e) => handleQuestionChange(qIndex, 'question', e.target.value)}
+                                    rows={2}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Question Type</Label>
+                                <Select
+                                    value={question.questionType}
+                                    onValueChange={(value: QuizQuestionType) => handleQuestionChange(qIndex, 'questionType', value)}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="single-choice">Single Choice</SelectItem>
+                                        <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
+                                        <SelectItem value="true-false">True/False</SelectItem>
+                                        <SelectItem value="fill-in-the-blanks">Fill in the Blanks</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        { (question.questionType === 'single-choice' || question.questionType === 'multiple-choice') && question.options && (
+                            <div className="space-y-2">
+                                <Label>Options</Label>
+                                {question.options.map((option, index) => (
+                                     <Textarea
+                                        key={index}
+                                        value={option}
+                                        onChange={(e) => handleOptionChange(qIndex, index, e.target.value)}
+                                        className="mb-2"
+                                        placeholder={`Option ${index + 1}`}
+                                        rows={1}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                        
+                        <div className="space-y-2">
+                            <Label>Correct Answer</Label>
+                            {question.questionType === 'single-choice' && question.options && (
+                                <Select
+                                    value={question.answer as string}
+                                    onValueChange={(value) => handleAnswerChange(qIndex, value)}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select correct answer" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {question.options.map((option, index) => (
+                                            <SelectItem key={index} value={option}>
+                                                {option || `Option ${index + 1}`}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                             {question.questionType === 'multiple-choice' && question.options && (
+                                <div className="space-y-2 rounded-md border p-4">
+                                     {question.options.map((option, index) => (
+                                         <div key={index} className="flex items-center gap-2">
+                                            <Checkbox
+                                                id={`q-${qIndex}-opt-${index}`}
+                                                checked={(question.answer as string[])?.includes(option)}
+                                                onCheckedChange={(checked) => handleMultiChoiceAnswerChange(qIndex, option, !!checked)}
+                                            />
+                                            <Label htmlFor={`q-${qIndex}-opt-${index}`} className="font-normal">{option}</Label>
+                                         </div>
+                                     ))}
+                                </div>
+                            )}
+                            {question.questionType === 'true-false' && (
+                                 <Select
+                                    value={question.answer as string}
+                                    onValueChange={(value) => handleAnswerChange(qIndex, value)}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select correct answer" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="True">True</SelectItem>
+                                        <SelectItem value="False">False</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            )}
+                            {question.questionType === 'fill-in-the-blanks' && (
+                                <Textarea 
+                                    value={question.answer as string}
+                                    onChange={(e) => handleAnswerChange(qIndex, e.target.value)}
+                                    placeholder="Enter the correct word or phrase"
+                                    rows={1}
+                                />
+                            )}
+                        </div>
+                    </div>
+                ))}
+
+                <div className="flex items-center gap-2 mt-4">
+                    <Button size="sm" variant="outline" onClick={handleAddQuestion}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Question
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={handleSuggestQuiz} disabled={isLoading}>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        {isLoading ? 'Suggesting...' : 'Suggest a Quiz with AI'}
+                    </Button>
+                </div>
+            </div>
+        );
+      case 'video':
+        return renderVideoEditor({});
+      case 'two-column-video':
+      case 'three-column-video':
+        return (
+            <div className="space-y-6">
+                {block.content.videos.map((vid: {url: string}, index: number) => (
+                    <div key={index} className="space-y-4 rounded-md border p-4">
+                        <Label className="font-semibold">Video {index + 1}</Label>
+                        {renderVideoEditor({
+                            field: index,
+                        })}
+                    </div>
+                ))}
+            </div>
+        )
+      case 'video-text-bottom':
+      case 'text-video-bottom':
+      case 'video-text-right':
+      case 'text-video-left':
+        return (
+            <div className="space-y-6">
+                <div className="space-y-4 rounded-md border p-4">
+                    <Label className="font-semibold">Video</Label>
+                    {renderVideoEditor({
+                        field: 'video',
+                    })}
+                </div>
+                 <div className="space-y-4 rounded-md border p-4">
+                    <Label className="font-semibold">Text</Label>
+                    <Textarea
+                        value={block.content.text}
+                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
+                        rows={6}
+                    />
+                </div>
+            </div>
+        )
+      default:
+        return <p className="text-sm text-muted-foreground text-center py-8">Select a block to see its properties.</p>;
+    }
+  };
+
+  const Icon = block ? blockIcons[block.type] || Type : null;
+
+  return (
+    <div className="flex-1 rounded-md border bg-background p-4 overflow-auto">
+      {block && Icon && (
+        <div className="flex items-center gap-2 font-mono text-sm uppercase text-muted-foreground mb-4">
+          <Icon className="h-3 w-3" />
+          {block.type.replace(/-/g, ' ')}
+        </div>
+      )}
+      {block && renderEditor()}
+    </div>
+  );
+}
+
+
+function BlockSettings({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson: Lesson | null, block: Block | null, onBlockUpdate: (updatedBlock: Block) => void, onLessonUpdate: (updatedLesson: Lesson) => void }) {
+  if (!lesson) {
+    return (
+        <div className="hidden w-96 flex-col gap-4 bg-card p-4 lg:flex">
+          <h2 className="text-xl font-semibold">Block Settings</h2>
+            <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
+              <p className="text-sm text-muted-foreground">Loading...</p>
+            </div>
+        </div>
+      );
+  }
+
+  return (
+    <div className="w-full lg:w-96 flex-shrink-0 flex-col gap-4 bg-card p-4 flex">
+      <h2 className="text-xl font-semibold">Block Settings</h2>
+      {block ? (
+        <BlockEditor lesson={lesson} block={block} onBlockUpdate={onBlockUpdate} onLessonUpdate={onLessonUpdate} />
+      ) : (
+        <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
+          <p className="text-sm text-muted-foreground">Select a block to edit</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function EditorPage() {
+  const params = useParams();
+  const { lessonId } = params;
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [courseId, setCourseId] = useState<string | null>(null);
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+  const [isDirty, setIsDirty] = useState(false);
+
+  const fetchLesson = useCallback(async () => {
+    if (typeof lessonId === 'string') {
+      setLoading(true);
+      try {
+        const lessonData = await db.getById('lessons', lessonId);
+        if (lessonData) {
+            // Ensure all quiz questions have a type for backward compatibility
+            lessonData.blocks.forEach(block => {
+                if (block.type === 'quiz' && Array.isArray(block.content)) {
+                    block.content.forEach((q: QuizQuestion) => {
+                        if (!q.questionType) {
+                            q.questionType = 'single-choice';
+                        }
+                    });
+                }
+            });
+
+            setLesson(lessonData);
+            if (lessonData.blocks.length > 0 && !selectedBlockId) {
+                setSelectedBlockId(lessonData.blocks[0].id);
+            }
+            const module = await db.getById('modules', lessonData.moduleId);
+            if (module) {
+                setCourseId(module.courseId);
+            }
+        } else {
+            console.error(`Lesson with ID ${lessonId} not found.`);
+            toast({ variant: 'destructive', title: 'Error', description: 'Lesson not found.' });
+            setLesson(null);
+        }
+      } catch (error) {
+        console.error("Failed to fetch lesson:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load lesson data.' });
+      } finally {
+        setLoading(false);
+      }
+    }
+  }, [lessonId, toast, selectedBlockId]);
+
+  useEffect(() => {
+    fetchLesson();
+  }, [fetchLesson]);
+
+  const handleSave = async () => {
+    if (lesson) {
+      await db.addOrUpdate('lessons', lesson);
+      setIsDirty(false);
+      toast({
+        title: "Lesson Saved!",
+        description: "Your changes have been saved locally.",
+      });
+    }
+  };
+
+  const handlePreview = async () => {
+    await handleSave();
+    if (lesson) {
+        window.open(`/preview/${lesson.id}`, '_blank');
+    }
+  }
+  
+  const handleBlockUpdate = (updatedBlock: Block) => {
+    setLesson(prevLesson => {
+        if (!prevLesson) return null;
+        const newBlocks = prevLesson.blocks.map(b => (b.id === updatedBlock.id ? updatedBlock : b));
+        return { ...prevLesson, blocks: newBlocks };
+    });
+    setIsDirty(true);
+  };
+
+  const handleLessonUpdate = (updatedLesson: Lesson) => {
+    setLesson(updatedLesson);
+    setIsDirty(true);
+  };
+  
+  const handleAddBlock = (type: BlockType, index: number) => {
+    setLesson(prevLesson => {
+      if (!prevLesson) return null;
+  
+      const newId = `blk-${crypto.randomUUID()}`;
+      let newBlock: Block;
+  
+      const defaultImage = { url: `https://picsum.photos/seed/${newId}/600/400`, alt: 'Placeholder image' };
+      const defaultVideo = { url: '' };
+
+      switch (type) {
+        case 'title':
+            newBlock = { id: newId, type: 'title', content: 'Lesson Title' };
+            break;
+        case 'text':
+          newBlock = { id: newId, type: 'text', content: 'New text block. Edit this content.' };
+          break;
+        case 'heading-text':
+          newBlock = { id: newId, type: 'heading-text', content: { heading: 'New Heading', text: 'This is the supporting text.' } };
+          break;
+        case 'quote':
+          newBlock = { id: newId, type: 'quote', content: { text: 'This is a new quote.', author: 'Author' } };
+          break;
+        case 'two-column-text':
+          newBlock = { id: newId, type: 'two-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.' } };
+          break;
+        case 'three-column-text':
+            newBlock = { id: newId, type: 'three-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.', column3: 'Column 3 text.' } };
+            break;
+        case 'image':
+          newBlock = { id: newId, type: 'image', content: defaultImage };
+          break;
+        case 'two-column-image':
+             newBlock = { id: newId, type: 'two-column-image', content: { images: [defaultImage, {...defaultImage, url: `https://picsum.photos/seed/${newId}2/600/400`}] } };
+            break;
+        case 'three-column-image':
+             newBlock = { id: newId, type: 'three-column-image', content: { images: [defaultImage, {...defaultImage, url: `https://picsum.photos/seed/${newId}2/600/400`}, {...defaultImage, url: `https://picsum.photos/seed/${newId}3/600/400`}] } };
+            break;
+        case 'image-text-bottom':
+             newBlock = { id: newId, type: 'image-text-bottom', content: { image: defaultImage, text: 'Supporting text for the image above.' } };
+            break;
+        case 'text-image-bottom':
+             newBlock = { id: newId, type: 'text-image-bottom', content: { text: 'Introductory text for the image below.', image: defaultImage } };
+            break;
+        case 'image-text-right':
+             newBlock = { id: newId, type: 'image-text-right', content: { image: defaultImage, text: 'Text accompanying the image on the left.' } };
+            break;
+        case 'text-image-left':
+             newBlock = { id: newId, type: 'text-image-left', content: { text: 'Text accompanying the image on the right.', image: defaultImage } };
+            break;
+        case 'video':
+          newBlock = { id: newId, type: 'video', content: defaultVideo };
+          break;
+        case 'two-column-video':
+            newBlock = { id: newId, type: 'two-column-video', content: { videos: [defaultVideo, defaultVideo] } };
+           break;
+       case 'three-column-video':
+            newBlock = { id: newId, type: 'three-column-video', content: { videos: [defaultVideo, defaultVideo, defaultVideo] } };
+           break;
+       case 'video-text-bottom':
+            newBlock = { id: newId, type: 'video-text-bottom', content: { video: defaultVideo, text: 'Supporting text for the video above.' } };
+           break;
+       case 'text-video-bottom':
+            newBlock = { id: newId, type: 'text-video-bottom', content: { text: 'Introductory text for the video below.', video: defaultVideo } };
+           break;
+       case 'video-text-right':
+            newBlock = { id: newId, type: 'video-text-right', content: { video: defaultVideo, text: 'Text accompanying the video on the left.' } };
+           break;
+       case 'text-video-left':
+            newBlock = { id: newId, type: 'text-video-left', content: { text: 'Text accompanying the image on the right.', video: defaultVideo } };
+           break;
+        case 'quiz':
+          newBlock = { id: newId, type: 'quiz', content: [{ id: `q-${Date.now()}`, questionType: 'single-choice', question: 'Your new question here', options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'], answer: 'Option 1' }] };
+          break;
+        case 'summary':
+          newBlock = { id: newId, type: 'summary', content: { summary: 'This is a summary block. Summarize the key takeaways.' } };
+          break;
+        default:
+          return prevLesson;
+      }
+      
+      const updatedBlocks = [...prevLesson.blocks];
+      updatedBlocks.splice(index, 0, newBlock);
+      
+      setSelectedBlockId(newId);
+      setIsDirty(true);
+      
+      return { ...prevLesson, blocks: updatedBlocks };
+    });
+  };
+  
+  const handleRemoveBlock = (blockId: string) => {
+    if (!lesson) return;
+
+    const blockToRemove = lesson.blocks.find(b => b.id === blockId);
+    if (blockToRemove?.type === 'title') {
+        toast({
+            variant: "destructive",
+            title: "Cannot Remove Title",
+            description: "The title block cannot be removed from the lesson.",
+        });
+        return;
+    }
+
+    setLesson(prev => {
+        if (!prev) return null;
+        const updatedBlocks = prev.blocks.filter(b => b.id !== blockId);
+        
+        if (selectedBlockId === blockId) {
+            const currentIndex = prev.blocks.findIndex(b => b.id === blockId);
+            const newSelectedIndex = Math.max(0, currentIndex - 1);
+            if (updatedBlocks.length > 0) {
+              setSelectedBlockId(updatedBlocks[newSelectedIndex].id);
+            } else {
+              setSelectedBlockId(null);
+            }
+        }
+        
+        setIsDirty(true);
+        return { ...prev, blocks: updatedBlocks };
+    });
+
+    toast({
+        title: "Block Removed",
+        description: "The block has been removed from the lesson.",
+    });
+  };
+
+  const handleSortEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (lesson && over && active.id !== over.id) {
+        const oldIndex = lesson.blocks.findIndex((b) => b.id === active.id);
+        const newIndex = lesson.blocks.findIndex((b) => b.id === over.id);
+        
+        if (lesson.blocks[oldIndex].type === 'title' || lesson.blocks[newIndex].type === 'title') {
+            toast({ variant: 'destructive', title: "Action not allowed", description: "The title block cannot be moved."});
+            return;
+        }
+
+        const newBlocks = arrayMove(lesson.blocks, oldIndex, newIndex);
+        setLesson({ ...lesson, blocks: newBlocks });
+        setIsDirty(true);
+    }
+  };
+
+  const selectedBlock = lesson?.blocks.find(b => b.id === selectedBlockId) || null;
+
+  if (loading) {
+    return (
+      <div className="p-8">
+        <Skeleton className="h-10 w-1/3" />
+        <div className="mt-8 flex flex-col lg:flex-row gap-8">
+          <Skeleton className="flex-1 h-[600px]" />
+          <Skeleton className="w-full lg:w-96 h-[600px]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <div className="flex h-full items-center justify-center text-center">
+        <div>
+          <h1 className="text-2xl font-bold">Lesson Not Found</h1>
+          <p className="text-muted-foreground">The lesson you are looking for does not exist.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center justify-between border-b bg-card p-4">
+        <div className="flex items-center gap-4">
+            {courseId && (
+                <Button asChild variant="outline" size="sm">
+                    <Link href={`/courses/${courseId}`}>
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Back to Course
+                    </Link>
+                </Button>
+            )}
+            <h1 className="text-xl font-bold">{lesson.title}</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handlePreview} disabled={isDirty}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+          <Button size="sm" onClick={handleSave}><Save className="mr-2 h-4 w-4" /> Save</Button>
+        </div>
+      </header>
+      <main className="flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
+        <div className="flex-1 flex flex-col">
+          <EditorCanvas
+            lesson={lesson}
+            selectedBlockId={selectedBlockId}
+            onSelectBlock={setSelectedBlockId}
+            onRemoveBlock={handleRemoveBlock}
+            onAddBlock={handleAddBlock}
+            onSortEnd={handleSortEnd}
+          />
+        </div>
+        <BlockSettings 
+          lesson={lesson}
+          block={selectedBlock} 
+          onBlockUpdate={handleBlockUpdate}
+          onLessonUpdate={handleLessonUpdate}
+        />
+      </main>
+    </div>
+  );
+}
+
+    
