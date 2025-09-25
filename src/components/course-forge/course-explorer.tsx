@@ -1,0 +1,190 @@
+
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { Accordion } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, AlertTriangle, Download, Pencil, LayoutDashboard, Users, Building, Settings, Palette, Library, FilePlus } from 'lucide-react';
+import { Course } from '@/types/course';
+import * as db from '@/lib/db';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { UserRole } from '@/types/course';
+
+export function CourseExplorer() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [itemToDelete, setItemToDelete] = useState<{ id: string; type: 'course'; title: string } | null>(null);
+  const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
+  const pathname = usePathname();
+
+  const fetchData = useCallback(async () => {
+    const coursesData = await db.getAll('courses');
+    setCourses(coursesData);
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+    const interval = setInterval(fetchData, 2000); // Poll for changes
+    return () => clearInterval(interval);
+  }, [fetchData]);
+
+  const handleCourseStatusChange = async (course: Course, status: 'active' | 'archived') => {
+    await db.addOrUpdate('courses', { ...course, status });
+    fetchData();
+  };
+
+  const handleDeleteCourse = async (courseId: string) => {
+      if (!courseId) return;
+      await db.deleteCoursePermanently(courseId);
+      fetchData();
+      setItemToDelete(null);
+  };
+  
+  const archivedCourses = courses.filter(c => c.status === 'archived');
+
+  const getVariant = (path: string) => pathname.startsWith(path) && path !== '/' || pathname === path ? 'secondary' : 'ghost';
+
+  const renderAuthorNav = () => (
+    <>
+        <Link href="/courses">
+            <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
+                <Book className="mr-2 h-4 w-4" />
+                Courses
+            </Button>
+        </Link>
+         <Link href="/templates">
+            <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
+                <Library className="mr-2 h-4 w-4" />
+                Course Templates
+            </Button>
+        </Link>
+         <Link href="/lesson-templates">
+            <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
+                <FilePlus className="mr-2 h-4 w-4" />
+                Lesson Templates
+            </Button>
+        </Link>
+        <Link href="/file-library">
+            <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
+                <Folder className="mr-2 h-4 w-4" />
+                File Library
+            </Button>
+        </Link>
+    </>
+  );
+
+  return (
+    <div className="flex h-full flex-col p-2">
+      <div className="flex items-center justify-between p-2">
+        <h2 className="text-lg font-semibold">Workspace</h2>
+      </div>
+       <div className="p-2 space-y-1">
+        
+        {userRole === 'Super Admin' ? (
+          <>
+            <Link href="/super-admin">
+                <Button variant={getVariant('/super-admin')} size="sm" className="w-full justify-start">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Dashboard
+                </Button>
+            </Link>
+            <Link href="/client-management">
+                <Button variant={getVariant('/client-management')} size="sm" className="w-full justify-start">
+                    <Users className="mr-2 h-4 w-4" />
+                    Client Management
+                </Button>
+            </Link>
+            {renderAuthorNav()}
+            <Link href="/user-management">
+                <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
+                    <Users className="mr-2 h-4 w-4" />
+                    User Management
+                </Button>
+            </Link>
+            <Link href="/organization-settings">
+                <Button variant={getVariant('/organization-settings')} size="sm" className="w-full justify-start">
+                    <Building className="mr-2 h-4 w-4" />
+                    Organization Settings
+                </Button>
+            </Link>
+             <Link href="/branding">
+                <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
+                    <Palette className="mr-2 h-4 w-4" />
+                    Branding
+                </Button>
+            </Link>
+          </>
+        ) : (
+            <>
+                <Link href="/">
+                    <Button variant={getVariant('/')} size="sm" className="w-full justify-start">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        Dashboard
+                    </Button>
+                </Link>
+                {renderAuthorNav()}
+            </>
+        )}
+      </div>
+      
+      {archivedCourses.length > 0 && (
+        <div className="mt-4 pt-4 border-t flex-1 overflow-auto">
+          <h2 className="px-2 text-lg font-semibold text-muted-foreground">Archived</h2>
+           <Accordion type="multiple" className="w-full">
+             {archivedCourses.map((course) => (
+                <div key={course.id} className="flex items-center justify-between group text-sm rounded-md px-2 pr-1 hover:bg-sidebar-accent">
+                    <div className="flex items-center gap-2">
+                      <Archive className="h-4 w-4 text-muted-foreground" />
+                      <span>{course.title}</span>
+                    </div>
+                    <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCourseStatusChange(course, 'active')}>
+                            <ArchiveRestore className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => setItemToDelete({ id: course.id, type: 'course', title: course.title })}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+             ))}
+            </Accordion>
+        </div>
+      )}
+
+      <AlertDialog open={!!itemToDelete} onOpenChange={() => setItemToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="text-destructive"/> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the {itemToDelete?.type} "{itemToDelete?.title}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={() => itemToDelete && itemToDelete.type === 'course' && handleDeleteCourse(itemToDelete.id)}
+            >
+              Delete Forever
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+    </div>
+  );
+}

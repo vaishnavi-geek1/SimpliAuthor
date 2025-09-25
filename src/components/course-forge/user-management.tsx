@@ -1,0 +1,401 @@
+
+'use client';
+
+import { useState, useEffect, useCallback }from 'react';
+import { User } from '@/types/course';
+import * as db from '@/lib/db';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, RefreshCw, Users, LayoutGrid, List } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
+
+type UserSheetMode = 'add' | 'edit';
+type UserSheetState = {
+  open: boolean;
+  mode: UserSheetMode;
+  user?: User;
+};
+
+const defaultUserFormData: Omit<User, 'id'> = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    role: 'Admin',
+    status: 'Active',
+    password: '',
+    tenantId: undefined,
+};
+
+const generatePassword = () => {
+    const length = 12;
+    const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
+    let password = "";
+    for (let i = 0, n = charset.length; i < length; ++i) {
+        password += charset.charAt(Math.floor(Math.random() * n));
+    }
+    return password;
+};
+
+type ViewType = 'grid' | 'table';
+
+interface UserManagementProps {
+    tenantId?: string;
+    title: string;
+    description: string;
+    showTenantColumn?: boolean;
+}
+
+export function UserManagement({ tenantId, title, description, showTenantColumn = false }: UserManagementProps) {
+    const [users, setUsers] = useState<User[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [userSheetState, setUserSheetState] = useState<UserSheetState>({ open: false, mode: 'add' });
+    const [userFormData, setUserFormData] = useState<Omit<User, 'id'> & { id?: string }>(defaultUserFormData);
+    const [itemToDelete, setItemToDelete] = useState<User | null>(null);
+    const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
+    const [view, setView] = useState<ViewType>('table');
+    const [allTenants, setAllTenants] = useState<Map<string, string>>(new Map());
+
+    const { toast } = useToast();
+
+    const fetchUsers = useCallback(async () => {
+        setLoading(true);
+        let usersData;
+        if (tenantId) {
+            usersData = await db.getUsersByTenant(tenantId);
+        } else {
+            usersData = await db.getSuperAdmins();
+        }
+
+        if (showTenantColumn) {
+            const tenants = await db.getAll('tenants');
+            const tenantMap = new Map(tenants.map(t => [t.id, t.name]));
+            setAllTenants(tenantMap);
+        }
+
+        setUsers(usersData);
+        setLoading(false);
+    }, [tenantId, showTenantColumn]);
+
+    useEffect(() => {
+        fetchUsers();
+    }, [fetchUsers]);
+
+    const openUserSheet = (mode: UserSheetMode, user?: User) => {
+        setUserSheetState({ open: true, mode, user });
+        if (mode === 'edit' && user) {
+            setUserFormData({ ...user, password: '' });
+        } else {
+            setUserFormData({...defaultUserFormData, tenantId});
+        }
+    };
+
+    const closeUserSheet = () => {
+        setUserSheetState({ open: false, mode: 'add' });
+        setUserFormData(defaultUserFormData);
+    };
+
+    const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
+        setUserFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleUserSheetSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
+            toast({ variant: 'destructive', title: "Missing Fields", description: "Please fill out all required fields." });
+            return;
+        }
+
+        const userData: Partial<User> = {
+            firstName: userFormData.firstName,
+            lastName: userFormData.lastName,
+            email: userFormData.email,
+            phone: userFormData.phone,
+            role: userFormData.role,
+            status: userFormData.status,
+            tenantId: userFormData.tenantId,
+        };
+
+        if (userFormData.password) {
+            userData.password = userFormData.password;
+        }
+
+        if (userSheetState.mode === 'add') {
+            if (!userFormData.password) {
+                toast({ variant: 'destructive', title: "Password Required", description: "Please enter or generate a password for the new user." });
+                return;
+            }
+            await db.addOrUpdate('users', {
+                id: crypto.randomUUID(),
+                ...userData
+            } as User);
+            toast({ title: "User Added", description: `${userData.firstName} has been added.` });
+        } else if (userSheetState.mode === 'edit' && userFormData.id) {
+            await db.addOrUpdate('users', {
+                id: userFormData.id,
+                ...userData
+            } as User);
+            toast({ title: "User Updated", description: `${userData.firstName}'s profile has been updated.` });
+        }
+
+        closeUserSheet();
+        fetchUsers();
+    };
+
+    const confirmDeleteItem = (user: User) => {
+        setItemToDelete(user);
+        setDeleteConfirmationInput('');
+    };
+
+    const handleDeleteItem = async () => {
+        if (!itemToDelete) return;
+        await db.deleteById('users', itemToDelete.id);
+        toast({
+            title: 'User Deleted',
+            description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently deleted.`,
+        });
+        fetchUsers();
+        setItemToDelete(null);
+        setDeleteConfirmationInput('');
+    };
+
+    const UserActions = ({ user }: { user: User }) => (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => openUserSheet('edit', user)}>
+                    <Edit className="mr-2 h-4 w-4" /> Edit
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => confirmDeleteItem(user)}>
+                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+
+    const renderGrid = () => (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {users.map(user => (
+                <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow">
+                    <CardHeader className="flex-grow cursor-pointer" onClick={() => openUserSheet('edit', user)}>
+                        <div className="flex items-start justify-between">
+                             <div>
+                                <CardTitle>{user.firstName} {user.lastName}</CardTitle>
+                                <CardDescription>{user.email}</CardDescription>
+                            </div>
+                            <UserActions user={user} />
+                        </div>
+                    </CardHeader>
+                    <CardContent className="flex-grow">
+                         <div className="flex items-center gap-4">
+                            <Badge variant="outline">{user.role}</Badge>
+                            <Badge variant={user.status === 'Active' ? 'secondary' : 'destructive'}>{user.status}</Badge>
+                        </div>
+                        {showTenantColumn && user.tenantId && allTenants.get(user.tenantId) && (
+                            <p className="text-sm text-muted-foreground mt-2">
+                                Client: {allTenants.get(user.tenantId)}
+                            </p>
+                        )}
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    );
+
+    const renderTable = () => (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    {showTenantColumn && <TableHead>Client</TableHead>}
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {users.map(user => (
+                    <TableRow key={user.id}>
+                        <TableCell className="font-medium cursor-pointer" onClick={() => openUserSheet('edit', user)}>{user.firstName} {user.lastName}</TableCell>
+                        <TableCell>{user.email}</TableCell>
+                        {showTenantColumn && <TableCell>{user.tenantId ? allTenants.get(user.tenantId) || 'N/A' : 'N/A'}</TableCell>}
+                        <TableCell>{user.role}</TableCell>
+                        <TableCell>
+                            <Badge variant={user.status === 'Active' ? 'secondary' : 'destructive'} className="capitalize">{user.status}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                            <UserActions user={user} />
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+     const LoadingSkeleton = () => (
+        view === 'grid' ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Card key={i}><CardHeader><Skeleton className="h-5 w-3/4" /><Skeleton className="h-4 w-1/2 mt-1" /></CardHeader><CardContent><Skeleton className="h-5 w-20" /></CardContent></Card>
+                ))}
+            </div>
+        ) : (
+            <Table>
+                <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
+                <TableBody>
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <TableRow key={i}><TableCell><Skeleton className="h-5 w-24" /></TableCell><TableCell><Skeleton className="h-5 w-32" /></TableCell><TableCell><Skeleton className="h-5 w-16" /></TableCell><TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell><TableCell><Skeleton className="h-8 w-8 ml-auto" /></TableCell></TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        )
+    );
+
+    return (
+        <div className="container mx-auto p-4 md:p-8">
+            <div className="flex items-center justify-between mb-8">
+                <div>
+                    <h1 className="text-3xl font-bold">{title}</h1>
+                    <p className="text-muted-foreground">{description}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                        <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
+                        <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
+                    </div>
+                    <Button onClick={() => openUserSheet('add')}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> New User
+                    </Button>
+                </div>
+            </div>
+
+            {loading ? <LoadingSkeleton /> : (users.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
+                    <Users className="h-12 w-12 text-muted-foreground" />
+                    <h2 className="text-xl font-semibold mt-4">No Users Found</h2>
+                    <p className="text-muted-foreground mt-2">Get started by creating the first user.</p>
+                    <Button className="mt-4" onClick={() => openUserSheet('add')}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Create User
+                    </Button>
+                </div>
+            ) : (view === 'grid' ? renderGrid() : renderTable()))}
+
+            <Sheet open={userSheetState.open} onOpenChange={(open) => !open && closeUserSheet()}>
+                <SheetContent className="sm:max-w-md">
+                    <SheetHeader>
+                        <SheetTitle>{userSheetState.mode === 'add' ? 'Add New User' : 'Edit User'}</SheetTitle>
+                    </SheetHeader>
+                    <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="user-firstname">First Name</Label>
+                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} required />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="user-lastname">Last Name</Label>
+                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} required />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="user-email">Email</Label>
+                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="user-phone">Phone Number</Label>
+                            <Input id="user-phone" value={userFormData.phone || ''} onChange={e => handleUserFormChange('phone', e.target.value)} />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Role</Label>
+                                <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Author">Author</SelectItem>
+                                        <SelectItem value="Admin">Admin</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Status</Label>
+                                <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Active">Active</SelectItem>
+                                        <SelectItem value="Suspended">Suspended</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <Separator />
+                        <div className="space-y-4">
+                            <h3 className="text-md font-medium flex items-center gap-2"><KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}</h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="user-password">New Password</Label>
+                                <div className="flex gap-2">
+                                    <Input id="user-password" type="text" value={userFormData.password || ''} onChange={e => handleUserFormChange('password', e.target.value)} placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} />
+                                    <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
+                                        <RefreshCw className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                        <SheetFooter className="pt-6">
+                            <Button variant="outline" type="button" onClick={closeUserSheet}>Cancel</Button>
+                            <Button type="submit">Save</Button>
+                        </SheetFooter>
+                    </form>
+                </SheetContent>
+            </Sheet>
+
+            <AlertDialog open={!!itemToDelete} onOpenChange={() => setItemToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2"><AlertTriangle className="text-destructive" /> Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the user "{itemToDelete?.firstName} {itemToDelete?.lastName}".
+                            <br /><br />
+                            To confirm, please type <strong>delete</strong> in the box below.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <Input value={deleteConfirmationInput} onChange={(e) => setDeleteConfirmationInput(e.target.value)} placeholder="delete" className="my-2" autoFocus />
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setItemToDelete(null)}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={handleDeleteItem} disabled={deleteConfirmationInput.toLowerCase() !== 'delete'}>
+                            Delete Forever
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
+    );
+}

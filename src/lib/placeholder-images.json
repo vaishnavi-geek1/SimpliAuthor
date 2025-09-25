@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "template-standard-image",
+      "description": "A placeholder for the standard lesson template",
+      "imageUrl": "https://picsum.photos/seed/1/1200/600",
+      "imageHint": "education learning"
+    },
+    {
+      "id": "dashboard-welcome",
+      "description": "A welcome image for the dashboard",
+      "imageUrl": "https://picsum.photos/seed/welcome/1200/600",
+      "imageHint": "workspace creative"
+    }
+  ]
+}
