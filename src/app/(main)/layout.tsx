@@ -2,7 +2,7 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import { SidebarProvider, Sidebar, SidebarInset, SidebarContent } from '@/components/ui/sidebar';
+import { SidebarContainer, SidebarContent as CustomSidebarContent, SidebarMobile } from '@/components/custom/Sidebar';
 import { CourseExplorer } from '@/components/course-forge/course-explorer';
 import { AppHeader } from '@/components/course-forge/header';
 import { seedData } from '@/lib/db';
@@ -19,6 +19,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
   const [user, setUser] = useLocalStorage<User | null>('user', null);
   const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     async function initialize() {
@@ -74,25 +75,28 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   }
   
   return (
-    <SidebarProvider>
-      <div className="flex h-screen w-full flex-col bg-background">
-        <AppHeader />
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar collapsible="icon" className="border-r">
-            <SidebarContent>
-              <CourseExplorer />
-            </SidebarContent>
-          </Sidebar>
-          <SidebarInset className="flex flex-col">
-            <div className="overflow-auto">
-              <main>
-                {children}
-              </main>
-              <AppFooter />
-            </div>
-          </SidebarInset>
+    <div className="flex h-screen w-full flex-col bg-background">
+      <AppHeader onOpenSidebar={() => setMobileOpen(true)} />
+      <div className="flex flex-1 overflow-hidden">
+        <SidebarContainer className="w-64">
+          <CustomSidebarContent>
+            <CourseExplorer />
+          </CustomSidebarContent>
+        </SidebarContainer>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="overflow-auto">
+            <main>
+              {children}
+            </main>
+            <AppFooter />
+          </div>
         </div>
       </div>
-    </SidebarProvider>
+      <SidebarMobile open={mobileOpen} onOpenChange={setMobileOpen}>
+        <CustomSidebarContent>
+          <CourseExplorer />
+        </CustomSidebarContent>
+      </SidebarMobile>
+    </div>
   );
 }
