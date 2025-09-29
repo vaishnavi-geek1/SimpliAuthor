@@ -1,4 +1,5 @@
-import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api-client';
+import { apiGet, apiPost, apiPut, apiDelete, API_BASE_URL } from '@/lib/api-client';
+import { getAuthTokenCookie } from '@/lib/auth';
 
 export type CourseDto = {
   id: string;
@@ -35,16 +36,149 @@ export async function listCoursesPaged(params: ListCoursesParams = {}): Promise<
   return { items, total: wrapper?.count };
 }
 
+type CourseByIdResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: CourseDto;
+};
+
+export async function getCourseById(id: string): Promise<CourseDto | null> {
+  const wrapper = await apiGet<CourseByIdResponse>(`/courses/${id}`);
+  return (wrapper && (wrapper as any).data) ? (wrapper as any).data as CourseDto : null;
+}
+
 export async function createCourse(payload: Partial<CourseDto>): Promise<CourseDto> {
   return apiPost<CourseDto>('/courses', payload);
 }
 
 export async function updateCourse(id: string, payload: Partial<CourseDto>): Promise<CourseDto> {
+  // Legacy JSON updater (kept for compatibility if needed)
   return apiPut<CourseDto>(`/courses/${id}`, payload);
+}
+
+export type UpdateCourseQueryArgs = {
+  id: string;
+  title?: string;
+  description?: string;
+  status?: string;
+  language?: string;
+};
+
+// Preferred: send text fields as query parameters with empty/missing body
+export async function updateCourseWithQuery(args: UpdateCourseQueryArgs): Promise<CourseDto | void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const qs = new URLSearchParams();
+  if (typeof args.title === 'string') qs.set('title', args.title);
+  if (typeof args.description === 'string') qs.set('description', args.description);
+  if (typeof args.status === 'string') qs.set('status', args.status);
+  if (typeof args.language === 'string') qs.set('language', args.language);
+
+  const url = `${API_BASE_URL}/api/courses/${args.id}${qs.toString() ? `?${qs.toString()}` : ''}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+
+  return res.json();
 }
 
 export async function deleteCourse(id: string): Promise<{ success: boolean } | void> {
   return apiDelete<{ success: boolean }>(`/courses/${id}`);
 }
 
+
+export async function cloneCourse(id: string): Promise<CourseDto | void> {
+  // Some backends ignore body, send empty object for compatibility
+  return apiPost<CourseDto>(`/courses/${id}/clone`, {});
+}
+
+export type CreateCourseArgs = {
+  title: string;
+  description?: string;
+  language?: string; // e.g., 'en'
+  status?: string; // default ACTIVE
+  profileImageFile?: File | null;
+};
+
+export async function createCourseMultipart(args: CreateCourseArgs): Promise<CourseDto | void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const title = args.title;
+  const description = args.description ?? '';
+  const language = args.language ?? 'en';
+  const status = args.status ?? 'ACTIVE';
+
+  const qs = new URLSearchParams({ title, description, language, status });
+  const form = new FormData();
+  if (args.profileImageFile) {
+    form.append('profileImage', args.profileImageFile);
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/courses?${qs.toString()}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+
+  return res.json();
+}
+
+export type UpdateCourseArgs = {
+  id: string;
+  title?: string;
+  description?: string;
+  language?: string;
+  status?: string;
+  profileImageFile?: File | null;
+};
+
+export async function updateCourseMultipart(args: UpdateCourseArgs): Promise<CourseDto | void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const qs = new URLSearchParams();
+  if (typeof args.title === 'string') qs.set('title', args.title);
+  if (typeof args.description === 'string') qs.set('description', args.description);
+  if (typeof args.language === 'string') qs.set('language', args.language);
+  if (typeof args.status === 'string') qs.set('status', args.status);
+
+  const form = new FormData();
+  if (args.profileImageFile) {
+    form.append('profileImage', args.profileImageFile);
+  }
+
+  const url = `${API_BASE_URL}/api/courses/${args.id}${qs.toString() ? `?${qs.toString()}` : ''}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+
+  return res.json();
+}
 

@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import * as db from '@/lib/db';
+import { useCourseById, useUpdateCourse, useUpdateCourseMultipart, useUpdateCourseWithQuery } from '@/hooks/use-courses';
 import { Course, Module, Lesson, Template, GeneratedLesson, User } from '@/types/course';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -72,12 +73,13 @@ export default function CourseDetailPage() {
   const [modules, setModules] = useState<PopulatedModule[]>([]);
   const [lessonTemplates, setLessonTemplates] = useState<Template[]>([]);
   const [loading, setLoading] = useState(true);
-  const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+  const [lessonToDelete, setLessonToDelete] = useState<any>(null);
   
   const [sheetState, setSheetState] = useState<SheetState>({ open: false, type: null });
   const [newItemTitle, setNewItemTitle] = useState('');
   const [newItemDescription, setNewItemDescription] = useState('');
   const [newItemProfileImage, setNewItemProfileImage] = useState<string | undefined>(undefined);
+  const [newItemProfileImageFile, setNewItemProfileImageFile] = useState<File | null>(null);
   
   const [lessonMode, setLessonMode] = useState<LessonCreationMode>('scratch');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('none');
@@ -86,39 +88,47 @@ export default function CourseDetailPage() {
   const [aiImagePrompt, setAiImagePrompt] = useState('');
 
 
+  const { data: apiCourse, isLoading: apiLoading } = useCourseById(typeof courseIdParam === 'string' ? courseIdParam : undefined);
+  const updateCourseMutation = useUpdateCourse();
+  const updateCourseMultipartMutation = useUpdateCourseMultipart();
+  const updateCourseWithQueryMutation = useUpdateCourseWithQuery();
+
   const fetchCourseData = useCallback(async () => {
     if (typeof courseIdParam !== 'string') return;
     setLoading(true);
-    
-    const courseData = await db.getById('courses', courseIdParam);
-    if (courseData) {
-      setCourse(courseData);
-      
-      const moduleData = await db.getModulesByCourse(courseIdParam);
-      const populatedModules = await Promise.all(
-        moduleData.map(async (module) => {
-          const lessons = await db.getLessonsByModule(module.id);
-          return { ...module, lessons };
-        })
-      );
-      setModules(populatedModules);
+
+    // Prefer API course if available, fallback to local DB
+    if (apiCourse) {
+      setCourse(apiCourse as unknown as Course);
+    } else {
+      const courseData = await db.getById('courses', courseIdParam);
+      if (courseData) setCourse(courseData);
     }
-    
+
+    const moduleData = await db.getModulesByCourse(courseIdParam);
+    const populatedModules = await Promise.all(
+      moduleData.map(async (module) => {
+        const lessons = await db.getLessonsByModule(module.id);
+        return { ...module, lessons };
+      })
+    );
+    setModules(populatedModules);
+
     const allTemplates = await db.getAll('templates');
     setLessonTemplates(allTemplates.filter(t => t.type === 'lesson'));
 
     setLoading(false);
-  }, [courseIdParam]);
+  }, [courseIdParam, apiCourse]);
 
   useEffect(() => {
     fetchCourseData();
-  }, [fetchCourseData]);
+  }, [fetchCourseData, apiLoading]);
 
   const handleEditLesson = (lessonId: string) => {
     router.push(`/editor/${lessonId}`);
   };
 
-  const confirmDeleteLesson = (lesson: Lesson) => {
+  const confirmDeleteLesson = (lesson: any) => {
     setLessonToDelete(lesson);
   };
 
@@ -247,17 +257,32 @@ export default function CourseDetailPage() {
             }
             break;
         case 'edit-course':
-            if (course && newItemTitle.trim() && user) {
-                const updatedCourse: Course = {
-                    ...course,
-                    title: newItemTitle,
-                    description: newItemDescription,
-                    profileImage: newItemProfileImage,
-                    updatedAt: new Date().toISOString(),
-                    updatedBy: `${user.firstName} ${user.lastName}`
-                };
-                await db.addOrUpdate('courses', updatedCourse);
-                toast({ title: "Course Updated", description: "The course details have been saved." });
+            if (course && typeof courseIdParam === 'string' && newItemTitle.trim()) {
+                try {
+                    const hasImageFile = Boolean(newItemProfileImageFile);
+                    if (hasImageFile && newItemProfileImageFile) {
+                        await updateCourseMultipartMutation.mutateAsync({
+                            id: courseIdParam,
+                            title: newItemTitle,
+                            description: newItemDescription,
+                            language: course.language,
+                            status: (course as any)?.status,
+                            profileImageFile: newItemProfileImageFile,
+                        });
+                    } else {
+                        // Send title/description/status/language as query params per requirement
+                        await updateCourseWithQueryMutation.mutateAsync({
+                            id: courseIdParam,
+                            title: newItemTitle,
+                            description: newItemDescription,
+                            status: (course as any)?.status,
+                            language: course.language,
+                        });
+                    }
+                    toast({ title: 'Course Updated', description: 'The course details have been saved.' });
+                } catch (error: any) {
+                    toast({ variant: 'destructive', title: 'Update Failed', description: error?.message || 'Unable to update course' });
+                }
             }
             break;
     }
@@ -269,6 +294,7 @@ export default function CourseDetailPage() {
     const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            setNewItemProfileImageFile(file);
             readFileAsDataURL(file).then(dataUrl => {
                 setNewItemProfileImage(dataUrl);
             });
@@ -310,6 +336,7 @@ export default function CourseDetailPage() {
     setNewItemTitle('');
     setNewItemDescription('');
     setNewItemProfileImage(undefined);
+    setNewItemProfileImageFile(null);
     setUploadedFiles([]);
     setLessonMode('scratch');
     setAiImagePrompt('');
@@ -448,7 +475,7 @@ export default function CourseDetailPage() {
                                     <Save className="mr-2 h-4 w-4" /> Save as Template
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => confirmDeleteLesson(lesson)}>
+                                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => confirmDeleteLesson({ ...lesson, moduleId: module.id, blocks: [] } as Lesson)}>
                                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -677,5 +704,3 @@ export default function CourseDetailPage() {
     </div>
   );
 }
-
-    

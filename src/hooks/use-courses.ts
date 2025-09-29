@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, type CourseDto, type ListCoursesParams } from "@/store/feature/api/courses";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs } from "@/store/feature/api/courses";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -9,6 +9,14 @@ export function useCourses() {
   return useQuery({
     queryKey: COURSES_KEY,
     queryFn: () => listCourses(),
+  });
+}
+
+export function useCourseById(id: string | undefined) {
+  return useQuery({
+    queryKey: [...COURSES_KEY, 'byId', id],
+    queryFn: () => id ? getCourseById(id) : Promise.resolve(null),
+    enabled: Boolean(id),
   });
 }
 
@@ -45,6 +53,17 @@ export function useCreateCourse() {
   });
 }
 
+export function useCreateCourseMultipart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "create", "multipart"],
+    mutationFn: createCourseMultipart,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
 export function useUpdateCourse() {
   const qc = useQueryClient();
   return useMutation({
@@ -56,11 +75,44 @@ export function useUpdateCourse() {
   });
 }
 
+export function useUpdateCourseMultipart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "update", "multipart"],
+    mutationFn: (args: UpdateCourseArgs) => updateCourseMultipart(args),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
+export function useUpdateCourseWithQuery() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "update", "query"],
+    mutationFn: (args: UpdateCourseQueryArgs) => updateCourseWithQuery(args),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
 export function useDeleteCourse() {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: ["courses", "delete"],
     mutationFn: (id: string) => deleteCourse(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
+export function useCloneCourse() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "clone"],
+    mutationFn: (id: string) => cloneCourse(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COURSES_KEY });
     },

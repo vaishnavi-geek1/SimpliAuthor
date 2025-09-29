@@ -35,7 +35,7 @@ import { generateImage } from '@/ai/flows/generate-image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { useCoursesInfinite } from '@/hooks/use-courses';
+import { useCoursesInfinite, useDeleteCourse, useCloneCourse, useCreateCourseMultipart } from '@/hooks/use-courses';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 
 type ViewType = 'grid' | 'table';
@@ -56,6 +56,7 @@ export default function CoursesPage() {
   const router = useRouter();
   const { toast } = useToast();
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const profileImageFileRef = useRef<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState('');
   const [user] = useLocalStorage<User | null>('user', null);
@@ -66,6 +67,9 @@ export default function CoursesPage() {
 
   // Infinite API loading
   const infinite = useCoursesInfinite({ size: 12, sortBy: 'createdAt', sortDir: 'desc' });
+  const deleteCourseMutation = useDeleteCourse();
+  const cloneCourseMutation = useCloneCourse();
+  const createCourseMultipartMutation = useCreateCourseMultipart();
 
   const mapDtoToCourse = (dto: any): Course => {
     return {
@@ -154,40 +158,40 @@ export default function CoursesPage() {
         toast({ variant: 'destructive', title: "Title is required" });
         return;
     }
-    
-    const now = new Date().toISOString();
-    const createdBy = `${user.firstName} ${user.lastName}`;
-    const courseBase = {
+    try {
+      await createCourseMultipartMutation.mutateAsync({
         title: newCourseTitle,
         description: newCourseDescription,
-        profileImage: newCourseProfileImage,
+        language: newCourseLanguage === 'English' ? 'en' : newCourseLanguage,
+        status: 'ACTIVE',
+        profileImageFile: profileImageFileRef.current,
+      });
+      toast({ title: 'Course Created', description: `"${newCourseTitle}" has been created.`});
+    } catch (err) {
+      // Fallback to local creation for demo
+      const now = new Date().toISOString();
+      const createdBy = `${user.firstName} ${user.lastName}`;
+      const newCourse: Course = { 
+        id: crypto.randomUUID(), 
+        title: newCourseTitle,
+        description: newCourseDescription,
+        modules: [],
+        status: 'active',
+        tenantId: user.tenantId,
         language: newCourseLanguage,
-        createdBy: createdBy,
-        updatedBy: createdBy,
         createdAt: now,
         updatedAt: now,
-        tenantId: user.tenantId,
-    };
-
-    if (selectedTemplateId !== 'none') {
-        const template = templates.find(t => t.id === selectedTemplateId);
-        if (template) {
-            await db.createCourseFromTemplate(courseBase, template);
-            toast({ title: 'Course Created', description: `New course created from "${template.name}" template.`});
-        }
-    } else {
-        const newCourse: Course = { 
-          id: crypto.randomUUID(), 
-          modules: [],
-          status: 'active',
-          ...courseBase
-        };
-        await db.addOrUpdate('courses', newCourse);
-        toast({ title: 'Course Created', description: `"${newCourse.title}" has been created.`});
+        createdBy,
+        updatedBy: createdBy,
+        profileImage: newCourseProfileImage,
+      };
+      await db.addOrUpdate('courses', newCourse);
+      toast({ title: 'Course Created (local)', description: `"${newCourse.title}" has been created locally.`});
+    } finally {
+      infinite.refetch();
+      setIsSheetOpen(false);
+      profileImageFileRef.current = null;
     }
-
-    fetchCourses();
-    setIsSheetOpen(false);
   };
 
   const confirmDeleteCourse = (course: Course) => {
@@ -198,14 +202,19 @@ export default function CoursesPage() {
   const handleDeleteCourse = async () => {
     if (!courseToDelete) return;
     
-    await db.deleteCoursePermanently(courseToDelete.id);
+    try {
+      await deleteCourseMutation.mutateAsync(courseToDelete.id);
+    } catch (e) {
+      // Fallback to local deletion if API not available
+      try { await db.deleteCoursePermanently(courseToDelete.id); } catch {}
+    }
     toast({
       title: 'Course Deleted',
       description: `"${courseToDelete.title}" has been permanently deleted.`,
     });
     setCourseToDelete(null);
     setDeleteConfirmationInput('');
-    fetchCourses();
+    infinite.refetch();
   };
   
   const handleExport = async (courseId: string, format: 'scorm' | 'pdf' | 'xapi') => {
@@ -237,9 +246,14 @@ export default function CoursesPage() {
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({ title: "Cloning Course...", description: "This may take a moment." });
-      await db.cloneCourse(courseId);
+      try {
+        await cloneCourseMutation.mutateAsync(courseId);
+      } catch (e) {
+        // Fallback to local clone for legacy/demo
+        await db.cloneCourse(courseId);
+      }
       toast({ title: "Course Cloned!", description: "A copy of the course has been created." });
-      fetchCourses();
+      infinite.refetch();
     } catch (error) {
       console.error("Course cloning failed:", error);
       toast({ variant: "destructive", title: "Clone Failed", description: "Could not clone the course."});
@@ -251,7 +265,7 @@ export default function CoursesPage() {
       toast({ title: "Saving as Template...", description: "This may take a moment." });
       await db.saveCourseAsTemplate(courseId);
       toast({ title: "Template Saved!", description: "The course has been saved as a new template." });
-      fetchCourses();
+      infinite.refetch();
     } catch (error) {
       console.error("Failed to save as template:", error);
       toast({ variant: "destructive", title: "Save Failed", description: "Could not save the course as a template." });
@@ -261,6 +275,7 @@ export default function CoursesPage() {
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      profileImageFileRef.current = file;
       const reader = new FileReader();
       reader.onloadend = () => {
         setNewCourseProfileImage(reader.result as string);
@@ -558,7 +573,7 @@ export default function CoursesPage() {
                     rows={3}
                 />
             </div>
-             <div className="grid items-center gap-2">
+             {/* <div className="grid items-center gap-2">
               <Label htmlFor="course-template">Course Template</Label>
                <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
                     <SelectTrigger id="course-template">
@@ -576,7 +591,7 @@ export default function CoursesPage() {
                  <p className="text-xs text-muted-foreground">
                     You can save any course as a template to reuse its structure.
                 </p>
-            </div>
+            </div> */}
              <div className="grid items-center gap-2">
                 <Label htmlFor="course-language">Language</Label>
                 <Select value={newCourseLanguage} onValueChange={setNewCourseLanguage}>
