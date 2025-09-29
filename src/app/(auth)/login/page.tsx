@@ -34,6 +34,8 @@ export default function LoginPage() {
       const token = (res as any).token || (res as any).accessToken;
       if (token) {
         setToken(token);
+        // Set cookie for middleware and API client
+        document.cookie = `authToken=${encodeURIComponent(token)}; path=/; SameSite=Lax`;
       }
       setRole(role);
       router.push("/");
