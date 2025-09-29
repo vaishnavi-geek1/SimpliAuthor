@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+// Public routes that do not require auth
+const PUBLIC_PATHS = [
+  '/login',
+  '/register',
+  '/favicon.ico',
+  '/_next',
+  '/api/health',
+];
+
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
+}
+
+export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  const hasToken = Boolean(req.cookies.get('authToken')?.value);
+
+  // If user is authenticated and tries to access auth pages, redirect to home
+  if (hasToken && (pathname === '/login' || pathname === '/register')) {
+    const url = new URL('/', req.url);
+    return NextResponse.redirect(url);
+  }
+
+  if (isPublicPath(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (!hasToken) {
+    const loginUrl = new URL('/login', req.url);
+    loginUrl.searchParams.set('redirectTo', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|api/health).*)',
+  ],
+};
+
+

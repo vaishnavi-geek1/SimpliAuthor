@@ -13,14 +13,81 @@ export class ApiError extends Error {
   }
 }
 
+export async function apiGet<TResponse = unknown>(path: string, init?: RequestInit): Promise<TResponse> {
+  const authHeader = getAuthHeader();
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+    method: 'GET',
+    headers: {
+      ...(authHeader ? { Authorization: authHeader } : {}),
+      ...(init && init.headers ? init.headers : {}),
+    },
+    ...init,
+  });
+
+  const text = await res.text();
+  const data = safeParseJson(text);
+
+  if (!res.ok) {
+    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    throw new ApiError(String(message), res.status, data);
+  }
+  return data as TResponse;
+}
+
 export async function apiPost<TResponse = unknown>(path: string, body: JsonValue, init?: RequestInit): Promise<TResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/${path}`, {
+  const authHeader = getAuthHeader();
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...(authHeader ? { Authorization: authHeader } : {}),
       ...(init && init.headers ? init.headers : {}),
     },
     body: body != null ? JSON.stringify(body) : undefined,
+    ...init,
+  });
+
+  const text = await res.text();
+  const data = safeParseJson(text);
+
+  if (!res.ok) {
+    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    throw new ApiError(String(message), res.status, data);
+  }
+  return data as TResponse;
+}
+
+export async function apiPut<TResponse = unknown>(path: string, body: JsonValue, init?: RequestInit): Promise<TResponse> {
+  const authHeader = getAuthHeader();
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(authHeader ? { Authorization: authHeader } : {}),
+      ...(init && init.headers ? init.headers : {}),
+    },
+    body: body != null ? JSON.stringify(body) : undefined,
+    ...init,
+  });
+
+  const text = await res.text();
+  const data = safeParseJson(text);
+
+  if (!res.ok) {
+    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    throw new ApiError(String(message), res.status, data);
+  }
+  return data as TResponse;
+}
+
+export async function apiDelete<TResponse = unknown>(path: string, init?: RequestInit): Promise<TResponse> {
+  const authHeader = getAuthHeader();
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+    method: 'DELETE',
+    headers: {
+      ...(authHeader ? { Authorization: authHeader } : {}),
+      ...(init && init.headers ? init.headers : {}),
+    },
     ...init,
   });
 
@@ -40,6 +107,13 @@ function safeParseJson(text: string): any {
   } catch {
     return text;
   }
+}
+
+function getAuthHeader(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|; )authToken=([^;]*)/);
+  const token = match ? decodeURIComponent(match[1]) : null;
+  return token ? `Bearer ${token}` : null;
 }
 
 
