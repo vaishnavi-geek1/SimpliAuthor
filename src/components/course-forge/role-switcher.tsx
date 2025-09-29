@@ -6,6 +6,7 @@ import type { User, UserRole } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clearAllAuthCookies } from '@/lib/auth';
 
 
 export function RoleSwitcher() {
@@ -18,6 +19,7 @@ export function RoleSwitcher() {
     // By setting role to null, the layout effect will trigger redirection to login
     setRole(null);
     setUser(null);
+    clearAllAuthCookies();
     router.push('/login');
   }
 

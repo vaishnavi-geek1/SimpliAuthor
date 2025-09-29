@@ -7,14 +7,15 @@ import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+// import { Label } from '@/components/ui/label';
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UploadCloud, Loader2, FileArchive, CheckCircle, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
 import { exportToScorm12 } from '@/lib/scorm';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
+import { useScormConvert } from '@/hooks/use-scorm';
 import {
   Tooltip,
   TooltipContent,
@@ -25,110 +26,96 @@ import {
 export default function ScormCreatorPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [courseTitle, setCourseTitle] = useState('');
-    const [courseLanguage, setCourseLanguage] = useState('English');
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
     const [user] = useLocalStorage<User | null>('user', null);
     const router = useRouter();
+    const scormConvert = useScormConvert();
+
+
+    const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
+    const ALLOWED_EXTENSIONS = ['pdf', 'pptx', 'mp4', 'avi', 'mov'];
+    const isAllowedFile = (file: File) => {
+        const ext = file.name.split('.').pop()?.toLowerCase() || '';
+        return ALLOWED_EXTENSIONS.includes(ext) && file.size <= MAX_FILE_SIZE_BYTES;
+    };
 
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
-        setUploadedFiles(files);
+        const validFiles = files.filter(isAllowedFile);
+
+        if (validFiles.length !== files.length) {
+            const rejected = files.filter(f => !isAllowedFile(f));
+            const reason = rejected.some(f => f.size > MAX_FILE_SIZE_BYTES)
+                ? 'One or more files exceed 100MB.'
+                : 'Unsupported format. Allowed: PDF, PPTX, MP4, AVI, MOV.';
+            toast({ variant: 'destructive', title: 'Some files were rejected', description: reason });
+        }
+
+        setUploadedFiles(validFiles);
         setGeneratedCourseId(null);
-        if (files.length > 0 && !courseTitle) {
+        if (validFiles.length > 0 && !courseTitle) {
             // Use the first file name as a default course title, removing the extension
-            setCourseTitle(files[0].name.replace(/\.[^/.]+$/, ""));
+            setCourseTitle(validFiles[0].name.replace(/\.[^/.]+$/, ""));
         }
     };
-    
-    const readFileAsDataURL = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
-            reader.readAsDataURL(file);
-        });
-    };
+
 
     const handleGenerateCourse = async () => {
-        if (!user || uploadedFiles.length === 0 || !courseTitle.trim()) {
+        if (uploadedFiles.length === 0) {
             toast({
                 variant: 'destructive',
-                title: 'Missing Information',
-                description: 'Please provide a course title and at least one file to generate the course.',
+                title: 'No file selected',
+                description: 'Please add at least one file to convert.',
             });
             return;
         }
 
-        setIsGenerating(true);
-        setGeneratedCourseId(null);
-        
         try {
-            toast({ title: 'Processing Documents...', description: 'Reading and preparing your files for the AI.' });
-            const fileDataUris = await Promise.all(uploadedFiles.map(readFileAsDataURL));
-            
-            toast({ title: 'Generating Lesson Content...', description: 'The AI is creating your course. This may take a few moments.' });
-            const generatedLesson: GeneratedLesson = await generateLessonFromDocument({ fileDataUris });
-            
-            toast({ title: 'Assembling Your Course...', description: 'Finalizing the course structure.' });
-
-            const now = new Date().toISOString();
-            const createdBy = `${user.firstName} ${user.lastName}`;
-
-            // Create a new course
-            const newCourseId = crypto.randomUUID();
-            const newCourse: Course = {
-                id: newCourseId,
-                title: courseTitle,
-                description: `A course generated from the uploaded documents about ${generatedLesson.title}.`,
-                modules: [],
-                status: 'active',
-                tenantId: user.tenantId,
-                language: courseLanguage,
-                createdAt: now,
-                updatedAt: now,
-                createdBy,
-                updatedBy: createdBy,
-            };
-            await db.addOrUpdate('courses', newCourse);
-
-            // Create a new module for the course
-            const newModuleId = crypto.randomUUID();
-            const newModule = {
-                id: newModuleId,
-                courseId: newCourseId,
-                title: generatedLesson.title || 'Generated Module',
-                lessons: [],
-            };
-            await db.addOrUpdate('modules', newModule);
-
-            // Create the lesson from the generated content
-            const newLesson: Lesson = {
-                id: crypto.randomUUID(),
-                moduleId: newModuleId,
-                title: generatedLesson.title,
-                blocks: generatedLesson.blocks.map(b => ({ ...b, id: crypto.randomUUID() })),
-            };
-            await db.addOrUpdate('lessons', newLesson);
-            
-            setGeneratedCourseId(newCourseId);
-            toast({ 
-                title: "Course Generated Successfully!", 
-                description: `"${courseTitle}" is ready. You can now download it or edit it further.`
-            });
-
-        } catch (error) {
-            console.error('Course generation failed:', error);
-            toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the course. Please try again.' });
+            setIsGenerating(true);
+            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: 'SCORM_1.2' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const baseName = (courseTitle || uploadedFiles[0].name.replace(/\.[^/.]+$/, ''));
+            a.download = `${baseName || 'course'}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            toast({ title: 'SCORM package ready', description: 'Your download should start automatically.' });
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Conversion failed', description: error?.message || 'Please try again.' });
         } finally {
             setIsGenerating(false);
         }
     };
     
     const handleDownloadScorm = async () => {
+        // New behavior: if a file is selected, call real API; fallback to legacy local export
+        if (uploadedFiles.length > 0) {
+            try {
+                setIsGenerating(true);
+                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: 'SCORM_1.2' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const baseName = (courseTitle || uploadedFiles[0].name.replace(/\.[^/.]+$/, ''));
+                a.download = `${baseName || 'course'}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e: any) {
+                toast({ variant: 'destructive', title: 'Conversion failed', description: e?.message || 'Please try again.' });
+            } finally {
+                setIsGenerating(false);
+            }
+            return;
+        }
         if (!generatedCourseId) return;
         await exportToScorm12(generatedCourseId);
     };
@@ -163,12 +150,12 @@ export default function ScormCreatorPage() {
                     >
                         <UploadCloud className="h-10 w-10 text-muted-foreground"/>
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">PDF, DOCX, or PPTX files</p>
+                        <p className="text-xs text-muted-foreground">PDF, PPTX, MP4, AVI, or MOV. Max size 100MB.</p>
                         <Input
                             ref={fileInputRef}
                             id="file-upload"
                             type="file"
-                            accept=".pdf,.doc,.docx,.ppt,.pptx"
+                            accept=".pdf,.pptx,.mp4,.avi,.mov"
                             multiple
                             className="hidden"
                             onChange={handleFileChange}
@@ -185,7 +172,7 @@ export default function ScormCreatorPage() {
                 </CardContent>
             </Card>
             
-            {!isFreeUser && (
+            {/* {!isFreeUser && (
                 <Card className="max-w-2xl mx-auto mt-8">
                     <CardHeader>
                         <CardTitle>2. Configure Your Course</CardTitle>
@@ -220,14 +207,14 @@ export default function ScormCreatorPage() {
                         </div>
                     </CardContent>
                 </Card>
-            )}
+            )} */}
 
 
             <div className="max-w-2xl mx-auto mt-8 flex justify-center">
                  <Button 
                     size="lg" 
                     onClick={handleGenerateCourse} 
-                    disabled={isGenerating || uploadedFiles.length === 0 || !courseTitle.trim()}
+                    disabled={isGenerating || uploadedFiles.length === 0}
                 >
                     {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileArchive className="mr-2 h-5 w-5" />}
                     {isGenerating ? 'Generating Course...' : 'Generate SCORM Course'}
