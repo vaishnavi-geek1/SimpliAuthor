@@ -1,0 +1,59 @@
+name: Deploy Node.js App to Windows Server....
+
+on:
+  push:
+    branches:
+      - main   
+
+jobs:
+  deploy:
+    runs-on: [self-hosted]   
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy files to target folder
+        run: |
+          $src = "${{ github.workspace }}"
+          $dest = "D:\Course Forge Application\Frontend"
+
+          # Delete only "src" folder from destination if it exists
+          $srcFolder = Join-Path $dest "src"
+          if (Test-Path $srcFolder) {
+              Remove-Item $srcFolder -Recurse -Force
+              Write-Host "Deleted old src folder from $dest"
+          }
+
+          $nextFolder = Join-Path $dest ".next"
+          if (Test-Path $nextFolder) {
+            Remove-Item $nextFolder -Recurse -Force
+            Write-Host "Deleted old .next folder from $dest"
+          }
+
+          # Copy ALL repo files & folders (including root-level files)
+          Get-ChildItem -Path $src -Force | ForEach-Object {
+              Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force
+          }
+
+          Write-Host "Copied repo files and folders to $dest"
+        shell: powershell
+
+
+      - name: Install dependencies
+        run: |
+          cd "D:\Course Forge Application\Frontend"
+          npm install
+        shell: powershell
+
+      - name: Build application
+        run: |
+          cd "D:\Course Forge Application\Frontend"
+          npm run build 
+        shell: powershell
+
+      - name: Restart service
+        run: |
+          $serviceName = "CourseForgeApp"
+
+          nssm restart $serviceName
+        shell: powershell

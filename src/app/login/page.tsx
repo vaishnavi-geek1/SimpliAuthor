@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -7,6 +8,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
 import { User, Shield, Gem } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -79,6 +81,12 @@ export default function LoginPage() {
               <Button className="w-full" onClick={() => handleLogin('Super Admin')}>Login as Super Admin</Button>
             </CardFooter>
           </Card>
+        </div>
+        <div className="mt-8 text-center text-sm text-muted-foreground">
+          Don't have an account?{' '}
+          <Link href="/register" className="font-semibold text-primary hover:underline">
+            Sign Up
+          </Link>
         </div>
       </div>
     </div>

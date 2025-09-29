@@ -1,0 +1,262 @@
+
+'use client';
+
+import { useState } from 'react';
+import { Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { User } from '@/types/course';
+import * as db from '@/lib/db';
+
+const plansData = [
+    {
+        name: 'FREE for LIFE',
+        price: { monthly: '$0', yearly: '$0' },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'For individuals starting out.',
+        features: [
+            '10 Scrom convertion from pdf, ppt, video and doc',
+            'No Credit card required',
+        ],
+        buttonText: 'Current Plan',
+    },
+    {
+        name: 'FREE TRIAL',
+        price: { monthly: '$0', yearly: '$0' },
+        period: { monthly: '/14 days', yearly: 'for 14 days' },
+        description: 'Try out our Silver plan for free.',
+        features: [
+            'Everything in Silver',
+            'No credit card required',
+            'Full access for 14 days',
+        ],
+        buttonText: 'Start Free Trial',
+    },
+    {
+        name: 'Bronze',
+        price: { monthly: 29, yearly: 29 * 12 * 0.75 },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'For small teams and growing creators.',
+        features: [
+            '10 Courses',
+            'Unlimited Lessons',
+            'Advanced Quiz Types',
+            'Email Support',
+        ],
+        buttonText: 'Choose Bronze',
+    },
+    {
+        name: 'Silver',
+        price: { monthly: 59, yearly: 59 * 12 * 0.75 },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'For established businesses.',
+        features: [
+            'Unlimited Courses',
+            'AI Content Generation',
+            'SCORM & xAPI Exports',
+            'Priority Email Support',
+        ],
+        buttonText: 'Choose Silver',
+        isFeatured: true,
+    },
+    {
+        name: 'Gold',
+        price: { monthly: 99, yearly: 99 * 12 * 0.75 },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'For large-scale operations.',
+        features: [
+            'Everything in Silver',
+            'Custom Branding',
+            'User Roles & Permissions',
+            'API Access',
+        ],
+        buttonText: 'Choose Gold',
+    },
+    {
+        name: 'Diamond',
+        price: { monthly: 199, yearly: 199 * 12 * 0.75 },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'For power users and enterprises.',
+        features: [
+            'Everything in Diamond',
+            'Dedicated Account Manager',
+            'Advanced Analytics',
+            'SSO Integration',
+        ],
+        buttonText: 'Choose Diamond',
+    },
+    {
+        name: 'Platinum',
+        price: { monthly: 399, yearly: 399 * 12 * 0.75 },
+        period: { monthly: '/month', yearly: '/year' },
+        description: 'Ultimate features for industry leaders.',
+        features: [
+            'Everything in Diamond',
+            'White-labeling Options',
+            'Onboarding & Training',
+            '24/7 Premium Support',
+        ],
+        buttonText: 'Choose Platinum',
+    },
+    {
+        name: 'Custom',
+        price: { monthly: "Let's Talk", yearly: "Let's Talk" },
+        period: { monthly: '', yearly: '' },
+        description: 'Tailored solutions for your unique needs.',
+        features: [
+            'Volume Discounts',
+            'Custom Integrations',
+            'Bespoke Feature Development',
+            'Service Level Agreements (SLAs)',
+        ],
+        buttonText: 'Contact Sales',
+    },
+];
+
+type Plan = (typeof plansData)[0];
+
+export default function SubscriptionsPage() {
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const { toast } = useToast();
+  const [user, setUser] = useLocalStorage<User | null>('user', null);
+
+  const handleChoosePlan = (plan: Plan) => {
+    if (plan.name === user?.subscriptionPlan) return;
+    setSelectedPlan(plan);
+  };
+  
+  const handleRequestAccess = async () => {
+    if (!selectedPlan || !user) return;
+    
+    // Update user object in local storage and DB
+    const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
+    await db.addOrUpdate('users', updatedUser);
+    setUser(updatedUser);
+    
+    toast({
+        title: 'Subscription Updated!',
+        description: `You are now on the ${selectedPlan.name} plan.`,
+    });
+
+    setSelectedPlan(null);
+  };
+
+  const getPrice = (price: Plan['price']) => {
+    const value = price[billingCycle];
+    if(typeof value === 'number') {
+        return `$${billingCycle === 'yearly' ? Math.floor(value) : value}`;
+    }
+    return value;
+  }
+
+  return (
+    <div className="container mx-auto p-4 md:p-8">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          Find the Perfect Plan
+        </h1>
+        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+          Choose the plan that's right for you. All plans are flexible and can be customized.
+        </p>
+      </div>
+
+       <div className="flex items-center justify-center gap-4 mb-8">
+        <Label htmlFor="billing-cycle" className={cn(billingCycle === 'monthly' && 'text-primary font-semibold')}>Monthly</Label>
+        <Switch
+            id="billing-cycle"
+            checked={billingCycle === 'yearly'}
+            onCheckedChange={(checked) => setBillingCycle(checked ? 'yearly' : 'monthly')}
+        />
+        <Label htmlFor="billing-cycle" className={cn('flex items-center', billingCycle === 'yearly' && 'text-primary font-semibold')}>
+            Yearly
+            <span className="ml-2 text-xs font-medium text-green-600 bg-green-100 rounded-full px-2 py-0.5">Save 25%</span>
+        </Label>
+    </div>
+
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+        {plansData.map((plan) => {
+          const isCurrent = plan.name === user?.subscriptionPlan;
+          return (
+            <Card key={plan.name} className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted')}>
+                <CardHeader className="flex-grow">
+                <CardTitle>{plan.name}</CardTitle>
+                <CardDescription className="h-10">{plan.description}</CardDescription>
+                <div className="flex items-baseline">
+                    <span className="text-4xl font-bold tracking-tight">{getPrice(plan.price)}</span>
+                    {plan.period[billingCycle] && <span className="ml-1 text-xl font-semibold text-muted-foreground">{plan.period[billingCycle]}</span>}
+                </div>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                <ul className="space-y-4">
+                    {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
+                        <Check className="h-5 w-5 text-green-500" />
+                        <span className="text-muted-foreground">{feature}</span>
+                    </li>
+                    ))}
+                </ul>
+                </CardContent>
+                <CardFooter>
+                <Button 
+                    className="w-full" 
+                    variant={isCurrent ? 'outline' : (plan.isFeatured ? 'default' : 'secondary')}
+                    disabled={isCurrent}
+                    onClick={() => handleChoosePlan(plan)}
+                >
+                    {isCurrent ? 'Current Plan' : plan.buttonText}
+                </Button>
+                </CardFooter>
+            </Card>
+          );
+        })}
+      </div>
+      
+      <Sheet open={!!selectedPlan} onOpenChange={(open) => !open && setSelectedPlan(null)}>
+        <SheetContent side="right" className="sm:max-w-md">
+            <SheetHeader>
+                <SheetTitle>Request Subscription</SheetTitle>
+                <SheetDescription>
+                    Confirm your selection to switch your subscription plan.
+                </SheetDescription>
+            </SheetHeader>
+            {selectedPlan && (
+                <div className="py-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{selectedPlan.name}</CardTitle>
+                             <div className="flex items-baseline">
+                                <span className="text-3xl font-bold tracking-tight">{getPrice(selectedPlan.price)}</span>
+                                {selectedPlan.period[billingCycle] && <span className="ml-1 text-lg font-semibold text-muted-foreground">{selectedPlan.period[billingCycle]}</span>}
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-sm text-muted-foreground">{selectedPlan.description}</p>
+                            <ul className="mt-4 space-y-2">
+                                {selectedPlan.features.map((feature) => (
+                                <li key={feature} className="flex items-start gap-2 text-sm">
+                                    <Check className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <span>{feature}</span>
+                                </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+            <SheetFooter>
+                <Button variant="outline" onClick={() => setSelectedPlan(null)}>Cancel</Button>
+                <Button onClick={handleRequestAccess}>Confirm and Switch</Button>
+            </SheetFooter>
+        </SheetContent>
+      </Sheet>
+
+    </div>
+  );
+}

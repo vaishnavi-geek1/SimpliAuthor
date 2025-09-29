@@ -136,6 +136,7 @@ export interface User {
   status: 'Active' | 'Suspended';
   password?: string;
   avatar?: string;
+  subscriptionPlan?: string;
 }
 
     

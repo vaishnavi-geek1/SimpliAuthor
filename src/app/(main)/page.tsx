@@ -12,10 +12,9 @@ export default function DashboardHome() {
 
     useEffect(() => {
         if (userRole) {
-        
             switch(userRole) {
                 case 'Author':
-                    router.replace('/courses');
+                    router.replace('/author');
                     break;
                 case 'Tenant Admin':
                     router.replace('/tenant-admin');
@@ -40,5 +39,3 @@ export default function DashboardHome() {
     </div>
   );
 }
-
-    
