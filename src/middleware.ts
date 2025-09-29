@@ -21,13 +21,21 @@ export function middleware(req: NextRequest) {
   // If user is authenticated and tries to access auth pages, redirect to home
   if (hasToken && (pathname === '/login' || pathname === '/register')) {
     const redirectTo = req.nextUrl.searchParams.get('redirectTo');
-    const target = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/';
+    // const target = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/';
+    const target = "/author";
     const url = new URL(target, req.url);
     return NextResponse.redirect(url);
   }
 
   if (isPublicPath(pathname)) {
-    return NextResponse.next();
+    const res = NextResponse.next();
+    // Reduce caching issues on auth pages
+    if (pathname === '/login' || pathname === '/register') {
+      res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.headers.set('Pragma', 'no-cache');
+      res.headers.set('Expires', '0');
+    }
+    return res;
   }
 
   if (!hasToken) {

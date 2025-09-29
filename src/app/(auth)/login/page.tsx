@@ -16,7 +16,7 @@ import { User, Shield, Gem } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLogin } from "@/hooks/use-login";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { setAuthTokenCookie } from "@/lib/auth";
 
 export default function LoginPage() {
@@ -25,6 +25,18 @@ export default function LoginPage() {
   const [, setToken] = useLocalStorage<string | null>("authToken", null);
   const [error, setError] = useState<string | null>(null);
   const login = useLogin();
+
+  // If already authenticated, redirect away from login (handles back button cache)
+  useEffect(() => {
+    const cookieMatch = typeof document !== 'undefined' ? document.cookie.match(/(?:^|; )authToken=([^;]*)/) : null;
+    const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
+    const tokenLocal = (() => { try { return localStorage.getItem('authToken'); } catch { return null; } })();
+    if (tokenCookie || tokenLocal) {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get('redirectTo');
+      router.replace(redirectTo && redirectTo.startsWith('/') ? redirectTo : '/');
+    }
+  }, [router]);
 
   const handleApiLogin = async (role: UserRole) => {
     setError(null);
