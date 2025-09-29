@@ -17,7 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLogin } from "@/hooks/use-login";
 import { useEffect, useState } from "react";
-import { setAuthTokenCookie } from "@/lib/auth";
+import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,12 +43,12 @@ export default function LoginPage() {
     const email = role === "Tenant Admin" ? "tenant@example.com" : "guest@example.com";
     const password = "password";
     try {
-      const res:any = await login.mutateAsync({ email, password });
+      const res: any = await login.mutateAsync({ email, password });
       const token = res.data.token;
       if (token) {
         setToken(token);
-        // Set cookie for middleware and API client
         setAuthTokenCookie(token);
+        setWorkspaceDataCookie(res.data);
       }
       setRole(role);
       router.push("/");
@@ -156,14 +156,14 @@ export default function LoginPage() {
             <CardFooter>
               <Button
                 className="w-full"
-                onClick={() => {}}
+                onClick={() => { }}
                 disabled
               >
                 Login as Super Admin
               </Button>
-        {error ? (
-          <p className="mt-6 text-center text-sm text-red-600">{error}</p>
-        ) : null}
+              {error ? (
+                <p className="mt-6 text-center text-sm text-red-600">{error}</p>
+              ) : null}
             </CardFooter>
           </Card>
         </div>
