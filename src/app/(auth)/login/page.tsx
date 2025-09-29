@@ -17,6 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLogin } from "@/hooks/use-login";
 import { useState } from "react";
+import { setAuthTokenCookie } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,12 +31,12 @@ export default function LoginPage() {
     const email = role === "Tenant Admin" ? "tenant@example.com" : "guest@example.com";
     const password = "password";
     try {
-      const res = await login.mutateAsync({ email, password });
-      const token = (res as any).token || (res as any).accessToken;
+      const res:any = await login.mutateAsync({ email, password });
+      const token = res.data.token;
       if (token) {
         setToken(token);
         // Set cookie for middleware and API client
-        document.cookie = `authToken=${encodeURIComponent(token)}; path=/; SameSite=Lax`;
+        setAuthTokenCookie(token);
       }
       setRole(role);
       router.push("/");
