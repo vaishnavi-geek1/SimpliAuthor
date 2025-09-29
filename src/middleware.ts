@@ -20,7 +20,9 @@ export function middleware(req: NextRequest) {
 
   // If user is authenticated and tries to access auth pages, redirect to home
   if (hasToken && (pathname === '/login' || pathname === '/register')) {
-    const url = new URL('/', req.url);
+    const redirectTo = req.nextUrl.searchParams.get('redirectTo');
+    const target = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/';
+    const url = new URL(target, req.url);
     return NextResponse.redirect(url);
   }
 
