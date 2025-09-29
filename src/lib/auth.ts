@@ -22,3 +22,15 @@ export function setWorkspaceDataCookie(workspaceData: any, days: number = 7) {
   document.cookie = `workspaceId=${encodeURIComponent(workspaceData?.workspaces[0]?.workspaceId)}; path=/; Max-Age=${maxAge}; SameSite=Lax${isSecure ? '; Secure' : ''}`
   document.cookie = `workspaceType=${encodeURIComponent(workspaceData?.workspaces[0]?.workspaceType)}; path=/; Max-Age=${maxAge}; SameSite=Lax${isSecure ? '; Secure' : ''}`
 }
+
+export function clearWorkspaceCookies() {
+  const names = ['role', 'userId', 'workspaceId', 'workspaceType'];
+  for (const name of names) {
+    document.cookie = `${name}=; path=/; Max-Age=0; SameSite=Lax`;
+  }
+}
+
+export function clearAllAuthCookies() {
+  clearAuthTokenCookie();
+  clearWorkspaceCookies();
+}

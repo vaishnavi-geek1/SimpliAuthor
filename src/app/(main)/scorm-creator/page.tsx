@@ -26,7 +26,6 @@ import {
 export default function ScormCreatorPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [courseTitle, setCourseTitle] = useState('');
-    const [courseLanguage, setCourseLanguage] = useState('English');
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,15 +62,7 @@ export default function ScormCreatorPage() {
             setCourseTitle(validFiles[0].name.replace(/\.[^/.]+$/, ""));
         }
     };
-    
-    const readFileAsDataURL = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
-            reader.readAsDataURL(file);
-        });
-    };
+
 
     const handleGenerateCourse = async () => {
         if (uploadedFiles.length === 0) {

@@ -35,6 +35,7 @@ import { generateImage } from '@/ai/flows/generate-image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCoursesInfinite } from '@/hooks/use-courses';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 
 type ViewType = 'grid' | 'table';
@@ -63,20 +64,40 @@ export default function CoursesPage() {
   const [selectedLanguage, setSelectedLanguage] = useState('all');
   const [selectedCreator, setSelectedCreator] = useState('all');
 
-  const fetchCourses = useCallback(async () => {
-    setLoading(true);
-    const [coursesData, templatesData] = await Promise.all([
-        db.getAll('courses'),
-        db.getAll('templates'),
-    ]);
-    setCourses(coursesData.filter(c => c.status === 'active'));
-    setTemplates(templatesData.filter(t => t.type === 'course'));
-    setLoading(false);
-  }, []);
+  // Infinite API loading
+  const infinite = useCoursesInfinite({ size: 12, sortBy: 'createdAt', sortDir: 'desc' });
+
+  const mapDtoToCourse = (dto: any): Course => {
+    return {
+      id: dto.id,
+      title: dto.title,
+      description: dto.description ?? '',
+      modules: dto.modules ?? [],
+      status: (dto.status || 'active').toString().toLowerCase() === 'active' ? 'active' : 'archived',
+      tenantId: dto.workspaceId,
+      language: dto.language === 'en' ? 'English' : dto.language || 'English',
+      createdAt: dto.createdAt,
+      updatedAt: dto.updatedAt,
+      createdBy: dto.createdBy,
+      updatedBy: dto.updatedBy ?? dto.createdBy,
+      profileImage: undefined,
+    } as unknown as Course;
+  };
 
   useEffect(() => {
-    fetchCourses();
-  }, [fetchCourses]);
+    if (!infinite.data) return;
+    const items = infinite.data.pages.flatMap(p => p.items || []);
+    const mapped = items.map(mapDtoToCourse);
+    setCourses(mapped);
+    setLoading(infinite.isLoading);
+  }, [infinite.data, infinite.isLoading]);
+  useEffect(() => {
+    // Load templates locally (unchanged)
+    (async () => {
+      const templatesData = await db.getAll('templates');
+      setTemplates(templatesData.filter(t => t.type === 'course'));
+    })();
+  }, []);
 
   const { filteredCourses, uniqueLanguages, uniqueCreators } = useMemo(() => {
     const allLanguages = new Set<string>();
@@ -496,7 +517,18 @@ export default function CoursesPage() {
             </Button>
         </div>
       ) : (
-        view === 'grid' ? <CoursesGrid /> : <CoursesTable />
+        <>
+          {view === 'grid' ? <CoursesGrid /> : <CoursesTable />}
+          <div className="flex justify-center mt-6">
+            <Button
+              variant="outline"
+              onClick={() => infinite.fetchNextPage()}
+              disabled={!infinite.hasNextPage || infinite.isFetchingNextPage}
+            >
+              {infinite.isFetchingNextPage ? 'Loading more...' : infinite.hasNextPage ? 'Load more' : 'No more courses'}
+            </Button>
+          </div>
+        </>
       )}
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>

@@ -15,6 +15,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { User, UserRole } from '@/types/course';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clearAllAuthCookies } from '@/lib/auth';
 
 export function UserNav() {
   const [user, setUser] = useLocalStorage<User | null>('user', null);
@@ -24,6 +25,7 @@ export function UserNav() {
   const handleLogout = () => {
     setRole(null);
     setUser(null);
+    clearAllAuthCookies();
     router.push('/login');
   };
 
