@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
+import { WorkspacePremiumType } from '@/utils/enum';
 
 export function CourseExplorer() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -57,7 +58,16 @@ export function CourseExplorer() {
 
   const getVariant = (path: string) => pathname.startsWith(path) && path !== '/' || pathname === path ? 'secondary' : 'ghost';
 
-  const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
+  // Prefer cookie-based workspace type for freemium gating; fallback to previous localStorage-based check
+  const getCookie = (name: string) => {
+    if (typeof document === 'undefined') return null;
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.$?*|{}()\[\]\\\/\+^]/g, '\\$&') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  };
+  const workspaceTypeCookie = getCookie('workspaceType');
+  const isFreeUser = workspaceTypeCookie
+    ? workspaceTypeCookie === WorkspacePremiumType.FREE
+    : false;
 
   const renderAuthorNav = () => (
     <>
