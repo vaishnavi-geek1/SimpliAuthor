@@ -5,8 +5,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, AlertTriangle, Download, Pencil, LayoutDashboard, Users, Building, Settings, Palette, Library, FilePlus } from 'lucide-react';
-import { Course } from '@/types/course';
+import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, AlertTriangle, Download, Pencil, LayoutDashboard, Users, Building, Settings, Palette, Library, FilePlus, FileArchive, Tags } from 'lucide-react';
+import { Course, User } from '@/types/course';
 import * as db from '@/lib/db';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,7 @@ export function CourseExplorer() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [itemToDelete, setItemToDelete] = useState<{ id: string; type: 'course'; title: string } | null>(null);
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
+  const [user] = useLocalStorage<User | null>('user', null);
   const pathname = usePathname();
 
   const fetchData = useCallback(async () => {
@@ -56,34 +57,59 @@ export function CourseExplorer() {
 
   const getVariant = (path: string) => pathname.startsWith(path) && path !== '/' || pathname === path ? 'secondary' : 'ghost';
 
+  const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
+
   const renderAuthorNav = () => (
     <>
-        <Link href="/courses">
-            <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
-                <Book className="mr-2 h-4 w-4" />
-                Courses
-            </Button>
-        </Link>
-         <Link href="/templates">
-            <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
-                <Library className="mr-2 h-4 w-4" />
-                Course Templates
-            </Button>
-        </Link>
-         <Link href="/lesson-templates">
-            <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
-                <FilePlus className="mr-2 h-4 w-4" />
-                Lesson Templates
-            </Button>
-        </Link>
-        <Link href="/file-library">
-            <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
-                <Folder className="mr-2 h-4 w-4" />
-                File Library
+        {!isFreeUser && (
+            <>
+                <Link href="/courses">
+                    <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
+                        <Book className="mr-2 h-4 w-4" />
+                        Courses
+                    </Button>
+                </Link>
+                <Link href="/templates">
+                    <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
+                        <Library className="mr-2 h-4 w-4" />
+                        Course Templates
+                    </Button>
+                </Link>
+                <Link href="/lesson-templates">
+                    <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
+                        <FilePlus className="mr-2 h-4 w-4" />
+                        Lesson Templates
+                    </Button>
+                </Link>
+                <Link href="/file-library">
+                    <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
+                        <Folder className="mr-2 h-4 w-4" />
+                        File Library
+                    </Button>
+                </Link>
+            </>
+        )}
+        <Link href="/scorm-creator">
+            <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
+                <FileArchive className="mr-2 h-4 w-4" />
+                SCORM Creator
             </Button>
         </Link>
     </>
   );
+
+  const getDashboardPath = () => {
+    switch (userRole) {
+        case 'Author':
+            return '/author';
+        case 'Tenant Admin':
+            return '/tenant-admin';
+        case 'Super Admin':
+            return '/super-admin';
+        default:
+            return '/';
+    }
+  }
 
   return (
     <div className="flex h-full flex-col p-2">
@@ -113,6 +139,12 @@ export function CourseExplorer() {
                     User Management
                 </Button>
             </Link>
+             <Link href="/subscriptions">
+                <Button variant={getVariant('/subscriptions')} size="sm" className="w-full justify-start">
+                    <Tags className="mr-2 h-4 w-4" />
+                    Subscriptions
+                </Button>
+            </Link>
             <Link href="/organization-settings">
                 <Button variant={getVariant('/organization-settings')} size="sm" className="w-full justify-start">
                     <Building className="mr-2 h-4 w-4" />
@@ -128,8 +160,8 @@ export function CourseExplorer() {
           </>
         ) : (
             <>
-                <Link href="/">
-                    <Button variant={getVariant('/')} size="sm" className="w-full justify-start">
+                <Link href={getDashboardPath()}>
+                    <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
                         <LayoutDashboard className="mr-2 h-4 w-4" />
                         Dashboard
                     </Button>
@@ -139,7 +171,7 @@ export function CourseExplorer() {
         )}
       </div>
       
-      {archivedCourses.length > 0 && (
+      {!isFreeUser && archivedCourses.length > 0 && (
         <div className="mt-4 pt-4 border-t flex-1 overflow-auto">
           <h2 className="px-2 text-lg font-semibold text-muted-foreground">Archived</h2>
            <Accordion type="multiple" className="w-full">

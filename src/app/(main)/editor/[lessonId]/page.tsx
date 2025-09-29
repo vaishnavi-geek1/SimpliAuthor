@@ -85,9 +85,11 @@ const blockIcons: Record<BlockType, React.ElementType> = {
 function renderBlockPreview(block: Block) {
     switch (block.type) {
         case 'title':
-            return <h2 className="text-xl font-bold truncate">{block.content}</h2>;
+            const titleContent = typeof block.content === 'string' ? block.content : '';
+            return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
         case 'text':
-            return <p className="text-sm text-muted-foreground truncate">{block.content}</p>;
+             const textContent = typeof block.content === 'string' ? block.content : (block.content?.text || '');
+            return <p className="text-sm text-muted-foreground truncate">{textContent}</p>;
         case 'heading-text':
              return (
                 <div>
@@ -1599,5 +1601,3 @@ export default function EditorPage() {
     </div>
   );
 }
-
-    

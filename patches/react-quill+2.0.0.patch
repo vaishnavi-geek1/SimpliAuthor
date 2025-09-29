@@ -1,0 +1,247 @@
+diff --git a/node_modules/react-quill/lib/component.js b/node_modules/react-quill/lib/component.js
+index 9b9a674..5a297e6 100644
+--- a/node_modules/react-quill/lib/component.js
++++ b/node_modules/react-quill/lib/component.js
+@@ -1,5 +1,5 @@
+ 'use strict';
+-var React = require('react');
++var React = require('react');
+ var ReactDOM = require('react-dom');
+ var Quill = require('quill');
+ var PropTypes = require('prop-types');
+@@ -12,7 +12,7 @@ function UnprivilegedEditor(props) {
+ }
+ 
+ var QuillComponent = React.createClass({
+-
++	
+ 	displayName: 'Quill',
+ 
+ 	propTypes: {
+@@ -107,7 +107,7 @@ var QuillComponent = React.createClass({
+ 	},
+ 
+ 	getEditor: function() {
+-		return this.editor;
++		return this.state.editor;
+ 	},
+ 
+ 	getEditingArea: function() {
+@@ -134,24 +134,24 @@ var QuillComponent = React.createClass({
+ 	},
+ 
+ 	instantiateEditor: function(options, modules, formats) {
+-		this.editor = new Quill(
++		var editor = new Quill(
+ 			this.getEditingArea(),
+ 			options
+ 		);
+ 
+ 		if (modules) {
+-			this.editor.options.modules = deepmerge(
+-				Quill.DEFAULTS.modules,
+-				this.editor.options.modules
++			editor.options.modules = deepmerge(
++				Quill.DEFAULTS.modules,
++				editor.options.modules
+ 			);
+ 		}
+ 
+ 		if (formats) {
+-			this.editor.options.formats = deepmerge(
+-				Quill.DEFAULTS.formats,
+-				this.editor.options.formats
++			editor.options.formats = deepmerge(
++				Quill.DEFAULTS.formats,
++				editor.options.formats
+ 			);
+-		}
++		}
++		this.setState({ editor: editor });
+ 	},
+ 
+ 	/*
+@@ -165,22 +165,22 @@ var QuillComponent = React.createClass({
+ 	},
+ 
+ 	hookEditor: function(editor) {
+-		// Expose the editor on change events via a weaker, unprivileged proxy
++		// Expose the editor on change events via a weaker, unprivileged proxy.
+ 		var unprivilegedEditor = this.makeUnprivilegedEditor(editor);
+ 
+-		this.editor.on('editor-change', function(eventName, rangeOrDelta, oldRangeOrDelta, source) {
++		editor.on('editor-change', function(eventName, rangeOrDelta, oldRangeOrDelta, source) {
+ 			if (eventName === 'text-change') {
+-				this.onEditorChange(editor.getHTML(), rangeOrDelta, source, unprivilegedEditor);
++				this.onEditorChange(editor.root.innerHTML, rangeOrDelta, source, unprivilegedEditor);
+ 			} else if (eventName === 'selection-change') {
+ 				this.onEditorChangeSelection(rangeOrDelta, source, unprivilegedEditor);
+ 			}
+ 		}.bind(this));
+ 
+-		this.editor.on('text-change', function(delta, oldDelta, source) {
++		editor.on('text-change', function(delta, oldDelta, source) {
+ 			if (this.onEditorChange) {
+ 				// We keep storing the HTML in the state to force a rerender
+-				this.setState({ value: this.editor.getHTML() });
+-				this.onEditorChange(this.state.value, delta, source, unprivilegedEditor);
++				this.setState({ value: this.getEditor().root.innerHTML });
++				this.onEditorChange(this.state.value, delta, source, this.makeUnprivilegedEditor(this.getEditor()));
+ 			}
+ 		}.bind(this));
+ 
+@@ -188,7 +188,7 @@ var QuillComponent = React.createClass({
+ 		 * the user's caret is.
+ 		 */
+-		this.editor.on('selection-change', function(range, oldRange, source) {
++		editor.on('selection-change', function(range, oldRange, source) {
+ 			if (this.onEditorChangeSelection) {
+ 				this.setState({ selection: range });
+ 				this.onEditorChangeSelection(range, source, unprivilegedEditor);
+@@ -198,11 +198,12 @@ var QuillComponent = React.createClass({
+ 
+ 	setEditorContents: function(editor, value) {
+ 		var sel = this.state.selection;
+-		editor.setHTML(value || '');
++		var el = this.findDOMNode(this);
++		if (el) el.querySelector('.ql-editor').innerHTML = value || '';
+ 		this.setEditorSelection(editor, sel);
+ 	},
+ 
+-	setEditorSelection: function(editor, range) {
++	setEditorSelection: function(editor, range, source) {
+ 		if (range) {
+ 			// Validate bounds before applying.
+ 			var length = editor.getLength();
+@@ -211,7 +212,7 @@ var QuillComponent = React.createClass({
+ 				range.index = Math.max(0, Math.min(range.index, length-1));
+ 				range.length = Math.max(0, Math.min(range.length, (length-1)-range.index));
+ 			}
+-			editor.setSelection(range);
++			editor.setSelection(range, source);
+ 		}
+ 	},
+ 
+@@ -219,7 +220,7 @@ var QuillComponent = React.createClass({
+ 	 * to the editor.
+ 	 */
+ 	getEditorConfig: function() {
+-		return {
++		var config = {
+ 			readOnly: this.props.readOnly,
+ 			theme: this.props.theme,
+ 			// Let Quill set the defaults, if no formats supplied
+@@ -231,6 +232,8 @@ var QuillComponent = React.createClass({
+ 			// Let Quill set the defaults, if no styles supplied
+ 			styles: this.props.styles,
+ 		};
++		//Unless we're in readOnly mode, in which case we shouldn't be a target for clicks.
++		if (!config.readOnly) config.tabindex = this.props.tabindex;
++		return config;
+ 	},
+ 
+ 	/*
+@@ -262,7 +265,7 @@ var QuillComponent = React.createClass({
+ 			// the selection that the user probably intended.
+ 			this.setEditorContents(this.editor, this.state.value);
+ 		} else {
+-			this.setEditorContents(this.editor, this.props.value);
++			this.setEditorContents(this.getEditor(), this.props.value);
+ 		}
+ 	},
+ 
+@@ -274,7 +277,7 @@ var QuillComponent = React.createClass({
+ 		this.instantiateEditor(
+ 			this.getEditorConfig(),
+ 			this.getEditorModules(),
+-			this.getEditorFormats(),
++			this.getEditorFormats()
+ 		);
+ 		this.setEditorContents(this.getEditor(), this.state.value);
+ 		this.hookEditor(this.getEditor());
+@@ -291,15 +294,15 @@ var QuillComponent = React.createClass({
+ 		if (this.props.readOnly !== nextProps.readOnly) {
+ 			this.getEditor().enable(!nextProps.readOnly);
+ 		}
+-		if (this.props.getHTML(this.props.value) !== this.getHTML(nextProps.value)) {
++		if ('value' in nextProps && this.getHTML(this.props.value) !== this.getHTML(nextProps.value)) {
+ 			this.setEditorContents(this.getEditor(), nextProps.value);
+ 		}
+ 		if (JSON.stringify(this.props.modules) !== JSON.stringify(nextProps.modules)) {
+-			this.componentWillUnmount();
+-			this.componentDidMount();
++			this.instantiateEditor(this.getEditorConfig(),this.getEditorModules(),this.getEditorFormats());
++			this.hookEditor(this.getEditor());
+ 		}
+-		if (this.state.selection !== nextState.selection) {
+-			this.setEditorSelection(this.getEditor(), nextState.selection);
++		if (!this.state.selection || !nextState.selection || !rangesEqual(this.state.selection, nextState.selection)) {
++			this.setEditorSelection(this.getEditor(), nextState.selection, 'user');
+ 		}
+ 	},
+ 
+@@ -321,7 +324,7 @@ var QuillComponent = React.createClass({
+ 	},
+ 
+ 	render: function() {
+-		return React.DOM.div({
++		return React.createElement('div', {
+ 			id: this.props.id,
+ 			style: this.props.style,
+ 			className: ['quill', this.props.className].join(' '),
+@@ -331,10 +334,10 @@ var QuillComponent = React.createClass({
+ 				ref: 'editingArea',
+ 				style: this.props.bounds? {
+ 					top: this.props.bounds.top,
+-					bottom: this.props.bounds.bottom,
++					bottom: this.props.bounds.bottom
+ 				} : {},
+-				dangerouslySetInnerHTML: { __html:this.getHTML(this.state.value) }
+-			}),
++				dangerouslySetInnerHTML: { __html: this.getHTML(this.state.value) }
++			}),
+ 			this.props.children
+ 		);
+ 	},
+@@ -342,7 +345,7 @@ var QuillComponent = React.createClass({
+ 	/*
+ 	Calls focus on the editor.
+ 	*/
+-	focus: function() {
++	focus: function(source) {
+ 		this.getEditor().focus();
+ 	},
+ 
+@@ -351,10 +354,15 @@ var QuillComponent = React.createClass({
+ 	*/
+ 	blur: function() {
+ 		this.setEditorSelection(this.getEditor(), null);
+-	}
+-
++	},
++
++	/*
++	Can be used to prevent re-renders if we're doing some heavy processing.
++	*/
++preventUpdate: false
+ });
+ 
+ module.exports = QuillComponent;
+ 
+-var oldFindDOMNode = ReactDOM.findDOMNode;
++ReactDOM.findDOMNode = (component) => {
++	return component.editingArea;
++};
+diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
+index c8d286d..018868f 100644
+--- a/node_modules/react-quill/lib/index.js
++++ b/node_modules/react-quill/lib/index.js
+@@ -2,7 +2,7 @@
+ 
+ var Quill = require('quill');
+ var QuillComponent = require('./component');
+-
++	
+ // Make Quill available in the global scope. It should be a safe operation as
+ // it is not mutated.
+ // TODO: Provide a way not to pollute the global scope.

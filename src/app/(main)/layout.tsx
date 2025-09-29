@@ -2,7 +2,7 @@
 'use client';
 
 import { ReactNode, useEffect, useState } from 'react';
-import { SidebarContainer, SidebarContent as CustomSidebarContent, SidebarMobile } from '@/components/custom/Sidebar';
+import { SidebarProvider, Sidebar, SidebarInset, SidebarContent } from '@/components/ui/sidebar';
 import { CourseExplorer } from '@/components/course-forge/course-explorer';
 import { AppHeader } from '@/components/course-forge/header';
 import { seedData } from '@/lib/db';
@@ -19,7 +19,6 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
   const [user, setUser] = useLocalStorage<User | null>('user', null);
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     async function initialize() {
@@ -28,24 +27,76 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           router.push('/login');
           return;
         }
+        
+        await seedData();
+        
+        let currentUser = user;
 
-        // Fetch a default user based on role for demo purposes
-        if (!user) {
+        if (!currentUser) {
           let users;
           if (userRole === 'Super Admin') {
             users = await db.getSuperAdmins();
-          } else {
+            if (users.length === 0) {
+              const superAdmin: User = { 
+                id: 'super-admin-1', 
+                firstName: 'Super', 
+                lastName: 'Admin', 
+                email: 'super@admin.com', 
+                role: 'Admin', 
+                status: 'Active',
+                subscriptionPlan: 'Platinum'
+              };
+              await db.addOrUpdate('users', superAdmin);
+              users = [superAdmin];
+            }
+          } else { // Tenant Admin or Author
              const tenants = await db.getAll('tenants');
-             if(tenants.length > 0) {
-                users = await db.getUsersByTenant(tenants[0].id);
-                users = users.filter(u => u.role === (userRole === 'Tenant Admin' ? 'Admin' : 'Author'));
+             let tenantId;
+
+             if (tenants.length > 0) {
+                tenantId = tenants[0].id;
+             } else {
+                tenantId = 'default-tenant-1';
+                await db.addOrUpdate('tenants', {
+                    id: tenantId,
+                    name: 'Default Organization',
+                    status: 'active',
+                    billingPlan: 'free',
+                    subdomain: 'default',
+                    primaryContact: { name: 'Admin', email: 'admin@default.com' },
+                    secondaryContact: { name: '', email: '' }
+                });
              }
+             
+             users = await db.getUsersByTenant(tenantId);
+             const roleToFind = userRole === 'Tenant Admin' ? 'Admin' : 'Author';
+             let roleUsers = users.filter(u => u.role === roleToFind);
+
+             if (roleUsers.length === 0) {
+                const defaultUser: User = {
+                    id: `${roleToFind.toLowerCase()}-1`,
+                    tenantId: tenantId,
+                    firstName: roleToFind,
+                    lastName: 'User',
+                    email: `${roleToFind.toLowerCase()}@default.com`,
+                    role: roleToFind,
+                    status: 'Active',
+                    subscriptionPlan: 'FREE for LIFE'
+                };
+                await db.addOrUpdate('users', defaultUser);
+                roleUsers = [defaultUser];
+             }
+             users = roleUsers;
           }
+
           if (users && users.length > 0) {
-            setUser(users[0]);
+            currentUser = users[0];
+            if (!currentUser.subscriptionPlan) {
+              currentUser.subscriptionPlan = 'FREE for LIFE';
+            }
+            setUser(currentUser);
           }
         }
-        await seedData();
       } catch (error) {
         console.error("Failed to seed database or fetch user:", error);
       } finally {
@@ -54,8 +105,8 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
     }
     initialize();
   }, [userRole, router, user, setUser]);
-  // console.log({ isInitialized, userRole, user });
-  if (!isInitialized || !userRole ) {
+
+  if (!isInitialized || !userRole || !user) {
     return (
       <div className="flex h-screen w-full flex-col">
         <div className="flex h-16 items-center border-b bg-background px-4">
@@ -75,28 +126,25 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   }
   
   return (
-    <div className="flex h-screen w-full flex-col bg-background">
-      <AppHeader onOpenSidebar={() => setMobileOpen(true)} />
-      <div className="flex flex-1 overflow-hidden">
-        <SidebarContainer className="w-64">
-          <CustomSidebarContent>
-            <CourseExplorer />
-          </CustomSidebarContent>
-        </SidebarContainer>
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="overflow-auto">
-            <main>
-              {children}
-            </main>
-            <AppFooter />
-          </div>
+    <SidebarProvider>
+      <div className="flex h-screen w-full flex-col bg-background">
+        <AppHeader />
+        <div className="flex flex-1 overflow-hidden">
+          <Sidebar collapsible="icon" className="border-r">
+            <SidebarContent>
+              <CourseExplorer />
+            </SidebarContent>
+          </Sidebar>
+          <SidebarInset className="flex flex-col">
+            <div className="overflow-auto">
+              <main>
+                {children}
+              </main>
+              <AppFooter />
+            </div>
+          </SidebarInset>
         </div>
       </div>
-      <SidebarMobile open={mobileOpen} onOpenChange={setMobileOpen}>
-        <CustomSidebarContent>
-          <CourseExplorer />
-        </CustomSidebarContent>
-      </SidebarMobile>
-    </div>
+    </SidebarProvider>
   );
 }
