@@ -1,9 +1,17 @@
 "use client";
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto } from "@/store/feature/api/lessons";
+import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto, getLessonById, type LessonMetaDto } from "@/store/feature/api/lessons";
 
 const LESSONS_KEY = ["lessons"] as const;
+
+export function useLessonById(id: string | undefined) {
+  return useQuery({
+    queryKey: [...LESSONS_KEY, "byId", id],
+    queryFn: () => (id ? getLessonById(id) : Promise.resolve(null as LessonMetaDto | null)),
+    enabled: Boolean(id),
+  });
+}
 
 export function useLessonsByModule(moduleId: string | undefined) {
   return useQuery({
@@ -52,7 +60,6 @@ export function useDeleteLesson() {
     mutationKey: ["lessons", "delete"],
     mutationFn: ({ id }: { id: string }) => deleteLesson(id),
     onSuccess: (_data, variables) => {
-      // variables contains { id }, but we don't know moduleId; invalidate all lesson lists
       qc.invalidateQueries({ queryKey: LESSONS_KEY });
     },
   });

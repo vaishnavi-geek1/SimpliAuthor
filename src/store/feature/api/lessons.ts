@@ -19,6 +19,14 @@ export type LessonDto = {
   [key: string]: unknown;
 };
 
+export type LessonMetaDto = {
+  id: string;
+  title: string;
+  moduleId?: string;
+  courseId?: string;
+  [key: string]: unknown;
+};
+
 type LessonsByModuleResponse = {
   success: boolean;
   status: number;
@@ -34,6 +42,13 @@ type LessonWrapperResponse = {
   data: LessonDto;
 };
 
+type LessonMetaWrapperResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: LessonMetaDto;
+};
+
 type SaveAsTemplateResponse = {
   success: boolean;
   status: number;
@@ -41,6 +56,13 @@ type SaveAsTemplateResponse = {
   data?: { templateId: string } | null;
   templateId?: string; // some APIs may return at top-level
 };
+
+export async function getLessonById(id: string): Promise<LessonMetaDto | null> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+  const wrapper = await apiGet<LessonMetaWrapperResponse>(`/lessons/${encodeURIComponent(id)}`);
+  return (wrapper as any)?.data ? ((wrapper as any).data as LessonMetaDto) : null;
+}
 
 export async function getLessonsByModuleId(moduleId: string): Promise<LessonDto[]> {
   const token = getAuthTokenCookie();
