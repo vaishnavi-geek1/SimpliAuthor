@@ -215,7 +215,7 @@ export default function LessonTemplatesPage() {
               variant={view === 'grid' ? 'secondary' : 'ghost'}
               size="sm"
               onClick={() => setView('grid')}
-              className="h-8 px-3"
+               className={`h-8 px-3 ${view === 'grid' ? 'bg-blue-100' : ''}`}
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
@@ -223,7 +223,7 @@ export default function LessonTemplatesPage() {
               variant={view === 'table' ? 'secondary' : 'ghost'}
               size="sm"
               onClick={() => setView('table')}
-              className="h-8 px-3"
+              className={`h-8 px-3 ${view === 'table' ? 'bg-blue-100' : ''}`}
             >
               <List className="h-4 w-4" />
             </Button>
