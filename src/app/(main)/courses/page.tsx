@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -304,48 +302,63 @@ export default function CoursesPage() {
 
 
   const CourseActions = ({ course }: { course: Course }) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
-          <MoreHorizontal className="h-4 w-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => handleEditCourse(course.id)}>
-          <BookOpen className="mr-2 h-4 w-4" />
-          Open Course
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleCloneCourse(course.id)}>
-          <Copy className="mr-2 h-4 w-4" />
-          Clone
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => handleSaveAsTemplate(course.id)}>
-            <Save className="mr-2 h-4 w-4" />
-            Save as Template
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <Download className="mr-2 h-4 w-4" />
-            Export
-          </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem>
-              <DropdownMenuItem disabled>PDF</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem 
-          className="text-destructive focus:text-destructive focus:bg-destructive/10"
-          onClick={() => confirmDeleteCourse(course)}
-        >
-          <Trash2 className="mr-2 h-4 w-4" />
-          Delete
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+   <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                
+                {/* 1. Disable Open Course */}
+                <DropdownMenuItem disabled onClick={() => handleEditCourse(course.id)}>
+                    <BookOpen className="mr-2 h-4 w-4" />
+                    Open Course
+                </DropdownMenuItem>
+                
+                <DropdownMenuItem onClick={() => handleCloneCourse(course.id)}>
+                    <Copy className="mr-2 h-4 w-4" />
+                    Clone
+                </DropdownMenuItem>
+                
+                {/* 2. Disable Save as Template */}
+                <DropdownMenuItem disabled onClick={() => handleSaveAsTemplate(course.id)}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save as Template
+                </DropdownMenuItem>
+                
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <Download className="mr-2 h-4 w-4" />
+                        Export
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            
+                            <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem>
+                            
+                            {/* 3. Disable PDF */}
+                            <DropdownMenuItem disabled>PDF</DropdownMenuItem>
+                            
+                            {/* 4. Disable xAPI (.zip) */}
+                            <DropdownMenuItem disabled onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
+                            
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
+                
+                <DropdownMenuSeparator />
+                
+                <DropdownMenuItem 
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                    onClick={() => confirmDeleteCourse(course)}
+                >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Delete
+                </DropdownMenuItem>
+                
+            </DropdownMenuContent>
+        </DropdownMenu>
   );
 
   const CoursesGrid = () => (
@@ -372,14 +385,14 @@ export default function CoursesPage() {
                 <div className="text-xs text-muted-foreground space-y-1">
                     {course.createdBy && course.createdAt && (
                         <div className="flex items-center gap-2">
-                            <UserIcon className="h-3 w-3" />
+                            <UserIcon className="h-9 w-9" />
                             <span>Created by {course.createdBy} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
                         </div>
                     )}
-                    {course.updatedBy && course.updatedAt && (
+                    {course.updatedBy && course.createdAt && (
                         <div className="flex items-center gap-2">
-                            <Edit className="h-3 w-3" />
-                            <span>Modified by {course.updatedBy} {formatDistanceToNow(parseISO(course.updatedAt), { addSuffix: true })}</span>
+                            <Edit className="h-9 w-9" />
+                            <span>Modified by {course.updatedBy} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
                         </div>
                     )}
                 </div>
@@ -459,7 +472,7 @@ export default function CoursesPage() {
                 variant={view === 'grid' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => setView('grid')}
-                className="h-8 px-3"
+                className={`h-8 px-3 ${view === 'grid' ? 'bg-blue-100' : ''}`}
             >
                 <LayoutGrid className="h-4 w-4" />
              </Button>
@@ -467,7 +480,7 @@ export default function CoursesPage() {
                 variant={view === 'table' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => setView('table')}
-                className="h-8 px-3"
+                className={`h-8 px-3 ${view === 'table' ? 'bg-blue-100' : ''}`}
              >
                 <List className="h-4 w-4" />
              </Button>
@@ -700,4 +713,3 @@ export default function CoursesPage() {
   );
 }
 
-    
