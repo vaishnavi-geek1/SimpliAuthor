@@ -660,7 +660,7 @@ export default function CoursesPage() {
                                 <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="upload">Upload</TabsTrigger>
-                                        <TabsTrigger value="generate">Generate</TabsTrigger>
+                                        <TabsTrigger disabled value="generate">Generate</TabsTrigger>
                                     </TabsList>
                                     <TabsContent value="upload" className="pt-2">
                                         <Button type="button" variant="outline" className="w-full" onClick={() => imageInputRef.current?.click()}>
