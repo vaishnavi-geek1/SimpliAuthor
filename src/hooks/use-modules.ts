@@ -1,0 +1,44 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createModule, getModulesByCourseId, updateModule, type ModuleDto } from "@/store/feature/api/modules";
+
+const MODULES_KEY = ["modules"] as const;
+
+export function useModulesByCourse(courseId: string | undefined) {
+  return useQuery({
+    queryKey: [...MODULES_KEY, "byCourse", courseId],
+    queryFn: () => (courseId ? getModulesByCourseId(courseId) : Promise.resolve([] as ModuleDto[])),
+    enabled: Boolean(courseId),
+  });
+}
+
+export function useCreateModule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["modules", "create"],
+    mutationFn: (payload: Omit<ModuleDto, "id">) => createModule(payload),
+    onSuccess: (created) => {
+      if (created?.courseId) {
+        qc.invalidateQueries({ queryKey: [...MODULES_KEY, "byCourse", created.courseId] });
+      } else {
+        qc.invalidateQueries({ queryKey: MODULES_KEY });
+      }
+    },
+  });
+}
+
+export function useUpdateModule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["modules", "update"],
+    mutationFn: ({ id, payload }: { id: string; payload: Partial<ModuleDto> }) => updateModule(id, payload),
+    onSuccess: (updated) => {
+        if (updated?.courseId) {
+            qc.invalidateQueries({ queryKey: [...MODULES_KEY, "byCourse", updated.courseId] });
+          } else {
+            qc.invalidateQueries({ queryKey: MODULES_KEY });
+          }
+    },
+  });
+} 

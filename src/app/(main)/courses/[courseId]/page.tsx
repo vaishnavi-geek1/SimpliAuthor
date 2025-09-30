@@ -2,11 +2,10 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import * as db from '@/lib/db';
 import { useCourseById, useUpdateCourse, useUpdateCourseMultipart, useUpdateCourseWithQuery } from '@/hooks/use-courses';
 import { Course, Module, Lesson, Template, GeneratedLesson, User } from '@/types/course';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,6 +41,8 @@ import {
 } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useModulesByCourse, useCreateModule, useUpdateModule } from '@/hooks/use-modules';
+import { useLessonsByModules, useCreateLessonFromTemplate, useCreateLesson, useDeleteLesson, useCloneLesson, useSaveLessonAsTemplate } from '@/hooks/use-lessons';
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -69,10 +70,8 @@ export default function CourseDetailPage() {
   const courseImageInputRef = useRef<HTMLInputElement>(null);
   const [user] = useLocalStorage<User | null>('user', null);
 
-  const [course, setCourse] = useState<Course | null>(null);
-  const [modules, setModules] = useState<PopulatedModule[]>([]);
-  const [lessonTemplates, setLessonTemplates] = useState<Template[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Course comes from API; modules are derived via useMemo
+  const lessonTemplates: Template[] = [];
   const [lessonToDelete, setLessonToDelete] = useState<any>(null);
   
   const [sheetState, setSheetState] = useState<SheetState>({ open: false, type: null });
@@ -92,37 +91,27 @@ export default function CourseDetailPage() {
   const updateCourseMutation = useUpdateCourse();
   const updateCourseMultipartMutation = useUpdateCourseMultipart();
   const updateCourseWithQueryMutation = useUpdateCourseWithQuery();
+  const { data: apiModules } = useModulesByCourse(typeof courseIdParam === 'string' ? courseIdParam : undefined);
+  const createModuleMutation = useCreateModule();
+  const updateModuleMutation = useUpdateModule();
+  const moduleIds = (apiModules || []).map((m: any) => m.id as string);
+  const lessonsQueries = useLessonsByModules(moduleIds);
+  const createLessonFromTemplateMutation = useCreateLessonFromTemplate();
+  const createLessonMutation = useCreateLesson();
+  const deleteLessonMutation = useDeleteLesson();
+  const cloneLessonMutation = useCloneLesson();
+  const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
 
-  const fetchCourseData = useCallback(async () => {
-    if (typeof courseIdParam !== 'string') return;
-    setLoading(true);
+  const modules = useMemo<PopulatedModule[]>(() => {
+    if (!apiModules || apiModules.length === 0) return [];
+    return (apiModules as any[]).map((m, idx) => {
+      const lessonsResult = lessonsQueries[idx];
+      const lessons = (lessonsResult?.data || []).map((l: any) => ({ id: l.id, title: l.title }));
+      return { id: m.id, courseId: m.courseId, title: m.title, lessons } as PopulatedModule;
+    });
+  }, [apiModules, lessonsQueries]);
 
-    // Prefer API course if available, fallback to local DB
-    if (apiCourse) {
-      setCourse(apiCourse as unknown as Course);
-    } else {
-      const courseData = await db.getById('courses', courseIdParam);
-      if (courseData) setCourse(courseData);
-    }
-
-    const moduleData = await db.getModulesByCourse(courseIdParam);
-    const populatedModules = await Promise.all(
-      moduleData.map(async (module) => {
-        const lessons = await db.getLessonsByModule(module.id);
-        return { ...module, lessons };
-      })
-    );
-    setModules(populatedModules);
-
-    const allTemplates = await db.getAll('templates');
-    setLessonTemplates(allTemplates.filter(t => t.type === 'lesson'));
-
-    setLoading(false);
-  }, [courseIdParam, apiCourse]);
-
-  useEffect(() => {
-    fetchCourseData();
-  }, [fetchCourseData, apiLoading]);
+  const loading = Boolean(apiLoading || (lessonsQueries || []).some((q: any) => q?.isLoading));
 
   const handleEditLesson = (lessonId: string) => {
     router.push(`/editor/${lessonId}`);
@@ -135,7 +124,7 @@ export default function CourseDetailPage() {
   const handleDeleteLesson = async () => {
     if (!lessonToDelete || !lessonToDelete.moduleId) return;
 
-    await db.deleteById('lessons', lessonToDelete.id);
+    await deleteLessonMutation.mutateAsync({ id: lessonToDelete.id });
 
     toast({
       title: 'Lesson Deleted',
@@ -143,14 +132,12 @@ export default function CourseDetailPage() {
     });
 
     setLessonToDelete(null);
-    fetchCourseData();
   };
 
   const handleCloneLesson = async (lessonId: string) => {
     try {
-        await db.cloneLesson(lessonId);
+        await cloneLessonMutation.mutateAsync({ id: lessonId });
         toast({ title: "Lesson Cloned", description: "A copy of the lesson has been created in the same module." });
-        fetchCourseData();
     } catch(error) {
         console.error("Failed to clone lesson:", error);
         toast({ variant: 'destructive', title: "Clone Failed", description: "There was an error cloning the lesson." });
@@ -159,7 +146,7 @@ export default function CourseDetailPage() {
 
   const handleSaveLessonAsTemplate = async (lessonId: string) => {
      try {
-        await db.saveLessonAsTemplate(lessonId);
+        await saveLessonAsTemplateMutation.mutateAsync({ id: lessonId });
         toast({ title: "Saved as Template", description: "This lesson can now be reused from the template library." });
     } catch(error) {
         console.error("Failed to save lesson as template:", error);
@@ -183,24 +170,22 @@ export default function CourseDetailPage() {
     switch (sheetState.type) {
         case 'add-module':
             if (typeof courseIdParam === 'string' && newItemTitle.trim()) {
-                const newModule: Module = {
-                    id: crypto.randomUUID(),
-                    courseId: courseIdParam,
+                await createModuleMutation.mutateAsync({
                     title: newItemTitle,
-                    lessons: [],
-                };
-                await db.addOrUpdate('modules', newModule);
+                    description: '',
+                    courseId: courseIdParam,
+                    orderIndex: modules.length,
+                    status: 'DRAFT',
+                } as any);
                 toast({ title: "Module Added", description: `"${newItemTitle}" has been added.`});
+                closeSheet();
             }
             break;
         case 'edit-module':
             if (sheetState.moduleId && newItemTitle.trim()) {
-                const moduleToUpdate = await db.getById('modules', sheetState.moduleId);
-                if (moduleToUpdate) {
-                    const updatedModule = { ...moduleToUpdate, title: newItemTitle };
-                    await db.addOrUpdate('modules', updatedModule);
-                    toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".`});
-                }
+                await updateModuleMutation.mutateAsync({ id: sheetState.moduleId, payload: { title: newItemTitle } as any });
+                toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".`});
+                closeSheet();
             }
             break;
         case 'add-lesson':
@@ -214,15 +199,25 @@ export default function CourseDetailPage() {
                     });
                     return;
                   }
-                  await db.createLessonFromTemplate(sheetState.moduleId, 'template-standard', newItemTitle);
+                  const targetModule = modules.find(m => m.id === sheetState.moduleId);
+                  const nextIndex = targetModule ? targetModule.lessons.length : 0;
+                  await createLessonMutation.mutateAsync({
+                      title: newItemTitle,
+                      description: '',
+                      moduleId: sheetState.moduleId,
+                      orderIndex: nextIndex,
+                      status: 'DRAFT',
+                  } as any);
                   toast({ title: "Lesson Added", description: `"${newItemTitle}" has been added from scratch.`});
+                  closeSheet();
                 } else if (lessonMode === 'template') {
                     if (selectedTemplateId === 'none') {
                         toast({ variant: 'destructive', title: 'No Template Selected', description: 'Please choose a template to create the lesson from.' });
                         return;
                     }
-                    await db.createLessonFromTemplate(sheetState.moduleId, selectedTemplateId, newItemTitle || undefined);
+                    await createLessonFromTemplateMutation.mutateAsync({ moduleId: sheetState.moduleId, templateId: selectedTemplateId, title: newItemTitle || undefined });
                     toast({ title: "Lesson Added", description: `A new lesson has been added from the template.`});
+                    closeSheet();
 
                 } else if (lessonMode === 'generate') {
                   if (uploadedFiles.length === 0) {
@@ -232,21 +227,15 @@ export default function CourseDetailPage() {
                   setIsGenerating(true);
                   try {
                     const fileDataUris = await Promise.all(uploadedFiles.map(readFileAsDataURL));
-                    
                     toast({ title: 'Generating Lesson...', description: 'The AI is creating your lesson. This may take a moment.' });
-                    
                     const generatedLesson: GeneratedLesson = await generateLessonFromDocument({ fileDataUris });
-                    
-                    const newLesson: Lesson = {
-                        id: crypto.randomUUID(),
+                    await createLessonMutation.mutateAsync({
                         moduleId: sheetState.moduleId,
                         title: generatedLesson.title,
-                        blocks: generatedLesson.blocks.map(b => ({ ...b, id: crypto.randomUUID() })),
-                    };
-
-                    await db.addOrUpdate('lessons', newLesson);
-                    toast({ title: "Lesson Generated!", description: `"${newLesson.title}" has been created by AI.` });
-
+                        blocks: generatedLesson.blocks.map(b => ({ ...b })),
+                    } as any);
+                    toast({ title: "Lesson Generated!", description: `"${generatedLesson.title}" has been created by AI.` });
+                    closeSheet();
                   } catch(error) {
                       console.error('Lesson generation failed:', error);
                       toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the lesson. Please try again.' });
@@ -257,29 +246,19 @@ export default function CourseDetailPage() {
             }
             break;
         case 'edit-course':
-            if (course && typeof courseIdParam === 'string' && newItemTitle.trim()) {
+            if (apiCourse && typeof courseIdParam === 'string' && newItemTitle.trim()) {
                 try {
                     const hasImageFile = Boolean(newItemProfileImageFile);
-                    if (hasImageFile && newItemProfileImageFile) {
-                        await updateCourseMultipartMutation.mutateAsync({
-                            id: courseIdParam,
-                            title: newItemTitle,
-                            description: newItemDescription,
-                            language: course.language,
-                            status: (course as any)?.status,
-                            profileImageFile: newItemProfileImageFile,
-                        });
-                    } else {
-                        // Send title/description/status/language as query params per requirement
-                        await updateCourseWithQueryMutation.mutateAsync({
-                            id: courseIdParam,
-                            title: newItemTitle,
-                            description: newItemDescription,
-                            status: (course as any)?.status,
-                            language: course.language,
-                        });
-                    }
+                    await updateCourseMultipartMutation.mutateAsync({
+                        id: courseIdParam,
+                        title: newItemTitle,
+                        description: newItemDescription,
+                        language: (apiCourse as any)?.language,
+                        status: (apiCourse as any)?.status,
+                        profileImageFile: hasImageFile ? newItemProfileImageFile : null,
+                    });
                     toast({ title: 'Course Updated', description: 'The course details have been saved.' });
+                    closeSheet();
                 } catch (error: any) {
                     toast({ variant: 'destructive', title: 'Update Failed', description: error?.message || 'Unable to update course' });
                 }
@@ -287,8 +266,6 @@ export default function CourseDetailPage() {
             break;
     }
     
-    fetchCourseData();
-    closeSheet();
   };
   
     const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -374,7 +351,7 @@ export default function CourseDetailPage() {
     );
   }
 
-  if (!course) {
+  if (!apiCourse) {
     return (
       <div className="container mx-auto p-4 md:p-8 text-center">
         <h1 className="text-2xl font-bold">Course Not Found</h1>
@@ -397,17 +374,17 @@ export default function CourseDetailPage() {
       <Card className="mb-8">
         <CardHeader className="flex flex-row items-start justify-between">
           <div className="flex items-start gap-4">
-             {course.profileImage && (
-                <Image src={course.profileImage} alt={course.title} width={100} height={100} className="rounded-md object-cover" />
+             {(apiCourse as any)?.profileImage && (
+                <Image src={(apiCourse as any)?.profileImage} alt={(apiCourse as any)?.title} width={100} height={100} className="rounded-md object-cover" />
             )}
             <div>
-                <CardTitle className="text-3xl">{course.title}</CardTitle>
+                <CardTitle className="text-3xl">{(apiCourse as any)?.title}</CardTitle>
                 <CardDescription className='flex items-center gap-4'>
-                  <span>{course.description}</span>
-                   {course.language && (
+                  <span>{(apiCourse as any)?.description}</span>
+                   {(apiCourse as any)?.language && (
                     <div className='flex items-center gap-1 text-xs text-muted-foreground border-l pl-4'>
                       <Globe className="h-3 w-3" />
-                      {course.language}
+                      {(apiCourse as any)?.language}
                     </div>
                   )}
                 </CardDescription>
@@ -415,12 +392,12 @@ export default function CourseDetailPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
-                <Link href={`/preview/course/${course.id}`}>
+                <Link href={`/preview/course/${(apiCourse as any)?.id}`}>
                     <Eye className="mr-2 h-4 w-4" />
                     Preview Course
                 </Link>
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => openSheet('edit-course', { title: course.title, description: course.description || '', profileImage: course.profileImage, language: course.language })}>
+            <Button variant="ghost" size="icon" onClick={() => openSheet('edit-course', { title: (apiCourse as any)?.title, description: (apiCourse as any)?.description || '', profileImage: (apiCourse as any)?.profileImage, language: (apiCourse as any)?.language })}>
                 <Pencil className="h-4 w-4" />
             </Button>
           </div>
@@ -613,12 +590,12 @@ export default function CourseDetailPage() {
                             <Label htmlFor="scratch">Create from scratch</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="template" id="template" />
-                            <Label htmlFor="template">Use a template</Label>
+                            <RadioGroupItem value="template" id="template" disabled/>
+                            <Label htmlFor="template" className="text-muted-foreground">Use a template</Label>
                         </div>
                         <div className="flex items-center space-x-2">
-                            <RadioGroupItem value="generate" id="generate" />
-                            <Label htmlFor="generate">Generate from document</Label>
+                            <RadioGroupItem value="generate" id="generate" disabled/>
+                            <Label htmlFor="generate" className="text-muted-foreground">Generate from document</Label>
                         </div>
                     </RadioGroup>
 
