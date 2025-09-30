@@ -53,7 +53,7 @@ jobs:
 
       - name: Restart service
         run: |
-          $serviceName = "CourseForgeApp"
+          $serviceName = "CourseForgeFrontend"
 
           nssm restart $serviceName
         shell: powershell
