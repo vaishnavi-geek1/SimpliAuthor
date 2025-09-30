@@ -8,7 +8,7 @@ import { useCourseById, useUpdateCourse, useUpdateCourseMultipart, useUpdateCour
 import { Course, Module, Lesson, Template, GeneratedLesson, User } from '@/types/course';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { FileText, Pencil, Trash2, AlertTriangle, PlusCircle, UploadCloud, ArrowLeft, Eye, ImageIcon, Sparkles, Copy, Save, MoreHorizontal, Globe } from 'lucide-react';
 import {
@@ -75,6 +75,18 @@ const getLanguageDisplayName = (code: string | undefined | null): string | undef
             return code;
     }
 };
+
+// --- NEW/UPDATED: Image File Validation Check ---
+const isImageFile = (file: File): boolean => {
+    // Check mime type starts with 'image/'
+    if (file.type.startsWith('image/')) {
+        return true;
+    }
+    // Fallback check for common image extensions
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    return ['png', 'jpg', 'jpeg', 'svg'].includes(extension || '');
+};
+// -----------------------------------------------
 
 export default function CourseDetailPage() {
     const params = useParams();
@@ -264,6 +276,13 @@ export default function CourseDetailPage() {
                 if (apiCourse && typeof courseIdParam === 'string' && newItemTitle.trim()) {
                     try {
                         const hasImageFile = Boolean(newItemProfileImageFile);
+                        
+                        // Final validation check for file type before submission (redundant, but safe)
+                        if (newItemProfileImageFile && !isImageFile(newItemProfileImageFile)) {
+                            toast({ variant: 'destructive', title: "Invalid File", description: "The selected file is not a supported image format." });
+                            return;
+                        }
+
                         await updateCourseMultipartMutation.mutateAsync({
                             id: courseIdParam,
                             title: newItemTitle,
@@ -283,15 +302,34 @@ export default function CourseDetailPage() {
         
     };
     
+    // --- Course Image Upload Handler with Validation ---
     const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
+        
+        setNewItemProfileImageFile(null);
+        setNewItemProfileImage(undefined);
+        
         if (file) {
+            // 1. Validation Check
+            if (!isImageFile(file)) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Invalid File Type',
+                    description: 'Please upload a supported image file (PNG, JPG, JPEG, SVG).',
+                });
+                // Reset file input value
+                e.target.value = '';
+                return;
+            }
+
+            // 2. Process valid file
             setNewItemProfileImageFile(file);
             readFileAsDataURL(file).then(dataUrl => {
                 setNewItemProfileImage(dataUrl);
             });
         }
     };
+    // ---------------------------------------------------
 
     const handleGenerateCourseImage = async () => {
         if (!aiImagePrompt) {
@@ -302,6 +340,8 @@ export default function CourseDetailPage() {
         try {
             const result = await generateImage({ prompt: `${aiImagePrompt}, vector logo, simple background, 500x500` });
             setNewItemProfileImage(result.imageUrl);
+            // Since AI generates the image, we assume it's good, we clear the file object reference
+            setNewItemProfileImageFile(null);
             toast({ title: "Image Generated!", description: "The AI has generated a new image for you." });
         } catch (error) {
             console.error("AI image generation failed:", error);
@@ -424,7 +464,11 @@ export default function CourseDetailPage() {
             </Card>
 
             <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold">Course Content</h2>
+                {/* MODIFIED: Added dynamic module count here */}
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                    Course Content
+                    <span className="text-lg font-normal text-muted-foreground">({modules.length} {modules.length === 1 ? 'Module' : 'Modules'})</span>
+                </h2>
                 <Button onClick={() => openSheet('add-module')}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     New Module
