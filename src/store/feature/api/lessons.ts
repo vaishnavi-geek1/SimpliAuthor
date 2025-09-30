@@ -1,0 +1,91 @@
+import { apiGet, apiPost, apiDelete } from '@/lib/api-client';
+import { getAuthTokenCookie } from '@/lib/auth';
+
+export type LessonBlockDto = {
+  id?: string;
+  type: string;
+  content: any;
+  [key: string]: unknown;
+};
+
+export type LessonDto = {
+  id?: string;
+  moduleId: string;
+  title: string;
+  blocks?: LessonBlockDto[]; // optional for scratch creation
+  description?: string | null;
+  orderIndex?: number;
+  status?: string;
+  [key: string]: unknown;
+};
+
+type LessonsByModuleResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: LessonDto[];
+  count?: number;
+};
+
+type LessonWrapperResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: LessonDto;
+};
+
+type SaveAsTemplateResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data?: { templateId: string } | null;
+  templateId?: string; // some APIs may return at top-level
+};
+
+export async function getLessonsByModuleId(moduleId: string): Promise<LessonDto[]> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const wrapper = await apiGet<LessonsByModuleResponse>(`/lessons/module/${encodeURIComponent(moduleId)}`);
+  return Array.isArray((wrapper as any)?.data) ? ((wrapper as any).data as LessonDto[]) : [];
+}
+
+export async function createLessonFromTemplateApi(payload: { moduleId: string; templateId: string; title?: string }): Promise<LessonDto> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/from-template`, payload);
+  return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
+}
+
+export async function createLesson(payload: Omit<LessonDto, 'id'>): Promise<LessonDto> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons`, payload);
+  return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
+}
+
+export async function deleteLesson(id: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  await apiDelete<void>(`/lessons/${encodeURIComponent(id)}`);
+}
+
+export async function cloneLessonApi(id: string): Promise<LessonDto> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/${encodeURIComponent(id)}/clone`, {});
+  return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
+}
+
+export async function saveLessonAsTemplateApi(id: string): Promise<{ templateId: string }> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await apiPost<SaveAsTemplateResponse>(`/lessons/${encodeURIComponent(id)}/save-as-template`, {});
+  const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
+  return { templateId };
+} 
