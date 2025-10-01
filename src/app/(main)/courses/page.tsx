@@ -37,6 +37,13 @@ import { useCoursesInfinite, useDeleteCourse, useCloneCourse, useCreateCourseMul
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { useModulesCountByCourse } from '@/hooks/use-modules';
 import { getModulesByCourseId } from '@/store/feature/api/modules';
+import { 
+    Tooltip, 
+    TooltipContent, 
+    TooltipProvider, 
+    TooltipTrigger 
+} from '@/components/ui/tooltip'; // <-- Add this line if not present
+// ... (rest of your existing imports)
 
 type ViewType = 'grid' | 'table';
 
@@ -64,6 +71,7 @@ export default function CoursesPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedLanguage, setSelectedLanguage] = useState('all');
     const [selectedCreator, setSelectedCreator] = useState('all');
+    
 
     // Infinite API loading
     const infinite = useCoursesInfinite({ size: 12, sortBy: 'createdAt', sortDir: 'desc' });
@@ -362,60 +370,104 @@ export default function CoursesPage() {
 
 
     const CourseActions = ({ course }: { course: Course }) => (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
-                    <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                
-                {/* Disabled items as per previous request: Open Course, Save as Template, PDF, xAPI */}
-                <DropdownMenuItem disabled onClick={() => handleEditCourse(course.id)}>
-                    <BookOpen className="mr-2 h-4 w-4" />
-                    Open Course
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem onClick={() => handleCloneCourse(course.id)}>
-                    <Copy className="mr-2 h-4 w-4" />
-                    Clone
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem disabled onClick={() => handleSaveAsTemplate(course.id)}>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save as Template
-                </DropdownMenuItem>
-                
-                <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>
-                        <Download className="mr-2 h-4 w-4" />
-                        Export
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
-                            
-                            <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem>
-                            
-                            <DropdownMenuItem disabled>PDF</DropdownMenuItem>
-                            
-                            <DropdownMenuItem disabled onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
-                            
-                        </DropdownMenuSubContent>
-                    </DropdownMenuPortal>
-                </DropdownMenuSub>
-                
-                <DropdownMenuSeparator />
-                
-                <DropdownMenuItem 
-                    className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                    onClick={() => confirmDeleteCourse(course)}
-                >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete
-                </DropdownMenuItem>
-                
-            </DropdownMenuContent>
-        </DropdownMenu>
+        
+        <TooltipProvider> 
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    
+                    {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
+                    <Tooltip delayDuration={300}>
+                        <TooltipTrigger asChild>
+                            {/* Wrapper span to capture hover event over the disabled item */}
+                            <span className="cursor-not-allowed w-full block"> 
+                                <DropdownMenuItem disabled className="opacity-70">
+                                    <BookOpen className="mr-2 h-4 w-4" />
+                                    Open Course
+                                </DropdownMenuItem>
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>coming soon</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    
+                    <DropdownMenuItem onClick={() => handleCloneCourse(course.id)}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        Clone
+                    </DropdownMenuItem>
+                    
+                    {/* 2. Save as Template - Disabled DropdownMenuItem with Tooltip */}
+                    <Tooltip delayDuration={300}>
+                        <TooltipTrigger asChild>
+                            <span className="cursor-not-allowed w-full block">
+                                <DropdownMenuItem disabled className="opacity-70">
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Save as Template
+                                </DropdownMenuItem>
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>coming soon</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    
+                    <DropdownMenuSub>
+                        <DropdownMenuSubTrigger>
+                            <Download className="mr-2 h-4 w-4" />
+                            Export
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                                
+                                <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem>
+                                
+                                {/* 3. PDF Export - Disabled DropdownMenuItem with Tooltip */}
+                                <Tooltip delayDuration={300}>
+                                    <TooltipTrigger asChild>
+                                        <span className="cursor-not-allowed w-full block">
+                                            <DropdownMenuItem disabled className="opacity-70">PDF</DropdownMenuItem>
+                                        </span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>coming soon</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                
+                                {/* 4. xAPI Export - Disabled DropdownMenuItem with Tooltip */}
+                                <Tooltip delayDuration={300}>
+                                    <TooltipTrigger asChild>
+                                        <span className="cursor-not-allowed w-full block">
+                                            {/* Note: the onClick is still here but disabled=true takes precedence, opacity added for clarity */}
+                                            <DropdownMenuItem disabled className="opacity-70" onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
+                                        </span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>coming soon</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                
+                            </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                    </DropdownMenuSub>
+                    
+                    <DropdownMenuSeparator />
+                    
+                    <DropdownMenuItem 
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                        onClick={() => confirmDeleteCourse(course)}
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                    </DropdownMenuItem>
+                    
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </TooltipProvider>
     );
     const CoursesGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -683,8 +735,21 @@ export default function CoursesPage() {
                                 </div>
                                 <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                                     <TabsList className="grid w-full grid-cols-2">
+                                <TooltipProvider>
+
                                         <TabsTrigger value="upload">Upload</TabsTrigger>
-                                        <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <span className="cursor-not-allowed w-full block"> 
+                                        <TabsTrigger disabled  value="generate">Generate</TabsTrigger>
+                                        </span>
+                                        </TooltipTrigger>
+                                        
+                                        <TooltipContent>
+                                                    <p>coming soon</p>
+                                                </TooltipContent>
+                                        </Tooltip>
+                                        </TooltipProvider>
                                     </TabsList>
                                     <TabsContent value="upload" className="pt-2">
                                         <Button type="button" variant="outline" className="w-full" onClick={() => imageInputRef.current?.click()}>
@@ -699,19 +764,30 @@ export default function CoursesPage() {
                                             onChange={handleImageUpload} 
                                         />
                                     </TabsContent>
+                                    
                                     <TabsContent  value="generate" className="pt-2 space-y-2">
-                                        <Input 
+                                        
+                                            
+                                                  <Input 
                                             value={aiImagePrompt}
                                             onChange={(e) => setAiImagePrompt(e.target.value)}
                                             placeholder="e.g., a simple logo for a marketing course"
                                             disabled
                                         />
-                                        <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
+                                                    
+                                                        <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
                                             <Sparkles className="mr-2 h-4 w-4" />
                                             {isGenerating ? 'Generating...' : 'Generate with AI'}
                                         </Button>
+                                                    
+                                                
+                                                
+                                        
+                                        
                                     </TabsContent>
+                                    
                                 </Tabs>
+                                
                             </div>
                         </div>
 
