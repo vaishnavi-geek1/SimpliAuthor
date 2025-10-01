@@ -508,10 +508,10 @@ export default function CourseDetailPage() {
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleCloneLesson(lesson.id)}>
+                                                        <DropdownMenuItem disabled onClick={() => handleCloneLesson(lesson.id)}>
                                                             <Copy className="mr-2 h-4 w-4" /> Clone
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleSaveLessonAsTemplate(lesson.id)}>
+                                                        <DropdownMenuItem disabled onClick={() => handleSaveLessonAsTemplate(lesson.id)}>
                                                             <Save className="mr-2 h-4 w-4" /> Save as Template
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
@@ -606,7 +606,7 @@ export default function CourseDetailPage() {
                                     <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                                         <TabsList className="grid w-full grid-cols-2">
                                             <TabsTrigger value="upload">Upload</TabsTrigger>
-                                            <TabsTrigger value="generate">Generate</TabsTrigger>
+                                            <TabsTrigger disabled value="generate">Generate</TabsTrigger>
                                         </TabsList>
                                         <TabsContent value="upload" className="pt-2">
                                             <Button type="button" variant="outline" className="w-full" onClick={() => courseImageInputRef.current?.click()}>
@@ -626,8 +626,9 @@ export default function CourseDetailPage() {
                                                 value={aiImagePrompt}
                                                 onChange={(e) => setAiImagePrompt(e.target.value)}
                                                 placeholder="e.g., a simple logo for a marketing course"
+                                                disabled
                                             />
-                                            <Button type="button" onClick={handleGenerateCourseImage} disabled={isGenerating} className="w-full">
+                                            <Button type="button" onClick={handleGenerateCourseImage} disabled className="w-full">
                                                 <Sparkles className="mr-2 h-4 w-4" />
                                                 {isGenerating ? 'Generating...' : 'Generate with AI'}
                                             </Button>

@@ -56,9 +56,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useBlocksByLesson, useSaveBlocks } from '@/hooks/use-blocks';
+import { useBlocksByLesson, useSaveBlocks, useUpdateBlocks } from '@/hooks/use-blocks';
 import { useLessonById } from '@/hooks/use-lessons';
 import { ServerBlock } from '@/store/feature/api/blocks';
+import { uploadFile } from '@/store/feature/api/files';
+import { getFileObjectUrl } from '@/store/feature/api/files';
 
 const blockIcons: Record<BlockType, React.ElementType> = {
     'title': Type,
@@ -92,7 +94,7 @@ function renderBlockPreview(block: Block) {
             return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
         case 'text':
              const textContent = typeof block.content === 'string' ? block.content : (block.content?.text || '');
-            return <p className="text-sm text-muted-foreground truncate">{textContent}</p>;
+            return <p className="text-sm text-muted-foreground break-words line-clamp-3">{textContent}</p>;
         case 'heading-text':
              return (
                 <div>
@@ -107,9 +109,21 @@ function renderBlockPreview(block: Block) {
                 </blockquote>
             );
         case 'image':
-            return <Image src={block.content.url} alt={block.content.alt} width={80} height={45} className="rounded-sm object-cover" />;
+            return block?.content?.url ? (
+                <Image src={block.content.url} alt={block.content.alt || 'Image'} width={80} height={45} className="rounded-sm object-cover" />
+            ) : (
+                <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                    <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                </div>
+            );
         case 'video':
-            return <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center"><Video className="h-6 w-6 text-white" /></div>;
+            return block?.content?.url ? (
+                <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center"><Video className="h-6 w-6 text-white" /></div>
+            ) : (
+                <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                    <Video className="h-6 w-6 text-muted-foreground" />
+                </div>
+            );
         case 'quiz':
             const questions = Array.isArray(block.content) ? block.content : [];
             return (
@@ -325,7 +339,7 @@ function SortableBlockItem({
                 )}
             >
                 {block.type !== 'title' && (
-                    <div {...attributes} {...listeners} className="touch-none self-start pt-1 text-muted-foreground hover:text-foreground">
+                    <div {...attributes} {...listeners} className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab">
                         <GripVertical className="h-5 w-5" />
                     </div>
                 )}
@@ -604,45 +618,52 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
       }
   };
 
-    const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, field?: 'image' | number) => {
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'image' | number) => {
         const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const dataUrl = reader.result as string;
-                let newContent = {...block.content};
-                if (field === 'image') {
-                    newContent.image = { ...newContent.image, url: dataUrl };
-                } else if (typeof field === 'number') {
-                    newContent.images[field] = { ...newContent.images[field], url: dataUrl };
-                } else {
-                    newContent = { ...newContent, url: dataUrl };
-                }
-                onBlockUpdate({ ...block, content: newContent });
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+        try {
+            const uploaded = await uploadFile(file);
+            // Keep a preview url locally while storing fileId for payload
+            const previewUrl = URL.createObjectURL(file);
+            let newContent = { ...block.content } as any;
+            if (field === 'image') {
+                newContent.image = { ...(newContent.image || {}), url: previewUrl, fileId: uploaded.fileId };
+            } else if (typeof field === 'number') {
+                const images = Array.isArray(newContent.images) ? newContent.images : [];
+                images[field] = { ...(images[field] || {}), url: previewUrl, fileId: uploaded.fileId };
+                newContent.images = images;
+            } else {
+                newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
+            }
+            onBlockUpdate({ ...block, content: newContent });
+        } catch (err) {
+            console.error('Image upload failed:', err);
+            toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload image.' });
         }
     };
 
-    const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>, field?: 'video' | number) => {
+    const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'video' | number) => {
       const file = e.target.files?.[0];
-      if (file) {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-              const dataUrl = reader.result as string;
-               let newContent = {...block.content};
-                if (field === 'video') {
-                    newContent.video = { ...newContent.video, url: dataUrl };
-                } else if (typeof field === 'number') {
-                    newContent.videos[field] = { ...newContent.videos[field], url: dataUrl };
-                } else {
-                    newContent = { ...newContent, url: dataUrl };
-                }
-                onBlockUpdate({ ...block, content: newContent });
-          };
-          reader.readAsDataURL(file);
+      if (!file) return;
+      try {
+        const uploaded = await uploadFile(file);
+        const previewUrl = URL.createObjectURL(file);
+        let newContent = { ...block.content } as any;
+        if (field === 'video') {
+          newContent.video = { ...(newContent.video || {}), url: previewUrl, fileId: uploaded.fileId };
+        } else if (typeof field === 'number') {
+          const videos = Array.isArray(newContent.videos) ? newContent.videos : [];
+          videos[field] = { ...(videos[field] || {}), url: previewUrl, fileId: uploaded.fileId };
+          newContent.videos = videos;
+        } else {
+          newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
+        }
+        onBlockUpdate({ ...block, content: newContent });
+      } catch (err) {
+        console.error('Video upload failed:', err);
+        toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload video.' });
       }
-  };
+    };
   
   const renderImageEditor = (opts: {field?: 'image' | number, alt: string, onAltChange: (val: string) => void}) => {
     return (
@@ -1075,9 +1096,9 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="single-choice">Single Choice</SelectItem>
-                                        <SelectItem value="multiple-choice">Multiple Choice</SelectItem>
-                                        <SelectItem value="true-false">True/False</SelectItem>
-                                        <SelectItem value="fill-in-the-blanks">Fill in the Blanks</SelectItem>
+                                        <SelectItem value="multiple-choice" disabled>Multiple Choice</SelectItem>
+                                        <SelectItem value="true-false" disabled>True/False</SelectItem>
+                                        <SelectItem value="fill-in-the-blanks" disabled>Fill in the Blanks</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -1159,7 +1180,7 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
                 ))}
 
                 <div className="flex items-center gap-2 mt-4">
-                    <Button size="sm" variant="outline" onClick={handleAddQuestion}>
+                    <Button size="sm" variant="outline" disabled onClick={handleAddQuestion}>
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Add Question
                     </Button>
@@ -1266,6 +1287,7 @@ export default function EditorPage() {
   const [isDirty, setIsDirty] = useState(false);
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(typeof lessonId === 'string' ? lessonId : undefined);
   const saveBlocksMutation = useSaveBlocks();
+  const updateBlocksMutation = useUpdateBlocks();
   const { data: lessonMeta } = useLessonById(typeof lessonId === 'string' ? (lessonId as string) : undefined);
 
   useEffect(() => {
@@ -1275,29 +1297,73 @@ export default function EditorPage() {
       if (typeof lessonId !== 'string') return;
       const blocks = serverBlocks || [];
       const hash = JSON.stringify(blocks);
-      if (initializedRef.initialized && initializedRef.hash === hash) { setLoading(false); return; }
+      // if (initializedRef.initialized && initializedRef.hash === hash) { setLoading(false); return; }
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
+        console.log("lksfdjk")
         // Only one Title block by default
         normalizedBlocks = [{ id: `blk-${crypto.randomUUID()}`, type: 'title', content: 'Lesson Title' } as Block];
       } else {
+        console.log("aa")
         normalizedBlocks = blocks
           .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
           .map((b: any) => {
+            // Safely parse content if backend returns JSON string
+            let parsed: any = b?.content;
+            if (typeof parsed === 'string') {
+              try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+            }
             switch (b.type) {
-              case 'TITLE':
-                return { id: b.id, type: 'title', content: String(b.content?.text ?? 'Lesson Title') } as Block;
-              case 'TEXT':
-                return { id: b.id, type: 'text', content: String(b.content?.text || '') } as Block;
-              case 'IMAGE':
-                return { id: b.id, type: 'image', content: { url: b.content?.fileUrl || b.content?.fileId || '', alt: b.content?.altText || '' } } as Block;
-              case 'VIDEO':
-                return { id: b.id, type: 'video', content: { url: b.content?.fileUrl || '' } } as Block;
-              case 'QUIZ':
-                return { id: b.id, type: 'quiz', content: Array.isArray(b.content) ? b.content : [] as QuizQuestion[] } as Block;
-              case 'SUMMARY':
-                return { id: b.id, type: 'summary', content: { summary: String(b.content?.text || '') } } as Block;
+              case 'TITLE': {
+                const text = typeof parsed?.text === 'string' ? parsed.text : 'Lesson Title';
+                const block = { id: b.id, type: 'title', content: text } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case 'TEXT': {
+                const text = typeof parsed?.text === 'string' ? parsed.text : '';
+                const block = { id: b.id, type: 'text', content: text } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case 'IMAGE': {
+                const url = parsed?.fileUrl || '';
+                const alt = parsed?.altText || '';
+                const block = { id: b.id, type: 'image', content: { url, alt, fileId: parsed?.fileId } } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case 'VIDEO': {
+                const url = parsed?.fileUrl || '';
+                const title = parsed?.title || '';
+                const block = { id: b.id, type: 'video', content: { url, title, fileId: parsed?.fileId } } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case 'QUIZ': {
+                let quizArray: any[] = [];
+                if (Array.isArray(parsed)) {
+                  quizArray = parsed;
+                } else if (parsed && typeof parsed === 'object' && (parsed.question || parsed.options)) {
+                  quizArray = [{
+                    id: `q-${b.id}`,
+                    questionType: 'single-choice',
+                    question: parsed.question || '',
+                    options: Array.isArray(parsed.options) ? parsed.options : [],
+                    answer: parsed.correctAnswer || (Array.isArray(parsed.options) ? parsed.options[0] : ''),
+                  }];
+                }
+                const block = { id: b.id, type: 'quiz', content: quizArray } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case 'SUMMARY': {
+                const text = typeof parsed?.text === 'string' ? parsed.text : '';
+                const block = { id: b.id, type: 'summary', content: { summary: text } } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               default:
                 return { id: b.id || `blk-${crypto.randomUUID()}`, type: 'text', content: '' } as Block;
             }
@@ -1317,6 +1383,28 @@ export default function EditorPage() {
       } as any;
 
       setLesson(model);
+      // After setting, hydrate previews for image blocks that have fileId but no url
+      (async () => {
+        try {
+          const updated = { ...model } as Lesson;
+          let changed = false;
+          for (let i = 0; i < updated.blocks.length; i++) {
+            const blk: any = updated.blocks[i];
+            if (blk.type === 'image') {
+              const fileId = blk?.content?.fileId;
+              const hasUrl = Boolean(blk?.content?.url);
+              if (fileId && !hasUrl) {
+                try {
+                  const objUrl = await getFileObjectUrl(String(fileId));
+                  blk.content = { ...(blk.content || {}), url: objUrl };
+                  changed = true;
+                } catch { /* ignore preview fetch errors */ }
+              }
+            }
+          }
+          if (changed) setLesson({ ...updated });
+        } catch { /* ignore */ }
+      })();
       if (model.blocks.length > 0 && !selectedBlockId) {
         setSelectedBlockId(model.blocks[0].id);
       }
@@ -1331,29 +1419,39 @@ export default function EditorPage() {
     if (!lesson) return;
     try {
       // Map editor blocks to server payload schema
-      const payload: ServerBlock[] = lesson.blocks.map((b, idx) => {
-        const orderIndex = idx + 1;
+      const makeBlockPayload = (b: any, orderIndex: number) => {
         switch (b.type) {
           case 'title':
-            return { id: b.id, type: 'TITLE', content: { text: String(b.content) }, orderIndex };
+            return { id: b.serverId, type: 'TITLE', content: { text: String(b.content) }, orderIndex };
           case 'text':
-            return { id: b.id, type: 'TEXT', content: { text: String(b.content) }, orderIndex };
+            return { id: b.serverId, type: 'TEXT', content: { text: String(b.content) }, orderIndex };
           case 'image':
-            return { id: b.id, type: 'IMAGE', content: { altText: b.content?.alt || '', fileUrl: b.content?.url || '', fileId: b.content?.fileId }, orderIndex } as any;
+            return { id: b.serverId, type: 'IMAGE', content: { altText: b.content?.alt || 'Placeholder image', fileId: b.content?.fileId }, orderIndex } as any;
           case 'video':
-            return { id: b.id, type: 'VIDEO', content: { title: b.content?.title || '', fileUrl: b.content?.url || '' }, orderIndex };
+            return { id: b.serverId, type: 'VIDEO', content: { title: b.content?.title || '', fileId: b.content?.fileId }, orderIndex };
           case 'quiz':
-            return { id: b.id, type: 'QUIZ', content: b.content, orderIndex } as any;
+            
+            return { id: b.serverId, type: 'QUIZ', content: {question:b.content?.[0]?.question, options:b.content?.[0]?.options, correctAnswer:b.content?.[0]?.answer}, orderIndex } as any;
           case 'summary':
-            return { id: b.id, type: 'SUMMARY', content: { text: b.content?.summary || '' }, orderIndex };
+            return { id: b.serverId, type: 'SUMMARY', content: { text: b.content?.summary || '' }, orderIndex };
           default:
-            return { id: b.id, type: 'TEXT', content: { text: '' }, orderIndex };
+            return { id: b.serverId, type: 'TEXT', content: { text: '' }, orderIndex };
         }
-      });
-console.log(payload,"payload")
-    //   await saveBlocksMutation.mutateAsync(payload);
+      };
+console.log(makeBlockPayload,"sldfj")
+      const allPayload = lesson.blocks.map((b: any, idx) => makeBlockPayload(b, idx + 1));
+      const updatePayload = allPayload.filter(p => Boolean(p.id));
+      const createPayload = allPayload.filter(p => !p.id).map(({ id, ...rest }) => rest) as any[];
+
+      if (updatePayload.length > 0) {
+        await updateBlocksMutation.mutateAsync({ lessonId: String(lessonId), blocks: updatePayload as any });
+      }
+      if (createPayload.length > 0) {
+        await saveBlocksMutation.mutateAsync({ lessonId: String(lessonId), blocks: createPayload as any });
+      }
+
       setIsDirty(false);
-      toast({ title: 'Lesson Saved!', description: 'Your changes have been saved.' });
+      toast({ title: 'Lesson Saved!', description: 'Changes have been saved.' });
     } catch (err: any) {
       toast({ variant: 'destructive', title: 'Save failed', description: err?.message || 'Unable to save lesson.' });
     }
@@ -1410,46 +1508,46 @@ console.log(payload,"payload")
             newBlock = { id: newId, type: 'three-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.', column3: 'Column 3 text.' } };
             break;
         case 'image':
-          newBlock = { id: newId, type: 'image', content: defaultImage };
+          newBlock = { id: newId, type: 'image', content: { url: '', alt: 'Placeholder image' } };
           break;
         case 'two-column-image':
-             newBlock = { id: newId, type: 'two-column-image', content: { images: [defaultImage, {...defaultImage, url: `https://picsum.photos/seed/${newId}2/600/400`}] } };
+             newBlock = { id: newId, type: 'two-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }] } };
             break;
         case 'three-column-image':
-             newBlock = { id: newId, type: 'three-column-image', content: { images: [defaultImage, {...defaultImage, url: `https://picsum.photos/seed/${newId}2/600/400`}, {...defaultImage, url: `https://picsum.photos/seed/${newId}3/600/400`}] } };
+             newBlock = { id: newId, type: 'three-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }, { url: '', alt: 'Image 3' }] } };
             break;
         case 'image-text-bottom':
-             newBlock = { id: newId, type: 'image-text-bottom', content: { image: defaultImage, text: 'Supporting text for the image above.' } };
+             newBlock = { id: newId, type: 'image-text-bottom', content: { image: { url: '', alt: 'Image' }, text: 'Supporting text for the image above.' } };
             break;
         case 'text-image-bottom':
-             newBlock = { id: newId, type: 'text-image-bottom', content: { text: 'Introductory text for the image below.', image: defaultImage } };
+             newBlock = { id: newId, type: 'text-image-bottom', content: { text: 'Introductory text for the image below.', image: { url: '', alt: 'Image' } } };
             break;
         case 'image-text-right':
-             newBlock = { id: newId, type: 'image-text-right', content: { image: defaultImage, text: 'Text accompanying the image on the left.' } };
+             newBlock = { id: newId, type: 'image-text-right', content: { image: { url: '', alt: 'Image' }, text: 'Text accompanying the image on the left.' } };
             break;
         case 'text-image-left':
-             newBlock = { id: newId, type: 'text-image-left', content: { text: 'Text accompanying the image on the right.', image: defaultImage } };
+             newBlock = { id: newId, type: 'text-image-left', content: { text: 'Text accompanying the image on the right.', image: { url: '', alt: 'Image' } } };
             break;
         case 'video':
-          newBlock = { id: newId, type: 'video', content: defaultVideo };
+          newBlock = { id: newId, type: 'video', content: { url: '' } };
           break;
         case 'two-column-video':
-            newBlock = { id: newId, type: 'two-column-video', content: { videos: [defaultVideo, defaultVideo] } };
+            newBlock = { id: newId, type: 'two-column-video', content: { videos: [{ url: '' }, { url: '' }] } };
            break;
        case 'three-column-video':
-            newBlock = { id: newId, type: 'three-column-video', content: { videos: [defaultVideo, defaultVideo, defaultVideo] } };
+            newBlock = { id: newId, type: 'three-column-video', content: { videos: [{ url: '' }, { url: '' }, { url: '' }] } };
            break;
        case 'video-text-bottom':
-            newBlock = { id: newId, type: 'video-text-bottom', content: { video: defaultVideo, text: 'Supporting text for the video above.' } };
+            newBlock = { id: newId, type: 'video-text-bottom', content: { video: { url: '' }, text: 'Supporting text for the video above.' } };
            break;
        case 'text-video-bottom':
-            newBlock = { id: newId, type: 'text-video-bottom', content: { text: 'Introductory text for the video below.', video: defaultVideo } };
+            newBlock = { id: newId, type: 'text-video-bottom', content: { text: 'Introductory text for the video below.', video: { url: '' } } };
            break;
        case 'video-text-right':
-            newBlock = { id: newId, type: 'video-text-right', content: { video: defaultVideo, text: 'Text accompanying the video on the left.' } };
+            newBlock = { id: newId, type: 'video-text-right', content: { video: { url: '' }, text: 'Text accompanying the video on the left.' } };
            break;
        case 'text-video-left':
-            newBlock = { id: newId, type: 'text-video-left', content: { text: 'Text accompanying the image on the right.', video: defaultVideo } };
+            newBlock = { id: newId, type: 'text-video-left', content: { text: 'Text accompanying the image on the right.', video: { url: '' } } };
            break;
         case 'quiz':
           newBlock = { id: newId, type: 'quiz', content: [{ id: `q-${Date.now()}`, questionType: 'single-choice', question: 'Your new question here', options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'], answer: 'Option 1' }] };
@@ -1556,7 +1654,7 @@ console.log(payload,"payload")
             <h1 className="text-xl font-bold">{lessonMeta?.title || lesson.title}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePreview} disabled={isDirty}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+          <Button variant="outline" size="sm" onClick={handlePreview}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
           <Button size="sm" onClick={handleSave}><Save className="mr-2 h-4 w-4" /> Save</Button>
         </div>
       </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getBlocksByLesson, saveBlocks, type ServerBlock } from "@/store/feature/api/blocks";
+import { getBlocksByLesson, saveBlocks, updateBlocks, type ServerBlock } from "@/store/feature/api/blocks";
 
 const BLOCKS_KEY = ["blocks"] as const;
 
@@ -17,12 +17,20 @@ export function useSaveBlocks() {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: ["blocks", "save"],
-    mutationFn: (blocks: ServerBlock[]) => saveBlocks(blocks),
+    mutationFn: ({ lessonId, blocks }: { lessonId: string; blocks: ServerBlock[] }) => saveBlocks(lessonId, blocks),
     onSuccess: (_data, variables) => {
-      // Invalidate any lesson lists that might depend on blocks
-      const lessonId = variables?.[0]?.id?.split?.("_")?.[0];
-      qc.invalidateQueries({ queryKey: BLOCKS_KEY });
-      if (lessonId) qc.invalidateQueries({ queryKey: [...BLOCKS_KEY, "byLesson", lessonId] });
+      qc.invalidateQueries({ queryKey: [...BLOCKS_KEY, "byLesson", variables.lessonId] });
+    },
+  });
+}
+
+export function useUpdateBlocks() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["blocks", "update"],
+    mutationFn: ({ lessonId, blocks }: { lessonId: string; blocks: ServerBlock[] }) => updateBlocks(lessonId, blocks),
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: [...BLOCKS_KEY, "byLesson", variables.lessonId] });
     },
   });
 } 

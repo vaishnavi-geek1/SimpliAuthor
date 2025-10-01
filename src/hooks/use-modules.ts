@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createModule, getModulesByCourseId, updateModule, type ModuleDto } from "@/store/feature/api/modules";
+import { createModule, getModulesByCourseId, getModulesCountByCourseId, ModuleCountDto, updateModule, type ModuleDto } from "@/store/feature/api/modules";
 
 const MODULES_KEY = ["modules"] as const;
 
@@ -9,6 +9,15 @@ export function useModulesByCourse(courseId: string | undefined) {
   return useQuery({
     queryKey: [...MODULES_KEY, "byCourse", courseId],
     queryFn: () => (courseId ? getModulesByCourseId(courseId) : Promise.resolve([] as ModuleDto[])),
+    enabled: Boolean(courseId),
+  });
+}
+
+export function useModulesCountByCourse(courseId: string | undefined) {
+
+  return useQuery({
+    queryKey: [...MODULES_KEY, "byCourse", courseId, "count"],
+    queryFn: () => (courseId ? getModulesCountByCourseId(courseId) : Promise.resolve({ moduleCount: 0 } as ModuleCountDto)),
     enabled: Boolean(courseId),
   });
 }
