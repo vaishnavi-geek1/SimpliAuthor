@@ -9,7 +9,7 @@ import { Lesson, Block, QuizQuestion, BlockType, QuizQuestionType } from '@/type
 // Removed local db usage; migrated to API
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Eye, Save, Sparkles, Wand2, PlusCircle, Type, Image as ImageIcon, Video, HelpCircle, Trash2, GripVertical, FileText, ArrowLeft, Pilcrow, Quote, Columns, Baseline, ChevronDown, PictureInPicture, PictureInPicture2, GalleryVertical, GalleryHorizontal, ChevronsUpDown, ChevronsDownUp } from 'lucide-react';
+import { Eye, Save, Sparkles, Wand2, PlusCircle, Type, Image as ImageIcon, Video, HelpCircle, Trash2, GripVertical, FileText, ArrowLeft, Pilcrow, Quote, Columns, Baseline, ChevronDown, PictureInPicture, PictureInPicture2, GalleryVertical, GalleryHorizontal, ChevronsUpDown, ChevronsDownUp, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
@@ -30,14 +30,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuSub,
-    DropdownMenuSubTrigger,
-    DropdownMenuSubContent,
-    DropdownMenuPortal,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu"
 import {
   DndContext,
@@ -59,329 +59,342 @@ import { CSS } from '@dnd-kit/utilities';
 import { useBlocksByLesson, useSaveBlocks, useUpdateBlocks } from '@/hooks/use-blocks';
 import { useLessonById } from '@/hooks/use-lessons';
 import { ServerBlock } from '@/store/feature/api/blocks';
+import { deleteBlock } from '@/store/feature/api/blocks';
+
 import { uploadFile } from '@/store/feature/api/files';
 import { getFileObjectUrl } from '@/store/feature/api/files';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 
 const blockIcons: Record<BlockType, React.ElementType> = {
-    'title': Type,
-    'text': Type,
-    'heading-text': Pilcrow,
-    'quote': Quote,
-    'two-column-text': Columns,
-    'three-column-text': Baseline,
-    'image': ImageIcon,
-    'two-column-image': GalleryHorizontal,
-    'three-column-image': GalleryVertical,
-    'image-text-bottom': ChevronsDownUp,
-    'text-image-bottom': ChevronsUpDown,
-    'image-text-right': PictureInPicture,
-    'text-image-left': PictureInPicture2,
-    'video': Video,
-    'two-column-video': GalleryHorizontal,
-    'three-column-video': GalleryVertical,
-    'video-text-bottom': ChevronsDownUp,
-    'text-video-bottom': ChevronsUpDown,
-    'video-text-right': PictureInPicture,
-    'text-video-left': PictureInPicture2,
-    'quiz': HelpCircle,
-    'summary': FileText,
+  'title': Type,
+  'text': Type,
+  'heading-text': Pilcrow,
+  'quote': Quote,
+  'two-column-text': Columns,
+  'three-column-text': Baseline,
+  'image': ImageIcon,
+  'two-column-image': GalleryHorizontal,
+  'three-column-image': GalleryVertical,
+  'image-text-bottom': ChevronsDownUp,
+  'text-image-bottom': ChevronsUpDown,
+  'image-text-right': PictureInPicture,
+  'text-image-left': PictureInPicture2,
+  'video': Video,
+  'two-column-video': GalleryHorizontal,
+  'three-column-video': GalleryVertical,
+  'video-text-bottom': ChevronsDownUp,
+  'text-video-bottom': ChevronsUpDown,
+  'video-text-right': PictureInPicture,
+  'text-video-left': PictureInPicture2,
+  'quiz': HelpCircle,
+  'summary': FileText,
 };
 
 function renderBlockPreview(block: Block) {
-    switch (block.type) {
-        case 'title':
-            const titleContent = typeof block.content === 'string' ? block.content : '';
-            return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
-        case 'text':
-             const textContent = typeof block.content === 'string' ? block.content : (block.content?.text || '');
-            return <p className="text-sm text-muted-foreground break-words line-clamp-3">{textContent}</p>;
-        case 'heading-text':
-             return (
-                <div>
-                    <h3 className="font-semibold truncate">{block.content.heading}</h3>
-                    <p className="text-sm text-muted-foreground truncate">{block.content.text}</p>
-                </div>
-            );
-        case 'quote':
-             return (
-                <blockquote className="pl-2 border-l-2">
-                    <p className="text-sm text-muted-foreground italic truncate">"{block.content.text}"</p>
-                </blockquote>
-            );
-        case 'image':
-            return block?.content?.url ? (
-                <Image src={block.content.url} alt={block.content.alt || 'Image'} width={80} height={45} className="rounded-sm object-cover" />
-            ) : (
-                <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                    <ImageIcon className="h-6 w-6 text-muted-foreground" />
-                </div>
-            );
-        case 'video':
-            return block?.content?.url ? (
-                <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center"><Video className="h-6 w-6 text-white" /></div>
-            ) : (
-                <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                    <Video className="h-6 w-6 text-muted-foreground" />
-                </div>
-            );
-        case 'quiz':
-            const questions = Array.isArray(block.content) ? block.content : [];
-            return (
-                <div>
-                     <p className="text-sm font-semibold">{questions.length} Question(s)</p>
-                    {questions.slice(0, 2).map((q: QuizQuestion, index: number) => (
-                         <div key={q.id || index} className="mt-1">
-                            <p className="text-xs text-muted-foreground uppercase">{(q.questionType || 'single-choice').replace('-', ' ')}</p>
-                            <p className="text-sm text-muted-foreground truncate">{index + 1}. {q.question}</p>
-                        </div>
-                    ))}
-                </div>
-            )
-        case 'summary':
-            const summaryText = typeof block.content === 'string' ? block.content : block.content?.summary || '';
-            return <p className="text-sm text-muted-foreground italic truncate">{summaryText}</p>;
-        case 'two-column-text':
-            return <p className="text-sm text-muted-foreground truncate">[Two column text]</p>;
-        case 'three-column-text':
-            return <p className="text-sm text-muted-foreground truncate">[Three column text]</p>;
-        case 'two-column-image':
-            return <p className="text-sm text-muted-foreground truncate">[Two column image]</p>;
-        case 'three-column-image':
-            return <p className="text-sm text-muted-foreground truncate">[Three column image]</p>;
-        case 'image-text-bottom':
-        case 'text-image-bottom':
-        case 'image-text-right':
-        case 'text-image-left':
-            return <p className="text-sm text-muted-foreground truncate">[Image & Text]</p>;
-        case 'two-column-video':
-            return <p className="text-sm text-muted-foreground truncate">[Two column video]</p>;
-        case 'three-column-video':
-            return <p className="text-sm text-muted-foreground truncate">[Three column video]</p>;
-        case 'video-text-bottom':
-        case 'text-video-bottom':
-        case 'video-text-right':
-        case 'text-video-left':
-            return <p className="text-sm text-muted-foreground truncate">[Video & Text]</p>;
-        default:
-            return <p className="text-sm text-muted-foreground">No preview available.</p>;
-    }
+  switch (block.type) {
+    case 'title':
+      const titleContent = typeof block.content === 'string' ? block.content : '';
+      return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
+    case 'text':
+      const textContent = typeof block.content === 'string' ? block.content : (block.content?.text || '');
+      return <p className="text-sm text-muted-foreground break-words line-clamp-3">{textContent}</p>;
+    case 'heading-text':
+      return (
+        <div>
+          <h3 className="font-semibold truncate">{block.content.heading}</h3>
+          <p className="text-sm text-muted-foreground truncate">{block.content.text}</p>
+        </div>
+      );
+    case 'quote':
+      return (
+        <blockquote className="pl-2 border-l-2">
+          <p className="text-sm text-muted-foreground italic truncate">"{block.content.text}"</p>
+        </blockquote>
+      );
+    case 'image':
+      return block?.content?.url ? (
+        <Image src={block.content.url} alt={block.content.alt || 'Image'} width={80} height={45} className="rounded-sm object-cover" />
+      ) : (
+        <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+          <ImageIcon className="h-6 w-6 text-muted-foreground" />
+        </div>
+      );
+    case 'video':
+      return block?.content?.url ? (
+        <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center"><Video className="h-6 w-6 text-white" /></div>
+      ) : (
+        <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+          <Video className="h-6 w-6 text-muted-foreground" />
+        </div>
+      );
+    case 'quiz':
+      const questions = Array.isArray(block.content) ? block.content : [];
+      return (
+        <div>
+          <p className="text-sm font-semibold">{questions.length} Question(s)</p>
+          {questions.slice(0, 2).map((q: QuizQuestion, index: number) => (
+            <div key={q.id || index} className="mt-1">
+              <p className="text-xs text-muted-foreground uppercase">{(q.questionType || 'single-choice').replace('-', ' ')}</p>
+              <p className="text-sm text-muted-foreground truncate">{index + 1}. {q.question}</p>
+            </div>
+          ))}
+        </div>
+      )
+    case 'summary':
+      const summaryText = typeof block.content === 'string' ? block.content : block.content?.summary || '';
+      return <p className="text-sm text-muted-foreground italic truncate">{summaryText}</p>;
+    case 'two-column-text':
+      return <p className="text-sm text-muted-foreground truncate">[Two column text]</p>;
+    case 'three-column-text':
+      return <p className="text-sm text-muted-foreground truncate">[Three column text]</p>;
+    case 'two-column-image':
+      return <p className="text-sm text-muted-foreground truncate">[Two column image]</p>;
+    case 'three-column-image':
+      return <p className="text-sm text-muted-foreground truncate">[Three column image]</p>;
+    case 'image-text-bottom':
+    case 'text-image-bottom':
+    case 'image-text-right':
+    case 'text-image-left':
+      return <p className="text-sm text-muted-foreground truncate">[Image & Text]</p>;
+    case 'two-column-video':
+      return <p className="text-sm text-muted-foreground truncate">[Two column video]</p>;
+    case 'three-column-video':
+      return <p className="text-sm text-muted-foreground truncate">[Three column video]</p>;
+    case 'video-text-bottom':
+    case 'text-video-bottom':
+    case 'video-text-right':
+    case 'text-video-left':
+      return <p className="text-sm text-muted-foreground truncate">[Video & Text]</p>;
+    default:
+      return <p className="text-sm text-muted-foreground">No preview available.</p>;
+  }
 }
 
 
 function AddBlockMenu({ onAddBlock, trigger }: { onAddBlock: (type: BlockType) => void, trigger: React.ReactNode }) {
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-            <DropdownMenuContent className="w-60">
-                <DropdownMenuSub>
-                     <DropdownMenuSubTrigger>
-                        <Type className="mr-2 h-4 w-4" />
-                        Text
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => onAddBlock('text')}>
-                                <Type className="mr-2 h-4 w-4" />
-                                Text
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('heading-text')}>
-                                <Pilcrow className="mr-2 h-4 w-4" />
-                                Heading + Text
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('quote')}>
-                                <Quote className="mr-2 h-4 w-4" />
-                                Quote
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-text')}>
-                                <Columns className="mr-2 h-4 w-4" />
-                                Two Column Text
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-text')}>
-                                <Baseline className="mr-2 h-4 w-4" />
-                                Three Column Text
-                            </DropdownMenuItem>
-                        </DropdownMenuSubContent>
-                    </DropdownMenuPortal>
-                </DropdownMenuSub>
-                 <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>
-                        <ImageIcon className="mr-2 h-4 w-4" />
-                        Image
-                    </DropdownMenuSubTrigger>
-                     <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => onAddBlock('image')}>
-                                <ImageIcon className="mr-2 h-4 w-4" />
-                                Single Image
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-image')}>
-                                <GalleryHorizontal className="mr-2 h-4 w-4" />
-                                Two Column Image
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-image')}>
-                                <GalleryVertical className="mr-2 h-4 w-4" />
-                                Three Column Image
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('image-text-bottom')}>
-                                <ChevronsDownUp className="mr-2 h-4 w-4" />
-                                Image on top, text on bottom
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('text-image-bottom')}>
-                                <ChevronsUpDown className="mr-2 h-4 w-4" />
-                                Text on top, image on bottom
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('image-text-right')}>
-                                <PictureInPicture className="mr-2 h-4 w-4" />
-                                Image on left, text on right
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('text-image-left')}>
-                                <PictureInPicture2 className="mr-2 h-4 w-4" />
-                                Text on left, image on right
-                            </DropdownMenuItem>
-                        </DropdownMenuSubContent>
-                    </DropdownMenuPortal>
-                </DropdownMenuSub>
-                <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>
-                        <Video className="mr-2 h-4 w-4" />
-                        Video
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
-                            <DropdownMenuItem onClick={() => onAddBlock('video')}>
-                                <Video className="mr-2 h-4 w-4" />
-                                Single Video
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-video')}>
-                                <GalleryHorizontal className="mr-2 h-4 w-4" />
-                                Two Column Video
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-video')}>
-                                <GalleryVertical className="mr-2 h-4 w-4" />
-                                Three Column Video
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('video-text-bottom')}>
-                                <ChevronsDownUp className="mr-2 h-4 w-4" />
-                                Video on top, text on bottom
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('text-video-bottom')}>
-                                <ChevronsUpDown className="mr-2 h-4 w-4" />
-                                Text on top, video on bottom
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('video-text-right')}>
-                                <PictureInPicture className="mr-2 h-4 w-4" />
-                                Video on left, text on right
-                            </DropdownMenuItem>
-                            <DropdownMenuItem disabled onClick={() => onAddBlock('text-video-left')}>
-                                <PictureInPicture2 className="mr-2 h-4 w-4" />
-                                Video on right, text on left
-                            </DropdownMenuItem>
-                        </DropdownMenuSubContent>
-                    </DropdownMenuPortal>
-                </DropdownMenuSub>
-                <DropdownMenuItem onClick={() => onAddBlock('quiz')}>
-                    <HelpCircle className="mr-2 h-4 w-4" />
-                    Quiz
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onAddBlock('summary')}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    Summary
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent className="w-60">
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Type className="mr-2 h-4 w-4" />
+            Text
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onClick={() => onAddBlock('text')}>
+                <Type className="mr-2 h-4 w-4" />
+                Text
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('heading-text')}>
+                <Pilcrow className="mr-2 h-4 w-4" />
+                Heading + Text
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('quote')}>
+                <Quote className="mr-2 h-4 w-4" />
+                Quote
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-text')}>
+                <Columns className="mr-2 h-4 w-4" />
+                Two Column Text
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-text')}>
+                <Baseline className="mr-2 h-4 w-4" />
+                Three Column Text
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <ImageIcon className="mr-2 h-4 w-4" />
+            Image
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onClick={() => onAddBlock('image')}>
+                <ImageIcon className="mr-2 h-4 w-4" />
+                Single Image
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-image')}>
+                <GalleryHorizontal className="mr-2 h-4 w-4" />
+                Two Column Image
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-image')}>
+                <GalleryVertical className="mr-2 h-4 w-4" />
+                Three Column Image
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('image-text-bottom')}>
+                <ChevronsDownUp className="mr-2 h-4 w-4" />
+                Image on top, text on bottom
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('text-image-bottom')}>
+                <ChevronsUpDown className="mr-2 h-4 w-4" />
+                Text on top, image on bottom
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('image-text-right')}>
+                <PictureInPicture className="mr-2 h-4 w-4" />
+                Image on left, text on right
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('text-image-left')}>
+                <PictureInPicture2 className="mr-2 h-4 w-4" />
+                Text on left, image on right
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Video className="mr-2 h-4 w-4" />
+            Video
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onClick={() => onAddBlock('video')}>
+                <Video className="mr-2 h-4 w-4" />
+                Single Video
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('two-column-video')}>
+                <GalleryHorizontal className="mr-2 h-4 w-4" />
+                Two Column Video
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('three-column-video')}>
+                <GalleryVertical className="mr-2 h-4 w-4" />
+                Three Column Video
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('video-text-bottom')}>
+                <ChevronsDownUp className="mr-2 h-4 w-4" />
+                Video on top, text on bottom
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('text-video-bottom')}>
+                <ChevronsUpDown className="mr-2 h-4 w-4" />
+                Text on top, video on bottom
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('video-text-right')}>
+                <PictureInPicture className="mr-2 h-4 w-4" />
+                Video on left, text on right
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled onClick={() => onAddBlock('text-video-left')}>
+                <PictureInPicture2 className="mr-2 h-4 w-4" />
+                Video on right, text on left
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <DropdownMenuItem onClick={() => onAddBlock('quiz')}>
+          <HelpCircle className="mr-2 h-4 w-4" />
+          Quiz
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onAddBlock('summary')}>
+          <FileText className="mr-2 h-4 w-4" />
+          Summary
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 function SortableBlockItem({
-    block,
-    onSelectBlock,
-    onRemoveBlock,
-    onAddBlock,
-    selectedBlockId,
-    index,
+  block,
+  onSelectBlock,
+  onRemoveBlock,
+  onAddBlock,
+  selectedBlockId,
+  index,
 }: {
-    block: Block;
-    onSelectBlock: (id: string) => void;
-    onRemoveBlock: (id: string) => void;
-    onAddBlock: (type: BlockType, index: number) => void;
-    selectedBlockId: string | null;
-    index: number;
+  block: Block;
+  onSelectBlock: (id: string) => void;
+  onRemoveBlock: (id: string) => void;
+  onAddBlock: (type: BlockType, index: number) => void;
+  selectedBlockId: string | null;
+  index: number;
 }) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: block.id, disabled: block.type === 'title' });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: block.id, disabled: block.type === 'title' });
 
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        zIndex: isDragging ? 10 : undefined,
-    };
-    
-    const Icon = blockIcons[block.type] || Type;
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 10 : undefined,
+  };
 
-    return (
-        <div className="relative group/item">
-            <div
-                ref={setNodeRef}
-                style={style}
-                onClick={() => onSelectBlock(block.id)}
-                className={cn(
-                'rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4',
-                selectedBlockId === block.id
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-                    : 'hover:bg-muted/50',
-                isDragging && 'opacity-50'
-                )}
-            >
-                {block.type !== 'title' && (
-                    <div {...attributes} {...listeners} className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab">
-                        <GripVertical className="h-5 w-5" />
-                    </div>
-                )}
-                {block.type === 'title' && <div className="w-7"></div> }
+  const Icon = blockIcons[block.type] || Type;
 
-                <div className="flex-1">
-                     <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
-                        <Icon className="h-3 w-3" />
-                        {block.type.replace(/-/g, ' ')}
-                    </div>
-                    <div className="mt-2">
-                        {renderBlockPreview(block)}
-                    </div>
-                </div>
+  return (
+    <div className="relative group/item">
+      <div
+        ref={setNodeRef}
+        style={style}
+        onClick={() => onSelectBlock(block.id)}
+        className={cn(
+          'rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4',
+          selectedBlockId === block.id
+            ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+            : 'hover:bg-muted/50',
+          isDragging && 'opacity-50'
+        )}
+      >
+        {block.type !== 'title' && (
+          <div {...attributes} {...listeners} className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab">
+            <GripVertical className="h-5 w-5" />
+          </div>
+        )}
+        {block.type === 'title' && <div className="w-7"></div>}
 
-                 {block.type !== 'title' && (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onRemoveBlock(block.id);
-                        }}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                    )}
-            </div>
-            <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
-                <AddBlockMenu 
-                    onAddBlock={(type) => onAddBlock(type, index + 1)}
-                    trigger={
-                        <Button variant="ghost" size="sm" className="h-7 text-xs">
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Insert block here
-                        </Button>
-                    }
-                />
-            </div>
+        <div className="flex-1">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
+            <Icon className="h-3 w-3" />
+            {block.type.replace(/-/g, ' ')}
+          </div>
+          <div className="mt-2">
+            {renderBlockPreview(block)}
+          </div>
         </div>
-    );
+
+        {block.type !== 'title' && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemoveBlock(block.id);
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+      <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
+        <AddBlockMenu
+          onAddBlock={(type) => onAddBlock(type, index + 1)}
+          trigger={
+            <Button variant="ghost" size="sm" className="h-7 text-xs">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Insert block here
+            </Button>
+          }
+        />
+      </div>
+    </div>
+  );
 }
 
 function EditorCanvas({
@@ -405,15 +418,15 @@ function EditorCanvas({
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
-  
+
   if (!lesson || !lesson.blocks) {
-      return (
-        <div className="flex-1 rounded-lg bg-background p-8 shadow-inner overflow-auto relative flex items-center justify-center">
-            <p>Error: Lesson data is invalid.</p>
-        </div>
-      );
+    return (
+      <div className="flex-1 rounded-lg bg-background p-8 shadow-inner overflow-auto relative flex items-center justify-center">
+        <p>Error: Lesson data is invalid.</p>
+      </div>
+    );
   }
-  
+
   return (
     <div className="flex-1 rounded-lg bg-background p-4 md:p-8 shadow-inner overflow-auto relative">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onSortEnd}>
@@ -433,7 +446,7 @@ function EditorCanvas({
           </div>
         </SortableContext>
       </DndContext>
-       {/* {lesson.blocks.length <= 1 && (
+      {/* {lesson.blocks.length <= 1 && (
          <div className="text-center">
              <AddBlockMenu 
                 onAddBlock={(type) => onAddBlock(type, 1)}
@@ -459,19 +472,19 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
 
   const handleGenerateText = async (targetField: 'text' | 'column1' | 'column2' | 'column3' = 'text') => {
     if (!aiPrompt) {
-        toast({ variant: 'destructive', title: 'Prompt is required', description: 'Please enter a prompt for the AI.'});
-        return;
+      toast({ variant: 'destructive', title: 'Prompt is required', description: 'Please enter a prompt for the AI.' });
+      return;
     };
     setIsLoading(true);
     try {
       const result = await generateSampleText({ prompt: aiPrompt, wordCount });
-      
+
       let newContent = { ...block.content };
 
       if (block.type === 'text' || block.type === 'summary' || block.type === 'quote') {
-          newContent.text = result.text;
+        newContent.text = result.text;
       } else if (typeof newContent === 'object' && newContent !== null) {
-          newContent[targetField] = result.text;
+        newContent[targetField] = result.text;
       }
 
       onBlockUpdate({ ...block, content: newContent });
@@ -495,10 +508,10 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
       const textContent = lesson.blocks
         .filter(b => b.type.includes('text') || b.type === 'summary')
         .map(b => {
-            if (typeof b.content === 'string') return b.content;
-            if (b.content.text) return b.content.text;
-            if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
-            return '';
+          if (typeof b.content === 'string') return b.content;
+          if (b.content.text) return b.content.text;
+          if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
+          return '';
         })
         .join('\n\n');
 
@@ -513,7 +526,7 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
 
       const result = await suggestQuizQuestions({ lessonContent: textContent as string });
       if (result.questions && result.questions.length > 0) {
-        onBlockUpdate({ ...block, content: result.questions.map((q, i) => ({...q, id: `q${Date.now()}${i}`, questionType: 'single-choice'})) });
+        onBlockUpdate({ ...block, content: result.questions.map((q, i) => ({ ...q, id: `q${Date.now()}${i}`, questionType: 'single-choice' })) });
       }
     } catch (error) {
       console.error("AI quiz suggestion failed:", error);
@@ -532,13 +545,13 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
     setIsLoading(true);
     try {
       const textContent = lesson.blocks
-         .filter(b => b.type.includes('text') || b.type === 'summary')
+        .filter(b => b.type.includes('text') || b.type === 'summary')
         .map(b => {
-            if (typeof b.content === 'string') return b.content;
-            if (b.content.text) return b.content.text;
-            if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
-            if (typeof b.content === 'object' && b.content?.summary) return b.content.summary;
-            return '';
+          if (typeof b.content === 'string') return b.content;
+          if (b.content.text) return b.content.text;
+          if (b.content.column1) return `${b.content.column1}\n${b.content.column2 || ''}\n${b.content.column3 || ''}`;
+          if (typeof b.content === 'object' && b.content?.summary) return b.content.summary;
+          return '';
         })
         .join('\n\n');
 
@@ -550,7 +563,7 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
         });
         return;
       }
-      
+
       const result = await generateSummary({ lessonContent: textContent });
       onBlockUpdate({ ...block, content: { summary: result.summary } });
 
@@ -566,154 +579,154 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
     }
   };
 
-    const handleGenerateImage = async (field?: 'image' | number) => {
-        if (!aiPrompt) {
-            toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate an image."});
-            return;
-        }
-        setIsLoading(true);
-        try {
-            const result = await generateImage({ prompt: aiPrompt });
-            let newContent = {...block.content};
-            if (field === 'image') {
-                newContent.image = { ...newContent.image, url: result.imageUrl };
-            } else if (typeof field === 'number') {
-                newContent.images[field] = { ...newContent.images[field], url: result.imageUrl };
-            } else {
-                newContent = { ...newContent, url: result.imageUrl };
-            }
-            onBlockUpdate({ ...block, content: newContent });
-            toast({ title: "Image Generated!", description: "The AI has generated a new image for you." });
-        } catch (error) {
-            console.error("AI image generation failed:", error);
-            toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the image. Please try again." });
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const handleGenerateVideo = async (field?: 'video' | number) => {
-      if (!aiPrompt) {
-          toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate a video." });
-          return;
+  const handleGenerateImage = async (field?: 'image' | number) => {
+    if (!aiPrompt) {
+      toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate an image." });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await generateImage({ prompt: aiPrompt });
+      let newContent = { ...block.content };
+      if (field === 'image') {
+        newContent.image = { ...newContent.image, url: result.imageUrl };
+      } else if (typeof field === 'number') {
+        newContent.images[field] = { ...newContent.images[field], url: result.imageUrl };
+      } else {
+        newContent = { ...newContent, url: result.imageUrl };
       }
-      setIsLoading(true);
-      try {
-          const result = await generateVideoFlow({ prompt: aiPrompt });
-           let newContent = {...block.content};
-            if (field === 'video') {
-                newContent.video = { ...newContent.video, url: result.videoUrl };
-            } else if (typeof field === 'number') {
-                newContent.videos[field] = { ...newContent.videos[field], url: result.videoUrl };
-            } else {
-                newContent = { ...newContent, url: result.videoUrl };
-            }
-            onBlockUpdate({ ...block, content: newContent });
-          toast({ title: "Video Generated!", description: "The AI has generated a new video for you." });
-      } catch (error) {
-          console.error("AI video generation failed:", error);
-          toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the video. Please try again." });
-      } finally {
-          setIsLoading(false);
-      }
+      onBlockUpdate({ ...block, content: newContent });
+      toast({ title: "Image Generated!", description: "The AI has generated a new image for you." });
+    } catch (error) {
+      console.error("AI image generation failed:", error);
+      toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the image. Please try again." });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'image' | number) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-            const uploaded = await uploadFile(file);
-            // Keep a preview url locally while storing fileId for payload
-            const previewUrl = URL.createObjectURL(file);
-            let newContent = { ...block.content } as any;
-            if (field === 'image') {
-                newContent.image = { ...(newContent.image || {}), url: previewUrl, fileId: uploaded.fileId };
-            } else if (typeof field === 'number') {
-                const images = Array.isArray(newContent.images) ? newContent.images : [];
-                images[field] = { ...(images[field] || {}), url: previewUrl, fileId: uploaded.fileId };
-                newContent.images = images;
-            } else {
-                newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
-            }
-            onBlockUpdate({ ...block, content: newContent });
-        } catch (err) {
-            console.error('Image upload failed:', err);
-            toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload image.' });
-        }
-    };
-
-    const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'video' | number) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const uploaded = await uploadFile(file);
-        const previewUrl = URL.createObjectURL(file);
-        let newContent = { ...block.content } as any;
-        if (field === 'video') {
-          newContent.video = { ...(newContent.video || {}), url: previewUrl, fileId: uploaded.fileId };
-        } else if (typeof field === 'number') {
-          const videos = Array.isArray(newContent.videos) ? newContent.videos : [];
-          videos[field] = { ...(videos[field] || {}), url: previewUrl, fileId: uploaded.fileId };
-          newContent.videos = videos;
-        } else {
-          newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
-        }
-        onBlockUpdate({ ...block, content: newContent });
-      } catch (err) {
-        console.error('Video upload failed:', err);
-        toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload video.' });
+  const handleGenerateVideo = async (field?: 'video' | number) => {
+    if (!aiPrompt) {
+      toast({ variant: "destructive", title: "Prompt Required", description: "Please enter a prompt to generate a video." });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const result = await generateVideoFlow({ prompt: aiPrompt });
+      let newContent = { ...block.content };
+      if (field === 'video') {
+        newContent.video = { ...newContent.video, url: result.videoUrl };
+      } else if (typeof field === 'number') {
+        newContent.videos[field] = { ...newContent.videos[field], url: result.videoUrl };
+      } else {
+        newContent = { ...newContent, url: result.videoUrl };
       }
-    };
-  
-  const renderImageEditor = (opts: {field?: 'image' | number, alt: string, onAltChange: (val: string) => void}) => {
+      onBlockUpdate({ ...block, content: newContent });
+      toast({ title: "Video Generated!", description: "The AI has generated a new video for you." });
+    } catch (error) {
+      console.error("AI video generation failed:", error);
+      toast({ variant: "destructive", title: "AI Error", description: "Failed to generate the video. Please try again." });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'image' | number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const uploaded = await uploadFile(file);
+      // Keep a preview url locally while storing fileId for payload
+      const previewUrl = URL.createObjectURL(file);
+      let newContent = { ...block.content } as any;
+      if (field === 'image') {
+        newContent.image = { ...(newContent.image || {}), url: previewUrl, fileId: uploaded.fileId };
+      } else if (typeof field === 'number') {
+        const images = Array.isArray(newContent.images) ? newContent.images : [];
+        images[field] = { ...(images[field] || {}), url: previewUrl, fileId: uploaded.fileId };
+        newContent.images = images;
+      } else {
+        newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
+      }
+      onBlockUpdate({ ...block, content: newContent });
+    } catch (err) {
+      console.error('Image upload failed:', err);
+      toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload image.' });
+    }
+  };
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>, field?: 'video' | number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const uploaded = await uploadFile(file);
+      const previewUrl = URL.createObjectURL(file);
+      let newContent = { ...block.content } as any;
+      if (field === 'video') {
+        newContent.video = { ...(newContent.video || {}), url: previewUrl, fileId: uploaded.fileId };
+      } else if (typeof field === 'number') {
+        const videos = Array.isArray(newContent.videos) ? newContent.videos : [];
+        videos[field] = { ...(videos[field] || {}), url: previewUrl, fileId: uploaded.fileId };
+        newContent.videos = videos;
+      } else {
+        newContent = { ...newContent, url: previewUrl, fileId: uploaded.fileId };
+      }
+      onBlockUpdate({ ...block, content: newContent });
+    } catch (err) {
+      console.error('Video upload failed:', err);
+      toast({ variant: 'destructive', title: 'Upload failed', description: 'Could not upload video.' });
+    }
+  };
+
+  const renderImageEditor = (opts: { field?: 'image' | number, alt: string, onAltChange: (val: string) => void }) => {
     return (
-       <div className="space-y-4">
-            <Tabs defaultValue="upload">
-                <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="url" disabled>URL</TabsTrigger>
-                    <TabsTrigger value="upload">Upload</TabsTrigger>
-                    <TabsTrigger value="generate" disabled>Generate</TabsTrigger>
-                </TabsList>
-                {/* URL tab disabled */}
-                {/* <TabsContent value="url" className="pt-4"> ... </TabsContent> */}
-                <TabsContent value="upload" className="pt-4">
-                    <div className="space-y-2">
-                        <Label>Upload from Desktop</Label>
-                        <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, opts.field)} />
-                    </div>
-                </TabsContent>
-                {/* Generate tab disabled */}
-                {/* <TabsContent value="generate" className="pt-4"> ... </TabsContent> */}
-            </Tabs>
-            <div className="space-y-2 pt-4">
-                <Label>Alt Text</Label>
-                <Input value={opts.alt} onChange={(e) => opts.onAltChange(e.target.value)} placeholder="Descriptive text for the image" />
+      <div className="space-y-4">
+        <Tabs defaultValue="upload">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="url" disabled>URL</TabsTrigger>
+            <TabsTrigger value="upload">Upload</TabsTrigger>
+            <TabsTrigger value="generate" disabled>Generate</TabsTrigger>
+          </TabsList>
+          {/* URL tab disabled */}
+          {/* <TabsContent value="url" className="pt-4"> ... </TabsContent> */}
+          <TabsContent value="upload" className="pt-4">
+            <div className="space-y-2">
+              <Label>Upload from Desktop</Label>
+              <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, opts.field)} />
             </div>
+          </TabsContent>
+          {/* Generate tab disabled */}
+          {/* <TabsContent value="generate" className="pt-4"> ... </TabsContent> */}
+        </Tabs>
+        <div className="space-y-2 pt-4">
+          <Label>Alt Text</Label>
+          <Input value={opts.alt} onChange={(e) => opts.onAltChange(e.target.value)} placeholder="Descriptive text for the image" />
         </div>
+      </div>
     )
   }
 
-  const renderVideoEditor = (opts: {field?: 'video' | number}) => {
+  const renderVideoEditor = (opts: { field?: 'video' | number }) => {
     return (
-       <div className="space-y-4">
-            <Tabs defaultValue="upload">
-                <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="url" disabled>URL</TabsTrigger>
-                    <TabsTrigger value="upload">Upload</TabsTrigger>
-                    <TabsTrigger value="generate" disabled>Generate</TabsTrigger>
-                </TabsList>
-                {/* URL tab disabled */}
-                {/* <TabsContent value="url" className="pt-4"> ... </TabsContent> */}
-                <TabsContent value="upload" className="pt-4">
-                    <div className="space-y-2">
-                        <Label>Upload from Desktop</Label>
-                        <Input type="file" accept="video/*" onChange={(e) => handleVideoUpload(e, opts.field)} />
-                    </div>
-                </TabsContent>
-                {/* Generate tab disabled */}
-                {/* <TabsContent value="generate" className="pt-4"> ... </TabsContent> */}
-            </Tabs>
-        </div>
+      <div className="space-y-4">
+        <Tabs defaultValue="upload">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="url" disabled>URL</TabsTrigger>
+            <TabsTrigger value="upload">Upload</TabsTrigger>
+            <TabsTrigger value="generate" disabled>Generate</TabsTrigger>
+          </TabsList>
+          {/* URL tab disabled */}
+          {/* <TabsContent value="url" className="pt-4"> ... </TabsContent> */}
+          <TabsContent value="upload" className="pt-4">
+            <div className="space-y-2">
+              <Label>Upload from Desktop</Label>
+              <Input type="file" accept="video/*" onChange={(e) => handleVideoUpload(e, opts.field)} />
+            </div>
+          </TabsContent>
+          {/* Generate tab disabled */}
+          {/* <TabsContent value="generate" className="pt-4"> ... </TabsContent> */}
+        </Tabs>
+      </div>
     )
   }
 
@@ -736,315 +749,315 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
         return (
           <div className="space-y-4">
             <div>
-                <Label>Text Content</Label>
-                <Textarea
-                    value={block.content}
-                    onChange={(e) => onBlockUpdate({ ...block, content: e.target.value })}
-                    rows={8}
-                />
+              <Label>Text Content</Label>
+              <Textarea
+                value={block.content}
+                onChange={(e) => onBlockUpdate({ ...block, content: e.target.value })}
+                rows={8}
+              />
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
-                <div className="space-y-1">
-                    <h4 className="text-sm font-semibold flex items-center gap-2">
-                        <Wand2 className="h-4 w-4" />
-                        AI Content Generation
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                        Generate content for this block using an AI prompt.
-                    </p>
-                </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Wand2 className="h-4 w-4" />
+                  AI Content Generation
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Generate content for this block using an AI prompt.
+                </p>
+              </div>
 
-                 <div className="space-y-2">
-                    <Label htmlFor="ai-text-prompt">Prompt</Label>
-                     <Textarea
-                        id="ai-text-prompt"
-                        placeholder='e.g., "Explain the theory of relativity in simple terms"'
-                        value={aiPrompt}
-                        onChange={(e) => setAiPrompt(e.target.value)}
-                        rows={3}
-                    />
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="ai-word-count">Approximate Word Count</Label>
-                    <Input 
-                        id="ai-word-count"
-                        type="number"
-                        value={wordCount}
-                        onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
-                        placeholder="e.g., 150"
-                    />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-text-prompt">Prompt</Label>
+                <Textarea
+                  id="ai-text-prompt"
+                  placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-word-count">Approximate Word Count</Label>
+                <Input
+                  id="ai-word-count"
+                  type="number"
+                  value={wordCount}
+                  onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
+                  placeholder="e.g., 150"
+                />
+              </div>
 
-                <Button onClick={() => handleGenerateText()} disabled={isLoading} className="w-full">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  {isLoading ? 'Generating...' : 'Generate with AI'}
-                </Button>
+              <Button onClick={() => handleGenerateText()} disabled={isLoading} className="w-full">
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading ? 'Generating...' : 'Generate with AI'}
+              </Button>
             </div>
           </div>
         );
       case 'heading-text':
         return (
-            <div className="space-y-4">
-                <div>
-                    <Label htmlFor="heading-content">Heading</Label>
-                    <Textarea
-                        id="heading-content"
-                        value={block.content.heading}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, heading: e.target.value }})}
-                        className="text-lg font-bold"
-                    />
-                </div>
-                <div>
-                    <Label htmlFor="text-content">Text Content</Label>
-                    <Textarea
-                        id="text-content"
-                        value={block.content.text}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
-                        rows={8}
-                    />
-                </div>
-                 <div className="space-y-4 rounded-md border bg-muted/50 p-4">
-                    <div className="space-y-1">
-                        <h4 className="text-sm font-semibold flex items-center gap-2">
-                            <Wand2 className="h-4 w-4" />
-                            AI Content Generation
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                            Generate content for the text section.
-                        </p>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="ai-text-prompt">Prompt</Label>
-                         <Textarea
-                            id="ai-text-prompt"
-                            placeholder='e.g., "Explain the theory of relativity in simple terms"'
-                            value={aiPrompt}
-                            onChange={(e) => setAiPrompt(e.target.value)}
-                            rows={3}
-                        />
-                    </div>
-                     <Button onClick={() => handleGenerateText('text')} disabled={isLoading} className="w-full">
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {isLoading ? 'Generating...' : 'Generate with AI'}
-                    </Button>
-                </div>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="heading-content">Heading</Label>
+              <Textarea
+                id="heading-content"
+                value={block.content.heading}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, heading: e.target.value } })}
+                className="text-lg font-bold"
+              />
             </div>
+            <div>
+              <Label htmlFor="text-content">Text Content</Label>
+              <Textarea
+                id="text-content"
+                value={block.content.text}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, text: e.target.value } })}
+                rows={8}
+              />
+            </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Wand2 className="h-4 w-4" />
+                  AI Content Generation
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Generate content for the text section.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-text-prompt">Prompt</Label>
+                <Textarea
+                  id="ai-text-prompt"
+                  placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              <Button onClick={() => handleGenerateText('text')} disabled={isLoading} className="w-full">
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading ? 'Generating...' : 'Generate with AI'}
+              </Button>
+            </div>
+          </div>
         );
       case 'quote':
         return (
-            <div className="space-y-4">
-                <div>
-                    <Label htmlFor="quote-text">Quote Text</Label>
-                    <Textarea
-                        id="quote-text"
-                        value={block.content.text}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
-                        rows={4}
-                        placeholder='"The journey of a thousand miles begins with a single step."'
-                    />
-                </div>
-                <div>
-                    <Label htmlFor="quote-author">Author</Label>
-                    <Textarea
-                        id="quote-author"
-                        value={block.content.author}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, author: e.target.value }})}
-                        placeholder="Lao Tzu"
-                        rows={1}
-                    />
-                </div>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="quote-text">Quote Text</Label>
+              <Textarea
+                id="quote-text"
+                value={block.content.text}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, text: e.target.value } })}
+                rows={4}
+                placeholder='"The journey of a thousand miles begins with a single step."'
+              />
             </div>
+            <div>
+              <Label htmlFor="quote-author">Author</Label>
+              <Textarea
+                id="quote-author"
+                value={block.content.author}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, author: e.target.value } })}
+                placeholder="Lao Tzu"
+                rows={1}
+              />
+            </div>
+          </div>
         );
       case 'two-column-text':
         return (
-            <div className="space-y-4">
-                <div>
-                    <Label htmlFor="col1-text">Column 1 Text</Label>
-                    <Textarea
-                        id="col1-text"
-                        value={block.content.column1}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column1: e.target.value }})}
-                        rows={8}
-                    />
-                </div>
-                <div>
-                    <Label htmlFor="col2-text">Column 2 Text</Label>
-                    <Textarea
-                        id="col2-text"
-                        value={block.content.column2}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column2: e.target.value }})}
-                        rows={8}
-                    />
-                </div>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="col1-text">Column 1 Text</Label>
+              <Textarea
+                id="col1-text"
+                value={block.content.column1}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, column1: e.target.value } })}
+                rows={8}
+              />
             </div>
+            <div>
+              <Label htmlFor="col2-text">Column 2 Text</Label>
+              <Textarea
+                id="col2-text"
+                value={block.content.column2}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, column2: e.target.value } })}
+                rows={8}
+              />
+            </div>
+          </div>
         );
       case 'three-column-text':
         return (
-            <div className="space-y-4">
-                <div>
-                    <Label htmlFor="col1-text-3">Column 1 Text</Label>
-                    <Textarea
-                        id="col1-text-3"
-                        value={block.content.column1}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column1: e.target.value }})}
-                        rows={6}
-                    />
-                </div>
-                <div>
-                    <Label htmlFor="col2-text-3">Column 2 Text</Label>
-                    <Textarea
-                        id="col2-text-3"
-                        value={block.content.column2}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column2: e.target.value }})}
-                        rows={6}
-                    />
-                </div>
-                 <div>
-                    <Label htmlFor="col3-text-3">Column 3 Text</Label>
-                    <Textarea
-                        id="col3-text-3"
-                        value={block.content.column3}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, column3: e.target.value }})}
-                        rows={6}
-                    />
-                </div>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="col1-text-3">Column 1 Text</Label>
+              <Textarea
+                id="col1-text-3"
+                value={block.content.column1}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, column1: e.target.value } })}
+                rows={6}
+              />
             </div>
+            <div>
+              <Label htmlFor="col2-text-3">Column 2 Text</Label>
+              <Textarea
+                id="col2-text-3"
+                value={block.content.column2}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, column2: e.target.value } })}
+                rows={6}
+              />
+            </div>
+            <div>
+              <Label htmlFor="col3-text-3">Column 3 Text</Label>
+              <Textarea
+                id="col3-text-3"
+                value={block.content.column3}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, column3: e.target.value } })}
+                rows={6}
+              />
+            </div>
+          </div>
         );
       case 'summary':
         return (
-            <div className="space-y-4">
-                <div>
-                    <Label htmlFor="summary-content">Summary</Label>
-                    <Textarea
-                        id="summary-content"
-                        value={block.content.summary}
-                        onChange={(e) => onBlockUpdate({ ...block, content: { summary: e.target.value } })}
-                        rows={5}
-                        className="italic"
-                    />
-                </div>
-                <div className="space-y-4 rounded-md border bg-muted/50 p-4">
-                    <div className="space-y-1">
-                        <h4 className="text-sm font-semibold flex items-center gap-2">
-                            <Wand2 className="h-4 w-4" />
-                            AI Summary Generation
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                            Generate a summary from the lesson's text content.
-                        </p>
-                    </div>
-                    <Button onClick={handleGenerateSummary} disabled={isLoading} className="w-full">
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {isLoading ? 'Generating...' : 'Generate with AI'}
-                    </Button>
-                </div>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="summary-content">Summary</Label>
+              <Textarea
+                id="summary-content"
+                value={block.content.summary}
+                onChange={(e) => onBlockUpdate({ ...block, content: { summary: e.target.value } })}
+                rows={5}
+                className="italic"
+              />
             </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Wand2 className="h-4 w-4" />
+                  AI Summary Generation
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Generate a summary from the lesson's text content.
+                </p>
+              </div>
+              <Button onClick={handleGenerateSummary} disabled={isLoading} className="w-full">
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading ? 'Generating...' : 'Generate with AI'}
+              </Button>
+            </div>
+          </div>
         );
       case 'image':
         return renderImageEditor({
-            alt: block.content.alt,
-            onAltChange: (val) => onBlockUpdate({ ...block, content: {...block.content, alt: val }})
+          alt: block.content.alt,
+          onAltChange: (val) => onBlockUpdate({ ...block, content: { ...block.content, alt: val } })
         });
       case 'two-column-image':
       case 'three-column-image':
         return (
-            <div className="space-y-6">
-                {block.content.images.map((img: {url: string, alt: string}, index: number) => (
-                    <div key={index} className="space-y-4 rounded-md border p-4">
-                        <Label className="font-semibold">Image {index + 1}</Label>
-                        {renderImageEditor({
-                            field: index,
-                            alt: img.alt,
-                            onAltChange: (val) => {
-                                const newImages = [...block.content.images];
-                                newImages[index].alt = val;
-                                onBlockUpdate({ ...block, content: {...block.content, images: newImages }});
-                            }
-                        })}
-                    </div>
-                ))}
-            </div>
+          <div className="space-y-6">
+            {block.content.images.map((img: { url: string, alt: string }, index: number) => (
+              <div key={index} className="space-y-4 rounded-md border p-4">
+                <Label className="font-semibold">Image {index + 1}</Label>
+                {renderImageEditor({
+                  field: index,
+                  alt: img.alt,
+                  onAltChange: (val) => {
+                    const newImages = [...block.content.images];
+                    newImages[index].alt = val;
+                    onBlockUpdate({ ...block, content: { ...block.content, images: newImages } });
+                  }
+                })}
+              </div>
+            ))}
+          </div>
         )
       case 'image-text-bottom':
       case 'text-image-bottom':
       case 'image-text-right':
       case 'text-image-left':
         return (
-            <div className="space-y-6">
-                <div className="space-y-4 rounded-md border p-4">
-                    <Label className="font-semibold">Image</Label>
-                    {renderImageEditor({
-                        field: 'image',
-                        alt: block.content.image.alt,
-                        onAltChange: (val) => onBlockUpdate({ ...block, content: {...block.content, image: { ...block.content.image, alt: val}}})
-                    })}
-                </div>
-                 <div className="space-y-4 rounded-md border p-4">
-                    <Label className="font-semibold">Text</Label>
-                    <Textarea
-                        value={block.content.text}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
-                        rows={6}
-                    />
-                </div>
+          <div className="space-y-6">
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Image</Label>
+              {renderImageEditor({
+                field: 'image',
+                alt: block.content.image.alt,
+                onAltChange: (val) => onBlockUpdate({ ...block, content: { ...block.content, image: { ...block.content.image, alt: val } } })
+              })}
             </div>
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Text</Label>
+              <Textarea
+                value={block.content.text}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, text: e.target.value } })}
+                rows={6}
+              />
+            </div>
+          </div>
         )
       case 'quiz':
         const quizContent: QuizQuestion[] = Array.isArray(block.content) ? block.content : [];
-        
+
         const handleQuestionChange = (qIndex: number, field: keyof QuizQuestion, value: any) => {
-            const updatedContent = [...quizContent];
-            const oldQuestion = updatedContent[qIndex];
-            
-            // Create a new question object with the changed field
-            const newQuestion: QuizQuestion = { ...oldQuestion, [field]: value };
-        
-            // If questionType is changed, reset related fields
-            if (field === 'questionType') {
-                switch(value as QuizQuestionType) {
-                    case 'single-choice':
-                        newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-                        newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer[0] || '' : oldQuestion.answer as string;
-                        break;
-                    case 'multiple-choice':
-                        newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
-                        newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer : [oldQuestion.answer as string];
-                        break;
-                    case 'true-false':
-                        newQuestion.options = ['True', 'False'];
-                        newQuestion.answer = 'True';
-                        break;
-                    case 'fill-in-the-blanks':
-                        delete newQuestion.options;
-                        newQuestion.answer = '';
-                        break;
-                }
+          const updatedContent = [...quizContent];
+          const oldQuestion = updatedContent[qIndex];
+
+          // Create a new question object with the changed field
+          const newQuestion: QuizQuestion = { ...oldQuestion, [field]: value };
+
+          // If questionType is changed, reset related fields
+          if (field === 'questionType') {
+            switch (value as QuizQuestionType) {
+              case 'single-choice':
+                newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+                newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer[0] || '' : oldQuestion.answer as string;
+                break;
+              case 'multiple-choice':
+                newQuestion.options = oldQuestion.options && oldQuestion.options.length > 0 ? oldQuestion.options : ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+                newQuestion.answer = Array.isArray(oldQuestion.answer) ? oldQuestion.answer : [oldQuestion.answer as string];
+                break;
+              case 'true-false':
+                newQuestion.options = ['True', 'False'];
+                newQuestion.answer = 'True';
+                break;
+              case 'fill-in-the-blanks':
+                delete newQuestion.options;
+                newQuestion.answer = '';
+                break;
             }
-        
-            updatedContent[qIndex] = newQuestion;
-            onBlockUpdate({ ...block, content: updatedContent });
+          }
+
+          updatedContent[qIndex] = newQuestion;
+          onBlockUpdate({ ...block, content: updatedContent });
         };
-        
+
         const handleOptionChange = (qIndex: number, optIndex: number, value: string) => {
-            const updatedContent = [...quizContent];
-            const newOptions = [...updatedContent[qIndex].options!];
-            newOptions[optIndex] = value;
-            handleQuestionChange(qIndex, 'options', newOptions);
+          const updatedContent = [...quizContent];
+          const newOptions = [...updatedContent[qIndex].options!];
+          newOptions[optIndex] = value;
+          handleQuestionChange(qIndex, 'options', newOptions);
         };
 
         const handleAnswerChange = (qIndex: number, answer: string | string[]) => {
-            handleQuestionChange(qIndex, 'answer', answer);
+          handleQuestionChange(qIndex, 'answer', answer);
         }
 
         const handleMultiChoiceAnswerChange = (qIndex: number, option: string, isChecked: boolean) => {
-            const oldAnswers = (quizContent[qIndex].answer as string[] | undefined) || [];
-            let newAnswers: string[];
-            if (isChecked) {
-                newAnswers = [...oldAnswers, option];
-            } else {
-                newAnswers = oldAnswers.filter(a => a !== option);
-            }
-            handleAnswerChange(qIndex, newAnswers);
+          const oldAnswers = (quizContent[qIndex].answer as string[] | undefined) || [];
+          let newAnswers: string[];
+          if (isChecked) {
+            newAnswers = [...oldAnswers, option];
+          } else {
+            newAnswers = oldAnswers.filter(a => a !== option);
+          }
+          handleAnswerChange(qIndex, newAnswers);
         }
 
         const handleAddQuestion = () => {
@@ -1064,170 +1077,170 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
         }
 
         return (
-            <div className="space-y-4">
-                {quizContent.map((question, qIndex) => (
-                    <div key={question.id || qIndex} className="space-y-4 rounded-md border p-4 relative">
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive"
-                            onClick={() => handleRemoveQuestion(qIndex)}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2 col-span-2">
-                                <Label htmlFor={`quiz-question-${qIndex}`}>Question {qIndex + 1}</Label>
-                                <Textarea
-                                    id={`quiz-question-${qIndex}`}
-                                    value={question.question}
-                                    onChange={(e) => handleQuestionChange(qIndex, 'question', e.target.value)}
-                                    rows={2}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>Question Type</Label>
-                                <Select
-                                    value={question.questionType}
-                                    onValueChange={(value: QuizQuestionType) => handleQuestionChange(qIndex, 'questionType', value)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="single-choice">Single Choice</SelectItem>
-                                        <SelectItem value="multiple-choice" disabled>Multiple Choice</SelectItem>
-                                        <SelectItem value="true-false" disabled>True/False</SelectItem>
-                                        <SelectItem value="fill-in-the-blanks" disabled>Fill in the Blanks</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-
-                        { (question.questionType === 'single-choice' || question.questionType === 'multiple-choice') && question.options && (
-                            <div className="space-y-2">
-                                <Label>Options</Label>
-                                {question.options.map((option, index) => (
-                                     <Textarea
-                                        key={index}
-                                        value={option}
-                                        onChange={(e) => handleOptionChange(qIndex, index, e.target.value)}
-                                        className="mb-2"
-                                        placeholder={`Option ${index + 1}`}
-                                        rows={1}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                        
-                        <div className="space-y-2">
-                            <Label>Correct Answer</Label>
-                            {question.questionType === 'single-choice' && question.options && (
-                                <Select
-                                    value={question.answer as string}
-                                    onValueChange={(value) => handleAnswerChange(qIndex, value)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select correct answer" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {question.options.map((option, index) => (
-                                            <SelectItem key={index} value={option}>
-                                                {option || `Option ${index + 1}`}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            )}
-                             {question.questionType === 'multiple-choice' && question.options && (
-                                <div className="space-y-2 rounded-md border p-4">
-                                     {question.options.map((option, index) => (
-                                         <div key={index} className="flex items-center gap-2">
-                                            <Checkbox
-                                                id={`q-${qIndex}-opt-${index}`}
-                                                checked={(question.answer as string[])?.includes(option)}
-                                                onCheckedChange={(checked) => handleMultiChoiceAnswerChange(qIndex, option, !!checked)}
-                                            />
-                                            <Label htmlFor={`q-${qIndex}-opt-${index}`} className="font-normal">{option}</Label>
-                                         </div>
-                                     ))}
-                                </div>
-                            )}
-                            {question.questionType === 'true-false' && (
-                                 <Select
-                                    value={question.answer as string}
-                                    onValueChange={(value) => handleAnswerChange(qIndex, value)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select correct answer" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="True">True</SelectItem>
-                                        <SelectItem value="False">False</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            )}
-                            {question.questionType === 'fill-in-the-blanks' && (
-                                <Textarea 
-                                    value={question.answer as string}
-                                    onChange={(e) => handleAnswerChange(qIndex, e.target.value)}
-                                    placeholder="Enter the correct word or phrase"
-                                    rows={1}
-                                />
-                            )}
-                        </div>
-                    </div>
-                ))}
-
-                <div className="flex items-center gap-2 mt-4">
-                    <Button size="sm" variant="outline" disabled onClick={handleAddQuestion}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Question
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={handleSuggestQuiz} disabled={isLoading}>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {isLoading ? 'Suggesting...' : 'Suggest a Quiz with AI'}
-                    </Button>
+          <div className="space-y-4">
+            {quizContent.map((question, qIndex) => (
+              <div key={question.id || qIndex} className="space-y-4 rounded-md border p-4 relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive"
+                  onClick={() => handleRemoveQuestion(qIndex)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2 col-span-2">
+                    <Label htmlFor={`quiz-question-${qIndex}`}>Question {qIndex + 1}</Label>
+                    <Textarea
+                      id={`quiz-question-${qIndex}`}
+                      value={question.question}
+                      onChange={(e) => handleQuestionChange(qIndex, 'question', e.target.value)}
+                      rows={2}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Question Type</Label>
+                    <Select
+                      value={question.questionType}
+                      onValueChange={(value: QuizQuestionType) => handleQuestionChange(qIndex, 'questionType', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="single-choice">Single Choice</SelectItem>
+                        <SelectItem value="multiple-choice" disabled>Multiple Choice</SelectItem>
+                        <SelectItem value="true-false" disabled>True/False</SelectItem>
+                        <SelectItem value="fill-in-the-blanks" disabled>Fill in the Blanks</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
+
+                {(question.questionType === 'single-choice' || question.questionType === 'multiple-choice') && question.options && (
+                  <div className="space-y-2">
+                    <Label>Options</Label>
+                    {question.options.map((option, index) => (
+                      <Textarea
+                        key={index}
+                        value={option}
+                        onChange={(e) => handleOptionChange(qIndex, index, e.target.value)}
+                        className="mb-2"
+                        placeholder={`Option ${index + 1}`}
+                        rows={1}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label>Correct Answer</Label>
+                  {question.questionType === 'single-choice' && question.options && (
+                    <Select
+                      value={question.answer as string}
+                      onValueChange={(value) => handleAnswerChange(qIndex, value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select correct answer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {question.options.map((option, index) => (
+                          <SelectItem key={index} value={option}>
+                            {option || `Option ${index + 1}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {question.questionType === 'multiple-choice' && question.options && (
+                    <div className="space-y-2 rounded-md border p-4">
+                      {question.options.map((option, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <Checkbox
+                            id={`q-${qIndex}-opt-${index}`}
+                            checked={(question.answer as string[])?.includes(option)}
+                            onCheckedChange={(checked) => handleMultiChoiceAnswerChange(qIndex, option, !!checked)}
+                          />
+                          <Label htmlFor={`q-${qIndex}-opt-${index}`} className="font-normal">{option}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {question.questionType === 'true-false' && (
+                    <Select
+                      value={question.answer as string}
+                      onValueChange={(value) => handleAnswerChange(qIndex, value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select correct answer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="True">True</SelectItem>
+                        <SelectItem value="False">False</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {question.questionType === 'fill-in-the-blanks' && (
+                    <Textarea
+                      value={question.answer as string}
+                      onChange={(e) => handleAnswerChange(qIndex, e.target.value)}
+                      placeholder="Enter the correct word or phrase"
+                      rows={1}
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+
+            <div className="flex items-center gap-2 mt-4">
+              <Button size="sm" variant="outline" disabled onClick={handleAddQuestion}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Question
+              </Button>
+              <Button size="sm" variant="outline" onClick={handleSuggestQuiz} disabled={isLoading}>
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading ? 'Suggesting...' : 'Suggest a Quiz with AI'}
+              </Button>
             </div>
+          </div>
         );
       case 'video':
         return renderVideoEditor({});
       case 'two-column-video':
       case 'three-column-video':
         return (
-            <div className="space-y-6">
-                {block.content.videos.map((vid: {url: string}, index: number) => (
-                    <div key={index} className="space-y-4 rounded-md border p-4">
-                        <Label className="font-semibold">Video {index + 1}</Label>
-                        {renderVideoEditor({
-                            field: index,
-                        })}
-                    </div>
-                ))}
-            </div>
+          <div className="space-y-6">
+            {block.content.videos.map((vid: { url: string }, index: number) => (
+              <div key={index} className="space-y-4 rounded-md border p-4">
+                <Label className="font-semibold">Video {index + 1}</Label>
+                {renderVideoEditor({
+                  field: index,
+                })}
+              </div>
+            ))}
+          </div>
         )
       case 'video-text-bottom':
       case 'text-video-bottom':
       case 'video-text-right':
       case 'text-video-left':
         return (
-            <div className="space-y-6">
-                <div className="space-y-4 rounded-md border p-4">
-                    <Label className="font-semibold">Video</Label>
-                    {renderVideoEditor({
-                        field: 'video',
-                    })}
-                </div>
-                 <div className="space-y-4 rounded-md border p-4">
-                    <Label className="font-semibold">Text</Label>
-                    <Textarea
-                        value={block.content.text}
-                        onChange={(e) => onBlockUpdate({ ...block, content: {...block.content, text: e.target.value }})}
-                        rows={6}
-                    />
-                </div>
+          <div className="space-y-6">
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Video</Label>
+              {renderVideoEditor({
+                field: 'video',
+              })}
             </div>
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Text</Label>
+              <Textarea
+                value={block.content.text}
+                onChange={(e) => onBlockUpdate({ ...block, content: { ...block.content, text: e.target.value } })}
+                rows={6}
+              />
+            </div>
+          </div>
         )
       default:
         return <p className="text-sm text-muted-foreground text-center py-8">Select a block to see its properties.</p>;
@@ -1253,13 +1266,13 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
 function BlockSettings({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson: Lesson | null, block: Block | null, onBlockUpdate: (updatedBlock: Block) => void, onLessonUpdate: (updatedLesson: Lesson) => void }) {
   if (!lesson) {
     return (
-        <div className="hidden w-96 flex-col gap-4 bg-card p-4 lg:flex">
-          <h2 className="text-xl font-semibold">Block Settings</h2>
-            <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
-              <p className="text-sm text-muted-foreground">Loading...</p>
-            </div>
+      <div className="hidden w-96 flex-col gap-4 bg-card p-4 lg:flex">
+        <h2 className="text-xl font-semibold">Block Settings</h2>
+        <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
+          <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
-      );
+      </div>
+    );
   }
 
   return (
@@ -1289,6 +1302,8 @@ export default function EditorPage() {
   const saveBlocksMutation = useSaveBlocks();
   const updateBlocksMutation = useUpdateBlocks();
   const { data: lessonMeta } = useLessonById(typeof lessonId === 'string' ? (lessonId as string) : undefined);
+  const [blockToDelete, setBlockToDelete] = useState<{ id: string, serverId?: string } | null>(null);
+  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
 
   useEffect(() => {
     // Derive lesson model from server blocks
@@ -1301,11 +1316,9 @@ export default function EditorPage() {
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
-        console.log("lksfdjk")
         // Only one Title block by default
         normalizedBlocks = [{ id: `blk-${crypto.randomUUID()}`, type: 'title', content: 'Lesson Title' } as Block];
       } else {
-        console.log("aa")
         normalizedBlocks = blocks
           .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
           .map((b: any) => {
@@ -1430,15 +1443,14 @@ export default function EditorPage() {
           case 'video':
             return { id: b.serverId, type: 'VIDEO', content: { title: b.content?.title || '', fileId: b.content?.fileId }, orderIndex };
           case 'quiz':
-            
-            return { id: b.serverId, type: 'QUIZ', content: {question:b.content?.[0]?.question, options:b.content?.[0]?.options, correctAnswer:b.content?.[0]?.answer}, orderIndex } as any;
+
+            return { id: b.serverId, type: 'QUIZ', content: { question: b.content?.[0]?.question, options: b.content?.[0]?.options, correctAnswer: b.content?.[0]?.answer }, orderIndex } as any;
           case 'summary':
             return { id: b.serverId, type: 'SUMMARY', content: { text: b.content?.summary || '' }, orderIndex };
           default:
             return { id: b.serverId, type: 'TEXT', content: { text: '' }, orderIndex };
         }
       };
-console.log(makeBlockPayload,"sldfj")
       const allPayload = lesson.blocks.map((b: any, idx) => makeBlockPayload(b, idx + 1));
       const updatePayload = allPayload.filter(p => Boolean(p.id));
       const createPayload = allPayload.filter(p => !p.id).map(({ id, ...rest }) => rest) as any[];
@@ -1460,15 +1472,15 @@ console.log(makeBlockPayload,"sldfj")
   const handlePreview = async () => {
     await handleSave();
     if (lesson) {
-        window.open(`/preview/${lesson.id}`, '_blank');
+      window.open(`/preview/${lesson.id}`, '_blank');
     }
   }
-  
+
   const handleBlockUpdate = (updatedBlock: Block) => {
     setLesson(prevLesson => {
-        if (!prevLesson) return null;
-        const newBlocks = prevLesson.blocks.map(b => (b.id === updatedBlock.id ? updatedBlock : b));
-        return { ...prevLesson, blocks: newBlocks };
+      if (!prevLesson) return null;
+      const newBlocks = prevLesson.blocks.map(b => (b.id === updatedBlock.id ? updatedBlock : b));
+      return { ...prevLesson, blocks: newBlocks };
     });
     setIsDirty(true);
   };
@@ -1477,21 +1489,21 @@ console.log(makeBlockPayload,"sldfj")
     setLesson(updatedLesson);
     setIsDirty(true);
   };
-  
+
   const handleAddBlock = (type: BlockType, index: number) => {
     setLesson(prevLesson => {
       if (!prevLesson) return null;
-  
+
       const newId = `blk-${crypto.randomUUID()}`;
       let newBlock: Block;
-  
+
       const defaultImage = { url: `https://picsum.photos/seed/${newId}/600/400`, alt: 'Placeholder image' };
       const defaultVideo = { url: '' };
 
       switch (type) {
         case 'title':
-            newBlock = { id: newId, type: 'title', content: 'Lesson Title' };
-            break;
+          newBlock = { id: newId, type: 'title', content: 'Lesson Title' };
+          break;
         case 'text':
           newBlock = { id: newId, type: 'text', content: 'New text block. Edit this content.' };
           break;
@@ -1505,50 +1517,50 @@ console.log(makeBlockPayload,"sldfj")
           newBlock = { id: newId, type: 'two-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.' } };
           break;
         case 'three-column-text':
-            newBlock = { id: newId, type: 'three-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.', column3: 'Column 3 text.' } };
-            break;
+          newBlock = { id: newId, type: 'three-column-text', content: { column1: 'Column 1 text.', column2: 'Column 2 text.', column3: 'Column 3 text.' } };
+          break;
         case 'image':
           newBlock = { id: newId, type: 'image', content: { url: '', alt: 'Placeholder image' } };
           break;
         case 'two-column-image':
-             newBlock = { id: newId, type: 'two-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }] } };
-            break;
+          newBlock = { id: newId, type: 'two-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }] } };
+          break;
         case 'three-column-image':
-             newBlock = { id: newId, type: 'three-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }, { url: '', alt: 'Image 3' }] } };
-            break;
+          newBlock = { id: newId, type: 'three-column-image', content: { images: [{ url: '', alt: 'Image 1' }, { url: '', alt: 'Image 2' }, { url: '', alt: 'Image 3' }] } };
+          break;
         case 'image-text-bottom':
-             newBlock = { id: newId, type: 'image-text-bottom', content: { image: { url: '', alt: 'Image' }, text: 'Supporting text for the image above.' } };
-            break;
+          newBlock = { id: newId, type: 'image-text-bottom', content: { image: { url: '', alt: 'Image' }, text: 'Supporting text for the image above.' } };
+          break;
         case 'text-image-bottom':
-             newBlock = { id: newId, type: 'text-image-bottom', content: { text: 'Introductory text for the image below.', image: { url: '', alt: 'Image' } } };
-            break;
+          newBlock = { id: newId, type: 'text-image-bottom', content: { text: 'Introductory text for the image below.', image: { url: '', alt: 'Image' } } };
+          break;
         case 'image-text-right':
-             newBlock = { id: newId, type: 'image-text-right', content: { image: { url: '', alt: 'Image' }, text: 'Text accompanying the image on the left.' } };
-            break;
+          newBlock = { id: newId, type: 'image-text-right', content: { image: { url: '', alt: 'Image' }, text: 'Text accompanying the image on the left.' } };
+          break;
         case 'text-image-left':
-             newBlock = { id: newId, type: 'text-image-left', content: { text: 'Text accompanying the image on the right.', image: { url: '', alt: 'Image' } } };
-            break;
+          newBlock = { id: newId, type: 'text-image-left', content: { text: 'Text accompanying the image on the right.', image: { url: '', alt: 'Image' } } };
+          break;
         case 'video':
           newBlock = { id: newId, type: 'video', content: { url: '' } };
           break;
         case 'two-column-video':
-            newBlock = { id: newId, type: 'two-column-video', content: { videos: [{ url: '' }, { url: '' }] } };
-           break;
-       case 'three-column-video':
-            newBlock = { id: newId, type: 'three-column-video', content: { videos: [{ url: '' }, { url: '' }, { url: '' }] } };
-           break;
-       case 'video-text-bottom':
-            newBlock = { id: newId, type: 'video-text-bottom', content: { video: { url: '' }, text: 'Supporting text for the video above.' } };
-           break;
-       case 'text-video-bottom':
-            newBlock = { id: newId, type: 'text-video-bottom', content: { text: 'Introductory text for the video below.', video: { url: '' } } };
-           break;
-       case 'video-text-right':
-            newBlock = { id: newId, type: 'video-text-right', content: { video: { url: '' }, text: 'Text accompanying the video on the left.' } };
-           break;
-       case 'text-video-left':
-            newBlock = { id: newId, type: 'text-video-left', content: { text: 'Text accompanying the image on the right.', video: { url: '' } } };
-           break;
+          newBlock = { id: newId, type: 'two-column-video', content: { videos: [{ url: '' }, { url: '' }] } };
+          break;
+        case 'three-column-video':
+          newBlock = { id: newId, type: 'three-column-video', content: { videos: [{ url: '' }, { url: '' }, { url: '' }] } };
+          break;
+        case 'video-text-bottom':
+          newBlock = { id: newId, type: 'video-text-bottom', content: { video: { url: '' }, text: 'Supporting text for the video above.' } };
+          break;
+        case 'text-video-bottom':
+          newBlock = { id: newId, type: 'text-video-bottom', content: { text: 'Introductory text for the video below.', video: { url: '' } } };
+          break;
+        case 'video-text-right':
+          newBlock = { id: newId, type: 'video-text-right', content: { video: { url: '' }, text: 'Text accompanying the video on the left.' } };
+          break;
+        case 'text-video-left':
+          newBlock = { id: newId, type: 'text-video-left', content: { text: 'Text accompanying the image on the right.', video: { url: '' } } };
+          break;
         case 'quiz':
           newBlock = { id: newId, type: 'quiz', content: [{ id: `q-${Date.now()}`, questionType: 'single-choice', question: 'Your new question here', options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'], answer: 'Option 1' }] };
           break;
@@ -1558,68 +1570,102 @@ console.log(makeBlockPayload,"sldfj")
         default:
           return prevLesson;
       }
-      
+
       const updatedBlocks = [...prevLesson.blocks];
       updatedBlocks.splice(index, 0, newBlock);
-      
+
       setSelectedBlockId(newId);
       setIsDirty(true);
-      
+
       return { ...prevLesson, blocks: updatedBlocks };
     });
   };
-  
-  const handleRemoveBlock = (blockId: string) => {
+
+  const handleRemoveBlock = async (blockId: string) => {
     if (!lesson) return;
 
     const blockToRemove = lesson.blocks.find(b => b.id === blockId);
     if (blockToRemove?.type === 'title') {
-        toast({
-            variant: "destructive",
-            title: "Cannot Remove Title",
-            description: "The title block cannot be removed from the lesson.",
-        });
-        return;
+      toast({
+        variant: "destructive",
+        title: "Cannot Remove Title",
+        description: "The title block cannot be removed from the lesson.",
+      });
+      return;
     }
 
-    setLesson(prev => {
+    // Store the block info and open confirmation modal
+    setBlockToDelete({
+      id: blockId,
+      serverId: (blockToRemove as any)?.serverId
+    });
+    setDeleteConfirmationInput(''); // Reset confirmation input
+  };
+  const confirmDeleteBlock = async () => {
+    if (!blockToDelete || !lesson) return;
+
+    try {
+      // If block has serverId (already saved), call delete API
+      if (blockToDelete.serverId) {
+        await deleteBlock(blockToDelete.serverId);
+        toast({
+          title: "Block Deleted",
+          description: "The block has been deleted from the server.",
+        });
+      }
+
+      // Remove from UI state
+      setLesson(prev => {
         if (!prev) return null;
-        const updatedBlocks = prev.blocks.filter(b => b.id !== blockId);
-        
-        if (selectedBlockId === blockId) {
-            const currentIndex = prev.blocks.findIndex(b => b.id === blockId);
-            const newSelectedIndex = Math.max(0, currentIndex - 1);
-            if (updatedBlocks.length > 0) {
-              setSelectedBlockId(updatedBlocks[newSelectedIndex].id);
-            } else {
-              setSelectedBlockId(null);
-            }
+        const updatedBlocks = prev.blocks.filter(b => b.id !== blockToDelete.id);
+
+        if (selectedBlockId === blockToDelete.id) {
+          const currentIndex = prev.blocks.findIndex(b => b.id === blockToDelete.id);
+          const newSelectedIndex = Math.max(0, currentIndex - 1);
+          if (updatedBlocks.length > 0) {
+            setSelectedBlockId(updatedBlocks[newSelectedIndex].id);
+          } else {
+            setSelectedBlockId(null);
+          }
         }
-        
+
         setIsDirty(true);
         return { ...prev, blocks: updatedBlocks };
-    });
+      });
 
-    toast({
-        title: "Block Removed",
-        description: "The block has been removed from the lesson.",
-    });
+      if (!blockToDelete.serverId) {
+        toast({
+          title: "Block Removed",
+          description: "The unsaved block has been removed.",
+        });
+      }
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: error?.message || "Could not delete the block.",
+      });
+    } finally {
+      setBlockToDelete(null);
+      setDeleteConfirmationInput('');
+    }
   };
+
 
   const handleSortEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (lesson && over && active.id !== over.id) {
-        const oldIndex = lesson.blocks.findIndex((b) => b.id === active.id);
-        const newIndex = lesson.blocks.findIndex((b) => b.id === over.id);
-        
-        if (lesson.blocks[oldIndex].type === 'title' || lesson.blocks[newIndex].type === 'title') {
-            toast({ variant: 'destructive', title: "Action not allowed", description: "The title block cannot be moved."});
-            return;
-        }
+      const oldIndex = lesson.blocks.findIndex((b) => b.id === active.id);
+      const newIndex = lesson.blocks.findIndex((b) => b.id === over.id);
 
-        const newBlocks = arrayMove(lesson.blocks, oldIndex, newIndex);
-        setLesson({ ...lesson, blocks: newBlocks });
-        setIsDirty(true);
+      if (lesson.blocks[oldIndex].type === 'title' || lesson.blocks[newIndex].type === 'title') {
+        toast({ variant: 'destructive', title: "Action not allowed", description: "The title block cannot be moved." });
+        return;
+      }
+
+      const newBlocks = arrayMove(lesson.blocks, oldIndex, newIndex);
+      setLesson({ ...lesson, blocks: newBlocks });
+      setIsDirty(true);
     }
   };
 
@@ -1645,13 +1691,13 @@ console.log(makeBlockPayload,"sldfj")
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b bg-card p-4">
         <div className="flex items-center gap-4">
-            <Button asChild variant="outline" size="sm" disabled={!lessonMeta?.courseId}>
-                <Link href={`/courses`}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Course
-                </Link>
-            </Button>
-            <h1 className="text-xl font-bold">{lessonMeta?.title || lesson.title}</h1>
+          <Button asChild variant="outline" size="sm" disabled={!lessonMeta?.courseId}>
+            <Link href={`/courses`}>
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Course
+            </Link>
+          </Button>
+          <h1 className="text-xl font-bold">{lessonMeta?.title || lesson.title}</h1>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handlePreview}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
@@ -1669,12 +1715,47 @@ console.log(makeBlockPayload,"sldfj")
             onSortEnd={handleSortEnd}
           />
         </div>
-        <BlockSettings 
+        <BlockSettings
           lesson={lesson}
-          block={selectedBlock} 
+          block={selectedBlock}
           onBlockUpdate={handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
         />
+        <AlertDialog open={!!blockToDelete} onOpenChange={() => setBlockToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="text-destructive" /> Confirm Delete
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the block
+                {blockToDelete && (blockToDelete as any).serverId
+                  ? " from the server"
+                  : " from the editor"
+                }.
+                <br /><br />
+                To confirm, please type <strong>DELETE</strong> in the box below.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input
+              value={deleteConfirmationInput}
+              onChange={(e) => setDeleteConfirmationInput(e.target.value)}
+              placeholder="DELETE"
+              className="my-2"
+              autoFocus
+            />
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setBlockToDelete(null)}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive hover:bg-destructive/90"
+                onClick={confirmDeleteBlock}
+                disabled={deleteConfirmationInput !== 'DELETE'}
+              >
+                Delete Forever
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   );

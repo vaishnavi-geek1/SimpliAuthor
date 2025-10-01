@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from '@/lib/api-client';
+import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api-client';
 import { getAuthTokenCookie } from '@/lib/auth';
 
 export type ServerBlock = {
@@ -36,3 +36,8 @@ export async function updateBlocks(lessonId: string, blocks: ServerBlock[]): Pro
   if (!token) throw new Error('Not authenticated');
   return apiPut<{ success: boolean } | void>(`/blocks/${encodeURIComponent(lessonId)}/bulk-update`, { blocks } as any);
 } 
+export async function deleteBlock(blockId: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+  await apiDelete<void>(`/blocks/${encodeURIComponent(blockId)}`);
+}
