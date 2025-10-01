@@ -707,18 +707,12 @@ export default function CoursesPage() {
                         </div>
                         <div className="grid items-center gap-2">
                             <Label htmlFor="course-language">Language</Label>
-                            <Select value={newCourseLanguage} onValueChange={setNewCourseLanguage}>
-                                <SelectTrigger id="course-language">
+                            <Select value={newCourseLanguage} onValueChange={setNewCourseLanguage} disabled>
+                                <SelectTrigger id="course-language" disabled>
                                     <SelectValue placeholder="Select course language" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="English">English</SelectItem>
-                                    <SelectItem value="Spanish" disabled>Spanish</SelectItem>
-                                    <SelectItem value="French" disabled>French</SelectItem>
-                                    <SelectItem value="German" disabled>German</SelectItem>
-                                    <SelectItem value="Mandarin" disabled>Mandarin</SelectItem>
-                                    <SelectItem value="Arabic" disabled>Arabic</SelectItem>
-                                    <SelectItem value="Hindi" disabled>Hindi</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -735,20 +729,18 @@ export default function CoursesPage() {
                                 </div>
                                 <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                                     <TabsList className="grid w-full grid-cols-2">
-                                <TooltipProvider>
-
-                                        <TabsTrigger value="upload">Upload</TabsTrigger>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <span className="cursor-not-allowed w-full block"> 
-                                        <TabsTrigger disabled  value="generate">Generate</TabsTrigger>
-                                        </span>
-                                        </TooltipTrigger>
-                                        
-                                        <TooltipContent>
+                                        <TooltipProvider>
+                                            <TabsTrigger value="upload">Upload</TabsTrigger>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span className="cursor-not-allowed w-full block">
+                                                        <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
                                                     <p>coming soon</p>
                                                 </TooltipContent>
-                                        </Tooltip>
+                                            </Tooltip>
                                         </TooltipProvider>
                                     </TabsList>
                                     <TabsContent value="upload" className="pt-2">
@@ -756,38 +748,27 @@ export default function CoursesPage() {
                                             <UploadCloud className="mr-2 h-4 w-4" />
                                             Upload Image
                                         </Button>
-                                        <Input 
+                                        <Input
                                             ref={imageInputRef}
-                                            type="file" 
-                                            className="hidden" 
-                                            accept="image/png, image/jpeg, image/jpg, image/svg+xml"
-                                            onChange={handleImageUpload} 
+                                            type="file"
+                                            className="hidden"
+                                            accept="image/png, image/jpeg, image/jpg"
+                                            onChange={handleImageUpload}
                                         />
                                     </TabsContent>
-                                    
-                                    <TabsContent  value="generate" className="pt-2 space-y-2">
-                                        
-                                            
-                                                  <Input 
+                                    <TabsContent value="generate" className="pt-2 space-y-2">
+                                        <Input
                                             value={aiImagePrompt}
                                             onChange={(e) => setAiImagePrompt(e.target.value)}
                                             placeholder="e.g., a simple logo for a marketing course"
                                             disabled
                                         />
-                                                    
-                                                        <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
+                                        <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
                                             <Sparkles className="mr-2 h-4 w-4" />
                                             {isGenerating ? 'Generating...' : 'Generate with AI'}
                                         </Button>
-                                                    
-                                                
-                                                
-                                        
-                                        
                                     </TabsContent>
-                                    
                                 </Tabs>
-                                
                             </div>
                         </div>
 
