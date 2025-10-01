@@ -8,12 +8,17 @@ import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Gem } from 'lucide-react';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { UserRole } from '@/types/course';
 
 export function AppHeader() {
+  const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
+  const showUpgradeButton = userRole === 'Tenant Admin';
+
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
-        <SidebarTrigger className="md:hidden" />
+        <SidebarTrigger />
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.svg" width={32} height={32} alt="CourseForge Logo" className="rounded-md" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
@@ -22,12 +27,14 @@ export function AppHeader() {
         </Link>
       </div>
       <div className="flex items-center gap-4">
-        <Button asChild variant="outline" size="sm">
+         {showUpgradeButton && (
+          <Button asChild size="sm" className="gap-1">
             <Link href="/subscriptions">
-                <Gem className="mr-2 h-4 w-4"/>
-                Upgrade Subscription
+              <Gem className="h-4 w-4" />
+              Upgrade
             </Link>
-        </Button>
+          </Button>
+        )}
         <ThemeToggle />
         <UserNav />
       </div>

@@ -5,7 +5,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, AlertTriangle, Download, Pencil, LayoutDashboard, Users, Building, Settings, Palette, Library, FilePlus, FileArchive, Tags } from 'lucide-react';
+import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, AlertTriangle, Download, Pencil, LayoutDashboard, Users, Building, Settings, Palette, Library, FilePlus, FileArchive, Tags, CheckSquare, CreditCard } from 'lucide-react';
 import { Course, User } from '@/types/course';
 import * as db from '@/lib/db';
 import { usePathname } from 'next/navigation';
@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
-import { WorkspacePremiumType } from '@/utils/enum';
+import { Separator } from '../ui/separator';
 
 export function CourseExplorer() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -58,51 +58,75 @@ export function CourseExplorer() {
 
   const getVariant = (path: string) => pathname.startsWith(path) && path !== '/' || pathname === path ? 'secondary' : 'ghost';
 
-  // Prefer cookie-based workspace type for freemium gating; fallback to previous localStorage-based check
-  const getCookie = (name: string) => {
-    if (typeof document === 'undefined') return null;
-    const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.$?*|{}()\[\]\\\/\+^]/g, '\\$&') + '=([^;]*)'));
-    return match ? decodeURIComponent(match[1]) : null;
-  };
-  const workspaceTypeCookie = getCookie('workspaceType');
-  const isFreeUser = workspaceTypeCookie
-    ? workspaceTypeCookie === WorkspacePremiumType.FREE
-    : false;
+  const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
 
   const renderAuthorNav = () => (
     <>
-        {!isFreeUser && (
-            <>
-                <Link href="/courses">
-                    <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
-                        <Book className="mr-2 h-4 w-4" />
-                        Courses
-                    </Button>
-                </Link>
-                <Link href="/templates">
-                    <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
-                        <Library className="mr-2 h-4 w-4" />
-                        Course Templates
-                    </Button>
-                </Link>
-                <Link href="/lesson-templates">
-                    <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
-                        <FilePlus className="mr-2 h-4 w-4" />
-                        Lesson Templates
-                    </Button>
-                </Link>
-                <Link href="/file-library">
-                    <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
-                        <Folder className="mr-2 h-4 w-4" />
-                        File Library
-                    </Button>
-                </Link>
-            </>
-        )}
+        <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Author</h3>
+        <Link href="/courses">
+            <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
+                <Book className="mr-2 h-4 w-4" />
+                Courses
+            </Button>
+        </Link>
+        <Link href="/templates">
+            <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
+                <Library className="mr-2 h-4 w-4" />
+                Course Templates
+            </Button>
+        </Link>
+        <Link href="/lesson-templates">
+            <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
+                <FilePlus className="mr-2 h-4 w-4" />
+                Lesson Templates
+            </Button>
+        </Link>
+        <Link href="/file-library">
+            <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
+                <Folder className="mr-2 h-4 w-4" />
+                File Library
+            </Button>
+        </Link>
         <Link href="/scorm-creator">
             <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
                 <FileArchive className="mr-2 h-4 w-4" />
                 SCORM Creator
+            </Button>
+        </Link>
+    </>
+  );
+  
+  const renderTenantAdminNav = () => (
+    <>
+        <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Admin</h3>
+        <Link href={getDashboardPath()}>
+            <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
+                <LayoutDashboard className="mr-2 h-4 w-4" />
+                Dashboard
+            </Button>
+        </Link>
+        <Link href="/user-management">
+            <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
+                <Users className="mr-2 h-4 w-4" />
+                User Management
+            </Button>
+        </Link>
+        <Link href="/organization-details">
+            <Button variant={getVariant('/organization-details')} size="sm" className="w-full justify-start">
+                <Building className="mr-2 h-4 w-4" />
+                Organization Details
+            </Button>
+        </Link>
+        <Link href="/subscriptions">
+            <Button variant={getVariant('/subscriptions')} size="sm" className="w-full justify-start">
+                <CreditCard className="mr-2 h-4 w-4" />
+                Billing
+            </Button>
+        </Link>
+        <Link href="/branding">
+            <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
+                <Palette className="mr-2 h-4 w-4" />
+                Branding
             </Button>
         </Link>
     </>
@@ -121,6 +145,62 @@ export function CourseExplorer() {
     }
   }
 
+  const renderNavForRole = () => {
+    switch (userRole) {
+        case 'Super Admin':
+             return (
+              <>
+                <Link href="/super-admin">
+                    <Button variant={getVariant('/super-admin')} size="sm" className="w-full justify-start">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        Dashboard
+                    </Button>
+                </Link>
+                <Link href="/client-management">
+                    <Button variant={getVariant('/client-management')} size="sm" className="w-full justify-start">
+                        <Users className="mr-2 h-4 w-4" />
+                        Client Management
+                    </Button>
+                </Link>
+                 <Link href="/approvals">
+                    <Button variant={getVariant('/approvals')} size="sm" className="w-full justify-start">
+                        <CheckSquare className="mr-2 h-4 w-4" />
+                        Approvals
+                    </Button>
+                </Link>
+                <Link href="/user-management">
+                    <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
+                        <Users className="mr-2 h-4 w-4" />
+                        User Management
+                    </Button>
+                </Link>
+              </>
+            );
+        case 'Tenant Admin':
+            return (
+                <>
+                    {renderTenantAdminNav()}
+                    <Separator className="my-2" />
+                    {renderAuthorNav()}
+                </>
+            );
+        case 'Author':
+             return (
+                <>
+                     <Link href={getDashboardPath()}>
+                        <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
+                            <LayoutDashboard className="mr-2 h-4 w-4" />
+                            Dashboard
+                        </Button>
+                    </Link>
+                    {renderAuthorNav()}
+                </>
+            );
+        default:
+            return null;
+    }
+  }
+
   return (
     <div className="flex h-full flex-col p-2">
       <div className="flex items-center justify-between p-2">
@@ -128,57 +208,8 @@ export function CourseExplorer() {
       </div>
        <div className="p-2 space-y-1">
         
-        {userRole === 'Super Admin' ? (
-          <>
-            <Link href="/super-admin">
-                <Button variant={getVariant('/super-admin')} size="sm" className="w-full justify-start">
-                    <LayoutDashboard className="mr-2 h-4 w-4" />
-                    Dashboard
-                </Button>
-            </Link>
-            <Link href="/client-management">
-                <Button variant={getVariant('/client-management')} size="sm" className="w-full justify-start">
-                    <Users className="mr-2 h-4 w-4" />
-                    Client Management
-                </Button>
-            </Link>
-            {renderAuthorNav()}
-            <Link href="/user-management">
-                <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
-                    <Users className="mr-2 h-4 w-4" />
-                    User Management
-                </Button>
-            </Link>
-             <Link href="/subscriptions">
-                <Button variant={getVariant('/subscriptions')} size="sm" className="w-full justify-start">
-                    <Tags className="mr-2 h-4 w-4" />
-                    Subscriptions
-                </Button>
-            </Link>
-            <Link href="/organization-settings">
-                <Button variant={getVariant('/organization-settings')} size="sm" className="w-full justify-start">
-                    <Building className="mr-2 h-4 w-4" />
-                    Organization Settings
-                </Button>
-            </Link>
-             <Link href="/branding">
-                <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
-                    <Palette className="mr-2 h-4 w-4" />
-                    Branding
-                </Button>
-            </Link>
-          </>
-        ) : (
-            <>
-                <Link href={getDashboardPath()}>
-                    <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        Dashboard
-                    </Button>
-                </Link>
-                {renderAuthorNav()}
-            </>
-        )}
+        {renderNavForRole()}
+
       </div>
       
       {!isFreeUser && archivedCourses.length > 0 && (
