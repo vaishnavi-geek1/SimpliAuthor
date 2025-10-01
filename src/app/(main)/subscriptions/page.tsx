@@ -126,8 +126,10 @@ export default function SubscriptionsPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const { toast } = useToast();
   const [user, setUser] = useLocalStorage<User | null>('user', null);
+  const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
 
   const handleChoosePlan = (plan: Plan) => {
+    if (!enabledPlans.has(plan.name)) return;
     if (plan.name === user?.subscriptionPlan) return;
     setSelectedPlan(plan);
   };
@@ -183,8 +185,9 @@ export default function SubscriptionsPage() {
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
         {plansData.map((plan) => {
           const isCurrent = plan.name === user?.subscriptionPlan;
+          const isEnabled = enabledPlans.has(plan.name);
           return (
-            <Card key={plan.name} className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted')}>
+            <Card key={plan.name} className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted', !isEnabled && 'opacity-60')}>
                 <CardHeader className="flex-grow">
                 <CardTitle>{plan.name}</CardTitle>
                 <CardDescription className="h-10">{plan.description}</CardDescription>
@@ -207,10 +210,10 @@ export default function SubscriptionsPage() {
                 <Button 
                     className="w-full" 
                     variant={isCurrent ? 'outline' : (plan.isFeatured ? 'default' : 'secondary')}
-                    disabled={isCurrent}
+                    disabled={isCurrent || !isEnabled}
                     onClick={() => handleChoosePlan(plan)}
                 >
-                    {isCurrent ? 'Current Plan' : plan.buttonText}
+                    {isCurrent ? 'Current Plan' : (!isEnabled ? 'Unavailable' : plan.buttonText)}
                 </Button>
                 </CardFooter>
             </Card>
