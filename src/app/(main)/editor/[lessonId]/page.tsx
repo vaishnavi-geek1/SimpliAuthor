@@ -2086,6 +2086,7 @@ export default function EditorPage() {
               type: "QUIZ",
               content: payloadArray,
               orderIndex,
+              status: "ACTIVE",
             } as any;
           }
           case "summary":
@@ -2614,7 +2615,7 @@ export default function EditorPage() {
           </AlertDialogContent>
         </AlertDialog>
 
-{/* Exit confirmation dialog */}
+        {/* Exit confirmation dialog */}
         <AlertDialog open={showExitDialog} onOpenChange={cancelExit}>
           <AlertDialogContent>
             <AlertDialogHeader>
