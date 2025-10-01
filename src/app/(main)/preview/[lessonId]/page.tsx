@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { exportToScorm12 } from '@/lib/scorm';
 import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 function BlockRenderer({ block }: { block: Block }) {
     switch (block.type) {
@@ -370,6 +371,19 @@ export default function PreviewPage() {
         if (typeof lessonId === 'string') {
             setLoading(true);
             try {
+                // Frontend-only preview support
+                const search = new URLSearchParams(window.location.search);
+                const isLocal = search.get('local') === '1';
+                if (isLocal) {
+                    const saved = sessionStorage.getItem(`preview:${lessonId}`);
+                    if (saved) {
+                        const parsed = JSON.parse(saved) as LessonInfo;
+                        setLessonInfo(parsed);
+                        setLoading(false);
+                        return;
+                    }
+                }
+
                 const meta = await getLessonById(lessonId);
                 const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 10, sortBy: 'orderIndex', sortDir: 'asc' });
                 const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
@@ -505,7 +519,7 @@ export default function PreviewPage() {
     
     return (
         <div className="bg-background min-h-screen">
-             <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm print:hidden">
+            <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="max-w-4xl mx-auto p-4 sm:px-6 md:px-8 flex items-center justify-between">
                      <Button asChild variant="outline" size="sm">
                         <Link href={`/editor/${lessonInfo.lesson.id}`}>
@@ -513,20 +527,43 @@ export default function PreviewPage() {
                             Back to Editor
                         </Link>
                     </Button>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
-                            <FileDown className="mr-2 h-4 w-4" />
-                            PDF
-                        </Button>
-                         <Button variant="outline" size="sm" onClick={handleDownloadScorm}>
-                            <Download className="mr-2 h-4 w-4" />
-                            SCORM
-                        </Button>
-                         <Button variant="outline" size="sm" onClick={handleDownloadXapi}>
-                            <FileJson2 className="mr-2 h-4 w-4" />
-                            xAPI
-                        </Button>
-                    </div>
+                    <TooltipProvider>
+                        <div className="flex items-center gap-2">
+                            <Tooltip >
+                                <TooltipTrigger  asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            PDF
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadScorm} disabled className="pointer-events-none">
+                                            <Download className="mr-2 h-4 w-4" />
+                                            SCORM
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
+                                            <FileJson2 className="mr-2 h-4 w-4" />
+                                            xAPI
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 </div>
             </header>
             <main className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
