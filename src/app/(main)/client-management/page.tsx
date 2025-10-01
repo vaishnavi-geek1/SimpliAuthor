@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tenant, User, Contact, Course } from '@/types/course';
 import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { LayoutGrid, List, PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, Users, ArrowLeft, KeyRound, RefreshCw, BookOpen } from 'lucide-react';
+import { LayoutGrid, List, PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, Users, ArrowLeft, KeyRound, RefreshCw, BookOpen, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -61,8 +61,8 @@ const defaultClientFormData: Omit<Tenant, 'id'> = {
   billingPlan: 'free',
   subdomain: '',
   website: '',
-  primaryContact: { name: '', email: '' },
-  secondaryContact: { name: '', email: '' },
+  primaryContact: { name: '', email: '', phone: '' },
+  secondaryContact: { name: '', email: '', phone: '' },
 };
 
 const defaultUserFormData: Omit<User, 'id' | 'tenantId'> = {
@@ -102,6 +102,33 @@ export default function ClientManagementPage() {
   const { toast } = useToast();
   const isMobile = useIsMobile();
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState('all');
+
+  const { filteredClients, uniquePlans } = useMemo(() => {
+    const allPlans = new Set<string>();
+    clients.forEach(client => {
+      if (client.billingPlan) allPlans.add(client.billingPlan);
+    });
+
+    const filtered = clients.filter(client => {
+      const searchMatch =
+        searchQuery.trim() === '' ||
+        client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.subdomain.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const planMatch = selectedPlan === 'all' || client.billingPlan === selectedPlan;
+      
+      return searchMatch && planMatch;
+    });
+
+    return {
+      filteredClients: filtered,
+      uniquePlans: Array.from(allPlans),
+    }
+
+  }, [clients, searchQuery, selectedPlan]);
+
   useEffect(() => {
     setView(isMobile ? 'grid' : 'table');
   }, [isMobile]);
@@ -134,8 +161,16 @@ export default function ClientManagementPage() {
         billingPlan: client.billingPlan || 'free',
         subdomain: client.subdomain || '',
         website: client.website || '',
-        primaryContact: client.primaryContact || { name: '', email: ''},
-        secondaryContact: client.secondaryContact || { name: '', email: ''}
+        primaryContact: {
+            name: client.primaryContact?.name || '',
+            email: client.primaryContact?.email || '',
+            phone: client.primaryContact?.phone || '',
+        },
+        secondaryContact: {
+            name: client.secondaryContact?.name || '',
+            email: client.secondaryContact?.email || '',
+            phone: client.secondaryContact?.phone || '',
+        }
       });
     } else {
       setClientFormData(defaultClientFormData);
@@ -334,7 +369,7 @@ export default function ClientManagementPage() {
 
   const renderGrid = () => (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {clients.map(client => (
+      {filteredClients.map(client => (
         <Card key={client.id} className="flex flex-col hover:shadow-md transition-shadow">
           <CardHeader>
              <div className="flex items-start justify-between">
@@ -343,10 +378,13 @@ export default function ClientManagementPage() {
                     <span className={cn("h-2.5 w-2.5 rounded-full", client.status === 'active' ? 'bg-green-500' : 'bg-red-500')}></span>
                     {client.name}
                     </CardTitle>
+                    <CardDescription className="pt-2">
+                        <Badge variant="outline" className="capitalize">{client.billingPlan}</Badge>
+                    </CardDescription>
                 </div>
                  <ClientActions client={client} />
              </div>
-             <CardDescription className="pt-2">
+             <CardDescription className="pt-4">
                 <div 
                     className="flex items-center gap-2 cursor-pointer hover:underline" 
                     onClick={() => openClientSheet('view-users', client)}>
@@ -370,19 +408,23 @@ export default function ClientManagementPage() {
         <TableRow>
           <TableHead>Client Name</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead>Subscription Type</TableHead>
           <TableHead>Users</TableHead>
           <TableHead>Courses</TableHead>
           <TableHead><span className="sr-only">Actions</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {clients.map(client => (
+        {filteredClients.map(client => (
           <TableRow key={client.id} >
             <TableCell className="font-medium cursor-pointer" onClick={() => openClientSheet('edit', client)}>{client.name}</TableCell>
             <TableCell>
                 <Badge variant={client.status === 'active' ? 'secondary' : 'destructive'} className="capitalize">
                     {client.status}
                 </Badge>
+            </TableCell>
+            <TableCell>
+                <Badge variant="outline" className="capitalize">{client.billingPlan}</Badge>
             </TableCell>
             <TableCell className="cursor-pointer hover:underline" onClick={() => openClientSheet('view-users', client)}>{client.users.length}</TableCell>
             <TableCell className="cursor-pointer hover:underline" onClick={() => openClientSheet('view-courses', client)}>{client.courses.length}</TableCell>
@@ -414,6 +456,7 @@ export default function ClientManagementPage() {
                 <TableRow>
                     <TableHead>Client Name</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Subscription Type</TableHead>
                     <TableHead>Users</TableHead>
                     <TableHead>Courses</TableHead>
                     <TableHead><span className="sr-only">Actions</span></TableHead>
@@ -424,6 +467,7 @@ export default function ClientManagementPage() {
                      <TableRow key={i}>
                         <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                         <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-8" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-8" /></TableCell>
                         <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
@@ -467,12 +511,41 @@ export default function ClientManagementPage() {
         </div>
       </div>
       
+        <div className="flex items-center gap-4 mb-8">
+            <div className="relative w-full max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by name or subdomain..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+            />
+            </div>
+            <Select value={selectedPlan} onValueChange={setSelectedPlan}>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by plan" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Plans</SelectItem>
+                {uniquePlans.map(plan => (
+                <SelectItem key={plan} value={plan} className="capitalize">{plan}</SelectItem>
+                ))}
+            </SelectContent>
+            </Select>
+        </div>
+
       {loading ? (
         <LoadingSkeleton />
-      ) : clients.length === 0 ? (
+      ) : filteredClients.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
-            <h2 className="text-xl font-semibold">No Clients Found</h2>
-            <p className="text-muted-foreground mt-2">Get started by onboarding your first client.</p>
+            <h2 className="text-xl font-semibold">{searchQuery || selectedPlan !== 'all' ? 'No Matching Clients' : 'No Clients Found'}</h2>
+            <p className="text-muted-foreground mt-2">
+                 {searchQuery || selectedPlan !== 'all'
+                    ? "Try adjusting your search or filters."
+                    : "Get started by onboarding your first client."
+                }
+            </p>
              <Button className="mt-4" onClick={() => openClientSheet('add')}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Create Client
@@ -764,3 +837,5 @@ export default function ClientManagementPage() {
     
 
     
+
+
