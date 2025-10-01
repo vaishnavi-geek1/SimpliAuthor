@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 import { generateSampleText } from '@/ai/flows/generate-sample-text';
 import { suggestQuizQuestions } from '@/ai/flows/suggest-quiz-questions';
 import { generateImage } from '@/ai/flows/generate-image';
@@ -107,7 +108,12 @@ function renderBlockPreview(block: Block) {
       return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
     case 'text':
       const textContent = typeof block.content === 'string' ? block.content : (block.content?.text || '');
-      return <p className="text-sm text-muted-foreground break-words line-clamp-3">{textContent}</p>;
+      return (
+        <div
+          className="text-sm text-muted-foreground break-words line-clamp-3"
+          dangerouslySetInnerHTML={{ __html: textContent }}
+        />
+      );
     case 'heading-text':
       return (
         <div>
@@ -750,11 +756,23 @@ function BlockEditor({ lesson, block, onBlockUpdate, onLessonUpdate }: { lesson:
           <div className="space-y-4">
             <div>
               <Label>Text Content</Label>
-              <Textarea
-                value={block.content}
-                onChange={(e) => onBlockUpdate({ ...block, content: e.target.value })}
-                rows={8}
-              />
+              <div className="prose max-w-none">
+                <TinyMCEEditor
+                  tinymceScriptSrc="/tinymce/tinymce.min.js"
+                  value={String(block.content || '')}
+                  onEditorChange={(newValue) => onBlockUpdate({ ...block, content: newValue })}
+                  init={{
+                    license_key: 'gpl',
+                    height: 400,
+                    menubar: false,
+                    statusbar: false,
+                    branding: false,
+                    plugins: ['autolink', 'lists'],
+                    toolbar: 'bold italic underline | bullist numlist',
+                    content_style: 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:14px }'
+                  }}
+                />
+              </div>
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
               <div className="space-y-1">

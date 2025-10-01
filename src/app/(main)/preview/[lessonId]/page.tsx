@@ -27,7 +27,12 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4">{block.content}</h1>;
         case 'text':
-            return <p className="text-lg leading-relaxed whitespace-pre-wrap mb-6">{block.content}</p>;
+            return (
+                <div
+                    className="text-lg leading-relaxed mb-6"
+                    dangerouslySetInnerHTML={{ __html: String(block.content || '') }}
+                />
+            );
         case 'heading-text':
             return (
                 <div className="mb-6">
