@@ -493,7 +493,7 @@ export default function CoursesPage() {
                             <div className="text-xs text-muted-foreground space-y-1">
                                 {course.createdByName && course.createdAt && (
                                     <div className="flex items-center gap-2">
-                                        <UserIcon className="h-9 w-9" />
+                                        <UserIcon  />
                                         <span>Created by {course.createdByName} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
                                     </div>
                                 )}
