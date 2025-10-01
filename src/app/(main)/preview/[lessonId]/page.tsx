@@ -5,7 +5,9 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Lesson, Block, QuizQuestion, Course, Module, QuizQuestionType } from '@/types/course';
-import * as db from '@/lib/db';
+import { getBlocksByLesson, type ServerBlock } from '@/store/feature/api/blocks';
+import { getLessonById } from '@/store/feature/api/lessons';
+import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -64,7 +66,7 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image':
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-cover"/>
+                    <Image src={block.content.url} alt={block.content.alt} fill className="object-contain"/>
                 </div>
             );
         case 'two-column-image':
@@ -72,7 +74,7 @@ function BlockRenderer({ block }: { block: Block }) {
                 <div className="grid grid-cols-2 gap-4 my-6">
                     {block.content.images.map((img: {url: string, alt: string}, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-contain"/>
                         </div>
                     ))}
                 </div>
@@ -82,7 +84,7 @@ function BlockRenderer({ block }: { block: Block }) {
                 <div className="grid grid-cols-3 gap-4 my-6">
                     {block.content.images.map((img: {url: string, alt: string}, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-contain"/>
                         </div>
                     ))}
                 </div>
@@ -91,7 +93,7 @@ function BlockRenderer({ block }: { block: Block }) {
              return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -101,7 +103,7 @@ function BlockRenderer({ block }: { block: Block }) {
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                      <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
                     </div>
                 </div>
             );
@@ -109,7 +111,7 @@ function BlockRenderer({ block }: { block: Block }) {
              return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -119,7 +121,7 @@ function BlockRenderer({ block }: { block: Block }) {
                  <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
                     </div>
                 </div>
             );
@@ -362,15 +364,75 @@ export default function PreviewPage() {
     const fetchLessonData = useCallback(async () => {
         if (typeof lessonId === 'string') {
             setLoading(true);
-            const lesson = await db.getById('lessons', lessonId);
-            if (lesson) {
-                const module = await db.getById('modules', lesson.moduleId);
-                if (module) {
-                    const course = await db.getById('courses', module.courseId);
-                    if (course) {
-                        setLessonInfo({ lesson, module, course });
+            try {
+                const meta = await getLessonById(lessonId);
+                const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 10, sortBy: 'orderIndex', sortDir: 'asc' });
+                const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
+                    let parsed: any = b?.content;
+                    if (typeof parsed === 'string') {
+                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
                     }
-                }
+                    switch (b.type) {
+                        case 'TITLE':
+                            return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                        case 'TEXT':
+                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                        case 'SUMMARY':
+                            return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                        case 'IMAGE':
+                            return { id: b.id, type: 'image', content: { url: parsed?.fileUrl || '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                        case 'VIDEO':
+                            return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                        case 'QUIZ': {
+                            let questions: any[] = [];
+                            if (Array.isArray(parsed)) questions = parsed;
+                            else if (parsed && typeof parsed === 'object') {
+                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || '' }]
+                            }
+                            return { id: b.id, type: 'quiz', content: questions } as Block;
+                        }
+                        default:
+                            return { id: b.id, type: 'text', content: '' } as Block;
+                    }
+                });
+                const lesson: Lesson = { id: lessonId, moduleId: meta?.moduleId || 'unknown', title: meta?.title || '', blocks: normalizedBlocks } as any;
+                const module = { id: meta?.moduleId || 'unknown', courseId: meta?.courseId || 'unknown', title: '', lessons: [] } as Module;
+                const course = { id: meta?.courseId || 'unknown', title: '' } as any as Course;
+                setLessonInfo({ lesson, module, course });
+
+                // Hydrate media previews where only fileId is present
+                (async () => {
+                    try {
+                        const updated = { ...lesson } as Lesson;
+                        let changed = false;
+                        for (let i = 0; i < updated.blocks.length; i++) {
+                            const blk: any = updated.blocks[i];
+                            if (blk.type === 'image') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch {}
+                                }
+                            }
+                            if (blk.type === 'video') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch {}
+                                }
+                            }
+                        }
+                        if (changed) setLessonInfo({ lesson: updated, module, course });
+                    } catch {}
+                })();
+            } catch (err) {
+                console.error('Failed to load preview data', err);
             }
             setLoading(false);
         }

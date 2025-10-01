@@ -35,6 +35,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useCoursesInfinite, useDeleteCourse, useCloneCourse, useCreateCourseMultipart } from '@/hooks/use-courses';
 import { formatDistanceToNow, parseISO } from 'date-fns';
+import { useModulesCountByCourse } from '@/hooks/use-modules';
+import { getModulesByCourseId } from '@/store/feature/api/modules';
 
 type ViewType = 'grid' | 'table';
 
@@ -68,6 +70,8 @@ export default function CoursesPage() {
     const deleteCourseMutation = useDeleteCourse();
     const cloneCourseMutation = useCloneCourse();
     const createCourseMultipartMutation = useCreateCourseMultipart();
+    // Per-course count will be fetched in the UI via ModuleCount component
+
 
     // --- NEW: File validation utility ---
     const isImageFile = (file: File): boolean => {
@@ -93,7 +97,9 @@ export default function CoursesPage() {
             createdAt: dto.createdAt,
             updatedAt: dto.updatedAt,
             createdBy: dto.createdBy,
+            createdByName: dto.createdByName,
             updatedBy: dto.updatedBy ?? dto.createdBy,
+            updatedByName: dto.updatedByName,
             profileImage: undefined,
         } as unknown as Course;
     };
@@ -219,7 +225,18 @@ export default function CoursesPage() {
 
     const handleDeleteCourse = async () => {
         if (!courseToDelete) return;
-        
+        try {
+            // Prevent deletion if modules exist
+            const modules = await getModulesByCourseId(courseToDelete.id);
+            const moduleCount = Array.isArray(modules) ? modules.length : 0;
+            if (moduleCount >= 1) {
+                toast({ variant: 'destructive', title: 'Delete', description: 'First delete module to delete course' });
+                return;
+            }
+        } catch (e) {
+            // If the count check fails, proceed with deletion attempts below
+        }
+
         try {
             await deleteCourseMutation.mutateAsync(courseToDelete.id);
         } catch (e) {
@@ -400,10 +417,9 @@ export default function CoursesPage() {
             </DropdownMenuContent>
         </DropdownMenu>
     );
-
     const CoursesGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredCourses.map(course => (
+            {filteredCourses.map((course:any) => (
                 <Card key={course.id} className="flex flex-col hover:shadow-md transition-shadow">
                     <div className="flex-grow cursor-pointer" onClick={() => navigateToCourse(course.id)}>
                         <CardHeader className="p-0">
@@ -423,16 +439,16 @@ export default function CoursesPage() {
                         </CardHeader>
                         <CardContent className="flex-grow">
                             <div className="text-xs text-muted-foreground space-y-1">
-                                {course.createdBy && course.createdAt && (
+                                {course.createdByName && course.createdAt && (
                                     <div className="flex items-center gap-2">
                                         <UserIcon className="h-9 w-9" />
-                                        <span>Created by {course.createdBy} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
+                                        <span>Created by {course.createdByName} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
                                     </div>
                                 )}
-                                {course.updatedBy && course.createdAt && (
+                                {course.updatedByName && course.createdAt && (
                                     <div className="flex items-center gap-2">
                                         <Edit className="h-9 w-9" />
-                                        <span>Modified by {course.updatedBy} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
+                                        <span>Modified by {course.updatedByName || "Not Provided"} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
                                     </div>
                                 )}
                             </div>
@@ -440,7 +456,7 @@ export default function CoursesPage() {
                     </div>
                     <CardFooter className="flex justify-between items-center pt-0 px-6 pb-4">
                         <div className="flex items-center gap-2">
-                            <Badge variant="secondary">{course.modules.length} {course.modules.length === 1 ? 'Module' : 'Modules'}</Badge>
+                            <ModuleCount courseId={course.id} />
                             {course.language && <Badge variant="outline" className="flex items-center gap-1"><Globe className="h-3 w-3"/>{course.language}</Badge>}
                         </div>
                         <CourseActions course={course} />
@@ -463,17 +479,19 @@ export default function CoursesPage() {
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {filteredCourses.map(course => (
+                {filteredCourses.map((course:any) => (
                     <TableRow key={course.id} >
                         <TableCell className="font-medium cursor-pointer" onClick={() => navigateToCourse(course.id)}>{course.title}</TableCell>
                         <TableCell className="hidden lg:table-cell max-w-sm truncate cursor-pointer" onClick={() => navigateToCourse(course.id)}>{course.description}</TableCell>
                         <TableCell className="hidden md:table-cell text-muted-foreground">
-                            {course.updatedAt ? `${formatDistanceToNow(parseISO(course.updatedAt), { addSuffix: true })} by ${course.updatedBy || 'N/A'}` : 'N/A'}
+                            {course.updatedByName ? `${formatDistanceToNow(parseISO(course.updatedAt), { addSuffix: true })} by ${course.updatedByName || 'N/A'}` : 'N/A'}
                         </TableCell>
                         <TableCell className="hidden md:table-cell">
                             {course.language && <Badge variant="outline" className="flex items-center gap-1 w-fit"><Globe className="h-3 w-3"/>{course.language}</Badge>}
                         </TableCell>
-                        <TableCell className="cursor-pointer" onClick={() => navigateToCourse(course.id)}>{course.modules.length}</TableCell>
+                        <TableCell className="cursor-pointer" onClick={() => navigateToCourse(course.id)}>
+                            {(() => { const { data } = useModulesCountByCourse(course.id); return typeof data?.moduleCount === 'number' ? data?.moduleCount : 0; })()}
+                        </TableCell>
                         <TableCell className="text-right">
                             <CourseActions course={course} />
                         </TableCell>
@@ -500,6 +518,12 @@ export default function CoursesPage() {
             ))}
         </div>
         )
+
+    const ModuleCount = ({ courseId }: { courseId: string }) => {
+        const { data } = useModulesCountByCourse(courseId);
+        const count = typeof data?.moduleCount === 'number' ? data?.moduleCount : 0;
+        return <Badge variant="secondary">{count} {count === 1 ? 'Module' : 'Modules'}</Badge>;
+    };
 
 
     return (
@@ -637,12 +661,12 @@ export default function CoursesPage() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="English">English</SelectItem>
-                                    <SelectItem value="Spanish">Spanish</SelectItem>
-                                    <SelectItem value="French">French</SelectItem>
-                                    <SelectItem value="German">German</SelectItem>
-                                    <SelectItem value="Mandarin">Mandarin</SelectItem>
-                                    <SelectItem value="Arabic">Arabic</SelectItem>
-                                    <SelectItem value="Hindi">Hindi</SelectItem>
+                                    <SelectItem value="Spanish" disabled>Spanish</SelectItem>
+                                    <SelectItem value="French" disabled>French</SelectItem>
+                                    <SelectItem value="German" disabled>German</SelectItem>
+                                    <SelectItem value="Mandarin" disabled>Mandarin</SelectItem>
+                                    <SelectItem value="Arabic" disabled>Arabic</SelectItem>
+                                    <SelectItem value="Hindi" disabled>Hindi</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -675,13 +699,14 @@ export default function CoursesPage() {
                                             onChange={handleImageUpload} 
                                         />
                                     </TabsContent>
-                                    <TabsContent value="generate" className="pt-2 space-y-2">
+                                    <TabsContent  value="generate" className="pt-2 space-y-2">
                                         <Input 
                                             value={aiImagePrompt}
                                             onChange={(e) => setAiImagePrompt(e.target.value)}
                                             placeholder="e.g., a simple logo for a marketing course"
+                                            disabled
                                         />
-                                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-full">
+                                        <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
                                             <Sparkles className="mr-2 h-4 w-4" />
                                             {isGenerating ? 'Generating...' : 'Generate with AI'}
                                         </Button>
@@ -711,13 +736,13 @@ export default function CoursesPage() {
                             <strong className="px-1">"{courseToDelete?.title}"</strong>
                             and all of its associated modules and lessons.
                             <br/><br/>
-                            To confirm, please type <strong>delete</strong> in the box below.
+                            To confirm, please type <strong>DELETE</strong> in the box below.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <Input
                         value={deleteConfirmationInput}
                         onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-                        placeholder="delete"
+                        placeholder="DELETE"
                         className="my-2"
                         autoFocus
                     />
@@ -726,7 +751,7 @@ export default function CoursesPage() {
                         <AlertDialogAction
                             className="bg-destructive hover:bg-destructive/90"
                             onClick={handleDeleteCourse}
-                            disabled={deleteConfirmationInput.toLowerCase() !== 'delete'}
+                            disabled={deleteConfirmationInput !== 'DELETE'}
                         >
                             Delete Forever
                         </AlertDialogAction>
