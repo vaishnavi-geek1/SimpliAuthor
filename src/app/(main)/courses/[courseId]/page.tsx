@@ -41,7 +41,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useModulesByCourse, useCreateModule, useUpdateModule } from '@/hooks/use-modules';
 import { useLessonsByModules, useCreateLessonFromTemplate, useCreateLesson, useDeleteLesson, useCloneLesson, useSaveLessonAsTemplate } from '@/hooks/use-lessons';
-
+import { 
+    Tooltip, 
+    TooltipContent, 
+    TooltipProvider, 
+    TooltipTrigger 
+} from '@/components/ui/tooltip';
 type PopulatedModule = Module & { lessons: Lesson[] };
 
 type SheetType = 'add-module' | 'edit-module' | 'add-lesson' | 'edit-course';
@@ -607,6 +612,7 @@ export default function CourseDetailPage() {
                                         <TabsList className="grid w-full grid-cols-2">
                                             <TabsTrigger value="upload">Upload</TabsTrigger>
                                             <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                            
                                         </TabsList>
                                         <TabsContent value="upload" className="pt-2">
                                             <Button type="button" variant="outline" className="w-full" onClick={() => courseImageInputRef.current?.click()}>
@@ -632,6 +638,28 @@ export default function CourseDetailPage() {
                                                 <Sparkles className="mr-2 h-4 w-4" />
                                                 {isGenerating ? 'Generating...' : 'Generate with AI'}
                                             </Button>
+                                            <TooltipProvider>
+                                            <Tooltip delayDuration={300}>
+                                                <TooltipTrigger asChild>
+                                                    {/* The span wrapper is required to capture hover events over the disabled button */}
+                                                    <span className="cursor-not-allowed w-full block"> 
+                                                        <Button 
+                                                            type="button" 
+                                                            onClick={handleGenerateCourseImage} 
+                                                            disabled // Keep disabled for styling and click prevention
+                                                            className="w-full"
+                                                        >
+                                                            <Sparkles className="mr-2 h-4 w-4" />
+                                                            {isGenerating ? 'Generating...' : 'Generate with AI'}
+                                                        </Button>
+                                                    </span>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>coming soon</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                            
                                         </TabsContent>
                                     </Tabs>
                                 </div>
