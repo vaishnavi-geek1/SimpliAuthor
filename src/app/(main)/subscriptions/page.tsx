@@ -37,6 +37,7 @@ const plansData = [
             'Full access for 14 days',
         ],
         buttonText: 'Start Free Trial',
+         isFeatured: true,
     },
     {
         name: 'Bronze',
@@ -63,7 +64,7 @@ const plansData = [
             'Priority Email Support',
         ],
         buttonText: 'Choose Silver',
-        isFeatured: true,
+        isFeatured: false,
     },
     {
         name: 'Gold',
@@ -200,7 +201,7 @@ export default function SubscriptionsPage() {
                 <ul className="space-y-4">
                     {plan.features.map((feature) => (
                     <li key={feature} className="flex items-center gap-2">
-                        <Check className="h-5 w-5 text-green-500" />
+                        <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                         <span className="text-muted-foreground">{feature}</span>
                     </li>
                     ))}
@@ -244,7 +245,7 @@ export default function SubscriptionsPage() {
                             <ul className="mt-4 space-y-2">
                                 {selectedPlan.features.map((feature) => (
                                 <li key={feature} className="flex items-start gap-2 text-sm">
-                                    <Check className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                                    <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                                     <span>{feature}</span>
                                 </li>
                                 ))}
