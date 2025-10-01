@@ -1,4 +1,4 @@
-import type {NextConfig} from 'next';
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -19,9 +19,9 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'images.unsplash.com',
+        hostname: 'simplicourseapi.ourdemoapps.com',
         port: '',
-        pathname: '/**',
+        pathname: '/api/files/**',
       },
       {
         protocol: 'https',
