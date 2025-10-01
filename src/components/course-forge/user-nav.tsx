@@ -26,7 +26,8 @@ export function UserNav() {
     setRole(null);
     setUser(null);
     clearAllAuthCookies();
-    router.push('/login');
+    try { localStorage.removeItem('authToken'); } catch {}
+    router.replace('/login');
   };
 
   if (!user) {
