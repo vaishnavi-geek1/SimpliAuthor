@@ -381,7 +381,11 @@ export default function CoursesPage() {
         <DropdownMenuContent align="end">
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
+<<<<<<< HEAD
            <DropdownMenuItem disabled className="opacity-70">
+=======
+         <DropdownMenuItem disabled className="opacity-70">
+>>>>>>> 16d95c558a1ec28f3db90f10f81bfe28c137276c
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
