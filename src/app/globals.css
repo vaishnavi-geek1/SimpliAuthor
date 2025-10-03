@@ -10,7 +10,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 194, 39%, 95%;
     --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
@@ -37,7 +37,7 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
 
-    --sidebar-background: 217 17% 17%;
+    --sidebar-background: 217, 33%, 17%;
     --sidebar-foreground: 224 71.4% 4.1%;
     --sidebar-primary: 205 90% 45%;
     --sidebar-primary-foreground: 0 0% 98%;
@@ -50,7 +50,7 @@
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 0, 0%, 100%;
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
