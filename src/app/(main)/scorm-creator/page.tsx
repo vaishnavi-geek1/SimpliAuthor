@@ -47,6 +47,9 @@ export default function ScormCreatorPage() {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
+        // If user canceled the dialog, keep existing selection
+        if (files.length === 0) return;
+
         const validFiles = files.filter(isAllowedFile);
         
         // Define the allowed formats string once for consistency
@@ -60,11 +63,19 @@ export default function ScormCreatorPage() {
             toast({ variant: 'destructive', title: 'Some files were rejected', description: reason });
         }
 
+        // If all selected files are invalid, do not clear previous state
+        if (validFiles.length === 0) return;
+
         setUploadedFiles(validFiles);
         setGeneratedCourseId(null);
         if (validFiles.length > 0 && !courseTitle) {
             // Use the first file name as a default course title, removing the extension
             setCourseTitle(validFiles[0].name.replace(/\.[^/.]+$/, ""));
+        }
+
+        // Clear input value to allow re-selecting the same file again
+        if (e.target) {
+            try { e.target.value = ''; } catch {}
         }
     };
 
@@ -133,7 +144,15 @@ export default function ScormCreatorPage() {
     const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="container mx-auto p-4 md:p-8 relative">
+            {isGenerating && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+                    <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        <p className="text-sm text-muted-foreground">Generating SCORM package...</p>
+                    </div>
+                </div>
+            )}
             <div className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     SCORM Creator
