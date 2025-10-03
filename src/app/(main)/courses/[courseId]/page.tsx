@@ -41,11 +41,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useModulesByCourse, useCreateModule, useUpdateModule } from '@/hooks/use-modules';
 import { useLessonsByModules, useCreateLessonFromTemplate, useCreateLesson, useDeleteLesson, useCloneLesson, useSaveLessonAsTemplate } from '@/hooks/use-lessons';
-import { 
-    Tooltip, 
-    TooltipContent, 
-    TooltipProvider, 
-    TooltipTrigger 
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger
 } from '@/components/ui/tooltip';
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -67,7 +67,7 @@ type SheetState = {
 // --- UTILITY FUNCTION FOR LANGUAGE CODE CONVERSION ---
 const getLanguageDisplayName = (code: string | undefined | null): string | undefined => {
     if (!code) return undefined;
-    
+
     switch (code.toLowerCase()) {
         case 'en':
             return 'English';
@@ -105,13 +105,13 @@ export default function CourseDetailPage() {
     // Course comes from API; modules are derived via useMemo
     const lessonTemplates: Template[] = [];
     const [lessonToDelete, setLessonToDelete] = useState<any>(null);
-    
+
     const [sheetState, setSheetState] = useState<SheetState>({ open: false, type: null });
     const [newItemTitle, setNewItemTitle] = useState('');
     const [newItemDescription, setNewItemDescription] = useState('');
     const [newItemProfileImage, setNewItemProfileImage] = useState<string | undefined>(undefined);
     const [newItemProfileImageFile, setNewItemProfileImageFile] = useState<File | null>(null);
-    
+
     const [lessonMode, setLessonMode] = useState<LessonCreationMode>('scratch');
     const [selectedTemplateId, setSelectedTemplateId] = useState<string>('none');
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -170,7 +170,7 @@ export default function CourseDetailPage() {
         try {
             await cloneLessonMutation.mutateAsync({ id: lessonId });
             toast({ title: "Lesson Cloned", description: "A copy of the lesson has been created in the same module." });
-        } catch(error) {
+        } catch (error) {
             console.error("Failed to clone lesson:", error);
             toast({ variant: 'destructive', title: "Clone Failed", description: "There was an error cloning the lesson." });
         }
@@ -180,7 +180,7 @@ export default function CourseDetailPage() {
         try {
             await saveLessonAsTemplateMutation.mutateAsync({ id: lessonId });
             toast({ title: "Saved as Template", description: "This lesson can now be reused from the template library." });
-        } catch(error) {
+        } catch (error) {
             console.error("Failed to save lesson as template:", error);
             toast({ variant: 'destructive', title: "Save Failed", description: "There was an error saving the lesson as a template." });
         }
@@ -209,14 +209,14 @@ export default function CourseDetailPage() {
                         orderIndex: modules.length,
                         status: 'DRAFT',
                     } as any);
-                    toast({ title: "Module Added", description: `"${newItemTitle}" has been added.`});
+                    toast({ title: "Module Added", description: `"${newItemTitle}" has been added.` });
                     closeSheet();
                 }
                 break;
             case 'edit-module':
                 if (sheetState.moduleId && newItemTitle.trim()) {
                     await updateModuleMutation.mutateAsync({ id: sheetState.moduleId, payload: { title: newItemTitle } as any });
-                    toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".`});
+                    toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".` });
                     closeSheet();
                 }
                 break;
@@ -240,7 +240,7 @@ export default function CourseDetailPage() {
                             orderIndex: nextIndex,
                             status: 'DRAFT',
                         } as any);
-                        toast({ title: "Lesson Added", description: `"${newItemTitle}" has been added from scratch.`});
+                        toast({ title: "Lesson Added", description: `"${newItemTitle}" has been added from scratch.` });
                         closeSheet();
                     } else if (lessonMode === 'template') {
                         if (selectedTemplateId === 'none') {
@@ -248,7 +248,7 @@ export default function CourseDetailPage() {
                             return;
                         }
                         await createLessonFromTemplateMutation.mutateAsync({ moduleId: sheetState.moduleId, templateId: selectedTemplateId, title: newItemTitle || undefined });
-                        toast({ title: "Lesson Added", description: `A new lesson has been added from the template.`});
+                        toast({ title: "Lesson Added", description: `A new lesson has been added from the template.` });
                         closeSheet();
 
                     } else if (lessonMode === 'generate') {
@@ -268,7 +268,7 @@ export default function CourseDetailPage() {
                             } as any);
                             toast({ title: "Lesson Generated!", description: `"${generatedLesson.title}" has been created by AI.` });
                             closeSheet();
-                        } catch(error) {
+                        } catch (error) {
                             console.error('Lesson generation failed:', error);
                             toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the lesson. Please try again.' });
                         } finally {
@@ -281,7 +281,7 @@ export default function CourseDetailPage() {
                 if (apiCourse && typeof courseIdParam === 'string' && newItemTitle.trim()) {
                     try {
                         const hasImageFile = Boolean(newItemProfileImageFile);
-                        
+
                         // Final validation check for file type before submission (redundant, but safe)
                         if (newItemProfileImageFile && !isImageFile(newItemProfileImageFile)) {
                             toast({ variant: 'destructive', title: "Invalid File", description: "The selected file is not a supported image format." });
@@ -304,16 +304,16 @@ export default function CourseDetailPage() {
                 }
                 break;
         }
-        
+
     };
-    
+
     // --- Course Image Upload Handler with Validation ---
     const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        
+
         setNewItemProfileImageFile(null);
         setNewItemProfileImage(undefined);
-        
+
         if (file) {
             // 1. Validation Check
             if (!isImageFile(file)) {
@@ -422,7 +422,7 @@ export default function CourseDetailPage() {
 
     // Get the display name for the course language
     const languageDisplayName = getLanguageDisplayName((apiCourse as any)?.language);
-
+    const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
     return (
         <div className="container mx-auto p-4 md:p-8">
             <div className="mb-6">
@@ -438,7 +438,13 @@ export default function CourseDetailPage() {
                 <CardHeader className="flex flex-row items-start justify-between">
                     <div className="flex items-start gap-4">
                         {(apiCourse as any)?.profileImage && (
-                            <Image src={(apiCourse as any)?.profileImage} alt={(apiCourse as any)?.title} width={100} height={100} className="rounded-md object-cover" />
+                            <Image
+                                src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
+                                alt={(apiCourse as any)?.title}
+                                width={100}
+                                height={100}
+                                className="rounded-md object-cover"
+                            />
                         )}
                         <div>
                             <CardTitle className="text-3xl">{(apiCourse as any)?.title}</CardTitle>
@@ -479,7 +485,7 @@ export default function CourseDetailPage() {
                     New Module
                 </Button>
             </div>
-            
+
             <Accordion type="multiple" defaultValue={modules.map(m => m.id)} className="w-full space-y-4">
                 {modules.map((module) => (
                     <AccordionItem value={module.id} key={module.id} className="border rounded-lg bg-card">
@@ -488,7 +494,7 @@ export default function CourseDetailPage() {
                                 <span>{module.title}</span>
                             </AccordionTrigger>
                             <div className="flex items-center gap-2 ml-4">
-                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); openSheet('edit-module', { moduleId: module.id, title: module.title })}}>
+                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); openSheet('edit-module', { moduleId: module.id, title: module.title }) }}>
                                     <Pencil className="h-4 w-4" />
                                 </Button>
                             </div>
@@ -532,7 +538,7 @@ export default function CourseDetailPage() {
                             ) : (
                                 <p className="text-muted-foreground text-center p-4">No lessons in this module yet.</p>
                             )}
-                               <Button variant="outline" size="sm" className="mt-4" onClick={() => openSheet('add-lesson', { moduleId: module.id })}>
+                            <Button variant="outline" size="sm" className="mt-4" onClick={() => openSheet('add-lesson', { moduleId: module.id })}>
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Lesson
                             </Button>
@@ -545,7 +551,7 @@ export default function CourseDetailPage() {
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle className="flex items-center gap-2">
-                            <AlertTriangle className="text-destructive"/> Are you sure?
+                            <AlertTriangle className="text-destructive" /> Are you sure?
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                             This will permanently delete the lesson "{lessonToDelete?.title}". This action cannot be undone.
@@ -562,7 +568,7 @@ export default function CourseDetailPage() {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-            
+
             <Sheet open={sheetState.open} onOpenChange={(open) => !open && closeSheet()}>
                 <SheetContent className="sm:max-w-lg overflow-y-auto">
                     <SheetHeader>
@@ -598,7 +604,7 @@ export default function CourseDetailPage() {
                             </div>
                         )}
                         {sheetState.type === 'edit-course' && (
-                           <div className="space-y-4">
+                            <div className="space-y-4">
                                 <Label>Course Image</Label>
                                 <div className="flex items-center gap-4">
                                     <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
@@ -612,23 +618,23 @@ export default function CourseDetailPage() {
                                         <TabsList className="grid w-full grid-cols-2">
                                             <TabsTrigger value="upload">Upload</TabsTrigger>
                                             <TabsTrigger disabled value="generate">Generate</TabsTrigger>
-                                            
+
                                         </TabsList>
                                         <TabsContent value="upload" className="pt-2">
                                             <Button type="button" variant="outline" className="w-full" onClick={() => courseImageInputRef.current?.click()}>
                                                 <UploadCloud className="mr-2 h-4 w-4" />
                                                 Upload Image
                                             </Button>
-                                            <Input 
+                                            <Input
                                                 ref={courseImageInputRef}
-                                                type="file" 
-                                                className="hidden" 
+                                                type="file"
+                                                className="hidden"
                                                 accept="image/png, image/jpeg, image/jpg, image/svg+xml"
-                                                onChange={handleCourseImageUpload} 
+                                                onChange={handleCourseImageUpload}
                                             />
                                         </TabsContent>
                                         <TabsContent value="generate" className="pt-2 space-y-2">
-                                            <Input 
+                                            <Input
                                                 value={aiImagePrompt}
                                                 onChange={(e) => setAiImagePrompt(e.target.value)}
                                                 placeholder="e.g., a simple logo for a marketing course"
@@ -639,31 +645,31 @@ export default function CourseDetailPage() {
                                                 {isGenerating ? 'Generating...' : 'Generate with AI'}
                                             </Button>
                                             <TooltipProvider>
-                                            <Tooltip delayDuration={300}>
-                                                <TooltipTrigger asChild>
-                                                    {/* The span wrapper is required to capture hover events over the disabled button */}
-                                                    <span className="cursor-not-allowed w-full block"> 
-                                                        <Button 
-                                                            type="button" 
-                                                            onClick={handleGenerateCourseImage} 
-                                                            disabled // Keep disabled for styling and click prevention
-                                                            className="w-full"
-                                                        >
-                                                            <Sparkles className="mr-2 h-4 w-4" />
-                                                            {isGenerating ? 'Generating...' : 'Generate with AI'}
-                                                        </Button>
-                                                    </span>
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>coming soon</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                            
+                                                <Tooltip delayDuration={300}>
+                                                    <TooltipTrigger asChild>
+                                                        {/* The span wrapper is required to capture hover events over the disabled button */}
+                                                        <span className="cursor-not-allowed w-full block">
+                                                            <Button
+                                                                type="button"
+                                                                onClick={handleGenerateCourseImage}
+                                                                disabled // Keep disabled for styling and click prevention
+                                                                className="w-full"
+                                                            >
+                                                                <Sparkles className="mr-2 h-4 w-4" />
+                                                                {isGenerating ? 'Generating...' : 'Generate with AI'}
+                                                            </Button>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>Coming soon</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+
                                         </TabsContent>
                                     </Tabs>
                                 </div>
-                           </div>
+                            </div>
                         )}
                         {sheetState.type === 'edit-course' && sheetState.language && (
                             // Use the new utility function here as well
@@ -683,11 +689,11 @@ export default function CourseDetailPage() {
                                         <Label htmlFor="scratch">Create from scratch</Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="template" id="template" disabled/>
+                                        <RadioGroupItem value="template" id="template" disabled />
                                         <Label htmlFor="template" className="text-muted-foreground">Use a template</Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="generate" id="generate" disabled/>
+                                        <RadioGroupItem value="generate" id="generate" disabled />
                                         <Label htmlFor="generate" className="text-muted-foreground">Generate from document</Label>
                                     </div>
                                 </RadioGroup>
@@ -726,15 +732,15 @@ export default function CourseDetailPage() {
                                         </div>
                                     </div>
                                 )}
-                                
+
                                 {lessonMode === 'generate' && (
                                     <div className="space-y-4">
                                         <Label>Upload Documents</Label>
-                                        <div 
+                                        <div
                                             className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                                             onClick={() => fileInputRef.current?.click()}
                                         >
-                                            <UploadCloud className="h-8 w-8 text-muted-foreground"/>
+                                            <UploadCloud className="h-8 w-8 text-muted-foreground" />
                                             <p className="mt-2 text-sm text-muted-foreground">Click to upload files (PDF, DOC, PPT)</p>
                                             <Input
                                                 ref={fileInputRef}
