@@ -1,180 +1,110 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-} from "@/components/ui/card";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { UserRole } from "@/types/course";
-import { User, Shield, Gem } from "lucide-react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useLogin } from "@/hooks/use-login";
-import { useEffect, useState } from "react";
-import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import MainLogo from "@/assets/images/main_logo.jpg";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [, setToken] = useLocalStorage<string | null>("authToken", null);
-  const [error, setError] = useState<string | null>(null);
-  const login = useLogin();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-  // If already authenticated, redirect away from login (handles back button cache)
-  useEffect(() => {
-    const cookieMatch = typeof document !== 'undefined' ? document.cookie.match(/(?:^|; )authToken=([^;]*)/) : null;
-    const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
-    const tokenLocal = (() => { try { return localStorage.getItem('authToken'); } catch { return null; } })();
-    if (tokenCookie || tokenLocal) {
-      const params = new URLSearchParams(window.location.search);
-      const redirectTo = params.get('redirectTo');
-      router.replace(redirectTo && redirectTo.startsWith('/') ? redirectTo : '/');
-    }
-  }, [router]);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
 
-  const handleApiLogin = async (role: UserRole) => {
-    setError(null);
-    const email = role === "Tenant Admin" ? "tenant@example.com" : "guest@example.com";
-    const password = "password";
-    try {
-      const res: any = await login.mutateAsync({ email, password });
-      const token = res.data.token;
-      if (token) {
-        setToken(token);
-        setAuthTokenCookie(token);
-        setWorkspaceDataCookie(res.data);
-      }
-      setRole(role);
-      router.push("/");
-    } catch (e: any) {
-      setError(e?.message ?? "Login failed");
+    if (!username || !password) {
+      alert("Please enter both username and password.");
+      return;
     }
+
+    // TODO: Replace with API call
+    window.location.href = "/landingpage";
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="mb-8 flex items-center gap-2">
-        <Image src="/logo.svg" width={40} height={40} alt="CourseForge Logo" />
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">
-          CourseForge
-        </h1>
-      </div>
-      <div className="w-full max-w-4xl mx-auto">
-        <h2 className="text-2xl font-semibold text-center mb-2">
-          Welcome Back!
-        </h2>
-        <p className="text-muted-foreground text-center mb-8">
-          This is a static login page. Please select a role to proceed.
-        </p>
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card className="flex flex-col justify-between">
-            <div>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <User className="h-8 w-8 text-muted-foreground" />
-                  <CardTitle>Author</CardTitle>
-                </div>
-                <CardDescription>
-                  Create and manage course content.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-1">
-                <p>
-                  Username:{" "}
-                  <span className="font-mono text-foreground">author</span>
-                </p>
-                <p>
-                  Password:{" "}
-                  <span className="font-mono text-foreground">password</span>
-                </p>
-              </CardContent>
+    <div className="min-h-screen flex items-center justify-center bg-[#3F51B5] bg-[url('/images/login-page-bg.png')] bg-no-repeat bg-top py-8">
+      <div className="w-full max-w-md">
+        <Card className="shadow-sm">
+          <CardHeader>
+            <div className="flex justify-center mb-4">
+              <Image
+                src={MainLogo}
+                alt="SimpliCreate Logo"
+                width={180}
+                height={60}
+              />
             </div>
-            <CardFooter>
-              <Button className="w-full" onClick={() => handleApiLogin("Author")} disabled={login.isPending}>
-                Login as Author
+            <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
+            <p className="text-center text-muted-foreground">
+              Sign in to continue
+            </p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="username">Username</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="Enter username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Log In
               </Button>
-            </CardFooter>
-          </Card>
-          <Card className="flex flex-col justify-between">
-            <div>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <Shield className="h-8 w-8 text-muted-foreground" />
-                  <CardTitle>Tenant Admin</CardTitle>
-                </div>
-                <CardDescription>
-                  Manage users and organization settings.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-1">
-                <p>
-                  Username:{" "}
-                  <span className="font-mono text-foreground">tenantadmin</span>
-                </p>
-                <p>
-                  Password:{" "}
-                  <span className="font-mono text-foreground">password</span>
-                </p>
-              </CardContent>
+            </form>
+
+            <div className="text-center mt-4">
+              <Link href="#" className="text-sm underline">
+                Trouble logging in?
+              </Link>
             </div>
-            <CardFooter>
-              <Button
-                className="w-full"
-                onClick={() => handleApiLogin("Tenant Admin")}
-                disabled={login.isPending}
-              >
-                Login as Tenant Admin
-              </Button>
-            </CardFooter>
-          </Card>
-          <Card className="flex flex-col justify-between">
-            <div>
-              <CardHeader>
-                <div className="flex items-center gap-4">
-                  <Gem className="h-8 w-8 text-muted-foreground" />
-                  <CardTitle>Super Admin</CardTitle>
-                </div>
-                <CardDescription>Oversee the entire platform.</CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground space-y-1">
-                <p>
-                  Username:{" "}
-                  <span className="font-mono text-foreground">superadmin</span>
-                </p>
-                <p>
-                  Password:{" "}
-                  <span className="font-mono text-foreground">password</span>
-                </p>
-              </CardContent>
+
+            <div className="text-center mt-6 text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link href="#" className="underline">
+                Contact Us
+              </Link>
             </div>
-            <CardFooter>
-              <Button
-                className="w-full"
-                onClick={() => { }}
-                disabled
-              >
-                Login as Super Admin
-              </Button>
-              {error ? (
-                <p className="mt-6 text-center text-sm text-red-600">{error}</p>
-              ) : null}
-            </CardFooter>
-          </Card>
-        </div>
-        <div className="mt-8 text-center text-sm text-muted-foreground">
-          Don't have an account?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-primary hover:underline"
-          >
-            Sign Up
-          </Link>
+            <div className="text-center mt-3">
+              <Link href="/register" className="px-2">
+                <strong>Register</strong>
+              </Link>
+              to create an account.
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="text-center mt-6 text-white">
+          <p className="mb-1">Empowering People to Succeed through Learning</p>
+          <p className="text-sm">
+            © Copyright 2024 SimpliCreate |
+            <Link href="#" className="ml-1 underline">
+              Privacy Policy
+            </Link>{" "}
+            |{" "}
+            <Link href="/contact" className="underline">
+              Contact Us
+            </Link>
+          </p>
         </div>
       </div>
     </div>
