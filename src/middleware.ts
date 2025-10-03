@@ -22,7 +22,7 @@ export function middleware(req: NextRequest) {
   if (hasToken && (pathname === '/login' || pathname === '/register')) {
     const redirectTo = req.nextUrl.searchParams.get('redirectTo');
     // const target = redirectTo && redirectTo.startsWith('/') ? redirectTo : '/';
-    const target = "/author";
+    const target = "/";
     const url = new URL(target, req.url);
     return NextResponse.redirect(url);
   }
