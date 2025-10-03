@@ -392,7 +392,7 @@ export default function CoursesPage() {
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              <p>coming soon</p>
+              <p>Coming soon</p>
             </TooltipContent>
           </Tooltip>
 
@@ -412,7 +412,7 @@ export default function CoursesPage() {
               </span>
             </TooltipTrigger>
             <TooltipContent>
-              <p>coming soon</p>
+              <p>Coming soon</p>
             </TooltipContent>
           </Tooltip>
 
@@ -434,7 +434,7 @@ export default function CoursesPage() {
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>coming soon</p>
+                    <p>Coming soon</p>
                   </TooltipContent>
                 </Tooltip>
 
@@ -447,7 +447,7 @@ export default function CoursesPage() {
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>coming soon</p>
+                    <p>Coming soon</p>
                   </TooltipContent>
                 </Tooltip>
 
@@ -746,7 +746,7 @@ export default function CoursesPage() {
                           </span>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>coming soon</p>
+                          <p>Coming soon</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
