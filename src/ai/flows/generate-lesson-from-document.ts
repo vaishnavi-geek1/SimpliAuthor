@@ -26,7 +26,7 @@ const QuizQuestionSchema = z.object({
 
 const BlockSchema = z.object({
     type: z.enum(['title', 'text', 'image', 'video', 'quiz', 'summary']),
-    content: z.any(),
+    content: z.any(), // keep as required
 });
 
 const GenerateLessonFromDocumentOutputSchema = z.object({
@@ -37,7 +37,18 @@ export type GenerateLessonFromDocumentOutput = z.infer<typeof GenerateLessonFrom
 
 
 export async function generateLessonFromDocument(input: GenerateLessonFromDocumentInput): Promise<GeneratedLesson> {
-  return generateLessonFromDocumentFlow(input);
+  const output = await generateLessonFromDocumentFlow(input);
+
+  // Ensure every block has a 'content' property (even if empty string/object/array)
+  const blocks = output.blocks.map(block => ({
+    ...block,
+    content: block.content !== undefined ? block.content : "",
+  }));
+
+  return {
+    title: output.title,
+    blocks,
+  } as GeneratedLesson;
 }
 
 const prompt = ai.definePrompt({

@@ -37,7 +37,7 @@ const generateImageFlow = ai.defineFlow(
       prompt: input.prompt,
     });
     
-    const imageUrl = media.url;
+    const imageUrl = media?.url;
     if (!imageUrl) {
         throw new Error('Image generation failed to return a URL.');
     }
