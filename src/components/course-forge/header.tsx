@@ -20,9 +20,9 @@ export function AppHeader() {
       <div className="flex items-center gap-4">
         <SidebarTrigger />
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.svg" width={32} height={32} alt="CourseForge Logo" className="rounded-md" />
+          <Image src="/logo.svg" width={32} height={32} alt="SimpliCreate Logo" className="rounded-md" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
-            CourseForge
+            SimpliCreate
           </h1>
         </Link>
       </div>

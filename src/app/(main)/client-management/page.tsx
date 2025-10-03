@@ -602,7 +602,7 @@ export default function ClientManagementPage() {
                     <Input id="subdomain" value={clientFormData.subdomain} onChange={(e) => handleClientFormChange('subdomain', e.target.value)} placeholder="acme" />
                     {clientFormData.subdomain && (
                         <p className="text-xs text-muted-foreground">
-                            Access URL: <span className="font-mono text-primary">{clientFormData.subdomain}.courseforge.com</span>
+                            Access URL: <span className="font-mono text-primary">{clientFormData.subdomain}.simplicreate.com</span>
                         </p>
                     )}
                 </div>

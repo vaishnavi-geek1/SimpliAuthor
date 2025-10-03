@@ -47,7 +47,7 @@ export function AppFooter() {
         <div className="border-t py-6">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p className="text-sm text-muted-foreground">
-              © 2024 CourseForge. All rights reserved.
+              © 2025 SimpliCreate. All rights reserved.
             </p>
           </div>
         </div>

@@ -1,4 +1,4 @@
-# **App Name**: CourseForge
+# **App Name**: SimpliCreate
 
 ## Core Features:
 

@@ -112,16 +112,16 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex items-center gap-2">
-         <Image src="/logo.svg" width={40} height={40} alt="CourseForge Logo" />
+         <Image src="/logo.svg" width={40} height={40} alt="SimpliCreate Logo" />
          <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            CourseForge
+            SimpliCreate
          </h1>
        </div>
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Create Your Account</CardTitle>
           <CardDescription>
-            Join CourseForge and start building amazing courses today.
+            Join SimpliCreate and start building amazing courses today.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -155,7 +155,7 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="subdomain">Subdomain</Label>
                 <Input id="subdomain" name="subdomain" value={formData.subdomain} onChange={handleChange} required />
-                {formData.subdomain && <p className="text-xs text-muted-foreground">{formData.subdomain}.courseforge.com</p>}
+                {formData.subdomain && <p className="text-xs text-muted-foreground">{formData.subdomain}.simplicreate.com</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="website">Website (Optional)</Label>
