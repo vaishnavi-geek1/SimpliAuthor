@@ -182,7 +182,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-[--sidebar-width] bg-sidebar text-white p-0 [&>button]:hidden"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -200,7 +200,7 @@ const Sidebar = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          'hidden h-full shrink-0 text-sidebar-foreground md:flex',
+          'hidden h-full shrink-0 bg-sidebar text-white md:flex',
           'transition-[width]',
           state === 'expanded' ? 'w-[--sidebar-width]' : (collapsible ? 'w-[--sidebar-width-icon]' : 'w-0'),
           className
