@@ -84,13 +84,13 @@ export function CourseExplorer() {
         <Link href="/file-library">
             <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
                 <Folder className="mr-2 h-4 w-4" />
-                File Library
+                Asset Library
             </Button>
         </Link>
         <Link href="/scorm-creator">
             <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
                 <FileArchive className="mr-2 h-4 w-4" />
-                SCORM Creator
+                SCORM Generator
             </Button>
         </Link>
     </>

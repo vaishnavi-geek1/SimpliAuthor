@@ -742,7 +742,7 @@ export default function CoursesPage() {
                 rows={3}
               />
             </div>
-            <div className="grid items-center gap-2">
+            {/* <div className="grid items-center gap-2">
               <Label htmlFor="course-language">Language</Label>
               <Select value={newCourseLanguage} onValueChange={setNewCourseLanguage} disabled>
                 <SelectTrigger id="course-language" disabled>
@@ -752,7 +752,7 @@ export default function CoursesPage() {
                   <SelectItem value="English">English</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </div> */}
 
             <div className="space-y-2">
               <Label>Course Image</Label>
