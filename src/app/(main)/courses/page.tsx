@@ -724,7 +724,7 @@ export default function CoursesPage() {
                 onChange={(e) => setNewCourseTitle(e.target.value)}
                 placeholder="e.g., Introduction to Marketing"
                 required
-                maxLength={MAX_TITLE_LENGTH} {/* 👈 ADDED MAXLENGTH */}
+                maxLength={MAX_TITLE_LENGTH} 
               />
             </div>
             <div className="grid items-start gap-2">
