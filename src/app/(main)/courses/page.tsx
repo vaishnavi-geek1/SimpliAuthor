@@ -481,7 +481,8 @@ export default function CoursesPage() {
                   // <Image src={course.profileImage} alt={course.title} fill className="object-cover" />
                   <Image
                     // 💡 FIX: Concatenate the base URL with the relative path
-                    src={`${API_BASE_URL}${course.profileImage}`}
+                    src={`/api/proxy-image?url=${encodeURIComponent(`${API_BASE_URL}${course.profileImage}`)}`}
+                    // src={`${API_BASE_URL}${course.profileImage}`}
                     alt={course.title}
                     fill
                     className="object-cover"
