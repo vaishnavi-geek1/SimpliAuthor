@@ -171,7 +171,7 @@ export default function ScormCreatorPage() {
             <Card className="max-w-2xl mx-auto">
                 <CardHeader>
                     <CardTitle>1. Upload Your Content</CardTitle>
-                    <CardDescription>Select one or more files to be combined into a single lesson.</CardDescription>
+                    {/* <CardDescription>Select one or more files to be combined into a single lesson.</CardDescription> */}
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div 
