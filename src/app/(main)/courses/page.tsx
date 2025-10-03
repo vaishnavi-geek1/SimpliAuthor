@@ -477,7 +477,7 @@ export default function CoursesPage() {
                         <CardHeader className="p-0">
                             <div className="relative aspect-[16/9] w-full bg-muted">
                                 {course.profileImage ? (
-                                    <Image src={course.profileImage} alt={course.title} fill className="object-cover" />
+                                    <Image  src={`/api/proxy-image?url=${encodeURIComponent(course.profileImage)}`} alt={course.title} fill className="object-cover" />
                                 ) : (
                                     <div className="flex items-center justify-center h-full">
                                         <ImageIcon className="w-10 h-10 text-muted-foreground" />
