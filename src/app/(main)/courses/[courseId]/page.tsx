@@ -661,7 +661,7 @@ export default function CourseDetailPage() {
                                                         </span>
                                                     </TooltipTrigger>
                                                     <TooltipContent>
-                                                        <p>coming soon</p>
+                                                        <p>Coming soon</p>
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
