@@ -47,6 +47,9 @@ import {
 
 type ViewType = 'grid' | 'table';
 
+// Define the maximum length constant
+const MAX_TITLE_LENGTH = 255; // 👈 NEW CONSTANT
+
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -179,12 +182,24 @@ export default function CoursesPage() {
 
   const handleAddCourse = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // 1. Title Existence Validation (Existing)
     if (newCourseTitle.trim() === '' || !user) {
       toast({ variant: 'destructive', title: "Title is required" });
       return;
     }
 
-    // Final validation check for file type before submission (redundant, but safe)
+    // 2. Title Max Length Validation (NEW)
+    if (newCourseTitle.length > MAX_TITLE_LENGTH) {
+      toast({ 
+        variant: 'destructive', 
+        title: "Title is too long", 
+        description: `Course title cannot exceed ${MAX_TITLE_LENGTH} characters.` 
+      });
+      return;
+    }
+
+    // 3. Image File Validation (Existing)
     if (profileImageFileRef.current && !isImageFile(profileImageFileRef.current)) {
       toast({ variant: 'destructive', title: "Invalid File", description: "The selected file is not a supported image format." });
       return;
@@ -381,7 +396,7 @@ export default function CoursesPage() {
         <DropdownMenuContent align="end">
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
-         <DropdownMenuItem disabled className="opacity-70">
+          <DropdownMenuItem disabled className="opacity-70">
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
@@ -696,13 +711,20 @@ export default function CoursesPage() {
           </SheetHeader>
           <form onSubmit={handleAddCourse} className="grid gap-6 py-6">
             <div className="grid items-center gap-2">
-              <Label htmlFor="course-title">Title</Label>
+              <Label htmlFor="course-title">
+                Title 
+                {/* Display character count */}
+                <span className={`float-right text-sm ${newCourseTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    {newCourseTitle.length} / {MAX_TITLE_LENGTH}
+                </span>
+              </Label>
               <Input
                 id="course-title"
                 value={newCourseTitle}
                 onChange={(e) => setNewCourseTitle(e.target.value)}
                 placeholder="e.g., Introduction to Marketing"
                 required
+                maxLength={MAX_TITLE_LENGTH} {/* 👈 ADDED MAXLENGTH */}
               />
             </div>
             <div className="grid items-start gap-2">
