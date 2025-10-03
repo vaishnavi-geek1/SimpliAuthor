@@ -52,6 +52,7 @@ import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
 import { generateImage } from "@/ai/flows/generate-image";
 import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
 import { generateSummary } from "@/ai/flows/generate-summary";
+import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -146,10 +147,11 @@ function renderBlockPreview(block: Block) {
         typeof block.content === "string"
           ? block.content
           : block.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textContent);
       return (
         <div
-          className="text-sm text-muted-foreground break-words line-clamp-3"
-          dangerouslySetInnerHTML={{ __html: textContent }}
+          className="prose prose-sm max-w-none text-muted-foreground break-words"
+          dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
       );
     case "heading-text":

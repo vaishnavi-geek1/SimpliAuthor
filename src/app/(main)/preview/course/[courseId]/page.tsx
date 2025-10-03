@@ -5,7 +5,11 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Lesson, Block, QuizQuestion, Course, Module, QuizQuestionType } from '@/types/course';
-import * as db from '@/lib/db';
+import { getCourseById } from '@/store/feature/api/courses';
+import { getModulesByCourseId } from '@/store/feature/api/modules';
+import { getLessonsByModuleId } from '@/store/feature/api/lessons';
+import { getBlocksByLesson } from '@/store/feature/api/blocks';
+import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -20,6 +24,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { exportToScorm12 } from '@/lib/scorm';
 import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
+import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 // NOTE: This BlockRenderer is duplicated from the lesson preview page.
 // In a real app, this would be a shared component.
@@ -28,7 +34,26 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4">{block.content}</h1>;
         case 'text':
-            return <p className="text-lg leading-relaxed whitespace-pre-wrap mb-6">{block.content}</p>;
+            return (
+                <div className="mb-6">
+                    <TinyMCEEditor
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={String(block.content || '')}
+                        disabled
+                        init={{
+                            license_key: 'gpl',
+                            menubar: false,
+                            statusbar: false,
+                            branding: false,
+                            readonly: false,
+                            plugins: ['autolink', 'lists'],
+                            toolbar: false,
+                            content_style:
+                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
+                        }}
+                    />
+                </div>
+            );
         case 'heading-text':
             return (
                 <div className="mb-6">
@@ -67,15 +92,15 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image':
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-cover"/>
+                    <Image src={block.content.url} alt={block.content.alt} fill className="object-cover" />
                 </div>
             );
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.images.map((img: {url: string, alt: string}, i: number) => (
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
                         </div>
                     ))}
                 </div>
@@ -83,46 +108,46 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'three-column-image':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.images.map((img: {url: string, alt: string}, i: number) => (
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
                         </div>
                     ))}
                 </div>
             );
         case 'image-text-bottom':
-             return (
+            return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-image-bottom':
-             return (
+            return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
                     </div>
                 </div>
             );
         case 'image-text-right':
-             return (
+            return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-image-left':
             return (
-                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
                     </div>
                 </div>
             );
@@ -135,9 +160,9 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.videos.map((vid: {url: string}, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover"/>
+                            <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
                     ))}
                 </div>
@@ -145,46 +170,46 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'three-column-video':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.videos.map((vid: {url: string}, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                           <video src={vid.url} controls className="w-full h-full object-cover"/>
+                            <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
                     ))}
                 </div>
             );
         case 'video-text-bottom':
-                return (
+            return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-video-bottom':
-                return (
+            return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                        <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
         case 'video-text-right':
-                return (
+            return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-video-left':
             return (
-                    <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
@@ -277,14 +302,14 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                 {questions.map((q, index) => (
                     <div key={q.id}>
                         <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
-                        
+
                         {q.questionType === 'single-choice' && q.options &&
                             <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -301,7 +326,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                                     const isSelected = (answers[q.id] as string[])?.includes(option);
                                     const isAnswerCorrect = (q.answer as string[])?.includes(option);
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <Checkbox id={`${q.id}-${optIndex}`} checked={isSelected} onCheckedChange={(checked) => handleMultiChoiceChange(q.id, option, !!checked)} disabled={submitted} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -318,7 +343,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -330,7 +355,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                         }
 
                         {q.questionType === 'fill-in-the-blanks' &&
-                            <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn( submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500" )}/>
+                            <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
                         {submitted && !isCorrect(q, answers[q.id]) && (
@@ -348,11 +373,12 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
 }
 
 
-type PopulatedModule = Module & { lessons: Lesson[] };
+type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
+type PreviewModule = { id: string; title: string; courseId: string; lessons: PreviewLesson[] };
 
 interface CourseInfo {
     course: Course;
-    modules: PopulatedModule[];
+    modules: PreviewModule[];
 }
 
 export default function CoursePreviewPage() {
@@ -365,16 +391,100 @@ export default function CoursePreviewPage() {
     const fetchCourseData = useCallback(async () => {
         if (typeof courseId === 'string') {
             setLoading(true);
-            const course = await db.getById('courses', courseId);
-            if (course) {
-                const modulesData = await db.getModulesByCourse(courseId);
+            try {
+                const courseMeta = await getCourseById(courseId as string);
+                if (!courseMeta) {
+                    setCourseInfo(null);
+                    setLoading(false);
+                    return;
+                }
+
+                const courseIdStr = courseId as string;
+                const modulesDtos = await getModulesByCourseId(courseIdStr);
                 const populatedModules = await Promise.all(
-                    modulesData.map(async (module) => {
-                      const lessons = await db.getLessonsByModule(module.id);
-                      return { ...module, lessons };
+                    modulesDtos.map(async (moduleDto) => {
+                        const lessonsDtos = await getLessonsByModuleId(moduleDto.id as string);
+                        const lessons: PreviewLesson[] = await Promise.all(
+                            lessonsDtos.map(async (lessonDto) => {
+                                const serverBlocks = await getBlocksByLesson(lessonDto.id as string, { page: 0, size: 100, sortBy: 'orderIndex', sortDir: 'asc' });
+                                const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
+                                    let parsed: any = b?.content;
+                                    if (typeof parsed === 'string') {
+                                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+                                    }
+                                    switch (b.type) {
+                                        case 'TITLE':
+                                            return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                                        case 'TEXT':
+                                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                                        case 'SUMMARY':
+                                            return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                                        case 'IMAGE':
+                                            return { id: b.id, type: 'image', content: { url: parsed?.fileUrl || '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                                        case 'VIDEO':
+                                            return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                                        case 'QUIZ': {
+                                            let questions: any[] = [];
+                                            if (Array.isArray(parsed)) questions = parsed;
+                                            else if (parsed && typeof parsed === 'object') {
+                                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || '' }]
+                                            }
+                                            return { id: b.id, type: 'quiz', content: questions } as Block;
+                                        }
+                                        default:
+                                            return { id: b.id, type: 'text', content: '' } as Block;
+                                    }
+                                });
+                                const lesson: PreviewLesson = { id: lessonDto.id, moduleId: lessonDto.moduleId, title: lessonDto.title || '', blocks: normalizedBlocks } as any;
+                                return lesson;
+                            })
+                        );
+                        return { id: moduleDto.id, title: moduleDto.title, courseId: moduleDto.courseId, lessons } as PreviewModule;
                     })
                 );
+
+                const course: Course = { id: courseMeta.id, title: courseMeta.title || '', description: (courseMeta as any).description } as any;
                 setCourseInfo({ course, modules: populatedModules });
+
+                // Hydrate media previews where only fileId is present
+                (async () => {
+                    try {
+                        const updatedModules: PreviewModule[] = await Promise.all(populatedModules.map(async (mod) => {
+                            const updatedLessons = await Promise.all(mod.lessons.map(async (les) => {
+                                const updatedBlocks = [...les.blocks];
+                                let changed = false;
+                                for (let i = 0; i < updatedBlocks.length; i++) {
+                                    const blk: any = updatedBlocks[i];
+                                    if (blk.type === 'image') {
+                                        const fid = blk?.content?.fileId;
+                                        if (fid && !blk?.content?.url) {
+                                            try {
+                                                const obj = await getFileObjectUrl(String(fid));
+                                                blk.content = { ...(blk.content || {}), url: obj };
+                                                changed = true;
+                                            } catch { }
+                                        }
+                                    }
+                                    if (blk.type === 'video') {
+                                        const fid = blk?.content?.fileId;
+                                        if (fid && !blk?.content?.url) {
+                                            try {
+                                                const obj = await getFileObjectUrl(String(fid));
+                                                blk.content = { ...(blk.content || {}), url: obj };
+                                                changed = true;
+                                            } catch { }
+                                        }
+                                    }
+                                }
+                                return changed ? { ...les, blocks: updatedBlocks } : les;
+                            }));
+                            return { ...mod, lessons: updatedLessons };
+                        }));
+                        setCourseInfo({ course, modules: updatedModules });
+                    } catch { }
+                })();
+            } catch (err) {
+                console.error('Failed to load course preview data', err);
             }
             setLoading(false);
         }
@@ -391,10 +501,10 @@ export default function CoursePreviewPage() {
             await exportToScorm12(courseInfo.course.id);
         } catch (error) {
             console.error("SCORM export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package."});
+            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
         }
     };
-    
+
     const handleDownloadXapi = async () => {
         if (!courseInfo) return;
         try {
@@ -402,7 +512,7 @@ export default function CoursePreviewPage() {
             await exportToXapi(courseInfo.course.id);
         } catch (error) {
             console.error("xAPI export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package."});
+            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
         }
     };
 
@@ -431,7 +541,7 @@ export default function CoursePreviewPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Course Not Found</h1>
                     <p className="text-muted-foreground">This course could not be found.</p>
-                     <Button asChild variant="outline" className="mt-4">
+                    <Button asChild variant="outline" className="mt-4">
                         <Link href="/courses">
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Courses
@@ -441,31 +551,54 @@ export default function CoursePreviewPage() {
             </div>
         );
     }
-    
+
     return (
         <div className="bg-background min-h-screen">
-             <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+            <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="container mx-auto p-4 flex items-center justify-between">
-                     <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
                         </Link>
                     </Button>
-                     <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={handleDownloadPdf}>
-                            <FileDown className="mr-2 h-4 w-4" />
-                            PDF
-                        </Button>
-                         <Button variant="outline" size="sm" onClick={handleDownloadScorm}>
-                            <Download className="mr-2 h-4 w-4" />
-                            SCORM
-                        </Button>
-                         <Button variant="outline" size="sm" onClick={handleDownloadXapi}>
-                            <FileJson2 className="mr-2 h-4 w-4" />
-                            xAPI
-                        </Button>
-                    </div>
+                    <TooltipProvider>
+                        <div className="flex items-center gap-2">
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            PDF
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadScorm} disabled className="pointer-events-none">
+                                            <Download className="mr-2 h-4 w-4" />
+                                            SCORM
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
+                                            <FileJson2 className="mr-2 h-4 w-4" />
+                                            xAPI
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
                 </div>
             </header>
             <div className="container mx-auto flex gap-8">
@@ -519,4 +652,3 @@ export default function CoursePreviewPage() {
     );
 }
 
-    

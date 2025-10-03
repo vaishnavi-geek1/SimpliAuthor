@@ -22,17 +22,33 @@ import { exportToScorm12 } from '@/lib/scorm';
 import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 
 function BlockRenderer({ block }: { block: Block }) {
     switch (block.type) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4">{block.content}</h1>;
         case 'text':
+            console.log(block);
             return (
-                <div
-                    className="text-lg leading-relaxed mb-6"
-                    dangerouslySetInnerHTML={{ __html: String(block.content || '') }}
-                />
+                <div className="mb-6">
+                    <TinyMCEEditor
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={String(block.content || '')}
+                        disabled
+                        init={{
+                            license_key: 'gpl',
+                            menubar: false,
+                            statusbar: false,
+                            branding: false,
+                            readonly: false,
+                            plugins: ['autolink', 'lists'],
+                            toolbar: false,
+                            content_style:
+                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
+                        }}
+                    />
+                </div>
             );
         case 'heading-text':
             return (
@@ -72,15 +88,15 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image':
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-contain"/>
+                    <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
                 </div>
             );
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.images.map((img: {url: string, alt: string}, i: number) => (
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-contain"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-contain" />
                         </div>
                     ))}
                 </div>
@@ -88,46 +104,46 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'three-column-image':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.images.map((img: {url: string, alt: string}, i: number) => (
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-contain"/>
+                            <Image src={img.url} alt={img.alt} fill className="object-contain" />
                         </div>
                     ))}
                 </div>
             );
         case 'image-text-bottom':
-             return (
+            return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-image-bottom':
-             return (
+            return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                     </div>
                 </div>
             );
         case 'image-text-right':
-             return (
+            return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-image-left':
             return (
-                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                       <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain"/>
+                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                     </div>
                 </div>
             );
@@ -140,9 +156,9 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.videos.map((vid: {url: string}, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover"/>
+                            <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
                     ))}
                 </div>
@@ -150,46 +166,46 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'three-column-video':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.videos.map((vid: {url: string}, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                           <video src={vid.url} controls className="w-full h-full object-cover"/>
+                            <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
                     ))}
                 </div>
             );
         case 'video-text-bottom':
-                return (
+            return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-video-bottom':
-                return (
+            return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                        <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
         case 'video-text-right':
-                return (
+            return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'text-video-left':
             return (
-                    <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover"/>
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
@@ -283,14 +299,14 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                 {questions.map((q, index) => (
                     <div key={q.id}>
                         <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
-                        
+
                         {q.questionType === 'single-choice' && q.options &&
                             <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -307,7 +323,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                                     const isSelected = (answers[q.id] as string[])?.includes(option);
                                     const isAnswerCorrect = (q.answer as string[])?.includes(option);
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <Checkbox id={`${q.id}-${optIndex}`} checked={isSelected} onCheckedChange={(checked) => handleMultiChoiceChange(q.id, option, !!checked)} disabled={submitted} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -324,7 +340,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
                                     return (
-                                        <div key={optIndex} className={cn( "flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30" )}>
+                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
                                             <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
@@ -336,7 +352,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                         }
 
                         {q.questionType === 'fill-in-the-blanks' &&
-                            <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn( submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500" )}/>
+                            <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
                         {submitted && !isCorrect(q, answers[q.id]) && (
@@ -433,7 +449,7 @@ export default function PreviewPage() {
                                         const obj = await getFileObjectUrl(String(fid));
                                         blk.content = { ...(blk.content || {}), url: obj };
                                         changed = true;
-                                    } catch {}
+                                    } catch { }
                                 }
                             }
                             if (blk.type === 'video') {
@@ -443,12 +459,12 @@ export default function PreviewPage() {
                                         const obj = await getFileObjectUrl(String(fid));
                                         blk.content = { ...(blk.content || {}), url: obj };
                                         changed = true;
-                                    } catch {}
+                                    } catch { }
                                 }
                             }
                         }
                         if (changed) setLessonInfo({ lesson: updated, module, course });
-                    } catch {}
+                    } catch { }
                 })();
             } catch (err) {
                 console.error('Failed to load preview data', err);
@@ -460,7 +476,7 @@ export default function PreviewPage() {
     useEffect(() => {
         fetchLessonData();
     }, [fetchLessonData]);
-    
+
     const handleDownloadScorm = async () => {
         if (!lessonInfo) return;
         try {
@@ -468,10 +484,10 @@ export default function PreviewPage() {
             await exportToScorm12(lessonInfo.course.id);
         } catch (error) {
             console.error("SCORM export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package."});
+            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
         }
     };
-    
+
     const handleDownloadXapi = async () => {
         if (!lessonInfo) return;
         try {
@@ -479,7 +495,7 @@ export default function PreviewPage() {
             await exportToXapi(lessonInfo.course.id);
         } catch (error) {
             console.error("xAPI export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package."});
+            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
         }
     };
 
@@ -506,7 +522,7 @@ export default function PreviewPage() {
                 <div>
                     <h1 className="text-2xl font-bold">Lesson Not Found</h1>
                     <p className="text-muted-foreground">This lesson could not be found. It may have been deleted.</p>
-                     <Button asChild variant="outline" className="mt-4">
+                    <Button asChild variant="outline" className="mt-4">
                         <Link href="/courses">
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Courses
@@ -516,12 +532,12 @@ export default function PreviewPage() {
             </div>
         );
     }
-    
+
     return (
         <div className="bg-background min-h-screen">
             <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="max-w-4xl mx-auto p-4 sm:px-6 md:px-8 flex items-center justify-between">
-                     <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm">
                         <Link href={`/editor/${lessonInfo.lesson.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Editor
@@ -530,7 +546,7 @@ export default function PreviewPage() {
                     <TooltipProvider>
                         <div className="flex items-center gap-2">
                             <Tooltip >
-                                <TooltipTrigger  asChild>
+                                <TooltipTrigger asChild>
                                     <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
                                             <FileDown className="mr-2 h-4 w-4" />
@@ -575,4 +591,3 @@ export default function PreviewPage() {
     );
 }
 
-    
