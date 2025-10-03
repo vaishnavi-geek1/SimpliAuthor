@@ -13,7 +13,7 @@ import { UserRole } from '@/types/course';
 
 export function AppHeader() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
-  const showUpgradeButton = userRole === 'Tenant Admin';
+  const showUpgradeButton = userRole === 'TENANT';
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">

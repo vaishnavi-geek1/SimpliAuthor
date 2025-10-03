@@ -69,7 +69,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
              }
              
              users = await db.getUsersByTenant(tenantId);
-             const roleToFind = userRole === 'Tenant Admin' ? 'Admin' : 'Author';
+             const roleToFind = userRole === 'TENANT' ? 'Admin' : 'Author';
              let roleUsers = users.filter(u => u.role === roleToFind);
 
              if (roleUsers.length === 0) {
@@ -130,7 +130,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
       <div className="flex h-screen w-full flex-col bg-background">
         <AppHeader />
         <div className="flex flex-1 overflow-hidden">
-          <Sidebar collapsible="icon" className="border-r">
+          <Sidebar collapsible={true} className="border-r">
             <SidebarContent>
               <CourseExplorer />
             </SidebarContent>

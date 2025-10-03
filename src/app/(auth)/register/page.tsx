@@ -83,7 +83,7 @@ export default function RegisterPage() {
       await db.addOrUpdate('users', newUser);
       
       // Log the user in
-      setRole('Tenant Admin');
+      setRole('TENANT');
       setUser(newUser);
 
       toast({

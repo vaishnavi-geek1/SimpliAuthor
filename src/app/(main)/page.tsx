@@ -16,7 +16,7 @@ export default function DashboardHome() {
                 case 'Author':
                     router.replace('/author');
                     break;
-                case 'Tenant Admin':
+                case 'TENANT':
                     router.replace('/tenant-admin');
                     break;
                 case 'Super Admin':

@@ -136,7 +136,7 @@ export function CourseExplorer() {
     switch (userRole) {
         case 'Author':
             return '/author';
-        case 'Tenant Admin':
+        case 'TENANT':
             return '/tenant-admin';
         case 'Super Admin':
             return '/super-admin';
@@ -176,7 +176,7 @@ export function CourseExplorer() {
                 </Link>
               </>
             );
-        case 'Tenant Admin':
+        case 'TENANT':
             return (
                 <>
                     {renderTenantAdminNav()}
