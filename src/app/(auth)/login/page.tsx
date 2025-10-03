@@ -1,28 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
+import { UserRole } from "@/types/course";
+import { useLogin } from "@/hooks/use-login";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+
+// Zod schema
+const loginSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Please enter a valid email"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const router = useRouter();
+  const login = useLogin();
+  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
+  const [, setToken] = useLocalStorage<string | null>("authToken", null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    setError,
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
 
-    if (!username || !password) {
-      alert("Please enter both username and password.");
-      return;
+  // Redirect if already authenticated
+  useEffect(() => {
+    const cookieMatch =
+      typeof document !== "undefined"
+        ? document.cookie.match(/(?:^|; )authToken=([^;]*)/)
+        : null;
+    const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
+    const tokenLocal = (() => {
+      try {
+        return localStorage.getItem("authToken");
+      } catch {
+        return null;
+      }
+    })();
+    if (tokenCookie || tokenLocal) {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirectTo");
+      router.replace(
+        redirectTo && redirectTo.startsWith("/") ? redirectTo : "/"
+      );
     }
+  }, [router]);
 
-    // TODO: Replace with API call
-    window.location.href = "/landingpage";
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      const res: any = await login.mutateAsync(data);
+
+      const token = res?.data?.token;
+      const role = res?.data?.user?.role as UserRole;
+
+      if (token) {
+        setToken(token);
+        setAuthTokenCookie(token);
+        setWorkspaceDataCookie(res.data);
+      }
+      if (role) {
+        setRole(role);
+      }
+      router.push("/");
+    } catch (err: any) {
+      // API error: show it under the form
+      setError("root", {
+        message: err?.message ?? "Login failed. Please try again.",
+      });
+    }
   };
 
   return (
@@ -44,31 +110,45 @@ export default function LoginPage() {
             </p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
-                  id="username"
-                  type="text"
-                  placeholder="Enter username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
+                  id="email"
+                  type="email"
+                  placeholder="Enter email"
+                  {...register("email")}
                 />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
+
               <div>
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
                   type="password"
                   placeholder="Enter password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
+                  {...register("password")}
                 />
+                {errors.password && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
-              <Button type="submit" className="w-full">
-                Log In
+
+              {errors.root && (
+                <p className="text-center text-sm text-red-600">
+                  {errors.root.message}
+                </p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? "Logging in..." : "Log In"}
               </Button>
             </form>
 
