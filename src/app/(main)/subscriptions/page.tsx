@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -24,7 +23,8 @@ const plansData = [
             '10 Scrom convertion from pdf, ppt, video and doc',
             'No Credit card required',
         ],
-        buttonText: 'Current Plan',
+        // 1. Updated buttonText for initial selection
+        buttonText: 'Choose Plan', 
     },
     {
         name: 'FREE TRIAL',
@@ -37,7 +37,7 @@ const plansData = [
             'Full access for 14 days',
         ],
         buttonText: 'Start Free Trial',
-         isFeatured: true,
+          isFeatured: true,
     },
     {
         name: 'Bronze',
@@ -123,144 +123,174 @@ const plansData = [
 type Plan = (typeof plansData)[0];
 
 export default function SubscriptionsPage() {
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
-  const { toast } = useToast();
-  const [user, setUser] = useLocalStorage<User | null>('user', null);
-  const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
+    const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+    const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+    const { toast } = useToast();
+    const [user, setUser] = useLocalStorage<User | null>('user', null);
+    const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
 
-  const handleChoosePlan = (plan: Plan) => {
-    if (!enabledPlans.has(plan.name)) return;
-    if (plan.name === user?.subscriptionPlan) return;
-    setSelectedPlan(plan);
-  };
-  
-  const handleRequestAccess = async () => {
-    if (!selectedPlan || !user) return;
+    const handleChoosePlan = (plan: Plan) => {
+        if (!enabledPlans.has(plan.name)) return;
+
+        // 2. Logic to block switching from FREE TRIAL to FREE for LIFE
+        if (user?.subscriptionPlan === 'FREE TRIAL' && plan.name === 'FREE for LIFE') {
+            // Optional: You can remove the toast and rely solely on the disabled button, 
+            // but a subtle toast is useful for explaining why the click failed.
+            toast({
+                title: 'Action Blocked',
+                description: 'The FREE for LIFE plan is unavailable while you are on a FREE TRIAL.',
+                variant: 'destructive',
+            });
+            return;
+        }
+
+        if (plan.name === user?.subscriptionPlan) return;
+        setSelectedPlan(plan);
+    };
     
-    // Update user object in local storage and DB
-    const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
-    await db.addOrUpdate('users', updatedUser);
-    setUser(updatedUser);
-    
-    toast({
-        title: 'Subscription Updated!',
-        description: `You are now on the ${selectedPlan.name} plan.`,
-    });
+    const handleRequestAccess = async () => {
+        if (!selectedPlan || !user) return;
+        
+        // Update user object in local storage and DB
+        const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
+        await db.addOrUpdate('users', updatedUser);
+        setUser(updatedUser);
+        
+        toast({
+            title: 'Subscription Updated!',
+            description: `You are now on the ${selectedPlan.name} plan.`,
+        });
 
-    setSelectedPlan(null);
-  };
+        setSelectedPlan(null);
+    };
 
-  const getPrice = (price: Plan['price']) => {
-    const value = price[billingCycle];
-    if(typeof value === 'number') {
-        return `$${billingCycle === 'yearly' ? Math.floor(value) : value}`;
+    const getPrice = (price: Plan['price']) => {
+        const value = price[billingCycle];
+        if(typeof value === 'number') {
+            return `$${billingCycle === 'yearly' ? Math.floor(value) : value}`;
+        }
+        return value;
     }
-    return value;
-  }
 
-  return (
-    <div className="container mx-auto p-4 md:p-8">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Find the Perfect Plan
-        </h1>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Choose the plan that's right for you. All plans are flexible and can be customized.
-        </p>
-      </div>
+    return (
+        <div className="container mx-auto p-4 md:p-8">
+            <div className="text-center mb-12">
+                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+                    Find the Perfect Plan
+                </h1>
+                <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                    Choose the plan that's right for you. All plans are flexible and can be customized.
+                </p>
+            </div>
 
-       <div className="flex items-center justify-center gap-4 mb-8">
-        <Label htmlFor="billing-cycle" className={cn(billingCycle === 'monthly' && 'text-primary font-semibold')}>Monthly</Label>
-        <Switch
-            id="billing-cycle"
-            checked={billingCycle === 'yearly'}
-            onCheckedChange={(checked) => setBillingCycle(checked ? 'yearly' : 'monthly')}
-        />
-        <Label htmlFor="billing-cycle" className={cn('flex items-center', billingCycle === 'yearly' && 'text-primary font-semibold')}>
-            Yearly
-            <span className="ml-2 text-xs font-medium text-green-600 bg-green-100 rounded-full px-2 py-0.5">Save 25%</span>
-        </Label>
-    </div>
+               <div className="flex items-center justify-center gap-4 mb-8">
+                <Label htmlFor="billing-cycle" className={cn(billingCycle === 'monthly' && 'text-primary font-semibold')}>Monthly</Label>
+                <Switch
+                    id="billing-cycle"
+                    checked={billingCycle === 'yearly'}
+                    onCheckedChange={(checked) => setBillingCycle(checked ? 'yearly' : 'monthly')}
+                />
+                <Label htmlFor="billing-cycle" className={cn('flex items-center', billingCycle === 'yearly' && 'text-primary font-semibold')}>
+                    Yearly
+                    <span className="ml-2 text-xs font-medium text-green-600 bg-green-100 rounded-full px-2 py-0.5">Save 25%</span>
+                </Label>
+            </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-        {plansData.map((plan) => {
-          const isCurrent = plan.name === user?.subscriptionPlan;
-          const isEnabled = enabledPlans.has(plan.name);
-          return (
-            <Card key={plan.name} className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted', !isEnabled && 'opacity-60')}>
-                <CardHeader className="flex-grow">
-                <CardTitle>{plan.name}</CardTitle>
-                <CardDescription className="h-10">{plan.description}</CardDescription>
-                <div className="flex items-baseline">
-                    <span className="text-4xl font-bold tracking-tight">{getPrice(plan.price)}</span>
-                    {plan.period[billingCycle] && <span className="ml-1 text-xl font-semibold text-muted-foreground">{plan.period[billingCycle]}</span>}
-                </div>
-                </CardHeader>
-                <CardContent className="flex-grow">
-                <ul className="space-y-4">
-                    {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-2">
-                        <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{feature}</span>
-                    </li>
-                    ))}
-                </ul>
-                </CardContent>
-                <CardFooter>
-                <Button 
-                    className="w-full" 
-                    variant={isCurrent ? 'outline' : (plan.isFeatured ? 'default' : 'secondary')}
-                    disabled={isCurrent || !isEnabled}
-                    onClick={() => handleChoosePlan(plan)}
-                >
-                    {isCurrent ? 'Current Plan' : (!isEnabled ? 'Unavailable' : plan.buttonText)}
-                </Button>
-                </CardFooter>
-            </Card>
-          );
-        })}
-      </div>
-      
-      <Sheet open={!!selectedPlan} onOpenChange={(open) => !open && setSelectedPlan(null)}>
-        <SheetContent side="right" className="sm:max-w-md">
-            <SheetHeader>
-                <SheetTitle>Request Subscription</SheetTitle>
-                <SheetDescription>
-                    Confirm your selection to switch your subscription plan.
-                </SheetDescription>
-            </SheetHeader>
-            {selectedPlan && (
-                <div className="py-8">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>{selectedPlan.name}</CardTitle>
-                             <div className="flex items-baseline">
-                                <span className="text-3xl font-bold tracking-tight">{getPrice(selectedPlan.price)}</span>
-                                {selectedPlan.period[billingCycle] && <span className="ml-1 text-lg font-semibold text-muted-foreground">{selectedPlan.period[billingCycle]}</span>}
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+                {plansData.map((plan) => {
+                    const isCurrent = plan.name === user?.subscriptionPlan;
+                    const isEnabled = enabledPlans.has(plan.name);
+                    
+                    // Logic to block switching from FREE TRIAL to FREE for LIFE
+                    const isFreeForLifeBlocked = user?.subscriptionPlan === 'FREE TRIAL' && plan.name === 'FREE for LIFE';
+                    
+                    const isDisabled = isCurrent || !isEnabled || isFreeForLifeBlocked;
+
+                    return (
+                        <Card 
+                            key={plan.name} 
+                            // Add visual cue for the blocked card
+                            className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted', !isEnabled && 'opacity-60', isFreeForLifeBlocked && 'opacity-40 cursor-not-allowed')}
+                        >
+                            <CardHeader className="flex-grow">
+                            <CardTitle>{plan.name}</CardTitle>
+                            <CardDescription className="h-10">{plan.description}</CardDescription>
+                            <div className="flex items-baseline">
+                                <span className="text-4xl font-bold tracking-tight">{getPrice(plan.price)}</span>
+                                {plan.period[billingCycle] && <span className="ml-1 text-xl font-semibold text-muted-foreground">{plan.period[billingCycle]}</span>}
                             </div>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-sm text-muted-foreground">{selectedPlan.description}</p>
-                            <ul className="mt-4 space-y-2">
-                                {selectedPlan.features.map((feature) => (
-                                <li key={feature} className="flex items-start gap-2 text-sm">
+                            </CardHeader>
+                            <CardContent className="flex-grow">
+                            <ul className="space-y-4">
+                                {plan.features.map((feature) => (
+                                <li key={feature} className="flex items-center gap-2">
                                     <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                                    <span>{feature}</span>
+                                    <span className="text-muted-foreground">{feature}</span>
                                 </li>
                                 ))}
                             </ul>
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
-            <SheetFooter>
-                <Button variant="outline" onClick={() => setSelectedPlan(null)}>Cancel</Button>
-                <Button onClick={handleRequestAccess}>Confirm and Switch</Button>
-            </SheetFooter>
-        </SheetContent>
-      </Sheet>
+                            </CardContent>
+                            <CardFooter>
+                            <Button 
+                                className="w-full" 
+                                variant={isCurrent ? 'outline' : (plan.isFeatured ? 'default' : 'secondary')}
+                                disabled={isDisabled} 
+                                onClick={() => handleChoosePlan(plan)}
+                            >
+                                {/* 3. Display 'Unavailable' if blocked, otherwise use default logic */}
+                                {isCurrent 
+                                    ? 'Current Plan' 
+                                    : (isFreeForLifeBlocked 
+                                        ? 'Unavailable' 
+                                        : (!isEnabled 
+                                            ? 'Unavailable' 
+                                            : plan.buttonText))}
+                            </Button>
+                            </CardFooter>
+                        </Card>
+                    );
+                })}
+            </div>
+            
+            <Sheet open={!!selectedPlan} onOpenChange={(open) => !open && setSelectedPlan(null)}>
+                <SheetContent side="right" className="sm:max-w-md">
+                    <SheetHeader>
+                        <SheetTitle>Request Subscription</SheetTitle>
+                        <SheetDescription>
+                            Confirm your selection to switch your subscription plan.
+                        </SheetDescription>
+                    </SheetHeader>
+                    {selectedPlan && (
+                        <div className="py-8">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>{selectedPlan.name}</CardTitle>
+                                     <div className="flex items-baseline">
+                                         <span className="text-3xl font-bold tracking-tight">{getPrice(selectedPlan.price)}</span>
+                                         {selectedPlan.period[billingCycle] && <span className="ml-1 text-lg font-semibold text-muted-foreground">{selectedPlan.period[billingCycle]}</span>}
+                                     </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm text-muted-foreground">{selectedPlan.description}</p>
+                                    <ul className="mt-4 space-y-2">
+                                        {selectedPlan.features.map((feature) => (
+                                        <li key={feature} className="flex items-start gap-2 text-sm">
+                                            <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                                            <span>{feature}</span>
+                                        </li>
+                                        ))}
+                                    </ul>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    )}
+                    <SheetFooter>
+                        <Button variant="outline" onClick={() => setSelectedPlan(null)}>Cancel</Button>
+                        <Button onClick={handleRequestAccess}>Confirm and Switch</Button>
+                    </SheetFooter>
+                </SheetContent>
+            </Sheet>
 
-    </div>
-  );
+        </div>
+    );
 }
