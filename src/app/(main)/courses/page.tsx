@@ -50,6 +50,8 @@ type ViewType = 'grid' | 'table';
 // Define the maximum length constant
 const MAX_TITLE_LENGTH = 255; // 👈 NEW CONSTANT
 
+type CreatorOption = { value: string; label: string };
+
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -130,12 +132,16 @@ export default function CoursesPage() {
     })();
   }, []);
 
-  const { filteredCourses, uniqueLanguages, uniqueCreators } = useMemo(() => {
+  const { filteredCourses, uniqueLanguages, uniqueCreators } = useMemo<{
+    filteredCourses: Course[];
+    uniqueLanguages: string[];
+    uniqueCreators: CreatorOption[];
+  }>(() => {
     const allLanguages = new Set<string>();
-    const allCreators = new Set<string>();
-    courses.forEach(course => {
+    const creatorsMap = new Map<string, string>();
+    courses.forEach((course:any) => {
       if (course.language) allLanguages.add(course.language);
-      if (course.createdBy) allCreators.add(course.createdBy);
+      if (course.createdBy) creatorsMap.set(course.createdBy, (course as any).createdByName || course.createdBy);
     });
 
     const filtered = courses.filter(course => {
@@ -153,7 +159,7 @@ export default function CoursesPage() {
     return {
       filteredCourses: filtered,
       uniqueLanguages: Array.from(allLanguages),
-      uniqueCreators: Array.from(allCreators),
+      uniqueCreators: Array.from(creatorsMap.entries()).map(([value, label]) => ({ value, label })),
     }
 
   }, [courses, searchQuery, selectedLanguage, selectedCreator]);
@@ -660,8 +666,8 @@ export default function CoursesPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Creators</SelectItem>
-            {uniqueCreators.map(creator => (
-              <SelectItem key={creator} value={creator}>{creator}</SelectItem>
+            {uniqueCreators.map((c) => (
+              <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
             ))}
           </SelectContent>
         </Select>
