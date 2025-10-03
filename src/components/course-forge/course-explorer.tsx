@@ -96,7 +96,7 @@ export function CourseExplorer() {
     </>
   );
   
-  const renderTenantAdminNav = () => (
+  const renderTenantAdminNav = (): React.ReactNode => (
     <>
         <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Admin</h3>
         <Link href={getDashboardPath()}>
@@ -105,12 +105,12 @@ export function CourseExplorer() {
                 Dashboard
             </Button>
         </Link>
-        <Link href="/user-management">
+        {/* <Link href="/user-management">
             <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
                 <Users className="mr-2 h-4 w-4" />
                 User Management
             </Button>
-        </Link>
+        </Link> */}
         <Link href="/organization-details">
             <Button variant={getVariant('/organization-details')} size="sm" className="w-full justify-start">
                 <Building className="mr-2 h-4 w-4" />
@@ -123,12 +123,12 @@ export function CourseExplorer() {
                 Billing
             </Button>
         </Link>
-        <Link href="/branding">
+        {/* <Link href="/branding">
             <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
                 <Palette className="mr-2 h-4 w-4" />
                 Branding
             </Button>
-        </Link>
+        </Link> */}
     </>
   );
 

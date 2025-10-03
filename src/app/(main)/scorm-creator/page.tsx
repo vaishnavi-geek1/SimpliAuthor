@@ -103,6 +103,11 @@ export default function ScormCreatorPage() {
             a.remove();
             URL.revokeObjectURL(url);
             toast({ title: 'SCORM package ready', description: 'Your download should start automatically.' });
+            // Clear selected files after successful generation
+            setUploadedFiles([]);
+            if (fileInputRef.current) {
+                try { fileInputRef.current.value = ''; } catch {}
+            }
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Conversion failed', description: error?.message || 'Please try again.' });
         } finally {
