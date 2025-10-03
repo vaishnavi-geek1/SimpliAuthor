@@ -396,17 +396,17 @@ export default function CoursesPage() {
         <DropdownMenuContent align="end">
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
-          <DropdownMenuItem disabled className="opacity-70">
+          <DropdownMenuItem  onClick={() => handleEditCourse(course.id)}>
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
+          
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
-              {/* Wrapper span to capture hover event over the disabled item */}
               <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem onClick={() => handleCloneCourse(course.id)}>
+                <DropdownMenuItem disabled onClick={() => handleCloneCourse(course.id)} className="opacity-70">
                   <Copy className="mr-2 h-4 w-4" />
-                  Clone
+                   Clone
                 </DropdownMenuItem>
               </span>
             </TooltipTrigger>
@@ -414,7 +414,6 @@ export default function CoursesPage() {
               <p>Coming soon</p>
             </TooltipContent>
           </Tooltip>
-
 
 
           {/* 2. Save as Template - Disabled DropdownMenuItem with Tooltip */}
