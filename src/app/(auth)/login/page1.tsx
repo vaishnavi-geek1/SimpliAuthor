@@ -40,7 +40,7 @@ export default function LoginPage() {
 
   const handleApiLogin = async (role: UserRole) => {
     setError(null);
-    const email = role === "Tenant Admin" ? "tenant@example.com" : "guest@example.com";
+    const email = role === "TENANT" ? "tenant@example.com" : "guest@example.com";
     const password = "password";
     try {
       const res: any = await login.mutateAsync({ email, password });
@@ -126,7 +126,7 @@ export default function LoginPage() {
             <CardFooter>
               <Button
                 className="w-full"
-                onClick={() => handleApiLogin("Tenant Admin")}
+                onClick={() => handleApiLogin("TENANT")}
                 disabled={login.isPending}
               >
                 Login as Tenant Admin
