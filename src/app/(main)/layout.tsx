@@ -140,7 +140,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
               <main>
                 {children}
               </main>
-              <AppFooter />
+              {/* <AppFooter /> */}
             </div>
           </SidebarInset>
         </div>

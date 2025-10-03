@@ -9,7 +9,7 @@ import { PlusCircle, FileText, Folder, Book, Trash2, Archive, ArchiveRestore, Al
 import { Course, User } from '@/types/course';
 import * as db from '@/lib/db';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
+// import { cn } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,
