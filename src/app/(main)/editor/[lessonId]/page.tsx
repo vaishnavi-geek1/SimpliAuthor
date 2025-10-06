@@ -654,7 +654,10 @@ function BlockEditor({
     }
     setIsLoading(true);
     try {
-      const result = await generateAiText({ prompt: aiPrompt, context: aiPrompt });
+      const result = await generateAiText({
+        prompt: `${aiPrompt} in ${wordCount} words`,
+        context: aiPrompt,
+      });
 
       // Prefer HTML content directly into TinyMCE for text blocks
       if (block.type === "text") {
@@ -761,7 +764,14 @@ function BlockEditor({
         return;
       }
 
-      const result = await generateSummary({ lessonContent: textContent });
+      // const result = await generateSummary({
+      //   prompt: textContent,
+      //   context: textContent,
+      // });
+      const result = await generateAiText({
+        prompt: textContent,
+        context: textContent,
+      });
       onBlockUpdate({ ...block, content: { summary: result.summary } });
     } catch (error) {
       console.error("AI summary generation failed:", error);
