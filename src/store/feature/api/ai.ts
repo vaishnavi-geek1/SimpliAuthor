@@ -7,6 +7,7 @@ export type GenerateTextPayload = {
 };
 
 export type GenerateTextResponse = {
+  summary: any;
   text: string;
   contentType?: string;
 };
@@ -22,12 +23,12 @@ export async function generateAiText(payload: GenerateTextPayload): Promise<Gene
   const res = await apiPost<Wrapper>('/api/ai/text', payload);
   if (res && typeof (res as any).text === 'string') {
     const r = res as any;
-    return { text: r.text, contentType: r.contentType };
+    return { summary: undefined, text: r.text, contentType: r.contentType };
   }
   const data = (res as any)?.data;
   const content = data?.content ?? '';
   const contentType = data?.contentType;
-  return { text: String(content ?? ''), contentType };
+  return { summary: undefined, text: String(content ?? ''), contentType };
 }
 
 

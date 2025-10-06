@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -33,8 +32,18 @@ export function CourseExplorer() {
   const pathname = usePathname();
   const { data: menuData, isLoading: isMenuLoading, error: menuError } = useMenu();
 
-  const menuIds = React.useMemo(() => new Set((menuData || []).map((m: any) => m?.id)), [menuData]);
-  const visible = React.useCallback((id: string) => !menuData || menuIds.has(id), [menuData, menuIds]);
+  const menuMap = React.useMemo(() => {
+    // Map of id -> visible boolean
+    const map = new Map<string, boolean>();
+    (menuData || []).forEach((m: any) => {
+      map.set(m?.id, !!m?.visible);
+    });
+    return map;
+  }, [menuData]);
+  const visible = React.useCallback(
+    (id: string) => !menuData || menuMap.get(id) === true,
+    [menuData, menuMap]
+  );
 
   // Hide menu until role and subscription (user) are loaded
   const isAccessCheckInProgress = userRole === null || user === null;
@@ -91,7 +100,7 @@ export function CourseExplorer() {
   const renderAuthorNav = () => (
     <>
       <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Author</h3>
-        {visible('course') && (
+        {visible('courses') && (
           <Link href="/courses">
               <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
                   <Book className="mr-2 h-4 w-4" />
@@ -99,7 +108,7 @@ export function CourseExplorer() {
               </Button>
           </Link>
         )}
-        {visible('templates') && (
+        {visible('course-templates') && (
           <Link href="/templates">
               <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
                   <Library className="mr-2 h-4 w-4" />
@@ -115,7 +124,7 @@ export function CourseExplorer() {
               </Button>
           </Link>
         )}
-        {visible('asset-library') && (
+        {visible('assets-library') && (
           <Link href="/file-library">
               <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
                   <Folder className="mr-2 h-4 w-4" />
@@ -123,7 +132,7 @@ export function CourseExplorer() {
               </Button>
           </Link>
         )}
-        {visible('scorm-converter') && (
+        {visible('scorm-generator') && (
           <Link href="/scorm-creator">
               <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
                   <FileArchive className="mr-2 h-4 w-4" />
