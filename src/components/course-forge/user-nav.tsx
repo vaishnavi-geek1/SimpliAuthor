@@ -1,5 +1,4 @@
-
-'use client';
+"use client";
 
 import {
   DropdownMenu,
@@ -8,34 +7,43 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useLocalStorage } from '@/hooks/use-local-storage';
-import type { User, UserRole } from '@/types/course';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { clearAllAuthCookies } from '@/lib/auth';
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import type { User, UserRole } from "@/types/course";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { clearAllAuthCookies } from "@/lib/auth";
+import { useEffect, useState } from "react";
 
 export function UserNav() {
-  const [user, setUser] = useLocalStorage<User | null>('user', null);
-  const [, setRole] = useLocalStorage<UserRole | null>('userRole', null);
+  const [user, setUser] = useLocalStorage<User | null>("user", null);
+  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
+  const [userData, setUserData] = useState(user);
   const router = useRouter();
 
+  console.log("User data:", user);
   const handleLogout = () => {
     setRole(null);
     setUser(null);
     clearAllAuthCookies();
-    try { localStorage.removeItem('authToken'); } catch {}
-    router.replace('/login');
+    try {
+      localStorage.removeItem("authToken");
+    } catch {}
+    router.replace("/login");
   };
 
-  if (!user) {
+  useEffect(() => {
+    setUserData(user);
+  }, [user]);
+
+  if (!userData) {
     return null;
   }
 
   const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
+    return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
   };
 
   return (
@@ -43,9 +51,9 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.avatar} alt={`@${user.firstName}`} />
+            <AvatarImage src={userData.avatar} alt={`@${userData.firstName}`} />
             <AvatarFallback>
-              {getInitials(user.firstName, user.lastName)}
+              {getInitials(userData.firstName, userData.lastName)}
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -54,10 +62,10 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none">
-              {user.firstName} {user.lastName}
+              {userData.firstName} {userData.lastName}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
+              {userData.email}
             </p>
           </div>
         </DropdownMenuLabel>

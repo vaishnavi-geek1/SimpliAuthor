@@ -76,9 +76,7 @@ export function CourseExplorer() {
     [menuData, menuMap]
   );
 
-  // Hide menu until role and subscription (user) are loaded
-  const isAccessCheckInProgress = userRole === null || user === null;
-  const showMenu = !isAccessCheckInProgress;
+  const showMenu = true;
 
   // Small logger
   useEffect(() => {
