@@ -84,6 +84,7 @@ export default function LoginPage() {
         setRole(role);
       }
       if (res?.data?.user) {
+        console.log("User data from login response:", res.data);
         setUser({
           id: res.data.user.id,
           tenantId: res.data.workspaces?.[0]?.workspaceId,
@@ -93,9 +94,9 @@ export default function LoginPage() {
           role: res.data.workspaces?.[0]?.role,
           status: "Active",
           subscriptionPlan:
-            res.data.workspaces?.[0]?.subscriptionPlan === "FREEMIUM"
+            res.data.workspaces?.[0]?.workspaceType === "FREEMIUM"
               ? "FREE for LIFE"
-              : res.data.workspaces?.[0]?.subscriptionPlan,
+              : res.data.workspaces?.[0]?.workspaceType,
         });
       }
 
