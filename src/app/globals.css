@@ -48,7 +48,7 @@
     --sidebar-ring: 205 90% 45%;
     
 
-    --color-background-primary: #f8f8f8;
+  --color-background-primary: #f8f8f8;
   --color-background-content: #ffffff;
   --color-text-primary: #333;
   --color-text-secondary: #444;
@@ -62,7 +62,7 @@
 
   --spacing-xl: 80px;
   --spacing-lg: 60px;
-  --spacing-md: 40px;
+  --spacing-md: 60px;
   --spacing-sm: 20px;
   --spacing-xs: 5px;
 

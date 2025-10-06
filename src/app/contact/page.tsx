@@ -1,8 +1,10 @@
 import React from 'react';
 import './ContactUsPage.css'; 
+import { AppFooter } from '@/components/course-forge/footer';
 
 const ContactUsPage: React.FC = () => {
   return (
+    <>
      <div className="contact-info-page-container">
       <div className="contact-info-wrapper">
         <h1 className="contact-info-main-title">Contact Information</h1>
@@ -24,6 +26,9 @@ const ContactUsPage: React.FC = () => {
         </div>
       </div>
     </div>
+      <AppFooter/>
+</>
+    
   );
 };
 
