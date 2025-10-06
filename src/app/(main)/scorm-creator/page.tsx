@@ -85,6 +85,8 @@ export default function ScormCreatorPage() {
     };
 
 
+    const getUploadedBaseName = () => (uploadedFiles[0]?.name || '').replace(/\.[^/.]+$/, '');
+
     const handleGenerateCourse = async () => {
         if (uploadedFiles.length === 0) {
             toast({
@@ -101,8 +103,8 @@ export default function ScormCreatorPage() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            const baseName = (courseTitle || uploadedFiles[0].name.replace(/\.[^/.]+$/, ''));
-            a.download = `${baseName || 'course'}.zip`;
+            const baseName = getUploadedBaseName() || 'course';
+            a.download = `${baseName}.zip`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -129,8 +131,8 @@ export default function ScormCreatorPage() {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                const baseName = (courseTitle || uploadedFiles[0].name.replace(/\.[^/.]+$/, ''));
-                a.download = `${baseName || 'course'}.zip`;
+                const baseName = getUploadedBaseName() || 'course';
+                a.download = `${baseName}.zip`;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
