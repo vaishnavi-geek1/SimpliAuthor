@@ -23,6 +23,7 @@ import {
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
 import { Separator } from '../ui/separator';
+import { useMenu } from '@/hooks/use-menu';
 
 export function CourseExplorer() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -30,6 +31,20 @@ export function CourseExplorer() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
   const [user] = useLocalStorage<User | null>('user', null);
   const pathname = usePathname();
+  const { data: menuData, isLoading: isMenuLoading, error: menuError } = useMenu();
+
+  const menuIds = React.useMemo(() => new Set((menuData || []).map((m: any) => m?.id)), [menuData]);
+  const visible = React.useCallback((id: string) => !menuData || menuIds.has(id), [menuData, menuIds]);
+
+  useEffect(() => {
+    console.log('menuData', menuData);
+    if (menuData) {
+      console.log('Menu /menu/all response:', menuData);
+    }
+    if (menuError) {
+      console.error('Failed to load menu:', menuError);
+    }
+  }, [menuData, menuError]);
 
   const fetchData = useCallback(async () => {
     const coursesData = await db.getAll('courses');
@@ -48,12 +63,12 @@ export function CourseExplorer() {
   };
 
   const handleDeleteCourse = async (courseId: string) => {
-      if (!courseId) return;
-      await db.deleteCoursePermanently(courseId);
-      fetchData();
-      setItemToDelete(null);
+    if (!courseId) return;
+    await db.deleteCoursePermanently(courseId);
+    fetchData();
+    setItemToDelete(null);
   };
-  
+
   const archivedCourses = courses.filter(c => c.status === 'archived');
 
   const getVariant = (path: string) => pathname.startsWith(path) && path !== '/' || pathname === path ? 'secondary' : 'ghost';
@@ -62,142 +77,172 @@ export function CourseExplorer() {
 
   const renderAuthorNav = () => (
     <>
-        <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Author</h3>
-        <Link href="/courses">
-            <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
-                <Book className="mr-2 h-4 w-4" />
-                Courses
-            </Button>
-        </Link>
-        <Link href="/templates">
-            <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
-                <Library className="mr-2 h-4 w-4" />
-                Course Templates
-            </Button>
-        </Link>
-        <Link href="/lesson-templates">
-            <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
-                <FilePlus className="mr-2 h-4 w-4" />
-                Lesson Templates
-            </Button>
-        </Link>
-        <Link href="/file-library">
-            <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
-                <Folder className="mr-2 h-4 w-4" />
-                Asset Library
-            </Button>
-        </Link>
-        <Link href="/scorm-creator">
-            <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
-                <FileArchive className="mr-2 h-4 w-4" />
-                SCORM Generator
-            </Button>
-        </Link>
+      <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Author</h3>
+        {visible('course') && (
+          <Link href="/courses">
+              <Button variant={getVariant('/courses')} size="sm" className="w-full justify-start">
+                  <Book className="mr-2 h-4 w-4" />
+                  Courses
+              </Button>
+          </Link>
+        )}
+        {visible('templates') && (
+          <Link href="/templates">
+              <Button variant={getVariant('/templates')} size="sm" className="w-full justify-start">
+                  <Library className="mr-2 h-4 w-4" />
+                  Course Templates
+              </Button>
+          </Link>
+        )}
+        {visible('lesson-templates') && (
+          <Link href="/lesson-templates">
+              <Button variant={getVariant('/lesson-templates')} size="sm" className="w-full justify-start">
+                  <FilePlus className="mr-2 h-4 w-4" />
+                  Lesson Templates
+              </Button>
+          </Link>
+        )}
+        {visible('asset-library') && (
+          <Link href="/file-library">
+              <Button variant={getVariant('/file-library')} size="sm" className="w-full justify-start">
+                  <Folder className="mr-2 h-4 w-4" />
+                  Asset Library
+              </Button>
+          </Link>
+        )}
+        {visible('scorm-converter') && (
+          <Link href="/scorm-creator">
+              <Button variant={getVariant('/scorm-creator')} size="sm" className="w-full justify-start">
+                  <FileArchive className="mr-2 h-4 w-4" />
+                  SCORM Generator
+              </Button>
+          </Link>
+        )}
     </>
   );
-  
+
   const renderTenantAdminNav = (): React.ReactNode => (
     <>
-        <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Admin</h3>
-        <Link href={getDashboardPath()}>
-            <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
-                <LayoutDashboard className="mr-2 h-4 w-4" />
-                Dashboard
-            </Button>
-        </Link>
-        {/* <Link href="/user-management">
-            <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
-                <Users className="mr-2 h-4 w-4" />
-                User Management
-            </Button>
-        </Link> */}
-        <Link href="/organization-details">
-            <Button variant={getVariant('/organization-details')} size="sm" className="w-full justify-start">
-                <Building className="mr-2 h-4 w-4" />
-                Organization Details
-            </Button>
-        </Link>
-        <Link href="/subscriptions">
-            <Button variant={getVariant('/subscriptions')} size="sm" className="w-full justify-start">
-                <CreditCard className="mr-2 h-4 w-4" />
-                Billing
-            </Button>
-        </Link>
-        {/* <Link href="/branding">
-            <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
-                <Palette className="mr-2 h-4 w-4" />
-                Branding
-            </Button>
-        </Link> */}
+      <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">Admin</h3>
+        {visible('dashboard') && (
+          <Link href={getDashboardPath()}>
+              <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  Dashboard
+              </Button>
+          </Link>
+        )}
+        {visible('user-management') && (
+          <Link href="/user-management">
+              <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
+                  <Users className="mr-2 h-4 w-4" />
+                  User Management
+              </Button>
+          </Link>
+        )}
+        {visible('organization-details') && (
+          <Link href="/organization-details">
+              <Button variant={getVariant('/organization-details')} size="sm" className="w-full justify-start">
+                  <Building className="mr-2 h-4 w-4" />
+                  Organization Details
+              </Button>
+          </Link>
+        )}
+        {visible('billing') && (
+          <Link href="/subscriptions">
+              <Button variant={getVariant('/subscriptions')} size="sm" className="w-full justify-start">
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Billing
+              </Button>
+          </Link>
+        )}
+        {visible('branding') && (
+          <Link href="/branding">
+              <Button variant={getVariant('/branding')} size="sm" className="w-full justify-start">
+                  <Palette className="mr-2 h-4 w-4" />
+                  Branding
+              </Button>
+          </Link>
+        )}
     </>
   );
 
   const getDashboardPath = () => {
     switch (userRole) {
-        case 'Author':
-            return '/author';
-        case 'TENANT':
-            return '/tenant-admin';
-        case 'Super Admin':
-            return '/super-admin';
-        default:
-            return '/';
+      case 'Author':
+        return '/author';
+      case 'TENANT':
+        return '/tenant-admin';
+      case 'Super Admin':
+        return '/super-admin';
+      default:
+        return '/';
     }
   }
 
   const renderNavForRole = () => {
     switch (userRole) {
-        case 'Super Admin':
-             return (
-              <>
-                <Link href="/super-admin">
-                    <Button variant={getVariant('/super-admin')} size="sm" className="w-full justify-start">
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        Dashboard
-                    </Button>
-                </Link>
-                <Link href="/client-management">
-                    <Button variant={getVariant('/client-management')} size="sm" className="w-full justify-start">
-                        <Users className="mr-2 h-4 w-4" />
-                        Client Management
-                    </Button>
-                </Link>
-                 <Link href="/approvals">
-                    <Button variant={getVariant('/approvals')} size="sm" className="w-full justify-start">
-                        <CheckSquare className="mr-2 h-4 w-4" />
-                        Approvals
-                    </Button>
-                </Link>
-                <Link href="/user-management">
-                    <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
-                        <Users className="mr-2 h-4 w-4" />
-                        User Management
-                    </Button>
-                </Link>
-              </>
-            );
-        case 'TENANT':
-            return (
-                <>
-                    {renderTenantAdminNav()}
-                    <Separator className="my-2" />
-                    {renderAuthorNav()}
-                </>
-            );
-        case 'Author':
-             return (
-                <>
-                     <Link href={getDashboardPath()}>
-                        <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
-                            <LayoutDashboard className="mr-2 h-4 w-4" />
-                            Dashboard
-                        </Button>
-                    </Link>
-                    {renderAuthorNav()}
-                </>
-            );
-        default:
-            return null;
+      case 'Super Admin':
+        return (
+          <>
+                {visible('dashboard') && (
+                  <Link href="/super-admin">
+                      <Button variant={getVariant('/super-admin')} size="sm" className="w-full justify-start">
+                          <LayoutDashboard className="mr-2 h-4 w-4" />
+                          Dashboard
+                      </Button>
+                  </Link>
+                )}
+                {visible('client-management') && (
+                  <Link href="/client-management">
+                      <Button variant={getVariant('/client-management')} size="sm" className="w-full justify-start">
+                          <Users className="mr-2 h-4 w-4" />
+                          Client Management
+                      </Button>
+                  </Link>
+                )}
+                {visible('approvals') && (
+                  <Link href="/approvals">
+                      <Button variant={getVariant('/approvals')} size="sm" className="w-full justify-start">
+                          <CheckSquare className="mr-2 h-4 w-4" />
+                          Approvals
+                      </Button>
+                  </Link>
+                )}
+                {visible('user-management') && (
+                  <Link href="/user-management">
+                      <Button variant={getVariant('/user-management')} size="sm" className="w-full justify-start">
+                          <Users className="mr-2 h-4 w-4" />
+                          User Management
+                      </Button>
+                  </Link>
+                )}
+          </>
+        );
+      case 'TENANT':
+        return (
+          <>
+            {renderTenantAdminNav()}
+            <Separator className="my-2" />
+            {renderAuthorNav()}
+          </>
+        );
+      case 'Author':
+        return (
+          <>
+                    {visible('dashboard') && (
+                      <Link href={getDashboardPath()}>
+                          <Button variant={pathname === getDashboardPath() ? 'secondary' : 'ghost'} size="sm" className="w-full justify-start">
+                              <LayoutDashboard className="mr-2 h-4 w-4" />
+                              Dashboard
+                          </Button>
+                      </Link>
+                    )}
+            {renderAuthorNav()}
+          </>
+        );
+      default:
+        return null;
     }
   }
 
@@ -206,33 +251,33 @@ export function CourseExplorer() {
       <div className="flex items-center justify-between p-2">
         <h2 className="text-lg font-semibold">Workspace</h2>
       </div>
-       <div className="p-2 space-y-1">
-        
+      <div className="p-2 space-y-1">
+
         {renderNavForRole()}
 
       </div>
-      
+
       {!isFreeUser && archivedCourses.length > 0 && (
         <div className="mt-4 pt-4 border-t flex-1 overflow-auto">
           <h2 className="px-2 text-lg font-semibold text-muted-foreground">Archived</h2>
-           <Accordion type="multiple" className="w-full">
-             {archivedCourses.map((course) => (
-                <div key={course.id} className="flex items-center justify-between group text-sm rounded-md px-2 pr-1 hover:bg-sidebar-accent">
-                    <div className="flex items-center gap-2">
-                      <Archive className="h-4 w-4 text-muted-foreground" />
-                      <span>{course.title}</span>
-                    </div>
-                    <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCourseStatusChange(course, 'active')}>
-                            <ArchiveRestore className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => setItemToDelete({ id: course.id, type: 'course', title: course.title })}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </div>
+          <Accordion type="multiple" className="w-full">
+            {archivedCourses.map((course) => (
+              <div key={course.id} className="flex items-center justify-between group text-sm rounded-md px-2 pr-1 hover:bg-sidebar-accent">
+                <div className="flex items-center gap-2">
+                  <Archive className="h-4 w-4 text-muted-foreground" />
+                  <span>{course.title}</span>
                 </div>
-             ))}
-            </Accordion>
+                <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCourseStatusChange(course, 'active')}>
+                    <ArchiveRestore className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => setItemToDelete({ id: course.id, type: 'course', title: course.title })}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </Accordion>
         </div>
       )}
 
@@ -240,7 +285,7 @@ export function CourseExplorer() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="text-destructive"/> Are you sure?
+              <AlertTriangle className="text-destructive" /> Are you sure?
             </AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete the {itemToDelete?.type} "{itemToDelete?.title}". This action cannot be undone.

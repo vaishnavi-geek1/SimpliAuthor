@@ -23,7 +23,6 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-
 export default function ScormCreatorPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [courseTitle, setCourseTitle] = useState('');
