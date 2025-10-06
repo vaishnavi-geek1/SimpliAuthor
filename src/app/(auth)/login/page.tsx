@@ -160,16 +160,16 @@ export default function LoginPage() {
 
             <div className="text-center mt-6 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="#" className="underline">
-                Contact Us
+              <Link href="/register" className="underline">
+                Register
               </Link>
             </div>
-            <div className="text-center mt-3">
+            {/* <div className="text-center mt-3">
               <Link href="/register" className="px-2">
                 <strong>Register</strong>
               </Link>
               to create an account.
-            </div>
+            </div> */}
           </CardContent>
         </Card>
 
