@@ -103,11 +103,8 @@ h2 {
   padding-left: 30px;
 }
 
-/* Paragraphs */
-.intro-paragraph,
-.section-paragraph {
- 
-}
+
+
 
 /* Bold text within paragraphs */
 .intro-paragraph strong,
@@ -123,20 +120,27 @@ h2 {
   margin-left: var(--spacing-sm); /* 20px */
   margin-bottom: var(--spacing-md); /* 30px */
   padding-left: 80px;
+  color: black;
+  
 }
 .policy-list-personal{
-   list-style:disc;
+  list-style:disc;
   list-style-position: outside;
   margin-left: var(--spacing-sm); /* 20px */
   margin-bottom: var(--spacing-md); /* 30px */
   padding-left: 80px;
-  font-weight: 300;
+
+}
+.policy-list-personal li {
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-xxs); /* 8px */
+  
 }
 
 .policy-list li {
   font-size: var(--font-size-body);
   line-height: 1.5;
-  color: var(--color-text-secondary);
   margin-bottom: var(--spacing-xxs); /* 8px */
   
 }
