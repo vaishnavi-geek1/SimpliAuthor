@@ -536,7 +536,7 @@ export default function CourseDetailPage() {
                                                         <DropdownMenuItem disabled onClick={() => handleCloneLesson(lesson.id)}>
                                                             <Copy className="mr-2 h-4 w-4" /> Clone
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem disabled onClick={() => handleSaveLessonAsTemplate(lesson.id)}>
+                                                        <DropdownMenuItem disabled title="Coming soon" onClick={() => handleSaveLessonAsTemplate(lesson.id)}>
                                                             <Save className="mr-2 h-4 w-4" /> Save as Template
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
