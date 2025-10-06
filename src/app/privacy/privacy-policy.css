@@ -103,11 +103,8 @@ h2 {
   padding-left: 30px;
 }
 
-/* Paragraphs */
-.intro-paragraph,
-.section-paragraph {
- 
-}
+
+
 
 /* Bold text within paragraphs */
 .intro-paragraph strong,
@@ -123,6 +120,7 @@ h2 {
   margin-left: var(--spacing-sm); /* 20px */
   margin-bottom: var(--spacing-md); /* 30px */
   padding-left: 80px;
+  font-weight: 400;
 }
 .policy-list-personal{
    list-style:disc;
@@ -130,7 +128,7 @@ h2 {
   margin-left: var(--spacing-sm); /* 20px */
   margin-bottom: var(--spacing-md); /* 30px */
   padding-left: 80px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .policy-list li {
