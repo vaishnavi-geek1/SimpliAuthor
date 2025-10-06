@@ -631,7 +631,7 @@ export default function CoursesPage() {
               <List className="h-4 w-4" />
             </Button>
           </div>
-          <Button onClick={openNewCourseSheet}>
+          <Button variant={'secondary'} onClick={openNewCourseSheet}>
             <PlusCircle className="mr-2 h-4 w-4" />
             New Course
           </Button>
@@ -646,7 +646,7 @@ export default function CoursesPage() {
             placeholder="Search by title or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="pl-10 "
           />
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
