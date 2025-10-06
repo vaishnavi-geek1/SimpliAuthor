@@ -211,22 +211,10 @@ export default function LessonTemplatesPage() {
         <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-            <Button
-              variant={view === 'grid' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setView('grid')}
-               className={`h-8 px-3 ${view === 'grid' ? 'bg-blue-100' : ''}`}
-            >
-              <LayoutGrid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={view === 'table' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setView('table')}
-              className={`h-8 px-3 ${view === 'table' ? 'bg-blue-100' : ''}`}
-            >
-              <List className="h-4 w-4" />
-            </Button>
+             <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                        <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
+                        <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
+                    </div>
           </div>
         </div>
       </div>
