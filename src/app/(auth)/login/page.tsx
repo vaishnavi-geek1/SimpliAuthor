@@ -160,8 +160,8 @@ export default function LoginPage() {
 
             <div className="text-center mt-6 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/register" className="underline">
-                Register
+              <Link href="/contact" className="underline">
+                Contact Us
               </Link>
             </div>
             {/* <div className="text-center mt-3">
@@ -177,8 +177,9 @@ export default function LoginPage() {
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
             © Copyright 2024 SimpliCreate |
-            <Link href="#" className="ml-1 underline">
-              Privacy Policy
+            {" "}
+             <Link href="/privacy" className="underline">
+               Privacy Policy
             </Link>{" "}
             |{" "}
             <Link href="/contact" className="underline">
