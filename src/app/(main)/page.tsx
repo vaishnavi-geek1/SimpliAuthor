@@ -13,13 +13,13 @@ export default function DashboardHome() {
     useEffect(() => {
         if (userRole) {
             switch(userRole) {
-                case 'Author':
+                case 'AUTHOR':
                     router.replace('/author');
                     break;
                 case 'TENANT':
                     router.replace('/tenant-admin');
                     break;
-                case 'Super Admin':
+                case 'SUPER_ADMIN':
                     router.replace('/super-admin');
                     break;
                 default:

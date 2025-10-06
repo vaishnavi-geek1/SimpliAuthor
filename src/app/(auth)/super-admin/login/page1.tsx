@@ -96,7 +96,7 @@ export default function LoginPage() {
               </CardContent>
             </div>
             <CardFooter>
-              <Button className="w-full" onClick={() => handleApiLogin("Author")} disabled={login.isPending}>
+              <Button className="w-full" onClick={() => handleApiLogin("AUTHOR")} disabled={login.isPending}>
                 Login as Author
               </Button>
             </CardFooter>

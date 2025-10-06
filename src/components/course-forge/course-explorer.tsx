@@ -182,11 +182,11 @@ export function CourseExplorer() {
 
   const getDashboardPath = () => {
     switch (userRole) {
-      case 'Author':
+      case 'AUTHOR':
         return '/author';
       case 'TENANT':
         return '/tenant-admin';
-      case 'Super Admin':
+      case 'SUPER_ADMIN':
         return '/super-admin';
       default:
         return '/';
@@ -195,7 +195,7 @@ export function CourseExplorer() {
 
   const renderNavForRole = () => {
     switch (userRole) {
-      case 'Super Admin':
+      case 'SUPER_ADMIN':
         return (
           <>
                 {visible('dashboard') && (
@@ -240,7 +240,7 @@ export function CourseExplorer() {
             {renderAuthorNav()}
           </>
         );
-      case 'Author':
+      case 'AUTHOR':
         return (
           <>
                     {visible('dashboard') && (

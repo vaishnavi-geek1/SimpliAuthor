@@ -101,7 +101,7 @@ export interface Template {
   modules?: TemplateModule[];
 }
 
-export type UserRole = 'Super Admin' | 'TENANT' | 'Author';
+export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR';
 
 export interface GeneratedLesson {
     title: string;

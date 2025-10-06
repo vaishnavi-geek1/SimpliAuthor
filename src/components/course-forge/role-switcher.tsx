@@ -8,9 +8,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clearAllAuthCookies } from '@/lib/auth';
 
-
+  
 export function RoleSwitcher() {
-  const [role, setRole] = useLocalStorage<UserRole | null>('userRole', 'Author');
+  const [role, setRole] = useLocalStorage<UserRole | null>('userRole', 'AUTHOR');
   const [, setUser] = useLocalStorage<User | null>('user', null);
   const router = useRouter();
 

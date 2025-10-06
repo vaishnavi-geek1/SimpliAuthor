@@ -34,7 +34,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
 
         if (!currentUser) {
           let users;
-          if (userRole === 'Super Admin') {
+          if (userRole === 'SUPER_ADMIN') {
             users = await db.getSuperAdmins();
             if (users.length === 0) {
               const superAdmin: User = {
