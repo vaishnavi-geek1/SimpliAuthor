@@ -43,6 +43,8 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'; // <-- Add this line if not present
+import { useExportCourse } from '@/hooks/use-scorm';
+import { ScormVersion } from '@/store/feature/api/scorm';
 // ... (rest of your existing imports)
 
 type ViewType = 'grid' | 'table';
@@ -72,7 +74,7 @@ export default function CoursesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState('');
   const [user] = useLocalStorage<User | null>('user', null);
-
+  const exportCourseMutation = useExportCourse();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('all');
   const [selectedCreator, setSelectedCreator] = useState('all');
@@ -139,7 +141,7 @@ export default function CoursesPage() {
   }>(() => {
     const allLanguages = new Set<string>();
     const creatorsMap = new Map<string, string>();
-    courses.forEach((course:any) => {
+    courses.forEach((course: any) => {
       if (course.language) allLanguages.add(course.language);
       if (course.createdBy) creatorsMap.set(course.createdBy, (course as any).createdByName || course.createdBy);
     });
@@ -197,10 +199,10 @@ export default function CoursesPage() {
 
     // 2. Title Max Length Validation (NEW)
     if (newCourseTitle.length > MAX_TITLE_LENGTH) {
-      toast({ 
-        variant: 'destructive', 
-        title: "Title is too long", 
-        description: `Course title cannot exceed ${MAX_TITLE_LENGTH} characters.` 
+      toast({
+        variant: 'destructive',
+        title: "Title is too long",
+        description: `Course title cannot exceed ${MAX_TITLE_LENGTH} characters.`
       });
       return;
     }
@@ -281,16 +283,24 @@ export default function CoursesPage() {
     infinite.refetch();
   };
 
-  const handleExport = async (courseId: string, format: 'scorm' | 'pdf' | 'xapi') => {
+  const handleExport = async (courseId: string, format: 'scorm' | 'pdf' | 'xapi', version?: 'SCORM_1.2' | 'SCORM_2004') => {
     switch (format) {
       case 'scorm':
         try {
-          toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
-          await exportToScorm12(courseId);
-        } catch (error) {
-          console.error("SCORM export failed:", error);
-          toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
-        }
+          const blob = await exportCourseMutation.mutateAsync({ courseId: courseId as string, exportType: version as ScormVersion });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const filename = `course-${courseId}-scorm-${version}.zip`;
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+          toast({ title: 'SCORM export ready', description: `Downloaded SCORM ${version}` });
+      } catch (e: any) {
+          toast({ variant: 'destructive', title: 'SCORM export failed', description: e?.message || 'Unable to export SCORM' });
+      }
         break;
       case 'pdf':
         toast({ variant: "destructive", title: "Not Implemented", description: "PDF export for an entire course is not available. Please export individual lessons." });
@@ -402,17 +412,17 @@ export default function CoursesPage() {
         <DropdownMenuContent align="end">
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
-          <DropdownMenuItem  onClick={() => handleEditCourse(course.id)}>
+          <DropdownMenuItem onClick={() => handleEditCourse(course.id)}>
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
-          
+
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
               <span className="cursor-not-allowed w-full block">
                 <DropdownMenuItem disabled onClick={() => handleCloneCourse(course.id)} className="opacity-70">
                   <Copy className="mr-2 h-4 w-4" />
-                   Clone
+                  Clone
                 </DropdownMenuItem>
               </span>
             </TooltipTrigger>
@@ -445,8 +455,20 @@ export default function CoursesPage() {
             <DropdownMenuPortal>
               <DropdownMenuSubContent>
 
-                <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem>
-
+                {/* <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem> */}
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>SCORM (.zip)</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm', 'SCORM_1.2')}>
+                        SCORM 1.2
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm', 'SCORM_2004')}>
+                        SCORM 2004
+                      </DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
                 {/* 3. PDF Export - Disabled DropdownMenuItem with Tooltip */}
                 <Tooltip delayDuration={300}>
                   <TooltipTrigger asChild>
@@ -613,11 +635,11 @@ export default function CoursesPage() {
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Your Courses ({courses.length})</h1>
         <div className="flex items-center gap-2">
-          
-            <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-                        <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
-                        <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
-                    </div>
+
+          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+            <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
+            <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
+          </div>
           <Button variant={'secondary'} onClick={openNewCourseSheet}>
             <PlusCircle className="mr-2 h-4 w-4" />
             New Course
@@ -704,10 +726,10 @@ export default function CoursesPage() {
           <form onSubmit={handleAddCourse} className="grid gap-6 py-6">
             <div className="grid items-center gap-2">
               <Label htmlFor="course-title">
-                Title 
+                Title
                 {/* Display character count */}
                 <span className={`float-right text-sm ${newCourseTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
-                    {newCourseTitle.length} / {MAX_TITLE_LENGTH}
+                  {newCourseTitle.length} / {MAX_TITLE_LENGTH}
                 </span>
               </Label>
               <Input
@@ -716,7 +738,7 @@ export default function CoursesPage() {
                 onChange={(e) => setNewCourseTitle(e.target.value)}
                 placeholder="e.g., Introduction to Marketing"
                 required
-                maxLength={MAX_TITLE_LENGTH} 
+                maxLength={MAX_TITLE_LENGTH}
               />
             </div>
             <div className="grid items-start gap-2">
