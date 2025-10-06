@@ -28,7 +28,7 @@ export function AppHeader() {
       </div>
       <div className="flex items-center gap-4">
          {showUpgradeButton && (
-          <Button asChild size="sm" className="gap-1">
+          <Button variant={'secondary'} asChild size="sm" className="gap-1">
             <Link href="/subscriptions">
               <Gem className="h-4 w-4" />
               Upgrade
