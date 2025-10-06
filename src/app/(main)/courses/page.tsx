@@ -625,19 +625,19 @@ export default function CoursesPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 mb-8">
-        <div className="relative w-full max-w-sm bg-white">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white border-r-0" />
+      <div className="flex items-center gap-4 mb-8 w-full flex-wrap">
+        <div className="relative  bg-white w-[55%]">
+          <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white border-r-0" />
           <Input
             type="search"
             placeholder="Search by title or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600"
+            className="pl-10  bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600"
           />
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[180px] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[18%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
             <SelectValue placeholder="Filter by language" />
           </SelectTrigger>
           <SelectContent>
@@ -648,7 +648,7 @@ export default function CoursesPage() {
           </SelectContent>
         </Select>
         <Select value={selectedCreator} onValueChange={setSelectedCreator}>
-          <SelectTrigger className="w-[180px] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[20%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
             <SelectValue placeholder="Filter by creator" />
           </SelectTrigger>
           <SelectContent>
