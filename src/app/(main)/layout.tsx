@@ -27,9 +27,9 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           router.push('/login');
           return;
         }
-        
+
         await seedData();
-        
+
         let currentUser = user;
 
         if (!currentUser) {
@@ -37,12 +37,12 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           if (userRole === 'Super Admin') {
             users = await db.getSuperAdmins();
             if (users.length === 0) {
-              const superAdmin: User = { 
-                id: 'super-admin-1', 
-                firstName: 'Super', 
-                lastName: 'Admin', 
-                email: 'super@admin.com', 
-                role: 'Admin', 
+              const superAdmin: User = {
+                id: 'super-admin-1',
+                firstName: 'Super',
+                lastName: 'Admin',
+                email: 'super@admin.com',
+                role: 'Admin',
                 status: 'Active',
                 subscriptionPlan: 'Platinum'
               };
@@ -50,43 +50,43 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
               users = [superAdmin];
             }
           } else { // Tenant Admin or Author
-             const tenants = await db.getAll('tenants');
-             let tenantId;
+            const tenants = await db.getAll('tenants');
+            let tenantId;
 
-             if (tenants.length > 0) {
-                tenantId = tenants[0].id;
-             } else {
-                tenantId = 'default-tenant-1';
-                await db.addOrUpdate('tenants', {
-                    id: tenantId,
-                    name: 'Default Organization',
-                    status: 'active',
-                    billingPlan: 'free',
-                    subdomain: 'default',
-                    primaryContact: { name: 'Admin', email: 'admin@default.com' },
-                    secondaryContact: { name: '', email: '' }
-                });
-             }
-             
-             users = await db.getUsersByTenant(tenantId);
-             const roleToFind = userRole === 'TENANT' ? 'Admin' : 'Author';
-             let roleUsers = users.filter(u => u.role === roleToFind);
+            if (tenants.length > 0) {
+              tenantId = tenants[0].id;
+            } else {
+              tenantId = 'default-tenant-1';
+              await db.addOrUpdate('tenants', {
+                id: tenantId,
+                name: 'Default Organization',
+                status: 'active',
+                billingPlan: 'free',
+                subdomain: 'default',
+                primaryContact: { name: 'Admin', email: 'admin@default.com' },
+                secondaryContact: { name: '', email: '' }
+              });
+            }
 
-             if (roleUsers.length === 0) {
-                const defaultUser: User = {
-                    id: `${roleToFind.toLowerCase()}-1`,
-                    tenantId: tenantId,
-                    firstName: roleToFind,
-                    lastName: 'User',
-                    email: `${roleToFind.toLowerCase()}@default.com`,
-                    role: roleToFind,
-                    status: 'Active',
-                    subscriptionPlan: 'FREE for LIFE'
-                };
-                await db.addOrUpdate('users', defaultUser);
-                roleUsers = [defaultUser];
-             }
-             users = roleUsers;
+            users = await db.getUsersByTenant(tenantId);
+            const roleToFind = userRole === 'TENANT' ? 'Admin' : 'Author';
+            let roleUsers = users.filter(u => u.role === roleToFind);
+
+            if (roleUsers.length === 0) {
+              const defaultUser: User = {
+                id: `${roleToFind.toLowerCase()}-1`,
+                tenantId: tenantId,
+                firstName: roleToFind,
+                lastName: 'User',
+                email: `${roleToFind.toLowerCase()}@default.com`,
+                role: roleToFind,
+                status: 'Active',
+                subscriptionPlan: 'FREE for LIFE'
+              };
+              await db.addOrUpdate('users', defaultUser);
+              roleUsers = [defaultUser];
+            }
+            users = roleUsers;
           }
 
           if (users && users.length > 0) {
@@ -115,8 +115,8 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 overflow-hidden">
           <Skeleton className="hidden w-64 border-r md:block" />
           <div className="flex-1">
-             <div className="p-8">
-                <Skeleton className="h-[600px] w-full rounded-lg" />
+            <div className="p-8">
+              <Skeleton className="h-[600px] w-full rounded-lg" />
             </div>
             <AppFooter />
           </div>
@@ -124,7 +124,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full flex-col bg-background">
@@ -140,7 +140,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
               <main>
                 {children}
               </main>
-              {/* <AppFooter /> */}
+              <AppFooter />
             </div>
           </SidebarInset>
         </div>
