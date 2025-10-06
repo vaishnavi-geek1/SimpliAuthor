@@ -3,20 +3,17 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  background-color: var(--color-background-primary);
   color: var(--color-text-primary);
   padding: var(--spacing-sm);
   box-sizing: border-box;
+  max-width: 100%;
+  min-height: calc(100vh - 100px); /* Full viewport height minus header/footer */
 }
 
 .contact-info-wrapper {
-  background-color: var(--color-background-content);
   padding: var(--spacing-lg) var(--spacing-md); /* 60px top/bottom, 40px left/right */
   border-radius: 8px;
   box-shadow: 0 2px 10px var(--color-border-subtle);
-  max-width: 900px;
-  width: 100%;
   text-align: center;
 }
 
@@ -33,10 +30,8 @@
   display: flex;
   justify-content: space-around;
   align-items: flex-start;
-  width: 100%;
-  max-width: 900px;
   margin: 0 auto;
-  gap: 30px; /* Specific gap, could be a variable if common */
+  gap: 90px; /* Specific gap, could be a variable if common */
   flex-wrap: wrap;
 }
 
