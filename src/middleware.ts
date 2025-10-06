@@ -7,6 +7,8 @@ const PUBLIC_PATHS = [
   '/favicon.ico',
   '/_next',
   '/api/health',
+  '/privacy', 
+  '/contact', 
 ];
 
 function isPublicPath(pathname: string): boolean {
@@ -27,6 +29,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Check if the current path is public and bypasses the token check
   if (isPublicPath(pathname)) {
     const res = NextResponse.next();
     // Reduce caching issues on auth pages
@@ -38,6 +41,7 @@ export function middleware(req: NextRequest) {
     return res;
   }
 
+  // If the user is trying to access a protected page without a token, redirect to login
   if (!hasToken) {
     const loginUrl = new URL('/login', req.url);
     loginUrl.searchParams.set('redirectTo', pathname);
@@ -52,5 +56,3 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|api/health).*)',
   ],
 };
-
-

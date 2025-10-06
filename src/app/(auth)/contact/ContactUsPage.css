@@ -1,0 +1,118 @@
+
+.contact-info-page-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--color-background-primary);
+  color: var(--color-text-primary);
+  padding: var(--spacing-sm);
+  box-sizing: border-box;
+}
+
+.contact-info-wrapper {
+  background-color: var(--color-background-content);
+  padding: var(--spacing-lg) var(--spacing-md); /* 60px top/bottom, 40px left/right */
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--color-border-subtle);
+  max-width: 900px;
+  width: 100%;
+  text-align: center;
+}
+
+.contact-info-main-title {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xl); /* 80px space below the title */
+  letter-spacing: -0.5px;
+}
+
+/* Grid for the contact details */
+.contact-details-grid {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  gap: 30px; /* Specific gap, could be a variable if common */
+  flex-wrap: wrap;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 180px;
+  flex-grow: 1;
+  flex-basis: 0;
+  padding: 10px 0;
+}
+
+.detail-value {
+  font-size: var(--font-size-value);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs); /* 5px space between value and label */
+  white-space: nowrap;
+}
+
+/* Styling for the email link */
+.detail-value a {
+  color: var(--color-text-link);
+  text-decoration: none;
+}
+
+.detail-value a:hover {
+  text-decoration: underline;
+}
+
+.detail-label {
+  font-size: var(--font-size-label);
+  color: var(--color-text-tertiary);
+  margin-bottom: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .contact-info-wrapper {
+    padding: 50px var(--spacing-sm); /* 50px top/bottom, 20px left/right */
+  }
+
+  .contact-info-main-title {
+    font-size: 1.8em;
+    margin-bottom: 60px;
+  }
+
+  .contact-details-grid {
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    max-width: 400px;
+  }
+
+  .detail-item {
+    min-width: unset;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-info-wrapper {
+    padding: var(--spacing-md) 15px; /* 40px top/bottom, 15px left/right */
+  }
+
+  .contact-info-main-title {
+    font-size: 1.5em;
+    margin-bottom: var(--spacing-md); /* 40px */
+  }
+
+  .detail-value {
+    font-size: 1em;
+  }
+
+  .detail-label {
+    font-size: 0.85em;
+  }
+}
