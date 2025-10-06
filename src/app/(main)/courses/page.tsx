@@ -496,7 +496,7 @@ export default function CoursesPage() {
       {filteredCourses.map((course: any) => (
         <Card key={course.id} className="flex flex-col hover:shadow-md transition-shadow">
           <div className="flex-grow cursor-pointer" onClick={() => navigateToCourse(course.id)}>
-            <CardHeader className="p-0">
+            <CardHeader className="p-0 border-r-10 border-l-10 border-t-10 border-b-0 border-transparent rounded-t-lg overflow-hidden">
               <div className="relative aspect-[16/9] w-full bg-muted">
                 {course.profileImage ? (
                   // <Image src={course.profileImage} alt={course.title} fill className="object-cover" />
