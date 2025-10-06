@@ -47,7 +47,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
-import { generateSampleText } from "@/ai/flows/generate-sample-text";
+// import { generateSampleText } from "@/ai/flows/generate-sample-text";
+import { generateAiText } from "@/store/feature/api/ai";
 import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
 import { generateImage } from "@/ai/flows/generate-image";
 import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
@@ -653,15 +654,16 @@ function BlockEditor({
     }
     setIsLoading(true);
     try {
-      const result = await generateSampleText({ prompt: aiPrompt, wordCount });
+      const result = await generateAiText({ prompt: aiPrompt, context: aiPrompt });
 
-      let newContent = { ...block.content };
+      // Prefer HTML content directly into TinyMCE for text blocks
+      if (block.type === "text") {
+        onBlockUpdate({ ...block, content: result.text });
+        return;
+      }
 
-      if (
-        block.type === "text" ||
-        block.type === "summary" ||
-        block.type === "quote"
-      ) {
+      let newContent = { ...block.content } as any;
+      if (block.type === "summary" || block.type === "quote") {
         newContent.text = result.text;
       } else if (typeof newContent === "object" && newContent !== null) {
         newContent[targetField] = result.text;

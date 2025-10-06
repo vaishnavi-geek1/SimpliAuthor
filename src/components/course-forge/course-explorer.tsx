@@ -36,6 +36,19 @@ export function CourseExplorer() {
   const menuIds = React.useMemo(() => new Set((menuData || []).map((m: any) => m?.id)), [menuData]);
   const visible = React.useCallback((id: string) => !menuData || menuIds.has(id), [menuData, menuIds]);
 
+  // Hide menu until role and subscription (user) are loaded
+  const isAccessCheckInProgress = userRole === null || user === null;
+  const showMenu = !isAccessCheckInProgress;
+
+  // Small logger
+  useEffect(() => {
+    console.log('[Sidebar] accessCheck', {
+      role: userRole,
+      subscriptionPlan: user?.subscriptionPlan,
+      showMenu,
+    });
+  }, [userRole, user, showMenu]);
+
   useEffect(() => {
     console.log('menuData', menuData);
     if (menuData) {
@@ -252,12 +265,10 @@ export function CourseExplorer() {
         <h2 className="text-lg font-semibold">Workspace</h2>
       </div>
       <div className="p-2 space-y-1">
-
-        {renderNavForRole()}
-
+        {showMenu ? renderNavForRole() : null}
       </div>
 
-      {!isFreeUser && archivedCourses.length > 0 && (
+      {showMenu && !isFreeUser && archivedCourses.length > 0 && (
         <div className="mt-4 pt-4 border-t flex-1 overflow-auto">
           <h2 className="px-2 text-lg font-semibold text-muted-foreground">Archived</h2>
           <Accordion type="multiple" className="w-full">
