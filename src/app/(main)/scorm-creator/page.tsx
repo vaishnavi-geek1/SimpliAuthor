@@ -15,6 +15,8 @@ import { exportToScorm12 } from '@/lib/scorm';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
 import { useScormConvert } from '@/hooks/use-scorm';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 import {
     Tooltip,
     TooltipContent,
@@ -27,6 +29,7 @@ export default function ScormCreatorPage() {
     const [courseTitle, setCourseTitle] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
+    const [selectedVersion, setSelectedVersion] = useState<'SCORM_1.2' | 'SCORM_2004'>('SCORM_1.2');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
     const [user] = useLocalStorage<User | null>('user', null);
@@ -44,39 +47,42 @@ export default function ScormCreatorPage() {
         return ALLOWED_EXTENSIONS.includes(ext) && file.size <= MAX_FILE_SIZE_BYTES;
     };
 
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
-        // If user canceled the dialog, keep existing selection
-        if (files.length === 0) return;
-
+    const processSelectedFiles = (files: File[]) => {
         const validFiles = files.filter(isAllowedFile);
-        
-        // Define the allowed formats string once for consistency
         const allowedFormats = 'PDF, PPTX, DOCX, MP4';
 
         if (validFiles.length !== files.length) {
             const rejected = files.filter(f => !isAllowedFile(f));
             const reason = rejected.some(f => f.size > MAX_FILE_SIZE_BYTES)
                 ? 'One or more files exceed 100MB.'
-                : `Unsupported format. Allowed: ${allowedFormats}.`; 
+                : `Unsupported format. Allowed: ${allowedFormats}.`;
             toast({ variant: 'destructive', title: 'Some files were rejected', description: reason });
         }
 
-        // If all selected files are invalid, do not clear previous state
         if (validFiles.length === 0) return;
 
         setUploadedFiles(validFiles);
         setGeneratedCourseId(null);
         if (validFiles.length > 0 && !courseTitle) {
-            // Use the first file name as a default course title, removing the extension
             setCourseTitle(validFiles[0].name.replace(/\.[^/.]+$/, ""));
         }
+    };
 
-        // Clear input value to allow re-selecting the same file again
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+        processSelectedFiles(files);
         if (e.target) {
             try { e.target.value = ''; } catch {}
         }
+    };
+
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length === 0) return;
+        processSelectedFiles(files);
     };
 
 
@@ -92,7 +98,7 @@ export default function ScormCreatorPage() {
 
         try {
             setIsGenerating(true);
-            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: 'SCORM_1.2' });
+            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: selectedVersion });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -120,7 +126,7 @@ export default function ScormCreatorPage() {
         if (uploadedFiles.length > 0) {
             try {
                 setIsGenerating(true);
-                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: 'SCORM_1.2' });
+                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: selectedVersion });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -177,6 +183,8 @@ export default function ScormCreatorPage() {
                     <div 
                         className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                         onClick={() => fileInputRef.current?.click()}
+                        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
+                        onDrop={handleDrop}
                     >
                         <UploadCloud className="h-10 w-10 text-muted-foreground"/>
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
@@ -202,6 +210,26 @@ export default function ScormCreatorPage() {
                             </ul>
                         </div>
                     )}
+                </CardContent>
+            </Card>
+
+            <Card className="max-w-2xl mx-auto mt-8">
+                <CardHeader>
+                    <CardTitle>2. Select SCORM Version</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-2">
+                        <RadioGroup value={selectedVersion} onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004')}>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem id="v12" value="SCORM_1.2" />
+                                <Label htmlFor="v12">SCORM 1.2</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem id="v2004" value="SCORM_2004" />
+                                <Label htmlFor="v2004">SCORM 2004</Label>
+                            </div>
+                        </RadioGroup>
+                    </div>
                 </CardContent>
             </Card>
             
