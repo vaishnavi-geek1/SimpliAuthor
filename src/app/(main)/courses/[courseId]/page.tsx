@@ -47,6 +47,10 @@ import {
     TooltipProvider,
     TooltipTrigger
 } from '@/components/ui/tooltip';
+
+// 1. Define the constant here to resolve the "cannot find name" error.
+const MAX_TITLE_LENGTH = 255; 
+
 type PopulatedModule = Module & { lessons: Lesson[] };
 
 type SheetType = 'add-module' | 'edit-module' | 'add-lesson' | 'edit-course';
@@ -198,6 +202,16 @@ export default function CourseDetailPage() {
     const handleSheetSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!sheetState.type) return;
+
+        // 3. Add Validation Logic
+        if (newItemTitle.length > MAX_TITLE_LENGTH) {
+            toast({ 
+                variant: 'destructive', 
+                title: "Title is too long", 
+                description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.` 
+            });
+            return;
+        }
 
         switch (sheetState.type) {
             case 'add-module':
@@ -580,12 +594,17 @@ export default function CourseDetailPage() {
                             <div className="space-y-4">
                                 <Label htmlFor="item-title">
                                     Title
+                                    {/* Edit Course / Add Module / Edit Module Title Counter */}
+                                    <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                        {newItemTitle.length} / {MAX_TITLE_LENGTH}
+                                    </span>
                                 </Label>
                                 <Input
                                     id="item-title"
                                     value={newItemTitle}
                                     onChange={(e) => setNewItemTitle(e.target.value)}
                                     placeholder={sheetState.type === 'edit-course' ? "Your course title" : "Your module title"}
+                                    maxLength={MAX_TITLE_LENGTH}
                                 />
                             </div>
                         )}
@@ -702,12 +721,17 @@ export default function CourseDetailPage() {
                                     <div className="space-y-2">
                                         <Label htmlFor="lesson-title">
                                             Lesson Title <span className="text-destructive">*</span>
+                                            {/* Add Lesson (Scratch) Title Counter */}
+                                            <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                                {newItemTitle.length} / {MAX_TITLE_LENGTH}
+                                            </span>
                                         </Label>
                                         <Input
                                             id="lesson-title"
                                             value={newItemTitle}
                                             onChange={(e) => setNewItemTitle(e.target.value)}
                                             placeholder="e.g., Understanding Your Audience"
+                                            maxLength={MAX_TITLE_LENGTH}
                                         />
                                     </div>
                                 )}
@@ -728,7 +752,13 @@ export default function CourseDetailPage() {
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="lesson-template-title">New Lesson Title (Optional)</Label>
-                                            <Input id="lesson-template-title" value={newItemTitle} onChange={(e) => setNewItemTitle(e.target.value)} placeholder="Overrides template title" />
+                                            <Input
+                                                id="lesson-template-title"
+                                                value={newItemTitle}
+                                                onChange={(e) => setNewItemTitle(e.target.value)}
+                                                placeholder="Overrides template title"
+                                                maxLength={MAX_TITLE_LENGTH} // Apply limit here too
+                                            />
                                         </div>
                                     </div>
                                 )}
@@ -769,7 +799,11 @@ export default function CourseDetailPage() {
                             <Button variant="outline" type="button" onClick={closeSheet}>
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isGenerating}>
+                            {/* Disable button if generating or title is too long */}
+                            <Button 
+                                type="submit" 
+                                disabled={isGenerating || newItemTitle.length > MAX_TITLE_LENGTH}
+                            >
                                 {isGenerating ? 'Generating...' : (sheetState.type?.startsWith('add') ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add') : 'Save Changes')}
                             </Button>
                         </div>
