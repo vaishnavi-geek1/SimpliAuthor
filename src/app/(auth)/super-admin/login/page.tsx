@@ -1,0 +1,193 @@
+"use client";
+
+import { useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import MainLogo from "@/assets/images/main_logo.jpg";
+import { UserRole } from "@/types/course";
+import { useLogin } from "@/hooks/use-login";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+
+// Zod schema
+const loginSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Email is required")
+    .email("Please enter a valid email"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
+export default function LoginPage() {
+  const router = useRouter();
+  const login = useLogin();
+  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
+  const [, setToken] = useLocalStorage<string | null>("authToken", null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    setError,
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    const cookieMatch =
+      typeof document !== "undefined"
+        ? document.cookie.match(/(?:^|; )authToken=([^;]*)/)
+        : null;
+    const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
+    const tokenLocal = (() => {
+      try {
+        return localStorage.getItem("authToken");
+      } catch {
+        return null;
+      }
+    })();
+    if (tokenCookie || tokenLocal) {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirectTo");
+      router.replace(
+        redirectTo && redirectTo.startsWith("/") ? redirectTo : "/"
+      );
+    }
+  }, [router]);
+
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      const res: any = await login.mutateAsync(data);
+
+      const token = res?.data?.token;
+      const role = res?.data?.user?.role as UserRole;
+
+      if (token) {
+        setToken(token);
+        setAuthTokenCookie(token);
+        setWorkspaceDataCookie(res.data);
+      }
+      if (role) {
+        setRole(role);
+      }
+      router.push("/");
+    } catch (err: any) {
+      // API error: show it under the form
+      setError("root", {
+        message: err?.message ?? "Login failed. Please try again.",
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#3F51B5] bg-[url('/images/login-page-bg.png')] bg-no-repeat bg-top py-8">
+      <div className="w-full max-w-md">
+        <Card className="shadow-sm">
+          <CardHeader>
+            <div className="flex justify-center mb-4">
+              <Image
+                src={MainLogo}
+                alt="SimpliCreate Logo"
+                width={180}
+                height={60}
+              />
+            </div>
+            <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
+            <p className="text-center text-muted-foreground">
+              Sign in to continue
+            </p>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter email"
+                  {...register("email")}
+                />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter password"
+                  {...register("password")}
+                />
+                {errors.password && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              {errors.root && (
+                <p className="text-center text-sm text-red-600">
+                  {errors.root.message}
+                </p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? "Logging in..." : "Log In"}
+              </Button>
+            </form>
+
+            <div className="text-center mt-4">
+              <Link href="#" className="text-sm underline">
+                Trouble logging in?
+              </Link>
+            </div>
+
+            <div className="text-center mt-6 text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Link href="/contact" className="underline">
+                Contact Us
+              </Link>
+            </div>
+            {/* <div className="text-center mt-3">
+              <Link href="/register" className="px-2">
+                <strong>Register</strong>
+              </Link>
+              to create an account.
+            </div> */}
+          </CardContent>
+        </Card>
+
+        <div className="text-center mt-6 text-white">
+          <p className="mb-1">Empowering People to Succeed through Learning</p>
+          <p className="text-sm">
+            © Copyright 2024 SimpliCreate |
+            {" "}
+             <Link href="/privacy" className="underline">
+               Privacy Policy
+            </Link>{" "}
+            |{" "}
+            <Link href="/contact" className="underline">
+              Contact Us
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
