@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building, Settings } from 'lucide-react';
+import { Users, Building, Settings, Palette } from 'lucide-react';
 
 export default function TenantAdminDashboard() {
   return (
@@ -29,8 +29,8 @@ export default function TenantAdminDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-accent/10 p-3">
-              <Building className="h-6 w-6 text-accent" />
+            <div className="rounded-full bg-primary/10 p-3">
+              <Building className="h-6 w-6 text-primary" />
             </div>
             <CardTitle>Organization Settings</CardTitle>
           </CardHeader>
@@ -42,8 +42,8 @@ export default function TenantAdminDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-secondary-foreground/10 p-3">
-              <Settings className="h-6 w-6 text-secondary-foreground" />
+            <div className="rounded-full bg-primary/10 p-3">
+              <Palette className="h-6 w-6 text-primary" />
             </div>
             <CardTitle>Branding</CardTitle>
           </CardHeader>
