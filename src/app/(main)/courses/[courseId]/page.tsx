@@ -49,7 +49,7 @@ import {
 } from '@/components/ui/tooltip';
 
 // 1. Define the constant here to resolve the "cannot find name" error.
-const MAX_TITLE_LENGTH = 255; 
+const MAX_TITLE_LENGTH = 255;
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -205,10 +205,10 @@ export default function CourseDetailPage() {
 
         // 3. Add Validation Logic
         if (newItemTitle.length > MAX_TITLE_LENGTH) {
-            toast({ 
-                variant: 'destructive', 
-                title: "Title is too long", 
-                description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.` 
+            toast({
+                variant: 'destructive',
+                title: "Title is too long",
+                description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`
             });
             return;
         }
@@ -437,6 +437,7 @@ export default function CourseDetailPage() {
     // Get the display name for the course language
     const languageDisplayName = getLanguageDisplayName((apiCourse as any)?.language);
     const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
+
     return (
         <div className="container mx-auto p-4 md:p-8">
             <div className="mb-6">
@@ -635,8 +636,19 @@ export default function CourseDetailPage() {
                                     </div>
                                     <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                                         <TabsList className="grid w-full grid-cols-2">
-                                            <TabsTrigger value="upload">Upload</TabsTrigger>
-                                            <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                            <TooltipProvider>
+                                                <TabsTrigger value="upload">Upload</TabsTrigger>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className="cursor-not-allowed w-full block">
+                                                            <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>Coming soon</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
 
                                         </TabsList>
                                         <TabsContent value="upload" className="pt-2">
@@ -800,8 +812,8 @@ export default function CourseDetailPage() {
                                 Cancel
                             </Button>
                             {/* Disable button if generating or title is too long */}
-                            <Button 
-                                type="submit" 
+                            <Button
+                                type="submit"
                                 disabled={isGenerating || newItemTitle.length > MAX_TITLE_LENGTH}
                             >
                                 {isGenerating ? 'Generating...' : (sheetState.type?.startsWith('add') ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add') : 'Save Changes')}
