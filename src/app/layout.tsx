@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { QueryProvider } from '@/components/QueryProvider';
 
 export const metadata: Metadata = {
-  title: 'SimpliCreate',
+  title: 'SimpliAuthor',
   description: 'AI-Powered Course Authoring Tool',
 };
 

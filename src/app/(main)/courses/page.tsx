@@ -410,9 +410,13 @@ export default function CoursesPage() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {/** Shared styles for menu items to match destructive (Delete) styling */}
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
-          <DropdownMenuItem onClick={() => handleEditCourse(course.id)}>
+          <DropdownMenuItem
+            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            onClick={() => handleEditCourse(course.id)}
+          >
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
@@ -420,7 +424,11 @@ export default function CoursesPage() {
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
               <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem disabled onClick={() => handleCloneCourse(course.id)} className="opacity-70">
+                <DropdownMenuItem
+                  disabled
+                  onClick={() => handleCloneCourse(course.id)}
+                  className="opacity-70 text-destructive/70"
+                >
                   <Copy className="mr-2 h-4 w-4" />
                   Clone
                 </DropdownMenuItem>
@@ -436,7 +444,7 @@ export default function CoursesPage() {
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
               <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem disabled className="opacity-70">
+                <DropdownMenuItem disabled className="opacity-70 text-destructive/70">
                   <Save className="mr-2 h-4 w-4" />
                   Save as Template
                 </DropdownMenuItem>
@@ -448,7 +456,7 @@ export default function CoursesPage() {
           </Tooltip>
 
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
               <Download className="mr-2 h-4 w-4" />
               Export
             </DropdownMenuSubTrigger>
@@ -457,13 +465,19 @@ export default function CoursesPage() {
 
                 {/* <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem> */}
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>SCORM (.zip)</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">SCORM (.zip)</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent>
-                      <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm', 'SCORM_1.2')}>
+                      <DropdownMenuItem
+                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        onClick={() => handleExport(course.id, 'scorm', 'SCORM_1.2')}
+                      >
                         SCORM 1.2
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm', 'SCORM_2004')}>
+                      <DropdownMenuItem
+                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        onClick={() => handleExport(course.id, 'scorm', 'SCORM_2004')}
+                      >
                         SCORM 2004
                       </DropdownMenuItem>
                     </DropdownMenuSubContent>
@@ -473,7 +487,7 @@ export default function CoursesPage() {
                 <Tooltip delayDuration={300}>
                   <TooltipTrigger asChild>
                     <span className="cursor-not-allowed w-full block">
-                      <DropdownMenuItem disabled className="opacity-70">PDF</DropdownMenuItem>
+                      <DropdownMenuItem disabled className="opacity-70 text-destructive/70">PDF</DropdownMenuItem>
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -486,7 +500,7 @@ export default function CoursesPage() {
                   <TooltipTrigger asChild>
                     <span className="cursor-not-allowed w-full block">
                       {/* Note: the onClick is still here but disabled=true takes precedence, opacity added for clarity */}
-                      <DropdownMenuItem disabled className="opacity-70" onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
+                      <DropdownMenuItem disabled className="opacity-70 text-destructive/70" onClick={() => handleExport(course.id, 'xapi')}>xAPI (.zip)</DropdownMenuItem>
                     </span>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -780,7 +794,7 @@ export default function CoursesPage() {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <span className="cursor-not-allowed w-full block">
-                            <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                            <TabsTrigger disabled value="generate">Generate (Coming soon)</TabsTrigger>
                           </span>
                         </TooltipTrigger>
                         <TooltipContent>

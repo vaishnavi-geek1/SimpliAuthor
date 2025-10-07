@@ -1,4 +1,4 @@
-# **App Name**: SimpliCreate
+# **App Name**: SimpliAuthor
 
 ## Core Features:
 

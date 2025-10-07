@@ -28,7 +28,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { Course, User } from "@/types/course";
-import * as db from "@/lib/db";
+// import * as db from "@/lib/db";
 import { usePathname } from "next/navigation";
 // import { cn } from '@/lib/utils';
 import {
@@ -103,31 +103,31 @@ export function CourseExplorer() {
     }
   }, [menuData, menuError]);
 
-  const fetchData = useCallback(async () => {
-    const coursesData = await db.getAll("courses");
-    setCourses(coursesData);
-  }, []);
+  // const fetchData = useCallback(async () => {
+  //   const coursesData = await db.getAll("courses");
+  //   setCourses(coursesData);
+  // }, []);
 
-  useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 2000); // Poll for changes
-    return () => clearInterval(interval);
-  }, [fetchData]);
+  // useEffect(() => {
+  //   fetchData();
+  //   const interval = setInterval(fetchData, 2000); // Poll for changes
+  //   return () => clearInterval(interval);
+  // }, [fetchData]);
 
-  const handleCourseStatusChange = async (
-    course: Course,
-    status: "active" | "archived"
-  ) => {
-    await db.addOrUpdate("courses", { ...course, status });
-    fetchData();
-  };
+  // const handleCourseStatusChange = async (
+  //   course: Course,
+  //   status: "active" | "archived"
+  // ) => {
+  //   await db.addOrUpdate("courses", { ...course, status });
+  //   fetchData();
+  // };
 
-  const handleDeleteCourse = async (courseId: string) => {
-    if (!courseId) return;
-    await db.deleteCoursePermanently(courseId);
-    fetchData();
-    setItemToDelete(null);
-  };
+  // const handleDeleteCourse = async (courseId: string) => {
+  //   if (!courseId) return;
+  //   await db.deleteCoursePermanently(courseId);
+  //   fetchData();
+  //   setItemToDelete(null);
+  // };
 
   const archivedCourses = courses.filter((c) => c.status === "archived");
 
@@ -164,7 +164,7 @@ export function CourseExplorer() {
           >
             <Book className="mr-2 h-4 w-4" />
             Courses
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -189,7 +189,7 @@ export function CourseExplorer() {
           >
             <Library className="mr-2 h-4 w-4" />
             Course Templates
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -214,7 +214,7 @@ export function CourseExplorer() {
           >
             <FilePlus className="mr-2 h-4 w-4" />
             Lesson Templates
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -239,7 +239,7 @@ export function CourseExplorer() {
           >
             <Folder className="mr-2 h-4 w-4" />
             Asset Library
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -252,7 +252,7 @@ export function CourseExplorer() {
               className="w-full justify-start"
             >
               <FileArchive className="mr-2 h-4 w-4" />
-              SCORM Generator
+              SCORM Creator
             </Button>
           </Link>
         ) : (
@@ -263,8 +263,8 @@ export function CourseExplorer() {
             disabled
           >
             <FileArchive className="mr-2 h-4 w-4" />
-            SCORM Generator
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            SCORM Creator
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -297,7 +297,7 @@ export function CourseExplorer() {
           >
             <LayoutDashboard className="mr-2 h-4 w-4" />
             Dashboard
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -322,7 +322,7 @@ export function CourseExplorer() {
           >
             <Users className="mr-2 h-4 w-4" />
             User Management
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -347,7 +347,7 @@ export function CourseExplorer() {
           >
             <Building className="mr-2 h-4 w-4" />
             Organization Details
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -372,7 +372,7 @@ export function CourseExplorer() {
           >
             <CreditCard className="mr-2 h-4 w-4" />
             Billing
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -397,7 +397,7 @@ export function CourseExplorer() {
           >
             <Palette className="mr-2 h-4 w-4" />
             Branding
-            <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
           </Button>
         )
       )}
@@ -443,7 +443,7 @@ export function CourseExplorer() {
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
-                  <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
                 </Button>
               )
             )}
@@ -468,7 +468,7 @@ export function CourseExplorer() {
                 >
                   <Users className="mr-2 h-4 w-4" />
                   Client Management
-                  <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
                 </Button>
               )
             )}
@@ -493,7 +493,7 @@ export function CourseExplorer() {
                 >
                   <CheckSquare className="mr-2 h-4 w-4" />
                   Approvals
-                  <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
                 </Button>
               )
             )}
@@ -518,7 +518,7 @@ export function CourseExplorer() {
                 >
                   <Users className="mr-2 h-4 w-4" />
                   User Management
-                  <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
                 </Button>
               )
             )}
@@ -547,7 +547,7 @@ export function CourseExplorer() {
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                   {!isVisible("dashboard") && (
-                    <span className="ml-0 text-xs text-muted-foreground">(coming-soon)</span>
+                    <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
                   )}
                 </Button>
               </Link>
@@ -597,9 +597,9 @@ export function CourseExplorer() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        onClick={() =>
-                          handleCourseStatusChange(course, "active")
-                        }
+                        // onClick={() =>
+                        //   handleCourseStatusChange(course, "active")
+                        // }
                       >
                         <ArchiveRestore className="h-4 w-4" />
                       </Button>
@@ -644,11 +644,11 @@ export function CourseExplorer() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
-              onClick={() =>
-                itemToDelete &&
-                itemToDelete.type === "course" &&
-                handleDeleteCourse(itemToDelete.id)
-              }
+              // onClick={() =>
+              //   itemToDelete &&
+              //   itemToDelete.type === "course" &&
+              //   handleDeleteCourse(itemToDelete.id)
+              // }
             >
               Delete Forever
             </AlertDialogAction>

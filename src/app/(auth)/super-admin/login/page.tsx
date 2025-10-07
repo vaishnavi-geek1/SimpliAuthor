@@ -99,7 +99,7 @@ export default function LoginPage() {
             <div className="flex justify-center mb-4">
               <Image
                 src={MainLogo}
-                alt="SimpliCreate Logo"
+                alt="SimpliAuthor Logo"
                 width={180}
                 height={60}
               />
@@ -176,7 +176,7 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
-            © Copyright 2024 SimpliCreate |
+            © Copyright 2024 SimpliAuthor |
             {" "}
              <Link href="/privacy" className="underline">
                Privacy Policy

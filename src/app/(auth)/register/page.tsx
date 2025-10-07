@@ -112,16 +112,16 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex items-center gap-2">
-         <Image src="/logo.svg" width={40} height={40} alt="SimpliCreate Logo" />
+         <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
          <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            SimpliCreate
+            SimpliAuthor
          </h1>
        </div>
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Create Your Account</CardTitle>
           <CardDescription>
-            Join SimpliCreate and start building amazing courses today.
+            Join SimpliAuthor and start building amazing courses today.
           </CardDescription>
         </CardHeader>
         <CardContent>

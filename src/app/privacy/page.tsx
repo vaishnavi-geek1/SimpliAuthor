@@ -8,12 +8,12 @@ export default function PrivacyPolicyPage() {
     <div className="privacy-policy-container">
       <div className="privacy-policy-content">
         <div className="header-section">
-          <h1>SimpliCreate Privacy Policy</h1> {/* Changed back to SimpliCreate */}
+          <h1>SimpliAuthor Privacy Policy</h1> {/* Changed back to SimpliAuthor */}
           <p className="updated-date">Updated on: 12 October 2025</p> {/* Updated date as provided */}
         </div>
 
         <p className="intro-paragraph">
-          At SimpliCreate, safeguarding your privacy is our top priority. This Privacy Statement elucidates our procedures, detailing the types of data we gather from or about you when you engage with our sites, applications, and services (collectively referred to as “Services”). Furthermore, it delineates how we utilize and share this information. By utilizing any of our Services, you consent to the terms and conditions outlined in this Privacy Statement.
+          At SimpliAuthor, safeguarding your privacy is our top priority. This Privacy Statement elucidates our procedures, detailing the types of data we gather from or about you when you engage with our sites, applications, and services (collectively referred to as “Services”). Furthermore, it delineates how we utilize and share this information. By utilizing any of our Services, you consent to the terms and conditions outlined in this Privacy Statement.
         </p>
         <p className="intro-paragraph">
           We reserve the right to amend this Privacy Statement at any time by posting an updated version on our website. In the event of significant alterations, we will notify you via email or other methods such as a prominent announcement on our website before these changes take effect. We advise you to regularly revisit this Privacy Statement to stay updated on how we gather, utilize, and distribute your information. Your continued use of the Services signifies your acceptance of this Privacy Statement and any subsequent updates.
@@ -73,8 +73,8 @@ export default function PrivacyPolicyPage() {
         </p>
          <h2 className='font-bold'>Contact Us</h2>
         <p className="section-paragraph">
-         If you have any inquiries or concerns about this Privacy Policy or our privacy practices, please contact us at <a href="mailto:hello@SimpliCreate.com">hello@SimpliCreate.com</a> We will strive to address your questions as promptly as possible. 
-          By using the SimpliCreate Service, you acknowledge that you have read, accepted, and agreed to be bound by this Privacy Policy.
+         If you have any inquiries or concerns about this Privacy Policy or our privacy practices, please contact us at <a href="mailto:hello@SimpliAuthor.com">hello@SimpliAuthor.com</a> We will strive to address your questions as promptly as possible. 
+          By using the SimpliAuthor Service, you acknowledge that you have read, accepted, and agreed to be bound by this Privacy Policy.
         </p>
       </div>
     </div>
