@@ -147,6 +147,33 @@ export function CourseExplorer() {
           Author
         </h3>
       )}
+         {isPresent("scorm-generator") && (
+        isVisible("scorm-generator") ? (
+          <Link href="/scorm-creator">
+            <Button
+              variant={getVariant("/scorm-creator")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <FileArchive className="mr-2 h-4 w-4" />
+              SCORM Creator
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/scorm-creator")}
+            size="sm"
+            className="w-full justify-start"
+            disabled
+          >
+            <FileArchive className="mr-2 h-4 w-4" />
+            <span className="flex flex-col items-start">
+              <span>SCORM Creator</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
+          </Button>
+        )
+      )}
       {isPresent("courses") && (
         isVisible("courses") ? (
           <Link href="/courses">
@@ -167,8 +194,10 @@ export function CourseExplorer() {
             disabled
           >
             <Book className="mr-2 h-4 w-4" />
-            Courses
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Courses</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -192,8 +221,10 @@ export function CourseExplorer() {
             disabled
           >
             <Library className="mr-2 h-4 w-4" />
-            Course Templates
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Course Templates</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -217,8 +248,10 @@ export function CourseExplorer() {
             disabled
           >
             <FilePlus className="mr-2 h-4 w-4" />
-            Lesson Templates
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Lesson Templates</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -242,36 +275,14 @@ export function CourseExplorer() {
             disabled
           >
             <Folder className="mr-2 h-4 w-4" />
-            Asset Library
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Asset Library</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
-      {isPresent("scorm-generator") && (
-        isVisible("scorm-generator") ? (
-          <Link href="/scorm-creator">
-            <Button
-              variant={getVariant("/scorm-creator")}
-              size="sm"
-              className="w-full justify-start"
-            >
-              <FileArchive className="mr-2 h-4 w-4" />
-              SCORM Creator
-            </Button>
-          </Link>
-        ) : (
-          <Button
-            variant={getVariant("/scorm-creator")}
-            size="sm"
-            className="w-full justify-start"
-            disabled
-          >
-            <FileArchive className="mr-2 h-4 w-4" />
-            SCORM Creator
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
-          </Button>
-        )
-      )}
+   
     </>
   );
 
@@ -302,8 +313,10 @@ export function CourseExplorer() {
             disabled
           >
             <LayoutDashboard className="mr-2 h-4 w-4" />
-            Dashboard
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Dashboard</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -327,8 +340,10 @@ export function CourseExplorer() {
             disabled
           >
             <Users className="mr-2 h-4 w-4" />
-            User Management
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>User Management</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -352,8 +367,10 @@ export function CourseExplorer() {
             disabled
           >
             <Building className="mr-2 h-4 w-4" />
-            Organization Details
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Organization Details</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -377,8 +394,10 @@ export function CourseExplorer() {
             disabled
           >
             <CreditCard className="mr-2 h-4 w-4" />
-            Billing
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Billing</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -402,8 +421,10 @@ export function CourseExplorer() {
             disabled
           >
             <Palette className="mr-2 h-4 w-4" />
-            Branding
-            <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+            <span className="flex flex-col items-start">
+              <span>Branding</span>
+              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+            </span>
           </Button>
         )
       )}
@@ -452,8 +473,10 @@ export function CourseExplorer() {
                   disabled
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  Dashboard
-                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+                  <span className="flex flex-col items-start">
+                    <span>Dashboard</span>
+                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                  </span>
                 </Button>
               )
             )}
@@ -477,8 +500,10 @@ export function CourseExplorer() {
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4" />
-                  Client Management
-                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+                  <span className="flex flex-col items-start">
+                    <span>Client Management</span>
+                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                  </span>
                 </Button>
               )
             )}
@@ -502,8 +527,10 @@ export function CourseExplorer() {
                   disabled
                 >
                   <CheckSquare className="mr-2 h-4 w-4" />
-                  Approvals
-                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+                  <span className="flex flex-col items-start">
+                    <span>Approvals</span>
+                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                  </span>
                 </Button>
               )
             )}
@@ -527,8 +554,10 @@ export function CourseExplorer() {
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4" />
-                  User Management
-                  <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+                  <span className="flex flex-col items-start">
+                    <span>User Management</span>
+                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                  </span>
                 </Button>
               )
             )}
