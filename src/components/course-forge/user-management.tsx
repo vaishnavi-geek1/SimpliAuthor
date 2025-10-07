@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, RefreshCw, Users, LayoutGrid, List } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, RefreshCw, Users, LayoutGrid, List, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -33,6 +33,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { registerUser } from '@/lib/users';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
 import { z } from 'zod';
 
@@ -434,7 +435,21 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                         <Separator />
                         <div className="space-y-4">
-                            <h3 className="text-md font-medium flex items-center gap-2"><KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}</h3>
+                            <h3 className="text-md font-medium flex items-center gap-2">
+                                <KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="inline-flex items-center justify-center ml-1 text-muted-foreground cursor-default">
+                                                <Info className="h-4 w-4" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>8 chars, 1 letter, 1 number, 1 special (e.g., Abc!1234).</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </h3>
                             <div className="space-y-2">
                                 <Label htmlFor="user-password">New Password</Label>
                                 <div className="flex gap-2">
@@ -456,9 +471,6 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                 {passwordError && (
                                     <p className="text-sm text-destructive mt-1">{passwordError}</p>
                                 )}
-                                <p className="text-xs text-muted-foreground">
-                                    {userSheetState.mode === 'add' ? 'Required:' : 'If changing, required:'} **Exactly 8 characters**, 1 number, 1 special char, 1 letter.
-                                </p>
                             </div>
                         </div>
                         <SheetFooter className="pt-6">
