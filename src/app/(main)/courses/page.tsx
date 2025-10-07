@@ -712,13 +712,19 @@ export default function CoursesPage() {
               />
             </div>
             <div className="grid items-start gap-2">
-              <Label htmlFor="course-description">Description</Label>
+              <Label htmlFor="course-description">
+                Description
+                <span className={`float-right text-sm ${newCourseDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                  {newCourseDescription.length} / 2000
+                </span>
+              </Label>
               <Textarea
                 id="course-description"
                 value={newCourseDescription}
                 onChange={(e) => setNewCourseDescription(e.target.value)}
                 placeholder="A brief summary of what this course is about."
                 rows={3}
+                maxLength={2000}
               />
             </div>
             {/* <div className="grid items-center gap-2">
