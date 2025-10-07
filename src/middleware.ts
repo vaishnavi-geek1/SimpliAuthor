@@ -8,7 +8,8 @@ const PUBLIC_PATHS = [
   '/_next',
   '/api/health',
   '/privacy', 
-  '/contact', 
+  '/contact',
+  '/Verification', 
 ];
 
 function isPublicPath(pathname: string): boolean {
