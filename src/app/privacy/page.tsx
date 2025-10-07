@@ -2,9 +2,13 @@
 
 import React from 'react';
 import './privacy-policy.css'; // Import your custom CSS file
+import { AppFooter } from '@/components/course-forge/footer';
+import { AppHeader } from '@/components/course-forge/header';
 
 export default function PrivacyPolicyPage() {
   return (
+    <>
+    <AppHeader/>
     <div className="privacy-policy-container">
       <div className="privacy-policy-content">
         <div className="header-section">
@@ -78,5 +82,7 @@ export default function PrivacyPolicyPage() {
         </p>
       </div>
     </div>
+          <AppFooter/>
+    </>
   );
 }

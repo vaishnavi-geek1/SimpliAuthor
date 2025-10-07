@@ -10,15 +10,18 @@ import { Button } from '@/components/ui/button';
 import { Gem } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
+import { usePathname } from 'next/navigation';
 
 export function AppHeader() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
   const showUpgradeButton = userRole === 'TENANT';
-
+  const router=usePathname();
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
-        <SidebarTrigger />
+        {
+          router!=='/privacy'&& router!=='/contact'&& <SidebarTrigger />
+        }
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.svg" width={32} height={32} alt="SimpliCreate Logo" className="rounded-md" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
