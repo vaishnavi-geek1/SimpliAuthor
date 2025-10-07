@@ -22,8 +22,8 @@ const ContactUsPage: React.FC = () => {
             <p className="detail-label">E-mail</p>
           </div>
           <div className="detail-item">
-            <p className="detail-value">Mundrisoftcustomerservice</p>
-            <p className="detail-label">Skype Name</p>
+            <p className="detail-value">400 N Ashley Dr #1800, Tampa, FL 33602, USA</p>
+            <p className="detail-label">Address</p>
           </div>
         </div>
       </div>

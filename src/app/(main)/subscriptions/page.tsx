@@ -5,7 +5,7 @@ import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
-import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -125,22 +125,15 @@ type Plan = (typeof plansData)[0];
 export default function SubscriptionsPage() {
     const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
     const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
-    const { toast } = useToast();
     const [user, setUser] = useLocalStorage<User | null>('user', null);
     const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
+    const [confirmationOpen, setConfirmationOpen] = useState(false);
 
     const handleChoosePlan = (plan: Plan) => {
         if (!enabledPlans.has(plan.name)) return;
 
         // 2. Logic to block switching from FREE TRIAL to FREE for LIFE
         if (user?.subscriptionPlan === 'FREE TRIAL' && plan.name === 'FREE for LIFE') {
-            // Optional: You can remove the toast and rely solely on the disabled button, 
-            // but a subtle toast is useful for explaining why the click failed.
-            toast({
-                title: 'Action Blocked',
-                description: 'The FREE for LIFE plan is unavailable while you are on a FREE TRIAL.',
-                variant: 'destructive',
-            });
             return;
         }
 
@@ -155,13 +148,9 @@ export default function SubscriptionsPage() {
         const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
         await db.addOrUpdate('users', updatedUser);
         setUser(updatedUser);
-        
-        toast({
-            title: 'Subscription Updated!',
-            description: `You are now on the ${selectedPlan.name} plan.`,
-        });
 
         setSelectedPlan(null);
+        setConfirmationOpen(true);
     };
 
     const getPrice = (price: Plan['price']) => {
@@ -290,6 +279,21 @@ export default function SubscriptionsPage() {
                     </SheetFooter>
                 </SheetContent>
             </Sheet>
+
+            <Dialog open={confirmationOpen} onOpenChange={setConfirmationOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Request Received</DialogTitle>
+                        <DialogDescription>
+                            We have received your request to upgrade your subscription,
+                            Our team will review your request shortly. You’ll receive an email once it’s processed.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button onClick={() => setConfirmationOpen(false)}>OK</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
         </div>
     );
