@@ -15,7 +15,6 @@ import { AppFooter } from "@/components/course-forge/footer";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { usePathname, useRouter } from "next/navigation";
 import { User, UserRole } from "@/types/course";
-import * as db from "@/lib/db";
 
 export default function MainAppLayout({ children }: { children: ReactNode }) {
   const [userRole] = useLocalStorage<UserRole | null>("userRole", null);

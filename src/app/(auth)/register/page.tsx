@@ -9,10 +9,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import * as db from '@/lib/db';
 import { Tenant, User, UserRole } from '@/types/course';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { Loader2 } from 'lucide-react';
+import { apiPost } from '@/lib/api-client';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useRegister } from '@/hooks/use-register';
+import { AppHeader } from '@/components/course-forge/header';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -20,163 +26,192 @@ export default function RegisterPage() {
   const [, setRole] = useLocalStorage<UserRole | null>('userRole', null);
   const [, setUser] = useLocalStorage<User | null>('user', null);
   const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    organizationName: '',
-    subdomain: '',
-    website: '',
+  const RegisterSchema = z.object({
+    firstName: z.string().trim().min(1, 'First name is required').max(50, 'Max 50 characters'),
+    lastName: z.string().trim().min(1, 'Last name is required').max(50, 'Max 50 characters'),
+    email: z.string().trim().email('Invalid email').max(50, 'Max 50 characters'),
+    password: z.string().trim().min(8, 'Min 8 characters').max(50, 'Max 50 characters')
+      .regex(/[A-Z]/, 'Must include an uppercase letter')
+      .regex(/[a-z]/, 'Must include a lowercase letter')
+      .regex(/\d/, 'Must include a number')
+      .regex(/[^A-Za-z0-9]/, 'Must include a special character'),
+    organizationName: z.string().trim().min(1, 'Organization is required').max(100, 'Max 100 characters'),
+    address: z.string().trim().max(250, 'Max 250 characters').optional().or(z.literal('').transform(() => undefined)),
+    zipCode: z.string().trim().min(1, 'Zip code is required').max(10, 'Max 10 characters')
+      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  const form = useForm<z.infer<typeof RegisterSchema>>({
+    resolver: zodResolver(RegisterSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      organizationName: '',
+      address: '',
+      zipCode: '',
+    },
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const registerMutation = useRegister();
+
+  const onSubmit = async (values: z.infer<typeof RegisterSchema>) => {
     setIsLoading(true);
-
-    const { firstName, lastName, email, password, organizationName, subdomain, website } = formData;
-
-    if (!firstName || !lastName || !email || !password || !organizationName || !subdomain) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Fields',
-        description: 'Please fill out all required fields.',
-      });
-      setIsLoading(false);
-      return;
-    }
-
+    setErrors({});
     try {
-      // Create tenant
-      const newTenantId = crypto.randomUUID();
-      const newTenant: Tenant = {
-        id: newTenantId,
-        name: organizationName,
-        status: 'active',
-        billingPlan: 'free',
-        subdomain: subdomain,
-        website: website,
-        primaryContact: { name: `${firstName} ${lastName}`, email: email },
-        secondaryContact: { name: '', email: '' },
-      };
-      await db.addOrUpdate('tenants', newTenant);
-
-      // Create user
-      const newUserId = crypto.randomUUID();
-      const newUser: User = {
-        id: newUserId,
-        tenantId: newTenantId,
-        firstName,
-        lastName,
-        email,
-        password, // In a real app, this should be hashed
-        role: 'Admin',
-        status: 'Active',
-        subscriptionPlan: 'FREE for LIFE',
-      };
-      await db.addOrUpdate('users', newUser);
-      
-      // Log the user in
-      setRole('TENANT');
-      setUser(newUser);
-
-      toast({
-        title: 'Registration Successful',
-        description: `Welcome, ${firstName}! Your organization "${organizationName}" has been created.`,
+      await registerMutation.mutateAsync({
+        ...values,
+        organizationName: values.organizationName,
       });
-
-      router.push('/');
-
-    } catch (error) {
-      console.error('Registration failed:', error);
-      let description = 'An unexpected error occurred. Please try again.';
-      if (error instanceof DOMException && error.name === 'ConstraintError') {
-          description = 'A user with this email address already exists.';
-      }
-      toast({
-        variant: 'destructive',
-        title: 'Registration Failed',
-        description: description,
-      });
+      toast({ title: 'Registration Successful', description: 'You can now log in with your credentials.' });
+      router.push('/login');
     } finally {
       setIsLoading(false);
     }
   };
-  
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="mb-8 flex items-center gap-2">
-         <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
-         <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            SimpliAuthor
-         </h1>
-       </div>
-      <Card className="w-full max-w-2xl">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Create Your Account</CardTitle>
-          <CardDescription>
-            Join SimpliAuthor and start building amazing courses today.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" name="firstName" value={formData.firstName} onChange={handleChange} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" value={formData.password} onChange={handleChange} required />
-            </div>
 
-            <h3 className="text-lg font-semibold border-b pb-2 pt-4">Organization Details</h3>
-            <div className="space-y-2">
-              <Label htmlFor="organizationName">Organization Name</Label>
-              <Input id="organizationName" name="organizationName" value={formData.organizationName} onChange={handleChange} required />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="subdomain">Subdomain</Label>
-                <Input id="subdomain" name="subdomain" value={formData.subdomain} onChange={handleChange} required />
-                {formData.subdomain && <p className="text-xs text-muted-foreground">{formData.subdomain}.simplicreate.com</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="website">Website (Optional)</Label>
-                <Input id="website" name="website" value={formData.website} onChange={handleChange} />
-              </div>
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? 'Creating Account...' : 'Create Account'}
-            </Button>
-          </form>
-        </CardContent>
-        <CardFooter className="justify-center">
+  return (
+    <>
+      <AppHeader />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+        {/* <div className="mb-8 flex items-center gap-2">
+          <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">
+            SimpliAuthor
+          </h1>
+        </div> */}
+        <Card className="w-full max-w-2xl">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Create Your Account</CardTitle>
+            <CardDescription>
+              Join SimpliAuthor and start building amazing courses today.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='required'>First Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="firstName" maxLength={50} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='required'>Last Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="lastName" maxLength={50} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>Email Address</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="email" type="email" maxLength={50} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>Password</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="password" type="password" maxLength={50} />
+                      </FormControl>
+                      <p className="text-xs text-muted-foreground">8-50 chars, include uppercase, lowercase, number, and special character.</p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <h3 className="text-lg font-semibold border-b pb-2 pt-4">Organization Details</h3>
+                <FormField
+                  control={form.control}
+                  name="organizationName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>Organization Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="organizationName" maxLength={100} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Address</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="address" maxLength={250} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='required'>Zipcode</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="zipcode" maxLength={10} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
+                  {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {(isLoading || registerMutation.isPending) ? 'Creating Account...' : 'Create Account'}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+          <CardFooter className="justify-center">
             <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Link href="/login" className="font-semibold text-primary hover:underline">
-                    Log in
-                </Link>
+              Already have an account?{' '}
+              <Link href="/login" className="font-semibold text-primary hover:underline">
+                Log in
+              </Link>
             </p>
-        </CardFooter>
-      </Card>
-    </div>
+          </CardFooter>
+        </Card>
+      </div>
+    </>
+
   );
 }
