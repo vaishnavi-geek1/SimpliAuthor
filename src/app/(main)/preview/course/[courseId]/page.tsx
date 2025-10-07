@@ -93,16 +93,24 @@ function BlockRenderer({ block }: { block: Block }) {
             );
         case 'image':
             return (
-                <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-cover" />
+                <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {block.content.url ? (
+                        <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                    )}
                 </div>
             );
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -111,8 +119,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -120,8 +132,12 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image-text-bottom':
             return (
                 <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -130,16 +146,24 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
         case 'image-text-right':
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -148,8 +172,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
@@ -779,11 +807,11 @@ export default function CoursePreviewPage() {
                         return (
                             <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
                                 <div className="py-4 px-4 flex items-center justify-between">
-                                    <Button variant="secondary" onClick={() => onNav(prev)} disabled={!prev} className="min-w-[220px]">
-                                        ? Previous Lesson
+                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[220px]">
+                                        Previous Lesson
                                     </Button>
                                     <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[220px]">
-                                        {next ? 'Next Lesson ?' : 'Course Complete!'}
+                                        {next ? 'Next Lesson' : 'Course Complete!'}
                                     </Button>
                                 </div>
                             </div>

@@ -10,7 +10,7 @@ import { getLessonById } from '@/store/feature/api/lessons';
 import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+// no Card styling needed here; using simple containers to match course preview
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -27,11 +27,10 @@ import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 function BlockRenderer({ block }: { block: Block }) {
     switch (block.type) {
         case 'title':
-            return <h1 className="text-4xl font-bold text-foreground mb-4">{block.content}</h1>;
+            return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
         case 'text':
-            console.log(block);
             return (
-                <div className="mb-6">
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <TinyMCEEditor
                         tinymceScriptSrc="/tinymce/tinymce.min.js"
                         value={String(block.content || '')}
@@ -52,17 +51,16 @@ function BlockRenderer({ block }: { block: Block }) {
             );
         case 'heading-text':
             return (
-                <div className="mb-6">
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <h2 className="text-3xl font-bold mb-2">{block.content.heading}</h2>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'quote':
             return (
-                <blockquote className="border-l-4 border-primary pl-4 my-6">
-                    <p className="text-xl italic">"{block.content.text}"</p>
-                    <footer className="mt-2 text-base text-muted-foreground">- {block.content.author}</footer>
-                </blockquote>
+                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <p className="text-base">{block.content.text}</p>
+                </div>
             );
         case 'two-column-text':
             return (
@@ -81,22 +79,31 @@ function BlockRenderer({ block }: { block: Block }) {
             );
         case 'summary':
             return (
-                <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-6">
-                    <p>{block.content.summary}</p>
-                </blockquote>
+                <div className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6">
+                    <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
+                    <p className="text-muted-foreground">{block.content.summary}</p>
+                </div>
             );
         case 'image':
             return (
-                <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
+                <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {block.content.url ? (
+                        <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                    )}
                 </div>
             );
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -105,8 +112,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -114,8 +125,12 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image-text-bottom':
             return (
                 <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -124,16 +139,24 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
         case 'image-text-right':
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -142,8 +165,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
@@ -290,12 +317,12 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
     };
 
     return (
-        <Card className="my-8">
-            <CardHeader>
-                <CardTitle>Quiz Time!</CardTitle>
-                <CardDescription>Test your knowledge with the questions below.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
+        <div className="my-8 rounded-lg bg-muted/40 border-l-4 border-amber-500 p-6">
+            <div className="mb-4">
+                <h3 className="text-lg font-semibold">Quiz Time!</h3>
+                <p className="text-sm text-muted-foreground">Test your knowledge with the questions below.</p>
+            </div>
+            <div className="space-y-6">
                 {questions.map((q, index) => (
                     <div key={q.id}>
                         <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
@@ -364,8 +391,8 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                     <Button onClick={handleSubmit} disabled={!allAnswered || submitted}>Check Answers</Button>
                     {submitted && <Button variant="outline" onClick={handleReset}>Try Again</Button>}
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }
 
@@ -420,9 +447,22 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
                         case 'QUIZ': {
                             let questions: any[] = [];
-                            if (Array.isArray(parsed)) questions = parsed;
-                            else if (parsed && typeof parsed === 'object') {
-                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || '' }]
+                            if (Array.isArray(parsed)) {
+                                questions = parsed.map((q: any, idx: number) => ({
+                                    id: q.id || `q-${b.id}-${idx}`,
+                                    question: q.question || '',
+                                    options: q.options || [],
+                                    answer: q.correctAnswer ?? q.answer ?? '',
+                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                }));
+                            } else if (parsed && typeof parsed === 'object') {
+                                questions = [{
+                                    id: `q-${b.id}`,
+                                    questionType: 'single-choice',
+                                    question: parsed.question || '',
+                                    options: parsed.options || [],
+                                    answer: parsed.correctAnswer || parsed.answer || '',
+                                }];
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
