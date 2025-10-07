@@ -64,16 +64,22 @@ export function CourseExplorer() {
   } = useMenu();
 
   const menuMap = React.useMemo(() => {
-    // Map of id -> visible boolean
-    const map = new Map<string, boolean>();
+    // Map of id -> visible flag (boolean | undefined)
+    const map = new Map<string, boolean | undefined>();
     (menuData || []).forEach((m: any) => {
-      map.set(m?.id, !!m?.visible);
+      map.set(m?.id, typeof m?.visible === "boolean" ? m.visible : undefined);
     });
     return map;
   }, [menuData]);
-  const visible = React.useCallback(
-    (id: string) => !menuData || menuMap.get(id) === true,
+
+  const isPresent = React.useCallback(
+    (id: string) => !menuData || menuMap.has(id),
     [menuData, menuMap]
+  );
+
+  const isVisible = React.useCallback(
+    (id: string) => menuMap.get(id) !== false,
+    [menuMap]
   );
 
   const showMenu = true;
@@ -139,65 +145,130 @@ export function CourseExplorer() {
       <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
         Author
       </h3>
-      {visible("courses") && (
-        <Link href="/courses">
+      {isPresent("courses") && (
+        isVisible("courses") ? (
+          <Link href="/courses">
+            <Button
+              variant={getVariant("/courses")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Book className="mr-2 h-4 w-4" />
+              Courses
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/courses")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Book className="mr-2 h-4 w-4" />
             Courses
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("course-templates") && (
-        <Link href="/templates">
+      {isPresent("course-templates") && (
+        isVisible("course-templates") ? (
+          <Link href="/templates">
+            <Button
+              variant={getVariant("/templates")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Library className="mr-2 h-4 w-4" />
+              Course Templates
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/templates")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Library className="mr-2 h-4 w-4" />
             Course Templates
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("lesson-templates") && (
-        <Link href="/lesson-templates">
+      {isPresent("lesson-templates") && (
+        isVisible("lesson-templates") ? (
+          <Link href="/lesson-templates">
+            <Button
+              variant={getVariant("/lesson-templates")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <FilePlus className="mr-2 h-4 w-4" />
+              Lesson Templates
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <FilePlus className="mr-2 h-4 w-4" />
             Lesson Templates
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("assets-library") && (
-        <Link href="/file-library">
+      {isPresent("assets-library") && (
+        isVisible("assets-library") ? (
+          <Link href="/file-library">
+            <Button
+              variant={getVariant("/file-library")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Folder className="mr-2 h-4 w-4" />
+              Asset Library
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/file-library")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Folder className="mr-2 h-4 w-4" />
             Asset Library
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("scorm-generator") && (
-        <Link href="/scorm-creator">
+      {isPresent("scorm-generator") && (
+        isVisible("scorm-generator") ? (
+          <Link href="/scorm-creator">
+            <Button
+              variant={getVariant("/scorm-creator")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <FileArchive className="mr-2 h-4 w-4" />
+              SCORM Generator
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/scorm-creator")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <FileArchive className="mr-2 h-4 w-4" />
             SCORM Generator
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
     </>
   );
@@ -207,65 +278,130 @@ export function CourseExplorer() {
       <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
         Admin
       </h3>
-      {visible("dashboard") && (
-        <Link href={getDashboardPath()}>
+      {isPresent("dashboard") && (
+        isVisible("dashboard") ? (
+          <Link href={getDashboardPath()}>
+            <Button
+              variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              Dashboard
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <LayoutDashboard className="mr-2 h-4 w-4" />
             Dashboard
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("user-management") && (
-        <Link href="/user-management">
+      {isPresent("user-management") && (
+        isVisible("user-management") ? (
+          <Link href="/user-management">
+            <Button
+              variant={getVariant("/user-management")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Users className="mr-2 h-4 w-4" />
+              User Management
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/user-management")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Users className="mr-2 h-4 w-4" />
             User Management
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("organization-details") && (
-        <Link href="/organization-details">
+      {isPresent("organization-details") && (
+        isVisible("organization-details") ? (
+          <Link href="/organization-details">
+            <Button
+              variant={getVariant("/organization-details")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Building className="mr-2 h-4 w-4" />
+              Organization Details
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/organization-details")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Building className="mr-2 h-4 w-4" />
             Organization Details
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("billing") && (
-        <Link href="/subscriptions">
+      {isPresent("billing") && (
+        isVisible("billing") ? (
+          <Link href="/subscriptions">
+            <Button
+              variant={getVariant("/subscriptions")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <CreditCard className="mr-2 h-4 w-4" />
+              Billing
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/subscriptions")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <CreditCard className="mr-2 h-4 w-4" />
             Billing
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
-      {visible("branding") && (
-        <Link href="/branding">
+      {isPresent("branding") && (
+        isVisible("branding") ? (
+          <Link href="/branding">
+            <Button
+              variant={getVariant("/branding")}
+              size="sm"
+              className="w-full justify-start"
+            >
+              <Palette className="mr-2 h-4 w-4" />
+              Branding
+            </Button>
+          </Link>
+        ) : (
           <Button
             variant={getVariant("/branding")}
             size="sm"
             className="w-full justify-start"
+            disabled
           >
             <Palette className="mr-2 h-4 w-4" />
             Branding
+            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
           </Button>
-        </Link>
+        )
       )}
     </>
   );
@@ -288,53 +424,105 @@ export function CourseExplorer() {
       case "SUPER_ADMIN":
         return (
           <>
-            {visible("dashboard") && (
-              <Link href="/super-admin">
+            {isPresent("dashboard") && (
+              isVisible("dashboard") ? (
+                <Link href="/super-admin">
+                  <Button
+                    variant={getVariant("/super-admin")}
+                    size="sm"
+                    className="w-full justify-start"
+                  >
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Dashboard
+                  </Button>
+                </Link>
+              ) : (
                 <Button
                   variant={getVariant("/super-admin")}
                   size="sm"
                   className="w-full justify-start"
+                  disabled
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
+                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
                 </Button>
-              </Link>
+              )
             )}
-            {visible("client-management") && (
-              <Link href="/client-management">
+            {isPresent("client-management") && (
+              isVisible("client-management") ? (
+                <Link href="/client-management">
+                  <Button
+                    variant={getVariant("/client-management")}
+                    size="sm"
+                    className="w-full justify-start"
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    Client Management
+                  </Button>
+                </Link>
+              ) : (
                 <Button
                   variant={getVariant("/client-management")}
                   size="sm"
                   className="w-full justify-start"
+                  disabled
                 >
                   <Users className="mr-2 h-4 w-4" />
                   Client Management
+                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
                 </Button>
-              </Link>
+              )
             )}
-            {visible("approvals") && (
-              <Link href="/approvals">
+            {isPresent("approvals") && (
+              isVisible("approvals") ? (
+                <Link href="/approvals">
+                  <Button
+                    variant={getVariant("/approvals")}
+                    size="sm"
+                    className="w-full justify-start"
+                  >
+                    <CheckSquare className="mr-2 h-4 w-4" />
+                    Approvals
+                  </Button>
+                </Link>
+              ) : (
                 <Button
                   variant={getVariant("/approvals")}
                   size="sm"
                   className="w-full justify-start"
+                  disabled
                 >
                   <CheckSquare className="mr-2 h-4 w-4" />
                   Approvals
+                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
                 </Button>
-              </Link>
+              )
             )}
-            {visible("user-management") && (
-              <Link href="/user-management">
+            {isPresent("user-management") && (
+              isVisible("user-management") ? (
+                <Link href="/user-management">
+                  <Button
+                    variant={getVariant("/user-management")}
+                    size="sm"
+                    className="w-full justify-start"
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    User Management
+                  </Button>
+                </Link>
+              ) : (
                 <Button
                   variant={getVariant("/user-management")}
                   size="sm"
                   className="w-full justify-start"
+                  disabled
                 >
                   <Users className="mr-2 h-4 w-4" />
                   User Management
+                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
                 </Button>
-              </Link>
+              )
             )}
           </>
         );
@@ -349,7 +537,7 @@ export function CourseExplorer() {
       case "AUTHOR":
         return (
           <>
-            {visible("dashboard") && (
+            {isPresent("dashboard") && (
               <Link href={getDashboardPath()}>
                 <Button
                   variant={
@@ -360,6 +548,9 @@ export function CourseExplorer() {
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
+                  {!isVisible("dashboard") && (
+                    <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                  )}
                 </Button>
               </Link>
             )}
