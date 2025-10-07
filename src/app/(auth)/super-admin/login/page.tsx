@@ -153,14 +153,14 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center mt-4">
-              <Link href="#" className="text-sm underline">
+              <Link href="#" className="text-sm underline" target="_blank" rel="noopener noreferrer">
                 Trouble logging in?
               </Link>
             </div>
 
             <div className="text-center mt-6 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/contact" className="underline">
+              <Link href="/contact" className="underline" target="_blank" rel="noopener noreferrer">
                 Contact Us
               </Link>
             </div>
@@ -178,11 +178,13 @@ export default function LoginPage() {
           <p className="text-sm">
             © Copyright 2024 SimpliCreate |
             {" "}
-             <Link href="/privacy" className="underline">
+             <Link href="/privacy" className="underline" target="_blank">
                Privacy Policy
-            </Link>{" "}
+            </Link>
+            <a href="/privacy" className="mx-2 underline hover:text-foreground" target="_blank">Privacy Policy</a>
+            {" "}
             |{" "}
-            <Link href="/contact" className="underline">
+            <Link href="/contact" className="underline" target="_blank">
               Contact Us
             </Link>
           </p>
