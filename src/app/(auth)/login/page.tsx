@@ -194,7 +194,7 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
-            © Copyright 2025 SimpliCreate |{" "}
+            © Copyright 2025 SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}
