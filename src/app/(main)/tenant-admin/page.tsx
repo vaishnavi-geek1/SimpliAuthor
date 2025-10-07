@@ -1,7 +1,52 @@
+"use client";
+
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Building, Settings, Palette } from 'lucide-react';
 
+type DashboardCard = {
+  href: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  comingSoon?: boolean;
+};
+
 export default function TenantAdminDashboard() {
+  const cards: DashboardCard[] = [
+    {
+      href: '/user-management',
+      title: 'User Management',
+      description: 'Invite, remove, and manage roles for users within your organization.',
+      icon: (
+        <div className="rounded-full bg-primary/10 p-3">
+          <Users className="h-6 w-6 text-primary" />
+        </div>
+      ),
+    },
+    {
+      href: '/organization-settings',
+      title: 'Organization Settings',
+      description: 'Configure SSO, manage billing, and view usage analytics for your organization.',
+      icon: (
+        <div className="rounded-full bg-primary/10 p-3">
+          <Building className="h-6 w-6 text-primary" />
+        </div>
+      ),
+      comingSoon: true,
+    },
+    {
+      href: '/branding',
+      title: 'Branding',
+      description: "Customize the look and feel of the application to match your organization's brand.",
+      icon: (
+        <div className="rounded-full bg-primary/10 p-3">
+          <Palette className="h-6 w-6 text-primary" />
+        </div>
+      ),
+      comingSoon: true,
+    },
+  ];
   return (
     <div className="container mx-auto p-4 md:p-8">
       <div className="text-center mb-12">
@@ -14,45 +59,35 @@ export default function TenantAdminDashboard() {
       </div>
 
       <div className="grid gap-8 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Users className="h-6 w-6 text-primary" />
+        {cards.map(({ href, title, description, icon, comingSoon }) => {
+          const disabledClasses = comingSoon ? 'opacity-50 pointer-events-none cursor-not-allowed' : '';
+          const card = (
+            <Card className={`transform transition-transform duration-300 hover:scale-105 hover:shadow-xl ${disabledClasses}`}>
+              <CardHeader className="flex-row items-center gap-4">
+                {icon}
+                <CardTitle>
+                  {title}
+                  {comingSoon ? <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">Coming soon</span> : null}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CardDescription>{description}</CardDescription>
+              </CardContent>
+            </Card>
+          );
+
+          return (
+            <div key={title} className="group">
+              {comingSoon ? (
+                card
+              ) : (
+                <Link href={href} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+                  {card}
+                </Link>
+              )}
             </div>
-            <CardTitle>User Management</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CardDescription>
-              Invite, remove, and manage roles for users within your organization.
-            </CardDescription>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Building className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle>Organization Settings</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CardDescription>
-              Configure SSO, manage billing, and view usage analytics for your organization.
-            </CardDescription>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Palette className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle>Branding</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CardDescription>
-             Customize the look and feel of the application to match your organization's brand.
-            </CardDescription>
-          </CardContent>
-        </Card>
+          );
+        })}
       </div>
     </div>
   );

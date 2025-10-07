@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tenant, User, UserRole } from '@/types/course';
@@ -40,7 +41,7 @@ export default function RegisterPage() {
       .regex(/[^A-Za-z0-9]/, 'Must include a special character'),
     organizationName: z.string().trim().min(1, 'Organization is required').max(100, 'Max 100 characters'),
     address: z.string().trim().max(250, 'Max 250 characters').optional().or(z.literal('').transform(() => undefined)),
-    zipCode: z.string().trim().min(1, 'Zip code is required').max(10, 'Max 10 characters')
+    zipCode: z.string().trim().min(1, 'Zip code is required').max(5, 'Max 5 characters')
       .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
   });
 
@@ -172,13 +173,13 @@ export default function RegisterPage() {
                     control={form.control}
                     name="address"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="address" maxLength={250} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                  <FormItem>
+                    <FormLabel>Address</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} id="address" maxLength={250} rows={3} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                     )}
                   />
                   <FormField
