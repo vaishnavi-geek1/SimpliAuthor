@@ -171,7 +171,7 @@ export default function ScormCreatorPage() {
                 </h1>
                 {/* 3. UPDATED: Heading description reflects new allowed list */}
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Instantly convert your documents (PDF, PPTX, DOCX, MP4) into a SCORM 1.2-compliant course.
+                    Instantly convert your documents (PDF, PPTX, DOCX, MP4) into a SCORM compliant course.
                 </p>
             </div>
 

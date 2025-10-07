@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { registerUser } from '@/lib/users';
 // 1. IMPORT ZOD
 import { z } from 'zod';
 
@@ -96,6 +97,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [allTenants, setAllTenants] = useState<Map<string, string>>(new Map());
     // 3. ADD PASSWORD ERROR STATE
     const [passwordError, setPasswordError] = useState<string | null>(null);
+    const [phoneError, setPhoneError] = useState<string | null>(null);
 
     const { toast } = useToast();
 
@@ -143,15 +145,29 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         if (field === 'password') {
             setPasswordError(null); // Clear error on change
         }
+        if (field === 'phone') {
+            setPhoneError(null);
+        }
     };
 
     const handleUserSheetSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError(null);
+        setPhoneError(null);
 
         if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
             toast({ variant: 'destructive', title: "Missing Fields", description: "Please fill out all required fields." });
             return;
+        }
+
+        // Validate phone if provided (require 10–15 digits after stripping formatting)
+        if (userFormData.phone) {
+            const digitsOnly = String(userFormData.phone).replace(/\D/g, '');
+            if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+                setPhoneError('Enter a valid phone number (10–15 digits).');
+                toast({ variant: 'destructive', title: 'Invalid Phone Number', description: 'Please enter a valid phone number with 10–15 digits.' });
+                return;
+            }
         }
 
         // 4. VALIDATE PASSWORD BEFORE SUBMISSION
@@ -189,10 +205,28 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
 
         if (userSheetState.mode === 'add') {
-            await db.addOrUpdate('users', {
-                id: crypto.randomUUID(),
-                ...userData
-            } as User);
+            // Try backend registration first; fall back to local DB on failure
+            try {
+                const orgName = (userFormData.tenantId && allTenants.get(userFormData.tenantId)) || 'Organization';
+                await registerUser({
+                    email: userFormData.email,
+                    password: userFormData.password || '',
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    organizationName: orgName,
+                    address: '',
+                    zipCode: ''
+                });
+            } catch (e: any) {
+                if (e && e.status === 401) {
+                    toast({ variant: 'destructive', title: 'Unauthorized', description: 'Your session is not authorized. Please log in and try again.' });
+                }
+                // Fallback to local storage if API fails or is unavailable
+                await db.addOrUpdate('users', {
+                    id: crypto.randomUUID(),
+                    ...userData
+                } as User);
+            }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
             await db.addOrUpdate('users', {
@@ -371,7 +405,10 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-phone">Phone Number</Label>
-                            <Input id="user-phone" value={userFormData.phone || ''} onChange={e => handleUserFormChange('phone', e.target.value)} />
+                            <Input id="user-phone" value={userFormData.phone || ''} onChange={e => handleUserFormChange('phone', e.target.value)} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            {phoneError && (
+                                <p className="text-sm text-destructive mt-1">{phoneError}</p>
+                            )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">

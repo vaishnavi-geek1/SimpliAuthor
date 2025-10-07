@@ -72,7 +72,7 @@ export default function LoginPage() {
     try {
       const res: any = await login.mutateAsync(data);
 
-      const token = res?.data?.token;
+      const token = res?.data?.token || res?.data?.accessToken;
       const role = res?.data?.user?.role as UserRole;
 
       if (token) {
