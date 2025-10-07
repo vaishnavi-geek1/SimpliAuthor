@@ -111,6 +111,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
@@ -638,12 +646,23 @@ function BlockEditor({
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
+  const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
+  const confirmGenerateRef = useRef<null | (() => Promise<void>)>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleGenerateText = async (
     targetField: "text" | "column1" | "column2" | "column3" = "text"
   ) => {
+    const wc = Number(wordCount || 0);
+    if (!wc || isNaN(wc) || wc < 1) {
+      toast({ variant: "destructive", title: "Invalid Word Count", description: "Approximate Word Count must be at least 1." });
+      return;
+    }
+    if (wc > 100) {
+      toast({ variant: "destructive", title: "Too Many Words", description: "Maximum allowed word count is 100." });
+      return;
+    }
     if (!aiPrompt) {
       toast({
         variant: "destructive",
@@ -655,7 +674,7 @@ function BlockEditor({
     setIsLoading(true);
     try {
       const result = await generateAiText({
-        prompt: `${aiPrompt} in ${wordCount} words`,
+        prompt: `${aiPrompt} in ${wc} words`,
         context: aiPrompt,
       });
 
@@ -683,6 +702,18 @@ function BlockEditor({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleGenerateWithConfirm = (targetField: "text" | "column1" | "column2" | "column3" = "text") => {
+    if (block.type === "text") {
+      const existing = (block.content || "").toString().trim();
+      if (existing.length > 0) {
+        confirmGenerateRef.current = () => handleGenerateText(targetField);
+        setConfirmReplaceOpen(true);
+        return;
+      }
+    }
+    void handleGenerateText(targetField);
   };
 
   const handleSuggestQuiz = async () => {
@@ -768,8 +799,9 @@ function BlockEditor({
       //   prompt: textContent,
       //   context: textContent,
       // });
+      // Enforce max word count of 500 for summaries
       const result = await generateAiText({
-        prompt: textContent,
+        prompt: `${textContent} in 500 words`,
         context: textContent,
       });
       onBlockUpdate({ ...block, content: { summary: result.summary } });
@@ -1095,18 +1127,20 @@ function BlockEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-word-count">Approximate Word Count</Label>
+                <Label htmlFor="ai-word-count">Approximate Word Count <span className="float-right text-xs text-muted-foreground mt-1">Max 100 words.</span></Label>
                 <Input
                   id="ai-word-count"
                   type="number"
                   value={wordCount}
-                  onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
-                  placeholder="e.g., 150"
+                  min={1}
+                  max={100}
+                  onChange={(e) => setWordCount(Number(e.target.value))}
+                  placeholder="e.g., 100"
                 />
               </div>
 
               <Button
-                onClick={() => handleGenerateText()}
+                onClick={() => handleGenerateWithConfirm()}
                 disabled={isLoading}
                 className="w-full"
               >
@@ -1168,7 +1202,7 @@ function BlockEditor({
                 />
               </div>
               <Button
-                onClick={() => handleGenerateText("text")}
+                onClick={() => handleGenerateWithConfirm("text")}
                 disabled={isLoading}
                 className="w-full"
               >
@@ -1297,7 +1331,7 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="summary-content">Summary</Label>
+              <Label htmlFor="summary-content">Summary <span className="float-right text-xs text-muted-foreground">{(block.content?.summary || '').length} / 500</span></Label>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}
@@ -1309,6 +1343,7 @@ function BlockEditor({
                 }
                 rows={5}
                 className="italic"
+                maxLength={500}
               />
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
@@ -1744,6 +1779,20 @@ function BlockEditor({
         </div>
       )}
       {block && renderEditor()}
+      <Dialog open={confirmReplaceOpen} onOpenChange={setConfirmReplaceOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Replace Existing Content?</DialogTitle>
+            <DialogDescription>
+              This will replace all your existing content available in text block. Click OK to proceed.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmReplaceOpen(false)}>Cancel</Button>
+            <Button onClick={async () => { setConfirmReplaceOpen(false); if (confirmGenerateRef.current) { await confirmGenerateRef.current(); } }}>OK</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

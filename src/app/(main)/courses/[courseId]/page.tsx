@@ -613,6 +613,9 @@ export default function CourseDetailPage() {
                             <div className="space-y-4">
                                 <Label htmlFor="item-description">
                                     Description
+                                    <span className={`float-right text-sm ${newItemDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                        {newItemDescription.length} / 2000
+                                    </span>
                                 </Label>
                                 <Textarea
                                     id="item-description"
@@ -620,6 +623,7 @@ export default function CourseDetailPage() {
                                     onChange={(e) => setNewItemDescription(e.target.value)}
                                     placeholder="A brief summary of your course."
                                     rows={3}
+                                    maxLength={2000}
                                 />
                             </div>
                         )}
