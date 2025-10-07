@@ -25,7 +25,7 @@ export function useRegister() {
   return useMutation({
     mutationKey: ["auth", "register"],
     mutationFn: async (payload: RegisterRequest) => {
-      const res = await apiPost<RegisterResponse>("/users/register", payload);
+      const res = await apiPost<RegisterResponse>("/users/tenant-registration", payload);
       return res;
     },
   });
