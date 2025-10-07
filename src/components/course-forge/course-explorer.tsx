@@ -84,6 +84,8 @@ export function CourseExplorer() {
 
   const showMenu = true;
 
+  console.log(user)
+
   // Small logger
   useEffect(() => {
     console.log("[Sidebar] accessCheck", {

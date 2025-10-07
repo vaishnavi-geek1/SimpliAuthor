@@ -84,6 +84,7 @@ export default function LoginPage() {
         setRole(role);
       }
       if (res?.data?.user) {
+        console.log("User data from login response:", res.data);
         setUser({
           id: res.data.user.id,
           tenantId: res.data.workspaces?.[0]?.workspaceId,
@@ -93,9 +94,9 @@ export default function LoginPage() {
           role: res.data.workspaces?.[0]?.role,
           status: "Active",
           subscriptionPlan:
-            res.data.workspaces?.[0]?.subscriptionPlan === "FREEMIUM"
+            res.data.workspaces?.[0]?.workspaceType === "FREEMIUM"
               ? "FREE for LIFE"
-              : res.data.workspaces?.[0]?.subscriptionPlan,
+              : res.data.workspaces?.[0]?.workspaceType,
         });
       }
 
@@ -193,12 +194,12 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
-            © Copyright 2025 SimpliAuthor |{" "}
-            <Link href="/privacy" className="underline">
+            © Copyright 2025 SimpliCreate |{" "}
+            <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}
             |{" "}
-            <Link href="/contact" className="underline">
+            <Link href="/contact" className="underline" target="_blank">
               Contact Us
             </Link>
           </p>

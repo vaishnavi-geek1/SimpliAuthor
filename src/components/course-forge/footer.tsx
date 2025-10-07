@@ -7,9 +7,9 @@ export function AppFooter() {
             <p className="text-center">
               © Copyright 2025 <span className="text-foreground">SimpliAuthor</span>
               {' '}
-              <a href="/privacy" className="mx-2 underline hover:text-foreground">Privacy Policy</a>
+              <a href="/privacy" className="mx-2 underline hover:text-foreground" target="_blank">Privacy Policy</a>
               |
-              <a href="/contact" className="ml-2 underline hover:text-foreground">Contact Us</a>
+              <a href="/contact" className="ml-2 underline hover:text-foreground"  target="_blank">Contact Us</a>
               {' '}
               <span className="ml-4">Powered by <a href="#" className="underline hover:text-foreground">SimpliAuthor</a></span>
             </p>
