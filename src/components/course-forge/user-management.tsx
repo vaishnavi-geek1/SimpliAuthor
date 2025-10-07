@@ -293,7 +293,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
                         <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
                     </div>
-                    <Button onClick={() => openUserSheet('add')}>
+                    <Button onClick={() => openUserSheet('add')} variant={'secondary'} >
                         <PlusCircle className="mr-2 h-4 w-4" /> New User
                     </Button>
                 </div>
@@ -304,7 +304,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     <Users className="h-12 w-12 text-muted-foreground" />
                     <h2 className="text-xl font-semibold mt-4">No Users Found</h2>
                     <p className="text-muted-foreground mt-2">Get started by creating the first user.</p>
-                    <Button className="mt-4" onClick={() => openUserSheet('add')}>
+                    <Button className="mt-4" onClick={() => openUserSheet('add')} variant={'secondary'}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Create User
                     </Button>
                 </div>

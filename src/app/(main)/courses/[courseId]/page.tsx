@@ -495,7 +495,7 @@ export default function CourseDetailPage() {
                     Course Content
                     <span className="text-lg font-normal text-muted-foreground">({modules.length} {modules.length === 1 ? 'Module' : 'Modules'})</span>
                 </h2>
-                <Button onClick={() => openSheet('add-module')}>
+                <Button onClick={() => openSheet('add-module')} variant={'secondary'}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     New Module
                 </Button>
@@ -815,6 +815,7 @@ export default function CourseDetailPage() {
                             <Button
                                 type="submit"
                                 disabled={isGenerating || newItemTitle.length > MAX_TITLE_LENGTH}
+                                variant={'secondary'}
                             >
                                 {isGenerating ? 'Generating...' : (sheetState.type?.startsWith('add') ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add') : 'Save Changes')}
                             </Button>
