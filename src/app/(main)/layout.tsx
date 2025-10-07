@@ -31,7 +31,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 overflow-hidden">
           <Skeleton className="hidden w-64 border-r md:block" />
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex-1 min-h-0 overflow-auto">
+            <div className="flex flex-col flex-1 min-h-0 overflow-auto">
               <div className="p-8">
                 <Skeleton className="h-[600px] w-full rounded-lg" />
               </div>
@@ -54,7 +54,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
             </SidebarContent>
           </Sidebar>
           <SidebarInset className="flex min-h-0 flex-col">
-            <div className="flex-1 min-h-0 overflow-auto">
+            <div className="flex flex-col flex-1 min-h-0 overflow-auto">
               <main className="flex-1">{children}</main>
               <AppFooter />
             </div>
