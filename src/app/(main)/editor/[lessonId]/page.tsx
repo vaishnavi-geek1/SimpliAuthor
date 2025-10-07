@@ -1872,12 +1872,45 @@ export default function EditorPage() {
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
-        // Only one Title block by default
+        // Default set of blocks for a new/empty lesson
         normalizedBlocks = [
           {
             id: `blk-${crypto.randomUUID()}`,
             type: "title",
             content: "Lesson Title",
+          } as Block,
+          {
+            id: `blk-${crypto.randomUUID()}`,
+            type: "text",
+            content: "Lesson Text",
+          } as Block,
+          {
+            id: `blk-${crypto.randomUUID()}`,
+            type: "image",
+            content: { url: "", alt: "Placeholder image" },
+          } as Block,
+          {
+            id: `blk-${crypto.randomUUID()}`,
+            type: "video",
+            content: { url: "", title: "" },
+          } as Block,
+          {
+            id: `blk-${crypto.randomUUID()}`,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                questionType: "single-choice",
+                question: "Your new question here",
+                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+                answer: "Option 1",
+              },
+            ],
+          } as any,
+          {
+            id: `blk-${crypto.randomUUID()}`,
+            type: "summary",
+            content: { summary: "This is a summary block. Summarize the key takeaways." },
           } as Block,
         ];
       } else {
@@ -2563,7 +2596,11 @@ export default function EditorPage() {
           <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button>
-          <Button size="sm" onClick={handleSave}>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            disabled={saveBlocksMutation.isPending || updateBlocksMutation.isPending}
+          >
             <Save className="mr-2 h-4 w-4" /> Save
           </Button>
         </div>
