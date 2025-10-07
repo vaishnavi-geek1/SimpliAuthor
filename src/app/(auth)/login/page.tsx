@@ -195,11 +195,11 @@ export default function LoginPage() {
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
             © Copyright 2024 SimpliCreate |{" "}
-            <Link href="/privacy" className="underline">
+            <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}
             |{" "}
-            <Link href="/contact" className="underline">
+            <Link href="/contact" className="underline" target="_blank">
               Contact Us
             </Link>
           </p>
