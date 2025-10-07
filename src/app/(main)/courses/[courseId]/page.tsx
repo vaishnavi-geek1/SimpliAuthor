@@ -633,7 +633,7 @@ export default function CourseDetailPage() {
                                 <div className="flex items-center gap-4">
                                     <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                                         {newItemProfileImage ? (
-                                            <Image src={newItemProfileImage} alt="Course profile image" width={96} height={96} className="object-cover" />
+                                            <Image src={ newItemProfileImage.startsWith("/api/") ? API_BASE_URL + newItemProfileImage : newItemProfileImage} alt="Course profile image" width={96} height={96} className="object-cover" />
                                         ) : (
                                             <ImageIcon className="w-8 h-8 text-muted-foreground" />
                                         )}
