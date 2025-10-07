@@ -1,10 +1,12 @@
 import React from 'react';
 import './ContactUsPage.css'; 
 import { AppFooter } from '@/components/course-forge/footer';
+import { AppHeader } from '@/components/course-forge/header';
 
 const ContactUsPage: React.FC = () => {
   return (
     <>
+    <AppHeader/>
      <div className="contact-info-page-container">
       <div className="contact-info-wrapper">
         <h1 className="contact-info-main-title">Contact Information</h1>
