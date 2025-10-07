@@ -142,9 +142,11 @@ export function CourseExplorer() {
 
   const renderAuthorNav = () => (
     <>
-      <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-        Author
-      </h3>
+      {!isFreeUser && (
+        <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+          Author
+        </h3>
+      )}
       {isPresent("courses") && (
         isVisible("courses") ? (
           <Link href="/courses">
@@ -275,9 +277,11 @@ export function CourseExplorer() {
 
   const renderTenantAdminNav = (): React.ReactNode => (
     <>
-      <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-        Admin
-      </h3>
+      {!isFreeUser && (
+        <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+          Admin
+        </h3>
+      )}
       {isPresent("dashboard") && (
         isVisible("dashboard") ? (
           <Link href={getDashboardPath()}>
@@ -407,6 +411,10 @@ export function CourseExplorer() {
   );
 
   const getDashboardPath = () => {
+    // For free workspaces, always point Dashboard to SCORM Creator
+    if (isFreeUser) {
+      return "/scorm-creator";
+    }
     switch (userRole) {
       case "AUTHOR":
         return "/author";
@@ -530,7 +538,7 @@ export function CourseExplorer() {
         return (
           <>
             {renderTenantAdminNav()}
-            <Separator className="my-2" />
+            {!isFreeUser && <Separator className="my-2" />}
             {renderAuthorNav()}
           </>
         );
