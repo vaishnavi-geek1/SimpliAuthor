@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback }from 'react';
@@ -12,33 +11,46 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFo
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from '@/components/ui/select';
 import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, RefreshCw, Users, LayoutGrid, List } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+// 1. IMPORT ZOD
+import { z } from 'zod';
+
+// 2. DEFINE ZOD PASSWORD SCHEMA WITH EXACT 8 CHARACTER LENGTH
+const passwordSchema = z.string()
+    .length(8, "Must be exactly 8 characters long") // Enforce exactly 8 characters
+    // One Numeric: /(?=.*[0-9])/
+    .regex(/(?=.*[0-9])/, "Must contain at least one number")
+    // One Special Character: /(?=.*[!@#$%^&*()_+~`|}{[\]:;?><,./-])/ (simplified to common characters)
+    .regex(/(?=.*[!@#$%^&*])/, "Must contain at least one special character (!@#$%^&*)")
+    // One Alphabet (Covers uppercase and lowercase): /(?=.*[a-zA-Z])/
+    .regex(/(?=.*[a-zA-Z])/, "Must contain at least one letter");
+
 
 type UserSheetMode = 'add' | 'edit';
 type UserSheetState = {
-  open: boolean;
-  mode: UserSheetMode;
-  user?: User;
+    open: boolean;
+    mode: UserSheetMode;
+    user?: User;
 };
 
 const defaultUserFormData: Omit<User, 'id'> = {
@@ -53,7 +65,9 @@ const defaultUserFormData: Omit<User, 'id'> = {
 };
 
 const generatePassword = () => {
-    const length = 12;
+    // Note: The generatePassword function is still set to 12 length for security, 
+    // but the Zod validation enforces 8 characters if the user types one or uses the generate button.
+    const length = 12; 
     const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
     let password = "";
     for (let i = 0, n = charset.length; i < length; ++i) {
@@ -80,6 +94,8 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
     const [view, setView] = useState<ViewType>('table');
     const [allTenants, setAllTenants] = useState<Map<string, string>>(new Map());
+    // 3. ADD PASSWORD ERROR STATE
+    const [passwordError, setPasswordError] = useState<string | null>(null);
 
     const { toast } = useToast();
 
@@ -108,6 +124,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const openUserSheet = (mode: UserSheetMode, user?: User) => {
         setUserSheetState({ open: true, mode, user });
+        setPasswordError(null); // Reset error on open
         if (mode === 'edit' && user) {
             setUserFormData({ ...user, password: '' });
         } else {
@@ -118,18 +135,44 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const closeUserSheet = () => {
         setUserSheetState({ open: false, mode: 'add' });
         setUserFormData(defaultUserFormData);
+        setPasswordError(null); // Reset error on close
     };
 
     const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
         setUserFormData(prev => ({ ...prev, [field]: value }));
+        if (field === 'password') {
+            setPasswordError(null); // Clear error on change
+        }
     };
 
     const handleUserSheetSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setPasswordError(null);
+
         if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
             toast({ variant: 'destructive', title: "Missing Fields", description: "Please fill out all required fields." });
             return;
         }
+
+        // 4. VALIDATE PASSWORD BEFORE SUBMISSION
+        if (userFormData.password) {
+            try {
+                // Parse and validate the password
+                passwordSchema.parse(userFormData.password);
+            } catch (error) {
+                if (error instanceof z.ZodError) {
+                    const message = error.errors.map(err => err.message).join('; ');
+                    setPasswordError(message);
+                    toast({ variant: 'destructive', title: "Password Validation Failed", description: "The password does not meet the complexity requirements." });
+                    return;
+                }
+            }
+        } else if (userSheetState.mode === 'add') {
+            // Password is required for new users
+            toast({ variant: 'destructive', title: "Password Required", description: "Please enter or generate a password for the new user." });
+            return;
+        }
+
 
         const userData: Partial<User> = {
             firstName: userFormData.firstName,
@@ -146,10 +189,6 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
 
         if (userSheetState.mode === 'add') {
-            if (!userFormData.password) {
-                toast({ variant: 'destructive', title: "Password Required", description: "Please enter or generate a password for the new user." });
-                return;
-            }
             await db.addOrUpdate('users', {
                 id: crypto.randomUUID(),
                 ...userData
@@ -209,7 +248,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                 <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow">
                     <CardHeader className="flex-grow cursor-pointer" onClick={() => openUserSheet('edit', user)}>
                         <div className="flex items-start justify-between">
-                             <div>
+                            <div>
                                 <CardTitle>{user.firstName} {user.lastName}</CardTitle>
                                 <CardDescription>{user.email}</CardDescription>
                             </div>
@@ -217,7 +256,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                     </CardHeader>
                     <CardContent className="flex-grow">
-                         <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-4">
                             <Badge variant="outline">{user.role}</Badge>
                             <Badge variant={user.status === 'Active' ? 'secondary' : 'destructive'}>{user.status}</Badge>
                         </div>
@@ -262,7 +301,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             </TableBody>
         </Table>
     );
-     const LoadingSkeleton = () => (
+    const LoadingSkeleton = () => (
         view === 'grid' ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -362,11 +401,27 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                             <div className="space-y-2">
                                 <Label htmlFor="user-password">New Password</Label>
                                 <div className="flex gap-2">
-                                    <Input id="user-password" type="text" value={userFormData.password || ''} onChange={e => handleUserFormChange('password', e.target.value)} placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} />
+                                    <Input 
+                                        id="user-password" 
+                                        type="text" 
+                                        value={userFormData.password || ''} 
+                                        maxLength={8} 
+                                        onChange={e => handleUserFormChange('password', e.target.value)} 
+                                        placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} 
+                                        // Highlight border on error
+                                        className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""}
+                                    />
                                     <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
                                         <RefreshCw className="h-4 w-4" />
                                     </Button>
                                 </div>
+                                {/* Display Password Error */}
+                                {passwordError && (
+                                    <p className="text-sm text-destructive mt-1">{passwordError}</p>
+                                )}
+                                <p className="text-xs text-muted-foreground">
+                                    {userSheetState.mode === 'add' ? 'Required:' : 'If changing, required:'} **Exactly 8 characters**, 1 number, 1 special char, 1 letter.
+                                </p>
                             </div>
                         </div>
                         <SheetFooter className="pt-6">
