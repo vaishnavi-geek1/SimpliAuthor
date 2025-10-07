@@ -19,6 +19,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRegister } from '@/hooks/use-register';
 import { AppHeader } from '@/components/course-forge/header';
+import { AppFooter } from '@/components/course-forge/footer';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -210,7 +211,9 @@ export default function RegisterPage() {
             </p>
           </CardFooter>
         </Card>
+        
       </div>
+      <AppFooter />
     </>
 
   );
