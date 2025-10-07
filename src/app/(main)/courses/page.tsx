@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import { Course, Template, User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -126,12 +125,9 @@ export default function CoursesPage() {
     setCourses(mapped);
     setLoading(infinite.isLoading);
   }, [infinite.data, infinite.isLoading]);
+  // TODO: Load templates from API later
   useEffect(() => {
-    // Load templates locally (unchanged)
-    (async () => {
-      const templatesData = await db.getAll('templates');
-      setTemplates(templatesData.filter(t => t.type === 'course'));
-    })();
+    setTemplates([]);
   }, []);
 
   const { filteredCourses, uniqueLanguages, uniqueCreators } = useMemo<{
@@ -222,26 +218,6 @@ export default function CoursesPage() {
         profileImageFile: profileImageFileRef.current,
       });
       toast({ title: 'Course Created', description: `"${newCourseTitle}" has been created.` });
-    } catch (err) {
-      // Fallback to local creation for demo
-      const now = new Date().toISOString();
-      const createdBy = `${user.firstName} ${user.lastName}`;
-      const newCourse: Course = {
-        id: crypto.randomUUID(),
-        title: newCourseTitle,
-        description: newCourseDescription,
-        modules: [],
-        status: 'active',
-        tenantId: user.tenantId,
-        language: newCourseLanguage,
-        createdAt: now,
-        updatedAt: now,
-        createdBy,
-        updatedBy: createdBy,
-        profileImage: newCourseProfileImage,
-      };
-      await db.addOrUpdate('courses', newCourse);
-      toast({ title: 'Course Created (local)', description: `"${newCourse.title}" has been created locally.` });
     } finally {
       infinite.refetch();
       setIsSheetOpen(false);
@@ -264,16 +240,9 @@ export default function CoursesPage() {
         toast({ variant: 'destructive', title: 'Delete', description: 'First delete module to delete course' });
         return;
       }
-    } catch (e) {
-      // If the count check fails, proceed with deletion attempts below
-    }
+    } catch (e) {}
 
-    try {
-      await deleteCourseMutation.mutateAsync(courseToDelete.id);
-    } catch (e) {
-      // Fallback to local deletion if API not available
-      try { await db.deleteCoursePermanently(courseToDelete.id); } catch { }
-    }
+    await deleteCourseMutation.mutateAsync(courseToDelete.id);
     toast({
       title: 'Course Deleted',
       description: `"${courseToDelete.title}" has been permanently deleted.`,
@@ -320,12 +289,7 @@ export default function CoursesPage() {
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({ title: "Cloning Course...", description: "This may take a moment." });
-      try {
-        await cloneCourseMutation.mutateAsync(courseId);
-      } catch (e) {
-        // Fallback to local clone for legacy/demo
-        await db.cloneCourse(courseId);
-      }
+      await cloneCourseMutation.mutateAsync(courseId);
       toast({ title: "Course Cloned!", description: "A copy of the course has been created." });
       infinite.refetch();
     } catch (error) {
@@ -335,15 +299,7 @@ export default function CoursesPage() {
   }
 
   const handleSaveAsTemplate = async (courseId: string) => {
-    try {
-      toast({ title: "Saving as Template...", description: "This may take a moment." });
-      await db.saveCourseAsTemplate(courseId);
-      toast({ title: "Template Saved!", description: "The course has been saved as a new template." });
-      infinite.refetch();
-    } catch (error) {
-      console.error("Failed to save as template:", error);
-      toast({ variant: "destructive", title: "Save Failed", description: "Could not save the course as a template." });
-    }
+    toast({ variant: "destructive", title: "Not Implemented", description: "Saving as template will be available soon." });
   }
 
   // --- UPDATED: Image Upload Handler with Validation ---

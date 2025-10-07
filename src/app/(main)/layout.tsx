@@ -13,7 +13,7 @@ import { seedData } from "@/lib/db";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppFooter } from "@/components/course-forge/footer";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { User, UserRole } from "@/types/course";
 import * as db from "@/lib/db";
 
@@ -21,6 +21,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const [userRole] = useLocalStorage<UserRole | null>("userRole", null);
   const [user] = useLocalStorage<User | null>("user", null);
   const router = useRouter();
+  const pathname = usePathname();
 
   if (!userRole || !user) {
     return (
@@ -42,6 +43,17 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  // Redirect AUTHOR or TENANT on free plans to SCORM Creator
+  useEffect(() => {
+    if (!user || !userRole) return;
+    const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
+    const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
+    const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
+    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator") {
+      router.replace("/scorm-creator");
+    }
+  }, [user, userRole, pathname, router]);
 
   return (
     <SidebarProvider>
