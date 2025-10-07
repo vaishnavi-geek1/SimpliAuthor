@@ -117,7 +117,7 @@ export default function LoginPage() {
             <div className="flex justify-center mb-4">
               <Image
                 src={MainLogo}
-                alt="SimpliCreate Logo"
+                alt="SimpliAuthor Logo"
                 width={180}
                 height={60}
               />
@@ -170,11 +170,11 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="text-center mt-4">
+            {/* <div className="text-center mt-4">
               <Link href="#" className="text-sm underline">
                 Trouble logging in?
               </Link>
-            </div>
+            </div> */}
 
             <div className="text-center mt-6 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
@@ -194,7 +194,7 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
-            © Copyright 2024 SimpliCreate |{" "}
+            © Copyright 2025 SimpliCreate |{" "}
             <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}

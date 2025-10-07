@@ -6,7 +6,7 @@ export default function TenantAdminDashboard() {
     <div className="container mx-auto p-4 md:p-8">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Tenant Admin Dashboard
+          Organization Dashboard
         </h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
           Manage your organization's users, settings, and branding.
@@ -36,7 +36,7 @@ export default function TenantAdminDashboard() {
           </CardHeader>
           <CardContent>
             <CardDescription>
-              Configure SSO, manage billing, and view usage analytics for your tenant.
+              Configure SSO, manage billing, and view usage analytics for your organization.
             </CardDescription>
           </CardContent>
         </Card>
@@ -49,7 +49,7 @@ export default function TenantAdminDashboard() {
           </CardHeader>
           <CardContent>
             <CardDescription>
-             Customize the look and feel of the application to match your company's brand.
+             Customize the look and feel of the application to match your organization's brand.
             </CardDescription>
           </CardContent>
         </Card>

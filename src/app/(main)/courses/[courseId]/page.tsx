@@ -641,7 +641,7 @@ export default function CourseDetailPage() {
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
                                                         <span className="cursor-not-allowed w-full block">
-                                                            <TabsTrigger disabled value="generate">Generate</TabsTrigger>
+                                                            <TabsTrigger disabled value="generate">Generate (Coming soon)</TabsTrigger>
                                                         </span>
                                                     </TooltipTrigger>
                                                     <TooltipContent>

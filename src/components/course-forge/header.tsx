@@ -23,9 +23,9 @@ export function AppHeader() {
           router!=='/privacy'&& router!=='/contact'&& <SidebarTrigger />
         }
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.svg" width={32} height={32} alt="SimpliCreate Logo" className="rounded-md" />
+          <Image src="/logo.svg" width={32} height={32} alt="SimpliAuthor Logo" className="rounded-md" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
-            SimpliCreate
+            SimpliAuthor
           </h1>
         </Link>
       </div>
@@ -38,7 +38,7 @@ export function AppHeader() {
             </Link>
           </Button>
         )}
-        <ThemeToggle />
+        {/* <ThemeToggle /> */}
         <UserNav />
       </div>
     </header>
