@@ -168,10 +168,7 @@ h2 {
 
 /* --- REMOVE ALL UNDERLINES --- */
 /* Target all anchor tags */
-a {
-  text-decoration: none; /* Remove underline by default */
-  color: var(--color-text-link); /* Ensure link color is applied */
-}
+
 
 /* Remove underline on hover as well */
 a:hover {
