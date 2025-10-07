@@ -164,7 +164,7 @@ export function CourseExplorer() {
           >
             <Book className="mr-2 h-4 w-4" />
             Courses
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -189,7 +189,7 @@ export function CourseExplorer() {
           >
             <Library className="mr-2 h-4 w-4" />
             Course Templates
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -214,7 +214,7 @@ export function CourseExplorer() {
           >
             <FilePlus className="mr-2 h-4 w-4" />
             Lesson Templates
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -239,7 +239,7 @@ export function CourseExplorer() {
           >
             <Folder className="mr-2 h-4 w-4" />
             Asset Library
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -264,7 +264,7 @@ export function CourseExplorer() {
           >
             <FileArchive className="mr-2 h-4 w-4" />
             SCORM Generator
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -297,7 +297,7 @@ export function CourseExplorer() {
           >
             <LayoutDashboard className="mr-2 h-4 w-4" />
             Dashboard
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -322,7 +322,7 @@ export function CourseExplorer() {
           >
             <Users className="mr-2 h-4 w-4" />
             User Management
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -347,7 +347,7 @@ export function CourseExplorer() {
           >
             <Building className="mr-2 h-4 w-4" />
             Organization Details
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -372,7 +372,7 @@ export function CourseExplorer() {
           >
             <CreditCard className="mr-2 h-4 w-4" />
             Billing
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -397,7 +397,7 @@ export function CourseExplorer() {
           >
             <Palette className="mr-2 h-4 w-4" />
             Branding
-            <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+            <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
           </Button>
         )
       )}
@@ -443,7 +443,7 @@ export function CourseExplorer() {
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
-                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                  <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
                 </Button>
               )
             )}
@@ -468,7 +468,7 @@ export function CourseExplorer() {
                 >
                   <Users className="mr-2 h-4 w-4" />
                   Client Management
-                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                  <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
                 </Button>
               )
             )}
@@ -493,7 +493,7 @@ export function CourseExplorer() {
                 >
                   <CheckSquare className="mr-2 h-4 w-4" />
                   Approvals
-                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                  <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
                 </Button>
               )
             )}
@@ -518,7 +518,7 @@ export function CourseExplorer() {
                 >
                   <Users className="mr-2 h-4 w-4" />
                   User Management
-                  <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                  <span className="ml-1 text-xs italic text-muted-foreground">(coming-soon)</span>
                 </Button>
               )
             )}
@@ -547,7 +547,7 @@ export function CourseExplorer() {
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                   {!isVisible("dashboard") && (
-                    <span className="ml-auto text-xs italic text-muted-foreground">(CS)</span>
+                    <span className="ml-auto text-xs italic text-muted-foreground">(coming-soon)</span>
                   )}
                 </Button>
               </Link>
