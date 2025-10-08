@@ -17,6 +17,7 @@ import { User, UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 // Zod schema
 const loginSchema = z.object({
@@ -116,7 +117,7 @@ export default function LoginPage() {
           <CardHeader>
             <div className="flex justify-center mb-4">
               <Image
-                src={MainLogo}
+                src={logoUrl}
                 alt="SimpliAuthor Logo"
                 width={180}
                 height={60}
