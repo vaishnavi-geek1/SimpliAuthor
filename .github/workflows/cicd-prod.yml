@@ -39,4 +39,10 @@ jobs:
         env:
           CI: false
 
+      - name: Restart application service
+        run: |
+          echo "🔁 Restarting CourseForgeFrontend service..."
+          sudo systemctl restart courseforge-frontend.service
+          echo "✅ Service restarted successfully."
+
       
