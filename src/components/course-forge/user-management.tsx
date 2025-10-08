@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { registerUser, getUsers, type UserListResponse } from '@/lib/users';
+import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
 import { z } from 'zod';
@@ -239,15 +239,27 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     lastName: userFormData.lastName,
                     organizationName: orgName,
                     address: '',
-                    zipCode: ''
+                    zipCode: '',
+                    workspaceType: 'TRIAL',
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    // Some backends expect initial status
+                    // @ts-ignore
+                    status: 'ACTIVE'
                 });
             } catch (e: any) {
                 const status = e?.status;
                 const message = e?.message || 'Failed to create user via API';
-                if (status === 401) {
+                // Log full error for debugging (includes network/CORS failures)
+                console.error('Register user failed:', e);
+                if (status === 400 && e?.data && Array.isArray(e.data.errors)) {
+                    const details = e.data.errors.map((er: any) => `${er.field}: ${er.error}`).join('; ');
+                    toast({ variant: 'destructive', title: 'Validation failed', description: details || message });
+                } else if (status === 401) {
                     toast({ variant: 'destructive', title: 'Unauthorized', description: 'Your session is not authorized. Please log in and try again.' });
                 } else if (status && status >= 500) {
                     toast({ variant: 'destructive', title: 'Server Error', description: `${message} (HTTP ${status}).` });
+                } else if (typeof status === 'undefined') {
+                    toast({ variant: 'destructive', title: 'Network/CORS Error', description: 'Request did not reach the server. Check your token, network, or CORS settings.' });
                 } else {
                     toast({ variant: 'destructive', title: 'Request Failed', description: message });
                 }
@@ -257,19 +269,40 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            // Manual in-memory update until API is ready
-            const updated: User = {
-                id: userFormData.id,
-                firstName: userFormData.firstName,
-                lastName: userFormData.lastName,
-                email: userFormData.email,
-                phone: userFormData.phone,
-                role: userFormData.role,
-                status: userFormData.status,
-                tenantId: userFormData.tenantId,
-            } as User;
-            setUsers(prev => prev.map(u => u.id === updated.id ? updated : u));
-            toast({ title: "User Updated", description: `${updated.firstName}'s profile has been updated.` });
+            // Some backends require password on update; enforce if missing
+            if (!userFormData.password) {
+                setPasswordError('Password is required.');
+                toast({ variant: 'destructive', title: 'Password Required', description: 'Password is mandatory when updating a user.' });
+                return;
+            }
+            try {
+                // Validate password complexity
+                passwordSchema.parse(userFormData.password);
+                await updateUser(userFormData.id, {
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    status: userFormData.status.toUpperCase(),
+                    // send password as part of update body
+                    // @ts-ignore - backend accepts password field
+                    password: userFormData.password,
+                } as any);
+                setUsers(prev => prev.map(u => u.id === userFormData.id ? {
+                    ...u,
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    role: userFormData.role,
+                    status: userFormData.status,
+                } : u));
+                toast({ title: "User Updated", description: `${userFormData.firstName}'s profile has been updated.` });
+            } catch (e: any) {
+                const status = e?.status;
+                const message = e?.message || 'Failed to update user';
+                console.error('Update user failed:', e);
+                toast({ variant: 'destructive', title: 'Update Failed', description: status ? `${message} (HTTP ${status}).` : message });
+            }
         }
 
         closeUserSheet();
@@ -283,14 +316,22 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const handleDeleteItem = async () => {
         if (!itemToDelete) return;
-        // Manual in-memory delete until API is ready
-        setUsers(prev => prev.filter(u => u.id !== itemToDelete.id));
-        toast({
-            title: 'User Deleted',
-            description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently removed (local only).`,
-        });
-        setItemToDelete(null);
-        setDeleteConfirmationInput('');
+        try {
+            await deleteUser(itemToDelete.id);
+            setUsers(prev => prev.filter(u => u.id !== itemToDelete.id));
+            toast({
+                title: 'User Deleted',
+                description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently removed.`,
+            });
+        } catch (e: any) {
+            const status = e?.status;
+            const message = e?.message || 'Failed to delete user';
+            console.error('Delete user failed:', e);
+            toast({ variant: 'destructive', title: 'Delete Failed', description: status ? `${message} (HTTP ${status}).` : message });
+        } finally {
+            setItemToDelete(null);
+            setDeleteConfirmationInput('');
+        }
     };
 
     const UserActions = ({ user }: { user: User }) => (
