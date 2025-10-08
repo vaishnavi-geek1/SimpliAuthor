@@ -598,7 +598,7 @@ export default function CourseDetailPage() {
                                 <Label htmlFor="item-title">
                                     Title
                                     {/* Edit Course / Add Module / Edit Module Title Counter */}
-                                    <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                    <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'} required`}>
                                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                                     </span>
                                 </Label>
