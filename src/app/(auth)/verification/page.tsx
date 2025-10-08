@@ -1,78 +1,66 @@
+"use client";
+
 import React from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { useActivateTenant } from '@/hooks/use-activate-tenant';
 import './VerificationStatus.css';
+import { AppHeader } from '@/components/course-forge/header';
+import { AppFooter } from '@/components/course-forge/footer';
 
-// Component that renders either success or failure state
-const VerificationStatus = ({ 
-  status, // 'success' or 'fail'
-  companyLogo, 
-  privacyLink,
-  onContinue 
-}) => {
-  
-  // --- Common Elements ---
-  const logoComponent = companyLogo ? (
-    <div className="logo-container">
-      <img src={companyLogo} alt="Company Logo" className="company-logo" />
-    </div>
-  ) : null;
+export default function VerificationPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { toast } = useToast();
+  const { mutateAsync: activateTenant, isPending } = useActivateTenant();
 
-  const privacyFooter = privacyLink ? (
-    <div className="privacy-footer">
-      <a href={privacyLink} target="_blank" rel="noopener noreferrer">Privacy</a>
-    </div>
-  ) : null;
+  const [otp, setOtp] = React.useState('');
 
-  // --- Success View ---
-  const SuccessView = (
-    <>
-      <div className="icon-container success-icon-container">
-        <div className="check-icon-wrapper">
-          <span className="check-icon">✓</span> 
-        </div>
-      </div>
-      <h2 className="status-title success-title">Success! Your account has been verified.</h2>
-      <p className="status-message">
-        You have successfully verified your email address. You can now log in and start using our services.
-      </p>
-      <button 
-        className="continue-button"
-        onClick={onContinue}
-      >
-        Continue to My Account
-      </button>
-    </>
-  );
+  React.useEffect(() => {
+    const qpOtp = searchParams.get('otp') || '';
+    if (qpOtp && !otp) setOtp(qpOtp);
+  }, [searchParams, otp]);
 
-  // --- Failure View (Invalid/Expired Link) ---
-  const FailureView = (
-    <>
-      <div className="icon-container fail-icon-container">
-        <div className="warning-icon-wrapper">
-          <span className="warning-icon">!</span>
-        </div>
-      </div>
-      <h2 className="status-title fail-title">This verification link is invalid or expired.</h2>
-      <p className="status-message">
-        You can close this window.
-      </p>
-      {/* Privacy footer is often outside the main content for this style */}
-    </>
-  );
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!otp) return;
+    try {
+      const res = await activateTenant(otp);
+      toast({ title: 'Verification successful', description: typeof res === 'object' && res && 'message' in (res as any) ? String((res as any).message) : 'Your account has been verified.' });
+    } catch (err: any) {
+      const message = err?.message || 'Verification failed';
+      toast({ title: 'Verification failed', description: message, variant: 'destructive' as any });
+    }
+  }
+
+  function onCancel() {
+    router.back();
+  }
 
   return (
+    <>
+    <AppHeader />
     <div className="verification-status-container">
-      <div className={`status-card ${status}-card`}>
-        {logoComponent}
-        
-        <div className="status-content">
-          {status === 'success' ? SuccessView : FailureView}
+      <div className="status-card">
+        <div className="status-content" style={{ textAlign: 'left' }}>
+          <h2 className="status-title">Verify your account</h2>
+          <p className="status-message" style={{ marginBottom: 20 }}>
+            The one-time verification token from your link is prefilled below. You can edit it if needed.
+          </p>
+          <form onSubmit={onSubmit}>
+            <label htmlFor="otp" className="status-message" style={{ display: 'block', marginBottom: 8 }}>OTP</label>
+            <Input id="otp" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="Enter verification code" />
+            <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
+              <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+              <Button type="submit" disabled={!otp || isPending}>{isPending ? 'Submitting…' : 'Submit'}</Button>
+            </div>
+          </form>
         </div>
-        
-        {/* Only show the privacy footer for the failure view to match the HP style */}
-        {status === 'fail' && privacyFooter}
       </div>
     </div>
+    <AppFooter />
+    </>
   );
-};
-
-export default VerificationStatus;
+}
