@@ -11,7 +11,7 @@ import { Gem } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
 import { usePathname } from 'next/navigation';
-import orgLogo from "@/svg/SimpliAuthor_logo_updated.svg";
+import {OrgLogo} from "@/svg";
 
 export function AppHeader() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
@@ -24,7 +24,7 @@ export function AppHeader() {
           router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && <SidebarTrigger />
         }
         <Link href="/" className="flex items-center gap-2">
-          <Image src={orgLogo} width={32} height={32} alt="SimpliAuthor Logo" className="rounded-md" />
+          <Image src={OrgLogo} width={32} height={32} alt="SimpliAuthor Logo" className="rounded-md" />
           <h1 className="text-xl font-bold tracking-tight text-foreground">
             SimpliAuthor
           </h1>
