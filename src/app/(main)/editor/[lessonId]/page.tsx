@@ -111,6 +111,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useModuleById } from "@/hooks/use-modules";
+import { useCourseById } from "@/hooks/use-courses";
 
 const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
@@ -221,7 +223,10 @@ function renderBlockPreview(block: Block) {
           ? block.content
           : block.content?.summary || "";
       return (
-        <p className="text-sm text-muted-foreground italic truncate">
+        <p
+          className="text-sm text-muted-foreground italic break-words overflow-hidden"
+          style={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" }}
+        >
           {summaryText}
         </p>
       );
@@ -519,7 +524,7 @@ function SortableBlockItem({
             <Icon className="h-3 w-3" />
             {block.type.replace(/-/g, " ")}
           </div>
-          <div className="mt-2">{renderBlockPreview(block)}</div>
+          <div className="mt-2 whitespace-pre-wrap">{renderBlockPreview(block)}</div>
         </div>
 
         {block.type !== "title" && (
@@ -695,9 +700,8 @@ function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
-            }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
+              }`;
           return "";
         })
         .join("\n\n");
@@ -746,9 +750,8 @@ function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
-            }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
+              }`;
           if (typeof b.content === "object" && b.content?.summary)
             return b.content.summary;
           return "";
@@ -1812,6 +1815,7 @@ export default function EditorPage() {
   const { data: lessonMeta } = useLessonById(
     typeof lessonId === "string" ? (lessonId as string) : undefined
   );
+  const isSaving = Boolean(updateBlocksMutation?.isPending || saveBlocksMutation?.isPending);
   const [blockToDelete, setBlockToDelete] = useState<{
     id: string;
     serverId?: string;
@@ -1821,7 +1825,8 @@ export default function EditorPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
   );
-
+  const { data: module, isLoading: moduleLoading, error: moduleError } = useModuleById(lessonMeta?.moduleId as string);
+  const { data: course, isLoading: courseLoading, error: courseError } = useCourseById(module?.courseId as string);
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -1876,13 +1881,27 @@ export default function EditorPage() {
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
-        // Only one Title block by default
+        // Seed a full set of starter blocks when empty
+        const newId = () => `blk-${crypto.randomUUID()}`;
         normalizedBlocks = [
+          { id: newId(), type: "title", content: "Lesson Title" } as Block,
+          { id: newId(), type: "text", content: "New text block. Edit this content." } as Block,
+          { id: newId(), type: "image", content: { url: "", alt: "Alt text" } } as unknown as Block,
+          { id: newId(), type: "video", content: { url: "" } } as unknown as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "title",
-            content: "Lesson Title",
-          } as Block,
+            id: newId(),
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                questionType: "single-choice",
+                question: "Your new question here",
+                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+                answer: "Option 1",
+              },
+            ],
+          } as unknown as Block,
+          { id: newId(), type: "summary", content: { summary: "This is a summary block. Summarize the key takeaways." } } as unknown as Block,
         ];
       } else {
         normalizedBlocks = blocks
@@ -2052,6 +2071,7 @@ export default function EditorPage() {
   }, [lessonId, serverBlocks]);
 
   const handleSave = async () => {
+    if (isSaving) return; // prevent re-entry while saving
     if (!lesson) return;
     try {
       // Map editor blocks to server payload schema
@@ -2076,7 +2096,7 @@ export default function EditorPage() {
               id: b.serverId,
               type: "IMAGE",
               content: {
-                altText: b.content?.alt || "Placeholder image",
+                altText: b.content?.alt || "Alt text",
                 fileId: b.content?.fileId,
               },
               orderIndex,
@@ -2149,6 +2169,7 @@ export default function EditorPage() {
         title: "Lesson Saved!",
         description: "Changes have been saved.",
       });
+    
     } catch (err: any) {
       toast({
         variant: "destructive",
@@ -2156,6 +2177,11 @@ export default function EditorPage() {
         description: err?.message || "Unable to save lesson.",
       });
     }
+    finally{
+      setTimeout(() => {
+        window.open(`/preview/${lesson.id}`, "_blank");
+      }, 3000);
+    };
   };
 
   const handlePreview = async () => {
@@ -2210,7 +2236,7 @@ export default function EditorPage() {
 
       const defaultImage = {
         url: `https://picsum.photos/seed/${newId}/600/400`,
-        alt: "Placeholder image",
+        alt: "Alt text",
       };
       const defaultVideo = { url: "" };
 
@@ -2264,7 +2290,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "image",
-            content: { url: "", alt: "Placeholder image" },
+            content: { url: "", alt: "Alt text" },
           };
           break;
         case "two-column-image":
@@ -2546,15 +2572,37 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b bg-card p-4">
-        <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+        <div className="flex-1 container mx-auto p-4 flex items-center">
+          <nav className="text-sm text-muted-foreground flex items-center gap-2">
+            <Link href="/courses" className="hover:underline text-foreground">Courses</Link>
+            {course && typeof course === 'object' && 'id' in course && 'title' in course && (
+              <>
+                <span>›</span>
+                <a href={`/courses/${course?.id}`} className="hover:underline">
+                  {course.title || 'Loading...'}
+                </a>
+              </>
+            )}
+            {course && typeof course === 'object' && 'id' in course && (
+              <>
+                <span>›</span>
+                <span>
+                  {lessonMeta?.title || 'Loading...'}
+                </span>
+              </>
+            )}
+          </nav>
+        </div>
+        <div className="container mx-auto p-4 flex items-center justify-between">
+          <div className="flex items-center gap-4"> 
           <Button
             asChild
             variant="outline"
             size="sm"
             disabled={!lessonMeta?.courseId}
           >
-            <Link href={`/courses`}>
+            <Link href={`/courses/${course?.id}`}>
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Course
             </Link>
@@ -2562,15 +2610,18 @@ export default function EditorPage() {
           <h1 className="text-xl font-bold">
             {lessonMeta?.title || lesson.title}
           </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePreview}>
+          </div>
+         
+          <div className="flex items-center gap-2 me-5">
+          {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
-          </Button>
-          <Button size="sm" onClick={handleSave}>
-            <Save className="mr-2 h-4 w-4" /> Save
+          </Button> */}
+          <Button size="sm" onClick={handleSave} disabled={isSaving}>
+            <Save className="mr-2 h-4 w-4" /> {isSaving ? "Saving..." : "Save & Preview"}
           </Button>
         </div>
+        </div>
+        
       </header>
       <main className="flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
         <div className="flex-1 flex flex-col">

@@ -414,18 +414,18 @@ export default function PreviewPage() {
         if (typeof lessonId === 'string') {
             setLoading(true);
             try {
-                // Frontend-only preview support
-                const search = new URLSearchParams(window.location.search);
-                const isLocal = search.get('local') === '1';
-                if (isLocal) {
-                    const saved = sessionStorage.getItem(`preview:${lessonId}`);
-                    if (saved) {
-                        const parsed = JSON.parse(saved) as LessonInfo;
-                        setLessonInfo(parsed);
-                        setLoading(false);
-                        return;
-                    }
-                }
+                // // Frontend-only preview support
+                // const search = new URLSearchParams(window.location.search);
+                // const isLocal = search.get('local') === '1';
+                // if (isLocal) {
+                //     const saved = sessionStorage.getItem(`preview:${lessonId}`);
+                //     if (saved) {
+                //         const parsed = JSON.parse(saved) as LessonInfo;
+                //         setLessonInfo(parsed);
+                //         setLoading(false);
+                //         return;
+                //     }
+                // }
 
                 const meta = await getLessonById(lessonId);
                 const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 10, sortBy: 'orderIndex', sortDir: 'asc' });
