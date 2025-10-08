@@ -1,4 +1,4 @@
-import { apiPost, apiPut } from '@/lib/api-client';
+import { apiPost, apiPut, apiGet } from '@/lib/api-client';
 
 export type RegisterUserRequest = {
   email: string;
@@ -24,6 +24,35 @@ export async function registerUser(body: RegisterUserRequest) {
 
 export async function login(body: { email: string; password: string }) {
   return apiPost('/auth/login', body);
+}
+
+export type UserListResponse = {
+  success: boolean;
+  status: number;
+  message: string;
+  data: Array<{
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    status: string;
+    workspaceId: string | null;
+    createdAt: string;
+    updatedAt: string;
+    createdBy: string | null;
+    updatedBy: string | null;
+    address: string | null;
+    zipCode: string | null;
+  }>;
+  count: number;
+  errors: any;
+  errorCode: any;
+  timestamp: string;
+};
+
+export async function getUsers(page = 0, size = 10, sortBy = 'createdAt', sortDir = 'desc') {
+  return apiGet<UserListResponse>(`/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}`);
 }
 
 
