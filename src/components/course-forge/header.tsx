@@ -11,7 +11,7 @@ import { Gem } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
 import { usePathname } from 'next/navigation';
-import orgLogo from '@/assets/images/org_logo.jpg';
+import orgLogo from "@/svg/SimpliAuthor_logo_updated.svg";
 
 export function AppHeader() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
