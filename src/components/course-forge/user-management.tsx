@@ -250,14 +250,8 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     password: userFormData.password || '',
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
-                    organizationName: orgName,
-                    address: '',
-                    zipCode: '',
-                    workspaceType: 'TRIAL',
-                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
-                    // Some backends expect initial status
-                    // @ts-ignore
-                    status: 'ACTIVE'
+                    phoneNumber: userFormData.phone || undefined,
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR'
                 });
             } catch (e: any) {
                 const status = e?.status;

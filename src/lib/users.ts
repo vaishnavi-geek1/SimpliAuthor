@@ -5,6 +5,7 @@ export type RegisterUserRequest = {
   password: string;
   firstName: string;
   lastName: string;
+  phoneNumber?: string;
   organizationName?: string;
   address?: string;
   zipCode?: string;
