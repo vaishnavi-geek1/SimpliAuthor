@@ -1825,13 +1825,8 @@ export default function EditorPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
   );
-  console.log(lessonMeta,"lessonMeta");
   const { data: module, isLoading: moduleLoading, error: moduleError } = useModuleById(lessonMeta?.moduleId as string);
-  console.log(module,"module", "loading:", moduleLoading, "error:", moduleError);
   const { data: course, isLoading: courseLoading, error: courseError } = useCourseById(module?.courseId as string);
-  console.log(course,"course", "loading:", courseLoading, "error:", courseError);
-  console.log("course type:", typeof course, "course keys:", course ? Object.keys(course) : "null");
-
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
