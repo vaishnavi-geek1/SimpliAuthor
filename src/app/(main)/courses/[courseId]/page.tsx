@@ -121,6 +121,8 @@ export default function CourseDetailPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [isGenerating, setIsGenerating] = useState(false);
     const [aiImagePrompt, setAiImagePrompt] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
 
     const { data: apiCourse, isLoading: apiLoading } = useCourseById(typeof courseIdParam === 'string' ? courseIdParam : undefined);
@@ -159,15 +161,16 @@ export default function CourseDetailPage() {
 
     const handleDeleteLesson = async () => {
         if (!lessonToDelete || !lessonToDelete.moduleId) return;
-
-        await deleteLessonMutation.mutateAsync({ id: lessonToDelete.id });
-
-        toast({
-            title: 'Lesson Deleted',
-            description: `"${lessonToDelete.title}" has been permanently deleted.`,
-        });
-
-        setLessonToDelete(null);
+        setIsDeleting(true);
+        try {
+            await deleteLessonMutation.mutateAsync({ id: lessonToDelete.id });
+            toast({ title: 'Lesson Deleted', description: `"${lessonToDelete.title}" has been permanently deleted.` });
+            setLessonToDelete(null);
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Delete Failed', description: 'There was an error deleting the lesson.' });
+        } finally {
+            setIsDeleting(false);
+        }
     };
 
     const handleCloneLesson = async (lessonId: string) => {
@@ -202,6 +205,8 @@ export default function CourseDetailPage() {
     const handleSheetSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!sheetState.type) return;
+        if (isSubmitting || isGenerating) return;
+        setIsSubmitting(true);
 
         // 3. Add Validation Logic
         if (newItemTitle.length > MAX_TITLE_LENGTH) {
@@ -213,8 +218,9 @@ export default function CourseDetailPage() {
             return;
         }
 
-        switch (sheetState.type) {
-            case 'add-module':
+        try {
+            switch (sheetState.type) {
+                case 'add-module':
                 if (typeof courseIdParam === 'string' && newItemTitle.trim()) {
                     await createModuleMutation.mutateAsync({
                         title: newItemTitle,
@@ -227,14 +233,14 @@ export default function CourseDetailPage() {
                     closeSheet();
                 }
                 break;
-            case 'edit-module':
+                case 'edit-module':
                 if (sheetState.moduleId && newItemTitle.trim()) {
                     await updateModuleMutation.mutateAsync({ id: sheetState.moduleId, payload: { title: newItemTitle } as any });
                     toast({ title: "Module Updated", description: `The module has been renamed to "${newItemTitle}".` });
                     closeSheet();
                 }
                 break;
-            case 'add-lesson':
+                case 'add-lesson':
                 if (sheetState.moduleId) {
                     if (lessonMode === 'scratch') {
                         if (!newItemTitle.trim()) {
@@ -293,7 +299,7 @@ export default function CourseDetailPage() {
                     }
                 }
                 break;
-            case 'edit-course':
+                case 'edit-course':
                 if (apiCourse && typeof courseIdParam === 'string' && newItemTitle.trim()) {
                     try {
                         const hasImageFile = Boolean(newItemProfileImageFile);
@@ -319,6 +325,9 @@ export default function CourseDetailPage() {
                     }
                 }
                 break;
+            }
+        } finally {
+            setIsSubmitting(false);
         }
 
     };
@@ -575,12 +584,13 @@ export default function CourseDetailPage() {
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-destructive hover:bg-destructive/90"
                             onClick={handleDeleteLesson}
+                            disabled={isDeleting}
                         >
-                            Delete Forever
+                            {isDeleting ? 'Deleting...' : 'Delete Forever'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -820,10 +830,16 @@ export default function CourseDetailPage() {
                             {/* Disable button if generating or title is too long */}
                             <Button
                                 type="submit"
-                                disabled={isGenerating || newItemTitle.length > MAX_TITLE_LENGTH}
+                                disabled={isSubmitting || isGenerating || newItemTitle.length > MAX_TITLE_LENGTH}
                                 variant={'secondary'}
                             >
-                                {isGenerating ? 'Generating...' : (sheetState.type?.startsWith('add') ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add') : 'Save Changes')}
+                                {isGenerating
+                                    ? 'Generating...'
+                                    : isSubmitting
+                                    ? 'Saving...'
+                                    : (sheetState.type?.startsWith('add')
+                                        ? (sheetState.type === 'add-lesson' ? 'Add Lesson' : 'Add')
+                                        : 'Save Changes')}
                             </Button>
                         </div>
                     </form>
