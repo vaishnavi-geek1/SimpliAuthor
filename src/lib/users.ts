@@ -70,10 +70,14 @@ export type UpdateUserRequest = {
   status?: string;
   address?: string | null;
   zipCode?: string | null;
+  phoneNumber?: string | null;
 };
 
 export async function updateUser(userId: string, body: UpdateUserRequest) {
   return apiPut(`/users/${encodeURIComponent(userId)}`, body);
 }
 
+export async function getUserById(userId: string) {
+  return apiGet<any>(`/users/${encodeURIComponent(userId)}`);
+}
 

@@ -107,18 +107,29 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             const response = await getUsers();
             if (response.success && response.data) {
                 // Map backend user format to local User type
-                const mappedUsers = response.data.map((apiUser: any) => ({
-                    id: apiUser.id,
-                    tenantId: apiUser.workspaceId,
-                    firstName: apiUser.firstName,
-                    lastName: apiUser.lastName,
-                    email: apiUser.email,
-                    phone: '', // Not in API response
-                    role: apiUser.role as 'Author' | 'Admin',
-                    status: apiUser.status as 'Active' | 'Suspended',
-                    subscriptionPlan: 'FREE for LIFE' // Default
-                }));
-                setUsers(mappedUsers);
+                const mappedUsers = response.data.map((apiUser: any) => {
+                    const roleUi: 'Author' | 'Admin' = apiUser.role === 'AUTHOR' ? 'Author' : 'Admin';
+                    const statusUi: 'Active' | 'Suspended' = apiUser.status === 'ACTIVE' ? 'Active' : 'Suspended';
+                    return {
+                        id: apiUser.id,
+                        tenantId: apiUser.workspaceId,
+                        firstName: apiUser.firstName,
+                        lastName: apiUser.lastName,
+                        email: apiUser.email,
+                        phone: apiUser.phoneNumber,
+                        role: roleUi,
+                        status: statusUi,
+                        subscriptionPlan: 'FREE for LIFE'
+                    } as User;
+                });
+                // Preserve phone from existing state if API does not return it
+                setUsers(prev => {
+                    const prevMap = new Map(prev.map(u => [u.id, u]));
+                    return mappedUsers.map(u => ({
+                        ...u,
+                        phone: u.phone || prevMap.get(u.id)?.phone || ''
+                    }));
+                });
             } else {
                 setUsers([]);
             }
@@ -250,7 +261,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     password: userFormData.password || '',
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
-                    phoneNumber: userFormData.phone || undefined,
+                    phoneNumber: userFormData.phone,
                     role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR'
                 });
             } catch (e: any) {
@@ -258,6 +269,9 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                 const message = e?.message || 'Failed to create user via API';
                 // Log full error for debugging (includes network/CORS failures)
                 console.error('Register user failed:', e);
+                if (status === 400 && (e?.data?.message || message)?.toString().toLowerCase().includes('maximum limit')) {
+                    toast({ variant: 'destructive', title: 'Author seat limit reached', description: 'This workspace has reached the maximum number of AUTHOR users. Change role or free up a seat.' });
+                } else
                 if (status === 400 && e?.data && Array.isArray(e.data.errors)) {
                     const details = e.data.errors.map((er: any) => `${er.field}: ${er.error}`).join('; ');
                     toast({ variant: 'destructive', title: 'Validation failed', description: details || message });
@@ -308,7 +322,11 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                 const status = e?.status;
                 const message = e?.message || 'Failed to update user';
                 console.error('Update user failed:', e);
-                toast({ variant: 'destructive', title: 'Update Failed', description: status ? `${message} (HTTP ${status}).` : message });
+                if (status === 400 && (e?.data?.message || message)?.toString().toLowerCase().includes('maximum limit')) {
+                    toast({ variant: 'destructive', title: 'Author seat limit reached', description: 'This workspace has reached the maximum number of AUTHOR users. Change role or free up a seat.' });
+                } else {
+                    toast({ variant: 'destructive', title: 'Update Failed', description: status ? `${message} (HTTP ${status}).` : message });
+                }
             }
         }
 
@@ -475,28 +493,28 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="user-firstname">First Name</Label>
+                                <Label htmlFor="user-firstname">First Name <span className="text-destructive">*</span></Label>
                                 <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100} required />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-lastname">Last Name</Label>
+                                <Label htmlFor="user-lastname">Last Name <span className="text-destructive">*</span></Label>
                                 <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100} required />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-email">Email</Label>
+                            <Label htmlFor="user-email">Email <span className="text-destructive">*</span></Label>
                             <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-phone">Phone Number</Label>
-                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            <Label htmlFor="user-phone">Phone Number <span className="text-destructive">*</span></Label>
+                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} required />
                             {phoneError && (
                                 <p className="text-sm text-destructive mt-1">{phoneError}</p>
                             )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Role</Label>
+                                <Label>Role <span className="text-destructive">*</span></Label>
                                 <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -506,7 +524,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Status</Label>
+                                <Label>Status <span className="text-destructive">*</span></Label>
                                 <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -519,7 +537,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         <Separator />
                         <div className="space-y-4">
                             <h3 className="text-md font-medium flex items-center gap-2">
-                                <KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}
+                                <KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="text-destructive">*</span>}
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
