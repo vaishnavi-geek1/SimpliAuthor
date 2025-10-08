@@ -17,7 +17,7 @@ jobs:
           $src = "${{ github.workspace }}"
           $dest = "D:\Course Forge Application\Frontend"
 
-          Delete only "src" folder from destination if it exists
+          # Delete only "src" folder from destination if it exists
           $srcFolder = Join-Path $dest "src"
            if (Test-Path $srcFolder) {
                Remove-Item $srcFolder -Recurse -Force
