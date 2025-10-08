@@ -647,15 +647,18 @@ function BlockEditor({
   block,
   onBlockUpdate,
   onLessonUpdate,
+  onUploadingChange,
 }: {
   lesson: Lesson;
   block: Block;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -887,6 +890,8 @@ function BlockEditor({
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setIsUploadingFile(true);
+    onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
       // Keep a preview url locally while storing fileId for payload
@@ -924,6 +929,9 @@ function BlockEditor({
         title: "Upload failed",
         description: "Could not upload image.",
       });
+    } finally {
+      setIsUploadingFile(false);
+      onUploadingChange?.(false);
     }
   };
 
@@ -933,6 +941,8 @@ function BlockEditor({
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setIsUploadingFile(true);
+    onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
       const previewUrl = URL.createObjectURL(file);
@@ -969,6 +979,9 @@ function BlockEditor({
         title: "Upload failed",
         description: "Could not upload video.",
       });
+    } finally {
+      setIsUploadingFile(false);
+      onUploadingChange?.(false);
     }
   };
 
@@ -998,7 +1011,11 @@ function BlockEditor({
                 type="file"
                 accept="image/*"
                 onChange={(e) => handleImageUpload(e, opts.field)}
+                disabled={isUploadingFile}
               />
+              {isUploadingFile && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+              )}
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
@@ -1038,7 +1055,11 @@ function BlockEditor({
                 type="file"
                 accept="video/*"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
+                disabled={isUploadingFile}
               />
+              {isUploadingFile && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+              )}
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
@@ -1771,11 +1792,13 @@ function BlockSettings({
   block,
   onBlockUpdate,
   onLessonUpdate,
+  onUploadingChange,
 }: {
   lesson: Lesson | null;
   block: Block | null;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
 }) {
   if (!lesson) {
     return (
@@ -1797,6 +1820,7 @@ function BlockSettings({
           block={block}
           onBlockUpdate={onBlockUpdate}
           onLessonUpdate={onLessonUpdate}
+          onUploadingChange={onUploadingChange}
         />
       ) : (
         <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
@@ -1820,6 +1844,7 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const [isDirty, setIsDirty] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(
     typeof lessonId === "string" ? lessonId : undefined
   );
@@ -1829,6 +1854,7 @@ export default function EditorPage() {
     typeof lessonId === "string" ? (lessonId as string) : undefined
   );
   const isSaving = Boolean(updateBlocksMutation?.isPending || saveBlocksMutation?.isPending);
+  const isBusy = isSaving || isUploading;
   const [blockToDelete, setBlockToDelete] = useState<{
     id: string;
     serverId?: string;
@@ -1899,7 +1925,7 @@ export default function EditorPage() {
         normalizedBlocks = [
           { id: newId(), type: "title", content: "Lesson Title" } as Block,
           { id: newId(), type: "text", content: "New text block. Edit this content." } as Block,
-          { id: newId(), type: "image", content: { url: "", alt: "Alt text" } } as unknown as Block,
+          { id: newId(), type: "image", content: { url: "", alt: "Alt text for the image" } } as unknown as Block,
           { id: newId(), type: "video", content: { url: "" } } as unknown as Block,
           {
             id: newId(),
@@ -2084,7 +2110,7 @@ export default function EditorPage() {
   }, [lessonId, serverBlocks]);
 
   const handleSave = async () => {
-    if (isSaving) return; // prevent re-entry while saving
+    if (isBusy) return; // prevent re-entry while saving or uploading
     if (!lesson) return;
     try {
       // Map editor blocks to server payload schema
@@ -2109,7 +2135,7 @@ export default function EditorPage() {
               id: b.serverId,
               type: "IMAGE",
               content: {
-                altText: b.content?.alt || "Alt text",
+                altText: b.content?.alt || "Alt text for the image",
                 fileId: b.content?.fileId,
               },
               orderIndex,
@@ -2249,7 +2275,7 @@ export default function EditorPage() {
 
       const defaultImage = {
         url: `https://picsum.photos/seed/${newId}/600/400`,
-        alt: "Alt text",
+        alt: "Alt text for the image",
       };
       const defaultVideo = { url: "" };
 
@@ -2303,7 +2329,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "image",
-            content: { url: "", alt: "Alt text" },
+            content: { url: "", alt: "Alt text for the image" },
           };
           break;
         case "two-column-image":
@@ -2629,9 +2655,9 @@ export default function EditorPage() {
           {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button> */}
-          <Button size="sm" onClick={handleSave} disabled={isSaving}>
-            <Save className="mr-2 h-4 w-4" /> {isSaving ? "Saving..." : "Save & Preview"}
-          </Button>
+           <Button size="sm" onClick={handleSave} disabled={isBusy}>
+             <Save className="mr-2 h-4 w-4" /> {isSaving ? "Saving..." : "Save & Preview"}
+           </Button>
         </div>
         </div>
         
@@ -2652,6 +2678,7 @@ export default function EditorPage() {
           block={selectedBlock}
           onBlockUpdate={handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
+          onUploadingChange={setIsUploading}
         />
         <AlertDialog
           open={!!blockToDelete}
