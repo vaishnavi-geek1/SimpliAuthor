@@ -15,12 +15,12 @@ import * as db from '@/lib/db';
 
 const plansData = [
     {
-        name: 'FREE for LIFE',
+        name: 'FREE for 1 Year',
         price: { monthly: '$0', yearly: '$0' },
         period: { monthly: '/month', yearly: '/year' },
         description: 'For individuals starting out.',
         features: [
-            '10 Scrom convertion from pdf, ppt, video and doc',
+            'Unlimited Scorm conversion from pdf, ppt, video and docx',
             'No Credit card required',
         ],
         // 1. Updated buttonText for initial selection
@@ -32,9 +32,11 @@ const plansData = [
         period: { monthly: '/14 days', yearly: 'for 14 days' },
         description: 'Try out our Silver plan for free.',
         features: [
-            'Everything in Silver',
-            'No credit card required',
+            'Unlimited Scorm conversion from pdf, ppt, video and docx',
             'Full access for 14 days',
+            'Upto 5 Course creation',
+            'Ability to add 1 Author',
+            'No Credit card required',
         ],
         buttonText: 'Start Free Trial',
           isFeatured: true,
