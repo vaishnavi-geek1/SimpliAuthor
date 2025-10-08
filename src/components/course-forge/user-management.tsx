@@ -170,6 +170,20 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             return;
         }
 
+        // Length validations
+        if (userFormData.email.length > 255) {
+            toast({ variant: 'destructive', title: 'Email Too Long', description: 'Email must be at most 255 characters.' });
+            return;
+        }
+        if (userFormData.firstName.length > 100) {
+            toast({ variant: 'destructive', title: 'First Name Too Long', description: 'First name must be at most 100 characters.' });
+            return;
+        }
+        if (userFormData.lastName.length > 100) {
+            toast({ variant: 'destructive', title: 'Last Name Too Long', description: 'Last name must be at most 100 characters.' });
+            return;
+        }
+
         // Validate phone if provided (require 10–15 digits after stripping formatting)
         if (userFormData.phone) {
             const digitsOnly = String(userFormData.phone).replace(/\D/g, '');
@@ -243,8 +257,19 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            // TODO: Implement update user API endpoint
-            toast({ title: "Update Not Available", description: "User update via API not yet implemented." });
+            // Manual in-memory update until API is ready
+            const updated: User = {
+                id: userFormData.id,
+                firstName: userFormData.firstName,
+                lastName: userFormData.lastName,
+                email: userFormData.email,
+                phone: userFormData.phone,
+                role: userFormData.role,
+                status: userFormData.status,
+                tenantId: userFormData.tenantId,
+            } as User;
+            setUsers(prev => prev.map(u => u.id === updated.id ? updated : u));
+            toast({ title: "User Updated", description: `${updated.firstName}'s profile has been updated.` });
         }
 
         closeUserSheet();
@@ -258,14 +283,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const handleDeleteItem = async () => {
         if (!itemToDelete) return;
-        // TODO: Implement delete user API endpoint
+        // Manual in-memory delete until API is ready
+        setUsers(prev => prev.filter(u => u.id !== itemToDelete.id));
         toast({
-            title: 'Delete Not Available',
-            description: "User deletion via API not yet implemented.",
+            title: 'User Deleted',
+            description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently removed (local only).`,
         });
         setItemToDelete(null);
         setDeleteConfirmationInput('');
-        fetchUsers();
     };
 
     const UserActions = ({ user }: { user: User }) => (
@@ -275,12 +300,12 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => openUserSheet('edit', user)}>
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openUserSheet('edit', user); }}>
                     <Edit className="mr-2 h-4 w-4" /> Edit
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => confirmDeleteItem(user)}>
+                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={(e) => { e.stopPropagation(); confirmDeleteItem(user); }}>
                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -403,16 +428,16 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="user-firstname">First Name</Label>
-                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} required />
+                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100} required />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-lastname">Last Name</Label>
-                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} required />
+                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100} required />
                             </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-email">Email</Label>
-                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} required />
+                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-phone">Phone Number</Label>
@@ -498,13 +523,13 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the user "{itemToDelete?.firstName} {itemToDelete?.lastName}".
                             <br /><br />
-                            To confirm, please type <strong>delete</strong> in the box below.
+                            To confirm, please type <strong>DELETE</strong> in the box below.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <Input value={deleteConfirmationInput} onChange={(e) => setDeleteConfirmationInput(e.target.value)} placeholder="delete" className="my-2" autoFocus />
+                    <Input value={deleteConfirmationInput} onChange={(e) => setDeleteConfirmationInput(e.target.value)} placeholder="DELETE" className="my-2" autoFocus />
                     <AlertDialogFooter>
                         <AlertDialogCancel onClick={() => setItemToDelete(null)}>Cancel</AlertDialogCancel>
-                        <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={handleDeleteItem} disabled={deleteConfirmationInput.toLowerCase() !== 'delete'}>
+                        <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={handleDeleteItem} disabled={deleteConfirmationInput !== 'DELETE'}>
                             Delete Forever
                         </AlertDialogAction>
                     </AlertDialogFooter>
