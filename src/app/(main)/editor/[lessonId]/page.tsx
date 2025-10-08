@@ -111,14 +111,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
@@ -646,23 +638,12 @@ function BlockEditor({
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
-  const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
-  const confirmGenerateRef = useRef<null | (() => Promise<void>)>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleGenerateText = async (
     targetField: "text" | "column1" | "column2" | "column3" = "text"
   ) => {
-    const wc = Number(wordCount || 0);
-    if (!wc || isNaN(wc) || wc < 1) {
-      toast({ variant: "destructive", title: "Invalid Word Count", description: "Approximate Word Count must be at least 1." });
-      return;
-    }
-    if (wc > 100) {
-      toast({ variant: "destructive", title: "Too Many Words", description: "Maximum allowed word count is 100." });
-      return;
-    }
     if (!aiPrompt) {
       toast({
         variant: "destructive",
@@ -674,7 +655,7 @@ function BlockEditor({
     setIsLoading(true);
     try {
       const result = await generateAiText({
-        prompt: `${aiPrompt} in ${wc} words`,
+        prompt: `${aiPrompt} in ${wordCount} words`,
         context: aiPrompt,
       });
 
@@ -702,18 +683,6 @@ function BlockEditor({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleGenerateWithConfirm = (targetField: "text" | "column1" | "column2" | "column3" = "text") => {
-    if (block.type === "text") {
-      const existing = (block.content || "").toString().trim();
-      if (existing.length > 0) {
-        confirmGenerateRef.current = () => handleGenerateText(targetField);
-        setConfirmReplaceOpen(true);
-        return;
-      }
-    }
-    void handleGenerateText(targetField);
   };
 
   const handleSuggestQuiz = async () => {
@@ -799,9 +768,8 @@ function BlockEditor({
       //   prompt: textContent,
       //   context: textContent,
       // });
-      // Enforce max word count of 500 for summaries
       const result = await generateAiText({
-        prompt: `${textContent} in 500 words`,
+        prompt: textContent,
         context: textContent,
       });
       onBlockUpdate({ ...block, content: { summary: result.summary } });
@@ -1127,20 +1095,18 @@ function BlockEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-word-count">Approximate Word Count <span className="float-right text-xs text-muted-foreground mt-1">Max 100 words.</span></Label>
+                <Label htmlFor="ai-word-count">Approximate Word Count</Label>
                 <Input
                   id="ai-word-count"
                   type="number"
                   value={wordCount}
-                  min={1}
-                  max={100}
-                  onChange={(e) => setWordCount(Number(e.target.value))}
-                  placeholder="e.g., 100"
+                  onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
+                  placeholder="e.g., 150"
                 />
               </div>
 
               <Button
-                onClick={() => handleGenerateWithConfirm()}
+                onClick={() => handleGenerateText()}
                 disabled={isLoading}
                 className="w-full"
               >
@@ -1202,7 +1168,7 @@ function BlockEditor({
                 />
               </div>
               <Button
-                onClick={() => handleGenerateWithConfirm("text")}
+                onClick={() => handleGenerateText("text")}
                 disabled={isLoading}
                 className="w-full"
               >
@@ -1331,7 +1297,7 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="summary-content">Summary <span className="float-right text-xs text-muted-foreground">{(block.content?.summary || '').length} / 500</span></Label>
+              <Label htmlFor="summary-content">Summary</Label>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}
@@ -1343,7 +1309,6 @@ function BlockEditor({
                 }
                 rows={5}
                 className="italic"
-                maxLength={500}
               />
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
@@ -1779,20 +1744,6 @@ function BlockEditor({
         </div>
       )}
       {block && renderEditor()}
-      <Dialog open={confirmReplaceOpen} onOpenChange={setConfirmReplaceOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Replace Existing Content?</DialogTitle>
-            <DialogDescription>
-              This will replace all your existing content available in text block. Click OK to proceed.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmReplaceOpen(false)}>Cancel</Button>
-            <Button onClick={async () => { setConfirmReplaceOpen(false); if (confirmGenerateRef.current) { await confirmGenerateRef.current(); } }}>OK</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -1842,6 +1793,7 @@ function BlockSettings({
 
 export default function EditorPage() {
   const params = useParams();
+  const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const router = useRouter();
   const { lessonId } = params;
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -1915,51 +1867,19 @@ export default function EditorPage() {
       });
     const init = () => {
       if (typeof lessonId !== "string") return;
-      const blocks = serverBlocks || [];
+      const isNew = searchParams.get('new') === '1';
+      const blocks = isNew ? [] : (serverBlocks || []);
       const hash = JSON.stringify(blocks);
       // if (initializedRef.initialized && initializedRef.hash === hash) { setLoading(false); return; }
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
-        // Default set of blocks for a new/empty lesson
+        // Only one Title block by default
         normalizedBlocks = [
           {
             id: `blk-${crypto.randomUUID()}`,
             type: "title",
             content: "Lesson Title",
-          } as Block,
-          {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "text",
-            content: "Lesson Text",
-          } as Block,
-          {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "image",
-            content: { url: "", alt: "Placeholder image" },
-          } as Block,
-          {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "video",
-            content: { url: "", title: "" },
-          } as Block,
-          {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                questionType: "single-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: "Option 1",
-              },
-            ],
-          } as any,
-          {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "summary",
-            content: { summary: "This is a summary block. Summarize the key takeaways." },
           } as Block,
         ];
       } else {
@@ -2645,11 +2565,7 @@ export default function EditorPage() {
           <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button>
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={saveBlocksMutation.isPending || updateBlocksMutation.isPending}
-          >
+          <Button size="sm" onClick={handleSave}>
             <Save className="mr-2 h-4 w-4" /> Save
           </Button>
         </div>

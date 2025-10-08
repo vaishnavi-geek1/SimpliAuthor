@@ -247,7 +247,7 @@ export default function CourseDetailPage() {
                         }
                         const targetModule = modules.find(m => m.id === sheetState.moduleId);
                         const nextIndex = targetModule ? targetModule.lessons.length : 0;
-                        await createLessonMutation.mutateAsync({
+                        const created = await createLessonMutation.mutateAsync({
                             title: newItemTitle,
                             description: '',
                             moduleId: sheetState.moduleId,
@@ -255,6 +255,8 @@ export default function CourseDetailPage() {
                             status: 'DRAFT',
                         } as any);
                         toast({ title: "Lesson Added", description: `"${newItemTitle}" has been added from scratch.` });
+                        // Navigate directly to editor with new=1 flag so it initializes with Title only
+                        try { if ((created as any)?.id) router.push(`/editor/${(created as any).id}?new=1`); } catch {}
                         closeSheet();
                     } else if (lessonMode === 'template') {
                         if (selectedTemplateId === 'none') {
