@@ -1,0 +1,1 @@
+export { default as OrgLogo } from "./SimpliAuthor_logo_updated.svg";
