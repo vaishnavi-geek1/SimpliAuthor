@@ -19,10 +19,10 @@ jobs:
 
           # Delete only "src" folder from destination if it exists
           $srcFolder = Join-Path $dest "src"
-          if (Test-Path $srcFolder) {
-              Remove-Item $srcFolder -Recurse -Force
-              Write-Host "Deleted old src folder from $dest"
-          }
+          # if (Test-Path $srcFolder) {
+          #     Remove-Item $srcFolder -Recurse -Force
+          #     Write-Host "Deleted old src folder from $dest"
+          # }
 
           # $nextFolder = Join-Path $dest ".next"
           # if (Test-Path $nextFolder) {
