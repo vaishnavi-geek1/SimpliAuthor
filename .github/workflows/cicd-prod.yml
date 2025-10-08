@@ -25,6 +25,15 @@ jobs:
           cp -r "$SRC/"* "$DEST/"
           echo "✅ Files copied to $DEST"
 
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+
       - name: Install dependencies
         run: |
           cd /home/azureuser/course-forge-frontend
