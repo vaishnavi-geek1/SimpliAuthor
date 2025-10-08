@@ -37,15 +37,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 // 1. IMPORT ZOD
 import { z } from 'zod';
 
-// 2. DEFINE ZOD PASSWORD SCHEMA WITH EXACT 8 CHARACTER LENGTH
+// 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
 const passwordSchema = z.string()
-    .length(8, "Must be exactly 8 characters long") // Enforce exactly 8 characters
-    // One Numeric: /(?=.*[0-9])/
+    .min(8, "Must be at least 8 characters long")
+    .max(20, "Must be at most 20 characters long")
     .regex(/(?=.*[0-9])/, "Must contain at least one number")
-    // One Special Character: /(?=.*[!@#$%^&*()_+~`|}{[\]:;?><,./-])/ (simplified to common characters)
     .regex(/(?=.*[!@#$%^&*])/, "Must contain at least one special character (!@#$%^&*)")
-    // One Alphabet (Covers uppercase and lowercase): /(?=.*[a-zA-Z])/
-    .regex(/(?=.*[a-zA-Z])/, "Must contain at least one letter");
+    .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
+    .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
 
 
 type UserSheetMode = 'add' | 'edit';
@@ -157,6 +156,20 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
         if (field === 'phone') {
             setPhoneError(null);
+        }
+    };
+
+    // Enforce digits-only input for phone number as user types
+    const handlePhoneInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const digitsOnly = e.target.value.replace(/\D/g, '');
+        handleUserFormChange('phone', digitsOnly);
+    };
+    const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.ctrlKey || e.metaKey) return; // allow copy/paste/select all
+        const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+        if (/^[0-9]$/.test(e.key)) return;
+        if (!allowed.includes(e.key)) {
+            e.preventDefault();
         }
     };
 
@@ -482,7 +495,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-phone">Phone Number</Label>
-                            <Input id="user-phone" value={userFormData.phone || ''} onChange={e => handleUserFormChange('phone', e.target.value)} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} />
                             {phoneError && (
                                 <p className="text-sm text-destructive mt-1">{phoneError}</p>
                             )}
@@ -521,7 +534,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>8 chars, 1 letter, 1 number, 1 special (e.g., Abc!1234).</p>
+                                            <p>8-20 chars, upper, lower, number, special (e.g., Abc!1234).</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -533,7 +546,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                         id="user-password" 
                                         type="text" 
                                         value={userFormData.password || ''} 
-                                        maxLength={8} 
+                                        maxLength={20} 
                                         onChange={e => handleUserFormChange('password', e.target.value)} 
                                         placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} 
                                         // Highlight border on error
