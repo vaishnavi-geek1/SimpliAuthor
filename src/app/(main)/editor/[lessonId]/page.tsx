@@ -144,7 +144,14 @@ function renderBlockPreview(block: Block) {
     case "title":
       const titleContent =
         typeof block.content === "string" ? block.content : "";
-      return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
+      return (
+        <h2 
+          className="text-xl font-bold break-words overflow-hidden"
+          style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+        >
+          {titleContent}
+        </h2>
+      );
     case "text":
       const textContent =
         typeof block.content === "string"
@@ -169,7 +176,10 @@ function renderBlockPreview(block: Block) {
     case "quote":
       return (
         <blockquote className="pl-2 border-l-2">
-          <p className="text-sm text-muted-foreground italic truncate">
+          <p 
+            className="text-sm text-muted-foreground italic break-words overflow-hidden"
+            style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+          >
             "{block.content.text}"
           </p>
         </blockquote>
@@ -210,7 +220,10 @@ function renderBlockPreview(block: Block) {
               <p className="text-xs text-muted-foreground uppercase">
                 {(q.questionType || "single-choice").replace("-", " ")}
               </p>
-              <p className="text-sm text-muted-foreground truncate">
+              <p 
+                className="text-sm text-muted-foreground break-words overflow-hidden"
+                style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+              >
                 {index + 1}. {q.question}
               </p>
             </div>
