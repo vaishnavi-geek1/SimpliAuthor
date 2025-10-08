@@ -875,7 +875,8 @@ function BlockEditor({
       const uploaded = await uploadFile(file);
       // Keep a preview url locally while storing fileId for payload
       const previewUrl = URL.createObjectURL(file);
-      let newContent = { ...block.content } as any;
+      // Deep clone content to avoid mutating shared references
+      let newContent = JSON.parse(JSON.stringify(block.content || {}));
       if (field === "image") {
         newContent.image = {
           ...(newContent.image || {}),
@@ -884,7 +885,7 @@ function BlockEditor({
         };
       } else if (typeof field === "number") {
         const images = Array.isArray(newContent.images)
-          ? newContent.images
+          ? [...newContent.images]
           : [];
         images[field] = {
           ...(images[field] || {}),
@@ -919,7 +920,8 @@ function BlockEditor({
     try {
       const uploaded = await uploadFile(file);
       const previewUrl = URL.createObjectURL(file);
-      let newContent = { ...block.content } as any;
+      // Deep clone content to avoid mutating shared references
+      let newContent = JSON.parse(JSON.stringify(block.content || {}));
       if (field === "video") {
         newContent.video = {
           ...(newContent.video || {}),
@@ -928,7 +930,7 @@ function BlockEditor({
         };
       } else if (typeof field === "number") {
         const videos = Array.isArray(newContent.videos)
-          ? newContent.videos
+          ? [...newContent.videos]
           : [];
         videos[field] = {
           ...(videos[field] || {}),
