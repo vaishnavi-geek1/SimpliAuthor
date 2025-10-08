@@ -1,4 +1,4 @@
-import { apiPost, apiPut, apiGet } from '@/lib/api-client';
+import { apiPost, apiPut, apiGet, apiDelete } from '@/lib/api-client';
 
 export type RegisterUserRequest = {
   email: string;
@@ -8,6 +8,8 @@ export type RegisterUserRequest = {
   organizationName?: string;
   address?: string;
   zipCode?: string;
+  workspaceType?: string;
+  role?: string;
 };
 
 export async function tenantRegistration(body: RegisterUserRequest) {
@@ -53,6 +55,24 @@ export type UserListResponse = {
 
 export async function getUsers(page = 0, size = 10, sortBy = 'createdAt', sortDir = 'desc') {
   return apiGet<UserListResponse>(`/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}`);
+}
+
+export async function deleteUser(userId: string) {
+  return apiDelete(`/users/${encodeURIComponent(userId)}`);
+}
+
+export type UpdateUserRequest = {
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  status?: string;
+  address?: string | null;
+  zipCode?: string | null;
+};
+
+export async function updateUser(userId: string, body: UpdateUserRequest) {
+  return apiPut(`/users/${encodeURIComponent(userId)}`, body);
 }
 
 
