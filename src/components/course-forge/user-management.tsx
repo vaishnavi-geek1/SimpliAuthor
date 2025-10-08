@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { registerUser } from '@/lib/users';
+import { registerUser, getUsers, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
 import { z } from 'zod';
@@ -104,22 +104,31 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
-        let usersData;
-        if (tenantId) {
-            usersData = await db.getUsersByTenant(tenantId);
-        } else {
-            usersData = await db.getSuperAdmins();
+        try {
+            const response = await getUsers();
+            if (response.success && response.data) {
+                // Map backend user format to local User type
+                const mappedUsers = response.data.map((apiUser: any) => ({
+                    id: apiUser.id,
+                    tenantId: apiUser.workspaceId,
+                    firstName: apiUser.firstName,
+                    lastName: apiUser.lastName,
+                    email: apiUser.email,
+                    phone: '', // Not in API response
+                    role: apiUser.role as 'Author' | 'Admin',
+                    status: apiUser.status as 'Active' | 'Suspended',
+                    subscriptionPlan: 'FREE for LIFE' // Default
+                }));
+                setUsers(mappedUsers);
+            } else {
+                setUsers([]);
+            }
+        } catch (error) {
+            console.error('Failed to fetch users:', error);
+            setUsers([]);
         }
-
-        if (showTenantColumn) {
-            const tenants = await db.getAll('tenants');
-            const tenantMap = new Map(tenants.map(t => [t.id, t.name]));
-            setAllTenants(tenantMap);
-        }
-
-        setUsers(usersData);
         setLoading(false);
-    }, [tenantId, showTenantColumn]);
+    }, []);
 
     useEffect(() => {
         fetchUsers();
@@ -219,22 +228,23 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     zipCode: ''
                 });
             } catch (e: any) {
-                if (e && e.status === 401) {
+                const status = e?.status;
+                const message = e?.message || 'Failed to create user via API';
+                if (status === 401) {
                     toast({ variant: 'destructive', title: 'Unauthorized', description: 'Your session is not authorized. Please log in and try again.' });
+                } else if (status && status >= 500) {
+                    toast({ variant: 'destructive', title: 'Server Error', description: `${message} (HTTP ${status}).` });
+                } else {
+                    toast({ variant: 'destructive', title: 'Request Failed', description: message });
                 }
-                // Fallback to local storage if API fails or is unavailable
-                await db.addOrUpdate('users', {
-                    id: crypto.randomUUID(),
-                    ...userData
-                } as User);
+                closeUserSheet();
+                fetchUsers();
+                return;
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            await db.addOrUpdate('users', {
-                id: userFormData.id,
-                ...userData
-            } as User);
-            toast({ title: "User Updated", description: `${userData.firstName}'s profile has been updated.` });
+            // TODO: Implement update user API endpoint
+            toast({ title: "Update Not Available", description: "User update via API not yet implemented." });
         }
 
         closeUserSheet();
@@ -248,14 +258,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const handleDeleteItem = async () => {
         if (!itemToDelete) return;
-        await db.deleteById('users', itemToDelete.id);
+        // TODO: Implement delete user API endpoint
         toast({
-            title: 'User Deleted',
-            description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently deleted.`,
+            title: 'Delete Not Available',
+            description: "User deletion via API not yet implemented.",
         });
-        fetchUsers();
         setItemToDelete(null);
         setDeleteConfirmationInput('');
+        fetchUsers();
     };
 
     const UserActions = ({ user }: { user: User }) => (
