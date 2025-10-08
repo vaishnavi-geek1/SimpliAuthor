@@ -596,9 +596,9 @@ export default function CourseDetailPage() {
                         {sheetState.type !== 'add-lesson' && (
                             <div className="space-y-4">
                                 <Label htmlFor="item-title">
-                                    Title
+                                    <span className='required'>Title</span>
                                     {/* Edit Course / Add Module / Edit Module Title Counter */}
-                                    <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'} required`}>
+                                    <span className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
                                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                                     </span>
                                 </Label>
