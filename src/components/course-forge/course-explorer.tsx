@@ -193,7 +193,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Book className="mr-2 h-4 w-4" />
+            <Book className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Courses</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -220,7 +220,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Library className="mr-2 h-4 w-4" />
+            <Library className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Course Templates</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -247,7 +247,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <FilePlus className="mr-2 h-4 w-4" />
+            <FilePlus className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Lesson Templates</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -274,7 +274,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Folder className="mr-2 h-4 w-4" />
+            <Folder className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Asset Library</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -312,7 +312,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <LayoutDashboard className="mr-2 h-4 w-4" />
+            <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Dashboard</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -339,7 +339,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Users className="mr-2 h-4 w-4" />
+            <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>User Management</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -366,7 +366,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Building className="mr-2 h-4 w-4" />
+            <Building className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Organization Details</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -393,7 +393,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <CreditCard className="mr-2 h-4 w-4" />
+            <CreditCard className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Billing</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -420,7 +420,7 @@ export function CourseExplorer() {
             className="w-full justify-start"
             disabled
           >
-            <Palette className="mr-2 h-4 w-4" />
+            <Palette className="mr-2 h-4 w-4 self-start mt-0.5" />
             <span className="flex flex-col items-start">
               <span>Branding</span>
               <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -472,7 +472,7 @@ export function CourseExplorer() {
                   className="w-full justify-start"
                   disabled
                 >
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Dashboard</span>
                     <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -499,7 +499,7 @@ export function CourseExplorer() {
                   className="w-full justify-start"
                   disabled
                 >
-                  <Users className="mr-2 h-4 w-4" />
+                  <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Client Management</span>
                     <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -526,7 +526,7 @@ export function CourseExplorer() {
                   className="w-full justify-start"
                   disabled
                 >
-                  <CheckSquare className="mr-2 h-4 w-4" />
+                  <CheckSquare className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Approvals</span>
                     <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
@@ -553,7 +553,7 @@ export function CourseExplorer() {
                   className="w-full justify-start"
                   disabled
                 >
-                  <Users className="mr-2 h-4 w-4" />
+                  <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>User Management</span>
                     <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
