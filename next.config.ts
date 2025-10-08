@@ -30,9 +30,23 @@ const nextConfig: NextConfig = {
     ],
   },
   webpack(config) {
+    // Prefer SVGR component imports for SVGs
     config.module.rules.push({
-      test: /\.svg$/,
-      use: ["@svgr/webpack"],
+      test: /\.svg$/i,
+      issuer: /\.[jt]sx?$/,
+      resourceQuery: { not: [/url/] },
+      use: [
+        {
+          loader: "@svgr/webpack",
+          options: { svgo: true, titleProp: true, ref: true },
+        },
+      ],
+    });
+    // Allow URL imports via ?url when needed
+    config.module.rules.push({
+      test: /\.svg$/i,
+      type: "asset",
+      resourceQuery: /url/,
     });
 
     return config;
