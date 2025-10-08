@@ -31,17 +31,17 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const RegisterSchema = z.object({
-    firstName: z.string().trim().min(1, 'First name is required').max(50, 'Max 50 characters'),
-    lastName: z.string().trim().min(1, 'Last name is required').max(50, 'Max 50 characters'),
-    email: z.string().trim().email('Invalid email').max(50, 'Max 50 characters'),
-    password: z.string().trim().min(8, 'Min 8 characters').max(50, 'Max 50 characters')
+    firstName: z.string().trim().min(1, 'First name is required').max(100, 'Max 100 characters'),
+    lastName: z.string().trim().min(1, 'Last name is required').max(100, 'Max 100 characters'),
+    email: z.string().trim().email('Invalid email').max(255, 'Max 255 characters'),
+    password: z.string().trim().min(8, 'Min 8 characters').max(20, 'Max 20 characters')
       .regex(/[A-Z]/, 'Must include an uppercase letter')
       .regex(/[a-z]/, 'Must include a lowercase letter')
       .regex(/\d/, 'Must include a number')
       .regex(/[^A-Za-z0-9]/, 'Must include a special character'),
-    organizationName: z.string().trim().min(1, 'Organization is required').max(100, 'Max 100 characters'),
-    address: z.string().trim().max(250, 'Max 250 characters').optional().or(z.literal('').transform(() => undefined)),
-    zipCode: z.string().trim().min(1, 'Zip code is required').max(5, 'Max 5 characters')
+    organizationName: z.string().trim().min(1, 'Organization is required').max(255, 'Max 255 characters'),
+    address: z.string().trim().max(500, 'Max 500 characters').optional().or(z.literal('').transform(() => undefined)),
+    zipCode: z.string().trim().min(1, 'Zip code is required').max(6, 'Max 6 characters')
       .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
   });
 
@@ -66,13 +66,20 @@ export default function RegisterPage() {
     setIsLoading(true);
     setErrors({});
     try {
-      await registerMutation.mutateAsync({
+     const response:any = await registerMutation.mutateAsync({
         ...values,
         organizationName: values.organizationName,
       });
-      toast({ title: 'Registration Successful', description: 'You can now log in with your credentials.' });
-      router.push('/login');
-    } finally {
+      console.log(response,"response");
+      toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
+      setTimeout(() => {
+        router.push('/login');
+      }, 2000);
+    } catch (error:any) {
+      console.log(error,"error");
+      toast({ title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
+    }
+    finally {
       setIsLoading(false);
     }
   };
@@ -106,9 +113,9 @@ export default function RegisterPage() {
                       <FormItem>
                         <FormLabel className='required'>First Name</FormLabel>
                         <FormControl>
-                          <Input {...field} id="firstName" maxLength={50} />
+                          <Input {...field} id="firstName" maxLength={100} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage className='errorMsg' />
                       </FormItem>
                     )}
                   />
@@ -119,9 +126,9 @@ export default function RegisterPage() {
                       <FormItem>
                         <FormLabel className='required'>Last Name</FormLabel>
                         <FormControl>
-                          <Input {...field} id="lastName" maxLength={50} />
+                          <Input {...field} id="lastName" maxLength={100} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage className='errorMsg' />
                       </FormItem>
                     )}
                   />
@@ -133,9 +140,9 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Email Address</FormLabel>
                       <FormControl>
-                        <Input {...field} id="email" type="email" maxLength={50} />
+                        <Input {...field} id="email" type="email" maxLength={255} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className='errorMsg' />
                     </FormItem>
                   )}
                 />
@@ -146,10 +153,10 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Password</FormLabel>
                       <FormControl>
-                        <Input {...field} id="password" type="password" maxLength={50} />
+                        <Input {...field} id="password" type="password" maxLength={20} />
                       </FormControl>
-                      <p className="text-xs text-muted-foreground">8-50 chars, include uppercase, lowercase, number, and special character.</p>
-                      <FormMessage />
+                      <p className="text-xs text-muted-foreground">8-20 chars, include uppercase, lowercase, number, and special character.</p>
+                      <FormMessage className='errorMsg' />
                     </FormItem>
                   )}
                 />
@@ -162,9 +169,9 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Organization Name</FormLabel>
                       <FormControl>
-                        <Input {...field} id="organizationName" maxLength={100} />
+                        <Input {...field} id="organizationName" maxLength={255} />
                       </FormControl>
-                      <FormMessage />
+                      <FormMessage className='errorMsg' />
                     </FormItem>
                   )}
                 />
@@ -176,9 +183,9 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Address</FormLabel>
                     <FormControl>
-                      <Textarea {...field} id="address" maxLength={250} rows={3} />
+                      <Textarea {...field} id="address" maxLength={500} rows={3} />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className='errorMsg' />
                   </FormItem>
                     )}
                   />
@@ -189,9 +196,9 @@ export default function RegisterPage() {
                       <FormItem>
                         <FormLabel className='required'>Zipcode</FormLabel>
                         <FormControl>
-                          <Input {...field} id="zipcode" maxLength={10} />
+                          <Input {...field} id="zipcode" maxLength={6} />
                         </FormControl>
-                        <FormMessage />
+                        <FormMessage className='errorMsg' />
                       </FormItem>
                     )}
                   />
