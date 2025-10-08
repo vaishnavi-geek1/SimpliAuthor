@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { LayoutGrid, List, PlusCircle, MoreHorizontal, BookOpen, Trash2, AlertTriangle, Download, Copy, UploadCloud, Sparkles, ImageIcon, Save, Calendar, User as UserIcon, Edit, Globe, Search } from 'lucide-react';
+import { LayoutGrid, List, PlusCircle, MoreHorizontal, BookOpen, Trash2, AlertTriangle, Download, Copy, UploadCloud, Sparkles, ImageIcon, Save, Calendar, User as UserIcon, Edit, Globe, Search, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,6 +44,7 @@ import {
 } from '@/components/ui/tooltip'; // <-- Add this line if not present
 import { useExportCourse } from '@/hooks/use-scorm';
 import { ScormVersion } from '@/store/feature/api/scorm';
+import CreateCourses from './_components/CreateCourses';
 // ... (rest of your existing imports)
 
 type ViewType = 'grid' | 'table';
@@ -687,7 +688,7 @@ export default function CoursesPage() {
         </>
       )}
 
-      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+      {/* <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent className="sm:max-w-lg overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Create a New Course</SheetTitle>
@@ -695,9 +696,8 @@ export default function CoursesPage() {
           </SheetHeader>
           <form onSubmit={handleAddCourse} className="grid gap-6 py-6">
             <div className="grid items-center gap-2">
-              <Label htmlFor="course-title">
+              <Label htmlFor="course-title" className="required:after:content-['*'] required:after:text-destructive required:after:ml-1">
                 Title
-                {/* Display character count */}
                 <span className={`float-right text-sm ${newCourseTitle.length > MAX_TITLE_LENGTH ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {newCourseTitle.length} / {MAX_TITLE_LENGTH}
                 </span>
@@ -707,12 +707,11 @@ export default function CoursesPage() {
                 value={newCourseTitle}
                 onChange={(e) => setNewCourseTitle(e.target.value)}
                 placeholder="e.g., Introduction to Marketing"
-                required
                 maxLength={MAX_TITLE_LENGTH}
               />
             </div>
             <div className="grid items-start gap-2">
-              <Label htmlFor="course-description">
+              <Label htmlFor="course-description" className="required:after:content-['*'] required:after:text-destructive required:after:ml-1">
                 Description
                 <span className={`float-right text-sm ${newCourseDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {newCourseDescription.length} / 2000
@@ -727,7 +726,7 @@ export default function CoursesPage() {
                 maxLength={2000}
               />
             </div>
-            {/* <div className="grid items-center gap-2">
+            <div className="grid items-center gap-2">
               <Label htmlFor="course-language">Language</Label>
               <Select value={newCourseLanguage} onValueChange={setNewCourseLanguage} disabled>
                 <SelectTrigger id="course-language" disabled>
@@ -737,7 +736,7 @@ export default function CoursesPage() {
                   <SelectItem value="English">English</SelectItem>
                 </SelectContent>
               </Select>
-            </div> */}
+            </div>
 
             <div className="space-y-2">
               <Label>Course Image</Label>
@@ -798,11 +797,31 @@ export default function CoursesPage() {
               <Button variant="outline" type="button" onClick={() => setIsSheetOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Create Course</Button>
+              <Button
+                type="submit"
+                disabled={createCourseMultipartMutation.isPending}
+              >
+                {createCourseMultipartMutation.isPending ? (
+                  <>
+                    <Loader2 className="animate-spin h-4 w-4 mr-2" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    Create Course
+                  </>
+                )}
+              </Button>
             </div>
           </form>
         </SheetContent>
-      </Sheet>
+      </Sheet> */}
+
+      <CreateCourses 
+        open={isSheetOpen}
+        onOpenChange={() => setIsSheetOpen(false)}
+        onCourseCreated={() => infinite.refetch()}
+      />
 
       <AlertDialog open={!!courseToDelete} onOpenChange={() => setCourseToDelete(null)}>
         <AlertDialogContent>
