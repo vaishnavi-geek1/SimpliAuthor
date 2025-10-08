@@ -10,7 +10,7 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 
-export default function VerificationPage() {
+function VerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
@@ -40,8 +40,6 @@ export default function VerificationPage() {
   }
 
   return (
-    <>
-    <AppHeader />
     <div className="verification-status-container">
       <div className="status-card">
         <div className="status-content" style={{ textAlign: 'left' }}>
@@ -60,7 +58,17 @@ export default function VerificationPage() {
         </div>
       </div>
     </div>
-    <AppFooter />
+  );
+}
+
+export default function VerificationPage() {
+  return (
+    <>
+      <AppHeader />
+      <React.Suspense fallback={<div className="verification-status-container"><div className="status-card"><div className="status-content">Loading…</div></div></div>}>
+        <VerificationForm />
+      </React.Suspense>
+      <AppFooter />
     </>
   );
 }
