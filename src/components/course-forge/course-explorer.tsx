@@ -98,8 +98,6 @@ export function CourseExplorer() {
 
   const isCollapsedDesktop = !open && !isMobile;
 
-  console.log("Sidebar collapsed on desktop?", isCollapsedDesktop);
-
   const renderAuthorNav = () => (
     <>
       {!isFreeUser && !isCollapsedDesktop && (
