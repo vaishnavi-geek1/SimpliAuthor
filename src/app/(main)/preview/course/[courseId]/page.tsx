@@ -684,7 +684,7 @@ export default function CoursePreviewPage() {
                                     <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
                                             <FileDown className="mr-2 h-4 w-4" />
-                                            PDF
+                                            PDF (Coming soon)
                                         </Button>
                                     </span>
                                 </TooltipTrigger>
@@ -695,7 +695,7 @@ export default function CoursePreviewPage() {
                                     <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
                                             <FileJson2 className="mr-2 h-4 w-4" />
-                                            xAPI
+                                            xAPI (Coming soon)
                                         </Button>
                                     </span>
                                 </TooltipTrigger>
