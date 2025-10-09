@@ -97,7 +97,7 @@ export default function ApprovalsPage() {
 
     if (loading) {
         return (
-            <div className="container mx-auto p-4 md:p-8">
+            <div className="container-fluid mx-auto p-4 md:p-8">
                 <Skeleton className="h-10 w-2/3 mb-2" />
                 <Skeleton className="h-5 w-full mb-8" />
                 <div className="space-y-4">
@@ -171,7 +171,7 @@ export default function ApprovalsPage() {
     };
     
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="mb-8">
                 <h1 className="text-3xl font-bold">Subscription Approvals</h1>
                 <p className="text-muted-foreground">Review and manage subscription upgrade requests from clients.</p>

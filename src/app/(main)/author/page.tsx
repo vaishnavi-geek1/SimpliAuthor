@@ -5,7 +5,7 @@ import { Lightbulb, Zap, Package } from 'lucide-react';
 
 export default function AuthorDashboard() {
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex flex-col items-center text-center">
         <div className="relative w-full max-w-4xl aspect-[2/1] mb-8">
           <Image
@@ -18,7 +18,7 @@ export default function AuthorDashboard() {
           />
            <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent rounded-lg"></div>
         </div>
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
+        <h1 className="text-3xl font-bold">
           Author Dashboard
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">

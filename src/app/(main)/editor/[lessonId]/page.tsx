@@ -1201,7 +1201,7 @@ function BlockEditor({
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-text-prompt">Prompt</Label>
                   <span className="text-xs text-muted-foreground">
-                    {aiPrompt?.length || 1}/200
+                    {aiPrompt?.length || 0}/200
                   </span>
                 </div>
                 <Textarea
@@ -1216,7 +1216,7 @@ function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-word-count">Approximate Word Count </Label>
-                  <span className="text-xs text-muted-foreground">Max 100</span>
+                  <span className="text-xs text-muted-foreground">upto 100</span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1457,7 +1457,7 @@ function BlockEditor({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <Label htmlFor="summary-content">Summary</Label>
-                <span className="text-xs text-muted-foreground">Max 500</span>
+                <span className="text-xs text-muted-foreground">upto 500</span>
               </div>
               <Textarea
                 id="summary-content"
@@ -2806,7 +2806,7 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
         <div className="flex-1 container mx-auto p-4 flex items-center">
           <nav className="text-sm text-muted-foreground flex items-center gap-2">
             <Link href="/courses" className="hover:underline text-foreground">

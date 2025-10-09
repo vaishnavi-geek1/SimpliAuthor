@@ -101,7 +101,7 @@ export function CourseExplorer() {
   const renderAuthorNav = () => (
     <>
       {!isFreeUser && !isCollapsedDesktop && (
-        <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
           Author
         </h3>
       )}
@@ -286,7 +286,7 @@ export function CourseExplorer() {
   const renderTenantAdminNav = (): React.ReactNode => (
     <>
       {!isFreeUser && !isCollapsedDesktop && (
-        <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
           Admin
         </h3>
       )}
@@ -645,7 +645,7 @@ export function CourseExplorer() {
   return (
     <div className="flex h-full flex-col p-2">
       {!isCollapsedDesktop && (
-        <div className="flex items-center justify-between p-2">
+        <div className="px-3 py-3 flex items-center justify-between p-2">
           <h2 className="text-lg font-semibold">Workspace</h2>
         </div>
       )}
@@ -660,7 +660,7 @@ export function CourseExplorer() {
       )}
       {!isMenuLoading && (
         <>
-          <div className="p-2 space-y-1">
+          <div className="space-y-1">
             {showMenu ? renderNavForRole() : null}
           </div>
 

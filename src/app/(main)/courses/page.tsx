@@ -832,7 +832,7 @@ export default function CoursesPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Your Courses ({courses.length})</h1>
         <div className="flex items-center gap-2">
@@ -874,7 +874,7 @@ export default function CoursesPage() {
 
       <div className="flex items-center gap-4 mb-8 w-full flex-wrap">
         <div className="relative  bg-white w-[55%]">
-          <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white border-r-0" />
+          <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white" />
           <Input
             type="search"
             placeholder="Search by title or description..."
