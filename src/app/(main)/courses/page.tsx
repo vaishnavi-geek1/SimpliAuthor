@@ -620,14 +620,10 @@ export default function CoursesPage() {
               <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="createdAt:desc">Newest</SelectItem>
-              <SelectItem value="createdAt:asc">Oldest</SelectItem>
-              <SelectItem value="updatedAt:desc">Recently Updated</SelectItem>
-              <SelectItem value="updatedAt:asc">Least Recently Updated</SelectItem>
-              <SelectItem value="title:asc">Title A → Z</SelectItem>
-              <SelectItem value="title:desc">Title Z → A</SelectItem>
-              <SelectItem value="createdByName:asc">Creator A → Z</SelectItem>
-              <SelectItem value="createdByName:desc">Creator Z → A</SelectItem>
+              <SelectItem value="title:asc">A → Z</SelectItem>
+              <SelectItem value="title:desc">Z → A</SelectItem>
+              <SelectItem value="createdAt:desc">Newest to Oldest</SelectItem>
+              <SelectItem value="createdAt:asc">Oldest to Newest</SelectItem>
             </SelectContent>
           </Select>
           <Button variant={'secondary'} onClick={openNewCourseSheet}>
