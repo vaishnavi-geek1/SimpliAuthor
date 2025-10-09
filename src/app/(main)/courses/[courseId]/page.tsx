@@ -87,13 +87,11 @@ const getLanguageDisplayName = (code: string | undefined | null): string | undef
 
 // --- NEW/UPDATED: Image File Validation Check ---
 const isImageFile = (file: File): boolean => {
-    // Check mime type starts with 'image/'
-    if (file.type.startsWith('image/')) {
-        return true;
-    }
-    // Fallback check for common image extensions
     const extension = file.name.split('.').pop()?.toLowerCase();
-    return ['png', 'jpg', 'jpeg', 'svg'].includes(extension || '');
+    // Only allow png, jpg, jpeg
+    if (["png", "jpg", "jpeg"].includes(extension || '')) return true;
+    // Also allow by mime when available
+    return ["image/png", "image/jpeg"].includes(file.type);
 };
 // -----------------------------------------------
 
@@ -676,9 +674,10 @@ export default function CourseDetailPage() {
                                                 ref={courseImageInputRef}
                                                 type="file"
                                                 className="hidden"
-                                                accept="image/png, image/jpeg, image/jpg, image/svg+xml"
+                                                accept="image/png, image/jpeg, image/jpg"
                                                 onChange={handleCourseImageUpload}
                                             />
+                                            <p className="mt-2 text-xs text-muted-foreground">Supported formats: JPG, JPEG, PNG</p>
                                         </TabsContent>
                                         <TabsContent value="generate" className="pt-2 space-y-2">
                                             <Input

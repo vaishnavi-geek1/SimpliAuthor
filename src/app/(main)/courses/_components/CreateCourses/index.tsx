@@ -58,9 +58,11 @@ export default function CreateCourses({
 
   // File validation utility
   const isImageFile = (file: File): boolean => {
-    if (file.type.startsWith("image/")) return true;
     const extension = file.name.split(".").pop()?.toLowerCase();
-    return ["png", "jpg", "jpeg", "svg"].includes(extension || "");
+    // Only allow png, jpg, jpeg
+    if (["png", "jpg", "jpeg"].includes(extension || "")) return true;
+    // Also allow by mime when available
+    return ["image/png", "image/jpeg"].includes(file.type);
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,7 +74,7 @@ export default function CreateCourses({
         toast({
           variant: "destructive",
           title: "Invalid File Type",
-          description: "Please upload a supported image file (PNG, JPG, JPEG, SVG).",
+          description: "Please upload a supported image file (JPG, JPEG, PNG).",
         });
         e.target.value = "";
         return;
@@ -93,7 +95,7 @@ export default function CreateCourses({
 
   const onSubmit = async (data: CreateCourseForm) => {
     if (profileImageFileRef.current && !isImageFile(profileImageFileRef.current)) {
-      toast({ variant: "destructive", title: "Invalid File", description: "The selected file is not a supported image format." });
+      toast({ variant: "destructive", title: "Invalid File", description: "Only JPG, JPEG, or PNG images are supported." });
       return;
     }
     try {
@@ -212,6 +214,7 @@ export default function CreateCourses({
                     accept="image/png, image/jpeg, image/jpg"
                     onChange={handleImageUpload}
                   />
+                  <p className="mt-2 text-xs text-muted-foreground">Supported formats: JPG, JPEG, PNG</p>
                 </TabsContent>
                 <TabsContent value="generate" className="pt-2 space-y-2">
                   <Input
