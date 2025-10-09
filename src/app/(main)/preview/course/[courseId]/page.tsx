@@ -667,18 +667,7 @@ export default function CoursePreviewPage() {
                     </Button>
                     <TooltipProvider>
                         <div className="flex items-center gap-2">
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
-                                            <FileDown className="mr-2 h-4 w-4" />
-                                            PDF
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                            <div className="flex items-center">
+                                                        <div className="flex items-center">
                                 <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')}>
                                     <SelectTrigger className="w-[140px] h-9 text-sm">
                                         <Download className="mr-2 h-4 w-4" />
@@ -690,6 +679,17 @@ export default function CoursePreviewPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            PDF
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <span>
