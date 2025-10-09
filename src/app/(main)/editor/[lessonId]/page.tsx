@@ -664,6 +664,16 @@ function BlockEditor({
   const [showAiConfirm, setShowAiConfirm] = useState(false);
   const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
 
+  // Strip HTML tags to plain text for non-rich-text blocks
+  const htmlToPlainText = (html: string) => {
+    if (typeof window !== 'undefined') {
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+    return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  };
+
   const handleGenerateText = async (
     targetField: "text" | "column1" | "column2" | "column3" = "text"
   ) => {
@@ -683,17 +693,18 @@ function BlockEditor({
         context: aiPrompt,
       });
 
-      // Prefer HTML content directly into TinyMCE for text blocks
+      // Strip tags for all blocks so generated content is plain text everywhere
+      const textOut = htmlToPlainText(result.text);
       if (block.type === "text") {
-        onBlockUpdate({ ...block, content: result.text });
+        onBlockUpdate({ ...block, content: textOut });
         return;
       }
 
       let newContent = { ...block.content } as any;
       if (block.type === "summary" || block.type === "quote") {
-        newContent.text = result.text;
+        newContent.text = textOut;
       } else if (typeof newContent === "object" && newContent !== null) {
-        newContent[targetField] = result.text;
+        newContent[targetField] = textOut;
       }
 
       onBlockUpdate({ ...block, content: newContent });
@@ -802,7 +813,8 @@ function BlockEditor({
         prompt: `Summarize the following in about 500 words.\n\n${textContent}`,
         context: textContent,
       });
-      onBlockUpdate({ ...block, content: { summary: result.text } });
+      // Save plain text (no HTML tags) to summary field
+      onBlockUpdate({ ...block, content: { summary: htmlToPlainText(result.text) } });
     } catch (error) {
       console.error("AI summary generation failed:", error);
       toast({
@@ -1135,17 +1147,24 @@ function BlockEditor({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="ai-text-prompt">Prompt</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-text-prompt">Prompt</Label>
+                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 1}/200</span>
+                </div>
                 <Textarea
                   id="ai-text-prompt"
                   placeholder='e.g., "Explain the theory of relativity in simple terms"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
+                  maxLength={200}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-word-count">Approximate Word Count (1-100)</Label>
+              <div className="flex items-center justify-between">
+              <Label htmlFor="ai-word-count">Approximate Word Count </Label>
+                  <span className="text-xs text-muted-foreground">Max 100</span>
+                </div>
                 <Input
                   id="ai-word-count"
                   type="number"
@@ -1378,7 +1397,10 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="summary-content">Summary (1-500)</Label>
+            <div className="flex items-center justify-between mb-2">
+            <Label htmlFor="summary-content">Summary</Label>
+                  <span className="text-xs text-muted-foreground">Max 500</span>
+                </div>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}

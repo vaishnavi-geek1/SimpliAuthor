@@ -401,7 +401,7 @@ export function CourseExplorer() {
         (isVisible("billing") ? (
           <Link href="/subscriptions" title="Billing">
             <Button
-              variant={getVariant("/subscriptions")}
+              variant={getVariant("/billings")}
               size="sm"
               className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
               title="Billing"
@@ -412,7 +412,7 @@ export function CourseExplorer() {
           </Link>
         ) : (
           <Button
-            variant={getVariant("/subscriptions")}
+            variant={getVariant("/billings")}
             size="sm"
             // className="w-full justify-center"
             className={`w-full ${
