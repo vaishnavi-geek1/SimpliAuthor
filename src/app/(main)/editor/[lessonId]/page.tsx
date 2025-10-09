@@ -145,9 +145,13 @@ function renderBlockPreview(block: Block) {
       const titleContent =
         typeof block.content === "string" ? block.content : "";
       return (
-        <h2 
+        <h2
           className="text-xl font-bold break-words overflow-hidden"
-          style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+          style={{
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+          }}
         >
           {titleContent}
         </h2>
@@ -176,9 +180,13 @@ function renderBlockPreview(block: Block) {
     case "quote":
       return (
         <blockquote className="pl-2 border-l-2">
-          <p 
+          <p
             className="text-sm text-muted-foreground italic break-words overflow-hidden"
-            style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+            style={{
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+            }}
           >
             "{block.content.text}"
           </p>
@@ -220,9 +228,13 @@ function renderBlockPreview(block: Block) {
               <p className="text-xs text-muted-foreground uppercase">
                 {(q.questionType || "single-choice").replace("-", " ")}
               </p>
-              <p 
+              <p
                 className="text-sm text-muted-foreground break-words overflow-hidden"
-                style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}
+                style={{
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                }}
               >
                 {index + 1}. {q.question}
               </p>
@@ -238,7 +250,11 @@ function renderBlockPreview(block: Block) {
       return (
         <p
           className="text-sm text-muted-foreground italic break-words overflow-hidden"
-          style={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical" }}
+          style={{
+            display: "-webkit-box",
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: "vertical",
+          }}
         >
           {summaryText}
         </p>
@@ -537,7 +553,9 @@ function SortableBlockItem({
             <Icon className="h-3 w-3" />
             {block.type.replace(/-/g, " ")}
           </div>
-          <div className="mt-2 whitespace-pre-wrap">{renderBlockPreview(block)}</div>
+          <div className="mt-2 whitespace-pre-wrap">
+            {renderBlockPreview(block)}
+          </div>
         </div>
 
         {block.type !== "title" && (
@@ -666,12 +684,17 @@ function BlockEditor({
 
   // Strip HTML tags to plain text for non-rich-text blocks
   const htmlToPlainText = (html: string) => {
-    if (typeof window !== 'undefined') {
-      const div = document.createElement('div');
+    if (typeof window !== "undefined") {
+      const div = document.createElement("div");
       div.innerHTML = html;
-      return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+      return (div.textContent || div.innerText || "")
+        .replace(/\s+/g, " ")
+        .trim();
     }
-    return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return html
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   };
 
   const handleGenerateText = async (
@@ -730,8 +753,9 @@ function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
-              }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${
+              b.content.column3 || ""
+            }`;
           return "";
         })
         .join("\n\n");
@@ -775,21 +799,36 @@ function BlockEditor({
     setIsLoading(true);
     try {
       const htmlToPlainText = (html: string) => {
-        if (typeof window !== 'undefined') {
-          const div = document.createElement('div');
+        if (typeof window !== "undefined") {
+          const div = document.createElement("div");
           div.innerHTML = html;
-          return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+          return (div.textContent || div.innerText || "")
+            .replace(/\s+/g, " ")
+            .trim();
         }
-        return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        return html
+          .replace(/<[^>]*>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
       };
 
       const textContent = lesson.blocks
-        .filter((b) => b.type === "text" || b.type === "heading-text" || b.type === "two-column-text" || b.type === "three-column-text")
+        .filter(
+          (b) =>
+            b.type === "text" ||
+            b.type === "heading-text" ||
+            b.type === "two-column-text" ||
+            b.type === "three-column-text"
+        )
         .map((b: any) => {
           if (typeof b.content === "string") return htmlToPlainText(b.content);
           if (b.content?.text) return htmlToPlainText(String(b.content.text));
           if (b.content?.column1) {
-            return htmlToPlainText(`${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""}`);
+            return htmlToPlainText(
+              `${b.content.column1}\n${b.content.column2 || ""}\n${
+                b.content.column3 || ""
+              }`
+            );
           }
           return "";
         })
@@ -814,7 +853,10 @@ function BlockEditor({
         context: textContent,
       });
       // Save plain text (no HTML tags) to summary field
-      onBlockUpdate({ ...block, content: { summary: htmlToPlainText(result.text) } });
+      onBlockUpdate({
+        ...block,
+        content: { summary: htmlToPlainText(result.text) },
+      });
     } catch (error) {
       console.error("AI summary generation failed:", error);
       toast({
@@ -1037,7 +1079,9 @@ function BlockEditor({
                 disabled={isUploadingFile}
               />
               {isUploadingFile && (
-                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+                <p className="text-sm text-muted-foreground italic">
+                  Uploading...
+                </p>
               )}
             </div>
           </TabsContent>
@@ -1081,7 +1125,9 @@ function BlockEditor({
                 disabled={isUploadingFile}
               />
               {isUploadingFile && (
-                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+                <p className="text-sm text-muted-foreground italic">
+                  Uploading...
+                </p>
               )}
             </div>
           </TabsContent>
@@ -1149,7 +1195,9 @@ function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-text-prompt">Prompt</Label>
-                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 1}/200</span>
+                  <span className="text-xs text-muted-foreground">
+                    {aiPrompt?.length || 1}/200
+                  </span>
                 </div>
                 <Textarea
                   id="ai-text-prompt"
@@ -1161,8 +1209,8 @@ function BlockEditor({
                 />
               </div>
               <div className="space-y-2">
-              <div className="flex items-center justify-between">
-              <Label htmlFor="ai-word-count">Approximate Word Count </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>
                   <span className="text-xs text-muted-foreground">Max 100</span>
                 </div>
                 <Input
@@ -1195,13 +1243,18 @@ function BlockEditor({
               <AlertDialog open={showAiConfirm} onOpenChange={setShowAiConfirm}>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Replace existing content?</AlertDialogTitle>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will replace all your existing content available in this block. Click OK to proceed.
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowAiConfirm(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel onClick={() => setShowAiConfirm(false)}>
+                      Cancel
+                    </AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => {
                         setShowAiConfirm(false);
@@ -1397,10 +1450,10 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-            <div className="flex items-center justify-between mb-2">
-            <Label htmlFor="summary-content">Summary</Label>
-                  <span className="text-xs text-muted-foreground">Max 500</span>
-                </div>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="summary-content">Summary</Label>
+                <span className="text-xs text-muted-foreground">Max 500</span>
+              </div>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}
@@ -1433,16 +1486,26 @@ function BlockEditor({
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
-              <AlertDialog open={showSummaryConfirm} onOpenChange={setShowSummaryConfirm}>
+              <AlertDialog
+                open={showSummaryConfirm}
+                onOpenChange={setShowSummaryConfirm}
+              >
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Replace existing content?</AlertDialogTitle>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will replace all your existing content available in this block. Click OK to proceed.
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowSummaryConfirm(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel
+                      onClick={() => setShowSummaryConfirm(false)}
+                    >
+                      Cancel
+                    </AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => {
                         setShowSummaryConfirm(false);
@@ -1691,10 +1754,10 @@ function BlockEditor({
 
                 {(question.questionType === "single-choice" ||
                   question.questionType === "multiple-choice") &&
-                  question.options && (
+                  question?.options && (
                     <div className="space-y-2">
                       <Label>Options</Label>
-                      {question.options.map((option, index) => (
+                      {question?.options.map((option, index) => (
                         <Textarea
                           key={index}
                           value={option}
@@ -1712,7 +1775,7 @@ function BlockEditor({
                 <div className="space-y-2">
                   <Label>Correct Answer</Label>
                   {question.questionType === "single-choice" &&
-                    question.options && (
+                    question?.options && (
                       <Select
                         value={question.answer as string}
                         onValueChange={(value) =>
@@ -1722,12 +1785,21 @@ function BlockEditor({
                         <SelectTrigger>
                           <SelectValue placeholder="Select correct answer" />
                         </SelectTrigger>
-                        <SelectContent>
-                          {question.options.map((option, index) => (
+                        {/* <SelectContent>
+                          {question?.options.map((option, index) => (
                             <SelectItem key={index} value={option}>
                               {option || `Option ${index + 1}`}
                             </SelectItem>
                           ))}
+                        </SelectContent> */}
+                        <SelectContent>
+                          {question.options
+                            .filter((option) => option.trim() !== "")
+                            .map((option, index) => (
+                              <SelectItem key={index} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
                         </SelectContent>
                       </Select>
                     )}
@@ -1938,7 +2010,9 @@ export default function EditorPage() {
   const { data: lessonMeta } = useLessonById(
     typeof lessonId === "string" ? (lessonId as string) : undefined
   );
-  const isSaving = Boolean(updateBlocksMutation?.isPending || saveBlocksMutation?.isPending);
+  const isSaving = Boolean(
+    updateBlocksMutation?.isPending || saveBlocksMutation?.isPending
+  );
   const isBusy = isSaving || isUploading;
   const [blockToDelete, setBlockToDelete] = useState<{
     id: string;
@@ -1949,8 +2023,16 @@ export default function EditorPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
   );
-  const { data: module, isLoading: moduleLoading, error: moduleError } = useModuleById(lessonMeta?.moduleId as string);
-  const { data: course, isLoading: courseLoading, error: courseError } = useCourseById(module?.courseId as string);
+  const {
+    data: module,
+    isLoading: moduleLoading,
+    error: moduleError,
+  } = useModuleById(lessonMeta?.moduleId as string);
+  const {
+    data: course,
+    isLoading: courseLoading,
+    error: courseError,
+  } = useCourseById(module?.courseId as string);
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -1998,7 +2080,7 @@ export default function EditorPage() {
       });
     const init = () => {
       if (typeof lessonId !== "string") return;
-      const blocks = (serverBlocks || []);
+      const blocks = serverBlocks || [];
       const hash = JSON.stringify(blocks);
       if (initializedRef.initialized && initializedRef.hash === hash) {
         setLoading(false);
@@ -2016,9 +2098,21 @@ export default function EditorPage() {
         const newId = () => `blk-${crypto.randomUUID()}`;
         normalizedBlocks = [
           { id: newId(), type: "title", content: "Lesson Title" } as Block,
-          { id: newId(), type: "text", content: "New text block. Edit this content." } as Block,
-          { id: newId(), type: "image", content: { url: "", alt: "Alt text for the image" } } as unknown as Block,
-          { id: newId(), type: "video", content: { url: "" } } as unknown as Block,
+          {
+            id: newId(),
+            type: "text",
+            content: "New text block. Edit this content.",
+          } as Block,
+          {
+            id: newId(),
+            type: "image",
+            content: { url: "", alt: "Alt text for the image" },
+          } as unknown as Block,
+          {
+            id: newId(),
+            type: "video",
+            content: { url: "" },
+          } as unknown as Block,
           {
             id: newId(),
             type: "quiz",
@@ -2032,7 +2126,13 @@ export default function EditorPage() {
               },
             ],
           } as unknown as Block,
-          { id: newId(), type: "summary", content: { summary: "This is a summary block. Summarize the key takeaways." } } as unknown as Block,
+          {
+            id: newId(),
+            type: "summary",
+            content: {
+              summary: "This is a summary block. Summarize the key takeaways.",
+            },
+          } as unknown as Block,
         ];
       } else {
         normalizedBlocks = blocks
@@ -2296,23 +2396,21 @@ export default function EditorPage() {
       }
 
       setIsDirty(false);
-      toast({
-        title: "Lesson Saved!",
-        description: "Changes have been saved.",
-      });
-    
+      // toast({
+      //   title: "Lesson Saved!",
+      //   description: "Changes have been saved.",
+      // });
     } catch (err: any) {
       toast({
         variant: "destructive",
         title: "Save failed",
         description: err?.message || "Unable to save lesson.",
       });
-    }
-    finally{
+    } finally {
       setTimeout(() => {
         window.open(`/preview/${lesson.id}`, "_blank");
       }, 3000);
-    };
+    }
   };
 
   const handlePreview = async () => {
@@ -2706,53 +2804,59 @@ export default function EditorPage() {
       <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
         <div className="flex-1 container mx-auto p-4 flex items-center">
           <nav className="text-sm text-muted-foreground flex items-center gap-2">
-            <Link href="/courses" className="hover:underline text-foreground">Courses</Link>
-            {course && typeof course === 'object' && 'id' in course && 'title' in course && (
+            <Link href="/courses" className="hover:underline text-foreground">
+              Courses
+            </Link>
+            {course &&
+              typeof course === "object" &&
+              "id" in course &&
+              "title" in course && (
+                <>
+                  <span>›</span>
+                  <a
+                    href={`/courses/${course?.id}`}
+                    className="hover:underline"
+                  >
+                    {course.title || "Loading..."}
+                  </a>
+                </>
+              )}
+            {course && typeof course === "object" && "id" in course && (
               <>
                 <span>›</span>
-                <a href={`/courses/${course?.id}`} className="hover:underline">
-                  {course.title || 'Loading...'}
-                </a>
-              </>
-            )}
-            {course && typeof course === 'object' && 'id' in course && (
-              <>
-                <span>›</span>
-                <span>
-                  {lessonMeta?.title || 'Loading...'}
-                </span>
+                <span>{lessonMeta?.title || "Loading..."}</span>
               </>
             )}
           </nav>
         </div>
         <div className="container mx-auto p-4 flex items-center justify-between">
-          <div className="flex items-center gap-4"> 
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            disabled={!lessonMeta?.courseId}
-          >
-            <Link href={`/courses/${course?.id}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Course
-            </Link>
-          </Button>
-          <h1 className="text-xl font-bold">
-            {lessonMeta?.title || lesson.title}
-          </h1>
+          <div className="flex items-center gap-4">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              disabled={!lessonMeta?.courseId}
+            >
+              <Link href={`/courses/${course?.id}`}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Course
+              </Link>
+            </Button>
+            <h1 className="text-xl font-bold">
+              {lessonMeta?.title || lesson.title}
+            </h1>
           </div>
-         
+
           <div className="flex items-center gap-2 me-5">
-          {/* <Button variant="outline" size="sm" onClick={handlePreview}>
+            {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button> */}
-           <Button size="sm" onClick={handleSave} disabled={isBusy}>
-             <Save className="mr-2 h-4 w-4" /> {isSaving ? "Saving..." : "Save & Preview"}
-           </Button>
+            <Button size="sm" onClick={handleSave} disabled={isBusy}>
+              <Save className="mr-2 h-4 w-4" />{" "}
+              {isSaving ? "Saving..." : "Save & Preview"}
+            </Button>
+          </div>
         </div>
-        </div>
-        
       </header>
       <main className="flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
         <div className="flex-1 flex flex-col">
