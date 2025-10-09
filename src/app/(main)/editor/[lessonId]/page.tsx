@@ -1201,7 +1201,7 @@ function BlockEditor({
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-text-prompt">Prompt</Label>
                   <span className="text-xs text-muted-foreground">
-                    {aiPrompt?.length || 1}/200
+                    {aiPrompt?.length || 0}/200
                   </span>
                 </div>
                 <Textarea
@@ -1216,7 +1216,7 @@ function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-word-count">Approximate Word Count </Label>
-                  <span className="text-xs text-muted-foreground">Max 100</span>
+                  <span className="text-xs text-muted-foreground">upto 100</span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1457,7 +1457,7 @@ function BlockEditor({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <Label htmlFor="summary-content">Summary</Label>
-                <span className="text-xs text-muted-foreground">Max 500</span>
+                <span className="text-xs text-muted-foreground">upto 500</span>
               </div>
               <Textarea
                 id="summary-content"
