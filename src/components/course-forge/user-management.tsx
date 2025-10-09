@@ -46,6 +46,22 @@ const passwordSchema = z.string()
     .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
     .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
 
+// Base schema for user form (registration/edit)
+const userBaseSchema = z.object({
+    firstName: z.string().min(1, 'First name is required').max(100, 'First name must be at most 100 characters.'),
+    lastName: z.string().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters.'),
+    email: z.string().min(1, 'Email is required').max(255, 'Email must be at most 255 characters.').email('Enter a valid email address.'),
+    phone: z.string()
+        .min(1, 'Phone number is required')
+        .regex(/^\d{10,15}$/,'Enter a valid phone number (10–15 digits).'),
+    role: z.enum(['Author', 'Admin']),
+    status: z.enum(['Active', 'Suspended']),
+});
+
+const userRegisterSchema = userBaseSchema.extend({
+    password: passwordSchema
+});
+
 
 type UserSheetMode = 'add' | 'edit';
 type UserSheetState = {
@@ -98,6 +114,11 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     // 3. ADD PASSWORD ERROR STATE
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [phoneError, setPhoneError] = useState<string | null>(null);
+    const [firstNameError, setFirstNameError] = useState<string | null>(null);
+    const [lastNameError, setLastNameError] = useState<string | null>(null);
+    const [emailError, setEmailError] = useState<string | null>(null);
+    const [roleError, setRoleError] = useState<string | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
 
     const { toast } = useToast();
 
@@ -146,7 +167,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const openUserSheet = (mode: UserSheetMode, user?: User) => {
         setUserSheetState({ open: true, mode, user });
-        setPasswordError(null); // Reset error on open
+        // Reset errors on open
+        setPasswordError(null);
+        setPhoneError(null);
+        setFirstNameError(null);
+        setLastNameError(null);
+        setEmailError(null);
+        setRoleError(null);
+        setStatusError(null);
         if (mode === 'edit' && user) {
             setUserFormData({ ...user, password: '' });
         } else {
@@ -157,7 +185,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const closeUserSheet = () => {
         setUserSheetState({ open: false, mode: 'add' });
         setUserFormData(defaultUserFormData);
-        setPasswordError(null); // Reset error on close
+        // Reset errors on close
+        setPasswordError(null);
+        setPhoneError(null);
+        setFirstNameError(null);
+        setLastNameError(null);
+        setEmailError(null);
+        setRoleError(null);
+        setStatusError(null);
     };
 
     const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
@@ -167,6 +202,21 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
         if (field === 'phone') {
             setPhoneError(null);
+        }
+        if (field === 'firstName') {
+            setFirstNameError(null);
+        }
+        if (field === 'lastName') {
+            setLastNameError(null);
+        }
+        if (field === 'email') {
+            setEmailError(null);
+        }
+        if (field === 'role') {
+            setRoleError(null);
+        }
+        if (field === 'status') {
+            setStatusError(null);
         }
     };
 
@@ -189,51 +239,51 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         setPasswordError(null);
         setPhoneError(null);
 
-        if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
-            toast({ variant: 'destructive', title: "Missing Fields", description: "Please fill out all required fields." });
-            return;
-        }
+        // Zod validation
+        try {
+            const digitsOnly = String(userFormData.phone || '').replace(/\D/g, '');
+            const common = {
+                firstName: userFormData.firstName,
+                lastName: userFormData.lastName,
+                email: userFormData.email,
+                phone: digitsOnly,
+                role: userFormData.role,
+                status: userFormData.status,
+            } as const;
 
-        // Length validations
-        if (userFormData.email.length > 255) {
-            toast({ variant: 'destructive', title: 'Email Too Long', description: 'Email must be at most 255 characters.' });
-            return;
-        }
-        if (userFormData.firstName.length > 100) {
-            toast({ variant: 'destructive', title: 'First Name Too Long', description: 'First name must be at most 100 characters.' });
-            return;
-        }
-        if (userFormData.lastName.length > 100) {
-            toast({ variant: 'destructive', title: 'Last Name Too Long', description: 'Last name must be at most 100 characters.' });
-            return;
-        }
-
-        // Validate phone if provided (require 10–15 digits after stripping formatting)
-        if (userFormData.phone) {
-            const digitsOnly = String(userFormData.phone).replace(/\D/g, '');
-            if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-                setPhoneError('Enter a valid phone number (10–15 digits).');
-                toast({ variant: 'destructive', title: 'Invalid Phone Number', description: 'Please enter a valid phone number with 10–15 digits.' });
+            if (userSheetState.mode === 'add') {
+                userRegisterSchema.parse({ ...common, password: userFormData.password || '' });
+            } else {
+                userBaseSchema.parse(common);
+            }
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                // Reset previous errors
+                setFirstNameError(null);
+                setLastNameError(null);
+                setEmailError(null);
+                setPhoneError(null);
+                setPasswordError(null);
+                // Map all errors to fields
+                err.errors.forEach((e) => {
+                    const field = e.path?.[0] as string | undefined;
+                    if (field === 'firstName') setFirstNameError(e.message);
+                    if (field === 'lastName') setLastNameError(e.message);
+                    if (field === 'email') setEmailError(e.message);
+                    if (field === 'phone') setPhoneError(e.message);
+                    if (field === 'password') setPasswordError(e.message);
+                    if (field === 'role') setRoleError(e.message);
+                    if (field === 'status') setStatusError(e.message);
+                });
+                const first = err.errors[0];
+                toast({ variant: 'destructive', title: 'Fix validation errors', description: (first?.message ? `${first.message}. ` : '') + 'Please review the highlighted fields.' });
                 return;
             }
         }
 
-        // 4. VALIDATE PASSWORD BEFORE SUBMISSION
-        if (userFormData.password) {
-            try {
-                // Parse and validate the password
-                passwordSchema.parse(userFormData.password);
-            } catch (error) {
-                if (error instanceof z.ZodError) {
-                    const message = error.errors.map(err => err.message).join('; ');
-                    setPasswordError(message);
-                    toast({ variant: 'destructive', title: "Password Validation Failed", description: "The password does not meet the complexity requirements." });
-                    return;
-                }
-            }
-        } else if (userSheetState.mode === 'add') {
-            // Password is required for new users
-            toast({ variant: 'destructive', title: "Password Required", description: "Please enter or generate a password for the new user." });
+        // Additional guard: require password for add (already validated by zod)
+        if (userSheetState.mode === 'add' && !userFormData.password) {
+            toast({ variant: 'destructive', title: 'Fix validation errors', description: 'Password is required. Please enter or generate a password.' });
             return;
         }
 
@@ -486,53 +536,76 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             ) : (view === 'grid' ? renderGrid() : renderTable()))}
 
             <Sheet open={userSheetState.open} onOpenChange={(open) => !open && closeUserSheet()}>
-                <SheetContent className="sm:max-w-md">
+                <SheetContent className="sm:max-w-md overflow-y-auto">
                     <SheetHeader>
                         <SheetTitle>{userSheetState.mode === 'add' ? 'Add New User' : 'Edit User'}</SheetTitle>
                     </SheetHeader>
-                    <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
+                    <form onSubmit={handleUserSheetSubmit} noValidate className="py-6 grid gap-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                
-                                <Label htmlFor="user-firstname" className="required">First Name </Label>
-                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100} required />
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="user-firstname" className="required">First Name </Label>
+                                </div>
+                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100}  className={firstNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                {firstNameError && (
+                                    <p className="text-sm text-red-700 mt-1">{firstNameError}</p>
+                                )}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-lastname" className="required">Last Name </Label>
-                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100} required />
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="user-lastname" className="required">Last Name </Label>
+                                </div>
+                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100}  className={lastNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                {lastNameError && (
+                                    <p className="text-sm text-red-700 mt-1">{lastNameError}</p>
+                                )}
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-email" className="required">Email </Label>
-                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} />
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="user-email" className="required">Email </Label>
+                            </div>
+                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255}  disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} className={emailError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            {emailError && (
+                                <p className="text-sm text-red-700 mt-1">{emailError}</p>
+                            )}
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-phone" className="required">Phone Number </Label>
-                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} required />
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="user-phone" className="required">Phone Number </Label>
+                            </div>
+                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
                             {phoneError && (
-                                <p className="text-sm text-destructive mt-1">{phoneError}</p>
+                                <p className="text-sm text-red-700 mt-1">{phoneError}</p>
                             )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label className="required">Role </Label>
                                 <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger className={roleError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="Author">Author</SelectItem>
                                         <SelectItem value="Admin">Admin</SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {roleError && (
+                                    <p className="text-sm text-destructive mt-1">{roleError}</p>
+                                )}
                             </div>
                             <div className="space-y-2">
                                 <Label className="required">Status</Label>
                                 <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger className={statusError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="Active">Active</SelectItem>
                                         <SelectItem value="Suspended">Suspended</SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {statusError && (
+                                    <p className="text-sm text-destructive mt-1">{statusError}</p>
+                                )}
                             </div>
                         </div>
                         <Separator />
