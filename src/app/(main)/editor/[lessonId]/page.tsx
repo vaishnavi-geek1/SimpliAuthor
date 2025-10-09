@@ -1399,7 +1399,7 @@ function BlockEditor({
             <div>
             <div className="flex items-center justify-between mb-2">
             <Label htmlFor="summary-content">Summary</Label>
-                  <span className="text-xs text-muted-foreground">max 500</span>
+                  <span className="text-xs text-muted-foreground">Max 500</span>
                 </div>
               <Textarea
                 id="summary-content"
