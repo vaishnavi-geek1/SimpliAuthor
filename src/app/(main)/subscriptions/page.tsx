@@ -189,9 +189,9 @@ export default function SubscriptionsPage() {
     }
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+                <h1 className="text-3xl font-bold">
                     Find the Perfect Plan
                 </h1>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">

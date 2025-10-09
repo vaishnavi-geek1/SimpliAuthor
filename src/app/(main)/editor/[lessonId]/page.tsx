@@ -2806,7 +2806,7 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
         <div className="flex-1 container mx-auto p-4 flex items-center">
           <nav className="text-sm text-muted-foreground flex items-center gap-2">
             <Link href="/courses" className="hover:underline text-foreground">

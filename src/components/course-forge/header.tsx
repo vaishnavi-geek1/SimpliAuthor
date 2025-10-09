@@ -18,7 +18,7 @@ export function AppHeader() {
   const showUpgradeButton = userRole === 'TENANT';
   const router=usePathname();
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
+    <header className="flex h-16 shrink-0 items-center justify-between bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
         {
           router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && <SidebarTrigger />

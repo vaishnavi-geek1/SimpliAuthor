@@ -422,7 +422,7 @@ export default function CourseDetailPage() {
 
     if (loading) {
         return (
-            <div className="container mx-auto p-4 md:p-8">
+            <div className="container-fluid mx-auto p-4 md:p-8">
                 <Skeleton className="h-10 w-2/3 mb-2" />
                 <Skeleton className="h-5 w-full mb-8" />
                 <div className="space-y-4">
@@ -436,7 +436,7 @@ export default function CourseDetailPage() {
 
     if (!apiCourse) {
         return (
-            <div className="container mx-auto p-4 md:p-8 text-center">
+            <div className="container-fluid mx-auto p-4 md:p-8 text-center">
                 <h1 className="text-2xl font-bold">Course Not Found</h1>
                 <p className="text-muted-foreground">The course you are looking for does not exist.</p>
             </div>
@@ -448,7 +448,7 @@ export default function CourseDetailPage() {
     const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="mb-6">
                 <Button asChild variant="outline" size="sm">
                     <Link href="/courses">
