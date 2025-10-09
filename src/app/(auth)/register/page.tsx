@@ -70,7 +70,6 @@ export default function RegisterPage() {
         ...values,
         organizationName: values.organizationName,
       });
-      console.log(response,"response");
       toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
       setTimeout(() => {
         router.push('/login');

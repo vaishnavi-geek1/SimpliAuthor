@@ -22,8 +22,6 @@ export function UserNav() {
   const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
   const [userData, setUserData] = useState(user);
   const router = useRouter();
-
-  console.log("User data:", user);
   const handleLogout = () => {
     setRole(null);
     setUser(null);

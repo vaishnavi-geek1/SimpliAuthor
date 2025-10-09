@@ -46,8 +46,11 @@ import { UserRole } from "@/types/course";
 import { Separator } from "../ui/separator";
 import { useMenu } from "@/hooks/use-menu";
 import { Loader2 } from "lucide-react";
+import { useSidebar } from "../ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function CourseExplorer() {
+  const { open, isMobile } = useSidebar();
   const [courses, setCourses] = useState<Course[]>([]);
   const [itemToDelete, setItemToDelete] = useState<{
     id: string;
@@ -84,53 +87,6 @@ export function CourseExplorer() {
 
   const showMenu = true;
 
-  console.log(user)
-
-  // Small logger
-  useEffect(() => {
-    console.log("[Sidebar] accessCheck", {
-      role: userRole,
-      subscriptionPlan: user?.subscriptionPlan,
-      showMenu,
-    });
-  }, [userRole, user, showMenu]);
-
-  useEffect(() => {
-    console.log("menuData", menuData);
-    if (menuData) {
-      console.log("Menu /menu/all response:", menuData);
-    }
-    if (menuError) {
-      console.error("Failed to load menu:", menuError);
-    }
-  }, [menuData, menuError]);
-
-  // const fetchData = useCallback(async () => {
-  //   const coursesData = await db.getAll("courses");
-  //   setCourses(coursesData);
-  // }, []);
-
-  // useEffect(() => {
-  //   fetchData();
-  //   const interval = setInterval(fetchData, 2000); // Poll for changes
-  //   return () => clearInterval(interval);
-  // }, [fetchData]);
-
-  // const handleCourseStatusChange = async (
-  //   course: Course,
-  //   status: "active" | "archived"
-  // ) => {
-  //   await db.addOrUpdate("courses", { ...course, status });
-  //   fetchData();
-  // };
-
-  // const handleDeleteCourse = async (courseId: string) => {
-  //   if (!courseId) return;
-  //   await db.deleteCoursePermanently(courseId);
-  //   fetchData();
-  //   setItemToDelete(null);
-  // };
-
   const archivedCourses = courses.filter((c) => c.status === "archived");
 
   const getVariant = (path: string) =>
@@ -140,294 +96,377 @@ export function CourseExplorer() {
 
   const isFreeUser = user?.subscriptionPlan === "FREE for LIFE";
 
+  const isCollapsedDesktop = !open && !isMobile;
+
+  console.log("Sidebar collapsed on desktop?", isCollapsedDesktop);
+
   const renderAuthorNav = () => (
     <>
-      {!isFreeUser && (
+      {!isFreeUser && !isCollapsedDesktop && (
         <h3 className="px-2 pt-4 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
           Author
         </h3>
       )}
-         {isPresent("scorm-generator") && (
-        isVisible("scorm-generator") ? (
-          <Link href="/scorm-creator">
+      {isPresent("scorm-generator") &&
+        (isVisible("scorm-generator") ? (
+          <Link href="/scorm-creator" title="SCORM Creator">
             <Button
               variant={getVariant("/scorm-creator")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="SCORM Creator"
             >
-              <FileArchive className="mr-2 h-4 w-4" />
-              SCORM Creator
+              <FileArchive className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">SCORM Creator</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/scorm-creator")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="SCORM Creator (Coming soon)"
           >
-            <FileArchive className="mr-2 h-4 w-4" />
-            <span className="flex flex-col items-start">
-              <span>SCORM Creator</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <FileArchive className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>SCORM Creator</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("courses") && (
-        isVisible("courses") ? (
-          <Link href="/courses">
+        ))}
+      {isPresent("courses") &&
+        (isVisible("courses") ? (
+          <Link href="/courses" title="Courses">
             <Button
               variant={getVariant("/courses")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Courses"
             >
-              <Book className="mr-2 h-4 w-4" />
-              Courses
+              <Book className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Courses</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/courses")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Courses (Coming soon)"
           >
-            <Book className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Courses</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Book className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Courses</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("course-templates") && (
-        isVisible("course-templates") ? (
-          <Link href="/templates">
+        ))}
+      {isPresent("course-templates") &&
+        (isVisible("course-templates") ? (
+          <Link href="/templates" title="Course Templates">
             <Button
               variant={getVariant("/templates")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Course Templates"
             >
-              <Library className="mr-2 h-4 w-4" />
-              Course Templates
+              <Library className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Course Templates</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/templates")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Course Templates (Coming soon)"
           >
-            <Library className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Course Templates</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Library className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Course Templates</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("lesson-templates") && (
-        isVisible("lesson-templates") ? (
-          <Link href="/lesson-templates">
+        ))}
+      {isPresent("lesson-templates") &&
+        (isVisible("lesson-templates") ? (
+          <Link href="/lesson-templates" title="Lesson Templates">
             <Button
               variant={getVariant("/lesson-templates")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Lesson Templates"
             >
-              <FilePlus className="mr-2 h-4 w-4" />
-              Lesson Templates
+              <FilePlus className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Lesson Templates (Coming soon)"
           >
-            <FilePlus className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Lesson Templates</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <FilePlus className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Lesson Templates</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("assets-library") && (
-        isVisible("assets-library") ? (
-          <Link href="/file-library">
+        ))}
+      {isPresent("assets-library") &&
+        (isVisible("assets-library") ? (
+          <Link href="/file-library" title="Asset Library">
             <Button
               variant={getVariant("/file-library")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Asset Library"
             >
-              <Folder className="mr-2 h-4 w-4" />
-              Asset Library
+              <Folder className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Asset Library</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/file-library")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Asset Library (Coming soon)"
           >
-            <Folder className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Asset Library</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Folder className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Asset Library</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-   
+        ))}
     </>
   );
 
   const renderTenantAdminNav = (): React.ReactNode => (
     <>
-      {!isFreeUser && (
+      {!isFreeUser && !isCollapsedDesktop && (
         <h3 className="px-2 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
           Admin
         </h3>
       )}
-      {isPresent("dashboard") && (
-        isVisible("dashboard") ? (
-          <Link href={getDashboardPath()}>
+      {isPresent("dashboard") &&
+        (isVisible("dashboard") ? (
+          <Link href={getDashboardPath()} title="Dashboard">
             <Button
               variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Dashboard"
             >
-              <LayoutDashboard className="mr-2 h-4 w-4" />
-              Dashboard
+              <LayoutDashboard className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Dashboard</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Dashboard (Coming soon)"
           >
-            <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Dashboard</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <LayoutDashboard className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Dashboard</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("user-management") && (
-        isVisible("user-management") ? (
-          <Link href="/user-management">
+        ))}
+      {isPresent("user-management") &&
+        (isVisible("user-management") ? (
+          <Link href="/user-management" title="User Management">
             <Button
               variant={getVariant("/user-management")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="User Management"
             >
-              <Users className="mr-2 h-4 w-4" />
-              User Management
+              <Users className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">User Management</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/user-management")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="User Management (Coming soon)"
           >
-            <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>User Management</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Users className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>User Management</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("organization-details") && (
-        isVisible("organization-details") ? (
-          <Link href="/organization-details">
+        ))}
+      {isPresent("organization-details") &&
+        (isVisible("organization-details") ? (
+          <Link href="/organization-details" title="Organization Details">
             <Button
               variant={getVariant("/organization-details")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Organization Details"
             >
-              <Building className="mr-2 h-4 w-4" />
-              Organization Details
+              <Building className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Organization Details</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/organization-details")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Organization Details (Coming soon)"
           >
-            <Building className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Organization Details</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Building className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Organization Details</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("billing") && (
-        isVisible("billing") ? (
-          <Link href="/subscriptions">
+        ))}
+      {isPresent("billing") &&
+        (isVisible("billing") ? (
+          <Link href="/subscriptions" title="Billing">
             <Button
               variant={getVariant("/subscriptions")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Billing"
             >
-              <CreditCard className="mr-2 h-4 w-4" />
-              Billing
+              <CreditCard className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/subscriptions")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Billing (Coming soon)"
           >
-            <CreditCard className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Billing</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <CreditCard className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Billing</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
-      {isPresent("branding") && (
-        isVisible("branding") ? (
-          <Link href="/branding">
+        ))}
+      {isPresent("branding") &&
+        (isVisible("branding") ? (
+          <Link href="/branding" title="Branding">
             <Button
               variant={getVariant("/branding")}
               size="sm"
-              className="w-full justify-start"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Branding"
             >
-              <Palette className="mr-2 h-4 w-4" />
-              Branding
+              <Palette className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Branding</span>}
             </Button>
           </Link>
         ) : (
           <Button
             variant={getVariant("/branding")}
             size="sm"
-            className="w-full justify-start"
+            // className="w-full justify-center"
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             disabled
+            title="Branding (Coming soon)"
           >
-            <Palette className="mr-2 h-4 w-4 self-start mt-0.5" />
-            <span className="flex flex-col items-start">
-              <span>Branding</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
+            <Palette className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Branding</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
           </Button>
-        )
-      )}
+        ))}
     </>
   );
 
@@ -453,8 +492,8 @@ export function CourseExplorer() {
       case "SUPER_ADMIN":
         return (
           <>
-            {isPresent("dashboard") && (
-              isVisible("dashboard") ? (
+            {isPresent("dashboard") &&
+              (isVisible("dashboard") ? (
                 <Link href="/super-admin">
                   <Button
                     variant={getVariant("/super-admin")}
@@ -475,13 +514,14 @@ export function CourseExplorer() {
                   <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Dashboard</span>
-                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                    <span className="text-[10px] italic text-muted-foreground">
+                      Coming soon
+                    </span>
                   </span>
                 </Button>
-              )
-            )}
-            {isPresent("client-management") && (
-              isVisible("client-management") ? (
+              ))}
+            {isPresent("client-management") &&
+              (isVisible("client-management") ? (
                 <Link href="/client-management">
                   <Button
                     variant={getVariant("/client-management")}
@@ -502,13 +542,14 @@ export function CourseExplorer() {
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Client Management</span>
-                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                    <span className="text-[10px] italic text-muted-foreground">
+                      Coming soon
+                    </span>
                   </span>
                 </Button>
-              )
-            )}
-            {isPresent("approvals") && (
-              isVisible("approvals") ? (
+              ))}
+            {isPresent("approvals") &&
+              (isVisible("approvals") ? (
                 <Link href="/approvals">
                   <Button
                     variant={getVariant("/approvals")}
@@ -529,13 +570,14 @@ export function CourseExplorer() {
                   <CheckSquare className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>Approvals</span>
-                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                    <span className="text-[10px] italic text-muted-foreground">
+                      Coming soon
+                    </span>
                   </span>
                 </Button>
-              )
-            )}
-            {isPresent("user-management") && (
-              isVisible("user-management") ? (
+              ))}
+            {isPresent("user-management") &&
+              (isVisible("user-management") ? (
                 <Link href="/user-management">
                   <Button
                     variant={getVariant("/user-management")}
@@ -556,11 +598,12 @@ export function CourseExplorer() {
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
                   <span className="flex flex-col items-start">
                     <span>User Management</span>
-                    <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
+                    <span className="text-[10px] italic text-muted-foreground">
+                      Coming soon
+                    </span>
                   </span>
                 </Button>
-              )
-            )}
+              ))}
           </>
         );
       case "TENANT":
@@ -586,7 +629,9 @@ export function CourseExplorer() {
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                   {!isVisible("dashboard") && (
-                    <span className="ml-0 text-xs text-muted-foreground">(Coming soon)</span>
+                    <span className="ml-0 text-xs text-muted-foreground">
+                      (Coming soon)
+                    </span>
                   )}
                 </Button>
               </Link>
@@ -601,13 +646,18 @@ export function CourseExplorer() {
 
   return (
     <div className="flex h-full flex-col p-2">
-      <div className="flex items-center justify-between p-2">
-        <h2 className="text-lg font-semibold">Workspace</h2>
-      </div>
+      {!isCollapsedDesktop && (
+        <div className="flex items-center justify-between p-2">
+          <h2 className="text-lg font-semibold">Workspace</h2>
+        </div>
+      )}
       {isMenuLoading && (
-        <div className="flex h-full w-full items-center justify-center">
-          <Loader2 className="animate-spin h-6 w-6 text-muted-foreground mr-2" />
-          <span>Loading menu...</span>
+        <div className="p-2 space-y-2">
+          <Skeleton className="h-8 w-3/4 mb-2" />
+          <Skeleton className="h-8 w-full mb-2" />
+          <Skeleton className="h-8 w-5/6 mb-2" />
+          <Skeleton className="h-8 w-2/3 mb-2" />
+          <Skeleton className="h-8 w-1/2 mb-2" />
         </div>
       )}
       {!isMenuLoading && (
@@ -697,3 +747,40 @@ export function CourseExplorer() {
     </div>
   );
 }
+//             </div>
+//           )}
+//         </>
+//       )}
+
+//       <AlertDialog
+//         open={!!itemToDelete}
+//         onOpenChange={() => setItemToDelete(null)}
+//       >
+//         <AlertDialogContent>
+//           <AlertDialogHeader>
+//             <AlertDialogTitle className="flex items-center gap-2">
+//               <AlertTriangle className="text-destructive" /> Are you sure?
+//             </AlertDialogTitle>
+//             <AlertDialogDescription>
+//               This will permanently delete the {itemToDelete?.type} "
+//               {itemToDelete?.title}". This action cannot be undone.
+//             </AlertDialogDescription>
+//           </AlertDialogHeader>
+//           <AlertDialogFooter>
+//             <AlertDialogCancel>Cancel</AlertDialogCancel>
+//             <AlertDialogAction
+//               className="bg-destructive hover:bg-destructive/90"
+//               // onClick={() =>
+//               //   itemToDelete &&
+//               //   itemToDelete.type === "course" &&
+//               //   handleDeleteCourse(itemToDelete.id)
+//               // }
+//             >
+//               Delete Forever
+//             </AlertDialogAction>
+//           </AlertDialogFooter>
+//         </AlertDialogContent>
+//       </AlertDialog>
+//     </div>
+//   );
+// }
