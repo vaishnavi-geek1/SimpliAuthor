@@ -232,9 +232,7 @@ export default function SubscriptionsPage() {
           )}
         >
           Yearly
-          <span className="ml-2 text-xs font-medium text-green-600 bg-green-100 rounded-full px-2 py-0.5">
-            Save 25%
-          </span>
+         
         </Label>
       </div>
 
@@ -276,9 +274,9 @@ export default function SubscriptionsPage() {
                 </div>
               </CardHeader>
               <CardContent className="flex-grow">
-                <ul className="space-y-4">
+                <ul className="space-y-2">
                   {plan.data.map((dt) => (
-                    <li key={dt} className="flex items-start gap-2">
+                    <li key={dt} className="flex items-start gap-2 text-sm">
                       <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
                       <span className="text-muted-foreground leading-snug">
                         {dt}
@@ -295,7 +293,7 @@ export default function SubscriptionsPage() {
                           key={feature}
                           className="flex items-start gap-2 text-sm"
                         >
-                          <Check className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                          <Check className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
                           <span>{feature}</span>
                         </li>
                       ))}
