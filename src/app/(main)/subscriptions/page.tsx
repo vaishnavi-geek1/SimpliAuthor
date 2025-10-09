@@ -11,7 +11,13 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User } from '@/types/course';
+<<<<<<< Updated upstream
 import * as db from '@/lib/db';
+=======
+import { apiPost } from '@/lib/api-client';
+import { useToast } from '@/hooks/use-toast';
+import { useRequestSubscriptionChange } from '@/hooks/use-subscriptions';
+>>>>>>> Stashed changes
 
 const plansData = [
     {
@@ -130,6 +136,29 @@ export default function SubscriptionsPage() {
     const [user, setUser] = useLocalStorage<User | null>('user', null);
     const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
     const [confirmationOpen, setConfirmationOpen] = useState(false);
+<<<<<<< Updated upstream
+=======
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const requestChange = useRequestSubscriptionChange();
+
+    const role = (user?.role || '').toUpperCase();
+    const subscriptionPlan = (user?.subscriptionPlan || '').toUpperCase();
+    const isAuthorOrTenant = role === 'AUTHOR' || role === 'TENANT';
+    const isSuperAdmin = role === 'SUPER_ADMIN' || role === 'SUPERADMIN' || role === 'SUPER-ADMIN';
+    const isFreemium = subscriptionPlan === 'FREEMIUM' || subscriptionPlan === 'FREE FOR LIFE' || subscriptionPlan === 'FREE';
+    const isTrial = subscriptionPlan === 'TRIAL';
+
+    const cardDisabledByRoleAndPlan = useMemo(() => {
+        return (planName: string) => {
+            if (isSuperAdmin) return true;
+            if (!isAuthorOrTenant) return true;
+            // If already on TRIAL, all cards disabled
+            if (isTrial) return true;
+            // On FREEMIUM, only FREE TRIAL card is enabled
+            return planName !== 'FREE TRIAL';
+        };
+    }, [isSuperAdmin, isAuthorOrTenant, isTrial]);
+>>>>>>> Stashed changes
 
     const handleChoosePlan = (plan: Plan) => {
         if (!enabledPlans.has(plan.name)) return;
@@ -145,6 +174,7 @@ export default function SubscriptionsPage() {
     
     const handleRequestAccess = async () => {
         if (!selectedPlan || !user) return;
+<<<<<<< Updated upstream
         
         // Update user object in local storage and DB
         const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
@@ -153,6 +183,21 @@ export default function SubscriptionsPage() {
 
         setSelectedPlan(null);
         setConfirmationOpen(true);
+=======
+        if (!user.tenantId) {
+            toast({ variant: 'destructive', title: 'Missing Workspace', description: 'No workspace found for your account.' });
+            return;
+        }
+        setIsSubmitting(true);
+        try {
+            const response = await requestChange.mutateAsync();
+            toast({ title: 'Subscription Change Requested', description: response?.message || 'Subscription change requested.' });
+        } catch (e: any) {
+            toast({ variant: 'destructive', title: 'Activation failed', description: e?.message || 'Unable to start free trial.' });
+        } finally {
+            setIsSubmitting(false);
+        }
+>>>>>>> Stashed changes
     };
 
     const getPrice = (price: Plan['price']) => {

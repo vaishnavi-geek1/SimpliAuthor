@@ -661,6 +661,8 @@ function BlockEditor({
   const [isUploadingFile, setIsUploadingFile] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showAiConfirm, setShowAiConfirm] = useState(false);
+  const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
 
   const handleGenerateText = async (
     targetField: "text" | "column1" | "column2" | "column3" = "text"
@@ -675,8 +677,9 @@ function BlockEditor({
     }
     setIsLoading(true);
     try {
+      const clampedWordCount = Math.min(100, Math.max(1, wordCount || 100));
       const result = await generateAiText({
-        prompt: `${aiPrompt} in ${wordCount} words`,
+        prompt: `${aiPrompt} in ${clampedWordCount} words`,
         context: aiPrompt,
       });
 
@@ -760,18 +763,26 @@ function BlockEditor({
     if (block.type !== "summary") return;
     setIsLoading(true);
     try {
+      const htmlToPlainText = (html: string) => {
+        if (typeof window !== 'undefined') {
+          const div = document.createElement('div');
+          div.innerHTML = html;
+          return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+        return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      };
+
       const textContent = lesson.blocks
-        .filter((b) => b.type.includes("text") || b.type === "summary")
-        .map((b) => {
-          if (typeof b.content === "string") return b.content;
-          if (b.content.text) return b.content.text;
-          if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
-              }`;
-          if (typeof b.content === "object" && b.content?.summary)
-            return b.content.summary;
+        .filter((b) => b.type === "text" || b.type === "heading-text" || b.type === "two-column-text" || b.type === "three-column-text")
+        .map((b: any) => {
+          if (typeof b.content === "string") return htmlToPlainText(b.content);
+          if (b.content?.text) return htmlToPlainText(String(b.content.text));
+          if (b.content?.column1) {
+            return htmlToPlainText(`${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""}`);
+          }
           return "";
         })
+        .filter(Boolean)
         .join("\n\n");
 
       if (!textContent.trim()) {
@@ -788,10 +799,10 @@ function BlockEditor({
       //   context: textContent,
       // });
       const result = await generateAiText({
-        prompt: textContent,
+        prompt: `Summarize the following in about 500 words.\n\n${textContent}`,
         context: textContent,
       });
-      onBlockUpdate({ ...block, content: { summary: result.summary } });
+      onBlockUpdate({ ...block, content: { summary: result.text } });
     } catch (error) {
       console.error("AI summary generation failed:", error);
       toast({
@@ -1134,24 +1145,55 @@ function BlockEditor({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-word-count">Approximate Word Count</Label>
+                <Label htmlFor="ai-word-count">Approximate Word Count (1-100)</Label>
                 <Input
                   id="ai-word-count"
                   type="number"
+                  min={1}
+                  max={100}
                   value={wordCount}
-                  onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (Number.isNaN(v)) {
+                      setWordCount(undefined);
+                    } else {
+                      const clamped = Math.min(100, Math.max(1, v));
+                      setWordCount(clamped);
+                    }
+                  }}
                   placeholder="e.g., 150"
                 />
               </div>
 
               <Button
-                onClick={() => handleGenerateText()}
+                onClick={() => setShowAiConfirm(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showAiConfirm} onOpenChange={setShowAiConfirm}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Replace existing content?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowAiConfirm(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowAiConfirm(false);
+                        handleGenerateText();
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
@@ -1336,7 +1378,7 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="summary-content">Summary</Label>
+              <Label htmlFor="summary-content">Summary (1-500)</Label>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}
@@ -1347,6 +1389,7 @@ function BlockEditor({
                   })
                 }
                 rows={5}
+                maxLength={500}
                 className="italic"
               />
             </div>
@@ -1361,13 +1404,34 @@ function BlockEditor({
                 </p>
               </div>
               <Button
-                onClick={handleGenerateSummary}
+                onClick={() => setShowSummaryConfirm(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showSummaryConfirm} onOpenChange={setShowSummaryConfirm}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Replace existing content?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowSummaryConfirm(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowSummaryConfirm(false);
+                        handleGenerateSummary();
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
