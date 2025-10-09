@@ -13,6 +13,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User } from '@/types/course';
 import { apiPost } from '@/lib/api-client';
 import { useToast } from '@/hooks/use-toast';
+import { useRequestSubscriptionChange } from '@/hooks/use-subscriptions';
 
 const plansData = [
     {
@@ -134,6 +135,7 @@ export default function SubscriptionsPage() {
     const enabledPlans = new Set(['FREE TRIAL']);
     const [confirmationOpen, setConfirmationOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const requestChange = useRequestSubscriptionChange();
 
     const role = (user?.role || '').toUpperCase();
     const subscriptionPlan = (user?.subscriptionPlan || '').toUpperCase();
@@ -167,16 +169,9 @@ export default function SubscriptionsPage() {
         }
         setIsSubmitting(true);
         try {
-            // API: start free trial for the user's workspace/tenant
-           const response:any = await apiPost('/workspaces/subscription-change-request', {
-            });
-            console.log(response,"response");
-            // // Update local user to TRIAL
-            // const updatedUser = { ...user, subscriptionPlan: 'TRIAL' } as User;
-            // setUser(updatedUser);
-            // setSelectedPlan(null);
-            // setConfirmationOpen(false);
-            toast({ title: 'Subscription Change Requested', description: 'Your workspace is now on a 14-day trial.' });
+            const response = await requestChange.mutateAsync();
+            toast({ title: 'Subscription Change Requested', description: response?.message || 'Subscription change requested.' });
+
         } catch (e: any) {
             toast({ variant: 'destructive', title: 'Activation failed', description: e?.message || 'Unable to start free trial.' });
         } finally {
