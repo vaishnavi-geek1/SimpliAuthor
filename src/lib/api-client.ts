@@ -1,5 +1,5 @@
 // export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 type JsonValue = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
@@ -15,6 +15,7 @@ export class ApiError extends Error {
 }
 
 export async function apiGet<TResponse = unknown>(path: string, init?: RequestInit): Promise<TResponse> {
+
   const authHeader = getAuthHeader();
   const res = await fetch(`${API_BASE_URL}/api${path}`, {
     method: 'GET',
