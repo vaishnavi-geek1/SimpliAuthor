@@ -508,7 +508,7 @@ export default function CoursesPage() {
                 )}
               </div>
               <div className="p-6">
-                <CardTitle className="truncate">{course.title}</CardTitle>
+                <CardTitle className="truncate pb-1">{course.title}</CardTitle>
                 <CardDescription className="line-clamp-2 mt-1 h-10">{course.description}</CardDescription>
               </div>
             </CardHeader>

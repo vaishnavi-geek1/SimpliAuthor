@@ -622,8 +622,8 @@ export default function CourseDetailPage() {
                         {sheetState.type === 'edit-course' && (
                             <div className="space-y-4">
                                 <Label htmlFor="item-description">
-                                    Description
-                                    <span className={`float-right text-sm ${newItemDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'} required`}>
+                                    <span className='required'>Description</span>
+                                    <span className={`float-right text-sm ${newItemDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
                                         {newItemDescription.length} / 2000
                                     </span>
                                 </Label>
