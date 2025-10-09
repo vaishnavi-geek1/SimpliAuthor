@@ -1913,8 +1913,7 @@ export default function EditorPage() {
       });
     const init = () => {
       if (typeof lessonId !== "string") return;
-      const isNew = searchParams.get('new') === '1';
-      const blocks = isNew ? [] : (serverBlocks || []);
+      const blocks = (serverBlocks || []);
       const hash = JSON.stringify(blocks);
       if (initializedRef.initialized && initializedRef.hash === hash) {
         setLoading(false);
