@@ -43,13 +43,15 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  // Redirect AUTHOR or TENANT on free plans to SCORM Creator
+  // Redirect AUTHOR or TENANT on free plans to SCORM Creator (allow specific pages)
   useEffect(() => {
     if (!user || !userRole) return;
     const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
     const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
     const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
-    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator") {
+    const allowList = ["/subscriptions", "/profile"]; // pages allowed on free plans
+    const isAllowed = allowList.some((p) => pathname.startsWith(p));
+    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
       router.replace("/scorm-creator");
     }
   }, [user, userRole, pathname, router]);

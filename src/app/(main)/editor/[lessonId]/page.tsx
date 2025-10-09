@@ -1835,7 +1835,6 @@ function BlockSettings({
 
 export default function EditorPage() {
   const params = useParams();
-  const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const router = useRouter();
   const { lessonId } = params;
   const [lesson, setLesson] = useState<Lesson | null>(null);
