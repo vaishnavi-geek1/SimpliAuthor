@@ -66,8 +66,12 @@ export default function TenantAdminDashboard() {
               <CardHeader className="flex-row items-center gap-4">
                 {icon}
                 <CardTitle>
-                  {title}
-                  {comingSoon ? <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">Coming soon</span> : null}
+                  <div className="flex flex-col">
+                    <span>{title}</span>
+                    {comingSoon ? (
+                      <span className="text-[12px] italic text-muted-foreground mt-1">Coming soon</span>
+                    ) : null}
+                  </div>
                 </CardTitle>
               </CardHeader>
               <CardContent>

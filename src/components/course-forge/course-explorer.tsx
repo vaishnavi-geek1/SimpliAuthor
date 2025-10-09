@@ -377,9 +377,9 @@ export function CourseExplorer() {
       )}
       {isPresent("billing") && (
         isVisible("billing") ? (
-          <Link href="/subscriptions">
+          <Link href="/billings">
             <Button
-              variant={getVariant("/subscriptions")}
+              variant={getVariant("/billings")}
               size="sm"
               className="w-full justify-start"
             >
@@ -389,7 +389,7 @@ export function CourseExplorer() {
           </Link>
         ) : (
           <Button
-            variant={getVariant("/subscriptions")}
+            variant={getVariant("/billings")}
             size="sm"
             className="w-full justify-start"
             disabled
