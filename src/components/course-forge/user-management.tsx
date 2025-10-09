@@ -504,7 +504,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-email" className="required">Email </Label>
-                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required />
+                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-phone" className="required">Phone Number </Label>
