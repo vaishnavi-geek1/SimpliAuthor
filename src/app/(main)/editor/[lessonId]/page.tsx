@@ -676,7 +676,8 @@ function BlockEditor({
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
-  const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showAiConfirm, setShowAiConfirm] = useState(false);
@@ -953,9 +954,10 @@ function BlockEditor({
     e: React.ChangeEvent<HTMLInputElement>,
     field?: "image" | number
   ) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
-    setIsUploadingFile(true);
+    setIsUploadingImage(true);
     onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
@@ -995,8 +997,11 @@ function BlockEditor({
         description: "Could not upload image.",
       });
     } finally {
-      setIsUploadingFile(false);
-      onUploadingChange?.(false);
+      setIsUploadingImage(false);
+      // Clear the native file input so filename doesn't persist
+      try { inputEl.value = ""; } catch {}
+      // If video upload isn't in progress, release busy state
+      if (!isUploadingVideo) onUploadingChange?.(false);
     }
   };
 
@@ -1004,9 +1009,10 @@ function BlockEditor({
     e: React.ChangeEvent<HTMLInputElement>,
     field?: "video" | number
   ) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
-    setIsUploadingFile(true);
+    setIsUploadingVideo(true);
     onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
@@ -1045,8 +1051,11 @@ function BlockEditor({
         description: "Could not upload video.",
       });
     } finally {
-      setIsUploadingFile(false);
-      onUploadingChange?.(false);
+      setIsUploadingVideo(false);
+      // Clear the native file input so filename doesn't persist
+      try { inputEl.value = ""; } catch {}
+      // If image upload isn't in progress, release busy state
+      if (!isUploadingImage) onUploadingChange?.(false);
     }
   };
 
@@ -1076,12 +1085,10 @@ function BlockEditor({
                 type="file"
                 accept="image/*"
                 onChange={(e) => handleImageUpload(e, opts.field)}
-                disabled={isUploadingFile}
+                disabled={isUploadingImage}
               />
-              {isUploadingFile && (
-                <p className="text-sm text-muted-foreground italic">
-                  Uploading...
-                </p>
+              {isUploadingImage && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
               )}
             </div>
           </TabsContent>
@@ -1122,12 +1129,10 @@ function BlockEditor({
                 type="file"
                 accept="video/*"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
-                disabled={isUploadingFile}
+                disabled={isUploadingVideo}
               />
-              {isUploadingFile && (
-                <p className="text-sm text-muted-foreground italic">
-                  Uploading...
-                </p>
+              {isUploadingVideo && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
               )}
             </div>
           </TabsContent>
