@@ -46,6 +46,7 @@ import { UserRole } from "@/types/course";
 import { Separator } from "../ui/separator";
 import { useMenu } from "@/hooks/use-menu";
 import { Loader2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function CourseExplorer() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -605,9 +606,19 @@ export function CourseExplorer() {
         <h2 className="text-lg font-semibold">Workspace</h2>
       </div>
       {isMenuLoading && (
-        <div className="flex h-full w-full items-center justify-center">
-          <Loader2 className="animate-spin h-6 w-6 text-muted-foreground mr-2" />
-          <span>Loading menu...</span>
+        <div className="p-2 space-y-2">
+          <Skeleton className="h-4 w-24" />
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </div>
+          <Skeleton className="h-4 w-24 mt-4" />
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-8 w-full" />
+          </div>
         </div>
       )}
       {!isMenuLoading && (
