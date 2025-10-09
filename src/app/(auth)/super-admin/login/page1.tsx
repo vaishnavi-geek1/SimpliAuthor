@@ -61,7 +61,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex items-center gap-2">
         <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">
+        <h1 className="text-3xl font-bold">
           SimpliAuthor
         </h1>
       </div>
