@@ -1916,7 +1916,15 @@ export default function EditorPage() {
       const isNew = searchParams.get('new') === '1';
       const blocks = isNew ? [] : (serverBlocks || []);
       const hash = JSON.stringify(blocks);
-      // if (initializedRef.initialized && initializedRef.hash === hash) { setLoading(false); return; }
+      if (initializedRef.initialized && initializedRef.hash === hash) {
+        setLoading(false);
+        return;
+      }
+      // Do not overwrite local edits while there are unsaved changes
+      if (initializedRef.initialized && isDirty) {
+        setLoading(false);
+        return;
+      }
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
@@ -2107,7 +2115,7 @@ export default function EditorPage() {
       setLoading(false);
     };
     init();
-  }, [lessonId, serverBlocks]);
+  }, [lessonId, serverBlocks, isDirty]);
 
   const handleSave = async () => {
     if (isBusy) return; // prevent re-entry while saving or uploading
