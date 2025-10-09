@@ -134,7 +134,10 @@ export default function CreateCourses({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={() => {
+      onOpenChange(false)
+      reset();
+    }}>
       <SheetContent className="sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Create a New Course</SheetTitle>
