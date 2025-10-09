@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,13 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User } from '@/types/course';
-<<<<<<< Updated upstream
-import * as db from '@/lib/db';
-=======
 import { apiPost } from '@/lib/api-client';
 import { useToast } from '@/hooks/use-toast';
 import { useRequestSubscriptionChange } from '@/hooks/use-subscriptions';
->>>>>>> Stashed changes
 
 const plansData = [
     {
@@ -134,10 +130,10 @@ export default function SubscriptionsPage() {
     const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
     const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
     const [user, setUser] = useLocalStorage<User | null>('user', null);
-    const enabledPlans = new Set(['FREE for LIFE', 'FREE TRIAL']);
+    const { toast } = useToast();
+    // Only FREE TRIAL is selectable for eligible roles/plans
+    const enabledPlans = new Set(['FREE TRIAL']);
     const [confirmationOpen, setConfirmationOpen] = useState(false);
-<<<<<<< Updated upstream
-=======
     const [isSubmitting, setIsSubmitting] = useState(false);
     const requestChange = useRequestSubscriptionChange();
 
@@ -158,32 +154,15 @@ export default function SubscriptionsPage() {
             return planName !== 'FREE TRIAL';
         };
     }, [isSuperAdmin, isAuthorOrTenant, isTrial]);
->>>>>>> Stashed changes
 
     const handleChoosePlan = (plan: Plan) => {
-        if (!enabledPlans.has(plan.name)) return;
-
-        // 2. Logic to block switching from FREE TRIAL to FREE for LIFE
-        if (user?.subscriptionPlan === 'FREE TRIAL' && plan.name === 'FREE for LIFE') {
-            return;
-        }
-
-        if (plan.name === user?.subscriptionPlan) return;
+        if (!user) return;
+        if (cardDisabledByRoleAndPlan(plan.name)) return;
         setSelectedPlan(plan);
     };
     
     const handleRequestAccess = async () => {
         if (!selectedPlan || !user) return;
-<<<<<<< Updated upstream
-        
-        // Update user object in local storage and DB
-        const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
-        await db.addOrUpdate('users', updatedUser);
-        setUser(updatedUser);
-
-        setSelectedPlan(null);
-        setConfirmationOpen(true);
-=======
         if (!user.tenantId) {
             toast({ variant: 'destructive', title: 'Missing Workspace', description: 'No workspace found for your account.' });
             return;
@@ -192,12 +171,12 @@ export default function SubscriptionsPage() {
         try {
             const response = await requestChange.mutateAsync();
             toast({ title: 'Subscription Change Requested', description: response?.message || 'Subscription change requested.' });
+
         } catch (e: any) {
             toast({ variant: 'destructive', title: 'Activation failed', description: e?.message || 'Unable to start free trial.' });
         } finally {
             setIsSubmitting(false);
         }
->>>>>>> Stashed changes
     };
 
     const getPrice = (price: Plan['price']) => {
@@ -234,19 +213,20 @@ export default function SubscriptionsPage() {
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
                 {plansData.map((plan) => {
-                    const isCurrent = plan.name === user?.subscriptionPlan;
-                    const isEnabled = enabledPlans.has(plan.name);
-                    
-                    // Logic to block switching from FREE TRIAL to FREE for LIFE
-                    const isFreeForLifeBlocked = user?.subscriptionPlan === 'FREE TRIAL' && plan.name === 'FREE for LIFE';
-                    
-                    const isDisabled = isCurrent || !isEnabled || isFreeForLifeBlocked;
+                    const isCurrent = plan.name.toUpperCase() === subscriptionPlan;
+                    const isDisabled = cardDisabledByRoleAndPlan(plan.name);
+                    const isHighlighted = isAuthorOrTenant && isTrial && plan.name === 'FREE TRIAL';
 
                     return (
                         <Card 
                             key={plan.name} 
-                            // Add visual cue for the blocked card
-                            className={cn('flex flex-col', plan.isFeatured && !isCurrent && 'border-primary ring-2 ring-primary', isCurrent && 'bg-muted', !isEnabled && 'opacity-60', isFreeForLifeBlocked && 'opacity-40 cursor-not-allowed')}
+                            className={cn(
+                                'flex flex-col',
+                                (plan.isFeatured && !isCurrent && !isDisabled) && 'border-primary ring-2 ring-primary',
+                                isHighlighted && 'border-primary ring-2 ring-primary',
+                                (isCurrent || isDisabled) && 'bg-muted',
+                                isDisabled && 'opacity-60 cursor-not-allowed'
+                            )}
                         >
                             <CardHeader className="flex-grow">
                             <CardTitle>{plan.name}</CardTitle>
@@ -269,18 +249,20 @@ export default function SubscriptionsPage() {
                             <CardFooter>
                             <Button 
                                 className="w-full" 
-                                variant={isCurrent ? 'outline' : (plan.isFeatured ? 'default' : 'secondary')}
+                                variant={isCurrent ? 'outline' : (plan.isFeatured && !isDisabled ? 'default' : 'secondary')}
                                 disabled={isDisabled} 
                                 onClick={() => handleChoosePlan(plan)}
                             >
-                                {/* 3. Display 'Unavailable' if blocked, otherwise use default logic */}
-                                {isCurrent 
-                                    ? 'Current Plan' 
-                                    : (isFreeForLifeBlocked 
-                                        ? 'Unavailable' 
-                                        : (!isEnabled 
-                                            ? 'Unavailable' 
-                                            : plan.buttonText))}
+                                {(() => {
+                                    const upper = plan.name.toUpperCase();
+                                    if (isSuperAdmin) return 'Unavailable';
+                                    if (upper === 'FREE TRIAL') {
+                                        if (isTrial) return 'Active Plan';
+                                        if (isFreemium) return 'Start Free Trial';
+                                    }
+                                    if (isCurrent) return 'Current Plan';
+                                    return 'Unavailable';
+                                })()}
                             </Button>
                             </CardFooter>
                         </Card>
@@ -321,8 +303,8 @@ export default function SubscriptionsPage() {
                         </div>
                     )}
                     <SheetFooter>
-                        <Button variant="outline" onClick={() => setSelectedPlan(null)}>Cancel</Button>
-                        <Button onClick={handleRequestAccess}>Confirm and Switch</Button>
+                        <Button variant="outline" onClick={() => setSelectedPlan(null)} disabled={isSubmitting}>Cancel</Button>
+                        <Button onClick={handleRequestAccess} disabled={isSubmitting}>{isSubmitting ? 'Processing...' : 'Confirm and Switch'}</Button>
                     </SheetFooter>
                 </SheetContent>
             </Sheet>
