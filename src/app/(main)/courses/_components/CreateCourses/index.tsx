@@ -235,7 +235,10 @@ export default function CreateCourses({
             </div>
           </div>
           <div className="flex justify-end space-x-2 pt-4">
-            <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" type="button" onClick={() => {
+              onOpenChange(false)
+              reset();
+            }}>
               Cancel
             </Button>
             <Button
