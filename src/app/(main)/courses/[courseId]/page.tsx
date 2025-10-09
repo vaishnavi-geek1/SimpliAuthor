@@ -623,7 +623,7 @@ export default function CourseDetailPage() {
                             <div className="space-y-4">
                                 <Label htmlFor="item-description">
                                     Description
-                                    <span className={`float-right text-sm ${newItemDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                    <span className={`float-right text-sm ${newItemDescription.length > 2000 ? 'text-destructive' : 'text-muted-foreground'} required`}>
                                         {newItemDescription.length} / 2000
                                     </span>
                                 </Label>
@@ -717,13 +717,13 @@ export default function CourseDetailPage() {
                                 </div>
                             </div>
                         )}
-                        {sheetState.type === 'edit-course' && sheetState.language && (
+                        {/* {sheetState.type === 'edit-course' && sheetState.language && (
                             // Use the new utility function here as well
                             <div className="space-y-2">
                                 <Label htmlFor="course-language">Language</Label>
                                 <Input id="course-language" value={getLanguageDisplayName(sheetState.language)} disabled />
                             </div>
-                        )}
+                        )} */}
 
 
                         {sheetState.type === 'add-lesson' && (
