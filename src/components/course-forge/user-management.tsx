@@ -493,20 +493,21 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="user-firstname">First Name <span className="text-destructive">*</span></Label>
+                               
+                                <Label htmlFor="user-firstname" className="required">First Name </Label>
                                 <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100} required />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-lastname">Last Name <span className="text-destructive">*</span></Label>
+                                <Label htmlFor="user-lastname" className="required">Last Name </Label>
                                 <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100} required />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-email">Email <span className="text-destructive">*</span></Label>
+                            <Label htmlFor="user-email" className="required">Email </Label>
                             <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-phone">Phone Number <span className="text-destructive">*</span></Label>
+                            <Label htmlFor="user-phone" className="required">Phone Number </Label>
                             <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} required />
                             {phoneError && (
                                 <p className="text-sm text-destructive mt-1">{phoneError}</p>
@@ -514,7 +515,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Role <span className="text-destructive">*</span></Label>
+                                <Label className="required">Role </Label>
                                 <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -524,7 +525,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Status <span className="text-destructive">*</span></Label>
+                                <Label className="required">Status</Label>
                                 <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -537,7 +538,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         <Separator />
                         <div className="space-y-4">
                             <h3 className="text-md font-medium flex items-center gap-2">
-                                <KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="text-destructive">*</span>}
+                                <KeyRound className='required' /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="required"></span>}
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
