@@ -171,7 +171,8 @@ export default function SubscriptionsPage() {
         try {
             const response = await requestChange.mutateAsync();
             toast({ title: 'Subscription Change Requested', description: response?.message || 'Subscription change requested.' });
-
+            setIsSubmitting(false);
+            setConfirmationOpen(true);
         } catch (e: any) {
             toast({ variant: 'destructive', title: 'Activation failed', description: e?.message || 'Unable to start free trial.' });
         } finally {
@@ -239,9 +240,9 @@ export default function SubscriptionsPage() {
                             <CardContent className="flex-grow">
                             <ul className="space-y-4">
                                 {plan.features.map((feature) => (
-                                <li key={feature} className="flex items-center gap-2">
+                                <li key={feature} className="flex items-start gap-2">
                                     <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                                    <span className="text-muted-foreground">{feature}</span>
+                                    <span className="text-muted-foreground leading-snug">{feature}</span>
                                 </li>
                                 ))}
                             </ul>
@@ -256,6 +257,10 @@ export default function SubscriptionsPage() {
                                 {(() => {
                                     const upper = plan.name.toUpperCase();
                                     if (isSuperAdmin) return 'Unavailable';
+                                    // When on a free workspace, mark the FREE for 1 Year card as Active Plan
+                                    if (isAuthorOrTenant && isFreemium && upper === 'FREE FOR 1 YEAR') {
+                                        return 'Active Plan';
+                                    }
                                     if (upper === 'FREE TRIAL') {
                                         if (isTrial) return 'Active Plan';
                                         if (isFreemium) return 'Start Free Trial';
@@ -294,7 +299,7 @@ export default function SubscriptionsPage() {
                                         {selectedPlan.features.map((feature) => (
                                         <li key={feature} className="flex items-start gap-2 text-sm">
                                             <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                                            <span>{feature}</span>
+                                            <span className="leading-snug">{feature}</span>
                                         </li>
                                         ))}
                                     </ul>
