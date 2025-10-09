@@ -654,7 +654,7 @@ export default function CoursesPage() {
       {filteredCourses.map((course: any) => (
         <Card
           key={course.id}
-          className="flex flex-col hover:shadow-md transition-shadow"
+          className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
         >
           <div
             className="flex-grow cursor-pointer"

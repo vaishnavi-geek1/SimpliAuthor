@@ -431,7 +431,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const renderGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {users.map(user => (
-                <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow">
+                <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
                     <CardHeader className="flex-grow cursor-pointer" onClick={() => openUserSheet('edit', user)}>
                         <div className="flex items-start justify-between">
                             <div>
