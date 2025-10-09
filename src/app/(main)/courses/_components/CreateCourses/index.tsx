@@ -134,7 +134,10 @@ export default function CreateCourses({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={() => {
+      onOpenChange(false)
+      reset();
+    }}>
       <SheetContent className="sm:max-w-lg overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Create a New Course</SheetTitle>
@@ -232,7 +235,10 @@ export default function CreateCourses({
             </div>
           </div>
           <div className="flex justify-end space-x-2 pt-4">
-            <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" type="button" onClick={() => {
+              onOpenChange(false)
+              reset();
+            }}>
               Cancel
             </Button>
             <Button
