@@ -521,13 +521,26 @@ export default function CoursesPage() {
                 {course.createdByName && course.createdAt && (
                   <div className="flex items-center gap-2">
                     <UserIcon />
-                    <span>Created by {course.createdByName} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
+                    <span>
+                      Created by {course.createdByName}{" "}
+                      {formatDistanceToNow(
+                        // Convert UTC to IST by adding 5.5 hours (19800 seconds)
+                        new Date(new Date(course.createdAt).getTime() + 19800 * 1000),
+                        { addSuffix: true }
+                      )}
+                    </span>
                   </div>
                 )}
-                {course.updatedByName && course.createdAt && (
+                {course.updatedByName && course.updatedAt && (
                   <div className="flex items-center gap-2">
                     <Edit className="h-9 w-9" />
-                    <span>Modified by {course.updatedByName || "Not Provided"} {formatDistanceToNow(parseISO(course.createdAt), { addSuffix: true })}</span>
+                    <span>
+                      Modified by {course.updatedByName || "Not Provided"}{" "}
+                      {formatDistanceToNow(
+                        new Date(new Date(course.updatedAt).getTime() + 19800 * 1000),
+                        { addSuffix: true }
+                      )}
+                    </span>
                   </div>
                 )}
               </div>
