@@ -78,10 +78,14 @@ export default function CoursesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('all');
   const [selectedCreator, setSelectedCreator] = useState('all');
+  const [sortKey, setSortKey] = useState<string>('createdAt:desc');
+
+  const sortBy = useMemo(() => sortKey.split(':')[0] || 'createdAt', [sortKey]);
+  const sortDir = useMemo(() => (sortKey.split(':')[1] as 'asc' | 'desc') || 'desc', [sortKey]);
 
 
   // Infinite API loading
-  const infinite = useCoursesInfinite({ size: 12, sortBy: 'createdAt', sortDir: 'desc' });
+  const infinite = useCoursesInfinite({ size: 12, sortBy, sortDir });
   const deleteCourseMutation = useDeleteCourse();
   const cloneCourseMutation = useCloneCourse();
   const createCourseMultipartMutation = useCreateCourseMultipart();
@@ -611,6 +615,21 @@ export default function CoursesPage() {
             <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
             <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
           </div>
+          <Select value={sortKey} onValueChange={setSortKey}>
+            <SelectTrigger className="w-[220px] bg-white border-white border focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+              <SelectValue placeholder="Sort By" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt:desc">Newest</SelectItem>
+              <SelectItem value="createdAt:asc">Oldest</SelectItem>
+              <SelectItem value="updatedAt:desc">Recently Updated</SelectItem>
+              <SelectItem value="updatedAt:asc">Least Recently Updated</SelectItem>
+              <SelectItem value="title:asc">Title A → Z</SelectItem>
+              <SelectItem value="title:desc">Title Z → A</SelectItem>
+              <SelectItem value="createdByName:asc">Creator A → Z</SelectItem>
+              <SelectItem value="createdByName:desc">Creator Z → A</SelectItem>
+            </SelectContent>
+          </Select>
           <Button variant={'secondary'} onClick={openNewCourseSheet}>
             <PlusCircle className="mr-2 h-4 w-4" />
             New Course
