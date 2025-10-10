@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
@@ -439,6 +439,7 @@ export default function CoursePreviewPage() {
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
+    const isExporting = Boolean(exportCourseMutation?.isPending);
     
 
     const fetchCourseData = useCallback(async () => {
@@ -701,11 +702,20 @@ export default function CoursePreviewPage() {
                     </Button>
                     <TooltipProvider>
                         <div className="flex items-center gap-2">
-                                                        <div className="flex items-center">
-                                <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')}>
-                                    <SelectTrigger className="w-[140px] h-9 text-sm">
-                                        <Download className="mr-2 h-4 w-4" />
-                                        <SelectValue placeholder="SCORM" />
+                            <div className="flex items-center">
+                                <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')} disabled={isExporting}>
+                                    <SelectTrigger className="w-[160px] h-9 text-sm" disabled={isExporting}>
+                                        {isExporting ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                Exporting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Download className="mr-2 h-4 w-4" />
+                                                <SelectValue placeholder="SCORM" />
+                                            </>
+                                        )}
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="1.2">SCORM 1.2</SelectItem>
