@@ -1248,6 +1248,7 @@ function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "bold italic underline | bullist numlist",
+                    placeholder: "New text block. Edit this content.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                   }}
