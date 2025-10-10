@@ -655,14 +655,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                 <FormField control={addForm.control} name="phone" render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
-                                            <Input {...field} id="user-phone" type="tel" inputMode="numeric" maxLength={15} onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))} />
+                                            <Input {...field} id="user-phone" type="tel" inputMode="numeric"  maxLength={15} onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))} />
                                         </FormControl>
                                         <FormMessage className="errorMsg" />
                                     </FormItem>
                                 )} />
                             ) : (
                                 <>
-                                <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
+                                <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*"  maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
                                 {phoneError && (
                                     <p className="text-sm text-red-700 mt-1">{phoneError}</p>
                                 )}
@@ -715,7 +715,6 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                 )}
                             </div>
                         </div>
-                        <Separator />
                         <div className="space-y-4">
                             <h3 className="text-md font-medium flex items-center gap-2">
                                 <KeyRound className='required' /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="required"></span>}
