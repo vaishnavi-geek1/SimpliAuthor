@@ -139,7 +139,7 @@ const blockIcons: Record<BlockType, React.ElementType> = {
   summary: FileText,
 };
 
-function renderBlockPreview(block: Block) {
+function renderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
   switch (block.type) {
     case "title":
       const titleContent =
@@ -193,6 +193,14 @@ function renderBlockPreview(block: Block) {
         </blockquote>
       );
     case "image":
+      const isImageLoading = loadingBlocks?.has(block.id);
+      if (isImageLoading) {
+        return (
+          <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+            <div className="text-xs text-muted-foreground">Loading...</div>
+          </div>
+        );
+      }
       return block?.content?.url ? (
         <Image
           src={block.content.url}
@@ -207,10 +215,21 @@ function renderBlockPreview(block: Block) {
         </div>
       );
     case "video":
+      const isVideoLoading = loadingBlocks?.has(block.id);
+      if (isVideoLoading) {
+        return (
+          <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+            <div className="text-xs text-muted-foreground">Loading...</div>
+          </div>
+        );
+      }
       return block?.content?.url ? (
-        <div className="w-20 h-12 bg-slate-800 rounded-sm flex items-center justify-center">
-          <Video className="h-6 w-6 text-white" />
-        </div>
+        <video
+          src={block.content.url}
+          className="w-20 h-12 rounded-sm object-cover"
+          muted
+          preload="metadata"
+        />
       ) : (
         <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
           <Video className="h-6 w-6 text-muted-foreground" />
@@ -514,6 +533,7 @@ function SortableBlockItem({
   onBlockUpdate,
   selectedBlockId,
   index,
+  loadingBlocks,
 }: {
   block: Block;
   onSelectBlock: (id: string) => void;
@@ -522,6 +542,7 @@ function SortableBlockItem({
   onBlockUpdate: (updatedBlock: Block) => void;
   selectedBlockId: string | null;
   index: number;
+  loadingBlocks?: Set<string>;
 }) {
   const {
     attributes,
@@ -572,7 +593,7 @@ function SortableBlockItem({
           </div>
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
-              <div className="prose max-w-none">
+              <div className="prose max-w-none pointer-events-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}
@@ -590,15 +611,14 @@ function SortableBlockItem({
                     plugins: [""],
                     inline: false,
                     readonly: true,
-                    
                     content_style:
-                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; pointer-events: none; }',
                   }}
                   disabled
                 />
               </div>
             ) : (
-              renderBlockPreview(block)
+              renderBlockPreview(block, loadingBlocks)
             )}
           </div>
         </div>
@@ -640,6 +660,7 @@ function EditorCanvas({
   onAddBlock,
   onBlockUpdate,
   onSortEnd,
+  loadingBlocks,
 }: {
   lesson: Lesson;
   selectedBlockId: string | null;
@@ -648,6 +669,7 @@ function EditorCanvas({
   onAddBlock: (type: BlockType, index: number) => void;
   onBlockUpdate: (updatedBlock: Block) => void;
   onSortEnd: (event: DragEndEvent) => void;
+  loadingBlocks?: Set<string>;
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -686,6 +708,7 @@ function EditorCanvas({
                 onAddBlock={onAddBlock}
                 onBlockUpdate={onBlockUpdate}
                 selectedBlockId={selectedBlockId}
+                loadingBlocks={loadingBlocks}
               />
             ))}
           </div>
@@ -2076,6 +2099,7 @@ export default function EditorPage() {
   const { toast } = useToast();
   const [isDirty, setIsDirty] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [loadingBlocks, setLoadingBlocks] = useState<Set<string>>(new Set());
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(
     typeof lessonId === "string" ? lessonId : undefined
   );
@@ -2339,23 +2363,30 @@ export default function EditorPage() {
       } as any;
 
       setLesson(model);
-      // After setting, hydrate previews for image blocks that have fileId but no url
+      // After setting, hydrate previews for image and video blocks that have fileId but no url
       (async () => {
         try {
           const updated = { ...model } as Lesson;
           let changed = false;
           for (let i = 0; i < updated.blocks.length; i++) {
             const blk: any = updated.blocks[i];
-            if (blk.type === "image") {
+            if (blk.type === "image" || blk.type === "video") {
               const fileId = blk?.content?.fileId;
               const hasUrl = Boolean(blk?.content?.url);
               if (fileId && !hasUrl) {
                 try {
+                  setLoadingBlocks(prev => new Set(prev).add(blk.id));
                   const objUrl = await getFileObjectUrl(String(fileId));
                   blk.content = { ...(blk.content || {}), url: objUrl };
                   changed = true;
                 } catch {
                   /* ignore preview fetch errors */
+                } finally {
+                  setLoadingBlocks(prev => {
+                    const next = new Set(prev);
+                    next.delete(blk.id);
+                    return next;
+                  });
                 }
               }
             }
@@ -2942,6 +2973,7 @@ export default function EditorPage() {
             onAddBlock={handleAddBlock}
             onBlockUpdate={handleBlockUpdate}
             onSortEnd={handleSortEnd}
+            loadingBlocks={loadingBlocks}
           />
         </div>
         <BlockSettings
