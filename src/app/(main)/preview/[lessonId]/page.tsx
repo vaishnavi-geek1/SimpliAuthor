@@ -672,6 +672,7 @@ export default function PreviewPage() {
   const [lessonInfo, setLessonInfo] = useState<LessonInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
+<<<<<<< HEAD
   const fetchLessonData = useCallback(async () => {
     if (typeof lessonId === "string") {
       setLoading(true);
@@ -684,6 +685,107 @@ export default function PreviewPage() {
           if (saved) {
             const parsed = JSON.parse(saved) as LessonInfo;
             setLessonInfo(parsed);
+=======
+    const fetchLessonData = useCallback(async () => {
+        if (typeof lessonId === 'string') {
+            setLoading(true);
+            try {
+                // // Frontend-only preview support
+                // const search = new URLSearchParams(window.location.search);
+                // const isLocal = search.get('local') === '1';
+                // if (isLocal) {
+                //     const saved = sessionStorage.getItem(`preview:${lessonId}`);
+                //     if (saved) {
+                //         const parsed = JSON.parse(saved) as LessonInfo;
+                //         setLessonInfo(parsed);
+                //         setLoading(false);
+                //         return;
+                //     }
+                // }
+
+                const meta = await getLessonById(lessonId);
+                const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 10, sortBy: 'orderIndex', sortDir: 'asc' });
+                const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
+                    let parsed: any = b?.content;
+                    if (typeof parsed === 'string') {
+                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+                    }
+                    switch (b.type) {
+                        case 'TITLE':
+                            return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                        case 'TEXT':
+                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                        case 'SUMMARY':
+                            return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                        case 'IMAGE':
+                            return { id: b.id, type: 'image', content: { url: parsed?.fileUrl || '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                        case 'VIDEO':
+                            return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                        case 'QUIZ': {
+                            let questions: any[] = [];
+                            if (Array.isArray(parsed)) {
+                                questions = parsed.map((q: any, idx: number) => ({
+                                    id: q.id || `q-${b.id}-${idx}`,
+                                    question: q.question || '',
+                                    options: q.options || [],
+                                    answer: q.correctAnswer ?? q.answer ?? '',
+                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                }));
+                            } else if (parsed && typeof parsed === 'object') {
+                                questions = [{
+                                    id: `q-${b.id}`,
+                                    questionType: 'single-choice',
+                                    question: parsed.question || '',
+                                    options: parsed.options || [],
+                                    answer: parsed.correctAnswer || parsed.answer || '',
+                                }];
+                            }
+                            return { id: b.id, type: 'quiz', content: questions } as Block;
+                        }
+                        default:
+                            return { id: b.id, type: 'text', content: '' } as Block;
+                    }
+                });
+                const lesson: Lesson = { id: lessonId, moduleId: meta?.moduleId || 'unknown', title: meta?.title || '', blocks: normalizedBlocks } as any;
+                const module = { id: meta?.moduleId || 'unknown', courseId: meta?.courseId || 'unknown', title: '', lessons: [] } as Module;
+                const course = { id: meta?.courseId || 'unknown', title: '' } as any as Course;
+                setLessonInfo({ lesson, module, course });
+
+                // Hydrate media previews where only fileId is present
+                (async () => {
+                    try {
+                        const updated = { ...lesson } as Lesson;
+                        let changed = false;
+                        for (let i = 0; i < updated.blocks.length; i++) {
+                            const blk: any = updated.blocks[i];
+                            if (blk.type === 'image') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch { }
+                                }
+                            }
+                            if (blk.type === 'video') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch { }
+                                }
+                            }
+                        }
+                        if (changed) setLessonInfo({ lesson: updated, module, course });
+                    } catch { }
+                })();
+            } catch (err) {
+                console.error('Failed to load preview data', err);
+            }
+>>>>>>> 9e4e214717bb8593933b149211422c9189dd8466
             setLoading(false);
             return;
           }
@@ -875,6 +977,7 @@ export default function PreviewPage() {
 
   if (loading) {
     return (
+<<<<<<< HEAD
       <div className="max-w-4xl mx-auto p-8 space-y-6">
         <Skeleton className="h-12 w-2/3" />
         <Skeleton className="h-6 w-full" />
@@ -883,6 +986,62 @@ export default function PreviewPage() {
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-4/6" />
       </div>
+=======
+        <div className="bg-background min-h-screen">
+            <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden">
+                <div className="max-w-4xl mx-auto p-4 sm:px-6 md:px-8 flex items-center justify-between">
+                    <Button asChild variant="outline" size="sm">
+                        <Link href={`/editor/${lessonInfo.lesson.id}`}>
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Back to Editor
+                        </Link>
+                    </Button>
+                    <TooltipProvider>
+                        <div className="flex items-center gap-2">
+                            <Tooltip >
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            PDF
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadScorm} disabled className="pointer-events-none">
+                                            <Download className="mr-2 h-4 w-4" />
+                                            SCORM
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
+                                            <FileJson2 className="mr-2 h-4 w-4" />
+                                            xAPI
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                        </div>
+                    </TooltipProvider>
+                </div>
+            </header>
+            <main className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
+                {lessonInfo.lesson.blocks.map(block => (
+                    <BlockRenderer key={block.id} block={block} />
+                ))}
+            </main>
+        </div>
+>>>>>>> 9e4e214717bb8593933b149211422c9189dd8466
     );
   }
 

@@ -114,18 +114,16 @@ export async function createCourseMultipart(args: CreateCourseArgs): Promise<Cou
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const title = args.title;
-  const description = args.description ?? '';
-  const language = args.language ?? 'en';
-  const status = args.status ?? 'ACTIVE';
-
-  const qs = new URLSearchParams({ title, description, language, status });
   const form = new FormData();
+  form.append('title', args.title);
+  form.append('description', args.description ?? '');
+  form.append('language', args.language ?? 'en');
+  form.append('status', args.status ?? 'ACTIVE');
   if (args.profileImageFile) {
     form.append('profileImage', args.profileImageFile);
   }
 
-  const res = await fetch(`${API_BASE_URL}/api/courses?${qs.toString()}`, {
+  const res = await fetch(`${API_BASE_URL}/api/courses`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -154,18 +152,16 @@ export async function updateCourseMultipart(args: UpdateCourseArgs): Promise<Cou
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const qs = new URLSearchParams();
-  if (typeof args.title === 'string') qs.set('title', args.title);
-  if (typeof args.description === 'string') qs.set('description', args.description);
-  if (typeof args.language === 'string') qs.set('language', args.language);
-  if (typeof args.status === 'string') qs.set('status', args.status);
-
   const form = new FormData();
+  if (typeof args.title === 'string') form.append('title', args.title);
+  if (typeof args.description === 'string') form.append('description', args.description);
+  if (typeof args.language === 'string') form.append('language', args.language);
+  if (typeof args.status === 'string') form.append('status', args.status);
   if (args.profileImageFile) {
     form.append('profileImage', args.profileImageFile);
   }
 
-  const url = `${API_BASE_URL}/api/courses/${args.id}${qs.toString() ? `?${qs.toString()}` : ''}`;
+  const url = `${API_BASE_URL}/api/courses/${args.id}`;
   const res = await fetch(url, {
     method: 'PUT',
     headers: {

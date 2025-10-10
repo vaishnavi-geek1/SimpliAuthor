@@ -32,20 +32,35 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { registerUser, getUsers, type UserListResponse } from '@/lib/users';
+import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
 import { z } from 'zod';
 
-// 2. DEFINE ZOD PASSWORD SCHEMA WITH EXACT 8 CHARACTER LENGTH
+// 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
 const passwordSchema = z.string()
-    .length(8, "Must be exactly 8 characters long") // Enforce exactly 8 characters
-    // One Numeric: /(?=.*[0-9])/
+    .min(8, "Must be at least 8 characters long")
+    .max(20, "Must be at most 20 characters long")
     .regex(/(?=.*[0-9])/, "Must contain at least one number")
-    // One Special Character: /(?=.*[!@#$%^&*()_+~`|}{[\]:;?><,./-])/ (simplified to common characters)
     .regex(/(?=.*[!@#$%^&*])/, "Must contain at least one special character (!@#$%^&*)")
-    // One Alphabet (Covers uppercase and lowercase): /(?=.*[a-zA-Z])/
-    .regex(/(?=.*[a-zA-Z])/, "Must contain at least one letter");
+    .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
+    .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
+
+// Base schema for user form (registration/edit)
+const userBaseSchema = z.object({
+    firstName: z.string().min(1, 'First name is required').max(100, 'First name must be at most 100 characters.'),
+    lastName: z.string().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters.'),
+    email: z.string().min(1, 'Email is required').max(255, 'Email must be at most 255 characters.').email('Enter a valid email address.'),
+    phone: z.string()
+        .min(1, 'Phone number is required')
+        .regex(/^\d{10,15}$/,'Enter a valid phone number (10–15 digits).'),
+    role: z.enum(['Author', 'Admin']),
+    status: z.enum(['Active', 'Suspended']),
+});
+
+const userRegisterSchema = userBaseSchema.extend({
+    password: passwordSchema
+});
 
 
 type UserSheetMode = 'add' | 'edit';
@@ -99,6 +114,11 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     // 3. ADD PASSWORD ERROR STATE
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [phoneError, setPhoneError] = useState<string | null>(null);
+    const [firstNameError, setFirstNameError] = useState<string | null>(null);
+    const [lastNameError, setLastNameError] = useState<string | null>(null);
+    const [emailError, setEmailError] = useState<string | null>(null);
+    const [roleError, setRoleError] = useState<string | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
 
     const { toast } = useToast();
 
@@ -108,18 +128,29 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             const response = await getUsers();
             if (response.success && response.data) {
                 // Map backend user format to local User type
-                const mappedUsers = response.data.map((apiUser: any) => ({
-                    id: apiUser.id,
-                    tenantId: apiUser.workspaceId,
-                    firstName: apiUser.firstName,
-                    lastName: apiUser.lastName,
-                    email: apiUser.email,
-                    phone: '', // Not in API response
-                    role: apiUser.role as 'Author' | 'Admin',
-                    status: apiUser.status as 'Active' | 'Suspended',
-                    subscriptionPlan: 'FREE for LIFE' // Default
-                }));
-                setUsers(mappedUsers);
+                const mappedUsers = response.data.map((apiUser: any) => {
+                    const roleUi: 'Author' | 'Admin' = apiUser.role === 'AUTHOR' ? 'Author' : 'Admin';
+                    const statusUi: 'Active' | 'Suspended' = apiUser.status === 'ACTIVE' ? 'Active' : 'Suspended';
+                    return {
+                        id: apiUser.id,
+                        tenantId: apiUser.workspaceId,
+                        firstName: apiUser.firstName,
+                        lastName: apiUser.lastName,
+                        email: apiUser.email,
+                        phone: apiUser.phoneNumber,
+                        role: roleUi,
+                        status: statusUi,
+                        subscriptionPlan: 'FREE for LIFE'
+                    } as User;
+                });
+                // Preserve phone from existing state if API does not return it
+                setUsers(prev => {
+                    const prevMap = new Map(prev.map(u => [u.id, u]));
+                    return mappedUsers.map(u => ({
+                        ...u,
+                        phone: u.phone || prevMap.get(u.id)?.phone || ''
+                    }));
+                });
             } else {
                 setUsers([]);
             }
@@ -136,7 +167,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const openUserSheet = (mode: UserSheetMode, user?: User) => {
         setUserSheetState({ open: true, mode, user });
-        setPasswordError(null); // Reset error on open
+        // Reset errors on open
+        setPasswordError(null);
+        setPhoneError(null);
+        setFirstNameError(null);
+        setLastNameError(null);
+        setEmailError(null);
+        setRoleError(null);
+        setStatusError(null);
         if (mode === 'edit' && user) {
             setUserFormData({ ...user, password: '' });
         } else {
@@ -147,7 +185,14 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const closeUserSheet = () => {
         setUserSheetState({ open: false, mode: 'add' });
         setUserFormData(defaultUserFormData);
-        setPasswordError(null); // Reset error on close
+        // Reset errors on close
+        setPasswordError(null);
+        setPhoneError(null);
+        setFirstNameError(null);
+        setLastNameError(null);
+        setEmailError(null);
+        setRoleError(null);
+        setStatusError(null);
     };
 
     const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
@@ -158,6 +203,35 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         if (field === 'phone') {
             setPhoneError(null);
         }
+        if (field === 'firstName') {
+            setFirstNameError(null);
+        }
+        if (field === 'lastName') {
+            setLastNameError(null);
+        }
+        if (field === 'email') {
+            setEmailError(null);
+        }
+        if (field === 'role') {
+            setRoleError(null);
+        }
+        if (field === 'status') {
+            setStatusError(null);
+        }
+    };
+
+    // Enforce digits-only input for phone number as user types
+    const handlePhoneInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const digitsOnly = e.target.value.replace(/\D/g, '');
+        handleUserFormChange('phone', digitsOnly);
+    };
+    const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.ctrlKey || e.metaKey) return; // allow copy/paste/select all
+        const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+        if (/^[0-9]$/.test(e.key)) return;
+        if (!allowed.includes(e.key)) {
+            e.preventDefault();
+        }
     };
 
     const handleUserSheetSubmit = async (e: React.FormEvent) => {
@@ -165,51 +239,51 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         setPasswordError(null);
         setPhoneError(null);
 
-        if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
-            toast({ variant: 'destructive', title: "Missing Fields", description: "Please fill out all required fields." });
-            return;
-        }
+        // Zod validation
+        try {
+            const digitsOnly = String(userFormData.phone || '').replace(/\D/g, '');
+            const common = {
+                firstName: userFormData.firstName,
+                lastName: userFormData.lastName,
+                email: userFormData.email,
+                phone: digitsOnly,
+                role: userFormData.role,
+                status: userFormData.status,
+            } as const;
 
-        // Length validations
-        if (userFormData.email.length > 255) {
-            toast({ variant: 'destructive', title: 'Email Too Long', description: 'Email must be at most 255 characters.' });
-            return;
-        }
-        if (userFormData.firstName.length > 100) {
-            toast({ variant: 'destructive', title: 'First Name Too Long', description: 'First name must be at most 100 characters.' });
-            return;
-        }
-        if (userFormData.lastName.length > 100) {
-            toast({ variant: 'destructive', title: 'Last Name Too Long', description: 'Last name must be at most 100 characters.' });
-            return;
-        }
-
-        // Validate phone if provided (require 10–15 digits after stripping formatting)
-        if (userFormData.phone) {
-            const digitsOnly = String(userFormData.phone).replace(/\D/g, '');
-            if (digitsOnly.length < 10 || digitsOnly.length > 15) {
-                setPhoneError('Enter a valid phone number (10–15 digits).');
-                toast({ variant: 'destructive', title: 'Invalid Phone Number', description: 'Please enter a valid phone number with 10–15 digits.' });
+            if (userSheetState.mode === 'add') {
+                userRegisterSchema.parse({ ...common, password: userFormData.password || '' });
+            } else {
+                userBaseSchema.parse(common);
+            }
+        } catch (err) {
+            if (err instanceof z.ZodError) {
+                // Reset previous errors
+                setFirstNameError(null);
+                setLastNameError(null);
+                setEmailError(null);
+                setPhoneError(null);
+                setPasswordError(null);
+                // Map all errors to fields
+                err.errors.forEach((e) => {
+                    const field = e.path?.[0] as string | undefined;
+                    if (field === 'firstName') setFirstNameError(e.message);
+                    if (field === 'lastName') setLastNameError(e.message);
+                    if (field === 'email') setEmailError(e.message);
+                    if (field === 'phone') setPhoneError(e.message);
+                    if (field === 'password') setPasswordError(e.message);
+                    if (field === 'role') setRoleError(e.message);
+                    if (field === 'status') setStatusError(e.message);
+                });
+                const first = err.errors[0];
+                toast({ variant: 'destructive', title: 'Fix validation errors', description: (first?.message ? `${first.message}. ` : '') + 'Please review the highlighted fields.' });
                 return;
             }
         }
 
-        // 4. VALIDATE PASSWORD BEFORE SUBMISSION
-        if (userFormData.password) {
-            try {
-                // Parse and validate the password
-                passwordSchema.parse(userFormData.password);
-            } catch (error) {
-                if (error instanceof z.ZodError) {
-                    const message = error.errors.map(err => err.message).join('; ');
-                    setPasswordError(message);
-                    toast({ variant: 'destructive', title: "Password Validation Failed", description: "The password does not meet the complexity requirements." });
-                    return;
-                }
-            }
-        } else if (userSheetState.mode === 'add') {
-            // Password is required for new users
-            toast({ variant: 'destructive', title: "Password Required", description: "Please enter or generate a password for the new user." });
+        // Additional guard: require password for add (already validated by zod)
+        if (userSheetState.mode === 'add' && !userFormData.password) {
+            toast({ variant: 'destructive', title: 'Fix validation errors', description: 'Password is required. Please enter or generate a password.' });
             return;
         }
 
@@ -237,17 +311,26 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     password: userFormData.password || '',
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
-                    organizationName: orgName,
-                    address: '',
-                    zipCode: ''
+                    phoneNumber: userFormData.phone,
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR'
                 });
             } catch (e: any) {
                 const status = e?.status;
                 const message = e?.message || 'Failed to create user via API';
-                if (status === 401) {
+                // Log full error for debugging (includes network/CORS failures)
+                console.error('Register user failed:', e);
+                if (status === 400 && (e?.data?.message || message)?.toString().toLowerCase().includes('maximum limit')) {
+                    toast({ variant: 'destructive', title: 'Author seat limit reached', description: 'This workspace has reached the maximum number of AUTHOR users. Change role or free up a seat.' });
+                } else
+                if (status === 400 && e?.data && Array.isArray(e.data.errors)) {
+                    const details = e.data.errors.map((er: any) => `${er.field}: ${er.error}`).join('; ');
+                    toast({ variant: 'destructive', title: 'Validation failed', description: details || message });
+                } else if (status === 401) {
                     toast({ variant: 'destructive', title: 'Unauthorized', description: 'Your session is not authorized. Please log in and try again.' });
                 } else if (status && status >= 500) {
                     toast({ variant: 'destructive', title: 'Server Error', description: `${message} (HTTP ${status}).` });
+                } else if (typeof status === 'undefined') {
+                    toast({ variant: 'destructive', title: 'Network/CORS Error', description: 'Request did not reach the server. Check your token, network, or CORS settings.' });
                 } else {
                     toast({ variant: 'destructive', title: 'Request Failed', description: message });
                 }
@@ -257,19 +340,44 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            // Manual in-memory update until API is ready
-            const updated: User = {
-                id: userFormData.id,
-                firstName: userFormData.firstName,
-                lastName: userFormData.lastName,
-                email: userFormData.email,
-                phone: userFormData.phone,
-                role: userFormData.role,
-                status: userFormData.status,
-                tenantId: userFormData.tenantId,
-            } as User;
-            setUsers(prev => prev.map(u => u.id === updated.id ? updated : u));
-            toast({ title: "User Updated", description: `${updated.firstName}'s profile has been updated.` });
+            // Some backends require password on update; enforce if missing
+            if (!userFormData.password) {
+                setPasswordError('Password is required.');
+                toast({ variant: 'destructive', title: 'Password Required', description: 'Password is mandatory when updating a user.' });
+                return;
+            }
+            try {
+                // Validate password complexity
+                passwordSchema.parse(userFormData.password);
+                await updateUser(userFormData.id, {
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    status: userFormData.status.toUpperCase(),
+                    // send password as part of update body
+                    // @ts-ignore - backend accepts password field
+                    password: userFormData.password,
+                } as any);
+                setUsers(prev => prev.map(u => u.id === userFormData.id ? {
+                    ...u,
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    role: userFormData.role,
+                    status: userFormData.status,
+                } : u));
+                toast({ title: "User Updated", description: `${userFormData.firstName}'s profile has been updated.` });
+            } catch (e: any) {
+                const status = e?.status;
+                const message = e?.message || 'Failed to update user';
+                console.error('Update user failed:', e);
+                if (status === 400 && (e?.data?.message || message)?.toString().toLowerCase().includes('maximum limit')) {
+                    toast({ variant: 'destructive', title: 'Author seat limit reached', description: 'This workspace has reached the maximum number of AUTHOR users. Change role or free up a seat.' });
+                } else {
+                    toast({ variant: 'destructive', title: 'Update Failed', description: status ? `${message} (HTTP ${status}).` : message });
+                }
+            }
         }
 
         closeUserSheet();
@@ -283,14 +391,22 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     const handleDeleteItem = async () => {
         if (!itemToDelete) return;
-        // Manual in-memory delete until API is ready
-        setUsers(prev => prev.filter(u => u.id !== itemToDelete.id));
-        toast({
-            title: 'User Deleted',
-            description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently removed (local only).`,
-        });
-        setItemToDelete(null);
-        setDeleteConfirmationInput('');
+        try {
+            await deleteUser(itemToDelete.id);
+            setUsers(prev => prev.filter(u => u.id !== itemToDelete.id));
+            toast({
+                title: 'User Deleted',
+                description: `"${itemToDelete.firstName} ${itemToDelete.lastName}" has been permanently removed.`,
+            });
+        } catch (e: any) {
+            const status = e?.status;
+            const message = e?.message || 'Failed to delete user';
+            console.error('Delete user failed:', e);
+            toast({ variant: 'destructive', title: 'Delete Failed', description: status ? `${message} (HTTP ${status}).` : message });
+        } finally {
+            setItemToDelete(null);
+            setDeleteConfirmationInput('');
+        }
     };
 
     const UserActions = ({ user }: { user: User }) => (
@@ -315,7 +431,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const renderGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {users.map(user => (
-                <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow">
+                <Card key={user.id} className="flex flex-col hover:shadow-md transition-shadow flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
                     <CardHeader className="flex-grow cursor-pointer" onClick={() => openUserSheet('edit', user)}>
                         <div className="flex items-start justify-between">
                             <div>
@@ -391,7 +507,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     );
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="flex items-center justify-between mb-8">
                 <div>
                     <h1 className="text-3xl font-bold">{title}</h1>
@@ -420,58 +536,82 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             ) : (view === 'grid' ? renderGrid() : renderTable()))}
 
             <Sheet open={userSheetState.open} onOpenChange={(open) => !open && closeUserSheet()}>
-                <SheetContent className="sm:max-w-md">
+                <SheetContent className="sm:max-w-md overflow-y-auto">
                     <SheetHeader>
                         <SheetTitle>{userSheetState.mode === 'add' ? 'Add New User' : 'Edit User'}</SheetTitle>
                     </SheetHeader>
-                    <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
+                    <form onSubmit={handleUserSheetSubmit} noValidate className="py-6 grid gap-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="user-firstname">First Name</Label>
-                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100} required />
+                               
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="user-firstname" className="required">First Name </Label>
+                                </div>
+                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100}  className={firstNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                {firstNameError && (
+                                    <p className="text-sm text-red-700 mt-1">{firstNameError}</p>
+                                )}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-lastname">Last Name</Label>
-                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100} required />
+                                <div className="flex items-center justify-between">
+                                    <Label htmlFor="user-lastname" className="required">Last Name </Label>
+                                </div>
+                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100}  className={lastNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                {lastNameError && (
+                                    <p className="text-sm text-red-700 mt-1">{lastNameError}</p>
+                                )}
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-email">Email</Label>
-                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255} required />
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="user-email" className="required">Email </Label>
+                            </div>
+                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255}  disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} className={emailError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            {emailError && (
+                                <p className="text-sm text-red-700 mt-1">{emailError}</p>
+                            )}
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="user-phone">Phone Number</Label>
-                            <Input id="user-phone" value={userFormData.phone || ''} onChange={e => handleUserFormChange('phone', e.target.value)} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="user-phone" className="required">Phone Number </Label>
+                            </div>
+                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
                             {phoneError && (
-                                <p className="text-sm text-destructive mt-1">{phoneError}</p>
+                                <p className="text-sm text-red-700 mt-1">{phoneError}</p>
                             )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Role</Label>
+                                <Label className="required">Role </Label>
                                 <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger className={roleError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="Author">Author</SelectItem>
                                         <SelectItem value="Admin">Admin</SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {roleError && (
+                                    <p className="text-sm text-destructive mt-1">{roleError}</p>
+                                )}
                             </div>
                             <div className="space-y-2">
-                                <Label>Status</Label>
+                                <Label className="required">Status</Label>
                                 <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
-                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectTrigger className={statusError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="Active">Active</SelectItem>
                                         <SelectItem value="Suspended">Suspended</SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {statusError && (
+                                    <p className="text-sm text-destructive mt-1">{statusError}</p>
+                                )}
                             </div>
                         </div>
                         <Separator />
                         <div className="space-y-4">
                             <h3 className="text-md font-medium flex items-center gap-2">
-                                <KeyRound /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}
+                                <KeyRound className='required' /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="required"></span>}
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
@@ -480,7 +620,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>8 chars, 1 letter, 1 number, 1 special (e.g., Abc!1234).</p>
+                                            <p>8-20 chars, upper, lower, number, special (e.g., Abc!1234).</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -492,7 +632,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                         id="user-password" 
                                         type="text" 
                                         value={userFormData.password || ''} 
-                                        maxLength={8} 
+                                        maxLength={20} 
                                         onChange={e => handleUserFormChange('password', e.target.value)} 
                                         placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} 
                                         // Highlight border on error

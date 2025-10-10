@@ -7,7 +7,9 @@
 *{
    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;
 }
-
+body{
+  background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+}
 @layer base {
   :root {
     --background: 194, 39%, 95%;
@@ -18,7 +20,7 @@
     --popover-foreground: 0 0% 50%;
     --primary: 205 90% 45%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 256 75% 58%;
+    --secondary: 256 97.66% 44.69%;
     --secondary-foreground:  0 0% 100%;
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
@@ -26,7 +28,7 @@
     --accent-foreground: 224 71.4% 4.1%;
     --destructive:  224 71.4% 4.1%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 100%;
+    --border: 230.85 100% 91.67%;
     --input: 258 87% 65%;
     --input-foreground:  0 0% 100%;
     --ring: 0° 0% 100%;
@@ -55,7 +57,9 @@
   --color-text-tertiary: #666;
   --color-text-link: #007bff;
   --color-border-subtle: rgba(0, 0, 0, 0.05);
-  
+  --gray: #64748b;
+
+  --dark-blue: #1e293b;
 
   --font-size-title: 2em;
   --font-size-value: 1.1em;
@@ -76,7 +80,8 @@
   --color-text-link: #007bff; /* Blue for links */
   --color-border-subtle: #eee; /* Light gray for borders/dividers */
   --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
-
+  --txt-white: #ffffff;
+  --txt-black: #000000;
   /* Font Sizes */
   --font-size-h1: 2.8em;
   --font-size-h2: 1.6em;
@@ -148,7 +153,7 @@
         }
         body {
             background-color: #ffff;
-            color: black;
+            color: var(--txt-black);
         }
         main {
             padding: 0;
@@ -167,4 +172,46 @@
 }
 .errorMsg{
   color: #8b1313;
+}
+
+.course-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px; 
+  color: var(--txt-black); 
+}
+.course-title .topright-badge{
+  position:absolute;
+  top: 5px;
+  right: 10px;
+}
+
+.course-card {
+  background: var(--color-content-background);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+  color: var(--gray);
+}
+
+.course-description {
+  color: var(--gray);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 14px 20px 14px 45px;
+  border: none;
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  font-size: 16px;
+  color: var(--dark);
+}
+.site-footer{
+  background-color: var(--dark-blue);
+  color: var(--txt-white);
 }

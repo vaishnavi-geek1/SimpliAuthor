@@ -48,9 +48,9 @@ export default function TenantAdminDashboard() {
     },
   ];
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="text-3xl font-bold">
           Organization Dashboard
         </h1>
         <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
@@ -66,8 +66,12 @@ export default function TenantAdminDashboard() {
               <CardHeader className="flex-row items-center gap-4">
                 {icon}
                 <CardTitle>
-                  {title}
-                  {comingSoon ? <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">Coming soon</span> : null}
+                  <div className="flex flex-col">
+                    <span>{title}</span>
+                    {comingSoon ? (
+                      <span className="text-[12px] italic text-muted-foreground mt-1">Coming soon</span>
+                    ) : null}
+                  </div>
                 </CardTitle>
               </CardHeader>
               <CardContent>

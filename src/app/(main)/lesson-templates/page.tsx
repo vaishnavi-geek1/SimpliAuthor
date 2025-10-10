@@ -187,7 +187,7 @@ export default function LessonTemplatesPage() {
   );
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
         <div className="flex items-center gap-2">

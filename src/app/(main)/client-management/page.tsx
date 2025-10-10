@@ -775,6 +775,7 @@ export default function ClientManagementPage() {
         renderTable()
       )}
 
+<<<<<<< HEAD
       {/* Main Client Sheet (Create/Edit) */}
       <Sheet
         open={
@@ -801,6 +802,120 @@ export default function ClientManagementPage() {
               <h3 className="text-lg font-medium">Organization Details</h3>
               <div className="grid items-center gap-2">
                 <Label htmlFor="client-name">Organization Name</Label>
+=======
+    const renderTable = () => (
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Client Name</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Subscription Type</TableHead>
+                    <TableHead>Users</TableHead>
+                    <TableHead>Courses</TableHead>
+                    <TableHead><span className="sr-only">Actions</span></TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {filteredClients.map(client => (
+                    <TableRow key={client.id} >
+                        <TableCell className="font-medium cursor-pointer" onClick={() => openClientSheet('edit', client)}>{client.name}</TableCell>
+                        <TableCell>
+                            <Badge variant={client.status === 'active' ? 'secondary' : 'destructive'} className="capitalize">
+                                {client.status}
+                            </Badge>
+                        </TableCell>
+                        <TableCell>
+                            <Badge variant="outline" className="capitalize">{client.billingPlan}</Badge>
+                        </TableCell>
+                        <TableCell className="cursor-pointer hover:underline" onClick={() => openClientSheet('view-users', client)}>{client.users.length}</TableCell>
+                        <TableCell className="cursor-pointer hover:underline" onClick={() => openClientSheet('view-courses', client)}>{client.courses.length}</TableCell>
+                        <TableCell className="text-right">
+                            <ClientActions client={client} />
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+
+    const LoadingSkeleton = () => (
+        view === 'grid' ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Card key={i}>
+                        <CardHeader>
+                            <Skeleton className="h-6 w-3/4" />
+                            <Skeleton className="h-4 w-1/4 mt-2" />
+                        </CardHeader>
+                        <CardFooter/>
+                    </Card>
+                ))}
+            </div>
+        ) : (
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Client Name</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Subscription Type</TableHead>
+                        <TableHead>Users</TableHead>
+                        <TableHead>Courses</TableHead>
+                        <TableHead><span className="sr-only">Actions</span></TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {Array.from({ length: 4 }).map((_, i) => (
+                        <TableRow key={i}>
+                            <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                            <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+                            <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-8" /></TableCell>
+                            <TableCell><Skeleton className="h-5 w-8" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        )
+    );
+
+    return (
+        <div className="container-fluid mx-auto p-4 md:p-8">
+            <div className="flex items-center justify-between mb-8">
+                <div>
+                    <h1 className="text-3xl font-bold">Client Management</h1>
+                    <p className="text-muted-foreground">Onboard new organizations and manage existing ones.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                        <Button
+                            variant={view === 'grid' ? 'secondary' : 'ghost'}
+                            size="sm"
+                            onClick={() => setView('grid')}
+                            className="h-8 px-3"
+                        >
+                            <LayoutGrid />
+                        </Button>
+                        <Button
+                            variant={view === 'table' ? 'secondary' : 'ghost'}
+                            size="sm"
+                            onClick={() => setView('table')}
+                            className="h-8 px-3"
+                        >
+                            <List />
+                        </Button>
+                    </div>
+                    <Button onClick={() => openClientSheet('add')}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        New Client
+                    </Button>
+                </div>
+            </div>
+            
+            <div className="flex items-center gap-4 mb-8">
+                <div className="relative w-full max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+>>>>>>> 9e4e214717bb8593933b149211422c9189dd8466
                 <Input
                   id="client-name"
                   value={clientFormData.name}

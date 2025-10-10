@@ -11,22 +11,20 @@ import { Gem } from 'lucide-react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { UserRole } from '@/types/course';
 import { usePathname } from 'next/navigation';
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export function AppHeader() {
   const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
   const showUpgradeButton = userRole === 'TENANT';
   const router=usePathname();
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
+    <header className="flex h-16 shrink-0 items-center justify-between bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
         {
-          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&& <SidebarTrigger />
+          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && <SidebarTrigger />
         }
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.svg" width={32} height={32} alt="SimpliAuthor Logo" className="rounded-md" />
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            SimpliAuthor
-          </h1>
+          <Image src={logoUrl} width={100} height={100} alt="SimpliAuthor Logo" />
         </Link>
       </div>
       <div className="flex items-center gap-4">

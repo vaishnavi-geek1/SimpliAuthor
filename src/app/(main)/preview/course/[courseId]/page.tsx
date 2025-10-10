@@ -639,7 +639,7 @@ export default function CoursePreviewPage() {
 
     return (
         <div className="bg-background min-h-screen">
-            <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+            <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="flex-1 container mx-auto p-4 flex items-center">
                     <nav className="text-sm text-muted-foreground flex items-center gap-2">
                         <Link href={`/courses/${courseInfo.course.id}`} className="hover:underline text-foreground">Course</Link>
@@ -664,18 +664,7 @@ export default function CoursePreviewPage() {
                     </Button>
                     <TooltipProvider>
                         <div className="flex items-center gap-2">
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
-                                            <FileDown className="mr-2 h-4 w-4" />
-                                            PDF
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                            <div className="flex items-center">
+                                                        <div className="flex items-center">
                                 <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')}>
                                     <SelectTrigger className="w-[140px] h-9 text-sm">
                                         <Download className="mr-2 h-4 w-4" />
@@ -690,9 +679,20 @@ export default function CoursePreviewPage() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <span>
+                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
+                                            <FileDown className="mr-2 h-4 w-4" />
+                                            PDF (Coming soon)
+                                        </Button>
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom">Coming soon</TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
                                             <FileJson2 className="mr-2 h-4 w-4" />
-                                            xAPI
+                                            xAPI (Coming soon)
                                         </Button>
                                     </span>
                                 </TooltipTrigger>

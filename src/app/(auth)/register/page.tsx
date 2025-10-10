@@ -21,6 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useRegister } from '@/hooks/use-register';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
+import { cn } from '@/lib/utils';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -70,7 +71,6 @@ export default function RegisterPage() {
         ...values,
         organizationName: values.organizationName,
       });
-      console.log(response,"response");
       toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
       setTimeout(() => {
         router.push('/login');
@@ -83,6 +83,32 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+
+  // Password validation rules for UI feedback
+  const passwordRules = [
+    {
+      label: "8-20 characters",
+      test: (v: string) => v.length >= 8 && v.length <= 20,
+    },
+    {
+      label: "At least one uppercase letter",
+      test: (v: string) => /[A-Z]/.test(v),
+    },
+    {
+      label: "At least one lowercase letter",
+      test: (v: string) => /[a-z]/.test(v),
+    },
+    {
+      label: "At least one number",
+      test: (v: string) => /\d/.test(v),
+    },
+    {
+      label: "At least one special character",
+      test: (v: string) => /[^A-Za-z0-9]/.test(v),
+    },
+  ];
+
+  const passwordValue = form.watch("password") || "";
 
   return (
     <>
@@ -155,8 +181,31 @@ export default function RegisterPage() {
                       <FormControl>
                         <Input {...field} id="password" type="password" maxLength={20} />
                       </FormControl>
-                      <p className="text-xs text-muted-foreground">8-20 chars, include uppercase, lowercase, number, and special character.</p>
-                      <FormMessage className='errorMsg' />
+                      <div className="mt-2 space-y-1">
+                        {passwordRules.map((rule, idx) => {
+                          const passed = rule.test(passwordValue);
+                          return (
+                            <div
+                              key={rule.label}
+                              className={cn(
+                                "flex items-center gap-2 text-xs",
+                                passed ? "text-green-600" : "text-red-600"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "inline-block w-3 h-3 rounded-full border",
+                                  passed
+                                    ? "bg-green-500 border-green-600"
+                                    : "bg-red-500 border-red-600"
+                                )}
+                              ></span>
+                              <span>{rule.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {/* <FormMessage className='errorMsg' /> */}
                     </FormItem>
                   )}
                 />

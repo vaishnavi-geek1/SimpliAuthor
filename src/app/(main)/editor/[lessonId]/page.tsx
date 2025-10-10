@@ -111,14 +111,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useModuleById } from "@/hooks/use-modules";
+import { useCourseById } from "@/hooks/use-courses";
 
 const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
@@ -150,7 +144,18 @@ function renderBlockPreview(block: Block) {
     case "title":
       const titleContent =
         typeof block.content === "string" ? block.content : "";
-      return <h2 className="text-xl font-bold truncate">{titleContent}</h2>;
+      return (
+        <h2
+          className="text-xl font-bold break-words overflow-hidden"
+          style={{
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+          }}
+        >
+          {titleContent}
+        </h2>
+      );
     case "text":
       const textContent =
         typeof block.content === "string"
@@ -175,7 +180,14 @@ function renderBlockPreview(block: Block) {
     case "quote":
       return (
         <blockquote className="pl-2 border-l-2">
-          <p className="text-sm text-muted-foreground italic truncate">
+          <p
+            className="text-sm text-muted-foreground italic break-words overflow-hidden"
+            style={{
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+            }}
+          >
             "{block.content.text}"
           </p>
         </blockquote>
@@ -216,7 +228,14 @@ function renderBlockPreview(block: Block) {
               <p className="text-xs text-muted-foreground uppercase">
                 {(q.questionType || "single-choice").replace("-", " ")}
               </p>
-              <p className="text-sm text-muted-foreground truncate">
+              <p
+                className="text-sm text-muted-foreground break-words overflow-hidden"
+                style={{
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                }}
+              >
                 {index + 1}. {q.question}
               </p>
             </div>
@@ -229,7 +248,14 @@ function renderBlockPreview(block: Block) {
           ? block.content
           : block.content?.summary || "";
       return (
-        <p className="text-sm text-muted-foreground italic truncate">
+        <p
+          className="text-sm text-muted-foreground italic break-words overflow-hidden"
+          style={{
+            display: "-webkit-box",
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: "vertical",
+          }}
+        >
           {summaryText}
         </p>
       );
@@ -527,7 +553,9 @@ function SortableBlockItem({
             <Icon className="h-3 w-3" />
             {block.type.replace(/-/g, " ")}
           </div>
-          <div className="mt-2">{renderBlockPreview(block)}</div>
+          <div className="mt-2 whitespace-pre-wrap">
+            {renderBlockPreview(block)}
+          </div>
         </div>
 
         {block.type !== "title" && (
@@ -637,32 +665,42 @@ function BlockEditor({
   block,
   onBlockUpdate,
   onLessonUpdate,
+  onUploadingChange,
 }: {
   lesson: Lesson;
   block: Block;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
-  const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
-  const confirmGenerateRef = useRef<null | (() => Promise<void>)>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showAiConfirm, setShowAiConfirm] = useState(false);
+  const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
+
+  // Strip HTML tags to plain text for non-rich-text blocks
+  const htmlToPlainText = (html: string) => {
+    if (typeof window !== "undefined") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    return html
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
 
   const handleGenerateText = async (
     targetField: "text" | "column1" | "column2" | "column3" = "text"
   ) => {
-    const wc = Number(wordCount || 0);
-    if (!wc || isNaN(wc) || wc < 1) {
-      toast({ variant: "destructive", title: "Invalid Word Count", description: "Approximate Word Count must be at least 1." });
-      return;
-    }
-    if (wc > 100) {
-      toast({ variant: "destructive", title: "Too Many Words", description: "Maximum allowed word count is 100." });
-      return;
-    }
     if (!aiPrompt) {
       toast({
         variant: "destructive",
@@ -673,22 +711,24 @@ function BlockEditor({
     }
     setIsLoading(true);
     try {
+      const clampedWordCount = Math.min(100, Math.max(1, wordCount || 100));
       const result = await generateAiText({
-        prompt: `${aiPrompt} in ${wc} words`,
+        prompt: `${aiPrompt} in ${clampedWordCount} words`,
         context: aiPrompt,
       });
 
-      // Prefer HTML content directly into TinyMCE for text blocks
+      // Strip tags for all blocks so generated content is plain text everywhere
+      const textOut = htmlToPlainText(result.text);
       if (block.type === "text") {
-        onBlockUpdate({ ...block, content: result.text });
+        onBlockUpdate({ ...block, content: textOut });
         return;
       }
 
       let newContent = { ...block.content } as any;
       if (block.type === "summary" || block.type === "quote") {
-        newContent.text = result.text;
+        newContent.text = textOut;
       } else if (typeof newContent === "object" && newContent !== null) {
-        newContent[targetField] = result.text;
+        newContent[targetField] = textOut;
       }
 
       onBlockUpdate({ ...block, content: newContent });
@@ -702,18 +742,6 @@ function BlockEditor({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleGenerateWithConfirm = (targetField: "text" | "column1" | "column2" | "column3" = "text") => {
-    if (block.type === "text") {
-      const existing = (block.content || "").toString().trim();
-      if (existing.length > 0) {
-        confirmGenerateRef.current = () => handleGenerateText(targetField);
-        setConfirmReplaceOpen(true);
-        return;
-      }
-    }
-    void handleGenerateText(targetField);
   };
 
   const handleSuggestQuiz = async () => {
@@ -771,19 +799,41 @@ function BlockEditor({
     if (block.type !== "summary") return;
     setIsLoading(true);
     try {
+      const htmlToPlainText = (html: string) => {
+        if (typeof window !== "undefined") {
+          const div = document.createElement("div");
+          div.innerHTML = html;
+          return (div.textContent || div.innerText || "")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+        return html
+          .replace(/<[^>]*>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      };
+
       const textContent = lesson.blocks
-        .filter((b) => b.type.includes("text") || b.type === "summary")
-        .map((b) => {
-          if (typeof b.content === "string") return b.content;
-          if (b.content.text) return b.content.text;
-          if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
-            }`;
-          if (typeof b.content === "object" && b.content?.summary)
-            return b.content.summary;
+        .filter(
+          (b) =>
+            b.type === "text" ||
+            b.type === "heading-text" ||
+            b.type === "two-column-text" ||
+            b.type === "three-column-text"
+        )
+        .map((b: any) => {
+          if (typeof b.content === "string") return htmlToPlainText(b.content);
+          if (b.content?.text) return htmlToPlainText(String(b.content.text));
+          if (b.content?.column1) {
+            return htmlToPlainText(
+              `${b.content.column1}\n${b.content.column2 || ""}\n${
+                b.content.column3 || ""
+              }`
+            );
+          }
           return "";
         })
+        .filter(Boolean)
         .join("\n\n");
 
       if (!textContent.trim()) {
@@ -799,12 +849,15 @@ function BlockEditor({
       //   prompt: textContent,
       //   context: textContent,
       // });
-      // Enforce max word count of 500 for summaries
       const result = await generateAiText({
-        prompt: `${textContent} in 500 words`,
+        prompt: `Summarize the following in about 500 words.\n\n${textContent}`,
         context: textContent,
       });
-      onBlockUpdate({ ...block, content: { summary: result.summary } });
+      // Save plain text (no HTML tags) to summary field
+      onBlockUpdate({
+        ...block,
+        content: { summary: htmlToPlainText(result.text) },
+      });
     } catch (error) {
       console.error("AI summary generation failed:", error);
       toast({
@@ -901,13 +954,17 @@ function BlockEditor({
     e: React.ChangeEvent<HTMLInputElement>,
     field?: "image" | number
   ) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
+    setIsUploadingImage(true);
+    onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
       // Keep a preview url locally while storing fileId for payload
       const previewUrl = URL.createObjectURL(file);
-      let newContent = { ...block.content } as any;
+      // Deep clone content to avoid mutating shared references
+      let newContent = JSON.parse(JSON.stringify(block.content || {}));
       if (field === "image") {
         newContent.image = {
           ...(newContent.image || {}),
@@ -916,7 +973,7 @@ function BlockEditor({
         };
       } else if (typeof field === "number") {
         const images = Array.isArray(newContent.images)
-          ? newContent.images
+          ? [...newContent.images]
           : [];
         images[field] = {
           ...(images[field] || {}),
@@ -939,6 +996,12 @@ function BlockEditor({
         title: "Upload failed",
         description: "Could not upload image.",
       });
+    } finally {
+      setIsUploadingImage(false);
+      // Clear the native file input so filename doesn't persist
+      try { inputEl.value = ""; } catch {}
+      // If video upload isn't in progress, release busy state
+      if (!isUploadingVideo) onUploadingChange?.(false);
     }
   };
 
@@ -946,12 +1009,16 @@ function BlockEditor({
     e: React.ChangeEvent<HTMLInputElement>,
     field?: "video" | number
   ) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
+    setIsUploadingVideo(true);
+    onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
       const previewUrl = URL.createObjectURL(file);
-      let newContent = { ...block.content } as any;
+      // Deep clone content to avoid mutating shared references
+      let newContent = JSON.parse(JSON.stringify(block.content || {}));
       if (field === "video") {
         newContent.video = {
           ...(newContent.video || {}),
@@ -960,7 +1027,7 @@ function BlockEditor({
         };
       } else if (typeof field === "number") {
         const videos = Array.isArray(newContent.videos)
-          ? newContent.videos
+          ? [...newContent.videos]
           : [];
         videos[field] = {
           ...(videos[field] || {}),
@@ -983,6 +1050,12 @@ function BlockEditor({
         title: "Upload failed",
         description: "Could not upload video.",
       });
+    } finally {
+      setIsUploadingVideo(false);
+      // Clear the native file input so filename doesn't persist
+      try { inputEl.value = ""; } catch {}
+      // If image upload isn't in progress, release busy state
+      if (!isUploadingImage) onUploadingChange?.(false);
     }
   };
 
@@ -1012,7 +1085,11 @@ function BlockEditor({
                 type="file"
                 accept="image/*"
                 onChange={(e) => handleImageUpload(e, opts.field)}
+                disabled={isUploadingImage}
               />
+              {isUploadingImage && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+              )}
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
@@ -1052,7 +1129,11 @@ function BlockEditor({
                 type="file"
                 accept="video/*"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
+                disabled={isUploadingVideo}
               />
+              {isUploadingVideo && (
+                <p className="text-sm text-muted-foreground italic">Uploading...</p>
+              )}
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
@@ -1117,36 +1198,79 @@ function BlockEditor({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="ai-text-prompt">Prompt</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-text-prompt">Prompt</Label>
+                  <span className="text-xs text-muted-foreground">
+                    {aiPrompt?.length || 0}/200
+                  </span>
+                </div>
                 <Textarea
                   id="ai-text-prompt"
                   placeholder='e.g., "Explain the theory of relativity in simple terms"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
+                  maxLength={200}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-word-count">Approximate Word Count <span className="float-right text-xs text-muted-foreground mt-1">Max 100 words.</span></Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>
+                  <span className="text-xs text-muted-foreground">upto 100</span>
+                </div>
                 <Input
                   id="ai-word-count"
                   type="number"
-                  value={wordCount}
                   min={1}
                   max={100}
-                  onChange={(e) => setWordCount(Number(e.target.value))}
-                  placeholder="e.g., 100"
+                  value={wordCount}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (Number.isNaN(v)) {
+                      setWordCount(undefined);
+                    } else {
+                      const clamped = Math.min(100, Math.max(1, v));
+                      setWordCount(clamped);
+                    }
+                  }}
+                  placeholder="e.g., 150"
                 />
               </div>
 
               <Button
-                onClick={() => handleGenerateWithConfirm()}
+                onClick={() => setShowAiConfirm(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showAiConfirm} onOpenChange={setShowAiConfirm}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowAiConfirm(false)}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowAiConfirm(false);
+                        handleGenerateText();
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
@@ -1202,7 +1326,7 @@ function BlockEditor({
                 />
               </div>
               <Button
-                onClick={() => handleGenerateWithConfirm("text")}
+                onClick={() => handleGenerateText("text")}
                 disabled={isLoading}
                 className="w-full"
               >
@@ -1331,7 +1455,10 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="summary-content">Summary <span className="float-right text-xs text-muted-foreground">{(block.content?.summary || '').length} / 500</span></Label>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="summary-content">Summary</Label>
+                <span className="text-xs text-muted-foreground">upto 500</span>
+              </div>
               <Textarea
                 id="summary-content"
                 value={block.content.summary}
@@ -1342,8 +1469,8 @@ function BlockEditor({
                   })
                 }
                 rows={5}
-                className="italic"
                 maxLength={500}
+                className="italic"
               />
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
@@ -1357,13 +1484,44 @@ function BlockEditor({
                 </p>
               </div>
               <Button
-                onClick={handleGenerateSummary}
+                onClick={() => setShowSummaryConfirm(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog
+                open={showSummaryConfirm}
+                onOpenChange={setShowSummaryConfirm}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel
+                      onClick={() => setShowSummaryConfirm(false)}
+                    >
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowSummaryConfirm(false);
+                        handleGenerateSummary();
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
@@ -1601,10 +1759,10 @@ function BlockEditor({
 
                 {(question.questionType === "single-choice" ||
                   question.questionType === "multiple-choice") &&
-                  question.options && (
+                  question?.options && (
                     <div className="space-y-2">
                       <Label>Options</Label>
-                      {question.options.map((option, index) => (
+                      {question?.options.map((option, index) => (
                         <Textarea
                           key={index}
                           value={option}
@@ -1622,7 +1780,7 @@ function BlockEditor({
                 <div className="space-y-2">
                   <Label>Correct Answer</Label>
                   {question.questionType === "single-choice" &&
-                    question.options && (
+                    question?.options && (
                       <Select
                         value={question.answer as string}
                         onValueChange={(value) =>
@@ -1632,12 +1790,21 @@ function BlockEditor({
                         <SelectTrigger>
                           <SelectValue placeholder="Select correct answer" />
                         </SelectTrigger>
-                        <SelectContent>
-                          {question.options.map((option, index) => (
+                        {/* <SelectContent>
+                          {question?.options.map((option, index) => (
                             <SelectItem key={index} value={option}>
                               {option || `Option ${index + 1}`}
                             </SelectItem>
                           ))}
+                        </SelectContent> */}
+                        <SelectContent>
+                          {question.options
+                            .filter((option) => option.trim() !== "")
+                            .map((option, index) => (
+                              <SelectItem key={index} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
                         </SelectContent>
                       </Select>
                     )}
@@ -1779,20 +1946,6 @@ function BlockEditor({
         </div>
       )}
       {block && renderEditor()}
-      <Dialog open={confirmReplaceOpen} onOpenChange={setConfirmReplaceOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Replace Existing Content?</DialogTitle>
-            <DialogDescription>
-              This will replace all your existing content available in text block. Click OK to proceed.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmReplaceOpen(false)}>Cancel</Button>
-            <Button onClick={async () => { setConfirmReplaceOpen(false); if (confirmGenerateRef.current) { await confirmGenerateRef.current(); } }}>OK</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -1802,11 +1955,13 @@ function BlockSettings({
   block,
   onBlockUpdate,
   onLessonUpdate,
+  onUploadingChange,
 }: {
   lesson: Lesson | null;
   block: Block | null;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
 }) {
   if (!lesson) {
     return (
@@ -1828,6 +1983,7 @@ function BlockSettings({
           block={block}
           onBlockUpdate={onBlockUpdate}
           onLessonUpdate={onLessonUpdate}
+          onUploadingChange={onUploadingChange}
         />
       ) : (
         <div className="flex-1 rounded-md border border-dashed flex items-center justify-center">
@@ -1850,6 +2006,7 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const [isDirty, setIsDirty] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(
     typeof lessonId === "string" ? lessonId : undefined
   );
@@ -1858,6 +2015,10 @@ export default function EditorPage() {
   const { data: lessonMeta } = useLessonById(
     typeof lessonId === "string" ? (lessonId as string) : undefined
   );
+  const isSaving = Boolean(
+    updateBlocksMutation?.isPending || saveBlocksMutation?.isPending
+  );
+  const isBusy = isSaving || isUploading;
   const [blockToDelete, setBlockToDelete] = useState<{
     id: string;
     serverId?: string;
@@ -1867,7 +2028,16 @@ export default function EditorPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
   );
-
+  const {
+    data: module,
+    isLoading: moduleLoading,
+    error: moduleError,
+  } = useModuleById(lessonMeta?.moduleId as string);
+  const {
+    data: course,
+    isLoading: courseLoading,
+    error: courseError,
+  } = useCourseById(module?.courseId as string);
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -1917,34 +2087,39 @@ export default function EditorPage() {
       if (typeof lessonId !== "string") return;
       const blocks = serverBlocks || [];
       const hash = JSON.stringify(blocks);
-      // if (initializedRef.initialized && initializedRef.hash === hash) { setLoading(false); return; }
+      if (initializedRef.initialized && initializedRef.hash === hash) {
+        setLoading(false);
+        return;
+      }
+      // Do not overwrite local edits while there are unsaved changes
+      if (initializedRef.initialized && isDirty) {
+        setLoading(false);
+        return;
+      }
 
       let normalizedBlocks: Block[];
       if (blocks.length === 0) {
-        // Default set of blocks for a new/empty lesson
+        // Seed a full set of starter blocks when empty
+        const newId = () => `blk-${crypto.randomUUID()}`;
         normalizedBlocks = [
+          { id: newId(), type: "title", content: "Lesson Title" } as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
-            type: "title",
-            content: "Lesson Title",
-          } as Block,
-          {
-            id: `blk-${crypto.randomUUID()}`,
+            id: newId(),
             type: "text",
-            content: "Lesson Text",
+            content: "New text block. Edit this content.",
           } as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
+            id: newId(),
             type: "image",
-            content: { url: "", alt: "Placeholder image" },
-          } as Block,
+            content: { url: "", alt: "Alt text for the image" },
+          } as unknown as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
+            id: newId(),
             type: "video",
-            content: { url: "", title: "" },
-          } as Block,
+            content: { url: "" },
+          } as unknown as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
+            id: newId(),
             type: "quiz",
             content: [
               {
@@ -1955,12 +2130,14 @@ export default function EditorPage() {
                 answer: "Option 1",
               },
             ],
-          } as any,
+          } as unknown as Block,
           {
-            id: `blk-${crypto.randomUUID()}`,
+            id: newId(),
             type: "summary",
-            content: { summary: "This is a summary block. Summarize the key takeaways." },
-          } as Block,
+            content: {
+              summary: "This is a summary block. Summarize the key takeaways.",
+            },
+          } as unknown as Block,
         ];
       } else {
         normalizedBlocks = blocks
@@ -2127,9 +2304,10 @@ export default function EditorPage() {
       setLoading(false);
     };
     init();
-  }, [lessonId, serverBlocks]);
+  }, [lessonId, serverBlocks, isDirty]);
 
   const handleSave = async () => {
+    if (isBusy) return; // prevent re-entry while saving or uploading
     if (!lesson) return;
     try {
       // Map editor blocks to server payload schema
@@ -2154,7 +2332,7 @@ export default function EditorPage() {
               id: b.serverId,
               type: "IMAGE",
               content: {
-                altText: b.content?.alt || "Placeholder image",
+                altText: b.content?.alt || "Alt text for the image",
                 fileId: b.content?.fileId,
               },
               orderIndex,
@@ -2223,16 +2401,20 @@ export default function EditorPage() {
       }
 
       setIsDirty(false);
-      toast({
-        title: "Lesson Saved!",
-        description: "Changes have been saved.",
-      });
+      // toast({
+      //   title: "Lesson Saved!",
+      //   description: "Changes have been saved.",
+      // });
     } catch (err: any) {
       toast({
         variant: "destructive",
         title: "Save failed",
         description: err?.message || "Unable to save lesson.",
       });
+    } finally {
+      setTimeout(() => {
+        window.open(`/preview/${lesson.id}`, "_blank");
+      }, 3000);
     }
   };
 
@@ -2288,7 +2470,7 @@ export default function EditorPage() {
 
       const defaultImage = {
         url: `https://picsum.photos/seed/${newId}/600/400`,
-        alt: "Placeholder image",
+        alt: "Alt text for the image",
       };
       const defaultVideo = { url: "" };
 
@@ -2342,7 +2524,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "image",
-            content: { url: "", alt: "Placeholder image" },
+            content: { url: "", alt: "Alt text for the image" },
           };
           break;
         case "two-column-image":
@@ -2624,34 +2806,61 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b bg-card p-4">
-        <div className="flex items-center gap-4">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            disabled={!lessonMeta?.courseId}
-          >
-            <Link href={`/courses`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Course
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
+        <div className="flex-1 container mx-auto p-4 flex items-center">
+          <nav className="text-sm text-muted-foreground flex items-center gap-2">
+            <Link href="/courses" className="hover:underline text-foreground">
+              Courses
             </Link>
-          </Button>
-          <h1 className="text-xl font-bold">
-            {lessonMeta?.title || lesson.title}
-          </h1>
+            {course &&
+              typeof course === "object" &&
+              "id" in course &&
+              "title" in course && (
+                <>
+                  <span>›</span>
+                  <a
+                    href={`/courses/${course?.id}`}
+                    className="hover:underline"
+                  >
+                    {course.title || "Loading..."}
+                  </a>
+                </>
+              )}
+            {course && typeof course === "object" && "id" in course && (
+              <>
+                <span>›</span>
+                <span>{lessonMeta?.title || "Loading..."}</span>
+              </>
+            )}
+          </nav>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handlePreview}>
+        <div className="container mx-auto p-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              disabled={!lessonMeta?.courseId}
+            >
+              <Link href={`/courses/${course?.id}`}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Course
+              </Link>
+            </Button>
+            <h1 className="text-xl font-bold">
+              {lessonMeta?.title || lesson.title}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2 me-5">
+            {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={saveBlocksMutation.isPending || updateBlocksMutation.isPending}
-          >
-            <Save className="mr-2 h-4 w-4" /> Save
-          </Button>
+          </Button> */}
+            <Button size="sm" onClick={handleSave} disabled={isBusy}>
+              <Save className="mr-2 h-4 w-4" />{" "}
+              {isSaving ? "Saving..." : "Save & Preview"}
+            </Button>
+          </div>
         </div>
       </header>
       <main className="flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
@@ -2670,6 +2879,7 @@ export default function EditorPage() {
           block={selectedBlock}
           onBlockUpdate={handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
+          onUploadingChange={setIsUploading}
         />
         <AlertDialog
           open={!!blockToDelete}
