@@ -6,6 +6,7 @@ import { useActivateTenant } from '@/hooks/use-activate-tenant';
 import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
+import Link from 'next/link';
 
 function VerificationForm() {
   const searchParams = useSearchParams();
@@ -73,6 +74,14 @@ function VerificationForm() {
               <h2 className="status-title success-title">Verification successful</h2>
               <p className="status-message">{message}</p>
               <button className="continue-button" onClick={onContinue}>Continue</button>
+              <div className="justify-center mt-4">
+                <p className="text-sm text-muted-foreground">
+                  Click here to{' '}
+                  <Link href="/login" className="font-semibold text-primary hover:underline">
+                    Log in
+                  </Link>
+                </p>
+              </div>
             </>
           )}
 
@@ -83,6 +92,14 @@ function VerificationForm() {
               </div>
               <h2 className="status-title fail-title">Verification failed</h2>
               <p className="status-message">{message || 'We were unable to verify your account.'}</p>
+              <div className="justify-center mt-4">
+                <p className="text-sm text-muted-foreground">
+                  Click here to{' '}
+                  <Link href="/login" className="font-semibold text-primary hover:underline">
+                    Log in
+                  </Link>
+                </p>
+              </div>
             </>
           )}
         </div>

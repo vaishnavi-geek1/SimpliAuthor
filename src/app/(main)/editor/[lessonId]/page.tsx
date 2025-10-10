@@ -50,9 +50,9 @@ import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 // import { generateSampleText } from "@/ai/flows/generate-sample-text";
 import { generateAiText } from "@/store/feature/api/ai";
 import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
-import { generateImage } from "@/ai/flows/generate-image";
-import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
-import { generateSummary } from "@/ai/flows/generate-summary";
+// import { generateImage } from "@/ai/flows/generate-image";
+// import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
+// import { generateSummary } from "@/ai/flows/generate-summary";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -870,85 +870,85 @@ function BlockEditor({
     }
   };
 
-  const handleGenerateImage = async (field?: "image" | number) => {
-    if (!aiPrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const result = await generateImage({ prompt: aiPrompt });
-      let newContent = { ...block.content };
-      if (field === "image") {
-        newContent.image = { ...newContent.image, url: result.imageUrl };
-      } else if (typeof field === "number") {
-        newContent.images[field] = {
-          ...newContent.images[field],
-          url: result.imageUrl,
-        };
-      } else {
-        newContent = { ...newContent, url: result.imageUrl };
-      }
-      onBlockUpdate({ ...block, content: newContent });
-      toast({
-        title: "Image Generated!",
-        description: "The AI has generated a new image for you.",
-      });
-    } catch (error) {
-      console.error("AI image generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the image. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const handleGenerateImage = async (field?: "image" | number) => {
+  //   if (!aiPrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsLoading(true);
+  //   try {
+  //     const result = await generateImage({ prompt: aiPrompt });
+  //     let newContent = { ...block.content };
+  //     if (field === "image") {
+  //       newContent.image = { ...newContent.image, url: result.imageUrl };
+  //     } else if (typeof field === "number") {
+  //       newContent.images[field] = {
+  //         ...newContent.images[field],
+  //         url: result.imageUrl,
+  //       };
+  //     } else {
+  //       newContent = { ...newContent, url: result.imageUrl };
+  //     }
+  //     onBlockUpdate({ ...block, content: newContent });
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
-  const handleGenerateVideo = async (field?: "video" | number) => {
-    if (!aiPrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate a video.",
-      });
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const result = await generateVideoFlow({ prompt: aiPrompt });
-      let newContent = { ...block.content };
-      if (field === "video") {
-        newContent.video = { ...newContent.video, url: result.videoUrl };
-      } else if (typeof field === "number") {
-        newContent.videos[field] = {
-          ...newContent.videos[field],
-          url: result.videoUrl,
-        };
-      } else {
-        newContent = { ...newContent, url: result.videoUrl };
-      }
-      onBlockUpdate({ ...block, content: newContent });
-      toast({
-        title: "Video Generated!",
-        description: "The AI has generated a new video for you.",
-      });
-    } catch (error) {
-      console.error("AI video generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the video. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const handleGenerateVideo = async (field?: "video" | number) => {
+  //   if (!aiPrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate a video.",
+  //     });
+  //     return;
+  //   }
+  //   setIsLoading(true);
+  //   try {
+  //     const result = await generateVideoFlow({ prompt: aiPrompt });
+  //     let newContent = { ...block.content };
+  //     if (field === "video") {
+  //       newContent.video = { ...newContent.video, url: result.videoUrl };
+  //     } else if (typeof field === "number") {
+  //       newContent.videos[field] = {
+  //         ...newContent.videos[field],
+  //         url: result.videoUrl,
+  //       };
+  //     } else {
+  //       newContent = { ...newContent, url: result.videoUrl };
+  //     }
+  //     onBlockUpdate({ ...block, content: newContent });
+  //     toast({
+  //       title: "Video Generated!",
+  //       description: "The AI has generated a new video for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI video generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the video. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -998,8 +998,6 @@ function BlockEditor({
       });
     } finally {
       setIsUploadingImage(false);
-      // Clear the native file input so filename doesn't persist
-      try { inputEl.value = ""; } catch {}
       // If video upload isn't in progress, release busy state
       if (!isUploadingVideo) onUploadingChange?.(false);
     }
@@ -1052,8 +1050,6 @@ function BlockEditor({
       });
     } finally {
       setIsUploadingVideo(false);
-      // Clear the native file input so filename doesn't persist
-      try { inputEl.value = ""; } catch {}
       // If image upload isn't in progress, release busy state
       if (!isUploadingImage) onUploadingChange?.(false);
     }
@@ -1082,6 +1078,7 @@ function BlockEditor({
             <div className="space-y-2">
               <Label>Upload from Desktop</Label>
               <Input
+                key={`image-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
                 type="file"
                 accept="image/*"
                 onChange={(e) => handleImageUpload(e, opts.field)}
@@ -1126,6 +1123,7 @@ function BlockEditor({
             <div className="space-y-2">
               <Label>Upload from Desktop</Label>
               <Input
+                key={`video-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
                 type="file"
                 accept="video/*"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
