@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback }from 'react';
 import { User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

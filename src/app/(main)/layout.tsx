@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/sidebar";
 import { CourseExplorer } from "@/components/course-forge/course-explorer";
 import { AppHeader } from "@/components/course-forge/header";
-import { seedData } from "@/lib/db";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppFooter } from "@/components/course-forge/footer";
 import { useLocalStorage } from "@/hooks/use-local-storage";

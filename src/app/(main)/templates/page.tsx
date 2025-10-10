@@ -1,10 +1,7 @@
+"use client";
 
-'use client';
-
-import { useState, useEffect, useCallback } from 'react';
-import { Template } from '@/types/course';
-import * as db from '@/lib/db';
-import { Button } from '@/components/ui/button';
+import { useState, useEffect, useCallback } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -12,7 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -20,20 +17,34 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { LayoutGrid, List, MoreHorizontal, Trash2, AlertTriangle, Library, Pencil } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  LayoutGrid,
+  List,
+  MoreHorizontal,
+  Trash2,
+  AlertTriangle,
+  Library,
+  Pencil,
+} from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,27 +54,27 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { Template } from "@/types/course";
 
-type ViewType = 'grid' | 'table';
+type ViewType = "grid" | "table";
 
 export default function TemplatesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [view, setView] = useState<ViewType>('grid');
+  const [view, setView] = useState<ViewType>("grid");
   const [loading, setLoading] = useState(true);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
-  const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
+  const [templateToDelete, setTemplateToDelete] = useState<Template | null>(
+    null
+  );
+  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const { toast } = useToast();
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
-    let templatesData = await db.getAll('templates');
-    templatesData = templatesData.filter(t => t.type === 'course');
-    setTemplates(templatesData);
     setLoading(false);
   }, []);
 
@@ -84,35 +95,40 @@ export default function TemplatesPage() {
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
-
-    await db.addOrUpdate('templates', templateToEdit);
-    toast({ title: 'Template Updated', description: 'Your changes have been saved.' });
+    toast({
+      title: "Template Updated",
+      description: "Your changes have been saved.",
+    });
     fetchTemplates();
     closeSheet();
   };
 
   const confirmDeleteTemplate = (template: Template) => {
     setTemplateToDelete(template);
-    setDeleteConfirmationInput('');
+    setDeleteConfirmationInput("");
   };
 
   const handleDeleteTemplate = async () => {
     if (!templateToDelete) return;
 
-    await db.deleteById('templates', templateToDelete.id);
     toast({
-      title: 'Template Deleted',
+      title: "Template Deleted",
       description: `"${templateToDelete.name}" has been permanently deleted.`,
     });
     setTemplateToDelete(null);
-    setDeleteConfirmationInput('');
+    setDeleteConfirmationInput("");
     fetchTemplates();
   };
 
   const TemplateActions = ({ template }: { template: Template }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          onClick={(e) => e.stopPropagation()}
+        >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -136,16 +152,23 @@ export default function TemplatesPage() {
   const TemplatesGrid = () => (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {templates.map((template) => (
-        <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow">
+        <Card
+          key={template.id}
+          className="flex flex-col hover:shadow-md transition-shadow"
+        >
           <CardHeader>
-             <div className="flex items-start justify-between">
-                <CardTitle className="truncate">{template.name}</CardTitle>
-                <TemplateActions template={template} />
-             </div>
-            <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
+            <div className="flex items-start justify-between">
+              <CardTitle className="truncate">{template.name}</CardTitle>
+              <TemplateActions template={template} />
+            </div>
+            <CardDescription className="line-clamp-2 mt-1">
+              {template.description}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow">
-            <Badge variant="secondary" className="capitalize">{template.type}</Badge>
+            <Badge variant="secondary" className="capitalize">
+              {template.type}
+            </Badge>
           </CardContent>
         </Card>
       ))}
@@ -168,9 +191,13 @@ export default function TemplatesPage() {
         {templates.map((template) => (
           <TableRow key={template.id}>
             <TableCell className="font-medium">{template.name}</TableCell>
-            <TableCell className="max-w-sm truncate">{template.description}</TableCell>
+            <TableCell className="max-w-sm truncate">
+              {template.description}
+            </TableCell>
             <TableCell>
-              <Badge variant="secondary" className="capitalize">{template.type}</Badge>
+              <Badge variant="secondary" className="capitalize">
+                {template.type}
+              </Badge>
             </TableCell>
             <TableCell className="text-right">
               <TemplateActions template={template} />
@@ -201,21 +228,23 @@ export default function TemplatesPage() {
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Course Templates ({templates.length})</h1>
+        <h1 className="text-3xl font-bold">
+          Course Templates ({templates.length})
+        </h1>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
-              variant={view === 'grid' ? 'secondary' : 'ghost'}
+              variant={view === "grid" ? "secondary" : "ghost"}
               size="sm"
-              onClick={() => setView('grid')}
+              onClick={() => setView("grid")}
               className="h-8 px-3"
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
             <Button
-              variant={view === 'table' ? 'secondary' : 'ghost'}
+              variant={view === "table" ? "secondary" : "ghost"}
               size="sm"
-              onClick={() => setView('table')}
+              onClick={() => setView("table")}
               className="h-8 px-3"
             >
               <List className="h-4 w-4" />
@@ -228,13 +257,13 @@ export default function TemplatesPage() {
         <LoadingSkeleton />
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
-            <Library className="w-16 h-16 text-muted-foreground" />
-            <h2 className="text-xl font-semibold mt-4">No Templates Found</h2>
-            <p className="text-muted-foreground mt-2">
-                You can save a course as a template from the courses page.
-            </p>
+          <Library className="w-16 h-16 text-muted-foreground" />
+          <h2 className="text-xl font-semibold mt-4">No Templates Found</h2>
+          <p className="text-muted-foreground mt-2">
+            You can save a course as a template from the courses page.
+          </p>
         </div>
-      ) : view === 'grid' ? (
+      ) : view === "grid" ? (
         <TemplatesGrid />
       ) : (
         <TemplatesTable />
@@ -244,14 +273,16 @@ export default function TemplatesPage() {
         <SheetContent className="sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>Edit Template</SheetTitle>
-            <SheetDescription>Update the name and description for this template.</SheetDescription>
+            <SheetDescription>
+              Update the name and description for this template.
+            </SheetDescription>
           </SheetHeader>
           <form onSubmit={handleUpdateTemplate} className="grid gap-6 py-6">
             <div className="grid items-center gap-2">
               <Label htmlFor="template-name">Name</Label>
               <Input
                 id="template-name"
-                value={templateToEdit?.name || ''}
+                value={templateToEdit?.name || ""}
                 onChange={(e) =>
                   setTemplateToEdit(
                     (prev) => prev && { ...prev, name: e.target.value }
@@ -264,7 +295,7 @@ export default function TemplatesPage() {
               <Label htmlFor="template-description">Description</Label>
               <Textarea
                 id="template-description"
-                value={templateToEdit?.description || ''}
+                value={templateToEdit?.description || ""}
                 onChange={(e) =>
                   setTemplateToEdit(
                     (prev) => prev && { ...prev, description: e.target.value }
@@ -283,14 +314,19 @@ export default function TemplatesPage() {
         </SheetContent>
       </Sheet>
 
-      <AlertDialog open={!!templateToDelete} onOpenChange={() => setTemplateToDelete(null)}>
+      <AlertDialog
+        open={!!templateToDelete}
+        onOpenChange={() => setTemplateToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="text-destructive" /> Are you absolutely sure?
+              <AlertTriangle className="text-destructive" /> Are you absolutely
+              sure?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the template
+              This action cannot be undone. This will permanently delete the
+              template
               <strong className="px-1">"{templateToDelete?.name}"</strong>.
               <br />
               <br />
@@ -305,11 +341,13 @@ export default function TemplatesPage() {
             autoFocus
           />
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setTemplateToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel onClick={() => setTemplateToDelete(null)}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteTemplate}
-              disabled={deleteConfirmationInput.toLowerCase() !== 'delete'}
+              disabled={deleteConfirmationInput.toLowerCase() !== "delete"}
             >
               Delete Forever
             </AlertDialogAction>

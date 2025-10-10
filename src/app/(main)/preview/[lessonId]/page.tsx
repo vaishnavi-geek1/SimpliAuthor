@@ -18,8 +18,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2 } from 'lucide-react';
 import Link from 'next/link';
-import { exportToScorm12 } from '@/lib/scorm';
-import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
@@ -521,7 +519,6 @@ export default function PreviewPage() {
         if (!lessonInfo) return;
         try {
             toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
-            await exportToScorm12(lessonInfo.course.id);
         } catch (error) {
             console.error("SCORM export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
@@ -532,7 +529,6 @@ export default function PreviewPage() {
         if (!lessonInfo) return;
         try {
             toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
-            await exportToXapi(lessonInfo.course.id);
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });

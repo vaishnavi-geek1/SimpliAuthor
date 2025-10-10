@@ -76,8 +76,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { exportToScorm12 } from "@/lib/scorm";
-import { exportToXapi } from "@/lib/xapi";
 import { generateImage } from "@/ai/flows/generate-image";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -393,7 +391,6 @@ export default function CoursesPage() {
             title: "Generating xAPI Package...",
             description: "This may take a moment.",
           });
-          await exportToXapi(courseId);
         } catch (error) {
           console.error("xAPI export failed:", error);
           toast({

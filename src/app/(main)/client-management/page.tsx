@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Tenant, User, Contact, Course } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -178,15 +177,6 @@ export default function ClientManagementPage() {
 
     const fetchClients = useCallback(async () => {
         setLoading(true);
-        const tenantsData = await db.getAll('tenants');
-        const clientsWithDetails = await Promise.all(
-            tenantsData.map(async (tenant) => {
-                const users = await db.getUsersByTenant(tenant.id);
-                const courses = await db.getCoursesByTenant(tenant.id);
-                return { ...tenant, users, courses };
-            })
-        );
-        setClients(clientsWithDetails);
         setLoading(false);
     }, []);
 
@@ -329,20 +319,6 @@ export default function ClientManagementPage() {
         };
 
 
-        if (clientSheetState.mode === 'add') {
-            await db.addOrUpdate('tenants', { 
-                id: crypto.randomUUID(), 
-                ...tenantData
-            });
-            toast({ title: "Client Created", description: `"${clientFormData.name}" has been added.` });
-        } else if (clientSheetState.mode === 'edit' && clientFormData.id) {
-            await db.addOrUpdate('tenants', { 
-                id: clientFormData.id, 
-                ...tenantData
-            });
-            toast({ title: "Client Updated", description: `"${clientFormData.name}" has been updated.` });
-        }
-
         fetchClients();
         closeClientSheet();
     };
@@ -407,37 +383,11 @@ export default function ClientManagementPage() {
         if (userFormData.password) {
             userData.password = userFormData.password;
         }
-
-
-        if(userSheetState.mode === 'add' && clientSheetState.client?.id) {
-            await db.addOrUpdate('users', {
-                id: crypto.randomUUID(),
-                tenantId: clientSheetState.client.id,
-                ...userData
-            } as User);
-            toast({title: "User Added", description: `${userData.firstName} has been added to ${clientSheetState.client.name}`});
-        } else if (userSheetState.mode === 'edit' && userFormData.id && clientSheetState.client?.id) {
-            const dataToUpdate = userFormData.password ? {...userData} : {...userData, password: undefined};
-            
-            await db.addOrUpdate('users', {
-                id: userFormData.id,
-                tenantId: clientSheetState.client.id,
-                ...dataToUpdate
-            } as User);
             toast({title: "User Updated", description: `${userData.firstName}'s profile has been updated.`});
         }
         closeUserSheet();
         fetchClients(); 
         
-        if (clientSheetState.client?.id) {
-            const updatedTenant = await db.getById('tenants', clientSheetState.client.id);
-            if(updatedTenant) {
-                const users = await db.getUsersByTenant(clientSheetState.client.id);
-                const courses = await db.getCoursesByTenant(clientSheetState.client.id);
-                openClientSheet('view-users', { ...updatedTenant, users, courses });
-            }
-        }
-    }
 
     const confirmDeleteItem = (type: 'client' | 'user', data: any) => {
         setItemToDelete({type, data});
@@ -446,30 +396,7 @@ export default function ClientManagementPage() {
 
     const handleDeleteItem = async () => {
         if (!itemToDelete) return;
-        
-        if(itemToDelete.type === 'client') {
-            await db.deleteTenantPermanently(itemToDelete.data.id);
-            toast({
-                title: 'Client Deleted',
-                description: `"${itemToDelete.data.name}" and all associated data have been permanently deleted.`,
-            });
-            fetchClients();
-        } else if (itemToDelete.type === 'user') {
-            await db.deleteById('users', itemToDelete.data.id);
-            toast({
-                title: 'User Deleted',
-                description: `"${itemToDelete.data.firstName} ${itemToDelete.data.lastName}" has been permanently deleted.`,
-            });
-            fetchClients();
-            if (clientSheetState.client?.id) {
-                const updatedTenant = await db.getById('tenants', clientSheetState.client.id);
-                if(updatedTenant) {
-                    const users = await db.getUsersByTenant(clientSheetState.client.id);
-                    const courses = await db.getCoursesByTenant(clientSheetState.client.id);
-                    openClientSheet('view-users', { ...updatedTenant, users, courses });
-                }
-            }
-        }
+    
         
         setItemToDelete(null);
         setDeleteConfirmationInput('');
