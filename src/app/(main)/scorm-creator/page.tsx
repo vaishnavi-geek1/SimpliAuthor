@@ -156,7 +156,7 @@ export default function ScormCreatorPage() {
     const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
 
     return (
-        <div className="container mx-auto p-4 md:p-8 relative">
+        <div className="container-fluid mx-auto p-4 md:p-8 relative">
             {isGenerating && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl">
@@ -166,12 +166,12 @@ export default function ScormCreatorPage() {
                 </div>
             )}
             <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+                <h1 className="text-3xl font-bold">
                     SCORM Creator
                 </h1>
                 {/* 3. UPDATED: Heading description reflects new allowed list */}
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Instantly convert your documents (PDF, PPTX, DOCX, MP4) into a SCORM 1.2-compliant course.
+                    Instantly convert your documents (PDF, PPTX, DOCX, MP4) into a SCORM compliant course.
                 </p>
             </div>
 

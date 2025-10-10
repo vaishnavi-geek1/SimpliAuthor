@@ -26,16 +26,18 @@ import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useExportCourse } from '@/hooks/use-scorm';
 
 // NOTE: This BlockRenderer is duplicated from the lesson preview page.
 // In a real app, this would be a shared component.
 function BlockRenderer({ block }: { block: Block }) {
     switch (block.type) {
         case 'title':
-            return <h1 className="text-4xl font-bold text-foreground mb-4">{block.content}</h1>;
+            return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
         case 'text':
             return (
-                <div className="mb-6">
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <TinyMCEEditor
                         tinymceScriptSrc="/tinymce/tinymce.min.js"
                         value={String(block.content || '')}
@@ -56,17 +58,16 @@ function BlockRenderer({ block }: { block: Block }) {
             );
         case 'heading-text':
             return (
-                <div className="mb-6">
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <h2 className="text-3xl font-bold mb-2">{block.content.heading}</h2>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
             );
         case 'quote':
             return (
-                <blockquote className="border-l-4 border-primary pl-4 my-6">
-                    <p className="text-xl italic">"{block.content.text}"</p>
-                    <footer className="mt-2 text-base text-muted-foreground">- {block.content.author}</footer>
-                </blockquote>
+                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <p className="text-base">{block.content.text}</p>
+                </div>
             );
         case 'two-column-text':
             return (
@@ -85,22 +86,31 @@ function BlockRenderer({ block }: { block: Block }) {
             );
         case 'summary':
             return (
-                <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-6">
-                    <p>{block.content.summary}</p>
-                </blockquote>
+                <div className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6">
+                    <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
+                    <p className="text-muted-foreground">{block.content.summary}</p>
+                </div>
             );
         case 'image':
             return (
-                <div className="relative aspect-video my-6 rounded-lg overflow-hidden">
-                    <Image src={block.content.url} alt={block.content.alt} fill className="object-cover" />
+                <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {block.content.url ? (
+                        <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                    )}
                 </div>
             );
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -109,8 +119,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
                     {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <Image src={img.url} alt={img.alt} fill className="object-cover" />
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {img.url ? (
+                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            )}
                         </div>
                     ))}
                 </div>
@@ -118,8 +132,12 @@ function BlockRenderer({ block }: { block: Block }) {
         case 'image-text-bottom':
             return (
                 <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -128,16 +146,24 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="my-6 space-y-4">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
         case 'image-text-right':
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
                 </div>
@@ -146,8 +172,12 @@ function BlockRenderer({ block }: { block: Block }) {
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-cover" />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        )}
                     </div>
                 </div>
             );
@@ -293,12 +323,12 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
     };
 
     return (
-        <Card className="my-8">
-            <CardHeader>
-                <CardTitle>Quiz Time!</CardTitle>
-                <CardDescription>Test your knowledge with the questions below.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
+        <div className="my-8 rounded-lg bg-muted/40 border-l-4 border-amber-500 p-6">
+            <div className="mb-4">
+                <h3 className="text-lg font-semibold">Quiz Time!</h3>
+                <p className="text-sm text-muted-foreground">Test your knowledge with the questions below.</p>
+            </div>
+            <div className="space-y-6">
                 {questions.map((q, index) => (
                     <div key={q.id}>
                         <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
@@ -367,8 +397,8 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                     <Button onClick={handleSubmit} disabled={!allAnswered || submitted}>Check Answers</Button>
                     {submitted && <Button variant="outline" onClick={handleReset}>Try Again</Button>}
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }
 
@@ -385,8 +415,10 @@ export default function CoursePreviewPage() {
     const params = useParams();
     const { courseId } = params;
     const { toast } = useToast();
+    const exportCourseMutation = useExportCourse();
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
+    
 
     const fetchCourseData = useCallback(async () => {
         if (typeof courseId === 'string') {
@@ -425,9 +457,16 @@ export default function CoursePreviewPage() {
                                             return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
                                         case 'QUIZ': {
                                             let questions: any[] = [];
-                                            if (Array.isArray(parsed)) questions = parsed;
-                                            else if (parsed && typeof parsed === 'object') {
-                                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || '' }]
+                                            if (Array.isArray(parsed)) {
+                                                questions = parsed.map((q: any, idx: number) => ({
+                                                    id: q.id || `q-${b.id}-${idx}`,
+                                                    question: q.question || '',
+                                                    options: q.options || [],
+                                                    answer: q.correctAnswer ?? q.answer ?? '',
+                                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                                }));
+                                            } else if (parsed && typeof parsed === 'object') {
+                                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
                                             }
                                             return { id: b.id, type: 'quiz', content: questions } as Block;
                                         }
@@ -494,14 +533,25 @@ export default function CoursePreviewPage() {
         fetchCourseData();
     }, [fetchCourseData]);
 
-    const handleDownloadScorm = async () => {
-        if (!courseInfo) return;
+    
+
+    const handleDownloadScorm = async (version: '1.2' | '2004') => {
         try {
-            toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
-            await exportToScorm12(courseInfo.course.id);
-        } catch (error) {
-            console.error("SCORM export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
+
+            const exportType = version === '1.2' ? 'SCORM_1.2' : 'SCORM_2004';
+            const blob = await exportCourseMutation.mutateAsync({ courseId: courseId as string, exportType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const filename = `course-${courseId}-scorm-${version}.zip`;
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            toast({ title: 'SCORM export ready', description: `Downloaded SCORM ${version}` });
+        } catch (e: any) {
+            toast({ variant: 'destructive', title: 'SCORM export failed', description: e?.message || 'Unable to export SCORM' });
         }
     };
 
@@ -519,6 +569,44 @@ export default function CoursePreviewPage() {
     const handleDownloadPdf = () => {
         window.print();
     };
+
+    // Track active lesson by URL hash for sidepanel highlighting
+    const [activeHash, setActiveHash] = useState<string>('');
+    useEffect(() => {
+        const update = () => setActiveHash(window.location.hash);
+        update();
+        window.addEventListener('hashchange', update);
+        return () => window.removeEventListener('hashchange', update);
+    }, []);
+
+    const selectedModuleTitle = (() => {
+        if (!courseInfo) return '';
+        const hash = activeHash;
+        if (hash.startsWith('#module-')) {
+            const moduleId = hash.replace('#module-', '');
+            return courseInfo.modules.find(m => m.id === moduleId)?.title || courseInfo.modules[0]?.title || '';
+        }
+        if (hash.startsWith('#lesson-')) {
+            const lessonId = hash.replace('#lesson-', '');
+            for (const m of courseInfo.modules) {
+                if (m.lessons.some(l => l.id === lessonId)) return m.title;
+            }
+        }
+        return courseInfo.modules[0]?.title || '';
+    })();
+
+    const selectedLessonTitle = (() => {
+        if (!courseInfo) return '';
+        const hash = activeHash;
+        if (hash.startsWith('#lesson-')) {
+            const lessonId = hash.replace('#lesson-', '');
+            for (const m of courseInfo.modules) {
+                const les = m.lessons.find(l => l.id === lessonId);
+                if (les) return les.title;
+            }
+        }
+        return '';
+    })();
 
     if (loading) {
         return (
@@ -554,7 +642,22 @@ export default function CoursePreviewPage() {
 
     return (
         <div className="bg-background min-h-screen">
-            <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-sm print:hidden">
+            <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
+                <div className="flex-1 container mx-auto p-4 flex items-center">
+                    <nav className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Link href={`/courses/${courseInfo.course.id}`} className="hover:underline text-foreground">Course</Link>
+                        <span>›</span>
+                        <a href={courseInfo.modules.length ? `#module-${courseInfo.modules.find(m => m.title === selectedModuleTitle)?.id || courseInfo.modules[0].id}` : '#'} className="hover:underline">
+                            {selectedModuleTitle || 'Module'}
+                        </a>
+                        {selectedLessonTitle && <>
+                            <span>›</span>
+                            <a href={`#lesson-${courseInfo.modules.flatMap(m => m.lessons).find(l => l.title === selectedLessonTitle)?.id || ''}`} className="hover:underline">
+                                {selectedLessonTitle}
+                            </a>
+                        </>}
+                    </nav>
+                </div>
                 <div className="container mx-auto p-4 flex items-center justify-between">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
@@ -564,23 +667,24 @@ export default function CoursePreviewPage() {
                     </Button>
                     <TooltipProvider>
                         <div className="flex items-center gap-2">
+                                                        <div className="flex items-center">
+                                <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')}>
+                                    <SelectTrigger className="w-[140px] h-9 text-sm">
+                                        <Download className="mr-2 h-4 w-4" />
+                                        <SelectValue placeholder="SCORM" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1.2">SCORM 1.2</SelectItem>
+                                        <SelectItem value="2004">SCORM 2004</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
                                             <FileDown className="mr-2 h-4 w-4" />
-                                            PDF
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadScorm} disabled className="pointer-events-none">
-                                            <Download className="mr-2 h-4 w-4" />
-                                            SCORM
+                                            PDF (Coming soon)
                                         </Button>
                                     </span>
                                 </TooltipTrigger>
@@ -591,7 +695,7 @@ export default function CoursePreviewPage() {
                                     <span>
                                         <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
                                             <FileJson2 className="mr-2 h-4 w-4" />
-                                            xAPI
+                                            xAPI (Coming soon)
                                         </Button>
                                     </span>
                                 </TooltipTrigger>
@@ -603,42 +707,79 @@ export default function CoursePreviewPage() {
             </header>
             <div className="container mx-auto flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
-                    <div className="sticky top-24">
-                        <h3 className="text-lg font-semibold mb-4">Course Navigation</h3>
-                        <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
-                            {courseInfo.modules.map((module, moduleIndex) => (
-                                <AccordionItem key={module.id} value={module.id} className="border-none">
-                                    <AccordionTrigger className="py-2 text-base font-medium hover:no-underline">
-                                        <a href={`#module-${module.id}`} className="hover:underline">
-                                            Module {moduleIndex + 1}: {module.title}
-                                        </a>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="pl-4">
-                                        <ol className="list-decimal list-inside space-y-2">
-                                            {module.lessons.map((lesson) => (
-                                                <li key={lesson.id} className="text-muted-foreground hover:text-foreground">
-                                                    <a href={`#lesson-${lesson.id}`}>{lesson.title}</a>
-                                                </li>
-                                            ))}
-                                        </ol>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                        </Accordion>
+                    <div className="sticky top-24 space-y-4">
+                        <div className='px-2'>
+                            <h2 className="text-lg font-semibold text-muted-foreground tracking-wider uppercase">{courseInfo.course.title}</h2>
+                            <p className="text-sm text-muted-foreground mt-2 mb-3">{selectedModuleTitle}</p>
+                            <hr />
+                        </div>
+                        <div className="border border-muted rounded-md overflow-hidden">
+                            <div className="bg-muted px-2 py-3 text-base font-semibold border-b">Course Content</div>
+                            <div className="p-0">
+                                <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
+                                    {courseInfo.modules.map((module, moduleIndex) => (
+                                        <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
+                                            <AccordionTrigger className=" py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b">
+                                                <a href={`#module-${module.id}`} className="hover:underline">
+                                                    {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
+                                                </a>
+                                            </AccordionTrigger>
+                                            <AccordionContent className="px-4 pb-3 my-1">
+                                                <ul className="space-y-1">
+                                                    {module.lessons.map((lesson, idx) => {
+                                                        const hash = `#lesson-${lesson.id}`;
+                                                        const isActive = activeHash === hash;
+                                                        return (
+                                                            <li key={lesson.id}>
+                                                                <a
+                                                                    href={hash}
+                                                                    className={cn(
+                                                                        "block rounded px-3 py-2 text-base",
+                                                                        "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                                                                        isActive && "bg-primary/10 text-primary font-medium"
+                                                                    )}
+                                                                >
+                                                                    {` module ${moduleIndex + 1} ${lesson.title}`}
+                                                                </a>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    ))}
+                                </Accordion>
+                            </div>
+                            {(() => {
+                                const lessonsFlat = courseInfo.modules.flatMap(m => m.lessons.map(l => l.id));
+                                const total = lessonsFlat.length || 1;
+                                const idx = activeHash.startsWith('#lesson-') ? Math.max(0, lessonsFlat.findIndex(id => id === activeHash.replace('#lesson-', ''))) : 0;
+                                const percent = Math.min(100, Math.max(0, Math.round(((idx + 1) / total) * 100)));
+                                return (
+                                    <div className="mt-4 rounded-md bg-slate-800 text-white p-4">
+                                        <div className="text-sm mb-2">Progress</div>
+                                        <div className="h-2 w-full rounded bg-slate-600 overflow-hidden">
+                                            <div className="h-2 rounded bg-emerald-500" style={{ width: `${percent}%` }} />
+                                        </div>
+                                        <div className="text-xs mt-2">Lesson {idx + 1} of {total} ({percent}%)</div>
+                                    </div>
+                                );
+                            })()}
+                        </div>
                     </div>
                 </aside>
-                <main className="flex-1 py-8">
+                <main className="flex-1 py-8 pb-28">
                     <div className="mb-12">
-                        <h1 className="text-5xl font-extrabold tracking-tight mb-2">{courseInfo.course.title}</h1>
-                        <p className="text-xl text-muted-foreground">{courseInfo.course.description}</p>
+                        <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
+                        <p className="text-base text-muted-foreground">{courseInfo.course.description}</p>
                     </div>
 
                     {courseInfo.modules.map((module, moduleIndex) => (
                         <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-24">
-                            <h2 className="text-3xl font-bold border-b pb-2 mb-8">Module {moduleIndex + 1}: {module.title}</h2>
+                            <h2 className="text-xl font-semibold border-b-2 pb-2 mb-12" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
                             {module.lessons.map((lesson, lessonIndex) => (
-                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-12 scroll-mt-24">
-                                    <h3 className="text-2xl font-semibold mb-6">Lesson {lessonIndex + 1}: {lesson.title}</h3>
+                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-16 ms-5 scroll-mt-24">
+                                    <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
                                         block.type !== 'title' && <BlockRenderer key={block.id} block={block} />
                                     ))}
@@ -646,6 +787,36 @@ export default function CoursePreviewPage() {
                             ))}
                         </section>
                     ))}
+
+                    {/* Sticky Footer Navigation inside content column */}
+                    {(() => {
+                        const lessonsFlat = courseInfo.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ id: l.id, moduleIndex: mi, lessonIndex: li })));
+                        const currentIdx = (() => {
+                            if (activeHash.startsWith('#lesson-')) {
+                                const lid = activeHash.replace('#lesson-', '');
+                                return Math.max(0, lessonsFlat.findIndex(x => x.id === lid));
+                            }
+                            return 0;
+                        })();
+                        const prev = currentIdx > 0 ? lessonsFlat[currentIdx - 1] : null;
+                        const next = currentIdx < lessonsFlat.length - 1 ? lessonsFlat[currentIdx + 1] : null;
+                        const onNav = (target?: { id: string } | null) => {
+                            if (!target) return;
+                            window.location.hash = `#lesson-${target.id}`;
+                        };
+                        return (
+                            <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
+                                <div className="py-4 px-4 flex items-center justify-between">
+                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[220px]">
+                                        Previous Lesson
+                                    </Button>
+                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[220px]">
+                                        {next ? 'Next Lesson' : 'Course Complete!'}
+                                    </Button>
+                                </div>
+                            </div>
+                        );
+                    })()}
                 </main>
             </div>
         </div>

@@ -43,9 +43,9 @@ export default function SuperAdminDashboard() {
   }, []);
 
   return (
-    <div className="container mx-auto p-4 md:p-8">
+    <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
+        <h1 className="text-3xl font-bold">
           Super Admin Dashboard
         </h1>
         <p className="text-muted-foreground">

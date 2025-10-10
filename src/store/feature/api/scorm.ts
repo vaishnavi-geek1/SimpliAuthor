@@ -30,3 +30,25 @@ export async function convertToScorm(file: File, version: ScormVersion): Promise
 }
 
 
+export async function exportCourse(courseId: string, exportType: ScormVersion): Promise<Blob> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+  const res = await fetch(`${API_BASE_URL}/api/export/course`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ courseId, exportType }),
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+  return await res.blob();
+}
+
+

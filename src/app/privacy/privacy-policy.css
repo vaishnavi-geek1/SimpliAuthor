@@ -1,19 +1,56 @@
 /* privacy-policy.css */
 
+/* Define your design tokens (CSS Variables) for a Radix-like consistency */
+/* These should ideally be in a global.css file, but are included here for completeness */
+:root {
+  /* Colors */
+  --color-page-background: #f0f2f5; /* Light gray background for the whole page */
+  --color-content-background: #ffffff; /* White background for the main content box */
+  --color-header-background: #f7f9fc; /* Light blue-ish background for the header */
+  --color-text-primary: #333; /* Dark text for headings and strong emphasis */
+  --color-text-secondary: #555; /* Medium text for body paragraphs */
+  --color-text-tertiary: #666; /* Lighter text for dates, contact info */
+  --color-text-link: #007bff; /* Blue for links */
+  --color-border-subtle: #eee; /* Light gray for borders/dividers */
+  --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
+
+  /* Font Sizes */
+  --font-size-h1: 2.8em;
+  --font-size-h2: 1.2em;
+  --font-size-h3: 1.1em;
+  --font-size-body: 1.05em;
+  --font-size-small: 0.95em;
+  --font-size-xsmall: 0.9em;
+
+  /* Spacing */
+  --spacing-xl: 50px;
+  --spacing-lg: 40px;
+  --spacing-md: 10px;
+  --spacing-sm: 20px;
+  --spacing-xs: 10px;
+  --spacing-xxs: 8px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
 /* Overall Page Container */
 .privacy-policy-container {
-  min-height: 100vh;
   background-color: var(--color-page-background);
   padding: var(--spacing-lg) var(--spacing-sm); /* 40px top/bottom, 20px left/right */
   display: flex;
   justify-content: center;
-  box-sizing: border-box; /* Ensure padding doesn't push element out */
+  box-sizing: border-box;
 }
 
 /* Main content wrapper */
 .privacy-policy-content {
-  max-width: 900px;
-  width: 100%;
+  width: 100vw;
   background-color: var(--color-content-background);
   padding: var(--spacing-xl) var(--spacing-lg); /* 50px top/bottom, 60px left/right for desktop */
   box-shadow: 0 2px 10px var(--color-shadow);
@@ -53,27 +90,21 @@ h2 {
   color: var(--color-text-primary);
   margin-top: var(--spacing-lg); /* 40px */
   margin-bottom: var(--spacing-xs); /* 15px */
-  border-bottom: 1px solid var(--color-border-subtle);
   padding-bottom: var(--spacing-xxs); /* 8px */
 }
 
 /* Sub-headings (h3) for sections */
 .section-subtitle {
   font-size: var(--font-size-h3);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-primary);
   margin-top: var(--spacing-md); /* 30px */
   margin-bottom: var(--spacing-xxs); /* 8px */
+  padding-left: 30px;
 }
 
-/* Paragraphs */
-.intro-paragraph,
-.section-paragraph {
-  font-size: var(--font-size-body);
-  line-height: 1.8;
-  color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-xs); /* 15px */
-}
+
+
 
 /* Bold text within paragraphs */
 .intro-paragraph strong,
@@ -84,18 +115,34 @@ h2 {
 
 /* Lists */
 .policy-list {
-  list-style: disc;
+  list-style:circle;
   list-style-position: outside;
   margin-left: var(--spacing-sm); /* 20px */
   margin-bottom: var(--spacing-md); /* 30px */
-  padding-left: 0;
+  padding-left: 80px;
+  color: black;
+  
+}
+.policy-list-personal{
+  list-style:disc;
+  list-style-position: outside;
+  margin-left: var(--spacing-sm); /* 20px */
+  margin-bottom: var(--spacing-md); /* 30px */
+  padding-left: 80px;
+
+}
+.policy-list-personal li {
+  font-size: var(--font-size-body);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-xxs); /* 8px */
+  
 }
 
 .policy-list li {
   font-size: var(--font-size-body);
-  line-height: 1.7;
-  color: var(--color-text-secondary);
+  line-height: 1.5;
   margin-bottom: var(--spacing-xxs); /* 8px */
+  
 }
 
 .policy-list li strong {
@@ -116,13 +163,19 @@ h2 {
   font-size: var(--font-size-small);
   color: var(--color-text-tertiary);
   text-align: center;
-  border-top: 1px dashed var(--color-border-subtle);
   padding-top: var(--spacing-sm); /* 20px */
 }
 
-.contact-info strong {
-  color: var(--color-text-link); /* Blue for the email address */
+/* --- REMOVE ALL UNDERLINES --- */
+/* Target all anchor tags */
+
+
+/* Remove underline on hover as well */
+a:hover {
+  text-decoration: none;
 }
+/* --- END REMOVE ALL UNDERLINES --- */
+
 
 /* Responsive adjustments */
 @media (max-width: 768px) {

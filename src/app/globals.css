@@ -7,18 +7,20 @@
 *{
    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;
 }
-
+body{
+  background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+}
 @layer base {
   :root {
     --background: 194, 39%, 95%;
     /* --foreground: 258 87% 65%; */
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover: 224 71.4% 4.1%;
+    --popover:  0 0% 100%;
     --popover-foreground: 0 0% 50%;
     --primary: 205 90% 45%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 256 75% 58%;
+    --secondary: 256 97.66% 44.69%;
     --secondary-foreground:  0 0% 100%;
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
@@ -26,7 +28,7 @@
     --accent-foreground: 224 71.4% 4.1%;
     --destructive:  224 71.4% 4.1%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 100%;
+    --border: 230.85 100% 91.67%;
     --input: 258 87% 65%;
     --input-foreground:  0 0% 100%;
     --ring: 0° 0% 100%;
@@ -48,13 +50,16 @@
     --sidebar-ring: 205 90% 45%;
     
 
-    --color-background-primary: #f8f8f8;
+  --color-background-primary: #f8f8f8;
   --color-background-content: #ffffff;
   --color-text-primary: #333;
   --color-text-secondary: #444;
   --color-text-tertiary: #666;
   --color-text-link: #007bff;
   --color-border-subtle: rgba(0, 0, 0, 0.05);
+  --gray: #64748b;
+
+  --dark-blue: #1e293b;
 
   --font-size-title: 2em;
   --font-size-value: 1.1em;
@@ -62,7 +67,7 @@
 
   --spacing-xl: 80px;
   --spacing-lg: 60px;
-  --spacing-md: 40px;
+  --spacing-md: 60px;
   --spacing-sm: 20px;
   --spacing-xs: 5px;
 
@@ -75,7 +80,8 @@
   --color-text-link: #007bff; /* Blue for links */
   --color-border-subtle: #eee; /* Light gray for borders/dividers */
   --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
-
+  --txt-white: #ffffff;
+  --txt-black: #000000;
   /* Font Sizes */
   --font-size-h1: 2.8em;
   --font-size-h2: 1.6em;
@@ -107,7 +113,7 @@
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 224 71.4% 4.1%;
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
@@ -147,7 +153,7 @@
         }
         body {
             background-color: #ffff;
-            color: black;
+            color: var(--txt-black);
         }
         main {
             padding: 0;
@@ -158,4 +164,54 @@
 
 .ql-editor {
     @apply min-h-[150px];
+}
+.required:after {
+  content: " *";
+  color: #8b1313;
+  font-weight: 600;
+}
+.errorMsg{
+  color: #8b1313;
+}
+
+.course-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px; 
+  color: var(--txt-black); 
+}
+.course-title .topright-badge{
+  position:absolute;
+  top: 5px;
+  right: 10px;
+}
+
+.course-card {
+  background: var(--color-content-background);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+  color: var(--gray);
+}
+
+.course-description {
+  color: var(--gray);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 14px 20px 14px 45px;
+  border: none;
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  font-size: 16px;
+  color: var(--dark);
+}
+.site-footer{
+  background-color: var(--dark-blue);
+  color: var(--txt-white);
 }

@@ -13,10 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
-import { UserRole } from "@/types/course";
+import { User, UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 // Zod schema
 const loginSchema = z.object({
@@ -34,6 +35,7 @@ export default function LoginPage() {
   const login = useLogin();
   const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
   const [, setToken] = useLocalStorage<string | null>("authToken", null);
+  const [, setUser] = useLocalStorage<User | null>("user", null);
 
   const {
     register,
@@ -71,7 +73,7 @@ export default function LoginPage() {
     try {
       const res: any = await login.mutateAsync(data);
 
-      const token = res?.data?.token;
+      const token = res?.data?.token || res?.data?.accessToken;
       const role = res?.data?.user?.role as UserRole;
 
       if (token) {
@@ -82,6 +84,22 @@ export default function LoginPage() {
       if (role) {
         setRole(role);
       }
+      if (res?.data?.user) {
+        setUser({
+          id: res.data.user.id,
+          tenantId: res.data.workspaces?.[0]?.workspaceId,
+          firstName: res.data.user.firstName,
+          lastName: res.data.user.lastName,
+          email: res.data.user.email,
+          role: res.data.workspaces?.[0]?.role,
+          status: "Active",
+          subscriptionPlan:
+            res.data.workspaces?.[0]?.workspaceType === "FREEMIUM"
+              ? "FREE for LIFE"
+              : res.data.workspaces?.[0]?.workspaceType,
+        });
+      }
+
       router.push("/");
     } catch (err: any) {
       // API error: show it under the form
@@ -98,8 +116,8 @@ export default function LoginPage() {
           <CardHeader>
             <div className="flex justify-center mb-4">
               <Image
-                src={MainLogo}
-                alt="SimpliCreate Logo"
+                src={logoUrl}
+                alt="SimpliAuthor Logo"
                 width={180}
                 height={60}
               />
@@ -152,16 +170,16 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="text-center mt-4">
+            {/* <div className="text-center mt-4">
               <Link href="#" className="text-sm underline">
                 Trouble logging in?
               </Link>
-            </div>
+            </div> */}
 
             <div className="text-center mt-6 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/contact" className="underline">
-                Contact Us
+              <Link href="/register" className="underline">
+                Register
               </Link>
             </div>
             {/* <div className="text-center mt-3">
@@ -176,13 +194,12 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
-            © Copyright 2024 SimpliCreate |
-            {" "}
-             <Link href="/privacy" className="underline">
-               Privacy Policy
+            © Copyright 2025 SimpliAuthor |{" "}
+            <Link href="/privacy" className="underline" target="_blank">
+              Privacy Policy
             </Link>{" "}
             |{" "}
-            <Link href="/contact" className="underline">
+            <Link href="/contact" className="underline" target="_blank">
               Contact Us
             </Link>
           </p>
