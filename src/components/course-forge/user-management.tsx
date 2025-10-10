@@ -371,6 +371,8 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
                     email: userFormData.email,
+                    // backend expects phoneNumber
+                    phoneNumber: userFormData.phone || null,
                     role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
                     status: userFormData.status.toUpperCase(),
                     // send password as part of update body
@@ -382,6 +384,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
                     email: userFormData.email,
+                    phone: userFormData.phone || '',
                     role: userFormData.role,
                     status: userFormData.status,
                 } : u));
