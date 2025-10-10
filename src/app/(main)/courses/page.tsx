@@ -193,7 +193,7 @@ export default function CoursesPage() {
     if (!infinite.data) return;
     const items = infinite.data.pages.flatMap((p) => p.items || []);
     const mapped = items.map(mapDtoToCourse);
-    setCoursesCount((infinite as any)?.count || null);
+    setCoursesCount((infinite as any)?.data?.pages?.[0]?.total || null);
     setCourses(mapped);
     setLoading(infinite.isLoading);
   }, [infinite.data, infinite.isLoading]);
