@@ -50,9 +50,9 @@ import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 // import { generateSampleText } from "@/ai/flows/generate-sample-text";
 import { generateAiText } from "@/store/feature/api/ai";
 import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
-import { generateImage } from "@/ai/flows/generate-image";
-import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
-import { generateSummary } from "@/ai/flows/generate-summary";
+// import { generateImage } from "@/ai/flows/generate-image";
+// import { generateVideo as generateVideoFlow } from "@/ai/flows/generate-video";
+// import { generateSummary } from "@/ai/flows/generate-summary";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -326,32 +326,34 @@ function AddBlockMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent className="w-60">
+      <DropdownMenuContent className="w-60 p-1 rounded-md shadow-lg">
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <Type className="mr-2 h-4 w-4" />
             Text
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("text")}>
+            <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+              <DropdownMenuItem onClick={() => onAddBlock("text")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Type className="mr-2 h-4 w-4" />
                 Text
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("heading-text")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Pilcrow className="mr-2 h-4 w-4" />
                 Heading + Text
               </DropdownMenuItem>
-              <DropdownMenuItem disabled onClick={() => onAddBlock("quote")}>
+              <DropdownMenuItem disabled onClick={() => onAddBlock("quote")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Quote className="mr-2 h-4 w-4" />
                 Quote
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-text")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Columns className="mr-2 h-4 w-4" />
                 Two Column Text
@@ -359,6 +361,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-text")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Baseline className="mr-2 h-4 w-4" />
                 Three Column Text
@@ -367,19 +370,20 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <ImageIcon className="mr-2 h-4 w-4" />
             Image
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("image")}>
+            <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+              <DropdownMenuItem onClick={() => onAddBlock("image")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <ImageIcon className="mr-2 h-4 w-4" />
                 Single Image
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-image")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Image
@@ -387,6 +391,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-image")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Image
@@ -394,6 +399,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("image-text-bottom")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Image on top, text on bottom
@@ -401,6 +407,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-image-bottom")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, image on bottom
@@ -408,6 +415,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("image-text-right")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Image on left, text on right
@@ -415,6 +423,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-image-left")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture2 className="mr-2 h-4 w-4" />
                 Text on left, image on right
@@ -423,19 +432,20 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <Video className="mr-2 h-4 w-4" />
             Video
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("video")}>
+            <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+              <DropdownMenuItem onClick={() => onAddBlock("video")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Video className="mr-2 h-4 w-4" />
                 Single Video
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-video")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Video
@@ -443,6 +453,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-video")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Video
@@ -450,6 +461,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("video-text-bottom")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Video on top, text on bottom
@@ -457,6 +469,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-video-bottom")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, video on bottom
@@ -464,6 +477,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("video-text-right")}
+                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Video on left, text on right
@@ -471,6 +485,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-video-left")}
+                className="px-2 py-1.5 rounded-sm hover:bg-muted focus:bg-muted"
               >
                 <PictureInPicture2 className="mr-2 h-4 w-4" />
                 Video on right, text on left
@@ -478,11 +493,11 @@ function AddBlockMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuItem onClick={() => onAddBlock("quiz")}>
+        <DropdownMenuItem onClick={() => onAddBlock("quiz")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
           <HelpCircle className="mr-2 h-4 w-4" />
           Quiz
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onAddBlock("summary")}>
+        <DropdownMenuItem onClick={() => onAddBlock("summary")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
           <FileText className="mr-2 h-4 w-4" />
           Summary
         </DropdownMenuItem>
@@ -496,6 +511,7 @@ function SortableBlockItem({
   onSelectBlock,
   onRemoveBlock,
   onAddBlock,
+  onBlockUpdate,
   selectedBlockId,
   index,
 }: {
@@ -503,6 +519,7 @@ function SortableBlockItem({
   onSelectBlock: (id: string) => void;
   onRemoveBlock: (id: string) => void;
   onAddBlock: (type: BlockType, index: number) => void;
+  onBlockUpdate: (updatedBlock: Block) => void;
   selectedBlockId: string | null;
   index: number;
 }) {
@@ -554,7 +571,35 @@ function SortableBlockItem({
             {block.type.replace(/-/g, " ")}
           </div>
           <div className="mt-2 whitespace-pre-wrap">
-            {renderBlockPreview(block)}
+            {block.type === "text" ? (
+              <div className="prose max-w-none">
+                <TinyMCEEditor
+                  tinymceScriptSrc="/tinymce/tinymce.min.js"
+                  value={String(block.content || "")}
+                  onEditorChange={(newValue) =>
+                    onBlockUpdate({ ...block, content: newValue })
+                  }
+                  init={{
+                    license_key: "gpl",
+                    height: 100,
+                    max_height: 100,
+                    menubar: false,
+                    statusbar: false,
+                    branding: false,
+                    toolbar: false,
+                    plugins: [""],
+                    inline: false,
+                    readonly: true,
+                    
+                    content_style:
+                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                  }}
+                  disabled
+                />
+              </div>
+            ) : (
+              renderBlockPreview(block)
+            )}
           </div>
         </div>
 
@@ -593,6 +638,7 @@ function EditorCanvas({
   onSelectBlock,
   onRemoveBlock,
   onAddBlock,
+  onBlockUpdate,
   onSortEnd,
 }: {
   lesson: Lesson;
@@ -600,6 +646,7 @@ function EditorCanvas({
   onSelectBlock: (blockId: string) => void;
   onRemoveBlock: (blockId: string) => void;
   onAddBlock: (type: BlockType, index: number) => void;
+  onBlockUpdate: (updatedBlock: Block) => void;
   onSortEnd: (event: DragEndEvent) => void;
 }) {
   const sensors = useSensors(
@@ -637,6 +684,7 @@ function EditorCanvas({
                 onSelectBlock={onSelectBlock}
                 onRemoveBlock={onRemoveBlock}
                 onAddBlock={onAddBlock}
+                onBlockUpdate={onBlockUpdate}
                 selectedBlockId={selectedBlockId}
               />
             ))}
@@ -754,9 +802,8 @@ function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
-            }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
+              }`;
           return "";
         })
         .join("\n\n");
@@ -826,8 +873,7 @@ function BlockEditor({
           if (b.content?.text) return htmlToPlainText(String(b.content.text));
           if (b.content?.column1) {
             return htmlToPlainText(
-              `${b.content.column1}\n${b.content.column2 || ""}\n${
-                b.content.column3 || ""
+              `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
               }`
             );
           }
@@ -870,85 +916,85 @@ function BlockEditor({
     }
   };
 
-  const handleGenerateImage = async (field?: "image" | number) => {
-    if (!aiPrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const result = await generateImage({ prompt: aiPrompt });
-      let newContent = { ...block.content };
-      if (field === "image") {
-        newContent.image = { ...newContent.image, url: result.imageUrl };
-      } else if (typeof field === "number") {
-        newContent.images[field] = {
-          ...newContent.images[field],
-          url: result.imageUrl,
-        };
-      } else {
-        newContent = { ...newContent, url: result.imageUrl };
-      }
-      onBlockUpdate({ ...block, content: newContent });
-      toast({
-        title: "Image Generated!",
-        description: "The AI has generated a new image for you.",
-      });
-    } catch (error) {
-      console.error("AI image generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the image. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const handleGenerateImage = async (field?: "image" | number) => {
+  //   if (!aiPrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsLoading(true);
+  //   try {
+  //     const result = await generateImage({ prompt: aiPrompt });
+  //     let newContent = { ...block.content };
+  //     if (field === "image") {
+  //       newContent.image = { ...newContent.image, url: result.imageUrl };
+  //     } else if (typeof field === "number") {
+  //       newContent.images[field] = {
+  //         ...newContent.images[field],
+  //         url: result.imageUrl,
+  //       };
+  //     } else {
+  //       newContent = { ...newContent, url: result.imageUrl };
+  //     }
+  //     onBlockUpdate({ ...block, content: newContent });
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
-  const handleGenerateVideo = async (field?: "video" | number) => {
-    if (!aiPrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate a video.",
-      });
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const result = await generateVideoFlow({ prompt: aiPrompt });
-      let newContent = { ...block.content };
-      if (field === "video") {
-        newContent.video = { ...newContent.video, url: result.videoUrl };
-      } else if (typeof field === "number") {
-        newContent.videos[field] = {
-          ...newContent.videos[field],
-          url: result.videoUrl,
-        };
-      } else {
-        newContent = { ...newContent, url: result.videoUrl };
-      }
-      onBlockUpdate({ ...block, content: newContent });
-      toast({
-        title: "Video Generated!",
-        description: "The AI has generated a new video for you.",
-      });
-    } catch (error) {
-      console.error("AI video generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the video. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // const handleGenerateVideo = async (field?: "video" | number) => {
+  //   if (!aiPrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate a video.",
+  //     });
+  //     return;
+  //   }
+  //   setIsLoading(true);
+  //   try {
+  //     const result = await generateVideoFlow({ prompt: aiPrompt });
+  //     let newContent = { ...block.content };
+  //     if (field === "video") {
+  //       newContent.video = { ...newContent.video, url: result.videoUrl };
+  //     } else if (typeof field === "number") {
+  //       newContent.videos[field] = {
+  //         ...newContent.videos[field],
+  //         url: result.videoUrl,
+  //       };
+  //     } else {
+  //       newContent = { ...newContent, url: result.videoUrl };
+  //     }
+  //     onBlockUpdate({ ...block, content: newContent });
+  //     toast({
+  //       title: "Video Generated!",
+  //       description: "The AI has generated a new video for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI video generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the video. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -998,8 +1044,6 @@ function BlockEditor({
       });
     } finally {
       setIsUploadingImage(false);
-      // Clear the native file input so filename doesn't persist
-      try { inputEl.value = ""; } catch {}
       // If video upload isn't in progress, release busy state
       if (!isUploadingVideo) onUploadingChange?.(false);
     }
@@ -1012,6 +1056,25 @@ function BlockEditor({
     const inputEl = e.target;
     const file = inputEl.files?.[0];
     if (!file) return;
+    // Client-side validation: only .mp4 and <= 50 MB
+    const isMp4 = file.type === 'video/mp4' || file.name.toLowerCase().endsWith('.mp4');
+    const maxSizeBytes = 50 * 1024 * 1024; // 50 MB
+    if (!isMp4) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid file type',
+        description: 'Only .mp4 videos are supported.',
+      });
+      return;
+    }
+    if (file.size > maxSizeBytes) {
+      toast({
+        variant: 'destructive',
+        title: 'File too large',
+        description: 'Maximum allowed size is 50 MB.',
+      });
+      return;
+    }
     setIsUploadingVideo(true);
     onUploadingChange?.(true);
     try {
@@ -1052,8 +1115,6 @@ function BlockEditor({
       });
     } finally {
       setIsUploadingVideo(false);
-      // Clear the native file input so filename doesn't persist
-      try { inputEl.value = ""; } catch {}
       // If image upload isn't in progress, release busy state
       if (!isUploadingImage) onUploadingChange?.(false);
     }
@@ -1082,6 +1143,7 @@ function BlockEditor({
             <div className="space-y-2">
               <Label>Upload from Desktop</Label>
               <Input
+                key={`image-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
                 type="file"
                 accept="image/*"
                 onChange={(e) => handleImageUpload(e, opts.field)}
@@ -1126,14 +1188,20 @@ function BlockEditor({
             <div className="space-y-2">
               <Label>Upload from Desktop</Label>
               <Input
+                key={`video-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
                 type="file"
-                accept="video/*"
+                accept="video/mp4"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
                 disabled={isUploadingVideo}
+                className="cursor-pointer"
               />
-              {isUploadingVideo && (
-                <p className="text-sm text-muted-foreground italic">Uploading...</p>
-              )}
+              <div className="space-y-1">
+                {isUploadingVideo && (
+                  <p className="text-sm text-muted-foreground italic">Uploading...</p>
+                )}
+                <p className="text-xs italic text-muted-foreground">Supported format: .mp4</p>
+                <p className="text-xs italic text-muted-foreground">File size: Upto 50 mb</p>
+              </div>
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
@@ -1180,6 +1248,7 @@ function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "bold italic underline | bullist numlist",
+                    placeholder: "New text block. Edit this content.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                   }}
@@ -2106,7 +2175,7 @@ export default function EditorPage() {
           {
             id: newId(),
             type: "text",
-            content: "New text block. Edit this content.",
+            content: "",
           } as Block,
           {
             id: newId(),
@@ -2482,7 +2551,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "text",
-            content: "New text block. Edit this content.",
+            content: "",
           };
           break;
         case "heading-text":
@@ -2871,6 +2940,7 @@ export default function EditorPage() {
             onSelectBlock={setSelectedBlockId}
             onRemoveBlock={handleRemoveBlock}
             onAddBlock={handleAddBlock}
+            onBlockUpdate={handleBlockUpdate}
             onSortEnd={handleSortEnd}
           />
         </div>

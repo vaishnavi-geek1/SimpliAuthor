@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, CartesianGrid, XAxis, YAxis, Bar, LineChart, Line, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Users, Building, BookOpen } from 'lucide-react';
-import { getAll } from '@/lib/db';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 
 const userGrowthData = [
@@ -32,12 +31,7 @@ export default function SuperAdminDashboard() {
 
   useEffect(() => {
     async function fetchData() {
-        const clients = await getAll('tenants');
-        const users = await getAll('users');
-        const courses = await getAll('courses');
-        setTotalClients(clients.length);
-        setTotalUsers(users.length);
-        setTotalCourses(courses.length);
+
     }
     fetchData();
   }, []);

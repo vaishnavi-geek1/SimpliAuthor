@@ -5,22 +5,23 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background-color: #f0f0f0; /* Neutral background */
-    font-family: sans-serif;
-    padding: 20px;
+    background: linear-gradient(180deg, #f7f8fa 0%, #eef0f3 100%);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji';
+    padding: 24px;
     box-sizing: border-box;
 }
 
 .status-card {
     background: #ffffff;
-    padding: 30px 40px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    max-width: 500px;
+    padding: 36px 44px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    max-width: 560px;
     width: 100%;
     text-align: center;
     position: relative;
-    min-height: 350px; /* Ensure a consistent card height */
+    min-height: 360px;
+    border: 1px solid #eef0f3;
 }
 
 .logo-container {
@@ -42,15 +43,16 @@
 }
 
 .status-title {
-    font-size: 24px;
-    margin-bottom: 15px;
-    font-weight: 600;
+    font-size: 26px;
+    margin-bottom: 14px;
+    font-weight: 700;
 }
 
 .status-message {
-    color: #666;
+    color: #5b616a;
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.6;
+    margin: 0 auto;
 }
 
 /* --- SUCCESS (Green) Styles --- */
@@ -63,11 +65,11 @@
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    width: 70px;
-    height: 70px;
-    border: 3px solid #28a745; /* Green border */
+    width: 72px;
+    height: 72px;
+    border: 3px solid #28a745;
     border-radius: 50%;
-    background-color: #e6ffed; /* Light green background */
+    background-color: #e6ffed;
 }
 
 .check-icon {
@@ -85,7 +87,7 @@
 .continue-button {
     width: 100%;
     padding: 14px;
-    background-color: #28a745; /* Green button */
+    background-color: #28a745;
     color: white;
     border: none;
     border-radius: 8px;
@@ -112,7 +114,7 @@
     align-items: center;
     width: 60px; 
     height: 60px; 
-    border: 3px solid #ff4c4c; /* Red border for warning */
+    border: 3px solid #ff4c4c;
     border-radius: 50%; 
     font-size: 40px; 
     font-weight: bold;

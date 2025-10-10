@@ -18,13 +18,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2 } from 'lucide-react';
 import Link from 'next/link';
-import { exportToScorm12 } from '@/lib/scorm';
-import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 
-function BlockRenderer({ block }: { block: Block }) {
+function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
@@ -84,16 +82,27 @@ function BlockRenderer({ block }: { block: Block }) {
                     <p className="text-muted-foreground">{block.content.summary}</p>
                 </div>
             );
-        case 'image':
+        case 'image': {
+            const isLoading = loadingIds.has(block.id);
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading image...
+                        </div>
+                    )}
                     {block.content.url ? (
                         <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        !isLoading ? (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
+                                {block.content.alt ? block.content.alt : 'No image'}
+                            </div>
+                        ) : null
                     )}
                 </div>
             );
+        }
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
@@ -102,7 +111,7 @@ function BlockRenderer({ block }: { block: Block }) {
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground"></div>
                             )}
                         </div>
                     ))}
@@ -174,12 +183,25 @@ function BlockRenderer({ block }: { block: Block }) {
                     </div>
                 </div>
             );
-        case 'video':
+        case 'video': {
+            const isLoading = loadingIds.has(block.id);
             return (
-                <div className="my-6 aspect-video">
-                    <video src={block.content.url} controls className="w-full h-full rounded-lg" />
+                <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading video...
+                        </div>
+                    )}
+                    {block.content.url ? (
+                        <video src={block.content.url} controls className="w-full h-full rounded-lg object-contain" />
+                    ) : (
+                        !isLoading ? (
+                            <div className="absolute inset-0 w-full h-full flex items-center justify-center text-sm text-muted-foreground">No video</div>
+                        ) : null
+                    )}
                 </div>
             );
+        }
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
@@ -304,16 +326,29 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
         return !!answer;
     });
 
+    const resolveCorrectAnswers = (q: QuizQuestion): string[] => {
+        // Support backends that store correct answers as strings or indexes
+        if (Array.isArray(q.answer)) {
+            const arr = q.answer as any[];
+            return arr.map((a) => typeof a === 'number' ? (q.options?.[a] ?? String(a)) : String(a));
+        }
+        const single = q.answer as any;
+        if (typeof single === 'number') {
+            return [q.options?.[single] ?? String(single)];
+        }
+        return [String(single ?? '')];
+    };
+
     const isCorrect = (q: QuizQuestion, answer: string | string[]): boolean => {
+        const correct = resolveCorrectAnswers(q);
         if (q.questionType === 'multiple-choice') {
-            const correctAnswers = q.answer as string[];
-            const selectedAnswers = answer as string[];
-            return correctAnswers.length === selectedAnswers.length && correctAnswers.every(a => selectedAnswers.includes(a));
+            const selected = Array.isArray(answer) ? answer : [];
+            return correct.length === selected.length && correct.every(a => selected.includes(a));
         }
         if (q.questionType === 'fill-in-the-blanks') {
-            return (answer as string).toLowerCase() === (q.answer as string).toLowerCase();
+            return (String(answer)).trim().toLowerCase() === (correct[0] || '').trim().toLowerCase();
         }
-        return answer === q.answer;
+        return (String(answer)) === (correct[0] || '');
     };
 
     return (
@@ -383,7 +418,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                         }
 
                         {submitted && !isCorrect(q, answers[q.id]) && (
-                            <p className="text-sm mt-2 text-primary">Correct Answer: {Array.isArray(q.answer) ? q.answer.join(', ') : q.answer}</p>
+                            <p className="text-sm mt-2 text-primary">Correct Answer: {resolveCorrectAnswers(q).join(', ')}</p>
                         )}
                     </div>
                 ))}
@@ -408,6 +443,7 @@ export default function PreviewPage() {
     const { toast } = useToast();
     const { lessonId } = params;
     const [lessonInfo, setLessonInfo] = useState<LessonInfo | null>(null);
+    const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
     const [loading, setLoading] = useState(true);
 
     const fetchLessonData = useCallback(async () => {
@@ -486,20 +522,34 @@ export default function PreviewPage() {
                                 const fid = blk?.content?.fileId;
                                 if (fid && !blk?.content?.url) {
                                     try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
                                         const obj = await getFileObjectUrl(String(fid));
                                         blk.content = { ...(blk.content || {}), url: obj };
                                         changed = true;
-                                    } catch { }
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
                                 }
                             }
                             if (blk.type === 'video') {
                                 const fid = blk?.content?.fileId;
                                 if (fid && !blk?.content?.url) {
                                     try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
                                         const obj = await getFileObjectUrl(String(fid));
                                         blk.content = { ...(blk.content || {}), url: obj };
                                         changed = true;
-                                    } catch { }
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
                                 }
                             }
                         }
@@ -521,7 +571,6 @@ export default function PreviewPage() {
         if (!lessonInfo) return;
         try {
             toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
-            await exportToScorm12(lessonInfo.course.id);
         } catch (error) {
             console.error("SCORM export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
@@ -532,7 +581,6 @@ export default function PreviewPage() {
         if (!lessonInfo) return;
         try {
             toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
-            await exportToXapi(lessonInfo.course.id);
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
@@ -624,7 +672,7 @@ export default function PreviewPage() {
             </header>
             <main className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">
                 {lessonInfo.lesson.blocks.map(block => (
-                    <BlockRenderer key={block.id} block={block} />
+                    <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
                 ))}
             </main>
         </div>

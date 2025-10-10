@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback }from 'react';
 import { User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -32,10 +31,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
 import { z } from 'zod';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { cn } from '@/lib/utils';
 
 // 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
 const passwordSchema = z.string()
@@ -121,6 +125,22 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [statusError, setStatusError] = useState<string | null>(null);
 
     const { toast } = useToast();
+    const [currentUser] = useLocalStorage<User | null>('user', null);
+    // React Hook Form for Add User
+    const addForm = useForm<z.infer<typeof userRegisterSchema>>({
+        resolver: zodResolver(userRegisterSchema),
+        defaultValues: {
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            role: 'Admin',
+            status: 'Active',
+            password: '',
+        },
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
+    });
 
     const fetchUsers = useCallback(async () => {
         setLoading(true);
@@ -178,7 +198,17 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         if (mode === 'edit' && user) {
             setUserFormData({ ...user, password: '' });
         } else {
+            // Clear both local state and RHF form to prevent stale values from previous edit
             setUserFormData({...defaultUserFormData, tenantId});
+            addForm.reset({
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+                role: 'Admin',
+                status: 'Active',
+                password: '',
+            });
         }
     };
 
@@ -193,6 +223,16 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         setEmailError(null);
         setRoleError(null);
         setStatusError(null);
+        // Ensure add form is cleared for next open
+        addForm.reset({
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            role: 'Admin',
+            status: 'Active',
+            password: '',
+        });
     };
 
     const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
@@ -340,30 +380,30 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            // Some backends require password on update; enforce if missing
-            if (!userFormData.password) {
-                setPasswordError('Password is required.');
-                toast({ variant: 'destructive', title: 'Password Required', description: 'Password is mandatory when updating a user.' });
-                return;
-            }
             try {
-                // Validate password complexity
-                passwordSchema.parse(userFormData.password);
-                await updateUser(userFormData.id, {
+                // Validate password complexity only if user provided a new one
+                if (userFormData.password) {
+                    passwordSchema.parse(userFormData.password);
+                }
+                const body: any = {
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
                     email: userFormData.email,
+                    // backend expects phoneNumber
+                    phoneNumber: userFormData.phone || null,
                     role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
                     status: userFormData.status.toUpperCase(),
-                    // send password as part of update body
-                    // @ts-ignore - backend accepts password field
-                    password: userFormData.password,
-                } as any);
+                    // Always send password; empty string when not provided
+                    // @ts-ignore backend accepts password
+                    password: userFormData.password || '',
+                };
+                await updateUser(userFormData.id, body as any);
                 setUsers(prev => prev.map(u => u.id === userFormData.id ? {
                     ...u,
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
                     email: userFormData.email,
+                    phone: userFormData.phone || '',
                     role: userFormData.role,
                     status: userFormData.status,
                 } : u));
@@ -409,24 +449,32 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
     };
 
-    const UserActions = ({ user }: { user: User }) => (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
-                    <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openUserSheet('edit', user); }}>
-                    <Edit className="mr-2 h-4 w-4" /> Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={(e) => { e.stopPropagation(); confirmDeleteItem(user); }}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
+    const UserActions = ({ user }: { user: User }) => {
+        const isSelf = Boolean(currentUser && (currentUser.id === (user as any).id || currentUser.email === user.email));
+        return (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openUserSheet('edit', user); }} className='text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10'>
+                        <Edit className="mr-2 h-4 w-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                        onClick={(e) => { e.stopPropagation(); if (!isSelf) confirmDeleteItem(user); }}
+                        disabled={isSelf}
+                        title={isSelf ? 'You cannot delete your own account.' : undefined}
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        );
+    };
 
     const renderGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -540,75 +588,163 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     <SheetHeader>
                         <SheetTitle>{userSheetState.mode === 'add' ? 'Add New User' : 'Edit User'}</SheetTitle>
                     </SheetHeader>
-                    <form onSubmit={handleUserSheetSubmit} noValidate className="py-6 grid gap-4">
+                    <Form {...addForm}>
+                    <form onSubmit={userSheetState.mode === 'add' ? addForm.handleSubmit(async (values) => {
+                        try {
+                            await registerUser({
+                                email: values.email,
+                                password: values.password,
+                                firstName: values.firstName,
+                                lastName: values.lastName,
+                                phoneNumber: values.phone,
+                                role: values.role === 'Admin' ? 'TENANT' : 'AUTHOR'
+                            });
+                            toast({ title: 'User Added', description: `${values.firstName} has been added.` });
+                            closeUserSheet();
+                            fetchUsers();
+                        } catch (e: any) {
+                            const status = e?.status;
+                            const message = e?.message || 'Failed to create user via API';
+                            console.error('Register user failed:', e);
+                            toast({ variant: 'destructive', title: 'Request Failed', description: status ? `${message} (HTTP ${status}).` : message });
+                        }
+                    }) : handleUserSheetSubmit} noValidate className="py-6 grid gap-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                               
                                 <div className="flex items-center justify-between">
-                                    <Label htmlFor="user-firstname" className="required">First Name </Label>
+                                    <FormLabel className="required">First Name </FormLabel>
                                 </div>
-                                <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100}  className={firstNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
-                                {firstNameError && (
-                                    <p className="text-sm text-red-700 mt-1">{firstNameError}</p>
+                                {userSheetState.mode === 'add' ? (
+                                    <FormField control={addForm.control} name="firstName" render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <Input {...field} id="user-firstname" maxLength={100} />
+                                            </FormControl>
+                                            <FormMessage className="errorMsg" />
+                                        </FormItem>
+                                    )} />
+                                ) : (
+                                    <>
+                                    <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} maxLength={100}  className={firstNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                    {firstNameError && (
+                                        <p className="text-sm text-red-700 mt-1">{firstNameError}</p>
+                                    )}
+                                    </>
                                 )}
                             </div>
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <Label htmlFor="user-lastname" className="required">Last Name </Label>
+                                    <FormLabel className="required">Last Name </FormLabel>
                                 </div>
-                                <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100}  className={lastNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
-                                {lastNameError && (
-                                    <p className="text-sm text-red-700 mt-1">{lastNameError}</p>
+                                {userSheetState.mode === 'add' ? (
+                                    <FormField control={addForm.control} name="lastName" render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <Input {...field} id="user-lastname" maxLength={100} />
+                                            </FormControl>
+                                            <FormMessage className="errorMsg" />
+                                        </FormItem>
+                                    )} />
+                                ) : (
+                                    <>
+                                    <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} maxLength={100}  className={lastNameError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                    {lastNameError && (
+                                        <p className="text-sm text-red-700 mt-1">{lastNameError}</p>
+                                    )}
+                                    </>
                                 )}
                             </div>
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="user-email" className="required">Email </Label>
+                                <FormLabel className="required">Email </FormLabel>
                             </div>
-                            <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255}  disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} className={emailError ? "border-destructive focus-visible:ring-destructive" : ""} />
-                            {emailError && (
-                                <p className="text-sm text-red-700 mt-1">{emailError}</p>
+                            {userSheetState.mode === 'add' ? (
+                                <FormField control={addForm.control} name="email" render={({ field }) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input {...field} id="user-email" type="email" maxLength={255} />
+                                        </FormControl>
+                                        <FormMessage className="errorMsg" />
+                                    </FormItem>
+                                )} />
+                            ) : (
+                                <>
+                                <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} maxLength={255}  disabled={userSheetState.mode === 'edit'} title={userSheetState.mode === 'edit' ? 'Email cannot be changed' : undefined} className={emailError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                {emailError && (
+                                    <p className="text-sm text-red-700 mt-1">{emailError}</p>
+                                )}
+                                </>
                             )}
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="user-phone" className="required">Phone Number </Label>
+                                <FormLabel className="required">Phone Number </FormLabel>
                             </div>
-                            <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
-                            {phoneError && (
-                                <p className="text-sm text-red-700 mt-1">{phoneError}</p>
+                            {userSheetState.mode === 'add' ? (
+                                <FormField control={addForm.control} name="phone" render={({ field }) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input {...field} id="user-phone" type="tel" inputMode="numeric"  maxLength={15} onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))} />
+                                        </FormControl>
+                                        <FormMessage className="errorMsg" />
+                                    </FormItem>
+                                )} />
+                            ) : (
+                                <>
+                                <Input id="user-phone" type="tel" inputMode="numeric" pattern="[0-9]*"  maxLength={15} value={userFormData.phone || ''} onChange={handlePhoneInputChange} onKeyDown={handlePhoneKeyDown} className={phoneError ? "border-destructive focus-visible:ring-destructive" : ""}  />
+                                {phoneError && (
+                                    <p className="text-sm text-red-700 mt-1">{phoneError}</p>
+                                )}
+                                </>
                             )}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label className="required">Role </Label>
-                                <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
-                                    <SelectTrigger className={roleError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Author">Author</SelectItem>
-                                        <SelectItem value="Admin">Admin</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                {roleError && (
-                                    <p className="text-sm text-destructive mt-1">{roleError}</p>
+                                <FormLabel className="required">Role </FormLabel>
+                                {userSheetState.mode === 'add' ? (
+                                    <Controller control={addForm.control} name="role" render={({ field }) => (
+                                        <Select value={field.value} onValueChange={field.onChange}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Author">Author</SelectItem>
+                                                <SelectItem value="Admin">Admin</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                ) : (
+                                    <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
+                                        <SelectTrigger className={roleError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Author">Author</SelectItem>
+                                            <SelectItem value="Admin">Admin</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 )}
                             </div>
                             <div className="space-y-2">
-                                <Label className="required">Status</Label>
-                                <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
-                                    <SelectTrigger className={statusError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Active">Active</SelectItem>
-                                        <SelectItem value="Suspended">Suspended</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                {statusError && (
-                                    <p className="text-sm text-destructive mt-1">{statusError}</p>
+                                <FormLabel className="required">Status</FormLabel>
+                                {userSheetState.mode === 'add' ? (
+                                    <Controller control={addForm.control} name="status" render={({ field }) => (
+                                        <Select value={field.value} onValueChange={field.onChange}>
+                                            <SelectTrigger><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Active">Active</SelectItem>
+                                                <SelectItem value="Suspended">Suspended</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    )} />
+                                ) : (
+                                    <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
+                                        <SelectTrigger className={statusError ? "border-destructive focus-visible:ring-destructive" : ""}><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Active">Active</SelectItem>
+                                            <SelectItem value="Suspended">Suspended</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                 )}
                             </div>
                         </div>
-                        <Separator />
                         <div className="space-y-4">
                             <h3 className="text-md font-medium flex items-center gap-2">
                                 <KeyRound className='required' /> {userSheetState.mode === 'add' ? 'Set Password' : 'Reset Password'}{userSheetState.mode === 'add' && <span className="required"></span>}
@@ -627,24 +763,46 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                             </h3>
                             <div className="space-y-2">
                                 <Label htmlFor="user-password">New Password</Label>
-                                <div className="flex gap-2">
-                                    <Input 
-                                        id="user-password" 
-                                        type="text" 
-                                        value={userFormData.password || ''} 
-                                        maxLength={20} 
-                                        onChange={e => handleUserFormChange('password', e.target.value)} 
-                                        placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} 
-                                        // Highlight border on error
-                                        className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""}
-                                    />
-                                    <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
-                                        <RefreshCw className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                                {/* Display Password Error */}
-                                {passwordError && (
-                                    <p className="text-sm text-destructive mt-1">{passwordError}</p>
+                                {userSheetState.mode === 'add' ? (
+                                    <FormField control={addForm.control} name="password" render={({ field }) => (
+                                        <FormItem>
+                                            <div className="flex gap-2">
+                                                <FormControl>
+                                                    <Input {...field} id="user-password" type="text" maxLength={20} placeholder="Enter or generate a password" />
+                                                </FormControl>
+                                                <Button type="button" variant="outline" size="icon" onClick={() => addForm.setValue('password', generatePassword(), { shouldValidate: true })}>
+                                                    <RefreshCw className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                            <FormMessage className="errorMsg" />
+                                            {/* Password rules UI, aligned with register page */}
+                                            <div className="mt-2 space-y-1">
+                                                {[
+                                                    { label: '8-20 characters', test: (v: string) => v.length >= 8 && v.length <= 20 },
+                                                    { label: 'At least one uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
+                                                    { label: 'At least one lowercase letter', test: (v: string) => /[a-z]/.test(v) },
+                                                    { label: 'At least one number', test: (v: string) => /\d/.test(v) },
+                                                    { label: 'At least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+                                                ].map((rule) => {
+                                                    const val = addForm.watch('password') || '';
+                                                    const passed = rule.test(val);
+                                                    return (
+                                                        <div key={rule.label} className={cn('flex items-center gap-2 text-xs', passed ? 'text-green-600' : 'text-red-600')}>
+                                                            <span className={cn('inline-block w-3 h-3 rounded-full border', passed ? 'bg-green-500 border-green-600' : 'bg-red-500 border-red-600')}></span>
+                                                            <span>{rule.label}</span>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </FormItem>
+                                    )} />
+                                ) : (
+                                    <div className="flex gap-2">
+                                        <Input id="user-password" type="text" value={userFormData.password || ''} maxLength={20} onChange={e => handleUserFormChange('password', e.target.value)} placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                        <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
+                                            <RefreshCw className="h-4 w-4" />
+                                        </Button>
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -653,6 +811,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                             <Button type="submit">Save</Button>
                         </SheetFooter>
                     </form>
+                    </Form>
                 </SheetContent>
             </Sheet>
 

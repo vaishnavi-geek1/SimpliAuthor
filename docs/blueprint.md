@@ -2,7 +2,7 @@
 
 ## Core Features:
 
-- Course Creation and Management: Create, edit, and manage courses, modules, and lessons with a hierarchical structure, saving data locally using IndexedDB.
+- Course Creation and Management: Create, edit, and manage courses.
 - Block-Based Editor: Intuitive drag-and-drop interface for adding and reordering content blocks within lessons (Title, Text, Image, Video, Quiz, Summary).
 - Template Selection: Choose from pre-built templates or start with a blank canvas to accelerate course creation.
 - AI-Powered Text Tool: An AI tool within the block editor that will use a large language model to generate relevant sample text based on user prompts for Text and Summary blocks.

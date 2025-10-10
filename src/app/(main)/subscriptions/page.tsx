@@ -430,9 +430,9 @@ export default function SubscriptionsPage() {
               once it’s processed.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          {/* <DialogFooter>
             <Button onClick={() => setConfirmationOpen(false)}>OK</Button>
-          </DialogFooter>
+          </DialogFooter> */}
         </DialogContent>
       </Dialog>
     </div>

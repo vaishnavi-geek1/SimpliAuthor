@@ -76,8 +76,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { exportToScorm12 } from "@/lib/scorm";
-import { exportToXapi } from "@/lib/xapi";
 import { generateImage } from "@/ai/flows/generate-image";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -117,6 +115,7 @@ type CreatorOption = { value: string; label: string };
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [coursesCount, setCoursesCount] = useState(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<ViewType>("grid");
   const [loading, setLoading] = useState(true);
@@ -194,6 +193,7 @@ export default function CoursesPage() {
     if (!infinite.data) return;
     const items = infinite.data.pages.flatMap((p) => p.items || []);
     const mapped = items.map(mapDtoToCourse);
+    setCoursesCount((infinite as any)?.data?.pages?.[0]?.total || null);
     setCourses(mapped);
     setLoading(infinite.isLoading);
   }, [infinite.data, infinite.isLoading]);
@@ -354,6 +354,12 @@ export default function CoursesPage() {
     switch (format) {
       case "scorm":
         try {
+          toast({
+            title: "SCORM generating...",
+            description: `Preparing SCORM ${
+              version === "SCORM_1.2" ? "1.2" : "2004"
+            }. Please wait.`,
+          });
           const blob = await exportCourseMutation.mutateAsync({
             courseId: courseId as string,
             exportType: version as ScormVersion,
@@ -393,7 +399,6 @@ export default function CoursesPage() {
             title: "Generating xAPI Package...",
             description: "This may take a moment.",
           });
-          await exportToXapi(courseId);
         } catch (error) {
           console.error("xAPI export failed:", error);
           toast({
@@ -469,39 +474,39 @@ export default function CoursesPage() {
   };
   // ---------------------------------------------------
 
-  const handleGenerateImage = async () => {
-    if (!aiImagePrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
-      return;
-    }
-    setIsGenerating(true);
-    try {
-      const result = await generateImage({
-        prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
-      });
-      setNewCourseProfileImage(result.imageUrl);
-      // Since AI generates the image, we assume it's good, but we don't store it as a file object here,
-      // relying on the subsequent submission logic to handle the URL/file.
-      profileImageFileRef.current = null;
-      toast({
-        title: "Image Generated!",
-        description: "The AI has generated a new image for you.",
-      });
-    } catch (error) {
-      console.error("AI image generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the image. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+  // const handleGenerateImage = async () => {
+  //   if (!aiImagePrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await generateImage({
+  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
+  //     });
+  //     setNewCourseProfileImage(result.imageUrl);
+  //     // Since AI generates the image, we assume it's good, but we don't store it as a file object here,
+  //     // relying on the subsequent submission logic to handle the URL/file.
+  //     profileImageFileRef.current = null;
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsGenerating(false);
+  //   }
+  // };
 
   const CourseActions = ({ course }: { course: Course }) => (
     <TooltipProvider>
@@ -834,7 +839,9 @@ export default function CoursesPage() {
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Your Courses ({courses.length})</h1>
+        <h1 className="text-3xl font-bold">
+          Your Courses {coursesCount ? `(${coursesCount})` : ""}
+        </h1>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
