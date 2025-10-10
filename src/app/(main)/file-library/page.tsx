@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { FileAsset, User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -117,13 +116,6 @@ export default function FileLibraryPage() {
 
   const fetchFiles = useCallback(async () => {
     setLoading(true);
-    if (user?.tenantId) {
-        const filesData = await db.getAll('files');
-        setFiles(filesData.filter(f => f.tenantId === user.tenantId));
-    } else if(user && !user.tenantId) { // Super admin
-        const filesData = await db.getAll('files');
-        setFiles(filesData);
-    }
     setLoading(false);
   }, [user]);
 
@@ -159,36 +151,6 @@ export default function FileLibraryPage() {
     if (!uploadedFiles || uploadedFiles.length === 0 || !user) return;
     setUploading(true);
     
-    for (let i = 0; i < uploadedFiles.length; i++) {
-        const file = uploadedFiles[i];
-        const progress = ((i + 1) / uploadedFiles.length) * 100;
-        setUploadProgress(progress);
-
-        try {
-            const fileDataUrl = await new Promise<string>((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result as string);
-                reader.onerror = (error) => reject(error);
-                reader.readAsDataURL(file);
-            });
-
-            const newFile: FileAsset = {
-                id: crypto.randomUUID(),
-                name: file.name,
-                type: file.type,
-                size: file.size,
-                url: fileDataUrl,
-                uploadedAt: new Date().toISOString(),
-                tenantId: user.tenantId,
-                tags: []
-            };
-            await db.addOrUpdate('files', newFile);
-        } catch(error) {
-            console.error("File upload failed:", error);
-            toast({ variant: 'destructive', title: "Upload Error", description: `Could not upload ${file.name}.` });
-        }
-    }
-    
     setUploading(false);
     setUploadProgress(0);
     toast({ title: 'Upload Complete', description: `${uploadedFiles.length} file(s) have been added to your library.` });
@@ -198,42 +160,6 @@ export default function FileLibraryPage() {
   const handleUrlUpload = async () => {
     if (!urlToUpload || !user) return;
     setIsUrlUploading(true);
-    try {
-        const response = await fetch(urlToUpload);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const blob = await response.blob();
-        const fileName = urlToUpload.substring(urlToUpload.lastIndexOf('/') + 1) || 'untitled';
-
-        const fileDataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
-            reader.readAsDataURL(blob);
-        });
-
-        const newFile: FileAsset = {
-            id: crypto.randomUUID(),
-            name: fileName,
-            type: blob.type,
-            size: blob.size,
-            url: fileDataUrl,
-            uploadedAt: new Date().toISOString(),
-            tenantId: user.tenantId,
-            tags: [],
-        };
-        await db.addOrUpdate('files', newFile);
-        toast({ title: 'File Imported', description: `"${newFile.name}" has been added to your library.` });
-        fetchFiles();
-    } catch (error) {
-        console.error('URL upload failed:', error);
-        toast({ variant: 'destructive', title: "Import Error", description: "Could not import the file from the URL. The server may be blocking requests." });
-    } finally {
-        setIsUrlUploading(false);
-        setIsUrlDialogOpen(false);
-        setUrlToUpload('');
-    }
   };
 
 
@@ -243,7 +169,6 @@ export default function FileLibraryPage() {
 
   const handleDeleteFile = async () => {
     if (!fileToDelete) return;
-    await db.deleteById('files', fileToDelete.id);
     toast({ title: 'File Deleted', description: `"${fileToDelete.name}" has been permanently deleted.` });
     setFileToDelete(null);
     fetchFiles();
@@ -269,7 +194,6 @@ export default function FileLibraryPage() {
 
   const handleSaveFile = async () => {
     if(!editFile) return;
-    await db.addOrUpdate('files', editFile);
     toast({ title: 'File Updated', description: 'Your changes have been saved.' });
     setEditFile(null);
     fetchFiles();

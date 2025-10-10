@@ -75,6 +75,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+<<<<<<< HEAD
+import { useToast } from '@/hooks/use-toast';
+import { generateImage } from '@/ai/flows/generate-image';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCoursesInfinite, useDeleteCourse, useCloneCourse, useCreateCourseMultipart } from '@/hooks/use-courses';
+import { formatDistanceToNow, parseISO } from 'date-fns';
+import { useModulesCountByCourse } from '@/hooks/use-modules';
+import { getModulesByCourseId } from '@/store/feature/api/modules';
+=======
 import { useToast } from "@/hooks/use-toast";
 import { exportToScorm12 } from "@/lib/scorm";
 import { exportToXapi } from "@/lib/xapi";
@@ -97,6 +108,7 @@ import {
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { useModulesCountByCourse } from "@/hooks/use-modules";
 import { getModulesByCourseId } from "@/store/feature/api/modules";
+>>>>>>> 9e4e214717bb8593933b149211422c9189dd8466
 import {
   Tooltip,
   TooltipContent,
@@ -389,11 +401,15 @@ export default function CoursesPage() {
         break;
       case "xapi":
         try {
+<<<<<<< HEAD
+          toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
+=======
           toast({
             title: "Generating xAPI Package...",
             description: "This may take a moment.",
           });
           await exportToXapi(courseId);
+>>>>>>> 9e4e214717bb8593933b149211422c9189dd8466
         } catch (error) {
           console.error("xAPI export failed:", error);
           toast({
