@@ -94,6 +94,7 @@ import {
   useModulesByCourse,
   useCreateModule,
   useUpdateModule,
+  useDeleteModule,
 } from "@/hooks/use-modules";
 import {
   useLessonsByModules,
@@ -171,7 +172,7 @@ export default function CourseDetailPage() {
   // Course comes from API; modules are derived via useMemo
   const lessonTemplates: Template[] = [];
   const [lessonToDelete, setLessonToDelete] = useState<any>(null);
-
+  const [moduleToDelete, setModuleToDelete] = useState<any>(null);      
   const [sheetState, setSheetState] = useState<SheetState>({
     open: false,
     type: null,
@@ -208,6 +209,7 @@ export default function CourseDetailPage() {
   const createLessonFromTemplateMutation = useCreateLessonFromTemplate();
   const createLessonMutation = useCreateLesson();
   const deleteLessonMutation = useDeleteLesson();
+  const deleteModuleMutation = useDeleteModule();
   const cloneLessonMutation = useCloneLesson();
   const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
 
@@ -239,6 +241,9 @@ export default function CourseDetailPage() {
   const confirmDeleteLesson = (lesson: any) => {
     setLessonToDelete(lesson);
   };
+  const confirmDeleteModule = (module: any) => {
+    setModuleToDelete(module);
+  };
 
   const handleDeleteLesson = async () => {
     if (!lessonToDelete || !lessonToDelete.moduleId) return;
@@ -260,7 +265,27 @@ export default function CourseDetailPage() {
       setIsDeleting(false);
     }
   };
-
+  const handleDeleteModule = async () => {
+    if (!moduleToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteModuleMutation.mutateAsync(moduleToDelete.moduleId);
+      toast({
+        title: "Module Deleted",
+        description: `"${moduleToDelete.title}" has been permanently deleted.`,
+      });
+      setModuleToDelete(null);
+    }
+     catch (error:any) {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: error?.message || "There was an error deleting the module.",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
   const handleCloneLesson = async (lessonId: string) => {
     try {
       await cloneLessonMutation.mutateAsync({ id: lessonId });
@@ -531,38 +556,38 @@ export default function CourseDetailPage() {
   };
   // ---------------------------------------------------
 
-  const handleGenerateCourseImage = async () => {
-    if (!aiImagePrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
-      return;
-    }
-    setIsGenerating(true);
-    try {
-      const result = await generateImage({
-        prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
-      });
-      setNewItemProfileImage(result.imageUrl);
-      // Since AI generates the image, we assume it's good, we clear the file object reference
-      setNewItemProfileImageFile(null);
-      toast({
-        title: "Image Generated!",
-        description: "The AI has generated a new image for you.",
-      });
-    } catch (error) {
-      console.error("AI image generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the image. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+  // const handleGenerateCourseImage = async () => {
+  //   if (!aiImagePrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await generateImage({
+  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
+  //     });
+  //     setNewItemProfileImage(result.imageUrl);
+  //     // Since AI generates the image, we assume it's good, we clear the file object reference
+  //     setNewItemProfileImageFile(null);
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsGenerating(false);
+  //   }
+  // };
 
   const openSheet = (
     type: SheetType,
@@ -767,6 +792,14 @@ export default function CourseDetailPage() {
                   <Pencil className="h-4 w-4" />
                 </Button>
               </div>
+              <Button
+            variant="ghost"
+            size="icon"
+            className=""
+            onClick={() => confirmDeleteModule({...module, moduleId: module.id})}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
             </div>
             <AccordionContent className="p-6 pt-0">
               {module.lessons.length > 0 ? (
@@ -852,9 +885,36 @@ export default function CourseDetailPage() {
         ))}
       </Accordion>
 
+        <AlertDialog
+          open={!!lessonToDelete}
+          onOpenChange={() => setLessonToDelete(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="text-destructive" /> Are you sure?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                This will permanently delete the lesson "{lessonToDelete?.title}".
+                This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive hover:bg-destructive/90"
+                onClick={handleDeleteLesson}
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete Forever"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
       <AlertDialog
-        open={!!lessonToDelete}
-        onOpenChange={() => setLessonToDelete(null)}
+        open={!!moduleToDelete}
+        onOpenChange={() => setModuleToDelete(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -862,7 +922,7 @@ export default function CourseDetailPage() {
               <AlertTriangle className="text-destructive" /> Are you sure?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the lesson "{lessonToDelete?.title}".
+              This will permanently delete the module "{moduleToDelete?.title}".
               This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -870,7 +930,7 @@ export default function CourseDetailPage() {
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
-              onClick={handleDeleteLesson}
+              onClick={handleDeleteModule}
               disabled={isDeleting}
             >
               {isDeleting ? "Deleting..." : "Delete Forever"}
@@ -1010,7 +1070,7 @@ export default function CourseDetailPage() {
                       />
                       <Button
                         type="button"
-                        onClick={handleGenerateCourseImage}
+                        // onClick={handleGenerateCourseImage}
                         disabled
                         className="w-full"
                       >
@@ -1024,7 +1084,7 @@ export default function CourseDetailPage() {
                             <span className="cursor-not-allowed w-full block">
                               <Button
                                 type="button"
-                                onClick={handleGenerateCourseImage}
+                                // onClick={handleGenerateCourseImage}
                                 disabled // Keep disabled for styling and click prevention
                                 className="w-full"
                               >

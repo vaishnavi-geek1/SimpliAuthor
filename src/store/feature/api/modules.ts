@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from '@/lib/api-client';
+import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api-client';
 import { getAuthTokenCookie } from '@/lib/auth';
 
 export type ModuleDto = {
@@ -65,3 +65,9 @@ export async function updateModule(id: string, payload: Partial<ModuleDto>): Pro
 
   return apiPut<ModuleDto>(`/modules/${encodeURIComponent(id)}`, payload);
 } 
+export async function deleteModule(id: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  await apiDelete<void>(`/modules/${encodeURIComponent(id)}`);
+}
