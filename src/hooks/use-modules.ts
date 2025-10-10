@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createModule, getModulesByCourseId, getModuleById, getModulesCountByCourseId, ModuleCountDto, updateModule, type ModuleDto } from "@/store/feature/api/modules";
+import { createModule, getModulesByCourseId, getModuleById, getModulesCountByCourseId, ModuleCountDto, updateModule, type ModuleDto, deleteModule } from "@/store/feature/api/modules";
 
 const MODULES_KEY = ["modules"] as const;
 
@@ -58,3 +58,13 @@ export function useUpdateModule() {
     },
   });
 } 
+export function useDeleteModule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["modules", "delete"],
+    mutationFn: (id: string) => deleteModule(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: MODULES_KEY });
+    },
+  });
+}
