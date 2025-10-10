@@ -352,6 +352,10 @@ export default function CoursesPage() {
     switch (format) {
       case "scorm":
         try {
+          toast({
+            title: "SCORM generating...",
+            description: `Preparing SCORM ${version === "SCORM_1.2" ? "1.2" : "2004"}. Please wait.`,
+          });
           const blob = await exportCourseMutation.mutateAsync({
             courseId: courseId as string,
             exportType: version as ScormVersion,
