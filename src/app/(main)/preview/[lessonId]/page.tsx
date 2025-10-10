@@ -326,16 +326,29 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
         return !!answer;
     });
 
+    const resolveCorrectAnswers = (q: QuizQuestion): string[] => {
+        // Support backends that store correct answers as strings or indexes
+        if (Array.isArray(q.answer)) {
+            const arr = q.answer as any[];
+            return arr.map((a) => typeof a === 'number' ? (q.options?.[a] ?? String(a)) : String(a));
+        }
+        const single = q.answer as any;
+        if (typeof single === 'number') {
+            return [q.options?.[single] ?? String(single)];
+        }
+        return [String(single ?? '')];
+    };
+
     const isCorrect = (q: QuizQuestion, answer: string | string[]): boolean => {
+        const correct = resolveCorrectAnswers(q);
         if (q.questionType === 'multiple-choice') {
-            const correctAnswers = q.answer as string[];
-            const selectedAnswers = answer as string[];
-            return correctAnswers.length === selectedAnswers.length && correctAnswers.every(a => selectedAnswers.includes(a));
+            const selected = Array.isArray(answer) ? answer : [];
+            return correct.length === selected.length && correct.every(a => selected.includes(a));
         }
         if (q.questionType === 'fill-in-the-blanks') {
-            return (answer as string).toLowerCase() === (q.answer as string).toLowerCase();
+            return (String(answer)).trim().toLowerCase() === (correct[0] || '').trim().toLowerCase();
         }
-        return answer === q.answer;
+        return (String(answer)) === (correct[0] || '');
     };
 
     return (
@@ -405,7 +418,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                         }
 
                         {submitted && !isCorrect(q, answers[q.id]) && (
-                            <p className="text-sm mt-2 text-primary">Correct Answer: {Array.isArray(q.answer) ? q.answer.join(', ') : q.answer}</p>
+                            <p className="text-sm mt-2 text-primary">Correct Answer: {resolveCorrectAnswers(q).join(', ')}</p>
                         )}
                     </div>
                 ))}
