@@ -466,39 +466,39 @@ export default function CoursesPage() {
   };
   // ---------------------------------------------------
 
-  const handleGenerateImage = async () => {
-    if (!aiImagePrompt) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
-      return;
-    }
-    setIsGenerating(true);
-    try {
-      const result = await generateImage({
-        prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
-      });
-      setNewCourseProfileImage(result.imageUrl);
-      // Since AI generates the image, we assume it's good, but we don't store it as a file object here,
-      // relying on the subsequent submission logic to handle the URL/file.
-      profileImageFileRef.current = null;
-      toast({
-        title: "Image Generated!",
-        description: "The AI has generated a new image for you.",
-      });
-    } catch (error) {
-      console.error("AI image generation failed:", error);
-      toast({
-        variant: "destructive",
-        title: "AI Error",
-        description: "Failed to generate the image. Please try again.",
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+  // const handleGenerateImage = async () => {
+  //   if (!aiImagePrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await generateImage({
+  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
+  //     });
+  //     setNewCourseProfileImage(result.imageUrl);
+  //     // Since AI generates the image, we assume it's good, but we don't store it as a file object here,
+  //     // relying on the subsequent submission logic to handle the URL/file.
+  //     profileImageFileRef.current = null;
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsGenerating(false);
+  //   }
+  // };
 
   const CourseActions = ({ course }: { course: Course }) => (
     <TooltipProvider>

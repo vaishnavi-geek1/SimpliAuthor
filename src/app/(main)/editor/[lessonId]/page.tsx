@@ -324,41 +324,44 @@ function AddBlockMenu({
   trigger: React.ReactNode;
 }) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent className="w-60">
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+    <DropdownMenuContent className="w-60 p-1 rounded-md shadow-lg">
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <Type className="mr-2 h-4 w-4" />
             Text
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("text")}>
+          <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+            <DropdownMenuItem onClick={() => onAddBlock("text")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Type className="mr-2 h-4 w-4" />
                 Text
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("heading-text")}
+              onClick={() => onAddBlock("heading-text")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Pilcrow className="mr-2 h-4 w-4" />
                 Heading + Text
               </DropdownMenuItem>
-              <DropdownMenuItem disabled onClick={() => onAddBlock("quote")}>
+            <DropdownMenuItem disabled onClick={() => onAddBlock("quote")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Quote className="mr-2 h-4 w-4" />
                 Quote
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("two-column-text")}
+              onClick={() => onAddBlock("two-column-text")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Columns className="mr-2 h-4 w-4" />
                 Two Column Text
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("three-column-text")}
+              onClick={() => onAddBlock("three-column-text")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <Baseline className="mr-2 h-4 w-4" />
                 Three Column Text
@@ -367,54 +370,60 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <ImageIcon className="mr-2 h-4 w-4" />
             Image
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("image")}>
+          <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+            <DropdownMenuItem onClick={() => onAddBlock("image")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <ImageIcon className="mr-2 h-4 w-4" />
                 Single Image
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("two-column-image")}
+              onClick={() => onAddBlock("two-column-image")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Image
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("three-column-image")}
+              onClick={() => onAddBlock("three-column-image")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Image
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("image-text-bottom")}
+              onClick={() => onAddBlock("image-text-bottom")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Image on top, text on bottom
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("text-image-bottom")}
+              onClick={() => onAddBlock("text-image-bottom")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, image on bottom
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("image-text-right")}
+              onClick={() => onAddBlock("image-text-right")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Image on left, text on right
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("text-image-left")}
+              onClick={() => onAddBlock("text-image-left")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture2 className="mr-2 h-4 w-4" />
                 Text on left, image on right
@@ -423,54 +432,60 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
+        <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
             <Video className="mr-2 h-4 w-4" />
             Video
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onClick={() => onAddBlock("video")}>
+          <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+            <DropdownMenuItem onClick={() => onAddBlock("video")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
                 <Video className="mr-2 h-4 w-4" />
                 Single Video
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("two-column-video")}
+              onClick={() => onAddBlock("two-column-video")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Video
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("three-column-video")}
+              onClick={() => onAddBlock("three-column-video")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Video
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("video-text-bottom")}
+              onClick={() => onAddBlock("video-text-bottom")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Video on top, text on bottom
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("text-video-bottom")}
+              onClick={() => onAddBlock("text-video-bottom")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, video on bottom
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("video-text-right")}
+              onClick={() => onAddBlock("video-text-right")}
+              className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Video on left, text on right
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
-                onClick={() => onAddBlock("text-video-left")}
+              onClick={() => onAddBlock("text-video-left")}
+              className="px-2 py-1.5 rounded-sm hover:bg-muted focus:bg-muted"
               >
                 <PictureInPicture2 className="mr-2 h-4 w-4" />
                 Video on right, text on left
@@ -478,11 +493,11 @@ function AddBlockMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuItem onClick={() => onAddBlock("quiz")}>
+      <DropdownMenuItem onClick={() => onAddBlock("quiz")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
           <HelpCircle className="mr-2 h-4 w-4" />
           Quiz
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onAddBlock("summary")}>
+      <DropdownMenuItem onClick={() => onAddBlock("summary")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
           <FileText className="mr-2 h-4 w-4" />
           Summary
         </DropdownMenuItem>
@@ -1010,6 +1025,25 @@ function BlockEditor({
     const inputEl = e.target;
     const file = inputEl.files?.[0];
     if (!file) return;
+    // Client-side validation: only .mp4 and <= 50 MB
+    const isMp4 = file.type === 'video/mp4' || file.name.toLowerCase().endsWith('.mp4');
+    const maxSizeBytes = 50 * 1024 * 1024; // 50 MB
+    if (!isMp4) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid file type',
+        description: 'Only .mp4 videos are supported.',
+      });
+      return;
+    }
+    if (file.size > maxSizeBytes) {
+      toast({
+        variant: 'destructive',
+        title: 'File too large',
+        description: 'Maximum allowed size is 50 MB.',
+      });
+      return;
+    }
     setIsUploadingVideo(true);
     onUploadingChange?.(true);
     try {
@@ -1125,13 +1159,18 @@ function BlockEditor({
               <Input
                 key={`video-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
                 type="file"
-                accept="video/*"
+                accept="video/mp4"
                 onChange={(e) => handleVideoUpload(e, opts.field)}
                 disabled={isUploadingVideo}
+                className="cursor-pointer"
               />
-              {isUploadingVideo && (
-                <p className="text-sm text-muted-foreground italic">Uploading...</p>
-              )}
+              <div className="space-y-1">
+                {isUploadingVideo && (
+                  <p className="text-sm text-muted-foreground italic">Uploading...</p>
+                )}
+                <p className="text-xs italic text-muted-foreground">Supported format: .mp4</p>
+                <p className="text-xs italic text-muted-foreground">File size: Upto 50 mb</p>
+              </div>
             </div>
           </TabsContent>
           {/* Generate tab disabled */}
