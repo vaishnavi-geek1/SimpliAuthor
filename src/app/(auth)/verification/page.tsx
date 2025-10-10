@@ -52,7 +52,7 @@ function VerificationForm() {
   }, [searchParams, activateTenant]);
 
   function onContinue() {
-    router.push('/');
+    router.push('/login');
   }
 
   return (
@@ -73,15 +73,8 @@ function VerificationForm() {
               </div>
               <h2 className="status-title success-title">Verification successful</h2>
               <p className="status-message">{message}</p>
-              <button className="continue-button" onClick={onContinue}>Continue</button>
-              <div className="justify-center mt-4">
-                <p className="text-sm text-muted-foreground">
-                  Click here to{' '}
-                  <Link href="/login" className="font-semibold text-primary hover:underline">
-                    Log in
-                  </Link>
-                </p>
-              </div>
+              <button className="continue-button" onClick={onContinue}>Continue to Log in</button>
+              
             </>
           )}
 
