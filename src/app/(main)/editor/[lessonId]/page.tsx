@@ -511,6 +511,7 @@ function SortableBlockItem({
   onSelectBlock,
   onRemoveBlock,
   onAddBlock,
+  onBlockUpdate,
   selectedBlockId,
   index,
 }: {
@@ -518,6 +519,7 @@ function SortableBlockItem({
   onSelectBlock: (id: string) => void;
   onRemoveBlock: (id: string) => void;
   onAddBlock: (type: BlockType, index: number) => void;
+  onBlockUpdate: (updatedBlock: Block) => void;
   selectedBlockId: string | null;
   index: number;
 }) {
@@ -569,7 +571,34 @@ function SortableBlockItem({
             {block.type.replace(/-/g, " ")}
           </div>
           <div className="mt-2 whitespace-pre-wrap">
-            {renderBlockPreview(block)}
+            {block.type === "text" ? (
+              <div className="prose max-w-none">
+                <TinyMCEEditor
+                  tinymceScriptSrc="/tinymce/tinymce.min.js"
+                  value={String(block.content || "")}
+                  onEditorChange={(newValue) =>
+                    onBlockUpdate({ ...block, content: newValue })
+                  }
+                  init={{
+                    license_key: "gpl",
+                    height: 200,
+                    max_height: 200,
+                    menubar: false,
+                    statusbar: false,
+                    branding: false,
+                    plugins: [],
+                    toolbar: "",
+                    inline: false,
+                    content_style:
+                      'border:0;',
+                    
+                  }}
+                  disabled
+                />
+              </div>
+            ) : (
+              renderBlockPreview(block)
+            )}
           </div>
         </div>
 
@@ -608,6 +637,7 @@ function EditorCanvas({
   onSelectBlock,
   onRemoveBlock,
   onAddBlock,
+  onBlockUpdate,
   onSortEnd,
 }: {
   lesson: Lesson;
@@ -615,6 +645,7 @@ function EditorCanvas({
   onSelectBlock: (blockId: string) => void;
   onRemoveBlock: (blockId: string) => void;
   onAddBlock: (type: BlockType, index: number) => void;
+  onBlockUpdate: (updatedBlock: Block) => void;
   onSortEnd: (event: DragEndEvent) => void;
 }) {
   const sensors = useSensors(
@@ -652,6 +683,7 @@ function EditorCanvas({
                 onSelectBlock={onSelectBlock}
                 onRemoveBlock={onRemoveBlock}
                 onAddBlock={onAddBlock}
+                onBlockUpdate={onBlockUpdate}
                 selectedBlockId={selectedBlockId}
               />
             ))}
@@ -2908,6 +2940,7 @@ export default function EditorPage() {
             onSelectBlock={setSelectedBlockId}
             onRemoveBlock={handleRemoveBlock}
             onAddBlock={handleAddBlock}
+            onBlockUpdate={handleBlockUpdate}
             onSortEnd={handleSortEnd}
           />
         </div>
