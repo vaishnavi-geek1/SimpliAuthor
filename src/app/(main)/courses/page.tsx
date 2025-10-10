@@ -115,6 +115,7 @@ type CreatorOption = { value: string; label: string };
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [coursesCount, setCoursesCount] = useState(null);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<ViewType>("grid");
   const [loading, setLoading] = useState(true);
@@ -192,6 +193,7 @@ export default function CoursesPage() {
     if (!infinite.data) return;
     const items = infinite.data.pages.flatMap((p) => p.items || []);
     const mapped = items.map(mapDtoToCourse);
+    setCoursesCount((infinite as any)?.count || null);
     setCourses(mapped);
     setLoading(infinite.isLoading);
   }, [infinite.data, infinite.isLoading]);
@@ -354,7 +356,9 @@ export default function CoursesPage() {
         try {
           toast({
             title: "SCORM generating...",
-            description: `Preparing SCORM ${version === "SCORM_1.2" ? "1.2" : "2004"}. Please wait.`,
+            description: `Preparing SCORM ${
+              version === "SCORM_1.2" ? "1.2" : "2004"
+            }. Please wait.`,
           });
           const blob = await exportCourseMutation.mutateAsync({
             courseId: courseId as string,
@@ -835,7 +839,9 @@ export default function CoursesPage() {
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Your Courses ({courses.length})</h1>
+        <h1 className="text-3xl font-bold">
+          Your Courses {coursesCount ? `(${coursesCount})` : ""}
+        </h1>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
