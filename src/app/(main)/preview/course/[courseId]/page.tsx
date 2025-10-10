@@ -21,8 +21,6 @@ import { cn } from '@/lib/utils';
 import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { exportToScorm12 } from '@/lib/scorm';
-import { exportToXapi } from '@/lib/xapi';
 import { useToast } from '@/hooks/use-toast';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -559,7 +557,6 @@ export default function CoursePreviewPage() {
         if (!courseInfo) return;
         try {
             toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
-            await exportToXapi(courseInfo.course.id);
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });

@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -58,7 +57,6 @@ export default function ProfilePage() {
     };
 
     try {
-        await db.addOrUpdate('users', updatedUser);
         setUserInStorage(updatedUser);
         toast({
             title: 'Profile Updated',

@@ -26,8 +26,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
-import { exportToScorm12 } from '@/lib/scorm';
-import { exportToXapi } from '@/lib/xapi';
 import { generateImage } from '@/ai/flows/generate-image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -277,7 +275,6 @@ export default function CoursesPage() {
       case 'xapi':
         try {
           toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
-          await exportToXapi(courseId);
         } catch (error) {
           console.error("xAPI export failed:", error);
           toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });

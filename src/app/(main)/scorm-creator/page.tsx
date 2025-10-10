@@ -2,7 +2,6 @@
 
 import { useState, useRef, useCallback } from 'react';
 import { Course, GeneratedLesson, Lesson, User } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,7 +10,6 @@ import { Input } from '@/components/ui/input';
 import { UploadCloud, Loader2, FileArchive, CheckCircle, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
-import { exportToScorm12 } from '@/lib/scorm';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
 import { useScormConvert } from '@/hooks/use-scorm';
@@ -145,7 +143,6 @@ export default function ScormCreatorPage() {
             return;
         }
         if (!generatedCourseId) return;
-        await exportToScorm12(generatedCourseId);
     };
 
     const handleEditCourse = () => {

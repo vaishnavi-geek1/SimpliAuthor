@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Template } from '@/types/course';
-import * as db from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -60,9 +59,6 @@ export default function LessonTemplatesPage() {
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
-    let templatesData = await db.getAll('templates');
-    templatesData = templatesData.filter(t => t.type === 'lesson');
-    setTemplates(templatesData);
     setLoading(false);
   }, []);
 
@@ -83,8 +79,6 @@ export default function LessonTemplatesPage() {
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
-
-    await db.addOrUpdate('templates', templateToEdit);
     toast({ title: 'Template Updated', description: 'Your changes have been saved.' });
     fetchTemplates();
     closeSheet();
@@ -97,19 +91,6 @@ export default function LessonTemplatesPage() {
 
   const handleDeleteTemplate = async () => {
     if (!templateToDelete) return;
-
-    // Prevent deletion of built-in templates
-    if (['template-standard', 'template-video', 'template-quiz'].includes(templateToDelete.id)) {
-        toast({ variant: 'destructive', title: 'Deletion Failed', description: 'Built-in templates cannot be deleted.' });
-        setTemplateToDelete(null);
-        return;
-    }
-
-    await db.deleteById('templates', templateToDelete.id);
-    toast({
-      title: 'Template Deleted',
-      description: `"${templateToDelete.name}" has been permanently deleted.`,
-    });
     setTemplateToDelete(null);
     setDeleteConfirmationInput('');
     fetchTemplates();

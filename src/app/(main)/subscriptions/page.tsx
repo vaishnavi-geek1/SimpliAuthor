@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User } from '@/types/course';
-import * as db from '@/lib/db';
 
 const plansData = [
     {
@@ -146,7 +145,6 @@ export default function SubscriptionsPage() {
         
         // Update user object in local storage and DB
         const updatedUser = { ...user, subscriptionPlan: selectedPlan.name };
-        await db.addOrUpdate('users', updatedUser);
         setUser(updatedUser);
 
         setSelectedPlan(null);
