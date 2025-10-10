@@ -581,26 +581,18 @@ function SortableBlockItem({
                   }
                   init={{
                     license_key: "gpl",
-                    height: 200,
-                    max_height: 200,
+                    height: 100,
+                    max_height: 100,
                     menubar: false,
                     statusbar: false,
                     branding: false,
                     toolbar: false,
-                    plugins: [],
+                    plugins: [""],
                     inline: false,
                     readonly: true,
-                    content_style: `
-      body {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        font-family: inherit !important;
-        color: inherit !important;
-      }
-    `,
+                    
+                    content_style:
+                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                   }}
                   disabled
                 />
@@ -2182,7 +2174,7 @@ export default function EditorPage() {
           {
             id: newId(),
             type: "text",
-            content: "New text block. Edit this content.",
+            content: "",
           } as Block,
           {
             id: newId(),
@@ -2558,7 +2550,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "text",
-            content: "New text block. Edit this content.",
+            content: "",
           };
           break;
         case "heading-text":
