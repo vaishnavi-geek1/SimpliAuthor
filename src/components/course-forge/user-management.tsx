@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
@@ -124,6 +125,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [statusError, setStatusError] = useState<string | null>(null);
 
     const { toast } = useToast();
+    const [currentUser] = useLocalStorage<User | null>('user', null);
     // React Hook Form for Add User
     const addForm = useForm<z.infer<typeof userRegisterSchema>>({
         resolver: zodResolver(userRegisterSchema),
@@ -196,7 +198,17 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         if (mode === 'edit' && user) {
             setUserFormData({ ...user, password: '' });
         } else {
+            // Clear both local state and RHF form to prevent stale values from previous edit
             setUserFormData({...defaultUserFormData, tenantId});
+            addForm.reset({
+                firstName: '',
+                lastName: '',
+                email: '',
+                phone: '',
+                role: 'Admin',
+                status: 'Active',
+                password: '',
+            });
         }
     };
 
@@ -211,6 +223,16 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         setEmailError(null);
         setRoleError(null);
         setStatusError(null);
+        // Ensure add form is cleared for next open
+        addForm.reset({
+            firstName: '',
+            lastName: '',
+            email: '',
+            phone: '',
+            role: 'Admin',
+            status: 'Active',
+            password: '',
+        });
     };
 
     const handleUserFormChange = (field: keyof typeof userFormData, value: any) => {
@@ -358,16 +380,12 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
             }
             toast({ title: "User Added", description: `${userData.firstName} has been added.` });
         } else if (userSheetState.mode === 'edit' && userFormData.id) {
-            // Some backends require password on update; enforce if missing
-            if (!userFormData.password) {
-                setPasswordError('Password is required.');
-                toast({ variant: 'destructive', title: 'Password Required', description: 'Password is mandatory when updating a user.' });
-                return;
-            }
             try {
-                // Validate password complexity
-                passwordSchema.parse(userFormData.password);
-                await updateUser(userFormData.id, {
+                // Validate password complexity only if user provided a new one
+                if (userFormData.password) {
+                    passwordSchema.parse(userFormData.password);
+                }
+                const body: any = {
                     firstName: userFormData.firstName,
                     lastName: userFormData.lastName,
                     email: userFormData.email,
@@ -375,10 +393,11 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                     phoneNumber: userFormData.phone || null,
                     role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
                     status: userFormData.status.toUpperCase(),
-                    // send password as part of update body
-                    // @ts-ignore - backend accepts password field
-                    password: userFormData.password,
-                } as any);
+                    // Always send password; empty string when not provided
+                    // @ts-ignore backend accepts password
+                    password: userFormData.password || '',
+                };
+                await updateUser(userFormData.id, body as any);
                 setUsers(prev => prev.map(u => u.id === userFormData.id ? {
                     ...u,
                     firstName: userFormData.firstName,
@@ -430,24 +449,32 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
         }
     };
 
-    const UserActions = ({ user }: { user: User }) => (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
-                    <MoreHorizontal className="h-4 w-4" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openUserSheet('edit', user); }}>
-                    <Edit className="mr-2 h-4 w-4" /> Edit
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={(e) => { e.stopPropagation(); confirmDeleteItem(user); }}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
+    const UserActions = ({ user }: { user: User }) => {
+        const isSelf = Boolean(currentUser && (currentUser.id === (user as any).id || currentUser.email === user.email));
+        return (
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openUserSheet('edit', user); }} className='text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10'>
+                        <Edit className="mr-2 h-4 w-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                        onClick={(e) => { e.stopPropagation(); if (!isSelf) confirmDeleteItem(user); }}
+                        disabled={isSelf}
+                        title={isSelf ? 'You cannot delete your own account.' : undefined}
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        );
+    };
 
     const renderGrid = () => (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
