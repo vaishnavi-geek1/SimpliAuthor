@@ -29,7 +29,7 @@ import { useExportCourse } from '@/hooks/use-scorm';
 
 // NOTE: This BlockRenderer is duplicated from the lesson preview page.
 // In a real app, this would be a shared component.
-function BlockRenderer({ block }: { block: Block }) {
+function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
@@ -89,16 +89,25 @@ function BlockRenderer({ block }: { block: Block }) {
                     <p className="text-muted-foreground">{block.content.summary}</p>
                 </div>
             );
-        case 'image':
+        case 'image': {
+            const isLoading = loadingIds.has(block.id);
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading image...
+                        </div>
+                    )}
                     {block.content.url ? (
                         <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        !isLoading ? (
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                        ) : null
                     )}
                 </div>
             );
+        }
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
@@ -179,12 +188,25 @@ function BlockRenderer({ block }: { block: Block }) {
                     </div>
                 </div>
             );
-        case 'video':
+        case 'video': {
+            const isLoading = loadingIds.has(block.id);
             return (
-                <div className="my-6 aspect-video">
-                    <video src={block.content.url} controls className="w-full h-full rounded-lg" />
+                <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading video...
+                        </div>
+                    )}
+                    {block.content.url ? (
+                        <video src={block.content.url} controls className="w-full h-full rounded-lg object-contain" />
+                    ) : (
+                        !isLoading ? (
+                            <div className="absolute inset-0 w-full h-full flex items-center justify-center text-sm text-muted-foreground">No video</div>
+                        ) : null
+                    )}
                 </div>
             );
+        }
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
@@ -416,6 +438,7 @@ export default function CoursePreviewPage() {
     const exportCourseMutation = useExportCourse();
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
+    const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
     
 
     const fetchCourseData = useCallback(async () => {
@@ -496,20 +519,34 @@ export default function CoursePreviewPage() {
                                         const fid = blk?.content?.fileId;
                                         if (fid && !blk?.content?.url) {
                                             try {
+                                                setLoadingIds(prev => new Set(prev).add(blk.id));
                                                 const obj = await getFileObjectUrl(String(fid));
                                                 blk.content = { ...(blk.content || {}), url: obj };
                                                 changed = true;
-                                            } catch { }
+                                            } catch { } finally {
+                                                setLoadingIds(prev => {
+                                                    const next = new Set(prev);
+                                                    next.delete(blk.id);
+                                                    return next;
+                                                });
+                                            }
                                         }
                                     }
                                     if (blk.type === 'video') {
                                         const fid = blk?.content?.fileId;
                                         if (fid && !blk?.content?.url) {
                                             try {
+                                                setLoadingIds(prev => new Set(prev).add(blk.id));
                                                 const obj = await getFileObjectUrl(String(fid));
                                                 blk.content = { ...(blk.content || {}), url: obj };
                                                 changed = true;
-                                            } catch { }
+                                            } catch { } finally {
+                                                setLoadingIds(prev => {
+                                                    const next = new Set(prev);
+                                                    next.delete(blk.id);
+                                                    return next;
+                                                });
+                                            }
                                         }
                                     }
                                 }
@@ -778,7 +815,7 @@ export default function CoursePreviewPage() {
                                 <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-16 ms-5 scroll-mt-24">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
-                                        block.type !== 'title' && <BlockRenderer key={block.id} block={block} />
+                                        block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
                                     ))}
                                 </article>
                             ))}
