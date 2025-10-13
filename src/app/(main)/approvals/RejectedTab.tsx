@@ -1,0 +1,93 @@
+"use client";
+
+import { useMemo } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CheckSquare } from "lucide-react";
+import { formatDistanceToNow, parseISO } from "date-fns";
+import { useRejectedSubscriptionRequests } from "@/hooks/use-subscriptions";
+
+type Item = {
+  id?: string;
+  workspaceName?: string;
+  currentWorkspaceType?: string;
+  requestedWorkspaceType?: string;
+  rejectedAt?: string;
+};
+
+export default function RejectedTab() {
+  const { data, isLoading } = useRejectedSubscriptionRequests({ page: 0, size: 10, sortBy: "createdAt", sortDir: "desc" });
+
+  const items: Item[] = useMemo(() => {
+    const list = data?.items || [];
+    return list.map((r: any) => ({
+      id: r.id,
+      workspaceName: r.workspaceName || r.tenantName || "",
+      currentWorkspaceType: r.currentWorkspaceType || r.currentPlanName || "",
+      requestedWorkspaceType: r.requestedWorkspaceType || r.plan || "",
+      rejectedAt: r.rejectedAt || r.createdAt || r.updatedAt || undefined,
+    }));
+  }, [data]);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-6 w-1/3" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
+
+  const renderTable = () => {
+    if (!items.length) {
+      return (
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
+          <CheckSquare className="h-12 w-12 text-muted-foreground" />
+          <h2 className="text-xl font-semibold mt-4">No Rejected Requests</h2>
+          <p className="text-muted-foreground mt-2">There are no rejected requests.</p>
+        </div>
+      );
+    }
+
+    return (
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Client</TableHead>
+            <TableHead>Current Plan</TableHead>
+            <TableHead>Requested Plan</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((item) => (
+            <TableRow key={`${item.id}-${item.rejectedAt}`}>
+              <TableCell className="font-medium">{item.workspaceName}</TableCell>
+              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
+              <TableCell><Badge>{item.requestedWorkspaceType}</Badge></TableCell>
+              <TableCell>{item.rejectedAt ? formatDistanceToNow(parseISO(item.rejectedAt), { addSuffix: true }) : '—'}</TableCell>
+              <TableCell><Badge variant="destructive">rejected</Badge></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Rejected Requests</CardTitle>
+        <CardDescription>History of all rejected subscription changes.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {renderTable()}
+      </CardContent>
+    </Card>
+  );
+}
+
+
