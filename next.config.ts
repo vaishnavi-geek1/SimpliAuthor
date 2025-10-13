@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
         hostname: "simplicourseapi.ourdemoapps.com",
       },
       {
+        protocol: "https",
+        hostname: "app.simpliauthor.com",
+      },
+      {
         protocol: 'https',
         hostname: 'picsum.photos',
         port: '',
