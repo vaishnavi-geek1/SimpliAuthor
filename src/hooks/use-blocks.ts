@@ -10,6 +10,10 @@ export function useBlocksByLesson(lessonId: string | undefined) {
     queryKey: [...BLOCKS_KEY, "byLesson", lessonId],
     queryFn: () => (lessonId ? getBlocksByLesson(lessonId) : Promise.resolve([] as ServerBlock[])),
     enabled: Boolean(lessonId),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnReconnect: "always",
+    refetchOnWindowFocus: true,
   });
 }
 

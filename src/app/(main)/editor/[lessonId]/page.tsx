@@ -2177,6 +2177,8 @@ export default function EditorPage() {
         hash: null as string | null,
       });
     const init = () => {
+      // wait until query has data or is settled to avoid seeding prematurely
+      if (blocksLoading) return;
       if (typeof lessonId !== "string") return;
       const blocks = serverBlocks || [];
       const hash = JSON.stringify(blocks);
@@ -2404,7 +2406,23 @@ export default function EditorPage() {
       setLoading(false);
     };
     init();
-  }, [lessonId, serverBlocks, isDirty]);
+    return () => {
+      // reset init flag when leaving editor so we rebuild fresh on return
+      initializedRef.initialized = false;
+      initializedRef.hash = null;
+    };
+  }, [lessonId, serverBlocks, isDirty, blocksLoading]);
+
+  // Force refetch when navigating back to this page to avoid stale cache
+  useEffect(() => {
+    try {
+      if (typeof lessonId === "string") {
+        const key = ["blocks", "byLesson", lessonId];
+        // React Query will refetch on mount due to hook settings; this ensures on client nav too
+        (window as any).___rqForceRefetch?.(key);
+      }
+    } catch {/* noop */}
+  }, [lessonId]);
 
   const handleSave = async () => {
     if (isBusy) return; // prevent re-entry while saving or uploading
