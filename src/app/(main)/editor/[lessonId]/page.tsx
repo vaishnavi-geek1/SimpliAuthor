@@ -1306,9 +1306,9 @@ function BlockEditor({
                 />
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>
-                  <span className="text-xs text-muted-foreground">upto 100</span>
+                <div className="flex items-center ">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
+                  <span className="text-xs text-muted-foreground">(Max 100)</span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1547,9 +1547,9 @@ function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <Label htmlFor="summary-content">Summary</Label>
-                <span className="text-xs text-muted-foreground">upto 500</span>
+              <div className="flex items-center  mb-2">
+                <Label htmlFor="summary-content">Summary</Label>&nbsp;
+                <span className="text-xs text-muted-foreground">(Max 500)</span>
               </div>
               <Textarea
                 id="summary-content"
