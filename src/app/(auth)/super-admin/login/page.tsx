@@ -174,7 +174,6 @@ export default function LoginPage() {
         </Card>
 
         <div className="text-center mt-6 text-white">
-          <p className="mb-1">Empowering People to Succeed through Learning</p>
           <p className="text-sm">
             © Copyright 2024 SimpliAuthor |
             {" "}
