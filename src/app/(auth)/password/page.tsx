@@ -1,0 +1,145 @@
+ 'use client';
+import { useState } from 'react';
+import { z } from 'zod'; 
+import './ForgotPassword.css';
+import Image from "next/image";
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
+import Link from "next/link";
+import { Label } from "@/components/ui/label";
+import { Input } from '@/components/ui/input';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+
+
+// Define the Zod Schema for email validation (same style as register)
+const EmailSchema = z.object({
+  email: z.string().trim().email('Invalid email').max(255, 'Max 255 characters'),
+});
+
+type FormData = z.infer<typeof EmailSchema>;
+
+const ForgotPassword = () => {
+  const [isSubmitted, setIsSubmitted] = useState(false); 
+  const [submittedEmail, setSubmittedEmail] = useState(''); 
+  const form = useForm<FormData>({
+    resolver: zodResolver(EmailSchema),
+    defaultValues: { email: '' },
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+  });
+
+  const handleSubmit = (values: FormData) => {
+    // If validation succeeds, proceed with submission logic
+    setSubmittedEmail(values.email);
+    setIsSubmitted(true);
+  };
+
+  // --- RENDER SUCCESS VIEW ---
+  const renderSuccessView = () => (
+    <div className="fp-form-container fp-success-view">
+      <h2 className='text-center'>Login Assistance</h2>
+      <p className="fp-forgot-password text-center">Forgot your password?</p>
+      
+      {/* Instruction Box */}
+      <div className="fp-instruction-box">
+        Password reset instructions will be send to your email address.
+      </div>
+
+      {/* Success Message */}
+      <p className="fp-success-message">
+        Instructions on how to reset your password have been sent to
+        <strong className="fp-success-email"> {submittedEmail}</strong>.
+      </p>
+
+      {/* Login Link */}
+      <div className='text-center'>
+        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
+          Click here 
+        </Link> to Login
+      </div>
+    </div>
+  );
+
+  // --- RENDER FORM VIEW (Original) ---
+  const renderFormView = () => (
+    <div className="fp-form-container">
+      <h2 className='text-center '>Login Assistance</h2>
+      <p className="fp-forgot-password text-center">Forgot your password?</p>
+
+      <div className="fp-instruction-box">
+        Password reset instructions will be sent to your email address.
+      </div>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="fp-reset-form">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className='required'>Primary Email</FormLabel>
+                <FormControl>
+                  <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} />
+                </FormControl>
+                <FormMessage className='errorMsg' />
+              </FormItem>
+            )}
+          />
+
+          <button type="submit" className="fp-send-button mt-4">
+            Send Instructions
+          </button>
+        </form>
+      </Form>
+      
+      <div className='text-center'>
+        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
+          Click here 
+        </Link> to Login
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="fp-page-container">
+      <div className="fp-left-panel "></div>
+
+      <div className="fp-right-panel">
+        <header className="fp-header">
+          <div className="fp-logo">
+            <Image
+              src={logoUrl}
+              alt="SimpliAuthor Logo"
+              width={180}
+              height={60}
+              style={{ display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+            />
+          </div>
+        </header>
+
+        <main className="fp-content-area">
+          {isSubmitted ? renderSuccessView() : renderFormView()}
+        </main>
+
+        <footer className="fp-footer">
+         
+
+          <p className="fp-copyright text-sm">
+            © Copyright 2025 SimpliAuthor |{" "}
+            <Link href="/privacy" className="underline" target="_blank">
+              Privacy Policy
+            </Link>{" "}
+            |{" "}
+            <Link href="/contact" className="underline" target="_blank">
+              Contact Us
+            </Link>
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default ForgotPassword;
