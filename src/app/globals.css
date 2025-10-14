@@ -215,3 +215,6 @@ body{
   background-color: var(--dark-blue);
   color: var(--txt-white);
 }
+.tinymce-readonly .tox-tinymce {
+  border: none !important;
+}
