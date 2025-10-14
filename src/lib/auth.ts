@@ -34,3 +34,9 @@ export function clearAllAuthCookies() {
   clearAuthTokenCookie();
   clearWorkspaceCookies();
 }
+
+export function setTokenValidatedCookie(minutes: number = 10) {
+  const maxAge = minutes * 60;
+  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
+  document.cookie = `tokenValidated=true; path=/; Max-Age=${maxAge}; SameSite=Lax${isSecure ? '; Secure' : ''}`;
+}

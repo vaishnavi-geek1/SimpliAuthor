@@ -16,7 +16,7 @@ import MainLogo from "@/assets/images/main_logo.jpg";
 import { User, UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+import { setAuthTokenCookie, setWorkspaceDataCookie, setTokenValidatedCookie } from "@/lib/auth";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 // Zod schema
@@ -80,6 +80,7 @@ export default function LoginPage() {
         setToken(token);
         setAuthTokenCookie(token);
         setWorkspaceDataCookie(res.data);
+        setTokenValidatedCookie();
       }
       if (role) {
         setRole(role);
