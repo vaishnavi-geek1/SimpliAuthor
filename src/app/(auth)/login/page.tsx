@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,13 +169,13 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* <div className="text-center mt-4">
-              <Link href="#" className="text-sm underline">
+            <div className="text-center mt-4">
+              <Link href="/password" className="text-sm underline">
                 Trouble logging in?
               </Link>
-            </div> */}
+            </div>
 
-            <div className="text-center mt-6 text-sm text-muted-foreground">
+            <div className="text-center mt-4 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
               <Link href="/register" className="underline">
                 Register
