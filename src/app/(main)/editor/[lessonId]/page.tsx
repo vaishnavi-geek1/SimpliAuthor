@@ -593,7 +593,7 @@ function SortableBlockItem({
           </div>
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
-              <div className="prose max-w-none pointer-events-none">
+              <div className="prose max-w-none pointer-events-none tinymce-readonly">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}

@@ -16,7 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, RefreshCw, Users, LayoutGrid, List, Info } from 'lucide-react';
+import { PlusCircle, MoreHorizontal, Edit, Trash2, AlertTriangle, KeyRound, Users, LayoutGrid, List, Info, Eye, EyeOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -123,6 +123,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [emailError, setEmailError] = useState<string | null>(null);
     const [roleError, setRoleError] = useState<string | null>(null);
     const [statusError, setStatusError] = useState<string | null>(null);
+    const [showPassword, setShowPassword] = useState(false);
 
     const { toast } = useToast();
     const [currentUser] = useLocalStorage<User | null>('user', null);
@@ -768,10 +769,10 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                         <FormItem>
                                             <div className="flex gap-2">
                                                 <FormControl>
-                                                    <Input {...field} id="user-password" type="text" maxLength={20} placeholder="Enter or generate a password" />
+                                                    <Input {...field} id="user-password" type={showPassword ? "text" : "password"} maxLength={20} placeholder="Enter a password" />
                                                 </FormControl>
-                                                <Button type="button" variant="outline" size="icon" onClick={() => addForm.setValue('password', generatePassword(), { shouldValidate: true })}>
-                                                    <RefreshCw className="h-4 w-4" />
+                                                <Button type="button" variant="outline" size="icon" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((v) => !v)}>
+                                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                                 </Button>
                                             </div>
                                             <FormMessage className="errorMsg" />
@@ -798,9 +799,9 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                                     )} />
                                 ) : (
                                     <div className="flex gap-2">
-                                        <Input id="user-password" type="text" value={userFormData.password || ''} maxLength={20} onChange={e => handleUserFormChange('password', e.target.value)} placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter or generate a password"} className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""} />
-                                        <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
-                                            <RefreshCw className="h-4 w-4" />
+                                        <Input id="user-password" type={showPassword ? "text" : "password"} value={userFormData.password || ''} maxLength={20} onChange={e => handleUserFormChange('password', e.target.value)} placeholder={userSheetState.mode === 'edit' ? "Leave blank to keep current password" : "Enter a password"} className={passwordError ? "border-destructive focus-visible:ring-destructive" : ""} />
+                                        <Button type="button" variant="outline" size="icon" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((v) => !v)}>
+                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </Button>
                                     </div>
                                 )}
