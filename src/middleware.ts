@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   "/contact",
   "/verification",
   "/password",
+  "/reset-password",
 ];
 
 function isPublicPath(pathname: string): boolean {
