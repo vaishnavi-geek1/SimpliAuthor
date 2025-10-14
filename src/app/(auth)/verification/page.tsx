@@ -28,7 +28,6 @@ function VerificationForm() {
     try {
       localStorage.removeItem("authToken");
     } catch {}
-    router.replace("/login");
   };
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');
