@@ -217,8 +217,4 @@ body{
 }
 .tinymce-readonly .tox-tinymce {
   border: none !important;
-  /* background-color: transparent !important; */
-}
-.tinymce-readonly:hover .tox-tinymce{
-  background-color: transparent !important;
 }
