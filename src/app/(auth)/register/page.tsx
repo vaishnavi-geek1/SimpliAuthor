@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tenant, User, UserRole } from '@/types/course';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { apiPost } from '@/lib/api-client';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -30,6 +30,7 @@ export default function RegisterPage() {
   const [, setUser] = useLocalStorage<User | null>('user', null);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showPassword, setShowPassword] = useState(false);
 
   const RegisterSchema = z.object({
     firstName: z.string().trim().min(1, 'First name is required').max(100, 'Max 100 characters'),
@@ -179,7 +180,18 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Password</FormLabel>
                       <FormControl>
-                        <Input {...field} id="password" type="password" maxLength={20} />
+                        <div className="flex gap-2">
+                          <Input {...field} id="password" type={showPassword ? "text" : "password"} maxLength={20} />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            onClick={() => setShowPassword((v) => !v)}
+                          >
+                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                        </div>
                       </FormControl>
                       <div className="mt-2 space-y-1">
                         {passwordRules.map((rule, idx) => {

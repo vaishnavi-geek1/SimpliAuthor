@@ -7,16 +7,29 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 import Link from 'next/link';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { User, UserRole } from '@/types/course';
+import { clearAllAuthCookies } from '@/lib/auth';
 
 function VerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { mutateAsync: activateTenant } = useActivateTenant();
+  const [user, setUser] = useLocalStorage<User | null>("user", null);
+  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
 
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
-
+  const handleLogout = () => {
+    setRole(null);
+    setUser(null);
+    clearAllAuthCookies();
+    try {
+      localStorage.removeItem("authToken");
+    } catch {}
+    router.replace("/login");
+  };
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');
 
@@ -31,6 +44,7 @@ function VerificationForm() {
     (async () => {
       try {
         setStatus('loading');
+        handleLogout();
         const res = await activateTenant(qpOtp);
         if (!isActive) return;
         const desc = typeof res === 'object' && res && 'message' in (res as any)
