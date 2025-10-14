@@ -75,7 +75,7 @@ export default function LoginPage() {
 
       const token = res?.data?.token || res?.data?.accessToken;
       const role = res?.data?.user?.role as UserRole;
-      // const workspaceType = String(res?.data?.workspaces?.[0]?.workspaceType || '').toUpperCase();
+      const workspaceType = String(res?.data?.workspaces?.[0]?.workspaceType || '').toUpperCase();
       if (token) {
         setToken(token);
         setAuthTokenCookie(token);
@@ -100,28 +100,28 @@ export default function LoginPage() {
               : res.data.workspaces?.[0]?.workspaceType,
         });
       }
-      router.push("/");
+      // router.push("/");
       // Navigate directly to the correct landing page to avoid relying on refresh
-      // const isFree = ["FREE", "FREEMIUM", "FREE FOR LIFE"].includes(workspaceType);
-      // let target = "/";
-      // if (role === "SUPER_ADMIN") target = "/super-admin";
-      // else if ((role === "AUTHOR" || role === "TENANT") && isFree) target = "/scorm-creator";
-      // else if (role === "AUTHOR" && workspaceType === "TRIAL") target = "/author";
-      // else if (role === "TENANT" && workspaceType === "TRIAL") target = "/tenant-admin";
-      // else {
-      //   switch (role) {
-      //     case "AUTHOR":
-      //       target = "/author";
-      //       break;
-      //     case "TENANT":
-      //       target = "/tenant-admin";
-      //       break;
-      //     default:
-      //       target = "/";
-      //   }
-      // }
+      const isFree = ["FREE", "FREEMIUM", "FREE FOR LIFE"].includes(workspaceType);
+      let target = "/";
+      if (role === "SUPER_ADMIN") target = "/super-admin";
+      else if ((role === "AUTHOR" || role === "TENANT") && isFree) target = "/scorm-creator";
+      else if (role === "AUTHOR" && workspaceType === "TRIAL") target = "/author";
+      else if (role === "TENANT" && workspaceType === "TRIAL") target = "/tenant-admin";
+      else {
+        switch (role) {
+          case "AUTHOR":
+            target = "/author";
+            break;
+          case "TENANT":
+            target = "/tenant-admin";
+            break;
+          default:
+            target = "/";
+        }
+      }
 
-      // router.replace(target);
+      router.replace(target);
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
