@@ -24,13 +24,8 @@ export async function middleware(req: NextRequest) {
   const workspaceType = req.cookies.get("workspaceType")?.value;
   const validated = req.cookies.get("tokenValidated")?.value; 
 
-  // ✅ Allow public routes, but redirect authenticated users away from auth pages
-  if (isPublicPath(pathname)) {
-    if (token && role && workspaceType) {
-      return handleRoleRedirect(req, pathname, role, workspaceType);
-    }
-    return NextResponse.next();
-  }
+  // ✅ Allow public routes
+  if (isPublicPath(pathname)) return NextResponse.next();
 
   // ✅ No token → redirect to login
   if (!token) {
