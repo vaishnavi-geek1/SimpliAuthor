@@ -2926,7 +2926,7 @@ export default function EditorPage() {
     <div className="flex h-full flex-col">
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
         <div className="flex-1 container mx-auto p-4 flex items-center">
-          <nav className="text-sm text-muted-foreground flex items-center gap-2">
+          <nav className="text-sm text-muted-foreground flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
             <Link href="/courses" className="hover:underline text-foreground">
               Courses
             </Link>
@@ -2952,8 +2952,8 @@ export default function EditorPage() {
             )}
           </nav>
         </div>
-        <div className="container mx-auto p-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto p-4 flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center justify-between gap-4">
+          <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-4">
             <Button
               asChild
               variant="outline"

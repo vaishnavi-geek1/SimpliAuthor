@@ -696,8 +696,8 @@ export default function CourseDetailPage() {
       </div>
 
       <Card className="mb-8">
-        <CardHeader className="flex flex-row items-start justify-between">
-          <div className="flex items-start gap-4">
+        <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
+          <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
             {(apiCourse as any)?.profileImage && (
               <Image
                 src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
