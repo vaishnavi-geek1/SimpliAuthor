@@ -117,8 +117,8 @@ export interface Contact {
 export interface Tenant {
   id: string;
   name: string;
-  status: 'active' | 'suspended';
-  billingPlan: 'free' | 'basic' | 'premium';
+  status: 'active' | 'pending';
+  billingPlan: 'free' | 'trial';
   subdomain: string;
   website?: string;
   primaryContact: Contact;
