@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useChangePassword } from '@/hooks/use-login';
 
 
 const PasswordSchema = z.object({
@@ -62,7 +63,7 @@ const EyeOffIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 
 export default function ResetPassword() {
-  const { register, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm<PasswordFormInputs>({
+  const { register, handleSubmit, formState: { errors }, watch, reset } = useForm<PasswordFormInputs>({
     resolver: zodResolver(PasswordSchema),
     defaultValues: {
       newPassword: '',
@@ -71,9 +72,12 @@ export default function ResetPassword() {
   });
 
   const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false); // State for controlling the tooltip visibility
   const [showNewPassword, setShowNewPassword] = useState(false); // State for toggling New Password visibility
   const [showConfirmPassword, setShowConfirmPassword] = useState(false); // State for toggling Confirm Password visibility
+
+  const changePassword = useChangePassword();
 
 
   const passwordValue = watch("newPassword") || ""; // Watch the newPassword field for dynamic checks
@@ -111,15 +115,20 @@ export default function ResetPassword() {
 
   const onSubmit = async (data: PasswordFormInputs) => {
     setSubmissionStatus('idle');
-    console.log("Password change submitted:", data);
-    
-    // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1500)); 
-
-    // Simulate success
-    setSubmissionStatus('success');
-
-    // In a real app, you would handle success/error and perhaps redirect.
+    setSubmissionError(null);
+    try {
+      await changePassword.mutateAsync({
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      });
+      setSubmissionStatus('success');
+      // Clear inputs after successful submission
+      reset({ newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      const message = err?.message || 'Failed to change password.';
+      setSubmissionError(message);
+      setSubmissionStatus('error');
+    }
   };
 
   return (
@@ -129,7 +138,7 @@ export default function ResetPassword() {
         {/* Header Section */}
         <div className="flex items-center space-x-3 border-b border-gray-200 dark:border-gray-700 pb-6">
           <LockIcon />
-          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
+          <h1 className="text-lg sm:text-md font-semibold text-gray-900 dark:text-white">
             Change Your Password
           </h1>
         </div>
@@ -151,7 +160,7 @@ export default function ResetPassword() {
                   id="newPassword"
                   type={showNewPassword ? "text" : "password"} // Dynamic type
                   {...register("newPassword")}
-                  disabled={isSubmitting}
+                  disabled={changePassword.isPending}
                   className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                     ${errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                 />
@@ -223,7 +232,7 @@ export default function ResetPassword() {
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"} // Dynamic type
                   {...register("confirmPassword")}
-                  disabled={isSubmitting}
+                  disabled={changePassword.isPending}
                   className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                     ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                 />
@@ -282,14 +291,14 @@ export default function ResetPassword() {
           <div className="pt-6 flex justify-end">
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={changePassword.isPending}
               className={`px-6 py-2 rounded-md font-semibold transition-all duration-200 shadow-md
-                ${isSubmitting 
+                ${changePassword.isPending 
                   ? 'bg-blue-300 dark:bg-blue-600 text-white cursor-not-allowed'
                   : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white transform active:scale-95'
                 }`}
             >
-              {isSubmitting ? (
+              {changePassword.isPending ? (
                 <span className="flex items-center">
                   <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -301,6 +310,12 @@ export default function ResetPassword() {
             </button>
           </div>
         </form>
+
+        {submissionStatus === 'error' && submissionError && (
+          <div className="mt-4 p-3 rounded-md bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+            {submissionError}
+          </div>
+        )}
         
         {submissionStatus === 'success' && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
