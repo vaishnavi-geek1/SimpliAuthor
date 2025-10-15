@@ -181,7 +181,7 @@ export default function ResetPassword() {
                 htmlFor="currentPassword"
                 className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
               >
-                Enter existing Password
+                Enter existing Password <span className="text-red-500">*</span>
               </label>
               <div className="sm:col-span-2">
                 <div className="flex items-center space-x-2">
@@ -218,7 +218,7 @@ export default function ResetPassword() {
                 htmlFor="newPassword"
                 className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
               >
-                New Password
+                New Password <span className="text-red-500">*</span>
               </label>
               <div className="sm:col-span-2">
                 <div className="flex items-center space-x-2"> {/* Added flex container */}
@@ -259,7 +259,7 @@ export default function ResetPassword() {
                   htmlFor="confirmPassword"
                   className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
                 >
-                  Reenter New Password
+                  Reenter New Password <span className="text-red-500">*</span>
                 </label>
                 <div className="sm:col-span-2">
 
