@@ -22,7 +22,6 @@ function doLogoutCleanup() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
     localStorage.removeItem("userRole");
-    localStorage.removeItem("react-query");
     sessionStorage.clear();
   } catch {}
 
@@ -32,6 +31,9 @@ function doLogoutCleanup() {
     bc.postMessage({ type: "force-logout" });
     bc.close();
   } catch {}
+  if (typeof window !== "undefined") {
+    window.location.href = "/login";
+  }
 }
 
 export default function SessionCleanup() {
