@@ -7,6 +7,7 @@ import { useChangePassword } from '@/hooks/use-login';
 
 
 const PasswordSchema = z.object({
+  currentPassword: z.string().min(1, { message: "Please enter your existing password." }),
   newPassword: z.string()
     .min(8, { message: "Password must be at least 8 characters long." })
     .max(20, { message: "Password must be less than 20 characters." }) 
@@ -66,6 +67,7 @@ export default function ResetPassword() {
   const { register, handleSubmit, formState: { errors }, watch, reset } = useForm<PasswordFormInputs>({
     resolver: zodResolver(PasswordSchema),
     defaultValues: {
+      currentPassword: '',
       newPassword: '',
       confirmPassword: '',
     }
@@ -74,6 +76,7 @@ export default function ResetPassword() {
   const [submissionStatus, setSubmissionStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false); // State for controlling the tooltip visibility
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false); // toggle Existing Password visibility
   const [showNewPassword, setShowNewPassword] = useState(false); // State for toggling New Password visibility
   const [showConfirmPassword, setShowConfirmPassword] = useState(false); // State for toggling Confirm Password visibility
 
@@ -81,6 +84,7 @@ export default function ResetPassword() {
 
 
   const passwordValue = watch("newPassword") || ""; // Watch the newPassword field for dynamic checks
+  const hasInput = Boolean(passwordValue && passwordValue.length > 0);
 
   const passwordRules = [
     {
@@ -105,12 +109,35 @@ export default function ResetPassword() {
     },
   ];
   
+  function hexToRgba(hex: string, alpha: number) {
+    const h = hex.replace('#', '');
+    const bigint = parseInt(h, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  const strength = (() => {
+    const passed = passwordRules.reduce((acc, r) => acc + (r.test(passwordValue) ? 1 : 0), 0);
+    if (passed >= 4) {
+      return { label: 'Strong', textClass: 'text-green-600', baseColor: '#16a34a', widthClass: 'w-full' };
+    }
+    if (passed === 3) {
+      return { label: 'Medium', textClass: 'text-yellow-600', baseColor: '#f59e0b', widthClass: 'w-2/3' };
+    }
+    if (passed === 2) {
+      return { label: 'Weak', textClass: 'text-orange-600', baseColor: '#f97316', widthClass: 'w-1/2' };
+    }
+    return { label: 'Weak', textClass: 'text-red-600', baseColor: '#ef4444', widthClass: 'w-1/3' };
+  })();
+
   const passwordPolicy = [
     "Minimum 8 and maximum 20 characters long.",
     "Must contain at least one lowercase letter (a-z).",
     "Must contain at least one uppercase letter (A-Z).",
     "Must contain at least one number (0-9).",
-    "Must contain at least one special character (e.g., !@#$%)." 
+    "Must contain at least one special character (e.g., !@#$%)."
   ];
 
   const onSubmit = async (data: PasswordFormInputs) => {
@@ -118,12 +145,13 @@ export default function ResetPassword() {
     setSubmissionError(null);
     try {
       await changePassword.mutateAsync({
+        currentPassword: data.currentPassword,
         newPassword: data.newPassword,
         confirmPassword: data.confirmPassword,
       });
-      setSubmissionStatus('success');
+    setSubmissionStatus('success');
       // Clear inputs after successful submission
-      reset({ newPassword: '', confirmPassword: '' });
+      reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err: any) {
       const message = err?.message || 'Failed to change password.';
       setSubmissionError(message);
@@ -145,146 +173,173 @@ export default function ResetPassword() {
 
         {/* Form Section */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          
-          {/* New Password Field */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 items-start gap-4">
-            <label 
-              htmlFor="newPassword" 
-              className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
-            >
-              New Password
-            </label>
-            <div className="sm:col-span-2">
-              <div className="flex items-center space-x-2"> {/* Added flex container */}
-                <input
-                  id="newPassword"
-                  type={showNewPassword ? "text" : "password"} // Dynamic type
-                  {...register("newPassword")}
-                  disabled={changePassword.isPending}
-                  className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
-                    ${errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
-                />
-                {/* Toggle Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowNewPassword(v => !v)}
-                  className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-                  aria-label={showNewPassword ? "Hide password" : "Show password"}
-                >
-                  {showNewPassword ? (
-                    <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                  ) : (
-                    <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                  )}
-                </button>
+          {/* Existing + New Password Field + Requirements panel */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 items-start gap-4">
+              {/* Existing Password (left column) */}
+              <label
+                htmlFor="currentPassword"
+                className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
+              >
+                Enter existing Password
+              </label>
+              <div className="sm:col-span-2">
+                <div className="flex items-center space-x-2">
+                  <input
+                    id="currentPassword"
+                    type={showCurrentPassword ? "text" : "password"}
+                    {...register("currentPassword")}
+                    disabled={changePassword.isPending}
+                    className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                      ${errors.currentPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(v => !v)}
+                    className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                    aria-label={showCurrentPassword ? "Hide existing password" : "Show existing password"}
+                  >
+                    {showCurrentPassword ? (
+                      <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    )}
+                  </button>
+                </div>
+                {errors.currentPassword && (
+                  <p className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                    {errors.currentPassword.message}
+                  </p>
+                )}
+              </div>
+
+              {/* New Password */}
+              <label
+                htmlFor="newPassword"
+                className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
+              >
+                New Password
+              </label>
+              <div className="sm:col-span-2">
+                <div className="flex items-center space-x-2"> {/* Added flex container */}
+                  <input
+                    id="newPassword"
+                    type={showNewPassword ? "text" : "password"} // Dynamic type
+                    {...register("newPassword")}
+                    disabled={changePassword.isPending}
+                    className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                      ${errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
+                  />
+                  {/* Toggle Button */}
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(v => !v)}
+                    className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showNewPassword ? (
+                      <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    )}
+                  </button>
+                </div>
+               
+                {/* General Zod error message (appears on submit if validation fails) */}
+                {errors.newPassword && (
+                  <p className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                    {/* Display the top-level error message from Zod */}
+                    {errors.newPassword.message}
+                  </p>
+                )}
               </div>
               
-              {/* Dynamic Validation Feedback List */}
-              <div className="mt-4 space-y-1">
-                {passwordRules.map((rule, idx) => {
-                  const passed = rule.test(passwordValue);
-                  return (
-                    <div
-                      key={idx}
-                      className={`flex items-center gap-2 text-sm transition-colors duration-100 
-                        ${passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+              {/* Confirm Password */}
+              <label
+                  htmlFor="confirmPassword"
+                  className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
+                >
+                  Reenter New Password
+                </label>
+                <div className="sm:col-span-2">
+
+                  <div className="flex items-center space-x-2">
+                    <input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      {...register("confirmPassword")}
+                      disabled={changePassword.isPending}
+                      className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                      ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(v => !v)}
+                      className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                      aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
                     >
-                      <span className="w-4 h-4 flex items-center justify-center">
+                      {showConfirmPassword ? (
+                        <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                      ) : (
+                        <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                      )}
+                    </button>
+                  </div>
+                
+                 {errors.confirmPassword && watch('confirmPassword') && (
+                    <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                      {errors.confirmPassword.message}
+                    </p>
+                  )}
+                    <div className="mt-4">
+                  <div className="flex items-center justify-between text-sm mb-1">
+                  <span className="text-gray-700 dark:text-gray-300">Password Indicator</span>
+                  <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
+                  </div>
+                <div className="h-4 w-full bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
+                  <div
+                    className={`h-4 ${strength.widthClass}`}
+                    style={{
+                      backgroundImage: `repeating-linear-gradient(45deg, ${hexToRgba(strength.baseColor, 0.9)} 0, ${hexToRgba(strength.baseColor, 0.9)} 10px, ${hexToRgba(strength.baseColor, 0.7)} 10px, ${hexToRgba(strength.baseColor, 0.7)} 20px)`,
+                      transition: 'width 200ms ease',
+                      borderRadius: '9999px',
+                    }}
+                  />
+                </div>
+                </div>
+
+                {/* General Zod error message (appears on submit if validation fails) */}
+               
+
+                </div>
+                
+            </div>
+            
+            {/* Requirements card with dynamic checks */}
+            <div className="p-4 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-2">Password must meet the following requirements:</h3>
+              <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                {passwordRules.map((rule, idx) => {
+                  const passed = hasInput && rule.test(passwordValue);
+                  return (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-0.5">
                         {passed ? (
-                          // Checkmark icon for passed rule
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 fill-current" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 13.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          <svg width="16" height="16" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="10" cy="10" r="9" fill="#15803d" />
+                            <path d="M6 10.5l2.5 2.5L14 8" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         ) : (
-                          // Circle/Bullet icon for failed rule
-                          <svg viewBox="0 0 8 8" className="h-2 w-2 fill-current">
-                              <circle cx="4" cy="4" r="4" />
+                          <svg width="8" height="8" viewBox="0 0 8 8" className="fill-gray-400 dark:fill-gray-500 mt-1">
+                            <circle cx="4" cy="4" r="4" />
                           </svg>
                         )}
                       </span>
                       <span>{rule.label}</span>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
-
-              {/* General Zod error message (appears on submit if validation fails) */}
-              {errors.newPassword && (
-                <p className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400">
-                  {/* Display the top-level error message from Zod */}
-                  {errors.newPassword.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Confirm Password Field */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 items-start gap-4">
-            <label 
-              htmlFor="confirmPassword" 
-              className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300 sm:col-span-1"
-            >
-              Confirm Password
-            </label>
-            <div className="sm:col-span-2">
-              <div className="flex items-center space-x-2"> {/* Added flex container */}
-                <input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"} // Dynamic type
-                  {...register("confirmPassword")}
-                  disabled={changePassword.isPending}
-                  className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
-                    ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
-                />
-                {/* Toggle Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(v => !v)}
-                  className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-                  aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                  ) : (
-                    <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                  )}
-                </button>
-              </div>
-
-              {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.confirmPassword.message}
-                </p>
-              )}
-              
-              <div className="text-right mt-2 relative inline-block">
-                <a
-                  href="#"
-                  className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
-                  onMouseEnter={() => setIsTooltipVisible(true)}
-                  onMouseLeave={() => setIsTooltipVisible(false)}
-                  onClick={(e) => e.preventDefault()} // Prevent link from navigating
-                  aria-describedby="password-policy-tooltip"
-                >
-                  Password Policy
-                </a>
-
-                {isTooltipVisible && (
-                  <div 
-                    id="password-policy-tooltip"
-                    role="tooltip"
-                    className="absolute z-10 bottom-full right-0 mb-3 w-max max-w-xs p-3 text-sm text-gray-800 bg-white dark:bg-gray-700 dark:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-lg shadow-xl transition-opacity duration-300"
-                  >
-                    <h4 className="font-bold mb-1 border-b border-gray-100 dark:border-gray-600 pb-1 text-left">Policy Requirements:</h4>
-                    <ul className="list-disc list-inside space-y-0.5 text-left pl-3">
-                      {passwordPolicy.map((rule, index) => (
-                        <li key={index}>{rule}</li>
-                      ))}
-                    </ul>
-                    <div className="absolute right-3 top-full w-0 h-0 border-x-8 border-x-transparent border-t-8 border-t-white dark:border-t-gray-700 shadow-xl"></div>
-                  </div>
-                )}
-              </div>
+              </ul>
             </div>
           </div>
 
@@ -306,7 +361,7 @@ export default function ResetPassword() {
                   </svg>
                   Updating...
                 </span>
-              ) : 'OK'}
+              ) : 'Save'}
             </button>
           </div>
         </form>
