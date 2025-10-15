@@ -1138,7 +1138,7 @@ export default function ClientManagementPage() {
                         <AlertDialogAction
                             className="bg-destructive hover:bg-destructive/90"
                             onClick={handleDeleteItem}
-                            disabled={deleteConfirmationInput.toLowerCase() !== 'DELETE'}
+                            disabled={deleteConfirmationInput !== 'DELETE'}
                         >
                             Delete Forever
                         </AlertDialogAction>
