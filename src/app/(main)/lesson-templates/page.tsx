@@ -199,9 +199,9 @@ export default function LessonTemplatesPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
         <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
              <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                         <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
