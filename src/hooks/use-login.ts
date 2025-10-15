@@ -28,6 +28,7 @@ export function useLogin() {
 
 
 type ChangePasswordRequest = {
+  currentPassword?: string;
   newPassword: string;
   confirmPassword: string;
 };
@@ -40,9 +41,10 @@ type ChangePasswordResponse = {
 export function useChangePassword() {
   return useMutation({
     mutationKey: ["auth", "change-password"],
-    mutationFn: async ({ newPassword, confirmPassword }: ChangePasswordRequest) => {
+    mutationFn: async ({ currentPassword, newPassword, confirmPassword }: ChangePasswordRequest) => {
       // The API base will be taken from NEXT_PUBLIC_API_BASE_URL; our client prefixes with /api
       return await apiPut<ChangePasswordResponse>("/auth/change-password", {
+        ...(currentPassword ? { currentPassword } : {}),
         newPassword,
         confirmPassword,
       });
