@@ -72,7 +72,7 @@ export function UserNav() {
           <Link href="/profile">Profile</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/reset-password">Change Password</Link>
+          <Link href="/change-password">Change Password</Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
       </DropdownMenuContent>
