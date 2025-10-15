@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Building, Settings, Palette } from 'lucide-react';
+import SessionCleanup from '@/components/SessionCleanup';
 
 type DashboardCard = {
   href: string;
@@ -49,6 +50,7 @@ export default function TenantAdminDashboard() {
   ];
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
+      <SessionCleanup />
       <div className="text-center mb-12">
         <h1 className="text-3xl font-bold">
           Organization Dashboard

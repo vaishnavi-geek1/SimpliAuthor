@@ -110,6 +110,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import SessionCleanup from "@/components/SessionCleanup";
 
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
@@ -172,7 +173,7 @@ export default function CourseDetailPage() {
   // Course comes from API; modules are derived via useMemo
   const lessonTemplates: Template[] = [];
   const [lessonToDelete, setLessonToDelete] = useState<any>(null);
-  const [moduleToDelete, setModuleToDelete] = useState<any>(null);      
+  const [moduleToDelete, setModuleToDelete] = useState<any>(null);
   const [sheetState, setSheetState] = useState<SheetState>({
     open: false,
     type: null,
@@ -276,7 +277,7 @@ export default function CourseDetailPage() {
       });
       setModuleToDelete(null);
     }
-     catch (error:any) {
+    catch (error: any) {
       toast({
         variant: "destructive",
         title: "Delete Failed",
@@ -407,7 +408,7 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch {}
+              } catch { }
               closeSheet();
             } else if (lessonMode === "template") {
               if (selectedTemplateId === "none") {
@@ -686,6 +687,7 @@ export default function CourseDetailPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
+      <SessionCleanup />
       <div className="mb-6">
         <Button asChild variant="outline" size="sm">
           <Link href="/courses">
@@ -725,7 +727,8 @@ export default function CourseDetailPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/preview/course/${(apiCourse as any)?.id}`}>
+              <Link href={`/preview/course/${(apiCourse as any)?.id}`} target="_blank"
+                rel="noopener noreferrer">
                 <Eye className="mr-2 h-4 w-4" />
                 Preview Course
               </Link>
@@ -793,13 +796,13 @@ export default function CourseDetailPage() {
                 </Button>
               </div>
               <Button
-            variant="ghost"
-            size="icon"
-            className=""
-            onClick={() => confirmDeleteModule({...module, moduleId: module.id})}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+                variant="ghost"
+                size="icon"
+                className=""
+                onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
             <AccordionContent className="p-6 pt-0">
               {module.lessons.length > 0 ? (
@@ -885,32 +888,32 @@ export default function CourseDetailPage() {
         ))}
       </Accordion>
 
-        <AlertDialog
-          open={!!lessonToDelete}
-          onOpenChange={() => setLessonToDelete(null)}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="text-destructive" /> Are you sure?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently delete the lesson "{lessonToDelete?.title}".
-                This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-destructive hover:bg-destructive/90"
-                onClick={handleDeleteLesson}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete Forever"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      <AlertDialog
+        open={!!lessonToDelete}
+        onOpenChange={() => setLessonToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="text-destructive" /> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the lesson "{lessonToDelete?.title}".
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDeleteLesson}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Forever"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog
         open={!!moduleToDelete}
@@ -955,11 +958,10 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${
-                      newItemTitle.length > MAX_TITLE_LENGTH
+                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
                         ? "text-destructive"
                         : "text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -982,11 +984,10 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${
-                      newItemDescription.length > 2000
+                    className={`float-right text-sm ${newItemDescription.length > 2000
                         ? "text-destructive"
                         : "text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1148,11 +1149,10 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${
-                          newItemTitle.length > MAX_TITLE_LENGTH
+                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
                             ? "text-destructive"
                             : "text-muted-foreground"
-                        }`}
+                          }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1260,12 +1260,12 @@ export default function CourseDetailPage() {
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                  ? "Saving..."
-                  : sheetState.type?.startsWith("add")
-                  ? sheetState.type === "add-lesson"
-                    ? "Add Lesson"
-                    : "Add"
-                  : "Save Changes"}
+                    ? "Saving..."
+                    : sheetState.type?.startsWith("add")
+                      ? sheetState.type === "add-lesson"
+                        ? "Add Lesson"
+                        : "Add"
+                      : "Save Changes"}
               </Button>
             </div>
           </form>

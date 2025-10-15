@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BarChart, CartesianGrid, XAxis, YAxis, Bar, LineChart, Line, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Users, Building, BookOpen } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import SessionCleanup from '@/components/SessionCleanup';
 
 const userGrowthData = [
   { month: 'Jan', users: 12 },
@@ -38,6 +39,7 @@ export default function SuperAdminDashboard() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
+      <SessionCleanup />
       <div className="mb-8">
         <h1 className="text-3xl font-bold">
           Super Admin Dashboard

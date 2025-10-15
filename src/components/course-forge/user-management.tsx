@@ -40,6 +40,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
+import SessionCleanup from '../SessionCleanup';
 
 // 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
 const passwordSchema = z.string()
@@ -557,6 +558,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     return (
         <div className="container-fluid mx-auto p-4 md:p-8">
+            <SessionCleanup />
             <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold">{title}</h1>

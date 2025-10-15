@@ -7,6 +7,7 @@ import ApprovedTab from "./ApprovedTab";
 import RejectedTab from "./RejectedTab";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Hourglass, Check, X } from "lucide-react";
+import SessionCleanup from "@/components/SessionCleanup";
 
 export default function ApprovalsPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function ApprovalsPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
+      <SessionCleanup />
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Subscription Approvals</h1>
         <p className="text-muted-foreground">Review and manage subscription upgrade requests from clients.</p>
