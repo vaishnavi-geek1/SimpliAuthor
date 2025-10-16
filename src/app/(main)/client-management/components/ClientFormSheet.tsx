@@ -333,7 +333,6 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                                 <Input {...field} id="primary-contact-phone" placeholder="+1 555 123 4567" />
                                             </FormControl>
                                             <FormMessage className='errorMsg' />
-                                            <p className="text-xs text-muted-foreground">International format preferred (e.g., +1 555...)</p>
                                         </FormItem>
                                     )}
                                 />
@@ -379,7 +378,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                                 <Input {...field} id="secondary-contact-phone" placeholder="+1 555 987 6543" />
                                             </FormControl>
                                             <FormMessage className='errorMsg' />
-                                            <p className="text-xs text-muted-foreground">International format preferred (e.g., +1 555...)</p>
+                                          
                                         </FormItem>
                                     )}
                                 />
