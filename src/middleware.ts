@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   "/password",
   "/change-password",
   "/password-verification",
+  "/reset-password",
 ];
 
 function isPublicPath(pathname: string): boolean {
@@ -41,9 +42,18 @@ export async function middleware(req: NextRequest) {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({ token }),
-        
       });
+      
       if (!response.ok) {
+        const loginUrl = new URL("/login", req.url);
+        loginUrl.searchParams.set("redirectTo", pathname);
+        return NextResponse.redirect(loginUrl);
+      }
+
+      const data = await response.json();
+      
+      // Check for business logic errors in successful HTTP responses
+      if (data && typeof data === 'object' && 'success' in data && data.success === false) {
         const loginUrl = new URL("/login", req.url);
         loginUrl.searchParams.set("redirectTo", pathname);
         return NextResponse.redirect(loginUrl);
