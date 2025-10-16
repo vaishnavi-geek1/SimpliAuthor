@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useForgotPassword } from '@/hooks/use-forgot-password';
+import { useToast } from '@/hooks/use-toast';
 
 
 
@@ -23,6 +25,9 @@ type FormData = z.infer<typeof EmailSchema>;
 const ForgotPassword = () => {
   const [isSubmitted, setIsSubmitted] = useState(false); 
   const [submittedEmail, setSubmittedEmail] = useState(''); 
+  const { toast } = useToast();
+  const forgotPasswordMutation = useForgotPassword();
+  
   const form = useForm<FormData>({
     resolver: zodResolver(EmailSchema),
     defaultValues: { email: '' },
@@ -30,10 +35,50 @@ const ForgotPassword = () => {
     reValidateMode: 'onChange',
   });
 
-  const handleSubmit = (values: FormData) => {
-    // If validation succeeds, proceed with submission logic
-    setSubmittedEmail(values.email);
-    setIsSubmitted(true);
+  const handleSubmit = async (values: FormData) => {
+    try {
+      const response = await forgotPasswordMutation.mutateAsync({ email: values.email });
+      
+      // Additional check for business logic errors (in case API client doesn't catch them)
+      if (response && typeof response === 'object') {
+        // Check for success field
+        if ('success' in response && response.success === false) {
+          toast({
+            title: "Error",
+            description: response.message || "Email address not found. Please check your email and try again.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
+        // Check for error indicators in the response
+        if ('message' in response && typeof response.message === 'string') {
+          const message = response.message.toLowerCase();
+          if (message.includes('not found') || message.includes('invalid') || message.includes('does not exist')) {
+            toast({
+              title: "Error",
+              description: response.message,
+              variant: "destructive",
+            });
+            return;
+          }
+        }
+      }
+      
+      setSubmittedEmail(values.email);
+      setIsSubmitted(true);
+      toast({
+        title: "Success",
+        description: "Password reset instructions have been sent to your email.",
+      });
+    } catch (error: any) {
+      console.error('Forgot password error:', error);
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to send password reset instructions. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   // --- RENDER SUCCESS VIEW ---
@@ -44,7 +89,7 @@ const ForgotPassword = () => {
       
       {/* Instruction Box */}
       <div className="fp-instruction-box">
-        Password reset instructions will be send to your email address.
+        Password reset instructions will be sent to your email address.
       </div>
 
       {/* Success Message */}
@@ -52,6 +97,21 @@ const ForgotPassword = () => {
         Instructions on how to reset your password have been sent to
         <strong className="fp-success-email"> {submittedEmail}</strong>.
       </p>
+
+      {/* Resend Instructions Button */}
+      <div className="fp-resend-section">
+        <p className="fp-resend-text">Didn't receive the email?</p>
+        <button 
+          onClick={() => {
+            setIsSubmitted(false);
+            form.reset({ email: submittedEmail });
+          }}
+          className="fp-resend-button"
+          disabled={forgotPasswordMutation.isPending}
+        >
+          {forgotPasswordMutation.isPending ? 'Sending...' : 'Resend Instructions'}
+        </button>
+      </div>
 
       {/* Login Link */}
       <div className='text-center'>
@@ -88,8 +148,12 @@ const ForgotPassword = () => {
             )}
           />
 
-          <button type="submit" className="fp-send-button mt-4">
-            Send Instructions
+          <button 
+            type="submit" 
+            className="fp-send-button mt-4"
+            disabled={forgotPasswordMutation.isPending}
+          >
+            {forgotPasswordMutation.isPending ? 'Sending...' : 'Send Instructions'}
           </button>
         </form>
       </Form>
@@ -98,6 +162,13 @@ const ForgotPassword = () => {
         <Link href="/login" className="font-semibold text-primary hover:underline text-center">
           Click here 
         </Link> to Login
+      </div>
+      
+      {/* Additional Help */}
+      <div className="fp-additional-help">
+        <p className="fp-help-text">
+          Need help? Check your spam folder or contact support if you continue to have issues.
+        </p>
       </div>
     </div>
   );
