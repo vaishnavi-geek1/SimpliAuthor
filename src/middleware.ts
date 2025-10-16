@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/verification",
   "/password",
   "/change-password",
+  "/password-verification",
 ];
 
 function isPublicPath(pathname: string): boolean {
