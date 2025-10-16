@@ -18,16 +18,18 @@ function PasswordVerificationForm() {
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
+  const startedRef = React.useRef(false);
+  const token = React.useMemo(() => (searchParams.get('token') || searchParams.get('key') || ''), [searchParams]);
 
   React.useEffect(() => {
-    const token = searchParams.get('token') || searchParams.get('key');
-
+    if (startedRef.current) return;
     if (!token) {
       setStatus('failure');
       setMessage('Password reset verification failed. Missing token.');
       return;
     }
 
+    startedRef.current = true;
     let active = true;
     (async () => {
       try {
@@ -49,11 +51,10 @@ function PasswordVerificationForm() {
     })();
 
     return () => { active = false; };
-  }, [searchParams, validateResetKey, toast]);
+  }, [token, toast, validateResetKey]);
 
   function onContinue() {
-    const token = searchParams.get('token') || searchParams.get('key');
-    router.push(`/password-update?token=${token ?? ''}`);
+    router.push(`/password-update?token=${token}`);
   }
 
   return (
