@@ -38,7 +38,6 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import SessionCleanup from '@/components/SessionCleanup';
 
 // 1. DEFINE ZOD SCHEMAS
 
@@ -601,7 +600,6 @@ export default function ClientManagementPage() {
 
     return (
         <div className="container-fluid mx-auto p-4 md:p-8">
-            <SessionCleanup />
             <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold">Client Management</h1>

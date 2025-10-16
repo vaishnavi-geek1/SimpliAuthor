@@ -21,7 +21,6 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import SessionCleanup from '@/components/SessionCleanup';
 export default function ScormCreatorPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [courseTitle, setCourseTitle] = useState('');
@@ -155,7 +154,6 @@ export default function ScormCreatorPage() {
 
     return (
         <div className="container-fluid mx-auto p-4 md:p-8 relative">
-            <SessionCleanup />
             {isGenerating && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl">

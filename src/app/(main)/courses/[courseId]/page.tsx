@@ -110,8 +110,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import SessionCleanup from "@/components/SessionCleanup";
-
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -687,7 +685,6 @@ export default function CourseDetailPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <SessionCleanup />
       <div className="mb-6">
         <Button asChild variant="outline" size="sm">
           <Link href="/courses">
