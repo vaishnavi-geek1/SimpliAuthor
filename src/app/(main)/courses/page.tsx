@@ -861,7 +861,7 @@ export default function CoursesPage() {
             </Button>
           </div>
           <Select value={sortKey} onValueChange={setSortKey}>
-            <SelectTrigger className="w-[220px] bg-white border-white border focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+            <SelectTrigger className="w-[220px] bg-primary border-primary border-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600 h-10">
               <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
@@ -886,11 +886,11 @@ export default function CoursesPage() {
             placeholder="Search by title or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10  bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600"
+            className="pl-10  bg-white border-white border border-r focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600"
           />
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[18%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[18%] bg-primary border-white border-0 border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600 h-10">
             <SelectValue placeholder="Filter by language" />
           </SelectTrigger>
           <SelectContent>
@@ -903,7 +903,7 @@ export default function CoursesPage() {
           </SelectContent>
         </Select>
         <Select value={selectedCreator} onValueChange={setSelectedCreator}>
-          <SelectTrigger className="w-[20%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[20%] bg-primary border-white border-0 border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600 h-10">
             <SelectValue placeholder="Filter by creator" />
           </SelectTrigger>
           <SelectContent>

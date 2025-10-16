@@ -748,7 +748,7 @@ export default function CourseDetailPage() {
         </CardHeader>
       </Card>
 
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap md:flex-nowrap lg:flex-nowrap items-center justify-between gap-4 mb-4">
         {/* MODIFIED: Added dynamic module count here */}
         <h2 className="text-2xl font-bold flex items-center gap-2">
           Course Content
