@@ -9,7 +9,10 @@ import { useChangePassword } from '@/hooks/use-login';
 const PasswordSchema = z.object({
   newPassword: z.string()
     .min(8, { message: "Must contain at least 8 characters." })
+    .max(20, { message: "Must be less than or equal to 20 characters." })
     .regex(/[A-Z]/, { message: "Must contain at least one uppercase letter." })
+    .regex(/[a-z]/, { message: "Must contain at least one lowercase letter." })
+    .regex(/[0-9]/, { message: "Must contain at least one number." })
     .regex(/[^A-Za-z0-9]/, { message: "Must contain at least one special character." }),
   confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
@@ -80,18 +83,11 @@ export default function ResetPassword() {
   const hasInput = Boolean(passwordValue && passwordValue.length > 0);
 
   const passwordRules = [
-    {
-      label: "MUST contain at least 8 characters (12+ recommended)",
-      test: (v: string) => v.length >= 8,
-    },
-    {
-      label: "MUST contain at least one uppercase letter",
-      test: (v: string) => /[A-Z]/.test(v),
-    },
-    {
-      label: "MUST contain at least one special character(!\"#$%&'()*+,-./:;<=>?@[]^_`{|}~)",
-      test: (v: string) => /[^A-Za-z0-9]/.test(v),
-    },
+    { label: "8-20 characters", test: (v: string) => v.length >= 8 && v.length <= 20 },
+    { label: "At least one uppercase letter", test: (v: string) => /[A-Z]/.test(v) },
+    { label: "At least one lowercase letter", test: (v: string) => /[a-z]/.test(v) },
+    { label: "At least one number", test: (v: string) => /[0-9]/.test(v) },
+    { label: "At least one special character", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
   ];
   
   function hexToRgba(hex: string, alpha: number) {
@@ -118,9 +114,11 @@ export default function ResetPassword() {
   })();
 
   const passwordPolicy = [
-    "MUST contain at least 8 characters (12+ recommended)",
-    "MUST contain at least one uppercase letter",
-    "MUST contain at least one special character(!\"#$%&'()*+,-./:;<=>?@[]^_`{|}~)",
+    "8-20 characters",
+    "At least one uppercase letter",
+    "At least one lowercase letter",
+    "At least one number",
+    "At least one special character",
   ];
 
   const onSubmit = async (data: PasswordFormInputs) => {
