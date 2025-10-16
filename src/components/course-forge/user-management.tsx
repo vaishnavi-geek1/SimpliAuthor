@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
@@ -40,7 +40,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { cn } from '@/lib/utils';
-import SessionCleanup from '../SessionCleanup';
 
 // 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
 const passwordSchema = z.string()
@@ -127,7 +126,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [showPassword, setShowPassword] = useState(false);
 
     const { toast } = useToast();
-    const [currentUser] = useLocalStorage<User | null>('user', null);
+    const [currentUser] = useCookie<User | null>('userData', null);
     // React Hook Form for Add User
     const addForm = useForm<z.infer<typeof userRegisterSchema>>({
         resolver: zodResolver(userRegisterSchema),
@@ -162,7 +161,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         phone: apiUser.phoneNumber,
                         role: roleUi,
                         status: statusUi,
-                        subscriptionPlan: 'FREE for LIFE'
+                        subscriptionPlan: 'FREEMIUM'
                     } as User;
                 });
                 // Preserve phone from existing state if API does not return it
@@ -558,7 +557,6 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
 
     return (
         <div className="container-fluid mx-auto p-4 md:p-8">
-            <SessionCleanup />
             <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold">{title}</h1>

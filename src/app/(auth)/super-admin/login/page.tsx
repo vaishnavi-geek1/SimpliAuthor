@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
 import { UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
 
 // Zod schema
@@ -32,8 +32,8 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const login = useLogin();
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [, setToken] = useLocalStorage<string | null>("authToken", null);
+  const [, setRole] = useCookie<UserRole | null>("role", null);
+  const [, setToken] = useCookie<string | null>("authToken", null);
 
   const {
     register,

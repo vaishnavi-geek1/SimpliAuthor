@@ -8,20 +8,20 @@ import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Gem } from 'lucide-react';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { UserRole } from '@/types/course';
 import { usePathname } from 'next/navigation';
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export function AppHeader() {
-  const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
+  const [userRole] = useCookie<UserRole | null>('role', null);
   const showUpgradeButton = userRole === 'TENANT';
   const router=usePathname();
   return (
     <header className="flex h-16 shrink-0 items-center justify-between bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
         {
-          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && !router.startsWith('/password-verification') && <SidebarTrigger />
+          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && !router.startsWith('/password-verification') && !router.startsWith('/reset-password') && <SidebarTrigger />
         }
         <Link href="/" className="flex items-center gap-2">
           <Image src={logoUrl} width={100} height={100} alt="SimpliAuthor Logo" />

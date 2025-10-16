@@ -1,24 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clearAllAuthCookies } from "@/lib/auth";
-function isReload(): boolean {
-  try {
-    const nav = performance.getEntriesByType("navigation")[0] as any;
-    return !!nav && nav.type === "reload";
-  } catch {
-    return false;
-  }
-}
+import { clearAllAuthCookies } from "@/lib/auth"; // ✅ Your custom cookie cleanup
 
 function doLogoutCleanup() {
   try {
-    // Clear cookies used for auth
+    // Clear auth cookies
     clearAllAuthCookies();
   } catch {}
 
   try {
-    // Clear relevant local/session storage
+    // Clear all relevant localStorage/sessionStorage
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
     localStorage.removeItem("userRole");
@@ -26,55 +18,61 @@ function doLogoutCleanup() {
   } catch {}
 
   try {
-    // Broadcast to other tabs to clear as well
+    // Notify other tabs to logout
     const bc = new BroadcastChannel("sa-auth");
     bc.postMessage({ type: "force-logout" });
     bc.close();
   } catch {}
-  if (typeof window !== "undefined") {
-    window.location.href = "/login";
-  }
+
+  // Redirect to login
+  window.location.href = "/login";
 }
 
 export default function SessionCleanup() {
-  const cleanedRef = useRef(false);
+  const reloadingRef = useRef(false);
+
   useEffect(() => {
-    const onPageHide = () => {
-      if (cleanedRef.current) return;
-      if (isReload()) return; // don't logout on reload
-      cleanedRef.current = true;
-      doLogoutCleanup();
+    // Mark as reloading before page unload
+    const markAsReloading = () => {
+      reloadingRef.current = true;
+      sessionStorage.setItem("sa-reload-flag", "true");
     };
 
-    const onUnload = () => {
-      if (cleanedRef.current) return;
-      if (isReload()) return;
-      cleanedRef.current = true;
-      doLogoutCleanup();
+    const handlePageHide = () => {
+      const isReload = sessionStorage.getItem("sa-reload-flag") === "true";
+
+      if (!isReload && !reloadingRef.current) {
+        // This tab is being closed → broadcast logout
+        const bc = new BroadcastChannel("sa-auth");
+        bc.postMessage({ type: "force-logout" });
+        bc.close();
+      }
     };
 
-    const onBC = (e: MessageEvent) => {
+    // Listen to cross-tab logout
+    const bc = new BroadcastChannel("sa-auth");
+    bc.onmessage = (e: MessageEvent) => {
       if (e?.data?.type === "force-logout") {
         doLogoutCleanup();
       }
     };
 
-    window.addEventListener("pagehide", onPageHide);
-    window.addEventListener("unload", onUnload);
-    let bc: BroadcastChannel | null = null;
-    try {
-      bc = new BroadcastChannel("sa-auth");
-      bc.onmessage = onBC;
-    } catch {}
+    // Register all necessary events
+    window.addEventListener("beforeunload", markAsReloading);
+    window.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        markAsReloading();
+      }
+    });
+    window.addEventListener("pagehide", handlePageHide);
 
     return () => {
-      window.removeEventListener("pagehide", onPageHide);
-      window.removeEventListener("unload", onUnload);
-      try { bc && bc.close(); } catch {}
+      window.removeEventListener("beforeunload", markAsReloading);
+      window.removeEventListener("visibilitychange", markAsReloading);
+      window.removeEventListener("pagehide", handlePageHide);
+      bc.close();
     };
   }, []);
 
   return null;
 }
-
-

@@ -1,5 +1,4 @@
-// export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
 
 type JsonValue = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
@@ -55,6 +54,18 @@ export async function apiPost<TResponse = unknown>(path: string, body: JsonValue
     const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
+
+  // Check for business logic errors in successful HTTP responses
+  if (data && typeof data === 'object' && 'success' in data) {
+    const responseData = data as any;
+    console.log('API Response:', responseData); // Debug log
+    if (responseData.success === false) {
+      const message = responseData.message || 'Request failed';
+      console.log('Business logic error detected:', message); // Debug log
+      throw new ApiError(String(message), res.status, data);
+    }
+  }
+
   return data as TResponse;
 }
 

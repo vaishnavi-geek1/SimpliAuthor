@@ -7,20 +7,48 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 import Link from 'next/link';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { User, UserRole } from '@/types/course';
 import { clearAllAuthCookies } from '@/lib/auth';
+import { useResendVerification } from '@/hooks/use-resend-verification';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+
+// Email validation schema
+const EmailSchema = z.object({
+  email: z.string().trim().email('Invalid email').max(255, 'Max 255 characters'),
+});
+
+type EmailFormData = z.infer<typeof EmailSchema>;
 
 function VerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { mutateAsync: activateTenant } = useActivateTenant();
-  const [user, setUser] = useLocalStorage<User | null>("user", null);
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
 
-  type Status = 'idle' | 'loading' | 'success' | 'failure';
+  const { toast } = useToast();
+  const resendVerificationMutation = useResendVerification();
+  const [user, setUser] = useCookie<User | null>("userData", null);
+  const [, setRole] = useCookie<UserRole | null>("role", null);
+
+
+  type Status = 'idle' | 'loading' | 'success' | 'failure' | 'resend';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
+  const [showResendForm, setShowResendForm] = React.useState(false);
+
+  const resendForm = useForm<EmailFormData>({
+    resolver: zodResolver(EmailSchema),
+    defaultValues: { email: '' },
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+  });
   const handleLogout = () => {
     setRole(null);
     setUser(null);
@@ -32,10 +60,11 @@ function VerificationForm() {
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');
 
-    // If no OTP is present in URL, show generic failure
+    // If no OTP is present in URL, show resend form
     if (!qpOtp) {
-      setStatus('failure');
-      setMessage('Verification failed. Missing verification token.');
+      setStatus('resend');
+      setMessage('No verification token found. Please resend the verification email.');
+      setShowResendForm(true);
       return;
     }
 
@@ -68,6 +97,28 @@ function VerificationForm() {
     router.push('/login');
   }
 
+  const handleResendVerification = async (values: EmailFormData) => {
+    try {
+      await resendVerificationMutation.mutateAsync({ email: values.email });
+      toast({
+        title: "Success",
+        description: "Verification email has been resent. Please check your inbox.",
+      });
+      setShowResendForm(false);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error?.message || "Failed to resend verification email. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleShowResendForm = () => {
+    setShowResendForm(true);
+    setStatus('resend');
+  };
+
   return (
     <div className="verification-status-container">
       <div className="status-card">
@@ -98,7 +149,14 @@ function VerificationForm() {
               </div>
               <h2 className="status-title fail-title">Verification failed</h2>
               <p className="status-message">{message || 'We were unable to verify your account.'}</p>
-              <div className="justify-center mt-4">
+              <div className="justify-center mt-4 space-y-3">
+                <Button 
+                  onClick={handleShowResendForm}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Resend Verification Email
+                </Button>
                 <p className="text-sm text-muted-foreground">
                   Click here to{' '}
                   <Link href="/login" className="font-semibold text-primary hover:underline">
@@ -106,6 +164,52 @@ function VerificationForm() {
                   </Link>
                 </p>
               </div>
+            </>
+          )}
+
+          {status === 'resend' && (
+            <>
+              <div className="fail-icon-container">
+                <div className="warning-icon-wrapper">!</div>
+              </div>
+              <h2 className="status-title fail-title">Resend Verification Email</h2>
+              <p className="status-message">Enter your email address to resend the verification email.</p>
+              
+              <Form {...resendForm}>
+                <form onSubmit={resendForm.handleSubmit(handleResendVerification)} className="mt-6 space-y-4">
+                  <FormField
+                    control={resendForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email Address</FormLabel>
+                        <FormControl>
+                          <Input {...field} type="email" placeholder="Enter your email" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <div className="flex gap-3">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setShowResendForm(false)}
+                      className="flex-1"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={resendVerificationMutation.isPending}
+                      className="flex-1"
+                    >
+                      {resendVerificationMutation.isPending ? 'Sending...' : 'Resend Email'}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
             </>
           )}
         </div>

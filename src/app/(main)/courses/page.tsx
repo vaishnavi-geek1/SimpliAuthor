@@ -85,7 +85,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import {
   useCoursesInfinite,
   useDeleteCourse,
@@ -104,8 +104,6 @@ import {
 import { useExportCourse } from "@/hooks/use-scorm";
 import { ScormVersion } from "@/store/feature/api/scorm";
 import CreateCourses from "./_components/CreateCourses";
-import SessionCleanup from "@/components/SessionCleanup";
-// ... (rest of your existing imports)
 
 type ViewType = "grid" | "table";
 
@@ -136,7 +134,7 @@ export default function CoursesPage() {
   const profileImageFileRef = useRef<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
   const exportCourseMutation = useExportCourse();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("all");
@@ -839,7 +837,6 @@ export default function CoursesPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <SessionCleanup />
       <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
         <h1 className="text-3xl font-bold">
           Your Courses {coursesCount ? `(${coursesCount})` : ""}

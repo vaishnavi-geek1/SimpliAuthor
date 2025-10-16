@@ -27,7 +27,7 @@ import {
   CheckSquare,
   CreditCard,
 } from "lucide-react";
-import { Course, User } from "@/types/course";
+import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
 import { usePathname } from "next/navigation";
 // import { cn } from '@/lib/utils';
@@ -41,8 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { UserRole } from "@/types/course";
+import { useCookie } from "@/hooks/use-cookie";
 import { Separator } from "../ui/separator";
 import { useMenu } from "@/hooks/use-menu";
 import { Loader2 } from "lucide-react";
@@ -57,8 +56,8 @@ export function CourseExplorer() {
     type: "course";
     title: string;
   } | null>(null);
-  const [userRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [userRole] = useCookie<UserRole | null>("role", null);
+  const [user] = useCookie<User | null>("userData", null);
   const pathname = usePathname();
   const {
     data: menuData,
@@ -94,7 +93,7 @@ export function CourseExplorer() {
       ? "secondary"
       : "ghost";
 
-  const isFreeUser = user?.subscriptionPlan === "FREE for LIFE";
+  const isFreeUser = user?.subscriptionPlan === "FREEMIUM";
 
   const isCollapsedDesktop = !open && !isMobile;
 

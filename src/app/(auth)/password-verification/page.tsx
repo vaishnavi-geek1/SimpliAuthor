@@ -9,12 +9,16 @@ import Link from 'next/link';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { User, UserRole } from '@/types/course';
 import { clearAllAuthCookies } from '@/lib/auth';
+import { useValidateResetKey } from '@/hooks/use-validate-reset-key';
+import { useToast } from '@/hooks/use-toast';
 
 function PasswordVerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [user, setUser] = useLocalStorage<User | null>("user", null);
   const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
+  const { toast } = useToast();
+  const validateResetKeyMutation = useValidateResetKey();
 
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
@@ -45,28 +49,34 @@ function PasswordVerificationForm() {
         setStatus('loading');
         handleLogout();
         
-        // Simulate API call for password reset verification
-        // In a real implementation, you would call your API here
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        // Call the actual API to validate the reset key
+        const response = await validateResetKeyMutation.mutateAsync({ key: qpToken });
         
         if (!isActive) return;
         
-        // For demo purposes, we'll simulate success
-        // In real implementation, verify the token with your backend
-        setMessage('Your password reset token has been verified successfully.');
+        setMessage(response.message || 'Your password reset token has been verified successfully.');
         setStatus('success');
+        toast({
+          title: "Success",
+          description: "Reset token verified successfully.",
+        });
       } catch (err: any) {
         if (!isActive) return;
         const desc = err?.message || 'Password reset verification failed';
         setMessage(desc);
         setStatus('failure');
+        toast({
+          title: "Error",
+          description: desc,
+          variant: "destructive",
+        });
       }
     })();
 
     return () => {
       isActive = false;
     };
-  }, [searchParams]);
+  }, [searchParams, validateResetKeyMutation, toast]);
 
   function onContinue() {
     // Redirect to password reset form with the token

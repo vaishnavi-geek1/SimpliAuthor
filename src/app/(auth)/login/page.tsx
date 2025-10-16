@@ -14,8 +14,8 @@ import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
 import { User, UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { setAuthTokenCookie, setWorkspaceDataCookie, setTokenValidatedCookie } from "@/lib/auth";
+import { useCookie } from "@/hooks/use-cookie";
+import { setAuthTokenCookie, setWorkspaceDataCookie, updateCookiesFromApiResponse } from "@/lib/auth";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 // Zod schema
@@ -32,9 +32,6 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const login = useLogin();
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [, setToken] = useLocalStorage<string | null>("authToken", null);
-  const [, setUser] = useLocalStorage<User | null>("user", null);
 
   const {
     register,
@@ -52,14 +49,8 @@ export default function LoginPage() {
         ? document.cookie.match(/(?:^|; )authToken=([^;]*)/)
         : null;
     const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
-    const tokenLocal = (() => {
-      try {
-        return localStorage.getItem("authToken");
-      } catch {
-        return null;
-      }
-    })();
-    if (tokenCookie || tokenLocal) {
+    
+    if (tokenCookie) {
       const params = new URLSearchParams(window.location.search);
       const redirectTo = params.get("redirectTo");
       router.replace(
@@ -72,34 +63,13 @@ export default function LoginPage() {
     try {
       const res: any = await login.mutateAsync(data);
 
-      const token = res?.data?.token || res?.data?.accessToken;
-      const role = res?.data?.user?.role as UserRole;
+      // Use the new comprehensive cookie update function
+      updateCookiesFromApiResponse(res, 7);
+      
+      // Navigate directly to the correct landing page to avoid relying on refresh
+      const role = res?.data?.workspaces?.[0]?.role as UserRole;
       const workspaceType = String(res?.data?.workspaces?.[0]?.workspaceType || '').toUpperCase();
-      if (token) {
-        setToken(token);
-        setAuthTokenCookie(token);
-        setWorkspaceDataCookie(res.data);
-        setTokenValidatedCookie();
-      }
-      if (role) {
-        setRole(role);
-      }
-      if (res?.data?.user) {
-        setUser({
-          id: res.data.user.id,
-          tenantId: res.data.workspaces?.[0]?.workspaceId,
-          firstName: res.data.user.firstName,
-          lastName: res.data.user.lastName,
-          email: res.data.user.email,
-          role: res.data.workspaces?.[0]?.role,
-          status: "Active",
-          subscriptionPlan:
-            res.data.workspaces?.[0]?.workspaceType === "FREEMIUM"
-              ? "FREE for LIFE"
-              : res.data.workspaces?.[0]?.workspaceType,
-        });
-      }
-      // router.push("/");
+
       // Navigate directly to the correct landing page to avoid relying on refresh
       const isFree = ["FREE", "FREEMIUM", "FREE FOR LIFE"].includes(workspaceType);
       let target = "/";
@@ -120,7 +90,8 @@ export default function LoginPage() {
         }
       }
 
-      router.replace(target);
+      window.location.href = target;
+
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
