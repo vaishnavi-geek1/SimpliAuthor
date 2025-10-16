@@ -59,9 +59,9 @@ export async function getUsers(page = 0, size = 10, sortBy = 'createdAt', sortDi
   return apiGet<UserListResponse>(`/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`);
 }
 
-export async function deleteUser(userId: string, workspaceId: string) {
+export async function deleteUser(userId: string, workspaceId?: string) {
   // API requires workspaceId as a query parameter
-  const ws = `?workspaceId=${encodeURIComponent(workspaceId)}`;
+  const ws = workspaceId ? `?workspaceId=${encodeURIComponent(workspaceId)}` : '';
   return apiDelete(`/users/${encodeURIComponent(userId)}${ws}`);
 }
 
