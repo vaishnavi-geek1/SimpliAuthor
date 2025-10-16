@@ -15,6 +15,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Edit, MoreHorizontal, RefreshCw, Trash2, KeyRound } from 'lucide-react';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
+import { registerUser, updateUser, getUserById } from '@/lib/users';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
@@ -66,9 +67,12 @@ type Props = {
     client?: ClientWithDetails;
     onOpenChange: (open: boolean) => void;
     startWithForm?: boolean; // if true, open nested user form immediately in add mode
+    editUser?: Partial<User> | null;
+    selectedUserId?: string;
+    onSaved?: () => void;
 };
 
-export default function UsersManagementSheet({ open, client, onOpenChange, startWithForm }: Props) {
+export default function UsersManagementSheet({ open, client, onOpenChange, startWithForm, editUser, selectedUserId, onSaved }: Props) {
     const { toast } = useToast();
     const [nestedOpen, setNestedOpen] = useState(false);
     const [inlineForm, setInlineForm] = useState<boolean>(false);
@@ -79,15 +83,46 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
     const [itemToDelete, setItemToDelete] = useState<User | null>(null);
 
     useEffect(() => {
+        async function loadForEdit(userId: string) {
+            try {
+                const resp = await getUserById(userId);
+                const u: any = resp?.data || resp;
+                setMode('edit');
+                setInlineForm(true);
+                setNestedOpen(false);
+                setUserFormData({
+                    id: String(u.id),
+                    firstName: u.firstName || '',
+                    lastName: u.lastName || '',
+                    email: u.email || '',
+                    phone: u.phone || u.phoneNumber || '',
+                    role: (u.role === 'TENANT' ? 'Admin' : 'Author') as any,
+                    status: (u.status === 'SUSPENDED' ? 'Suspended' : 'Active') as any,
+                    password: '',
+                });
+            } catch (err: any) {
+                toast({ variant: 'destructive', title: 'Failed to load user', description: err?.message || 'Unable to fetch user' });
+                setInlineForm(false);
+            }
+        }
+
         if (open && startWithForm) {
-            setMode('add');
-            setInlineForm(true);
-            setNestedOpen(false);
+            if (selectedUserId) {
+                loadForEdit(selectedUserId);
+            } else if (editUser && editUser.id) {
+                // fallback if editUser is provided directly
+                loadForEdit(String(editUser.id));
+            } else {
+                setMode('add');
+                setInlineForm(true);
+                setNestedOpen(false);
+                setUserFormData(defaultUserFormData);
+            }
         } else if (!open) {
             setInlineForm(false);
             setNestedOpen(false);
         }
-    }, [open, startWithForm]);
+    }, [open, startWithForm, editUser, selectedUserId, toast]);
 
     function openUserSheet(m: 'add' | 'edit', user?: User) {
         setMode(m);
@@ -151,18 +186,38 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
             return;
         }
 
-        const userData: Partial<User> = {
-            firstName: userFormData.firstName,
-            lastName: userFormData.lastName,
-            email: userFormData.email,
-            phone: userFormData.phone,
-            role: userFormData.role,
-            status: userFormData.status,
-        };
-        if (userFormData.password) userData.password = userFormData.password;
-
-        toast({ title: 'User Updated', description: `${userData.firstName}'s profile has been updated.` });
-        setNestedOpen(false);
+        try {
+            if (mode === 'add') {
+                // Register new user in this workspace
+                await registerUser({
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    password: userFormData.password || '',
+                    // backend expects TENANT/AUTHOR, status uppercased
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    // extra workspace hint (if supported by API)
+                    workspaceType: undefined,
+                } as any);
+                toast({ title: 'User Added', description: `${userFormData.firstName} has been added.` });
+            } else if (mode === 'edit' && userFormData.id) {
+                await updateUser(String(userFormData.id), {
+                    firstName: userFormData.firstName,
+                    lastName: userFormData.lastName,
+                    email: userFormData.email,
+                    phoneNumber: userFormData.phone || '',
+                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    status: (userFormData.status || 'Active').toUpperCase(),
+                    password: userFormData.password || '',
+                    workspaceId: String(client?.id || ''),
+                });
+                toast({ title: 'User Updated', description: `${userFormData.firstName}'s profile has been updated.` });
+            }
+            setNestedOpen(false);
+            if (onSaved) onSaved();
+        } catch (err: any) {
+            toast({ variant: 'destructive', title: 'Request failed', description: err?.message || 'Unable to save user' });
+        }
     }
 
     return (
@@ -187,7 +242,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-email">Email</Label>
-                                <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} required />
+                                <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} required disabled={mode === 'edit'} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-phone">Phone Number (Optional)</Label>

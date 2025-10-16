@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Edit, MoreHorizontal, Trash2, Users, ArrowLeft, BookOpen, CreditCard, Calendar, Link2, Search } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Tenant, User, Course } from '@/types/course';
+import { useUsersPaged } from '@/hooks/use-users';
 import { useAdminClient, useDeleteAdminClient } from '@/hooks/use-clients';
 import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
@@ -26,13 +27,15 @@ export default function ClientDetailPage() {
 
     const [clientSheetOpen, setClientSheetOpen] = useState(false);
     const [usersSheetOpen, setUsersSheetOpen] = useState(false);
+    const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
     const [userSearch, setUserSearch] = useState('');
-    const [roleFilter, setRoleFilter] = useState<'All' | 'Author' | 'Admin'>('All');
-    const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Suspended'>('All');
+    const [roleFilter, setRoleFilter] = useState<'All' | 'AUTHOR' | 'TENANT'>('All');
+    const [statusFilter, setStatusFilter] = useState<'All' | 'ACTIVE' | 'DELETED' | 'SUSPENDED'>('All');
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
     const { data, isLoading, isError, error, refetch } = useAdminClient(id, true);
+    const { data: usersResp, isLoading: isUsersLoading, refetch: refetchUsers } = useUsersPaged({ page: 0, size: 50, workspaceId: id });
     const deleteClient = useDeleteAdminClient();
 
     const client: ClientWithDetails | undefined = useMemo(() => {
@@ -67,7 +70,7 @@ export default function ClientDetailPage() {
         <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
-                    <Button variant="ghost" onClick={() => router.push('/client-management')}>
+                    <Button variant="outline" onClick={() => router.push('/client-management')}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Client List
                     </Button>
                 </div>
@@ -160,8 +163,8 @@ export default function ClientDetailPage() {
                                                     onChange={(e) => setRoleFilter(e.target.value as any)}
                                                 >
                                                     <option value="All">All Roles</option>
-                                                    <option value="Author">Author</option>
-                                                    <option value="Admin">Admin</option>
+                                                    <option value="AUTHOR">Author</option>
+                                                    <option value="TENANT">Admin</option>
                                                 </select>
                                             </div>
                                             <div className="min-w-[160px]">
@@ -171,20 +174,66 @@ export default function ClientDetailPage() {
                                                     onChange={(e) => setStatusFilter(e.target.value as any)}
                                                 >
                                                     <option value="All">All...</option>
-                                                    <option value="Active">Active</option>
-                                                    <option value="Suspended">Suspended</option>
+                                                    <option value="ACTIVE">Active</option>
+                                                    <option value="SUSPENDED">Suspended</option>
+                                                    <option value="DELETED">Deleted</option>
                                                 </select>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-4 gap-4 text-sm font-medium text-muted-foreground pb-3 border-b">
-                                        <div>Name</div>
-                                        <div>Email</div>
-                                        <div>Role</div>
-                                        <div>Status</div>
-                                    </div>
-                                    <div className="py-8 text-center text-muted-foreground text-sm">No users match your criteria.</div>
+                                    {(() => {
+                                        const users = (((usersResp as any)?.data) ?? []) as any[];
+                                        const filtered = users.filter(u => {
+                                            const q = userSearch.trim().toLowerCase();
+                                            const matchesSearch = q === '' || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) || (u.email ?? '').toLowerCase().includes(q);
+                                            const matchesRole = roleFilter === 'All' || String(u.role).toUpperCase() === roleFilter;
+                                            const matchesStatus = statusFilter === 'All' || String(u.status).toUpperCase() === statusFilter;
+                                            return matchesSearch && matchesRole && matchesStatus;
+                                        });
+                                        return (
+                                            <>
+                                                <div className="grid grid-cols-5 gap-4 text-sm font-medium text-muted-foreground pb-3 border-b">
+                                                    <div>Name</div>
+                                                    <div>Email</div>
+                                                    <div>Role</div>
+                                                    <div>Status</div>
+                                                    <div className="text-right">Actions</div>
+                                                </div>
+                                                {isUsersLoading ? (
+                                                    <div className="py-8 text-center text-muted-foreground text-sm">Loading users...</div>
+                                                ) : filtered.length === 0 ? (
+                                                    <div className="py-8 text-center text-muted-foreground text-sm">No users match your criteria.</div>
+                                                ) : (
+                                                    <div className="divide-y">
+                                                        {filtered.map(u => (
+                                                            <div key={u.id} className="grid grid-cols-5 gap-4 py-4 text-sm items-center">
+                                                                <div>{u.firstName} {u.lastName}</div>
+                                                                <div>{u.email}</div>
+                                                                <div>
+                                                                    <Badge variant="outline" className="uppercase">{String(u.role).toUpperCase() === 'TENANT' ? 'Admin' : 'Author'}</Badge>
+                                                                </div>
+                                                                <div>
+                                                                    <Badge variant={String(u.status).toUpperCase() === 'ACTIVE' ? 'secondary' : (String(u.status).toUpperCase() === 'SUSPENDED' ? 'destructive' : 'outline')} className="uppercase">{String(u.status).toUpperCase()}</Badge>
+                                                                </div>
+                                                                <div className="flex justify-end">
+                                                                    <DropdownMenu>
+                                                                        <DropdownMenuTrigger asChild>
+                                                                            <Button variant="ghost" size="icon" aria-label="User actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                                                                        </DropdownMenuTrigger>
+                                                                        <DropdownMenuContent align="end">
+                                                                            <DropdownMenuItem onClick={() => { setSelectedUserId(String(u.id)); setUsersSheetOpen(true); }}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setShowDeleteDialog(true); setDeleteConfirmText(''); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                                                                        </DropdownMenuContent>
+                                                                    </DropdownMenu>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </>
+                                        );
+                                    })()}
                                 </CardContent>
                             </Card>
                         </TabsContent>
@@ -254,8 +303,10 @@ export default function ClientDetailPage() {
                     <UsersManagementSheet
                         open={usersSheetOpen}
                         client={client}
-                        onOpenChange={setUsersSheetOpen}
+                        onOpenChange={(o) => { setUsersSheetOpen(o); if (!o) { setSelectedUserId(null); refetchUsers(); } }}
                         startWithForm
+                        editUser={selectedUserId ? ({ id: selectedUserId } as any) : null}
+                        onSaved={() => { refetchUsers(); }}
                     />
                 </>
             ) : null}
