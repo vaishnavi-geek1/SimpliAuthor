@@ -25,8 +25,6 @@ export async function middleware(req: NextRequest) {
   const token = req.cookies.get("authToken")?.value;
   const role = req.cookies.get("role")?.value;
   const workspaceType = req.cookies.get("workspaceType")?.value;
-  const validated = req.cookies.get("tokenValidated")?.value; 
-
   // ✅ Allow public routes
   if (isPublicPath(pathname)) return NextResponse.next();
 
@@ -36,7 +34,7 @@ export async function middleware(req: NextRequest) {
     loginUrl.searchParams.set("redirectTo", pathname);
     return NextResponse.redirect(loginUrl);
   }
-  if (validated !== "true") {
+  if (token) {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/validate`, {
         method: "POST",
@@ -59,14 +57,77 @@ export async function middleware(req: NextRequest) {
         return NextResponse.redirect(loginUrl);
       }
   
-      // ✅ Valid token — set short-lived cookie
+      // ✅ Valid token — get user data from response and update cookies
+      const apiResponse = await response.json();
       const res = NextResponse.next();
-      res.cookies.set("tokenValidated", "true", {
-        path: "/",
-        httpOnly: true,
-        maxAge: 60 * 10, // 10 minutes
-        sameSite: "lax",
-      });
+      
+      // Update user data cookies from API response if available
+      if (apiResponse?.data) {
+        const { valid, workspaceType, userEmail, userRole, userId, workspaceId } = apiResponse.data;
+        
+        // Only proceed if token is valid
+        if (!valid) {
+          const loginUrl = new URL("/login", req.url);
+          loginUrl.searchParams.set("redirectTo", pathname);
+          return NextResponse.redirect(loginUrl);
+        }
+        
+        // Update workspace data
+        res.cookies.set("role", userRole, {
+          path: "/",
+          httpOnly: false,
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: "lax",
+        });
+        res.cookies.set("userId", userId, {
+          path: "/",
+          httpOnly: false,
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: "lax",
+        });
+        res.cookies.set("workspaceId", workspaceId, {
+          path: "/",
+          httpOnly: false,
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: "lax",
+        });
+        res.cookies.set("workspaceType", workspaceType, {
+          path: "/",
+          httpOnly: false,
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: "lax",
+        });
+        
+        // Update user data (preserve existing firstName/lastName, update other fields)
+        const existingUserDataCookie = req.cookies.get("userData")?.value;
+        let existingUserData = null;
+        
+        if (existingUserDataCookie) {
+          try {
+            existingUserData = JSON.parse(decodeURIComponent(existingUserDataCookie));
+          } catch (e) {
+            console.error("Failed to parse existing userData cookie", e);
+          }
+        }
+        
+        const userData = {
+          id: userId,
+          tenantId: workspaceId,
+          firstName: existingUserData?.firstName || "", // Preserve existing or empty
+          lastName: existingUserData?.lastName || "", // Preserve existing or empty
+          email: userEmail,
+          role: userRole,
+          status: "Active",
+          subscriptionPlan: workspaceType,
+        };
+        res.cookies.set("userData", JSON.stringify(userData), {
+          path: "/",
+          httpOnly: false,
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: "lax",
+        });
+      }
+      
       return res;
     } catch (err) {
       console.error("Error validating token:", err);
@@ -89,11 +150,6 @@ export async function middleware(req: NextRequest) {
   // ✅ Prevent redirect loop if already on correct page
   const userTarget = getTargetPath(role, workspaceType);
   if (pathname.startsWith(userTarget)) {
-    return NextResponse.next();
-  }
-
-  // ✅ Skip validation if already validated
-  if (validated === "true") {
     return NextResponse.next();
   }
 }

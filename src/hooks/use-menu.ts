@@ -2,12 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { listAllMenus, type MenuItemDto } from "@/store/feature/api/menus";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { User, UserRole } from "@/types/course";
 
 export function useMenu() {
-  const [userRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [userRole] = useCookie<UserRole | null>("role", null);
+  const [user] = useCookie<User | null>("userData", null);
 
   return useQuery<MenuItemDto[]>({
     // Include role and plan so cache changes when auth context changes

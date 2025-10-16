@@ -89,7 +89,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import {
   useModulesByCourse,
   useCreateModule,
@@ -168,7 +168,7 @@ export default function CourseDetailPage() {
   const courseIdParam = params.courseId;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const courseImageInputRef = useRef<HTMLInputElement>(null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
 
   // Course comes from API; modules are derived via useMemo
   const lessonTemplates: Template[] = [];

@@ -1,13 +1,13 @@
 'use client';
 
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { User, UserRole } from '@/types/course';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function DashboardHome() {
-  const [userRole] = useLocalStorage<UserRole | null>('userRole', null);
-  const [user] = useLocalStorage<User | null>('user', null);
+  const [userRole] = useCookie<UserRole | null>('role', null);
+  const [user] = useCookie<User | null>('userData', null);
   const router = useRouter();
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function DashboardHome() {
       router.replace('/login');
       return;
     }
-    if (user?.subscriptionPlan === 'FREE for LIFE') {
+    if (user?.subscriptionPlan === 'FREEMIUM') {
       router.replace('/scorm-creator');
       return;
     }
