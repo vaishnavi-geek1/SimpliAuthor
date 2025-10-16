@@ -36,16 +36,20 @@ function PasswordVerificationForm() {
         setStatus('loading');
         const res = await validateResetKey.mutateAsync({ key: token });
         if (!active) return;
-        const msg = (res && typeof res === 'object' && 'message' in (res as any))
-          ? String((res as any).message)
-          : 'Your password reset token has been verified.';
-        setMessage(msg);
-        setStatus('success');
+        // On success, redirect immediately to update-password
+        router.replace(`/password-update?token=${token}`);
+        return;
       } catch (err: any) {
         if (!active) return;
         const desc = err?.message || 'Password reset verification failed';
         setMessage(desc);
         setStatus('failure');
+        // If key is already used/expired, send user to request a new one
+        const lower = String(desc).toLowerCase();
+        if (lower.includes('already been used') || lower.includes('expired')) {
+          router.replace(`/password?reason=${encodeURIComponent(desc)}`);
+          return;
+        }
         toast({ title: 'Error', description: desc, variant: 'destructive' });
       }
     })();
