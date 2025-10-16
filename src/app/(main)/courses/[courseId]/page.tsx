@@ -843,7 +843,7 @@ export default function CourseDetailPage() {
                               <Copy className="mr-2 h-4 w-4" /> Clone
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                            
+                             className="text-destructive focus:text-destructive focus:bg-destructive/10"
                               title="Coming soon"
                               onClick={() =>
                                 handleSaveLessonAsTemplate(lesson.id, lesson.title)
