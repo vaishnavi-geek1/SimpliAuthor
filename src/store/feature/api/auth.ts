@@ -45,20 +45,7 @@ export async function validateResetKeyApi(payload: ValidateResetKeyPayload): Pro
   return apiGet<ValidateResetKeyResult>(`/auth/validate-reset-password-key?key=${encodeURIComponent(payload.key)}`);
 }
 
-export type ResendVerificationPayload = {
-  email: string;
-};
-
-export type ResendVerificationResult = {
-  success?: boolean;
-  message?: string;
-  data?: any;
-  [key: string]: unknown;
-};
-
-export async function resendVerificationApi(payload: ResendVerificationPayload): Promise<ResendVerificationResult> {
-  return apiPost<ResendVerificationResult>('/auth/resend-verification-key', payload);
-}
+// Resend verification API removed per requirements
 
 export type ResetPasswordPayload = {
   key: string;

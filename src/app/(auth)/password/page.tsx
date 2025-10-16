@@ -98,21 +98,6 @@ const ForgotPassword = () => {
         <strong className="fp-success-email"> {submittedEmail}</strong>.
       </p>
 
-      {/* Resend Instructions Button */}
-      <div className="fp-resend-section">
-        <p className="fp-resend-text">Didn't receive the email?</p>
-        <button 
-          onClick={() => {
-            setIsSubmitted(false);
-            form.reset({ email: submittedEmail });
-          }}
-          className="fp-resend-button"
-          disabled={forgotPasswordMutation.isPending}
-        >
-          {forgotPasswordMutation.isPending ? 'Sending...' : 'Resend Instructions'}
-        </button>
-      </div>
-
       {/* Login Link */}
       <div className='text-center'>
         <Link href="/login" className="font-semibold text-primary hover:underline text-center">
