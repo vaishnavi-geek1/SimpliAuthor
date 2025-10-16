@@ -94,7 +94,7 @@ export default function ClientManagementPage() {
     }, [isMobile]);
 
     // TanStack Query: fetch clients from admin API
-    const { data: clientsResponse, isLoading } = useAdminClients({
+    const { data: clientsResponse, isLoading, refetch: refetchClients } = useAdminClients({
         q: searchQuery.trim() || undefined,
         plan: selectedPlan !== 'all' ? selectedPlan : undefined,
     });
@@ -343,7 +343,7 @@ export default function ClientManagementPage() {
             <ClientFormSheet
                 open={clientSheetState.open}
                 mode={'add'}
-                onOpenChange={closeClientSheet}
+                onOpenChange={(o) => { closeClientSheet(); if (!o) refetchClients(); }}
             />
         </div>
     );
