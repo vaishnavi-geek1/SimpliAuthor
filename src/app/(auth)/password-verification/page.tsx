@@ -53,7 +53,7 @@ function PasswordVerificationForm() {
 
   function onContinue() {
     const token = searchParams.get('token');
-    router.push(`/reset-password?token=${token ?? ''}`);
+    router.push(`/password-update?token=${token ?? ''}`);
   }
 
   return (
