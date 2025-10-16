@@ -102,6 +102,13 @@ export async function cloneCourse(id: string): Promise<CourseDto | void> {
   return apiPost<CourseDto>(`/courses/${id}/clone`, {});
 }
 
+// Create Course Template
+export async function createCourseTemplate(payload: { courseId: string; name: string; description: string }): Promise<{ templateId?: string } | void> {
+  const res = await apiPost<unknown>(`/course-templates`, payload);
+  const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
+  return templateId ? { templateId } : undefined;
+}
+
 export type CreateCourseArgs = {
   title: string;
   description?: string;

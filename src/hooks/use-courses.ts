@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs } from "@/store/feature/api/courses";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs } from "@/store/feature/api/courses";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -116,6 +116,14 @@ export function useCloneCourse() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COURSES_KEY });
     },
+  });
+}
+
+export function useCreateCourseTemplate() {
+  return useMutation({
+    mutationKey: ["courses", "save-as-template"],
+    mutationFn: ({ courseId, name, description }: { courseId: string; name: string; description: string }) =>
+      createCourseTemplate({ courseId, name, description }),
   });
 }
 

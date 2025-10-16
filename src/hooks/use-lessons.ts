@@ -79,6 +79,7 @@ export function useCloneLesson() {
 export function useSaveLessonAsTemplate() {
   return useMutation({
     mutationKey: ["lessons", "save-as-template"],
-    mutationFn: ({ id }: { id: string }) => saveLessonAsTemplateApi(id),
+    mutationFn: ({ lessonId, name, description }: { lessonId: string; name: string; description: string }) =>
+      saveLessonAsTemplateApi({ lessonId, name, description }),
   });
-} 
+}

@@ -86,6 +86,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCookie } from "@/hooks/use-cookie";
+import { useCreateCourseTemplate } from "@/hooks/use-courses";
 import {
   useCoursesInfinite,
   useDeleteCourse,
@@ -151,6 +152,7 @@ export default function CoursesPage() {
   const infinite = useCoursesInfinite({ size: 12, sortBy, sortDir });
   const deleteCourseMutation = useDeleteCourse();
   const cloneCourseMutation = useCloneCourse();
+  const createCourseTemplateMutation = useCreateCourseTemplate();
   const createCourseMultipartMutation = useCreateCourseMultipart();
   // Per-course count will be fetched in the UI via ModuleCount component
 
@@ -507,6 +509,26 @@ export default function CoursesPage() {
   //   }
   // };
 
+  const handleSaveCourseAsTemplate = async (course: any) => {
+    try {
+      await createCourseTemplateMutation.mutateAsync({
+        courseId: course.id,
+        name: course.title || "New Course Template",
+        description: course.description || "",
+      });
+      toast({
+        title: "Template Saved!",
+        description: "The course has been saved as a new template.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: error?.message || "There was an error saving as template.",
+      });
+    }
+  };
+
   const CourseActions = ({ course }: { course: Course }) => (
     <TooltipProvider>
       <DropdownMenu>
@@ -621,23 +643,14 @@ export default function CoursesPage() {
             </TooltipContent>
           </Tooltip>
 
-          {/* 2. Save as Template - Disabled DropdownMenuItem with Tooltip */}
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem
-                  disabled
-                  className="opacity-70 text-destructive/70"
-                >
-                  <Save className="mr-2 h-4 w-4" />
-                  Save as Template (Coming soon)
-                </DropdownMenuItem>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Coming soon</p>
-            </TooltipContent>
-          </Tooltip>
+          {/* 2. Save as Template */}
+          <DropdownMenuItem
+            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            onClick={() => handleSaveCourseAsTemplate(course)}
+          >
+            <Save className="mr-2 h-4 w-4" />
+            Save as Template
+          </DropdownMenuItem>
 
           <DropdownMenuSeparator />
 
