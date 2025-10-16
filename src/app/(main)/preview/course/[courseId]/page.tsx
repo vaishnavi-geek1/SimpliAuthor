@@ -693,18 +693,18 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="container mx-auto p-4 flex items-center justify-between">
-                    <Button asChild variant="outline" size="sm">
+                <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                    <Button asChild variant="secondary" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
                         </Link>
                     </Button>
                     <TooltipProvider>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-3">
                             <div className="flex items-center">
                                 <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')} disabled={isExporting}>
-                                    <SelectTrigger className="w-[160px] h-9 text-sm" disabled={isExporting}>
+                                    <SelectTrigger className="w-[160px] h-10 text-sm" disabled={isExporting}>
                                         {isExporting ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -749,7 +749,7 @@ export default function CoursePreviewPage() {
                     </TooltipProvider>
                 </div>
             </header>
-            <div className="container mx-auto flex gap-8">
+            <div className="container px-4 mx-auto flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
                     <div className="sticky top-24 space-y-4">
                         <div className='px-2'>
@@ -812,17 +812,17 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 py-8 pb-28">
-                    <div className="mb-12">
+                <main className="flex-1 py-4 pb-6">
+                    <div className="mb-6">
                         <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
                         <p className="text-base text-muted-foreground">{courseInfo.course.description}</p>
                     </div>
 
                     {courseInfo.modules.map((module, moduleIndex) => (
                         <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-24">
-                            <h2 className="text-xl font-semibold border-b-2 pb-2 mb-12" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
+                            <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
                             {module.lessons.map((lesson, lessonIndex) => (
-                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-16 ms-5 scroll-mt-24">
+                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-24">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
                                         block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
@@ -850,11 +850,11 @@ export default function CoursePreviewPage() {
                         };
                         return (
                             <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
-                                <div className="py-4 px-4 flex items-center justify-between">
-                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[220px]">
+                                <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
+                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
                                         Previous Lesson
                                     </Button>
-                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[220px]">
+                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
                                         {next ? 'Next Lesson' : 'Course Complete!'}
                                     </Button>
                                 </div>

@@ -643,7 +643,7 @@ export function CourseExplorer() {
   };
 
   return (
-    <div className="flex h-full flex-col p-2">
+    <div className="flex h-full flex-col py-2">
       {!isCollapsedDesktop && (
         <div className="px-3 py-3 flex items-center justify-between p-2">
           <h2 className="text-lg font-semibold">Workspace</h2>
