@@ -12,19 +12,24 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Edit, MoreHorizontal, RefreshCw, Trash2, KeyRound } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useToast } from '@/hooks/use-toast';
 import { registerUser, updateUser, getUserById } from '@/lib/users';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
-const passwordSchema = z
-    .string()
-    .length(8, 'Must be exactly 8 characters long')
-    .regex(/(?=.*[0-9])/, 'Must contain at least one number')
-    .regex(/(?=.*[!@#$%^&*])/, 'Must contain at least one special character (!@#$%^&*)')
-    .regex(/(?=.*[a-zA-Z])/, 'Must contain at least one letter');
+// 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
+const passwordSchema = z.string()
+    .min(8, "Must be at least 8 characters long")
+    .max(20, "Must be at most 20 characters long")
+    .regex(/(?=.*[0-9])/, "Must contain at least one number")
+    .regex(/(?=.*[!@#$%^&*])/, "Must contain at least one special character (!@#$%^&*)")
+    .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
+    .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
 
 const phoneRegex = /^(\+?\d{1,3}[-.\s]?)?(\(?\d{1,4}\)?[-.\s]?){1,4}\d{1,9}$/;
 const phoneSchema = z
@@ -47,20 +52,36 @@ const defaultUserFormData: Omit<User, 'id' | 'tenantId'> = {
     password: '',
 };
 
-function generatePassword() {
-    const length = 8;
-    const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=';
-    let password = '';
-    const requiredChars = ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789', '!@#$%^&*'];
-    for (let i = 0; i < requiredChars.length; i++) {
-        const set = requiredChars[i];
-        password += set.charAt(Math.floor(Math.random() * set.length));
+const userFormSchema = z.object({
+    firstName: z.string().min(1, 'First name is required').max(100, 'First name must be at most 100 characters.'),
+    lastName: z.string().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters.'),
+    email: z.string().min(1, 'Email is required').max(255, 'Email must be at most 255 characters.').email('Enter a valid email address.'),
+    phone: z.string()
+        .min(1, 'Phone number is required')
+        .regex(/^\d{10,15}$/,'Enter a valid phone number (10 digits).'),
+    role: z.enum(['Author', 'Admin']),
+    status: z.enum(['Active', 'Suspended']),
+    isEdit: z.boolean(),
+    password: z.string().optional().or(z.literal('')),
+}).superRefine((data, ctx) => {
+    // Password is mandatory while adding (isEdit === false)
+    if (!data.isEdit && (!data.password || data.password.trim() === '')) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: 'Password is required' });
+        return;
     }
-    for (let i = password.length; i < length; ++i) {
-        password += charset.charAt(Math.floor(Math.random() * charset.length));
+    // If password provided (add or edit), enforce complexity rules
+    if (data.password && data.password.trim() !== '') {
+        try {
+            passwordSchema.parse(data.password);
+        } catch (e) {
+            if (e instanceof z.ZodError) {
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.errors.map(er => er.message).join('; ') });
+            }
+        }
     }
-    return password.split('').sort(() => 0.5 - Math.random()).join('');
-}
+})
+
+// removed password generator in favor of eye toggle
 
 type Props = {
     open: boolean;
@@ -75,23 +96,30 @@ type Props = {
 export default function UsersManagementSheet({ open, client, onOpenChange, startWithForm, editUser, selectedUserId, onSaved }: Props) {
     const { toast } = useToast();
     const [nestedOpen, setNestedOpen] = useState(false);
-    const [inlineForm, setInlineForm] = useState<boolean>(false);
+    const [inlineForm, setInlineForm] = useState<boolean>(true);
     const [mode, setMode] = useState<'add' | 'edit'>('add');
-    const [userFormData, setUserFormData] = useState<Omit<User, 'id' | 'tenantId'> & { id?: string }>(defaultUserFormData);
-    const [userPasswordError, setUserPasswordError] = useState<string | null>(null);
-    const [userPhoneError, setUserPhoneError] = useState<string | null>(null);
+    const form = useForm<z.infer<typeof userFormSchema>>({
+        resolver: zodResolver(userFormSchema),
+        defaultValues: { ...defaultUserFormData, isEdit: false },
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
+    });
     const [itemToDelete, setItemToDelete] = useState<User | null>(null);
+    const [isLoadingUser, setIsLoadingUser] = useState<boolean>(false);
+    const [editingUserId, setEditingUserId] = useState<string | null>(null);
+    const [showPassword, setShowPassword] = useState<boolean>(false);
 
     useEffect(() => {
         async function loadForEdit(userId: string) {
             try {
+                setIsLoadingUser(true);
                 const resp = await getUserById(userId);
                 const u: any = resp?.data || resp;
                 setMode('edit');
                 setInlineForm(true);
                 setNestedOpen(false);
-                setUserFormData({
-                    id: String(u.id),
+                setEditingUserId(String(u.id));
+                form.reset({
                     firstName: u.firstName || '',
                     lastName: u.lastName || '',
                     email: u.email || '',
@@ -99,10 +127,13 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                     role: (u.role === 'TENANT' ? 'Admin' : 'Author') as any,
                     status: (u.status === 'SUSPENDED' ? 'Suspended' : 'Active') as any,
                     password: '',
+                    isEdit: true,
                 });
             } catch (err: any) {
                 toast({ variant: 'destructive', title: 'Failed to load user', description: err?.message || 'Unable to fetch user' });
                 setInlineForm(false);
+            } finally {
+                setIsLoadingUser(false);
             }
         }
 
@@ -116,10 +147,11 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                 setMode('add');
                 setInlineForm(true);
                 setNestedOpen(false);
-                setUserFormData(defaultUserFormData);
+                setEditingUserId(null);
+                form.reset({ ...defaultUserFormData, isEdit: false });
             }
         } else if (!open) {
-            setInlineForm(false);
+            setInlineForm(true);
             setNestedOpen(false);
         }
     }, [open, startWithForm, editUser, selectedUserId, toast]);
@@ -127,93 +159,61 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
     function openUserSheet(m: 'add' | 'edit', user?: User) {
         setMode(m);
         setNestedOpen(true);
-        setUserPasswordError(null);
-        setUserPhoneError(null);
         if (m === 'edit' && user) {
-            setUserFormData({ ...user, password: '' });
+            setEditingUserId(String(user.id));
+            form.reset({
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phone: (user as any).phone || (user as any).phoneNumber || '',
+                role: user.role as any,
+                status: user.status as any,
+                password: '',
+                isEdit: true,
+            });
         } else {
-            setUserFormData(defaultUserFormData);
+            setEditingUserId(null);
+            form.reset({ ...defaultUserFormData, isEdit: false });
         }
     }
 
-    function handleUserFormChange(field: keyof typeof userFormData, value: any) {
-        setUserFormData(prev => ({ ...prev, [field]: value }));
-        if (field === 'password') setUserPasswordError(null);
-        if (field === 'phone') setUserPhoneError(null);
+    function handleUserFormChange(field: keyof Omit<User, 'id' | 'tenantId'> | 'isEdit', value: any) {
+        form.setValue(field as any, value, { shouldValidate: true });
     }
 
     async function handleUserSheetSubmit(e: React.FormEvent) {
         e.preventDefault();
-        setUserPasswordError(null);
-        setUserPhoneError(null);
-
-        if (!userFormData.firstName || !userFormData.lastName || !userFormData.email) {
-            toast({ variant: 'destructive', title: 'Missing Fields', description: 'Please fill out all required fields.' });
-            return;
-        }
-
-        let valid = true;
-        if (userFormData.password) {
-            try {
-                passwordSchema.parse(userFormData.password);
-            } catch (error) {
-                if (error instanceof z.ZodError) {
-                    const message = error.errors.map(err => err.message).join('; ');
-                    setUserPasswordError(message);
-                    valid = false;
-                }
-            }
-        } else if (mode === 'add') {
-            toast({ variant: 'destructive', title: 'Password Required', description: 'Please enter or generate a password for the new user.' });
-            return;
-        }
-
-        if (userFormData.phone) {
-            try {
-                phoneSchema.parse(userFormData.phone);
-            } catch (error) {
-                if (error instanceof z.ZodError) {
-                    setUserPhoneError(error.errors[0].message);
-                    valid = false;
-                }
-            }
-        }
-
-        if (!valid) {
-            if (!userPasswordError) {
-                toast({ variant: 'destructive', title: 'Validation Failed', description: 'Please correct the phone number format.' });
-            }
-            return;
-        }
-
+        const valid = await form.trigger();
+        if (!valid) return;
+        const values = form.getValues();
         try {
             if (mode === 'add') {
-                // Register new user in this workspace
                 await registerUser({
-                    firstName: userFormData.firstName,
-                    lastName: userFormData.lastName,
-                    email: userFormData.email,
-                    password: userFormData.password || '',
-                    // backend expects TENANT/AUTHOR, status uppercased
-                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
-                    // extra workspace hint (if supported by API)
-                    workspaceType: undefined,
+                    firstName: values.firstName,
+                    lastName: values.lastName,
+                    email: values.email,
+                    phoneNumber: values.phone || '',
+                    role: values.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    status: (values.status || 'Active').toUpperCase(),
+                    password: values.password || '',
+                    workspaceId: String(client?.id || ''),
                 } as any);
-                toast({ title: 'User Added', description: `${userFormData.firstName} has been added.` });
-            } else if (mode === 'edit' && userFormData.id) {
-                await updateUser(String(userFormData.id), {
-                    firstName: userFormData.firstName,
-                    lastName: userFormData.lastName,
-                    email: userFormData.email,
-                    phoneNumber: userFormData.phone || '',
-                    role: userFormData.role === 'Admin' ? 'TENANT' : 'AUTHOR',
-                    status: (userFormData.status || 'Active').toUpperCase(),
-                    password: userFormData.password || '',
+                toast({ title: 'User Added', description: `${values.firstName} has been added.` });
+            } else {
+                await updateUser(String(editingUserId || ''), {
+                    firstName: values.firstName,
+                    lastName: values.lastName,
+                    email: values.email,
+                    phoneNumber: values.phone || '',
+                    role: values.role === 'Admin' ? 'TENANT' : 'AUTHOR',
+                    status: (values.status || 'Active').toUpperCase(),
+                    password: values.password || '',
                     workspaceId: String(client?.id || ''),
                 });
-                toast({ title: 'User Updated', description: `${userFormData.firstName}'s profile has been updated.` });
+                toast({ title: 'User Updated', description: `${values.firstName}'s profile has been updated.` });
             }
             setNestedOpen(false);
+            onOpenChange(false);
             if (onSaved) onSaved();
         } catch (err: any) {
             toast({ variant: 'destructive', title: 'Request failed', description: err?.message || 'Unable to save user' });
@@ -224,44 +224,70 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent className="sm:max-w-md overflow-y-auto">
                 <SheetHeader>
-                    <SheetTitle>{inlineForm ? (mode === 'add' ? 'Add New User' : 'Edit User') : `Manage Users for "${client?.name ?? ''}"`}</SheetTitle>
-                    {!inlineForm && <SheetDescription>Add, edit, or remove users for this client.</SheetDescription>}
+                    <SheetTitle>{mode === 'add' ? 'Add New User' : 'Edit User'}</SheetTitle>
+                    <SheetDescription>{mode === 'add' ? 'Create a new user in this client.' : 'Update user details.'}</SheetDescription>
                 </SheetHeader>
 
-                {inlineForm ? (
-                    <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
-                            <div className="grid grid-cols-2 gap-4">
+                {isLoadingUser ? (
+                    <div className="py-6 space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-10 w-full" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-16" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-16" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-10 w-full" />
+                        </div>
+                    </div>
+                ) : (
+                <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
+                    <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="user-firstname">First Name</Label>
-                                    <Input id="user-firstname" value={userFormData.firstName} onChange={e => handleUserFormChange('firstName', e.target.value)} required />
+                                    <Label htmlFor="user-firstname" className="required">First Name</Label>
+                            <Input id="user-firstname" {...form.register('firstName')} />
+                            {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{form.formState.errors.firstName.message as any}</p>}
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="user-lastname">Last Name</Label>
-                                    <Input id="user-lastname" value={userFormData.lastName} onChange={e => handleUserFormChange('lastName', e.target.value)} required />
+                                    <Label htmlFor="user-lastname" className="required">Last Name</Label>
+                            <Input id="user-lastname" {...form.register('lastName')} />
+                            {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{form.formState.errors.lastName.message as any}</p>}
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-email">Email</Label>
-                                <Input id="user-email" type="email" value={userFormData.email} onChange={e => handleUserFormChange('email', e.target.value)} required disabled={mode === 'edit'} />
+                                <Label htmlFor="user-email" className="required">Email</Label>
+                        <Input id="user-email" type="email" disabled={mode === 'edit'} {...form.register('email')} />
+                        {form.formState.errors.email && <p className="text-sm errorMsg mt-1">{form.formState.errors.email.message as any}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-phone">Phone Number (Optional)</Label>
-                                <Input
-                                    id="user-phone"
-                                    value={userFormData.phone || ''}
-                                    onChange={e => handleUserFormChange('phone', e.target.value)}
-                                    placeholder="+1 555 123 4567"
-                                    className={userPhoneError ? 'border-destructive focus-visible:ring-destructive' : ''}
-                                />
-                                {userPhoneError && (
-                                    <p className="text-sm text-destructive mt-1">{userPhoneError}</p>
-                                )}
+                                <Label htmlFor="user-phone" className="required">Phone Number</Label>
+                        <Input id="user-phone" placeholder="+1 555 123 4567" {...form.register('phone')} />
+                        {form.formState.errors.phone && <p className="text-sm errorMsg mt-1">{form.formState.errors.phone.message as any}</p>}
                                 <p className="text-xs text-muted-foreground">International format preferred (e.g., +1 555...)</p>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label>Role</Label>
-                                    <Select value={userFormData.role} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
+                            <Select value={form.watch('role')} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
                                         <SelectTrigger><SelectValue /></SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="Author">Author</SelectItem>
@@ -271,7 +297,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Status</Label>
-                                    <Select value={userFormData.status} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
+                            <Select value={form.watch('status')} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
                                         <SelectTrigger><SelectValue /></SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="Active">Active</SelectItem>
@@ -286,26 +312,16 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                             <div className="space-y-4">
                                 <h3 className="text-md font-medium flex items-center gap-2"><KeyRound /> {mode === 'add' ? 'Set Password' : 'Reset Password'}</h3>
                                 <div className="space-y-2">
-                                    <Label htmlFor="user-password">New Password</Label>
+                                    <Label htmlFor="user-password" className={mode === 'add' ? 'required' : undefined}>New Password</Label>
                                     <div className="flex gap-2">
-                                        <Input
-                                            id="user-password"
-                                            type="text"
-                                            value={userFormData.password || ''}
-                                            onChange={e => handleUserFormChange('password', e.target.value)}
-                                            placeholder={mode === 'edit' ? 'Leave blank to keep current password' : 'Enter or generate a password'}
-                                            maxLength={8}
-                                            className={userPasswordError ? 'border-destructive focus-visible:ring-destructive' : ''}
-                                        />
-                                        <Button type="button" variant="outline" size="icon" onClick={() => handleUserFormChange('password', generatePassword())}>
-                                            <RefreshCw className="h-4 w-4" />
+                                        <Input id="user-password" type={showPassword ? 'text' : 'password'} maxLength={20} placeholder={mode === 'edit' ? 'Leave blank to keep current password' : 'Enter password'} {...form.register('password')} />
+                                        <Button type="button" variant="outline" size="icon" onClick={() => setShowPassword(p => !p)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                         </Button>
                                     </div>
-                                    {userPasswordError && (
-                                        <p className="text-sm text-destructive mt-1">{userPasswordError}</p>
-                                    )}
+                                    {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
                                     <p className="text-xs text-muted-foreground">
-                                        {mode === 'add' ? 'Required:' : 'If changing, required:'} **Exactly 8 characters**, 1 number, 1 special char, 1 letter.
+                                        {mode === 'add' ? 'Required:' : 'If changing, required:'} Exactly 8 characters, 1 number, 1 special char, 1 letter.
                                     </p>
                                 </div>
                             </div>
@@ -314,42 +330,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
                             <Button type="submit">Save</Button>
                         </div>
-                    </form>
-                ) : (
-                    <div className="py-6">
-                        <div className="flex justify-end mb-4">
-                            <Button onClick={() => openUserSheet('add')}>
-                                <RefreshCw className="hidden" />
-                                New User
-                            </Button>
-                        </div>
-                        <div className="space-y-4">
-                            {client?.users.map(user => (
-                                <Card key={user.id}>
-                                    <CardHeader className="flex flex-row items-start justify-between">
-                                        <div>
-                                            <CardTitle className="text-lg">{user.firstName} {user.lastName}</CardTitle>
-                                            <CardDescription>{user.email}</CardDescription>
-                                        </div>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onClick={() => openUserSheet('edit', user)}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                                                <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setItemToDelete(user)}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </CardHeader>
-                                    <CardContent className="flex items-center gap-4">
-                                        <Badge variant="outline">{user.role}</Badge>
-                                        <Badge variant={user.status === 'Active' ? 'secondary' : 'destructive'}>{user.status}</Badge>
-                                    </CardContent>
-                                </Card>
-                            ))}
-                            {client?.users.length === 0 && (
-                                <p className="text-center text-muted-foreground py-8">No users found for this client.</p>
-                            )}
-                        </div>
-                    </div>
+                </form>
                 )}
 
                 <AlertDialog open={!!itemToDelete} onOpenChange={() => setItemToDelete(null)}>

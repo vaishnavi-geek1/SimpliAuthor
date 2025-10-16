@@ -22,7 +22,11 @@ export function useAdminClients(params: AdminClientsParams): UseQueryResult<Admi
   return useQuery({
     queryKey: ["adminClients", { q: q || "", plan: plan || "all", status: status || "" }],
     queryFn: () => getAdminClients({ q, plan, status }),
-    staleTime: 60_000,
+    // Ensure fresh data after edits when navigating back to the list
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
   });
 }
 
@@ -52,8 +56,12 @@ export function useUpdateAdminClient(): UseMutationResult<UpdateAdminClientRespo
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ clientId, body }) => updateAdminClient(clientId, body),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
+      // Invalidate the list and the specific detail query
       queryClient.invalidateQueries({ queryKey: ["adminClients"] });
+      if (variables?.clientId) {
+        queryClient.invalidateQueries({ queryKey: ["adminClient", variables.clientId] });
+      }
     },
   });
 }
