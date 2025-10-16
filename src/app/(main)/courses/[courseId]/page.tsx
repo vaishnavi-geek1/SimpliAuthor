@@ -303,12 +303,16 @@ export default function CourseDetailPage() {
     }
   };
 
-  const handleSaveLessonAsTemplate = async (lessonId: string) => {
+  const handleSaveLessonAsTemplate = async (lessonId: string, lessonTitle?: string) => {
     try {
-      await saveLessonAsTemplateMutation.mutateAsync({ id: lessonId });
+      await saveLessonAsTemplateMutation.mutateAsync({
+        lessonId,
+        name: lessonTitle || "New Lesson Template",
+        description: "",
+      });
       toast({
-        title: "Saved as Template",
-        description: "This lesson can now be reused from the template library.",
+        title: "Template Saved!",
+        description: "The course has been saved as a new template.",
       });
     } catch (error) {
       console.error("Failed to save lesson as template:", error);
@@ -833,16 +837,16 @@ export default function CourseDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                              disabled
+                              
                               onClick={() => handleCloneLesson(lesson.id)}
                             >
                               <Copy className="mr-2 h-4 w-4" /> Clone
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              disabled
+                            
                               title="Coming soon"
                               onClick={() =>
-                                handleSaveLessonAsTemplate(lesson.id)
+                                handleSaveLessonAsTemplate(lesson.id, lesson.title)
                               }
                             >
                               <Save className="mr-2 h-4 w-4" /> Save as Template
