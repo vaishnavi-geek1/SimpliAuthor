@@ -21,7 +21,7 @@ export function AppHeader() {
     <header className="flex h-16 shrink-0 items-center justify-between bg-card px-4 md:px-6">
       <div className="flex items-center gap-4">
         {
-          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && !router.startsWith('/password-verification') && !router.startsWith('/reset-password') && <SidebarTrigger />
+          router!=='/privacy'&& router!=='/contact'&& router!=='/register'&&  !router.startsWith('/verification') && !router.startsWith('/password-verification') && !router.startsWith('/reset-password') && !router.startsWith('/password-update') && <SidebarTrigger />
         }
         <Link href="/" className="flex items-center gap-2">
           <Image src={logoUrl} width={100} height={100} alt="SimpliAuthor Logo" />
