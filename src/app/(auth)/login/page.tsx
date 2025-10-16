@@ -90,7 +90,8 @@ export default function LoginPage() {
         }
       }
 
-      router.replace(target);
+      window.location.href = target;
+
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
