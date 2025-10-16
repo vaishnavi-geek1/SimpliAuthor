@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Edit, MoreHorizontal, Trash2, Users, ArrowLeft, BookOpen, CreditCard, Calendar, Link2, Search } from 'lucide-react';
+import { Edit, MoreHorizontal, Trash2, Users, ArrowLeft, BookOpen, CreditCard, Calendar, Link2, Search, Building2 } from 'lucide-react';
+import { deleteUser as apiDeleteUser } from '@/lib/users';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Tenant, User, Course } from '@/types/course';
 import { useUsersPaged } from '@/hooks/use-users';
@@ -30,12 +31,21 @@ export default function ClientDetailPage() {
     const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
     const [userSearch, setUserSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState<'All' | 'AUTHOR' | 'TENANT'>('All');
-    const [statusFilter, setStatusFilter] = useState<'All' | 'ACTIVE' | 'DELETED' | 'SUSPENDED'>('All');
+    const [statusFilter, setStatusFilter] = useState<'All' | 'ACTIVE' | 'SUSPENDED'>('All');
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const [showUserDeleteDialog, setShowUserDeleteDialog] = useState(false);
+    const [userToDelete, setUserToDelete] = useState<any | null>(null);
+    const [userDeleteConfirmText, setUserDeleteConfirmText] = useState('');
 
     const { data, isLoading, isError, error, refetch } = useAdminClient(id, true);
     const { data: usersResp, isLoading: isUsersLoading, refetch: refetchUsers } = useUsersPaged({ page: 0, size: 50, workspaceId: id });
+    const usersCount = useMemo(() => {
+        const r: any = usersResp || {};
+        if (typeof r.count === 'number') return r.count;
+        if (Array.isArray(r.data)) return r.data.length;
+        return Array.isArray((r?.data as any)?.data) ? (r.data as any).data.length : 0;
+    }, [usersResp]);
     const deleteClient = useDeleteAdminClient();
 
     const client: ClientWithDetails | undefined = useMemo(() => {
@@ -103,28 +113,25 @@ export default function ClientDetailPage() {
                         <h1 className="text-3xl font-bold flex items-center gap-3">{client.name}
                             <span className="sr-only">-</span>
                         </h1>
-                        <div className="flex items-center gap-3 mt-2">
-                            <Badge className="capitalize bg-primary text-primary-foreground">{client.billingPlan}</Badge>
-                            <Badge className={`capitalize ${String(client.status).toLowerCase() === 'active' ? 'bg-primary text-primary-foreground' : ''}`}>{client.status}</Badge>
+                        <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2"><CreditCard className="h-4 w-4" /><span className="capitalize">{client.billingPlan}</span></div>
+                            <span className="px-1">•</span>
+                            <div className="flex items-center gap-2"><span className="rounded-full border px-3 py-0.5 text-xs capitalize">{String(client.status)}</span></div>
+                            <span className="px-1">•</span>
+                            <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>Creation date not available</span></div>
                         </div>
-                        <div className="flex items-center gap-6 mt-3 text-sm text-foreground">
-                            <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4" />
-                                <span>Creation date not available</span>
+                        {client.subdomain && (
+                            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                                <Building2 className="h-4 w-4" />
+                                <span className="font-mono">{client.subdomain}.courseforge.com</span>
                             </div>
-                            {client.subdomain && (
-                                <div className="flex items-center gap-2">
-                                    <Link2 className="h-4 w-4" />
-                                    <span className="font-mono">{client.subdomain}.simplicreate.com</span>
-                                </div>
-                            )}
-                        </div>
+                        )}
                     </div>
 
                     <Tabs defaultValue="users" className="w-full">
                         <TabsList className="grid grid-cols-3 w-full max-w-xl">
                             <TabsTrigger value="users" className="flex items-center gap-2">
-                                <Users className="h-4 w-4" /> Users ({client.users.length})
+                                <Users className="h-4 w-4" /> Users ({usersCount})
                             </TabsTrigger>
                             <TabsTrigger value="courses" className="flex items-center gap-2" disabled>
                                 <BookOpen className="h-4 w-4" /> Courses (0)
@@ -176,7 +183,7 @@ export default function ClientDetailPage() {
                                                     <option value="All">All...</option>
                                                     <option value="ACTIVE">Active</option>
                                                     <option value="SUSPENDED">Suspended</option>
-                                                    <option value="DELETED">Deleted</option>
+                                                    
                                                 </select>
                                             </div>
                                         </div>
@@ -193,12 +200,12 @@ export default function ClientDetailPage() {
                                         });
                                         return (
                                             <>
-                                                <div className="grid grid-cols-5 gap-4 text-sm font-medium text-muted-foreground pb-3 border-b">
+                                                <div className="grid grid-cols-5 gap-4 text-sm font-medium text-muted-foreground pb-3 border-b text-left">
                                                     <div>Name</div>
                                                     <div>Email</div>
                                                     <div>Role</div>
                                                     <div>Status</div>
-                                                    <div className="text-right">Actions</div>
+                                                    <div>Actions</div>
                                                 </div>
                                                 {isUsersLoading ? (
                                                     <div className="py-8 text-center text-muted-foreground text-sm">Loading users...</div>
@@ -207,7 +214,7 @@ export default function ClientDetailPage() {
                                                 ) : (
                                                     <div className="divide-y">
                                                         {filtered.map(u => (
-                                                            <div key={u.id} className="grid grid-cols-5 gap-4 py-4 text-sm items-center">
+                                                            <div key={u.id} className="grid grid-cols-5 gap-4 py-4 text-sm items-center text-left">
                                                                 <div>{u.firstName} {u.lastName}</div>
                                                                 <div>{u.email}</div>
                                                                 <div>
@@ -216,14 +223,14 @@ export default function ClientDetailPage() {
                                                                 <div>
                                                                     <Badge variant={String(u.status).toUpperCase() === 'ACTIVE' ? 'secondary' : (String(u.status).toUpperCase() === 'SUSPENDED' ? 'destructive' : 'outline')} className="uppercase">{String(u.status).toUpperCase()}</Badge>
                                                                 </div>
-                                                                <div className="flex justify-end">
+                                                                <div className="flex">
                                                                     <DropdownMenu>
                                                                         <DropdownMenuTrigger asChild>
                                                                             <Button variant="ghost" size="icon" aria-label="User actions"><MoreHorizontal className="h-4 w-4" /></Button>
                                                                         </DropdownMenuTrigger>
                                                                         <DropdownMenuContent align="end">
                                                                             <DropdownMenuItem onClick={() => { setSelectedUserId(String(u.id)); setUsersSheetOpen(true); }}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setShowDeleteDialog(true); setDeleteConfirmText(''); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setUserToDelete(u); setShowUserDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
                                                                         </DropdownMenuContent>
                                                                     </DropdownMenu>
                                                                 </div>
@@ -268,7 +275,7 @@ export default function ClientDetailPage() {
                             <AlertDialogHeader>
                                 <AlertDialogTitle className="flex items-center gap-2">Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete the client "{client.name}" and all associated data.
+                                    This action cannot be undone. This will permanently delete the client "<b>{client.name}</b>" and all associated data.
                                     <br /><br />
                                     To confirm, please type <b>DELETE</b> in the box below.
                                 </AlertDialogDescription>
@@ -288,6 +295,49 @@ export default function ClientDetailPage() {
                                     disabled={deleteConfirmText.trim() !== 'DELETE'}
                                 >
                                     Delete Forever
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+
+                    {/* Delete user dialog - separate from client delete */}
+                    <AlertDialog open={showUserDeleteDialog} onOpenChange={(o) => { setShowUserDeleteDialog(o); if (!o) { setUserToDelete(null); setUserDeleteConfirmText(''); } }}>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle className="flex items-center gap-2">Delete user?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the user "<b>{userToDelete?.firstName} {userToDelete?.lastName}</b>" from this client.
+                                <br /><br />
+                                    To confirm, please type <b>DELETE</b> in the box below.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <input
+                                value={userDeleteConfirmText}
+                                onChange={(e) => setUserDeleteConfirmText(e.target.value)}
+                                placeholder="DELETE"
+                                className="my-2 w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                autoFocus
+                            />
+                            <AlertDialogFooter>
+                                <AlertDialogCancel onClick={() => { setShowUserDeleteDialog(false); setUserToDelete(null); setUserDeleteConfirmText(''); }}>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                    className="bg-destructive hover:bg-destructive/90"
+                                    onClick={async () => {
+                                        if (!userToDelete?.id) return;
+                                        try {
+                                            await apiDeleteUser(String(userToDelete.id), id);
+                                            toast({ title: 'User deleted', description: `${userToDelete.firstName} ${userToDelete.lastName} has been removed.` });
+                                            setShowUserDeleteDialog(false);
+                                            setUserToDelete(null);
+                                            setUserDeleteConfirmText('');
+                                            refetchUsers();
+                                        } catch (err: any) {
+                                            toast({ variant: 'destructive', title: 'Delete failed', description: err?.message || 'Unable to delete user' });
+                                        }
+                                    }}
+                                    disabled={userDeleteConfirmText.trim() !== 'DELETE'}
+                                >
+                                    Delete User
                                 </AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>

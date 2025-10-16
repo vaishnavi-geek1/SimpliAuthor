@@ -13,12 +13,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff, Info } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useToast } from '@/hooks/use-toast';
 import { registerUser, updateUser, getUserById } from '@/lib/users';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
@@ -264,25 +265,24 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                     <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="user-firstname" className="required">First Name</Label>
-                            <Input id="user-firstname" {...form.register('firstName')} />
+                            <Input id="user-firstname" placeholder="First Name" {...form.register('firstName')} />
                             {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{form.formState.errors.firstName.message as any}</p>}
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="user-lastname" className="required">Last Name</Label>
-                            <Input id="user-lastname" {...form.register('lastName')} />
+                            <Input id="user-lastname" placeholder="Last Name" {...form.register('lastName')} />
                             {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{form.formState.errors.lastName.message as any}</p>}
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-email" className="required">Email</Label>
-                        <Input id="user-email" type="email" disabled={mode === 'edit'} {...form.register('email')} />
+                        <Input id="user-email" type="email" disabled={mode === 'edit'} placeholder="Email" {...form.register('email')} />
                         {form.formState.errors.email && <p className="text-sm errorMsg mt-1">{form.formState.errors.email.message as any}</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-phone" className="required">Phone Number</Label>
-                        <Input id="user-phone" placeholder="+1 555 123 4567" {...form.register('phone')} />
+                        <Input id="user-phone" placeholder="Phone Number" {...form.register('phone')} />
                         {form.formState.errors.phone && <p className="text-sm errorMsg mt-1">{form.formState.errors.phone.message as any}</p>}
-                                <p className="text-xs text-muted-foreground">International format preferred (e.g., +1 555...)</p>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
@@ -310,7 +310,21 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                             <Separator />
 
                             <div className="space-y-4">
-                                <h3 className="text-md font-medium flex items-center gap-2"><KeyRound /> {mode === 'add' ? 'Set Password' : 'Reset Password'}</h3>
+                                <h3 className="text-md font-medium flex items-center gap-2">
+                                <KeyRound className='required' /> {mode === 'add' ? 'Set Password' : 'Reset Password'}
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <span className="inline-flex items-center justify-center ml-1 text-muted-foreground cursor-default">
+                                                <Info className="h-4 w-4" />
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>8-20 chars, upper, lower, number, special (e.g., Abc!1234).</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            </h3>
                                 <div className="space-y-2">
                                     <Label htmlFor="user-password" className={mode === 'add' ? 'required' : undefined}>New Password</Label>
                                     <div className="flex gap-2">
@@ -320,9 +334,6 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                         </Button>
                                     </div>
                                     {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
-                                    <p className="text-xs text-muted-foreground">
-                                        {mode === 'add' ? 'Required:' : 'If changing, required:'} Exactly 8 characters, 1 number, 1 special char, 1 letter.
-                                    </p>
                                 </div>
                             </div>
 
