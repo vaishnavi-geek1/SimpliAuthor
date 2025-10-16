@@ -20,7 +20,7 @@ function PasswordVerificationForm() {
   const [message, setMessage] = React.useState<string>('');
 
   React.useEffect(() => {
-    const token = searchParams.get('token');
+    const token = searchParams.get('token') || searchParams.get('key');
 
     if (!token) {
       setStatus('failure');
@@ -52,7 +52,7 @@ function PasswordVerificationForm() {
   }, [searchParams, validateResetKey, toast]);
 
   function onContinue() {
-    const token = searchParams.get('token');
+    const token = searchParams.get('token') || searchParams.get('key');
     router.push(`/password-update?token=${token ?? ''}`);
   }
 
