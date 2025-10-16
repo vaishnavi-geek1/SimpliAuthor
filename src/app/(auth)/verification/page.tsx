@@ -7,7 +7,7 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 import Link from 'next/link';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { User, UserRole } from '@/types/course';
 import { clearAllAuthCookies } from '@/lib/auth';
 import { useResendVerification } from '@/hooks/use-resend-verification';
@@ -31,10 +31,15 @@ function VerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { mutateAsync: activateTenant } = useActivateTenant();
+<<<<<<< Updated upstream
   const [user, setUser] = useLocalStorage<User | null>("user", null);
   const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
   const { toast } = useToast();
   const resendVerificationMutation = useResendVerification();
+=======
+  const [user, setUser] = useCookie<User | null>("userData", null);
+  const [, setRole] = useCookie<UserRole | null>("role", null);
+>>>>>>> Stashed changes
 
   type Status = 'idle' | 'loading' | 'success' | 'failure' | 'resend';
   const [status, setStatus] = React.useState<Status>('idle');

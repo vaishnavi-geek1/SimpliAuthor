@@ -62,7 +62,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { formatBytes } from "@/lib/utils";
 import {
@@ -165,7 +165,7 @@ export default function FileLibraryPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [fileToDelete, setFileToDelete] = useState<FileAsset | null>(null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 

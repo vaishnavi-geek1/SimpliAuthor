@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { User } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Camera } from 'lucide-react';
 
 export default function ProfilePage() {
-  const [user, setUserInStorage] = useLocalStorage<User | null>('user', null);
+  const [user, setUserInStorage] = useCookie<User | null>('userData', null);
   const [formData, setFormData] = useState<Partial<User>>({});
   const { toast } = useToast();
 

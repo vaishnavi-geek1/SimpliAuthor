@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { registerUser, getUsers, deleteUser, updateUser, type UserListResponse } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // 1. IMPORT ZOD
@@ -127,7 +127,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
     const [showPassword, setShowPassword] = useState(false);
 
     const { toast } = useToast();
-    const [currentUser] = useLocalStorage<User | null>('user', null);
+    const [currentUser] = useCookie<User | null>('userData', null);
     // React Hook Form for Add User
     const addForm = useForm<z.infer<typeof userRegisterSchema>>({
         resolver: zodResolver(userRegisterSchema),
@@ -162,7 +162,7 @@ export function UserManagement({ tenantId, title, description, showTenantColumn 
                         phone: apiUser.phoneNumber,
                         role: roleUi,
                         status: statusUi,
-                        subscriptionPlan: 'FREE for LIFE'
+                        subscriptionPlan: 'FREEMIUM'
                     } as User;
                 });
                 // Preserve phone from existing state if API does not return it
