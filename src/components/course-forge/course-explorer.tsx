@@ -175,7 +175,7 @@ export function CourseExplorer() {
           </Button>
         ))}
       {isPresent("course-templates") &&
-        (isVisible("course-templates") ? (
+        // (isVisible("course-templates") ? (
           <Link href="/templates" title="Course Templates">
             <Button
               variant={getVariant("/templates")}
@@ -187,28 +187,28 @@ export function CourseExplorer() {
               {!isCollapsedDesktop && <span className="ml-2">Course Templates</span>}
             </Button>
           </Link>
-        ) : (
-          <Button
-            variant={getVariant("/templates")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Course Templates (Coming soon)"
-          >
-            <Library className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Course Templates</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
-          </Button>
-        ))}
+        // ) : (
+        //   <Button
+        //     variant={getVariant("/templates")}
+        //     size="sm"
+        //     // className="w-full justify-center"
+        //     className={`w-full ${
+        //       isCollapsedDesktop ? "justify-center" : "justify-start"
+        //     }`}
+        //     disabled
+        //     title="Course Templates (Coming soon)"
+        //   >
+        //     <Library className="h-5 w-5" />
+        //     {!isCollapsedDesktop && (
+        //       <span className="ml-2 flex flex-col items-start">
+        //         <span>Course Templates</span>
+        //         <span className="text-[10px] italic text-muted-foreground">
+        //           Coming soon
+        //         </span>
+        //       </span>
+        //     )}
+        //   </Button>
+        }
       {isPresent("lesson-templates") && (
         <Link href="/lesson-templates" title="Lesson Templates">
           <Button
