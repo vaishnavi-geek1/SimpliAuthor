@@ -13,38 +13,37 @@ function PasswordVerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
-  const validateResetKey = useValidateResetKey();
+  const { mutateAsync: validateResetKey } = useValidateResetKey();
 
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
-  const startedRef = React.useRef(false);
-  const token = React.useMemo(() => (searchParams.get('token') || searchParams.get('key') || ''), [searchParams]);
 
   React.useEffect(() => {
-    if (startedRef.current) return;
-    if (!token) {
+    const qpToken = searchParams.get('token') || searchParams.get('key');
+
+    if (!qpToken) {
       setStatus('failure');
       setMessage('Password reset verification failed. Missing token.');
       return;
     }
 
-    startedRef.current = true;
-    let active = true;
+    let isActive = true;
     (async () => {
       try {
         setStatus('loading');
-        const res = await validateResetKey.mutateAsync({ key: token });
-        if (!active) return;
-        // On success, redirect immediately to update-password
-        router.replace(`/password-update?token=${token}`);
-        return;
+        const res = await validateResetKey({ key: qpToken });
+        if (!isActive) return;
+        const desc = typeof res === 'object' && res && 'message' in (res as any)
+          ? String((res as any).message)
+          : 'Your password reset token has been verified.';
+        setMessage(desc);
+        setStatus('success');
       } catch (err: any) {
-        if (!active) return;
+        if (!isActive) return;
         const desc = err?.message || 'Password reset verification failed';
         setMessage(desc);
         setStatus('failure');
-        // If key is already used/expired, send user to request a new one
         const lower = String(desc).toLowerCase();
         if (lower.includes('already been used') || lower.includes('expired')) {
           router.replace(`/password?reason=${encodeURIComponent(desc)}`);
@@ -54,11 +53,14 @@ function PasswordVerificationForm() {
       }
     })();
 
-    return () => { active = false; };
-  }, [token, toast, validateResetKey]);
+    return () => {
+      isActive = false;
+    };
+  }, [searchParams, toast, validateResetKey, router]);
 
   function onContinue() {
-    router.push(`/password-update?token=${token}`);
+    const qpToken = searchParams.get('token') || searchParams.get('key') || '';
+    router.push(`/password-update?token=${qpToken}`);
   }
 
   return (
