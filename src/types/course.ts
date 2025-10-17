@@ -119,7 +119,9 @@ export interface Tenant {
   name: string;
   status: 'active' | 'pending';
   billingPlan: 'free' | 'trial';
-  subdomain: string;
+  subdomain?: string;
+  address?: string;
+  zipCode?: string;
   website?: string;
   primaryContact: Contact;
   secondaryContact: Contact;

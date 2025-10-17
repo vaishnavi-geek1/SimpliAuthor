@@ -113,17 +113,17 @@ export default function ClientDetailPage() {
                         <h1 className="text-3xl font-bold flex items-center gap-3">{client.name}
                             <span className="sr-only">-</span>
                         </h1>
-                        <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-5 mt-2 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2"><CreditCard className="h-4 w-4" /><span className="capitalize">{client.billingPlan}</span></div>
-                            <span className="px-1">•</span>
+                  
                             <div className="flex items-center gap-2"><span className="rounded-full border px-3 py-0.5 text-xs capitalize">{String(client.status)}</span></div>
-                            <span className="px-1">•</span>
+        
                             <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>Creation date not available</span></div>
                         </div>
-                        {client.subdomain && (
+                        {client.website && (
                             <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
                                 <Building2 className="h-4 w-4" />
-                                <span className="font-mono">{client.subdomain}.courseforge.com</span>
+                                <span className="font-mono">{client.website}</span>
                             </div>
                         )}
                     </div>
@@ -134,10 +134,18 @@ export default function ClientDetailPage() {
                                 <Users className="h-4 w-4" /> Users ({usersCount})
                             </TabsTrigger>
                             <TabsTrigger value="courses" className="flex items-center gap-2" disabled>
-                                <BookOpen className="h-4 w-4" /> Courses (0)
+                                <BookOpen className="h-4 w-4" />
+                                <span className="flex items-baseline gap-1 whitespace-nowrap">
+                                    <span>Courses</span>
+                                    <span className="text-xs italic text-muted-foreground leading-none">(Coming soon)</span>
+                                </span>
                             </TabsTrigger>
                             <TabsTrigger value="billing" className="flex items-center gap-2" disabled>
-                                <CreditCard className="h-4 w-4" /> Billing
+                                <CreditCard className="h-4 w-4" />
+                                <span className="flex items-baseline gap-1 whitespace-nowrap">
+                                    <span>Billing</span>
+                                    <span className="text-xs italic text-muted-foreground leading-none">(Coming soon)</span>
+                                </span>
                             </TabsTrigger>
                         </TabsList>
 

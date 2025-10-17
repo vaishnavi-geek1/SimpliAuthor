@@ -66,6 +66,8 @@ export type CreateAdminClientRequest = {
   website?: string;
   primaryContact?: Partial<Contact>;
   secondaryContact?: Partial<Contact>;
+  address?: string;
+  zipCode?: string;
 };
 
 export type CreateAdminClientResponse = {
@@ -88,6 +90,8 @@ export type UpdateAdminClientRequest = {
   website?: string;
   primaryContact?: Partial<Contact>;
   secondaryContact?: Partial<Contact>;
+  address?: string;
+  zipCode?: string;
 };
 
 export type UpdateAdminClientResponse = {

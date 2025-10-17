@@ -14,6 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAdminClient, useCreateAdminClient, useUpdateAdminClient } from '@/hooks/use-clients';
+import { Textarea } from '@/components/ui/textarea';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
@@ -33,7 +34,9 @@ const clientSchema = z.object({
     name: z.string().trim().min(1, 'Organization name is required'),
     status: z.enum(['Active', 'Pending'], { required_error: 'Status is required' }),
     billingPlan: z.enum(['Free', 'Trial'], { required_error: 'Billing plan is required' }),
-    subdomain: z.string().trim().min(1, 'Subdomain is required'),
+    address: z.string().trim().max(500, 'Max 500 characters').optional().or(z.literal('').transform(() => undefined)),
+    zipCode: z.string().trim().min(1, 'Zip code is required').max(6, 'Max 6 characters')
+      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
     website: z
         .string()
         .url({ message: 'Website must be a valid URL' })
@@ -79,7 +82,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
             name: '',
             status: 'Active' as any,
             billingPlan: 'Free' as any,
-            subdomain: '',
+            address: '',
+            zipCode: '',
             website: '',
             primaryContact: { name: '', email: '', phone: '' },
             secondaryContact: { name: '', email: '', phone: '' },
@@ -102,7 +106,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                 name: d.name || d.clientName || '',
                 status: (d.status || 'Active'),
                 billingPlan: (d.billingPlan || d.plan || 'Free'),
-                subdomain: d.subdomain || d.domain || '',
+                address: d.address || '',
+                zipCode: d.zipCode || '',
                 website: d.website || '',
                 primaryContact: {
                     name: d.primaryContact?.name || '',
@@ -120,7 +125,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                 name: '',
                 status: 'Active' as any,
                 billingPlan: 'Free' as any,
-                subdomain: '',
+                address: '',
+                zipCode: '',
                 website: '',
                 primaryContact: { name: '', email: '', phone: '' },
                 secondaryContact: { name: '', email: '', phone: '' },
@@ -134,7 +140,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
             name: values.name,
             status: values.status as any,
             billingPlan: values.billingPlan as any,
-            subdomain: values.subdomain || '',
+            address: values.address || '',
+            zipCode: values.zipCode || '',
             website: values.website || '',
             primaryContact: {
                 name: values.primaryContact.name,
@@ -153,7 +160,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     name: tenantData.name,
                     status: tenantData.status,
                     billingPlan: tenantData.billingPlan,
-                    subdomain: tenantData.subdomain,
+                    address: tenantData.address,
+                    zipCode: tenantData.zipCode,
                     website: tenantData.website,
                     primaryContact: tenantData.primaryContact,
                     secondaryContact: tenantData.secondaryContact,
@@ -166,7 +174,8 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                         name: tenantData.name,
                         status: tenantData.status,
                         billingPlan: tenantData.billingPlan,
-                        subdomain: tenantData.subdomain,
+                        address: tenantData.address,
+                        zipCode: tenantData.zipCode,
                         website: tenantData.website,
                         primaryContact: tenantData.primaryContact,
                         secondaryContact: tenantData.secondaryContact,
@@ -180,7 +189,6 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
         }
     });
 
-    const subdomainValue = clientForm.watch('subdomain');
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
@@ -260,24 +268,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                         )}
                                     />
                                 </div>
-                                <FormField
-                                    control={clientForm.control}
-                                    name="subdomain"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className='required'>Subdomain</FormLabel>
-                                            <FormControl>
-                                                <Input {...field} id="subdomain" placeholder="acme" />
-                                            </FormControl>
-                                            <FormMessage className='errorMsg' />
-                                        </FormItem>
-                                    )}
-                                />
-                                {subdomainValue && (
-                                    <p className="text-xs text-muted-foreground">
-                                        Access URL: <span className="font-mono text-primary">{subdomainValue}.simplicreate.com</span>
-                                    </p>
-                                )}
+                             
                                 <FormField
                                     control={clientForm.control}
                                     name="website"
@@ -291,6 +282,35 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                         </FormItem>
                                     )}
                                 />
+                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                   <FormField
+                                        control={clientForm.control}
+                                        name="zipCode"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className='required'>Zipcode</FormLabel>
+                                                <FormControl>
+                                                    <Input {...field} id="zipcode" placeholder="123456" maxLength={6} />
+                                                </FormControl>
+                                                <FormMessage className='errorMsg' />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={clientForm.control}
+                                        name="address"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Address</FormLabel>
+                                                <FormControl>
+                                                    <Textarea {...field} id="address" placeholder="123 Main St, Anytown, USA" maxLength={500} rows={3} />
+                                                </FormControl>
+                                                <FormMessage className='errorMsg' />
+                                            </FormItem>
+                                        )}
+                                    />
+                                   
+                                </div>
                             </div>
 
                             <Separator />
@@ -378,7 +398,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                                 <Input {...field} id="secondary-contact-phone" placeholder="+1 555 987 6543" />
                                             </FormControl>
                                             <FormMessage className='errorMsg' />
-                                          
+
                                         </FormItem>
                                     )}
                                 />
