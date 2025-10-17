@@ -31,7 +31,7 @@ export async function middleware(req: NextRequest) {
   // ✅ No token → redirect to login
   if (!token) {
     const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("redirectTo", pathname);
+    // loginUrl.searchParams.set("redirectTo", pathname);
     return NextResponse.redirect(loginUrl);
   }
   if (token) {
@@ -43,7 +43,7 @@ export async function middleware(req: NextRequest) {
       });
       if (!response.ok) {
         const loginUrl = new URL("/login", req.url);
-        loginUrl.searchParams.set("redirectTo", pathname);
+        // loginUrl.searchParams.set("redirectTo", pathname);
         return NextResponse.redirect(loginUrl);
       }
   
@@ -58,7 +58,7 @@ export async function middleware(req: NextRequest) {
         // Only proceed if token is valid
         if (!valid) {
           const loginUrl = new URL("/login", req.url);
-          loginUrl.searchParams.set("redirectTo", pathname);
+          // loginUrl.searchParams.set("redirectTo", pathname);
           return NextResponse.redirect(loginUrl);
         }
         
@@ -122,7 +122,7 @@ export async function middleware(req: NextRequest) {
     } catch (err) {
       console.error("Error validating token:", err);
       const loginUrl = new URL("/login", req.url);
-      loginUrl.searchParams.set("redirectTo", pathname);
+      // loginUrl.searchParams.set("redirectTo", pathname);
       return NextResponse.redirect(loginUrl);
     }
   }

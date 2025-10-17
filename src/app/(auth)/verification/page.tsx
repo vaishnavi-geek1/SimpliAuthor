@@ -7,8 +7,6 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 import Link from 'next/link';
-import { useCookie } from '@/hooks/use-cookie';
-import { User, UserRole } from '@/types/course';
 import { clearAllAuthCookies } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 
@@ -16,20 +14,12 @@ function VerificationForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { mutateAsync: activateTenant } = useActivateTenant();
-  const [user, setUser] = useCookie<User | null>("userData", null);
-  const [, setRole] = useCookie<UserRole | null>("role", null);
-
 
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
   const handleLogout = () => {
-    setRole(null);
-    setUser(null);
     clearAllAuthCookies();
-    try {
-      localStorage.removeItem("authToken");
-    } catch {}
   };
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');

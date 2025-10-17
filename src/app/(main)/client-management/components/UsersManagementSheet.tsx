@@ -20,6 +20,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useToast } from '@/hooks/use-toast';
 import { registerUser, updateUser, getUserById } from '@/lib/users';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
@@ -334,6 +335,26 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                         </Button>
                                     </div>
                                     {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
+                                   {mode==="add" && (
+                                    <div className="mt-2 space-y-1">
+                                                {[
+                                                    { label: '8-20 characters', test: (v: string) => v.length >= 8 && v.length <= 20 },
+                                                    { label: 'At least one uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
+                                                    { label: 'At least one lowercase letter', test: (v: string) => /[a-z]/.test(v) },
+                                                    { label: 'At least one number', test: (v: string) => /\d/.test(v) },
+                                                    { label: 'At least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+                                                ].map((rule) => {
+                                                    const val = form.watch('password') || '';
+                                                    const passed = rule.test(val);
+                                                    return (
+                                                        <div key={rule.label} className={cn('flex items-center gap-2 text-xs', passed ? 'text-green-600' : 'text-red-600')}>
+                                                            <span className={cn('inline-block w-3 h-3 rounded-full border', passed ? 'bg-green-500 border-green-600' : 'bg-red-500 border-red-600')}></span>
+                                                            <span>{rule.label}</span>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                   )} 
                                 </div>
                             </div>
 
