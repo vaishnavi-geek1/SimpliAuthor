@@ -13,6 +13,7 @@ const PUBLIC_PATHS = [
   "/change-password",
   "/password-verification",
   "/reset-password",
+  "/lesson-templates",
 ];
 
 function isPublicPath(pathname: string): boolean {

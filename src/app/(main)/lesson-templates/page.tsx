@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Template } from '@/types/course';
+import { useLessonTemplates } from '@/hooks/use-lessons';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -56,11 +57,21 @@ export default function LessonTemplatesPage() {
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
   const { toast } = useToast();
+  const lessonTemplatesQuery = useLessonTemplates();
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
-    setLoading(false);
-  }, []);
+    const items = Array.isArray(lessonTemplatesQuery.data) ? lessonTemplatesQuery.data : [];
+    const mapped: Template[] = items.map((t: any) => ({
+      id: t.id,
+      name: t.title,
+      description: t.description || '',
+      type: 'lesson',
+      blocks: [],
+    }));
+    setTemplates(mapped);
+    setLoading(lessonTemplatesQuery.isLoading);
+  }, [lessonTemplatesQuery.data, lessonTemplatesQuery.isLoading]);
 
   useEffect(() => {
     fetchTemplates();

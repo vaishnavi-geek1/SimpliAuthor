@@ -209,41 +209,19 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("lesson-templates") &&
-        (isVisible("lesson-templates") ? (
-          <Link href="/lesson-templates" title="Lesson Templates">
-            <Button
-              variant={getVariant("/lesson-templates")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
-              title="Lesson Templates"
-            >
-              <FilePlus className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
-            </Button>
-          </Link>
-        ) : (
+      {isPresent("lesson-templates") && (
+        <Link href="/lesson-templates" title="Lesson Templates">
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Lesson Templates (Coming soon)"
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+            title="Lesson Templates"
           >
             <FilePlus className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Lesson Templates</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
+            {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
           </Button>
-        ))}
+        </Link>
+      )}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Link href="/file-library" title="Asset Library">

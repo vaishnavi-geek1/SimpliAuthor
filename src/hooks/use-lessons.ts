@@ -2,6 +2,7 @@
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto, getLessonById, type LessonMetaDto } from "@/store/feature/api/lessons";
+import { listLessonTemplates, type LessonTemplateDto } from "@/store/feature/api/lesson-templates";
 
 const LESSONS_KEY = ["lessons"] as const;
 
@@ -81,5 +82,14 @@ export function useSaveLessonAsTemplate() {
     mutationKey: ["lessons", "save-as-template"],
     mutationFn: ({ lessonId, name, description }: { lessonId: string; name: string; description: string }) =>
       saveLessonAsTemplateApi({ lessonId, name, description }),
+  });
+}
+
+const LESSON_TEMPLATES_KEY = ["lesson-templates"] as const;
+
+export function useLessonTemplates() {
+  return useQuery({
+    queryKey: LESSON_TEMPLATES_KEY,
+    queryFn: () => listLessonTemplates(),
   });
 }
