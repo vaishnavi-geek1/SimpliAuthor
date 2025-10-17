@@ -99,7 +99,7 @@ export async function cloneLessonApi(id: string): Promise<LessonDto> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/${encodeURIComponent(id)}/clone`, {});
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/clone/${encodeURIComponent(id)}`, {});
   return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
 }
 

@@ -424,12 +424,12 @@ export default function CoursesPage() {
         description: "A copy of the course has been created.",
       });
       infinite.refetch();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Course cloning failed:", error);
       toast({
         variant: "destructive",
         title: "Clone Failed",
-        description: "Could not clone the course.",
+        description: error?.message || "Could not clone the course.",
       });
     }
   };
@@ -625,23 +625,13 @@ export default function CoursesPage() {
             </DropdownMenuPortal>
           </DropdownMenuSub>
 
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem
-                  disabled
-                  onClick={() => handleCloneCourse(course.id)}
-                  className="opacity-70 text-destructive/70"
-                >
-                  <Copy className="mr-2 h-4 w-4" />
-                  Clone (Coming soon)
-                </DropdownMenuItem>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Coming soon</p>
-            </TooltipContent>
-          </Tooltip>
+          <DropdownMenuItem
+            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            onClick={() => handleCloneCourse(course.id)}
+          >
+            <Copy className="mr-2 h-4 w-4" />
+            Clone
+          </DropdownMenuItem>
 
           {/* 2. Save as Template */}
           <DropdownMenuItem

@@ -837,6 +837,7 @@ export default function CourseDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
+                             className="text-destructive focus:text-destructive focus:bg-destructive/10"
                               
                               onClick={() => handleCloneLesson(lesson.id)}
                             >
