@@ -97,9 +97,16 @@ export async function deleteCourse(id: string): Promise<{ success: boolean } | v
 }
 
 
+type CloneCourseResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: CourseDto;
+};
+
 export async function cloneCourse(id: string): Promise<CourseDto | void> {
-  // Some backends ignore body, send empty object for compatibility
-  return apiPost<CourseDto>(`/courses/${id}/clone`, {});
+  const res = await apiPost<CloneCourseResponse | CourseDto>(`/courses/clone/${encodeURIComponent(id)}`, {});
+  return (res as any)?.data ? ((res as any).data as CourseDto) : (res as CourseDto);
 }
 
 // Create Course Template
