@@ -27,7 +27,18 @@ export type ForgotPasswordResult = {
 };
 
 export async function forgotPasswordApi(payload: ForgotPasswordPayload): Promise<ForgotPasswordResult> {
-  return apiPost<ForgotPasswordResult>('/auth/forgot-password', payload);
+  const res = await apiPost<ForgotPasswordResult>('/auth/forgot-password', payload);
+  // Normalize odd success=true with error message cases
+  if (res && typeof res === 'object') {
+    const maybeMessage = (res as any).message;
+    const maybeData = (res as any).data;
+    const isSuccessFalse = 'success' in res && (res as any).success === false;
+    const looksLikeErrorMessage = typeof maybeMessage === 'string' && maybeMessage.trim().length > 0 && (!maybeData || typeof maybeData === 'string');
+    if (isSuccessFalse || looksLikeErrorMessage) {
+      throw new Error(typeof maybeData === 'string' && maybeData ? maybeData : (maybeMessage || 'Request failed'));
+    }
+  }
+  return res;
 }
 
 export type ValidateResetKeyPayload = {
