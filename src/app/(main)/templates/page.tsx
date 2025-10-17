@@ -58,10 +58,13 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Template } from "@/types/course";
+import { useTemplatesInfinite, useUpdateTemplate, useDeleteTemplate } from "@/hooks/use-templates";
+import { useRouter } from 'next/navigation';
 
 type ViewType = "grid" | "table";
 
 export default function TemplatesPage() {
+  const router = useRouter();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<ViewType>("grid");
   const [loading, setLoading] = useState(true);
@@ -73,10 +76,27 @@ export default function TemplatesPage() {
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const { toast } = useToast();
 
+  const templatesInfinite = useTemplatesInfinite({ size: 12 });
+  const isLoading = templatesInfinite.isLoading || templatesInfinite.isFetching && !(templatesInfinite.data);
+  const updateTemplateMutation = useUpdateTemplate();
+  const deleteTemplateMutation = useDeleteTemplate();
+
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
-    setLoading(false);
-  }, []);
+    try {
+      const pages = templatesInfinite.data?.pages ?? [];
+      const items = pages.flatMap(p => p.items || []);
+      const mapped: Template[] = items.map((t: any) => ({
+        id: String(t.id),
+        name: String(t.name),
+        description: String(t.description || ''),
+        type: (t.type as any) === 'course' || (t.type as any) === 'lesson' ? t.type : 'lesson',
+      }));
+      setTemplates(mapped);
+    } finally {
+      setLoading(false);
+    }
+  }, [templatesInfinite.data]);
 
   useEffect(() => {
     fetchTemplates();
@@ -95,12 +115,14 @@ export default function TemplatesPage() {
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
-    toast({
-      title: "Template Updated",
-      description: "Your changes have been saved.",
-    });
-    fetchTemplates();
-    closeSheet();
+    try {
+     const res = await updateTemplateMutation.mutateAsync({ id: templateToEdit.id, name: templateToEdit.name, description: templateToEdit.description });
+      toast({ title: "Template Updated", description: (res as any)?.message || "Your changes have been saved." });
+      fetchTemplates();
+      closeSheet();
+    } catch (err: any) {
+      toast({ variant: 'destructive', title: 'Update failed', description: err?.message || 'Unable to update template' });
+    }
   };
 
   const confirmDeleteTemplate = (template: Template) => {
@@ -110,14 +132,15 @@ export default function TemplatesPage() {
 
   const handleDeleteTemplate = async () => {
     if (!templateToDelete) return;
-
-    toast({
-      title: "Template Deleted",
-      description: `"${templateToDelete.name}" has been permanently deleted.`,
-    });
-    setTemplateToDelete(null);
-    setDeleteConfirmationInput("");
-    fetchTemplates();
+    try {
+      await deleteTemplateMutation.mutateAsync(templateToDelete.id);
+      toast({ title: "Template Deleted", description: `"${templateToDelete.name}" has been permanently deleted.` });
+      setTemplateToDelete(null);
+      setDeleteConfirmationInput("");
+      fetchTemplates();
+    } catch (err: any) {
+      toast({ variant: 'destructive', title: 'Delete failed', description: err?.message || 'Unable to delete template' });
+    }
   };
 
   const TemplateActions = ({ template }: { template: Template }) => (
@@ -133,14 +156,24 @@ export default function TemplatesPage() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => openEditSheet(template)}>
+        <DropdownMenuItem
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openEditSheet(template);
+          }}
+        >
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
-          onClick={() => confirmDeleteTemplate(template)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            confirmDeleteTemplate(template);
+          }}
         >
           <Trash2 className="mr-2 h-4 w-4" />
           Delete
@@ -154,22 +187,31 @@ export default function TemplatesPage() {
       {templates.map((template) => (
         <Card
           key={template.id}
-          className="flex flex-col hover:shadow-md transition-shadow"
+          className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
         >
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="truncate">{template.name}</CardTitle>
-              <TemplateActions template={template} />
-            </div>
-            <CardDescription className="line-clamp-2 mt-1">
-              {template.description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow">
-            <Badge variant="secondary" className="capitalize">
-              {template.type}
-            </Badge>
-          </CardContent>
+          <div
+            className="flex-grow cursor-pointer"
+            onClick={(e) => {
+              // Only navigate when clicks are not coming from action controls
+              if (e.defaultPrevented) return;
+              router.push(`/templates/${template.id}`);
+            }}
+          >
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <CardTitle className="truncate">{template.name}</CardTitle>
+                <TemplateActions template={template} />
+              </div>
+              <CardDescription className="line-clamp-2 mt-1">
+                {template.description}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              <Badge variant="secondary" className="capitalize">
+                {template.type}
+              </Badge>
+            </CardContent>
+          </div>
         </Card>
       ))}
     </div>
@@ -190,8 +232,8 @@ export default function TemplatesPage() {
       <TableBody>
         {templates.map((template) => (
           <TableRow key={template.id}>
-            <TableCell className="font-medium">{template.name}</TableCell>
-            <TableCell className="max-w-sm truncate">
+            <TableCell className="font-medium cursor-pointer" onClick={() => router.push(`/templates/${template.id}`)}>{template.name}</TableCell>
+            <TableCell className="max-w-sm truncate cursor-pointer" onClick={() => router.push(`/templates/${template.id}`)}>
               {template.description}
             </TableCell>
             <TableCell>
@@ -253,7 +295,7 @@ export default function TemplatesPage() {
         </div>
       </div>
 
-      {loading ? (
+      {loading || isLoading ? (
         <LoadingSkeleton />
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
@@ -267,6 +309,18 @@ export default function TemplatesPage() {
         <TemplatesGrid />
       ) : (
         <TemplatesTable />
+      )}
+
+      {templates.length > 0 && templatesInfinite.hasNextPage && (
+        <div className="flex justify-center mt-8">
+          <Button
+            variant="outline"
+            onClick={() => templatesInfinite.fetchNextPage()}
+            disabled={templatesInfinite.isFetchingNextPage}
+          >
+            {templatesInfinite.isFetchingNextPage ? 'Loading…' : 'Load More'}
+          </Button>
+        </div>
       )}
 
       <Sheet open={isSheetOpen} onOpenChange={closeSheet}>
@@ -330,13 +384,13 @@ export default function TemplatesPage() {
               <strong className="px-1">"{templateToDelete?.name}"</strong>.
               <br />
               <br />
-              To confirm, please type <strong>delete</strong> in the box below.
+              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input
             value={deleteConfirmationInput}
             onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-            placeholder="delete"
+            placeholder="DELETE"
             className="my-2"
             autoFocus
           />
@@ -347,7 +401,7 @@ export default function TemplatesPage() {
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteTemplate}
-              disabled={deleteConfirmationInput.toLowerCase() !== "delete"}
+              disabled={deleteConfirmationInput.trim() !== "DELETE"}
             >
               Delete Forever
             </AlertDialogAction>

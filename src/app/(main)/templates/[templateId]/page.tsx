@@ -1,0 +1,894 @@
+"use client";
+
+import { useState, useRef, useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Course,
+  Module,
+  Lesson,
+  Template,
+  GeneratedLesson,
+  User,
+} from "@/types/course";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  FileText,
+  Pencil,
+  Trash2,
+  AlertTriangle,
+  PlusCircle,
+  UploadCloud,
+  ArrowLeft,
+  Eye,
+  ImageIcon,
+  Sparkles,
+  Copy,
+  Save,
+  MoreHorizontal,
+  Globe,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { generateLessonFromDocument } from "@/ai/flows/generate-lesson-from-document";
+import { generateImage } from "@/ai/flows/generate-image";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { useCookie } from "@/hooks/use-cookie";
+import {
+  useTemplateModulesByTemplate ,
+  useCreateTemplateModule ,
+  useUpdateTemplateModule,
+  useDeleteTemplateModule,
+} from "@/hooks/use-template-modules";
+import {
+  useTemplateLessonsByModule,
+  useTemplateLessonsByModules,
+  useCreateTemplateLesson,
+  useDeleteTemplateLesson,
+} from "@/hooks/use-template-lessons";
+import {
+  useCreateLessonFromTemplate,
+  useCloneLesson,
+  useSaveLessonAsTemplate,
+} from "@/hooks/use-lessons";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useTemplateById, useUpdateTemplate } from "@/hooks/use-templates";
+// 1. Define the constant here to resolve the "cannot find name" error.
+const MAX_TITLE_LENGTH = 255;
+
+type PopulatedModule = Module & { lessons: Lesson[] };
+
+type SheetType =  | "add-module" | "edit-module" | "add-lesson";
+
+type LessonCreationMode = "scratch" | "generate" | "template";
+
+type SheetState = {
+  open: boolean;
+  type: SheetType | null;
+  moduleId?: string;
+  templateId?: string;
+  title?: string;
+  description?: string;
+  profileImage?: string;
+  language?: string;
+};
+
+// --- UTILITY FUNCTION FOR LANGUAGE CODE CONVERSION ---
+const getLanguageDisplayName = (
+  code: string | undefined | null
+): string | undefined => {
+  if (!code) return undefined;
+
+  switch (code.toLowerCase()) {
+    case "en":
+      return "English";
+    case "es":
+      return "Spanish";
+    case "fr":
+      return "French";
+    default:
+      // Return the code itself if no known mapping exists
+      return code;
+  }
+};
+
+// --- NEW/UPDATED: Image File Validation Check ---
+const isImageFile = (file: File): boolean => {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  // Only allow png, jpg, jpeg
+  if (["png", "jpg", "jpeg"].includes(extension || "")) return true;
+  // Also allow by mime when available
+  return ["image/png", "image/jpeg"].includes(file.type);
+};
+// -----------------------------------------------
+
+export default function CourseDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
+  const templateIdParam = params.templateId;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const courseImageInputRef = useRef<HTMLInputElement>(null);
+  // Course comes from API; modules are derived via useMemo
+  const lessonTemplates: Template[] = [];
+  const [lessonToDelete, setLessonToDelete] = useState<any>(null);
+  const [moduleToDelete, setModuleToDelete] = useState<any>(null);
+  const [sheetState, setSheetState] = useState<SheetState>({
+    open: false,
+    type: null,
+  });
+  const [newItemTitle, setNewItemTitle] = useState("");
+  const [newItemDescription, setNewItemDescription] = useState("");
+  const [newItemProfileImage, setNewItemProfileImage] = useState<
+    string | undefined
+  >(undefined);
+  const [newItemProfileImageFile, setNewItemProfileImageFile] =
+    useState<File | null>(null);
+
+  const [lessonMode, setLessonMode] = useState<LessonCreationMode>("scratch");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiImagePrompt, setAiImagePrompt] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const { data: apiTemplate, isLoading: apiLoading } = useTemplateById(
+    typeof templateIdParam === "string" ? templateIdParam : undefined
+  );
+  const updateTemplateMutation = useUpdateTemplate();
+  const { data: apiModules } = useTemplateModulesByTemplate(
+    typeof templateIdParam === "string" ? templateIdParam : undefined
+  );
+  const createModuleMutation = useCreateTemplateModule();
+  const updateModuleMutation = useUpdateTemplateModule();
+  const moduleIds = (apiModules || []).map((m: any) => m.id as string);
+  const lessonsQueries = useTemplateLessonsByModules(moduleIds as any);
+  const createLessonFromTemplateMutation = useCreateLessonFromTemplate();
+  const createLessonMutation = useCreateTemplateLesson();
+  const deleteLessonMutation = useDeleteTemplateLesson();
+  const deleteModuleMutation = useDeleteTemplateModule();
+  const cloneLessonMutation = useCloneLesson();
+  const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
+
+  const modules = useMemo<PopulatedModule[]>(() => {
+    if (!apiModules || apiModules.length === 0) return [];
+    return (apiModules as any[]).map((m, idx) => {
+      const lessonsResult: any = (lessonsQueries as any)[idx];
+      const lessons = (lessonsResult?.data || []).map((l: any) => ({
+        id: l.id,
+        title: l.title,
+      }));
+      return {
+        id: m.id,
+        templateId: m.templateId,
+        title: m.title,
+        lessons,
+      } as unknown as PopulatedModule;
+    });
+  }, [apiModules, lessonsQueries]);
+
+  const loading = Boolean(
+    apiLoading || ((lessonsQueries as any) || [])?.some((q: any) => q?.isLoading)
+  );
+
+  const handleEditLesson = (lessonId: string) => {
+    router.push(`/editor/${lessonId}`);
+  };
+
+  const confirmDeleteLesson = (lesson: any) => {
+    setLessonToDelete(lesson);
+  };
+  const confirmDeleteModule = (module: any) => {
+    setModuleToDelete(module);
+  };
+
+  const handleDeleteLesson = async () => {
+    if (!lessonToDelete || !lessonToDelete.moduleId) return;
+    setIsDeleting(true);
+    try {
+      await deleteLessonMutation.mutateAsync(lessonToDelete.id);
+      toast({
+        title: "Lesson Deleted",
+        description: `"${lessonToDelete.title}" has been permanently deleted.`,
+      });
+      setLessonToDelete(null);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: "There was an error deleting the lesson.",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+  const handleDeleteModule = async () => {
+    if (!moduleToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteModuleMutation.mutateAsync(moduleToDelete.moduleId);
+      toast({
+        title: "Module Deleted",
+        description: `"${moduleToDelete.title}" has been permanently deleted.`,
+      });
+      setModuleToDelete(null);
+    }
+    catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: error?.message || "There was an error deleting the module.",
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+  const handleCloneLesson = async (lessonId: string) => {
+    try {
+      await cloneLessonMutation.mutateAsync({ id: lessonId });
+      toast({
+        title: "Lesson Cloned",
+        description:
+          "A copy of the lesson has been created in the same module.",
+      });
+    } catch (error) {
+      console.error("Failed to clone lesson:", error);
+      toast({
+        variant: "destructive",
+        title: "Clone Failed",
+        description: "There was an error cloning the lesson.",
+      });
+    }
+  };
+
+  const handleSaveLessonAsTemplate = async (lessonId: string, lessonTitle?: string) => {
+    try {
+      await saveLessonAsTemplateMutation.mutateAsync({
+        lessonId,
+        name: lessonTitle || "New Lesson Template",
+        description: "",
+      });
+      toast({
+        title: "Template Saved!",
+        description: "The course has been saved as a new template.",
+      });
+    } catch (error) {
+      console.error("Failed to save lesson as template:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "There was an error saving the lesson as a template.",
+      });
+    }
+  };
+
+  const readFileAsDataURL = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleSheetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sheetState.type) return;
+    if (isSubmitting || isGenerating) return;
+    setIsSubmitting(true);
+
+    // 3. Add Validation Logic
+    if (newItemTitle.length > MAX_TITLE_LENGTH) {
+      toast({
+        variant: "destructive",
+        title: "Title is too long",
+        description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`,
+      });
+      return;
+    }
+
+    try {
+      switch (sheetState.type) {
+        case "add-module":
+          if (typeof templateIdParam === "string" && newItemTitle.trim()) {
+            await createModuleMutation.mutateAsync({
+              title: newItemTitle,
+              description: "",
+              templateId: templateIdParam as string,
+              orderIndex: modules.length,
+              status: "DRAFT",
+            } as any);
+            toast({
+              title: "Module Added",
+              description: `"${newItemTitle}" has been added.`,
+            });
+            closeSheet();
+          }
+          break;
+        case "edit-module":
+          if (sheetState.moduleId && newItemTitle.trim()) {
+            await updateModuleMutation.mutateAsync({
+              id: sheetState.moduleId,
+              payload: { title: newItemTitle } as any,
+            });
+            toast({
+              title: "Module Updated",
+              description: `The module has been renamed to "${newItemTitle}".`,
+            });
+            closeSheet();
+          }
+          break;
+        case "add-lesson":
+          if (sheetState.moduleId) {
+            if (lessonMode === "scratch") {
+              if (!newItemTitle.trim()) {
+                toast({
+                  variant: "destructive",
+                  title: "Title is required",
+                  description: "Please enter a title for your lesson.",
+                });
+                return;
+              }
+              const targetModule = modules.find((m) => m.id === sheetState.moduleId);
+              const nextIndex = targetModule ? targetModule.lessons.length : 0;
+              await createLessonMutation.mutateAsync({
+                title: newItemTitle,
+                description: "",
+                moduleId: sheetState.moduleId,
+                orderIndex: nextIndex,
+                status: "DRAFT",
+              } as any);
+              toast({
+                title: "Lesson Added",
+                description: `"${newItemTitle}" has been added from scratch.`,
+              });
+              closeSheet();
+            }
+          }
+          break;
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // --- Course Image Upload Handler with Validation ---
+  const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    setNewItemProfileImageFile(null);
+    setNewItemProfileImage(undefined);
+
+    if (file) {
+      // 1. Validation Check
+      if (!isImageFile(file)) {
+        toast({
+          variant: "destructive",
+          title: "Invalid File Type",
+          description:
+            "Please upload a supported image file (PNG, JPG, JPEG, SVG).",
+        });
+        // Reset file input value
+        e.target.value = "";
+        return;
+      }
+
+      // 2. Process valid file
+      setNewItemProfileImageFile(file);
+      readFileAsDataURL(file).then((dataUrl) => {
+        setNewItemProfileImage(dataUrl);
+      });
+    }
+  };
+  // ---------------------------------------------------
+
+  // const handleGenerateCourseImage = async () => {
+  //   if (!aiImagePrompt) {
+  //     toast({
+  //       variant: "destructive",
+  //       title: "Prompt Required",
+  //       description: "Please enter a prompt to generate an image.",
+  //     });
+  //     return;
+  //   }
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await generateImage({
+  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
+  //     });
+  //     setNewItemProfileImage(result.imageUrl);
+  //     // Since AI generates the image, we assume it's good, we clear the file object reference
+  //     setNewItemProfileImageFile(null);
+  //     toast({
+  //       title: "Image Generated!",
+  //       description: "The AI has generated a new image for you.",
+  //     });
+  //   } catch (error) {
+  //     console.error("AI image generation failed:", error);
+  //     toast({
+  //       variant: "destructive",
+  //       title: "AI Error",
+  //       description: "Failed to generate the image. Please try again.",
+  //     });
+  //   } finally {
+  //     setIsGenerating(false);
+  //   }
+  // };
+
+  const openSheet = (
+    type: SheetType,
+    context?: {
+      moduleId?: string;
+      title?: string;
+      description?: string;
+      profileImage?: string;
+      language?: string;
+    }
+  ) => {
+    setNewItemTitle(context?.title || "");
+    setNewItemDescription(context?.description || "");
+    setNewItemProfileImage(context?.profileImage || undefined);
+    setSheetState({
+      open: true,
+      type: type,
+      moduleId: context?.moduleId,
+      ...context,
+    });
+  };
+
+  const closeSheet = () => {
+    setSheetState({ open: false, type: null });
+    setNewItemTitle("");
+    setNewItemDescription("");
+    setNewItemProfileImage(undefined);
+    setNewItemProfileImageFile(null);
+    setUploadedFiles([]);
+    setLessonMode("scratch");
+    setAiImagePrompt("");
+    setSelectedTemplateId("none");
+  };
+
+  const getSheetInfo = () => {
+    switch (sheetState.type) {
+      case "add-module":
+        return {
+          title: "Add New Module",
+          description: "Create a new module to organize your lessons.",
+        };
+      case "edit-module":
+        return {
+          title: "Edit Module",
+          description: "Rename your existing module.",
+        };
+      case "add-lesson":
+        return {
+          title: "Add New Lesson",
+          description: "Create a new lesson within this module.",
+        };
+      default:
+        return { title: "", description: "" };
+    }
+  };
+
+  const sheetInfo = getSheetInfo();
+
+  if (loading) {
+    return (
+      <div className="container-fluid mx-auto p-4 md:p-8">
+        <Skeleton className="h-10 w-2/3 mb-2" />
+        <Skeleton className="h-5 w-full mb-8" />
+        <div className="space-y-4">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!apiTemplate) {
+    return (
+      <div className="container-fluid mx-auto p-4 md:p-8 text-center">
+        <h1 className="text-2xl font-bold">Course Not Found</h1>
+        <p className="text-muted-foreground">
+          The course you are looking for does not exist.
+        </p>
+      </div>
+    );
+  }
+
+  // Get the display name for the course language
+  const languageDisplayName = getLanguageDisplayName(
+    (apiTemplate as any)?.language
+  );
+  // const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+
+  return (
+    <div className="container-fluid mx-auto p-4 md:p-8">
+      <div className="mb-6">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/templates">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Templates
+          </Link>
+        </Button>
+      </div>
+
+      <Card className="mb-8">
+        <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
+          <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
+          <div>
+              <CardTitle className="text-3xl">
+                {(apiTemplate as any)?.name}
+              </CardTitle>
+              <CardDescription className="flex items-center gap-4">
+                <span>{(apiTemplate as any)?.description}</span>
+                {languageDisplayName && (
+                  // Use languageDisplayName here
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground border-l pl-4">
+                    <Globe className="h-4 w-4" />
+                    {languageDisplayName}
+                  </div>
+                )}
+              </CardDescription>
+            </div>
+          </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" asChild>
+                <Link href={`/templates/preview/course/${(apiTemplate as any)?.id}`} target="_blank" rel="noopener noreferrer">
+                  <Eye className="mr-2 h-4 w-4" />
+                  Preview Template
+                </Link>
+              </Button>
+            </div>
+        </CardHeader>
+      </Card>
+
+      <div className="flex flex-wrap md:flex-nowrap lg:flex-nowrap items-center justify-between gap-4 mb-4">
+        {/* MODIFIED: Added dynamic module count here */}
+        <h2 className="text-2xl font-bold flex items-center gap-2">
+          Template Content
+          <span className="text-lg font-normal text-muted-foreground">
+            ({modules.length} {modules.length === 1 ? "Module" : "Modules"})
+          </span>
+        </h2>
+        <Button onClick={() => openSheet("add-module")} variant={"secondary"}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          New Module
+        </Button>
+      </div>
+
+      <Accordion
+        type="multiple"
+        defaultValue={modules.map((m) => m.id)}
+        className="w-full space-y-4"
+      >
+        {modules.map((module) => (
+          <AccordionItem
+            value={module.id}
+            key={module.id}
+            className="border rounded-lg bg-card"
+          >
+            <div className="flex items-center w-full p-6">
+              <AccordionTrigger className="p-0 text-lg font-semibold hover:no-underline flex-1 text-left">
+                <span>{module.title}</span>
+              </AccordionTrigger>
+              <div className="flex items-center gap-2 ml-4">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openSheet("edit-module", {
+                      moduleId: module.id,
+                      title: module.title,
+                    });
+                  }}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className=""
+                onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+            <AccordionContent className="p-6 pt-0">
+              {module.lessons.length > 0 ? (
+                <ul className="space-y-2">
+                  {module.lessons.map((lesson) => (
+                    <li
+                      key={lesson.id}
+                      className="flex items-center justify-between rounded-md p-3 hover:bg-muted/50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <Link href={`/editor/${lesson.id}`}>
+                          <span className="font-medium cursor-pointer">
+                            {lesson.title}
+                          </span>
+                        </Link>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEditLesson(lesson.id)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                              onClick={() =>
+                                confirmDeleteLesson({
+                                  ...lesson,
+                                  moduleId: module.id,
+                                  blocks: [],
+                                } as Lesson)
+                              }
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground text-center p-4">
+                  No lessons in this module yet.
+                </p>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4"
+                onClick={() => openSheet("add-lesson", { moduleId: module.id })}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Lesson
+              </Button>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+
+      <AlertDialog
+        open={!!lessonToDelete}
+        onOpenChange={() => setLessonToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="text-destructive" /> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the lesson "{lessonToDelete?.title}".
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDeleteLesson}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Forever"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={!!moduleToDelete}
+        onOpenChange={() => setModuleToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="text-destructive" /> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the module "{moduleToDelete?.title}".
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDeleteModule}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Forever"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Sheet
+        open={sheetState.open}
+        onOpenChange={(open) => !open && closeSheet()}
+      >
+        <SheetContent className="sm:max-w-lg overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>{sheetInfo.title}</SheetTitle>
+            <SheetDescription>{sheetInfo.description}</SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSheetSubmit} className="grid gap-4 py-4">
+            {sheetState.type !== "add-lesson" && (
+              <div className="space-y-4">
+                <Label htmlFor="item-title">
+                  <span className="required">Title</span>
+                  {/* Edit Course / Add Module / Edit Module Title Counter */}
+                  <span
+                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                      }`}
+                  >
+                    {newItemTitle.length} / {MAX_TITLE_LENGTH}
+                  </span>
+                </Label>
+                <Input
+                  id="item-title"
+                  value={newItemTitle}
+                  onChange={(e) => setNewItemTitle(e.target.value)}
+                  placeholder={"Your module title"}
+                  maxLength={MAX_TITLE_LENGTH}
+                />
+              </div>
+            )}
+            {sheetState.type === "add-lesson" && (
+              <div className="space-y-6">
+                <RadioGroup
+                  value={lessonMode}
+                  onValueChange={(value: LessonCreationMode) =>
+                    setLessonMode(value as LessonCreationMode)
+                  }
+                >
+                  <Label className="font-medium">
+                    How would you like to create this lesson?
+                  </Label>
+                  <div className="flex items-center space-x-2 pt-2">
+                    <RadioGroupItem value="scratch" id="scratch" />
+                    <Label htmlFor="scratch">Create from scratch</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="template" id="template" disabled />
+                    <Label htmlFor="template" className="text-muted-foreground">
+                      Use a template
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="generate" id="generate" disabled />
+                    <Label htmlFor="generate" className="text-muted-foreground">
+                      Generate from document
+                    </Label>
+                  </div>
+                </RadioGroup>
+
+                {lessonMode === "scratch" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="lesson-title">
+                      Lesson Title <span className="text-destructive">*</span>
+                      <span
+                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                            ? "text-destructive"
+                            : "text-muted-foreground"
+                          }`}
+                      >
+                        {newItemTitle.length} / {MAX_TITLE_LENGTH}
+                      </span>
+                    </Label>
+                    <Input
+                      id="lesson-title"
+                      value={newItemTitle}
+                      onChange={(e) => setNewItemTitle(e.target.value)}
+                      placeholder="e.g., Understanding Your Audience"
+                      maxLength={MAX_TITLE_LENGTH}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" type="button" onClick={closeSheet}>
+                Cancel
+              </Button>
+              {/* Disable button if generating or title is too long */}
+              <Button
+                type="submit"
+                disabled={
+                  isSubmitting ||
+                  isGenerating ||
+                  newItemTitle.length > MAX_TITLE_LENGTH
+                }
+                variant={"secondary"}
+              >
+                {isGenerating
+                  ? "Generating..."
+                  : isSubmitting
+                    ? "Saving..."
+                    : sheetState.type?.startsWith("add")
+                      ? sheetState.type === "add-lesson" ? "Add Lesson" : "Add"
+                      : "Save Changes"}
+              </Button>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}

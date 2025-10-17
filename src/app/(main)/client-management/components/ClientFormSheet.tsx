@@ -40,7 +40,7 @@ const clientSchema = z.object({
     website: z
         .string()
         .url({ message: 'Website must be a valid URL' })
-        .optional()
+        .min(1, 'Website is required')
         .or(z.literal('').transform(() => undefined)),
     primaryContact: z.object({
         name: z.string().trim().min(1, 'Primary contact name is required'),
@@ -274,7 +274,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                     name="website"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Website</FormLabel>
+                                            <FormLabel className='required'>Website</FormLabel>
                                             <FormControl>
                                                 <Input {...field} id="org-website" placeholder="https://acme.com" />
                                             </FormControl>
@@ -283,6 +283,19 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                     )}
                                 />
                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                   <FormField
+                                        control={clientForm.control}
+                                        name="address"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Address</FormLabel>
+                                                <FormControl>
+                                                    <Textarea {...field} id="address" placeholder="123 Main St, Anytown, USA" maxLength={500} rows={3} />
+                                                </FormControl>
+                                                <FormMessage className='errorMsg' />
+                                            </FormItem>
+                                        )}
+                                    />
                                    <FormField
                                         control={clientForm.control}
                                         name="zipCode"
@@ -296,19 +309,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                             </FormItem>
                                         )}
                                     />
-                                    <FormField
-                                        control={clientForm.control}
-                                        name="address"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel>Address</FormLabel>
-                                                <FormControl>
-                                                    <Textarea {...field} id="address" placeholder="123 Main St, Anytown, USA" maxLength={500} rows={3} />
-                                                </FormControl>
-                                                <FormMessage className='errorMsg' />
-                                            </FormItem>
-                                        )}
-                                    />
+                                  
                                    
                                 </div>
                             </div>
