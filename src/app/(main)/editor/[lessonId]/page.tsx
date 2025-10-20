@@ -593,7 +593,12 @@ function SortableBlockItem({
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
               <div className="prose max-w-none pointer-events-none tinymce-readonly">
-                <TinyMCEEditor
+                <div
+                   className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                   style={{maxHeight: "200px", overflowY: "scroll"}}
+                  dangerouslySetInnerHTML={{ __html: block.content}}
+                />
+                {/* <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}
                   onEditorChange={(newValue) =>
@@ -614,8 +619,9 @@ function SortableBlockItem({
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; pointer-events: none; }',
                   }}
                   disabled
-                />
+                /> */}
               </div>
+              // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
             ) : (
               renderBlockPreview(block, loadingBlocks)
             )}
@@ -2420,7 +2426,7 @@ export default function EditorPage() {
         // React Query will refetch on mount due to hook settings; this ensures on client nav too
         (window as any).___rqForceRefetch?.(key);
       }
-    } catch {/* noop */}
+    } catch {/* noop */ }
   }, [lessonId]);
 
   const handleSave = async () => {
