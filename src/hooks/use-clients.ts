@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient, UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useInfiniteQuery, UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import {
   AdminClientsParams,
   AdminClientsResponse,
@@ -17,16 +17,37 @@ import {
   UpdateAdminClientResponse,
 } from "@/lib/clients";
 
-export function useAdminClients(params: AdminClientsParams): UseQueryResult<AdminClientsResponse, Error> {
-  const { q, plan, status } = params;
-  return useQuery({
-    queryKey: ["adminClients", { q: q || "", plan: plan || "all", status: status || "" }],
-    queryFn: () => getAdminClients({ q, plan, status }),
-    // Ensure fresh data after edits when navigating back to the list
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: "always",
+export function useAdminClientsInfinite(initialParams: Omit<AdminClientsParams, 'page'> & { size?: number } = {}) {
+  const size = initialParams.size ?? 12;
+  const q = initialParams.q ?? "";
+  const status = initialParams.status ?? "";
+  const plan = initialParams.plan ?? "";
+  const sortBy = initialParams.sortBy ?? "createdAt";
+  const sortDirection = initialParams.sortDirection ?? "desc";
+  
+  return useInfiniteQuery({
+    queryKey: ["adminClients", "infinite", { size, q, status, plan, sortBy, sortDirection }],
+    queryFn: async ({ pageParam = 0 }) => {
+      const page = Number(pageParam) || 0;
+      const { data, count } = await getAdminClients({ 
+        page, 
+        size, 
+        q, 
+        status, 
+        plan, 
+        sortBy, 
+        sortDirection 
+      });
+      return { items: data, total: count, page };
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      const loaded = allPages.reduce((acc, p) => acc + (p.items?.length ?? 0), 0);
+      const total = lastPage.total;
+      if (typeof total === 'number' && loaded >= total) return undefined;
+      const count = lastPage.items?.length ?? 0;
+      return count < size ? undefined : (lastPage.page + 1);
+    },
+    initialPageParam: 0,
   });
 }
 

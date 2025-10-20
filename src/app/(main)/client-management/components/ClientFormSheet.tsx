@@ -38,10 +38,20 @@ const clientSchema = z.object({
     zipCode: z.string().trim().min(1, 'Zip code is required').max(6, 'Max 6 characters')
       .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
     website: z
-        .string()
-        .url({ message: 'Website must be a valid URL' })
-        .min(1, 'Website is required')
-        .or(z.literal('').transform(() => undefined)),
+    .string()
+    .trim()
+    .min(1, { message: "Website is required" }) // first check if empty
+    .refine(
+      (val) => {
+        try {
+          new URL(val);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { message: "Website must be a valid URL" }
+    ),
     primaryContact: z.object({
         name: z.string().trim().min(1, 'Primary contact name is required'),
         email: z.string().trim().email('Primary contact email is invalid'),
@@ -276,7 +286,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                                         <FormItem>
                                             <FormLabel className='required'>Website</FormLabel>
                                             <FormControl>
-                                                <Input {...field} id="org-website" placeholder="https://acme.com" />
+                                                <Input {...field} id="website" placeholder="https://acme.com" />
                                             </FormControl>
                                             <FormMessage className='errorMsg' />
                                         </FormItem>
