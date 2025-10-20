@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useAdminClients } from '@/hooks/use-clients';
+import { useAdminClientsInfinite } from '@/hooks/use-clients';
 import { Tenant, User, Course } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -93,14 +93,18 @@ export default function ClientManagementPage() {
         }
     }, [isMobile]);
 
-    // TanStack Query: fetch clients from admin API
-    const { data: clientsResponse, isLoading, refetch: refetchClients } = useAdminClients({
+    // TanStack Query: fetch clients from admin API with infinite loading
+    const clientsInfinite = useAdminClientsInfinite({
         q: searchQuery.trim() || undefined,
         plan: selectedPlan !== 'all' ? selectedPlan : undefined,
+        size: 12,
     });
 
+    const isLoading = clientsInfinite.isLoading || clientsInfinite.isFetching && !clientsInfinite.data;
+
     const clients: ClientWithDetails[] = useMemo(() => {
-        const list = (clientsResponse?.data ?? []) as any[];
+        const pages = clientsInfinite.data?.pages ?? [];
+        const list = pages.flatMap(p => p.items || []) as any[];
         return list.map((c: any) => ({
             id: c.id || c.workspaceId || c.clientId,
             name: c.name || c.clientName || 'Unknown',
@@ -113,7 +117,7 @@ export default function ClientManagementPage() {
             users: Array.from({ length: Number(c.users || c.usersCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
             courses: Array.from({ length: Number(c.courses || c.coursesCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
         }));
-    }, [clientsResponse]);
+    }, [clientsInfinite.data]);
 
     const { filteredClients, uniquePlans } = useMemo(() => {
         const allPlans = new Set<string>();
@@ -125,7 +129,7 @@ export default function ClientManagementPage() {
             const searchMatch =
                 searchQuery.trim() === '' ||
                 client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                client.subdomain.toLowerCase().includes(searchQuery.toLowerCase());
+                (client.subdomain || '').toLowerCase().includes(searchQuery.toLowerCase());
 
             const planMatch = selectedPlan === 'all' || client.billingPlan === selectedPlan;
 
@@ -337,13 +341,27 @@ export default function ClientManagementPage() {
                     </Button>
                 </div>
             ) : (
-                view === 'grid' ? renderGrid() : renderTable()
+                <>
+                    {view === 'grid' ? renderGrid() : renderTable()}
+                    
+                    {clientsInfinite.hasNextPage && (
+                        <div className="flex justify-center mt-8">
+                            <Button
+                                variant="outline"
+                                onClick={() => clientsInfinite.fetchNextPage()}
+                                disabled={clientsInfinite.isFetchingNextPage}
+                            >
+                                {clientsInfinite.isFetchingNextPage ? 'Loading…' : 'Load More'}
+                            </Button>
+                        </div>
+                    )}
+                </>
             )}
 
             <ClientFormSheet
                 open={clientSheetState.open}
                 mode={'add'}
-                onOpenChange={(o) => { closeClientSheet(); if (!o) refetchClients(); }}
+                onOpenChange={(o) => { closeClientSheet(); if (!o) clientsInfinite.refetch(); }}
             />
         </div>
     );

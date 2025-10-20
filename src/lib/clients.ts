@@ -5,6 +5,10 @@ export type AdminClientsParams = {
   q?: string;
   status?: string;
   plan?: string;
+  page?: number;
+  size?: number;
+  sortBy?: string;
+  sortDirection?: string;
 };
 
 export type AdminClientSummary = {
@@ -21,6 +25,7 @@ export type AdminClientsResponse = {
   success?: boolean;
   message?: string;
   data: AdminClientSummary[];
+  count?: number;
 };
 
 export async function getAdminClients(params: AdminClientsParams = {}): Promise<AdminClientsResponse> {
@@ -28,6 +33,10 @@ export async function getAdminClients(params: AdminClientsParams = {}): Promise<
   if (params.q) search.set("q", params.q);
   if (params.status) search.set("status", params.status);
   if (params.plan) search.set("plan", params.plan);
+  if (typeof params.page === 'number') search.set("page", String(params.page));
+  if (typeof params.size === 'number') search.set("size", String(params.size));
+  if (params.sortBy) search.set("sortBy", params.sortBy);
+  if (params.sortDirection) search.set("sortDirection", params.sortDirection);
   const path = `/admin/clients${search.toString() ? `?${search.toString()}` : ""}`;
   return apiGet<AdminClientsResponse>(path);
 }
