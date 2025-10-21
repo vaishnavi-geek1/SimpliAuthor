@@ -35,10 +35,10 @@ export async function getTemplateModuleById(moduleId: string): Promise<TemplateM
   return (wrapper as any)?.data as TemplateModuleDto;
 }
 
-export async function createTemplateModule(payload: Omit<TemplateModuleDto, 'id'>): Promise<TemplateModuleDto> {
+export async function createTemplateModule(templateId: string, payload: Omit<TemplateModuleDto, 'id'>): Promise<TemplateModuleDto> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
-  return apiPost<TemplateModuleDto>('/course-templates/template-modules', payload);
+  return apiPost<TemplateModuleDto>(`/course-templates/${templateId}/modules`, payload);
 }
 
 export async function updateTemplateModule(id: string, payload: Partial<TemplateModuleDto>): Promise<TemplateModuleDto> {
@@ -52,5 +52,4 @@ export async function deleteTemplateModule(id: string): Promise<void> {
   if (!token) throw new Error('Not authenticated');
   await apiDelete<void>(`/course-templates/template-modules/${encodeURIComponent(id)}`);
 }
-
 

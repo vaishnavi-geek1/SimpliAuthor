@@ -228,7 +228,7 @@ export default function CourseDetailPage() {
   );
 
   const handleEditLesson = (lessonId: string) => {
-    router.push(`/editor/${lessonId}`);
+    router.push(`/templates/editor/${lessonId}`);
   };
 
   const confirmDeleteLesson = (lesson: any) => {
@@ -348,12 +348,15 @@ export default function CourseDetailPage() {
         case "add-module":
           if (typeof templateIdParam === "string" && newItemTitle.trim()) {
             await createModuleMutation.mutateAsync({
-              title: newItemTitle,
-              description: "",
               templateId: templateIdParam as string,
-              orderIndex: modules.length,
-              status: "DRAFT",
-            } as any);
+              payload: {
+                title: newItemTitle,
+                description: "",
+                templateId: templateIdParam as string,
+                orderIndex: modules.length,
+                status: "DRAFT",
+              }
+            });
             toast({
               title: "Module Added",
               description: `"${newItemTitle}" has been added.`,
@@ -388,12 +391,15 @@ export default function CourseDetailPage() {
               const targetModule = modules.find((m) => m.id === sheetState.moduleId);
               const nextIndex = targetModule ? targetModule.lessons.length : 0;
               await createLessonMutation.mutateAsync({
-                title: newItemTitle,
-                description: "",
                 moduleId: sheetState.moduleId,
-                orderIndex: nextIndex,
-                status: "DRAFT",
-              } as any);
+                payload: {
+                  title: newItemTitle,
+                  description: "",
+                  moduleId: sheetState.moduleId,
+                  orderIndex: nextIndex,
+                  status: "DRAFT",
+                }
+              });
               toast({
                 title: "Lesson Added",
                 description: `"${newItemTitle}" has been added from scratch.`,
@@ -664,7 +670,7 @@ export default function CourseDetailPage() {
                     >
                       <div className="flex items-center gap-3">
                         <FileText className="h-5 w-5 text-muted-foreground" />
-                        <Link href={`/editor/${lesson.id}`}>
+                        <Link href={`/templates/editor/${lesson.id}`}>
                           <span className="font-medium cursor-pointer">
                             {lesson.title}
                           </span>

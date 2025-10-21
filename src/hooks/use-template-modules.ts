@@ -7,6 +7,7 @@ import {
   updateTemplateModule,
   deleteTemplateModule,
   type TemplateModuleDto,
+  getTemplateModuleById,
 } from "@/store/feature/api/templateModules";
 
 const TEMPLATE_MODULES_KEY = ["template-modules"] as const;
@@ -23,7 +24,8 @@ export function useCreateTemplateModule() {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: ["template-modules", "create"],
-    mutationFn: (payload: Omit<TemplateModuleDto, "id">) => createTemplateModule(payload),
+    mutationFn: ({ templateId, payload }: { templateId: string; payload: Omit<TemplateModuleDto, "id"> }) => 
+      createTemplateModule(templateId, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_MODULES_KEY });
     },
@@ -50,6 +52,13 @@ export function useDeleteTemplateModule() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_MODULES_KEY });
     },
+  });
+}
+export function useTemplateModuleById(moduleId: string | undefined) {
+  return useQuery({
+    queryKey: [...TEMPLATE_MODULES_KEY, "single", moduleId],
+    queryFn: () => (moduleId ? getTemplateModuleById(moduleId) : Promise.resolve(null as TemplateModuleDto | null)),
+    enabled: Boolean(moduleId),
   });
 }
 

@@ -6,6 +6,7 @@ import {
   createTemplateLesson,
   deleteTemplateLesson,
   type TemplateLessonDto,
+  getTemplateLessonById,
 } from "@/store/feature/api/templateLessons";
 
 const TEMPLATE_LESSONS_KEY = ["template-lessons"] as const;
@@ -22,7 +23,8 @@ export function useCreateTemplateLesson() {
   const qc = useQueryClient();
   return useMutation({
     mutationKey: ["template-lessons", "create"],
-    mutationFn: (payload: Omit<TemplateLessonDto, "id">) => createTemplateLesson(payload),
+    mutationFn: ({ moduleId, payload }: { moduleId: string; payload: Omit<TemplateLessonDto, "id"> }) => 
+      createTemplateLesson(moduleId, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: TEMPLATE_LESSONS_KEY });
     },
@@ -48,6 +50,13 @@ export function useTemplateLessonsByModules(moduleIds: string[]) {
       queryFn: () => getTemplateLessonsByModuleId(id),
       enabled: Boolean(id),
     })),
+  });
+}
+export function useTemplateLessonById(id: string | undefined) {
+  return useQuery({
+    queryKey: [...TEMPLATE_LESSONS_KEY, "byId", id],
+    queryFn: () => (id ? getTemplateLessonById(id) : Promise.resolve(null as any)),
+    enabled: Boolean(id),
   });
 }
 
