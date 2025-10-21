@@ -27,7 +27,7 @@ import { useExportCourse } from '@/hooks/use-scorm';
 
 // NOTE: This BlockRenderer is duplicated from the lesson preview page.
 // In a real app, this would be a shared component.
-function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
+function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<string> }) {
     switch (block.type) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
@@ -46,7 +46,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                             readonly: false,
                             plugins: ['autolink', 'lists'],
                             toolbar: false,
-                            content_style:
+                            contentJson_style:
                                 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
                         }}
                     />
@@ -55,29 +55,29 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
         case 'heading-text':
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <h2 className="text-3xl font-bold mb-2">{block.content.heading}</h2>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <h2 className="text-3xl font-bold mb-2">{block.contentJson.heading}</h2>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                 </div>
             );
         case 'quote':
             return (
                 <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <p className="text-base">{block.content.text}</p>
+                    <p className="text-base">{block.contentJson.text}</p>
                 </div>
             );
         case 'two-column-text':
             return (
                 <div className="grid md:grid-cols-2 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column2}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column1}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column2}</p>
                 </div>
             );
         case 'three-column-text':
             return (
                 <div className="grid md:grid-cols-3 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column2}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column3}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column1}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column2}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column3}</p>
                 </div>
             );
         case 'summary':
@@ -88,7 +88,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                 </div>
             );
         case 'image': {
-            const isLoading = loadingIds.has(block.id);
+            const isLoading = loadingIds?.has(block.id);
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
@@ -109,7 +109,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
         case 'two-column-image':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
+                    {block.contentJson.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
@@ -123,7 +123,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
         case 'three-column-image':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
+                    {block.contentJson.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
@@ -138,22 +138,22 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        {block.contentJson.image?.url ? (
+                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                 </div>
             );
         case 'text-image-bottom':
             return (
                 <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        {block.contentJson.image?.url ? (
+                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
@@ -164,22 +164,22 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        {block.contentJson.image?.url ? (
+                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                 </div>
             );
         case 'text-image-left':
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                        {block.contentJson.image?.url ? (
+                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
@@ -187,7 +187,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                 </div>
             );
         case 'video': {
-            const isLoading = loadingIds.has(block.id);
+            const isLoading = loadingIds?.has(block.id);
             return (
                 <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
@@ -208,7 +208,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.videos.map((vid: { url: string }, i: number) => (
+                    {block.contentJson.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
@@ -218,7 +218,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
         case 'three-column-video':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.videos.map((vid: { url: string }, i: number) => (
+                    {block.contentJson.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
@@ -229,17 +229,17 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                 </div>
             );
         case 'text-video-bottom':
             return (
                 <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
@@ -247,17 +247,17 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                 </div>
             );
         case 'text-video-left':
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
@@ -459,33 +459,124 @@ export default function CoursePreviewPage() {
                 id: String(l.id),
                 moduleId: String(l.moduleId),
                 title: String(l.title || ''),
-                blocks: Array.isArray(l.blocks) ? (l.blocks as Block[]) : [],
+                 blocks: Array.isArray(l.blocks)
+                ? l.blocks.map((b: any) => {
+                    let parsed: any = b?.contentJson;
+                    if (typeof parsed === 'string') {
+                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+                    }
+                    switch (b.type) {
+                        case 'TITLE':
+                            return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                        case 'TEXT':
+                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                        case 'SUMMARY':
+                            return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                        case 'IMAGE':
+                            return { id: b.id, type: 'image', content: { url: '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                        case 'VIDEO':
+                            return { id: b.id, type: 'video', content: { url: '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                        case 'QUIZ': {
+                            let questions: any[] = [];
+                            if (Array.isArray(parsed)) {
+                                questions = parsed.map((q: any, idx: number) => ({
+                                    id: q.id || `q-${b.id}-${idx}`,
+                                    question: q.question || '',
+                                    options: q.options || [],
+                                    answer: q.correctAnswer ?? q.answer ?? '',
+                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                }));
+                            } else if (parsed && typeof parsed === 'object') {
+                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
+                            }
+                            return { id: b.id, type: 'quiz', content: questions } as Block;
+                        }
+                        default:
+                            return { id: b.id, type: 'text', content: '' } as Block;
+                    }
+                })
+                : [],
             }))
         }));
         settemplateInfo({ template, modules });
     }, [templateData]);
 
-    
+    // Handle loading states for images and videos
+    useEffect(() => {
+        if (!templateInfo) return;
+        
+        
+        const processBlocks = async () => {
+            let changed = false;
+            const updatedModules: TemplateModule[] = [];
+            
+            for (const module of templateInfo.modules) {
+                const updatedLessons = [];
+                
+                for (const lesson of module.lessons) {
+                    const updatedBlocks = [];
+                    
+                    for (const block of lesson.blocks) {
+                        let updatedBlock = { ...block };
+                        
+                        if (block.type === 'image') {
+                            const fid = block?.content?.fileId;
+                           
+                            if (fid && !block?.content?.url) {
+                                try {
+                                 
+                                    setLoadingIds(prev => new Set(prev).add(block.id));
+                                    const obj = await getFileObjectUrl(String(fid));
+                                 
+                                    updatedBlock.content = { ...(block.content || {}), url: obj };
+                                    changed = true;
+                                } catch (error) {
+                                    console.error('Error fetching image file:', error);
+                                } finally {
+                                    setLoadingIds(prev => {
+                                        const next = new Set(prev);
+                                        next.delete(block.id);
+                                        return next;
+                                    });
+                                }
+                            }
+                        }
+                        
+                        if (block.type === 'video') {
+                            const fid = block?.content?.fileId;
+                            if (fid && !block?.content?.url) {
+                                try {
+                                    setLoadingIds(prev => new Set(prev).add(block.id));
+                                    const obj = await getFileObjectUrl(String(fid));
+                                    updatedBlock.content = { ...(block.content || {}), url: obj };
+                                    changed = true;
+                                } catch { } finally {
+                                    setLoadingIds(prev => {
+                                        const next = new Set(prev);
+                                        next.delete(block.id);
+                                        return next;
+                                    });
+                                }
+                            }
+                        }
+                        
+                        updatedBlocks.push(updatedBlock);
+                    }
+                    
+                    updatedLessons.push({ ...lesson, blocks: updatedBlocks });
+                }
+                
+                updatedModules.push({ ...module, lessons: updatedLessons });
+            }
+            
+            if (changed) {
+                settemplateInfo(prev => prev ? { ...prev, modules: updatedModules } : null);
+            }
+        };
+        
+        processBlocks();
+    }, [templateInfo]);
 
-    // const handleDownloadScorm = async (version: '1.2' | '2004') => {
-    //     try {
-
-    //         const exportType = version === '1.2' ? 'SCORM_1.2' : 'SCORM_2004';
-    //         const blob = await exportCourseMutation.mutateAsync({ templateId: templateId as string, exportType });
-    //         const url = window.URL.createObjectURL(blob);
-    //         const a = document.createElement('a');
-    //         const filename = `course-${templateId}-scorm-${version}.zip`;
-    //         a.href = url;
-    //         a.download = filename;
-    //         document.body.appendChild(a);
-    //         a.click();
-    //         a.remove();
-    //         window.URL.revokeObjectURL(url);
-    //         toast({ title: 'SCORM export ready', description: `Downloaded SCORM ${version}` });
-    //     } catch (e: any) {
-    //         toast({ variant: 'destructive', title: 'SCORM export failed', description: e?.message || 'Unable to export SCORM' });
-    //     }
-    // };
 
     const handleDownloadXapi = async () => {
         if (!templateInfo) return;
@@ -590,13 +681,13 @@ export default function CoursePreviewPage() {
                     </nav>
                 </div>
                 <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
-                    <Button asChild variant="secondary" size="sm">
+                    <Button asChild variant="outline" size="sm">
                         <Link href={`/templates/${templateInfo.template.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Template Details
                         </Link>
                     </Button>
-                    <TooltipProvider>
+                    {/* <TooltipProvider>
                         <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-3">
                             <div className="flex items-center">
                                 <Select onValueChange={(v) => handleDownloadXapi()} disabled>
@@ -642,7 +733,7 @@ export default function CoursePreviewPage() {
                                 <TooltipContent side="bottom">Coming soon</TooltipContent>
                             </Tooltip>
                         </div>
-                    </TooltipProvider>
+                    </TooltipProvider> */}
                 </div>
             </header>
             <div className="container px-4 mx-auto flex gap-8">
@@ -728,7 +819,7 @@ export default function CoursePreviewPage() {
                         </section>
                     ))}
 
-                    {/* Sticky Footer Navigation inside content column */}
+                    {/* Sticky Footer Navigation inside contentJson column */}
                     {(() => {
                         const lessonsFlat = templateInfo.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ id: l.id, moduleIndex: mi, lessonIndex: li })));
                         const currentIdx = (() => {

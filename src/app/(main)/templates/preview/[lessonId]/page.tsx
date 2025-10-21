@@ -5,8 +5,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Lesson, Block, QuizQuestion, Course, Module, QuizQuestionType } from '@/types/course';
-import { getBlocksByLesson, type ServerBlock } from '@/store/feature/api/blocks';
-import { getLessonById } from '@/store/feature/api/lessons';
+import { getTemplateBlocksByLesson } from '@/store/feature/api/templateLessons';
+import { getTemplateLessonById } from '@/store/feature/api/templateLessons';
 import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -463,10 +463,10 @@ export default function PreviewPage() {
                 //     }
                 // }
 
-                const meta = await getLessonById(lessonId);
-                const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 10, sortBy: 'orderIndex', sortDir: 'asc' });
+                const meta = await getTemplateLessonById(lessonId);
+                const serverBlocks = await getTemplateBlocksByLesson(lessonId, { page: 0, size: 100 });
                 const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
-                    let parsed: any = b?.content;
+                    let parsed: any = b?.contentJson;
                     if (typeof parsed === 'string') {
                         try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
                     }
@@ -507,7 +507,7 @@ export default function PreviewPage() {
                     }
                 });
                 const lesson: Lesson = { id: lessonId, moduleId: meta?.moduleId || 'unknown', title: meta?.title || '', blocks: normalizedBlocks } as any;
-                const module = { id: meta?.moduleId || 'unknown', courseId: meta?.courseId || 'unknown', title: '', lessons: [] } as Module;
+                const module = { id: meta?.moduleId || 'unknown', courseId: meta?.courseId || 'unknown', title: '', lessons: [] } as any;
                 const course = { id: meta?.courseId || 'unknown', title: '' } as any as Course;
                 setLessonInfo({ lesson, module, course });
 
@@ -626,12 +626,12 @@ export default function PreviewPage() {
             <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="max-w-4xl mx-auto p-4 sm:px-6 md:px-8 flex items-center justify-between">
                     <Button asChild variant="outline" size="sm">
-                        <Link href={`/editor/${lessonInfo.lesson.id}`}>
+                        <Link href={`/templates/editor/${lessonInfo.lesson.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Editor
                         </Link>
                     </Button>
-                    <TooltipProvider>
+                    {/* <TooltipProvider>
                         <div className="flex items-center gap-2">
                             <Tooltip >
                                 <TooltipTrigger asChild>
@@ -667,7 +667,7 @@ export default function PreviewPage() {
                                 <TooltipContent side="bottom">Coming soon</TooltipContent>
                             </Tooltip>
                         </div>
-                    </TooltipProvider>
+                    </TooltipProvider> */}
                 </div>
             </header>
             <main className="max-w-4xl mx-auto p-4 sm:p-6 md:p-8">

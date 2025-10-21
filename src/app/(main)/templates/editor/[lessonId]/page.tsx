@@ -94,10 +94,8 @@ import {
   useBlocksByLesson,
   useSaveBlocks,
   useUpdateBlocks,
-} from "@/hooks/use-blocks";
-import { useLessonById } from "@/hooks/use-lessons";
-import { ServerBlock } from "@/store/feature/api/blocks";
-import { deleteBlock } from "@/store/feature/api/blocks";
+} from "@/hooks/use-template-blocks";
+import { useTemplateLessonById } from "@/hooks/use-template-lessons";
 
 import { uploadFile } from "@/store/feature/api/files";
 import { getFileObjectUrl } from "@/store/feature/api/files";
@@ -111,8 +109,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useModuleById } from "@/hooks/use-modules";
-import { useCourseById } from "@/hooks/use-courses";
+import { useTemplateModuleById } from "@/hooks/use-template-modules";
+import { useTemplateById } from "@/hooks/use-templates";
+import { deleteTemplateBlock } from "@/store/feature/api/templateLessons";
 const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
   text: Type,
@@ -200,6 +199,7 @@ function renderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
           </div>
         );
       }
+      console.log(block.content);
       return block?.content?.url ? (
         <Image
           src={block.content.url}
@@ -593,7 +593,12 @@ function SortableBlockItem({
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
               <div className="prose max-w-none pointer-events-none tinymce-readonly">
-                <TinyMCEEditor
+                 <div
+                   className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                   style={{maxHeight: "200px", overflowY: "scroll"}}
+                  dangerouslySetInnerHTML={{ __html: block.content}}
+                />
+                {/* <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}
                   onEditorChange={(newValue) =>
@@ -614,7 +619,7 @@ function SortableBlockItem({
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; pointer-events: none; }',
                   }}
                   disabled
-                />
+                /> */}
               </div>
             ) : (
               renderBlockPreview(block, loadingBlocks)
@@ -1054,6 +1059,7 @@ function BlockEditor({
           ...newContent,
           url: previewUrl,
           fileId: uploaded.fileId,
+          alt: newContent.alt || "Alt text for the image",
         };
       }
       onBlockUpdate({ ...block, content: newContent });
@@ -2092,7 +2098,6 @@ export default function EditorPage() {
   const router = useRouter();
   const { lessonId } = params;
   const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [courseId, setCourseId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -2104,7 +2109,7 @@ export default function EditorPage() {
   );
   const saveBlocksMutation = useSaveBlocks();
   const updateBlocksMutation = useUpdateBlocks();
-  const { data: lessonMeta } = useLessonById(
+  const { data: lessonMeta } = useTemplateLessonById(
     typeof lessonId === "string" ? (lessonId as string) : undefined
   );
   const isSaving = Boolean(
@@ -2124,12 +2129,12 @@ export default function EditorPage() {
     data: module,
     isLoading: moduleLoading,
     error: moduleError,
-  } = useModuleById(lessonMeta?.moduleId as string);
+  } = useTemplateModuleById(lessonMeta?.moduleId as string);
   const {
     data: course,
     isLoading: courseLoading,
     error: courseError,
-  } = useCourseById(module?.courseId as string);
+  } = useTemplateById(module?.templateId as string);
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -2428,41 +2433,44 @@ export default function EditorPage() {
     if (!lesson) return;
     try {
       // Map editor blocks to server payload schema
-      const makeBlockPayload = (b: any, orderIndex: number) => {
+      const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
+        const orderKey = isUpdate ? 'order' : 'orderIndex';
+        const basePayload = {
+          id: b.serverId,
+          [orderKey]: orderIndex,
+        };
+
         switch (b.type) {
           case "title":
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "TITLE",
               content: { text: String(b.content) },
-              orderIndex,
             };
           case "text":
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "TEXT",
               content: { text: String(b.content) },
-              orderIndex,
             };
           case "image":
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "IMAGE",
               content: {
                 altText: b.content?.alt || "Alt text for the image",
                 fileId: b.content?.fileId,
+                url: b.content?.url, // Include URL for reference
               },
-              orderIndex,
             } as any;
           case "video":
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "VIDEO",
               content: {
                 title: b.content?.title || "",
                 fileId: b.content?.fileId,
               },
-              orderIndex,
             };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
@@ -2473,35 +2481,33 @@ export default function EditorPage() {
               // questionType: q?.questionType || 'single-choice',
             }));
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "QUIZ",
               content: payloadArray,
-              orderIndex,
               status: "ACTIVE",
             } as any;
           }
           case "summary":
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "SUMMARY",
               content: { text: b.content?.summary || "" },
-              orderIndex,
             };
           default:
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "TEXT",
               content: { text: "" },
-              orderIndex,
             };
         }
       };
-      const allPayload = lesson.blocks.map((b: any, idx) =>
-        makeBlockPayload(b, idx + 1)
-      );
-      const updatePayload = allPayload.filter((p) => Boolean(p.id));
-      const createPayload = allPayload
-        .filter((p) => !p.id)
+      const updatePayload = lesson.blocks
+        .filter((b: any) => Boolean(b.serverId))
+        .map((b: any, idx) => makeBlockPayload(b, idx + 1, true));
+      
+      const createPayload = lesson.blocks
+        .filter((b: any) => !b.serverId)
+        .map((b: any, idx) => makeBlockPayload(b, idx + 1, false))
         .map(({ id, ...rest }) => rest) as any[];
 
       if (updatePayload.length > 0) {
@@ -2530,35 +2536,8 @@ export default function EditorPage() {
       });
     } finally {
       setTimeout(() => {
-        window.open(`/preview/${lesson.id}`, "_blank");
-      }, 3000);
-    }
-  };
-
-  const handlePreview = async () => {
-    if (!lesson) return;
-    try {
-      const localLesson = { ...lesson } as Lesson;
-      const module = {
-        id: (lessonMeta as any)?.moduleId || "unknown",
-        courseId: (lessonMeta as any)?.courseId || "unknown",
-        title: "",
-        lessons: [],
-      } as any;
-      const course = {
-        id: (lessonMeta as any)?.courseId || "unknown",
-        title: "",
-      } as any;
-      const payload = { lesson: localLesson, module, course };
-      sessionStorage.setItem(
-        `preview:${localLesson.id}`,
-        JSON.stringify(payload)
-      );
-      window.open(`/preview/${localLesson.id}?local=1`, "_blank");
-    } catch {
-      // Fallback to save if storage fails
-      await handleSave();
-      window.open(`/preview/${lesson.id}`, "_blank");
+        window.open(`/templates/preview/${lesson.id}`, "_blank");
+      }, 4000);
     }
   };
 
@@ -2830,7 +2809,7 @@ export default function EditorPage() {
     try {
       // If block has serverId (already saved), call delete API
       if (blockToDelete.serverId) {
-        await deleteBlock(blockToDelete.serverId);
+        await deleteTemplateBlock(blockToDelete.serverId);
         toast({
           title: "Block Deleted",
           description: "The block has been deleted from the server.",
@@ -2904,7 +2883,7 @@ export default function EditorPage() {
 
   const selectedBlock =
     lesson?.blocks.find((b) => b.id === selectedBlockId) || null;
-
+console.log(course);
   if (loading || blocksLoading) {
     return (
       <div className="p-8">
@@ -2926,20 +2905,20 @@ export default function EditorPage() {
       <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
         <div className="flex-1 container mx-auto p-4 flex items-center">
           <nav className="text-sm text-muted-foreground flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-            <Link href="/courses" className="hover:underline text-foreground">
-              Courses
+            <Link href="/templates" className="hover:underline text-foreground">
+              Templates
             </Link>
             {course &&
               typeof course === "object" &&
               "id" in course &&
-              "title" in course && (
+              "name" in course && (
                 <>
                   <span>›</span>
                   <a
-                    href={`/courses/${course?.id}`}
-                    className="hover:underline"
+                    href={`/templates/${course?.id}`}
+                    className="hover:underline inline-block max-w-[150px] truncate align-middle"
                   >
-                    {course.title || "Loading..."}
+                    {(course as any)?.name || "Loading..."}
                   </a>
                 </>
               )}
@@ -2957,11 +2936,11 @@ export default function EditorPage() {
               asChild
               variant="outline"
               size="sm"
-              disabled={!lessonMeta?.courseId}
+              disabled={!lessonMeta?.templateId}
             >
-              <Link href={`/courses/${course?.id}`}>
+              <Link href={`/templates/${course?.id}`}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Course
+                Back to Templates
               </Link>
             </Button>
             <h1 className="text-xl font-bold">

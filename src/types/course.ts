@@ -38,7 +38,8 @@ export interface Block {
   id:string;
   type: BlockType;
   content: any;
-  moduleId?: string; // Add this to associate with a module for AI context
+  moduleId?: string;
+  contentJson?: any; // Add this to associate with a module for AI context
 }
 
 export interface Lesson {

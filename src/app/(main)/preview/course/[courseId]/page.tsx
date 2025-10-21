@@ -694,7 +694,7 @@ export default function CoursePreviewPage() {
                     </nav>
                 </div>
                 <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
-                    <Button asChild variant="secondary" size="sm">
+                    <Button asChild variant="outline" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
