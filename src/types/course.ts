@@ -100,6 +100,7 @@ export interface Template {
   blocks?: Omit<Block, 'id'>[];
   // For 'course' type
   modules?: TemplateModule[];
+  blockCount?: number;
 }
 
 export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR';
