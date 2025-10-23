@@ -9,10 +9,12 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { UploadCloud, Sparkles, ImageIcon, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateCourseMultipart } from "@/hooks/use-courses";
+import { useCreateCourseMultipart, useCreateCourseFromTemplateMultipart } from "@/hooks/use-courses";
+import { useTemplates } from "@/hooks/use-templates";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const MAX_TITLE_LENGTH = 255;
 const MAX_DESC_LENGTH = 2000;
@@ -20,6 +22,7 @@ const MAX_DESC_LENGTH = 2000;
 const createCourseSchema = z.object({
   title: z.string().min(1, "Title is required").max(MAX_TITLE_LENGTH, `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`),
   description: z.string().min(1, "Description is required").max(MAX_DESC_LENGTH, `Description cannot exceed ${MAX_DESC_LENGTH} characters.`),
+  templateId: z.string().optional(),
 });
 
 type CreateCourseForm = z.infer<typeof createCourseSchema>;
@@ -40,6 +43,8 @@ export default function CreateCourses({
   const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
   const createCourseMultipartMutation = useCreateCourseMultipart();
+  const createCourseFromTemplateMutation = useCreateCourseFromTemplateMultipart();
+  const { data: templatesData, isLoading: templatesLoading } = useTemplates({ size: 100 });
 
   const {
     register,
@@ -50,11 +55,12 @@ export default function CreateCourses({
     watch,
   } = useForm<CreateCourseForm>({
     resolver: zodResolver(createCourseSchema),
-    defaultValues: { title: "", description: "" },
+    defaultValues: { title: "", description: "", templateId: "scratch" },
   });
 
   const title = watch("title");
   const description = watch("description");
+  const templateId = watch("templateId");
 
   // File validation utility
   const isImageFile = (file: File): boolean => {
@@ -99,14 +105,27 @@ export default function CreateCourses({
       return;
     }
     try {
-      await createCourseMultipartMutation.mutateAsync({
+      const basePayload = {
         title: data.title,
         description: data.description,
         language: "en",
-        status: "ACTIVE",
         ...(profileImageFileRef.current ? { profileImageFile: profileImageFileRef.current } : {}),
-      });
-      toast({ title: "Course Created", description: `"${data.title}" has been created.` });
+      };
+
+      // Check if a template is selected
+      if (data.templateId && data.templateId !== "scratch") {
+        // Create course from template
+        await createCourseFromTemplateMutation.mutateAsync({
+          ...basePayload,
+          templateId: data.templateId,
+        });
+        toast({ title: "Course Created", description: `"${data.title}" has been created from template.` });
+      } else {
+        // Create course from scratch
+        await createCourseMultipartMutation.mutateAsync({...basePayload, status: "ACTIVE"});
+        toast({ title: "Course Created", description: `"${data.title}" has been created.` });
+      }
+      
       if (onCourseCreated) onCourseCreated();
       onOpenChange(false);
       reset();
@@ -179,6 +198,28 @@ export default function CreateCourses({
               <p className="mt-1 text-sm text-red-600">{errors.description.message}</p>
             )}
           </div>
+          <div className="grid items-center gap-2">
+            <Label htmlFor="course-template">Course Template</Label>
+            <Select
+              value={templateId || "scratch"}
+              onValueChange={(value) => setValue("templateId", value)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Select a template" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="scratch">Start from scratch</SelectItem>
+                {templatesData?.items?.map((template) => (
+                  <SelectItem key={template.id} value={template.id}>
+                    {template.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {templatesLoading && (
+              <p className="text-sm text-muted-foreground">Loading templates...</p>
+            )}
+          </div>
           <div className="space-y-2">
             <Label>Course Image</Label>
             <div className="flex items-center gap-4">
@@ -243,9 +284,9 @@ export default function CreateCourses({
             </Button>
             <Button
               type="submit"
-              disabled={createCourseMultipartMutation.isPending || isSubmitting}
+              disabled={createCourseMultipartMutation.isPending || createCourseFromTemplateMutation.isPending || isSubmitting}
             >
-              {createCourseMultipartMutation.isPending || isSubmitting ? (
+              {createCourseMultipartMutation.isPending || createCourseFromTemplateMutation.isPending || isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin h-4 w-4 mr-2" />
                   Creating...

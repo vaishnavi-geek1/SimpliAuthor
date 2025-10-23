@@ -124,6 +124,15 @@ export type CreateCourseArgs = {
   profileImageFile?: File | null;
 };
 
+export type CreateCourseFromTemplateArgs = {
+  title: string;
+  description?: string;
+  language?: string; // e.g., 'en'
+  status?: string; // default ACTIVE
+  profileImageFile?: File | null;
+  templateId: string;
+};
+
 export async function createCourseMultipart(args: CreateCourseArgs): Promise<CourseDto | void> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
@@ -138,6 +147,35 @@ export async function createCourseMultipart(args: CreateCourseArgs): Promise<Cou
   }
 
   const res = await fetch(`${API_BASE_URL}/api/courses`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+
+  return res.json();
+}
+
+export async function createCourseFromTemplateMultipart(args: CreateCourseFromTemplateArgs): Promise<CourseDto | void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const form = new FormData();
+  form.append('title', args.title);
+  form.append('description', args.description ?? '');
+  form.append('language', args.language ?? 'en');
+  form.append('templateId', args.templateId);
+  if (args.profileImageFile) {
+    form.append('profileImage', args.profileImageFile);
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/courses/from-template`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

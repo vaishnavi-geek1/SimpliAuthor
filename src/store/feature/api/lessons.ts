@@ -76,7 +76,11 @@ export async function createLessonFromTemplateApi(payload: { moduleId: string; t
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/from-template`, payload);
+  // Use the API endpoint from the documentation: /lesson-templates/{templateLessonId}/create
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lesson-templates/${encodeURIComponent(payload.templateId)}/create`, {
+    moduleId: payload.moduleId,
+    title: payload.title || '',
+  });
   return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
 }
 
