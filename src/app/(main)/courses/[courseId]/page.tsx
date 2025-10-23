@@ -103,6 +103,7 @@ import {
   useDeleteLesson,
   useCloneLesson,
   useSaveLessonAsTemplate,
+  useLessonTemplates,
 } from "@/hooks/use-lessons";
 import {
   Tooltip,
@@ -169,7 +170,7 @@ export default function CourseDetailPage() {
   const [user] = useCookie<User | null>("userData", null);
 
   // Course comes from API; modules are derived via useMemo
-  const lessonTemplates: Template[] = [];
+  const { data: lessonTemplates = [] } = useLessonTemplates();
   const [lessonToDelete, setLessonToDelete] = useState<any>(null);
   const [moduleToDelete, setModuleToDelete] = useState<any>(null);
   const [sheetState, setSheetState] = useState<SheetState>({
@@ -413,7 +414,7 @@ export default function CourseDetailPage() {
               } catch { }
               closeSheet();
             } else if (lessonMode === "template") {
-              if (selectedTemplateId === "none") {
+              if (!selectedTemplateId || selectedTemplateId === "none") {
                 toast({
                   variant: "destructive",
                   title: "No Template Selected",
@@ -1132,7 +1133,7 @@ export default function CourseDetailPage() {
                     <Label htmlFor="scratch">Create from scratch</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="template" id="template" disabled />
+                    <RadioGroupItem value="template" id="template" />
                     <Label htmlFor="template" className="text-muted-foreground">
                       Use a template
                     </Label>
@@ -1172,7 +1173,9 @@ export default function CourseDetailPage() {
                 {lessonMode === "template" && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="lesson-template">Lesson Template</Label>
+                      <Label htmlFor="lesson-template">
+                        Lesson Template <span className="text-destructive">*</span>
+                      </Label>
                       <Select
                         value={selectedTemplateId}
                         onValueChange={setSelectedTemplateId}
@@ -1186,7 +1189,7 @@ export default function CourseDetailPage() {
                           </SelectItem>
                           {lessonTemplates.map((template) => (
                             <SelectItem key={template.id} value={template.id}>
-                              {template.name}
+                              {template.title}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -1255,7 +1258,8 @@ export default function CourseDetailPage() {
                 disabled={
                   isSubmitting ||
                   isGenerating ||
-                  newItemTitle.length > MAX_TITLE_LENGTH
+                  newItemTitle.length > MAX_TITLE_LENGTH ||
+                  (lessonMode === "template" && (!selectedTemplateId || selectedTemplateId === "none"))
                 }
                 variant={"secondary"}
               >

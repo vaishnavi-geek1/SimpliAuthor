@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs } from "@/store/feature/api/courses";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs } from "@/store/feature/api/courses";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -58,6 +58,17 @@ export function useCreateCourseMultipart() {
   return useMutation({
     mutationKey: ["courses", "create", "multipart"],
     mutationFn: createCourseMultipart,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
+export function useCreateCourseFromTemplateMultipart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "create", "from-template", "multipart"],
+    mutationFn: createCourseFromTemplateMultipart,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COURSES_KEY });
     },
