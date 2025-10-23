@@ -553,9 +553,9 @@ export function CourseExplorer() {
               ))}
             {isPresent("user-management") &&
               (isVisible("user-management") ? (
-                <Link href="/user-management">
+                <Link href="/admin/user-management">
                   <Button
-                    variant={getVariant("/user-management")}
+                    variant={getVariant("/admin/user-management")}
                     size="sm"
                     className="w-full justify-start"
                   >
@@ -565,7 +565,7 @@ export function CourseExplorer() {
                 </Link>
               ) : (
                 <Button
-                  variant={getVariant("/user-management")}
+                  variant={getVariant("/admin/user-management")}
                   size="sm"
                   className="w-full justify-start"
                   disabled
