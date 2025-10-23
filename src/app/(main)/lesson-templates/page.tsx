@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Template } from '@/types/course';
 import { useLessonTemplates, useUpdateLessonTemplate, useDeleteLessonTemplate } from '@/hooks/use-lessons';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ import { Badge } from '@/components/ui/badge';
 type ViewType = 'grid' | 'table';
 
 export default function LessonTemplatesPage() {
+  const router = useRouter();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<ViewType>('grid');
   const [loading, setLoading] = useState(true);
@@ -75,7 +77,7 @@ export default function LessonTemplatesPage() {
         name: t.title,
         description: t.description || '',
         type: 'lesson',
-        blocks: [],
+        blockCount: t.blockCount,
       };
     });
     
@@ -210,17 +212,25 @@ export default function LessonTemplatesPage() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => openEditSheet(template)} 
+        <DropdownMenuItem 
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openEditSheet(template);
+          }} 
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
-          
-          >
+        >
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
-          onClick={() => confirmDeleteTemplate(template)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            confirmDeleteTemplate(template);
+          }}
           disabled={['template-standard', 'template-video', 'template-quiz'].includes(template.id)}
         >
           <Trash2 className="mr-2 h-4 w-4" />
@@ -233,17 +243,29 @@ export default function LessonTemplatesPage() {
   const TemplatesGrid = () => (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {templates.map((template) => (
-        <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow">
-          <CardHeader>
-             <div className="flex items-start justify-between">
+        <Card 
+          key={template.id} 
+          className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
+        >
+          <div
+            className="flex-grow cursor-pointer"
+            onClick={(e) => {
+              // Only navigate when clicks are not coming from action controls
+              if (e.defaultPrevented) return;
+              router.push(`/lesson-templates/editor/${template.id}`);
+            }}
+          >
+            <CardHeader>
+              <div className="flex items-start justify-between">
                 <CardTitle className="truncate">{template.name}</CardTitle>
                 <TemplateActions template={template} />
-             </div>
-            <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-grow">
-            <Badge variant="secondary" className="capitalize">{template.blocks?.length || 0} Blocks</Badge>
-          </CardContent>
+              </div>
+              <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              <Badge variant="secondary" className="capitalize">{template.blockCount || 0} Blocks</Badge>
+            </CardContent>
+          </div>
         </Card>
       ))}
     </div>
@@ -263,11 +285,19 @@ export default function LessonTemplatesPage() {
       </TableHeader>
       <TableBody>
         {templates.map((template) => (
-          <TableRow key={template.id}>
+          <TableRow 
+            key={template.id}
+            className="cursor-pointer hover:bg-muted/50"
+            onClick={(e) => {
+              // Only navigate when clicks are not coming from action controls
+              if (e.defaultPrevented) return;
+              router.push(`/lesson-templates/editor/${template.id}`);
+            }}
+          >
             <TableCell className="font-medium">{template.name}</TableCell>
             <TableCell className="max-w-sm truncate">{template.description}</TableCell>
             <TableCell>
-              <Badge variant="secondary" className="capitalize">{template.blocks?.length || 0}</Badge>
+              <Badge variant="secondary" className="capitalize">{template.blockCount || 0}</Badge>
             </TableCell>
             <TableCell className="text-right">
               <TemplateActions template={template} />
