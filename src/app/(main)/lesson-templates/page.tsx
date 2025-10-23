@@ -210,7 +210,10 @@ export default function LessonTemplatesPage() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => openEditSheet(template)}>
+        <DropdownMenuItem onClick={() => openEditSheet(template)} 
+          className="text-destructive focus:text-destructive focus:bg-destructive/10"
+          
+          >
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
