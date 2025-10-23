@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Template } from '@/types/course';
-import { useLessonTemplates } from '@/hooks/use-lessons';
+import { useLessonTemplates, useUpdateLessonTemplate, useDeleteLessonTemplate } from '@/hooks/use-lessons';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -58,17 +58,28 @@ export default function LessonTemplatesPage() {
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
   const { toast } = useToast();
   const lessonTemplatesQuery = useLessonTemplates();
+  const updateLessonTemplate = useUpdateLessonTemplate();
+  const deleteLessonTemplate = useDeleteLessonTemplate();
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
     const items = Array.isArray(lessonTemplatesQuery.data) ? lessonTemplatesQuery.data : [];
-    const mapped: Template[] = items.map((t: any) => ({
-      id: t.id,
-      name: t.title,
-      description: t.description || '',
-      type: 'lesson',
-      blocks: [],
-    }));
+    
+    // Debug: Log the raw data to see what we're getting
+    console.log('Raw lesson templates data:', items);
+    
+    const mapped: Template[] = items.map((t: any) => {
+      console.log('Mapping template:', t);
+      return {
+        id: t.id,
+        name: t.title,
+        description: t.description || '',
+        type: 'lesson',
+        blocks: [],
+      };
+    });
+    
+    console.log('Mapped templates:', mapped);
     setTemplates(mapped);
     setLoading(lessonTemplatesQuery.isLoading);
   }, [lessonTemplatesQuery.data, lessonTemplatesQuery.isLoading]);
@@ -90,9 +101,47 @@ export default function LessonTemplatesPage() {
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
-    toast({ title: 'Template Updated', description: 'Your changes have been saved.' });
-    fetchTemplates();
-    closeSheet();
+    
+    // Debug: Log the template data to check ID
+    console.log('Template to edit:', templateToEdit);
+    console.log('Template ID:', templateToEdit.id);
+    console.log('Template ID type:', typeof templateToEdit.id);
+    console.log('Template ID length:', templateToEdit.id?.length);
+    
+    if (!templateToEdit.id) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Update Failed', 
+        description: 'Template ID is missing. Please refresh the page and try again.' 
+      });
+      return;
+    }
+    
+    if (templateToEdit.id === 'undefined' || templateToEdit.id === 'null') {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Update Failed', 
+        description: 'Template ID is invalid. Please refresh the page and try again.' 
+      });
+      return;
+    }
+    
+    try {
+      await updateLessonTemplate.mutateAsync({
+        lessonId: templateToEdit.id,
+        title: templateToEdit.name,
+      });
+      toast({ title: 'Template Updated', description: 'Your changes have been saved.' });
+      closeSheet();
+    } catch (error: any) {
+      console.error('Update error:', error);
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to update template. Please try again.';
+      toast({ 
+        variant: 'destructive', 
+        title: 'Update Failed', 
+        description: errorMessage
+      });
+    }
   };
 
   const confirmDeleteTemplate = (template: Template) => {
@@ -109,13 +158,48 @@ export default function LessonTemplatesPage() {
         setTemplateToDelete(null);
         return;
     }
-    toast({
-      title: 'Template Deleted',
-      description: `"${templateToDelete.name}" has been permanently deleted.`,
-    });
-    setTemplateToDelete(null);
-    setDeleteConfirmationInput('');
-    fetchTemplates();
+
+    // Debug: Log the template data to check ID
+    console.log('Template to delete:', templateToDelete);
+    console.log('Template ID:', templateToDelete.id);
+    console.log('Template ID type:', typeof templateToDelete.id);
+    console.log('Template ID length:', templateToDelete.id?.length);
+    
+    if (!templateToDelete.id) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Deletion Failed', 
+        description: 'Template ID is missing. Please refresh the page and try again.' 
+      });
+      return;
+    }
+    
+    if (templateToDelete.id === 'undefined' || templateToDelete.id === 'null') {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Deletion Failed', 
+        description: 'Template ID is invalid. Please refresh the page and try again.' 
+      });
+      return;
+    }
+
+    try {
+      await deleteLessonTemplate.mutateAsync(templateToDelete.id);
+      toast({
+        title: 'Template Deleted',
+        description: `"${templateToDelete.name}" has been permanently deleted.`,
+      });
+      setTemplateToDelete(null);
+      setDeleteConfirmationInput('');
+    } catch (error: any) {
+      console.error('Delete error:', error);
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to delete template. Please try again.';
+      toast({ 
+        variant: 'destructive', 
+        title: 'Deletion Failed', 
+        description: errorMessage
+      });
+    }
   };
 
   const TemplateActions = ({ template }: { template: Template }) => (
@@ -275,7 +359,9 @@ export default function LessonTemplatesPage() {
               <Button variant="outline" type="button" onClick={closeSheet}>
                 Cancel
               </Button>
-              <Button type="submit">Save Changes</Button>
+              <Button type="submit" disabled={updateLessonTemplate.isPending}>
+                {updateLessonTemplate.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
             </div>
           </form>
         </SheetContent>
@@ -292,13 +378,13 @@ export default function LessonTemplatesPage() {
               <strong className="px-1">"{templateToDelete?.name}"</strong>.
               <br />
               <br />
-              To confirm, please type <strong>delete</strong> in the box below.
+              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input
             value={deleteConfirmationInput}
-            onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-            placeholder="delete"
+            onChange={(e) => setDeleteConfirmationInput(e.target.value.toUpperCase())}
+            placeholder="DELETE"
             className="my-2"
             autoFocus
           />
@@ -307,9 +393,9 @@ export default function LessonTemplatesPage() {
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteTemplate}
-              disabled={deleteConfirmationInput.toLowerCase() !== 'delete'}
+              disabled={deleteConfirmationInput !== 'DELETE' || deleteLessonTemplate.isPending}
             >
-              Delete Forever
+              {deleteLessonTemplate.isPending ? 'Deleting...' : 'Delete Forever'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
