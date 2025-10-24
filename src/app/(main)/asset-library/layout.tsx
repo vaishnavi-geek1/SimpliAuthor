@@ -41,7 +41,7 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
         {/* Sidebar Navigation */}
         <div className="w-64 flex-shrink-0 p-6">
           <Card className="h-full">
-            <div className="p-6">
+            <div className="p-2">
               <nav className="space-y-1">
                 {navigationItems.map((item) => {
                   const Icon = item.icon;
@@ -52,13 +52,13 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
                       key={item.name}
                       href={item.href}
                       className={cn(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors',
+                        'flex items-center gap-3 px-3 py-2.5 rounded-md text-md font-medium transition-colors',
                         isActive
                           ? 'bg-accent text-accent-foreground shadow-sm'
                           : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
                       )}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-5 w-5" />
                       {item.name}
                     </Link>
                   );
