@@ -232,7 +232,7 @@ export default function VideosPage() {
                                 </TableBody>
                             </Table>
                         ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pl-7">
                                 {uploadedVideos.map(asset => (
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
