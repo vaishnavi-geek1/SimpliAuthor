@@ -107,7 +107,7 @@ export default function VideosPage() {
             {/* Tabs and Content */}
             <div className="flex-1 overflow-auto">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="px-8 py-6">
+                    <div className="px-4 py-6">
                         <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
@@ -157,7 +157,7 @@ export default function VideosPage() {
                             
                             {/* Filters */}
                             <div className="flex items-center gap-3">
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-80 max-w-sm relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -201,15 +201,15 @@ export default function VideosPage() {
                         </div>
                         
                         {view === 'table' ? (
-                            <Table className=' mx-8'>
+                            <Table className='mx-5'>
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-20">Preview</TableHead>
-                                        <TableHead className="flex-1">File Name</TableHead>
-                                        <TableHead className="w-24">Duration</TableHead>
-                                        <TableHead className="w-32">Upload Date</TableHead>
-                                        <TableHead className="w-32">Uploaded By</TableHead>
-                                        <TableHead className="text-right w-16">Actions</TableHead>
+                                        <TableHead className="flex-1 ">File Name</TableHead>
+                                        <TableHead className="w-20">Duration</TableHead>
+                                        <TableHead className="w-30">Upload Date</TableHead>
+                                        <TableHead className="w-30">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-20">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
