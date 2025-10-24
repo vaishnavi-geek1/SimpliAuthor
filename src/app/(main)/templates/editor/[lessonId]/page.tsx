@@ -592,7 +592,7 @@ function SortableBlockItem({
           </div>
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
-              <div className="prose max-w-none pointer-events-none tinymce-readonly">
+              <div className="prose max-w-none tinymce-readonly">
                  <div
                    className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
                    style={{maxHeight: "200px", overflowY: "scroll"}}

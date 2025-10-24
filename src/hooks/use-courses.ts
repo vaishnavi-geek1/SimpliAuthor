@@ -131,10 +131,16 @@ export function useCloneCourse() {
 }
 
 export function useCreateCourseTemplate() {
+  const qc = useQueryClient();
   return useMutation({
     mutationKey: ["courses", "save-as-template"],
     mutationFn: ({ courseId, name, description }: { courseId: string; name: string; description: string }) =>
       createCourseTemplate({ courseId, name, description }),
+    onSuccess: () => {
+      // Invalidate course templates list queries
+      qc.invalidateQueries({ queryKey: ["templates"] });
+      qc.invalidateQueries({ queryKey: ["course-templates"] });
+    },
   });
 }
 
