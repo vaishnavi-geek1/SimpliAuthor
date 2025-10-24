@@ -707,7 +707,7 @@ export default function CoursesPage() {
                 )}
                 {course.updatedByName && course.updatedAt && (
                   <div className="flex items-center gap-2">
-                    <Edit className="h-9 w-9" />
+                    <Edit  />
                     <span>
                       Modified by {course.updatedByName || "Not Provided"}{" "}
                       {formatDistanceToNow(
