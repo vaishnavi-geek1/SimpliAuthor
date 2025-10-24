@@ -611,9 +611,9 @@ export default function PreviewPage() {
                     <h1 className="text-2xl font-bold">Lesson Not Found</h1>
                     <p className="text-muted-foreground">This lesson could not be found. It may have been deleted.</p>
                     <Button asChild variant="outline" className="mt-4">
-                        <Link href="/courses">
+                        <Link href="/templates">
                             <ArrowLeft className="mr-2 h-4 w-4" />
-                            Back to Courses
+                            Back to Templates
                         </Link>
                     </Button>
                 </div>
