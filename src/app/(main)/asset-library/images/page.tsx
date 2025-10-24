@@ -155,7 +155,7 @@ export default function ImagesPage() {
                             
                             {/* Filters */}
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-80 relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -186,7 +186,7 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-80 relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -199,15 +199,15 @@ export default function ImagesPage() {
                         </div>
                         
                         {view === 'table' ? (
-                            <div className="border rounded-lg">
+                            <div className="border rounded-lg mx-8">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="w-20">Thumbnail</TableHead>
-                                            <TableHead>File Name</TableHead>
-                                            <TableHead>Upload Date</TableHead>
-                                            <TableHead>Uploaded By</TableHead>
-                                            <TableHead className="text-right w-12">Actions</TableHead>
+                                            <TableHead className="flex-1">File Name</TableHead>
+                                            <TableHead className="w-32">Upload Date</TableHead>
+                                            <TableHead className="w-32">Uploaded By</TableHead>
+                                            <TableHead className="text-right w-16">Actions</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>

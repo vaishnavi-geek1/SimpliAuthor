@@ -201,15 +201,15 @@ export default function VideosPage() {
                         </div>
                         
                         {view === 'table' ? (
-                            <Table>
+                            <Table className=' mx-8'>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Preview</TableHead>
-                                        <TableHead>File Name</TableHead>
-                                        <TableHead>Duration</TableHead>
-                                        <TableHead>Upload Date</TableHead>
-                                        <TableHead>Uploaded By</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
+                                        <TableHead className="w-20">Preview</TableHead>
+                                        <TableHead className="flex-1">File Name</TableHead>
+                                        <TableHead className="w-24">Duration</TableHead>
+                                        <TableHead className="w-32">Upload Date</TableHead>
+                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -291,7 +291,7 @@ export default function VideosPage() {
                             
                             {/* Filters */}
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-80 relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -322,7 +322,7 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-80 relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
