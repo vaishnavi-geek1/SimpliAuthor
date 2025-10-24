@@ -56,7 +56,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
+            <p className="text-sm text-black font-medium leading-none">
               {userData.firstName} {userData.lastName}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
@@ -65,13 +65,13 @@ export function UserNav() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">
           <Link href="/profile">Profile</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">
           <Link href="/change-password">Change Password</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout} className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

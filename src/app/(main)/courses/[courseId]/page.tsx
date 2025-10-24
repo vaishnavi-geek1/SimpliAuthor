@@ -800,7 +800,7 @@ export default function CourseDetailPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                className=""
+                className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
               >
                 <Trash2 className="h-4 w-4" />
@@ -838,14 +838,14 @@ export default function CourseDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                             className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                             className="text-black focus:text-black focus:bg-black/10"
                               
                               onClick={() => handleCloneLesson(lesson.id)}
                             >
                               <Copy className="mr-2 h-4 w-4" /> Clone
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                             className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                             className="text-black focus:text-black focus:bg-black/10"
                               title="Coming soon"
                               onClick={() =>
                                 handleSaveLessonAsTemplate(lesson.id, lesson.title)

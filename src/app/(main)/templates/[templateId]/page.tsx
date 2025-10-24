@@ -654,7 +654,7 @@ export default function CourseDetailPage() {
               <Button
                 variant="ghost"
                 size="icon"
-                className=""
+                className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
               >
                 <Trash2 className="h-4 w-4" />
