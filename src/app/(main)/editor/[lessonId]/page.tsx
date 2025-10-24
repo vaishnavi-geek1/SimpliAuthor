@@ -346,32 +346,32 @@ function AddBlockMenu({
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent className="w-60 p-1 rounded-md shadow-lg">
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+          <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <Type className="mr-2 h-4 w-4" />
             Text
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
-              <DropdownMenuItem onClick={() => onAddBlock("text")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+              <DropdownMenuItem onClick={() => onAddBlock("text")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <Type className="mr-2 h-4 w-4" />
                 Text
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("heading-text")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <Pilcrow className="mr-2 h-4 w-4" />
                 Heading + Text
               </DropdownMenuItem>
-              <DropdownMenuItem disabled onClick={() => onAddBlock("quote")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+              <DropdownMenuItem disabled onClick={() => onAddBlock("quote")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <Quote className="mr-2 h-4 w-4" />
                 Quote
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-text")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <Columns className="mr-2 h-4 w-4" />
                 Two Column Text
@@ -379,7 +379,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-text")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <Baseline className="mr-2 h-4 w-4" />
                 Three Column Text
@@ -388,20 +388,20 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <ImageIcon className="mr-2 h-4 w-4" />
             Image
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
-              <DropdownMenuItem onClick={() => onAddBlock("image")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+              <DropdownMenuItem onClick={() => onAddBlock("image")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <ImageIcon className="mr-2 h-4 w-4" />
                 Single Image
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-image")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Image
@@ -409,7 +409,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-image")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Image
@@ -417,7 +417,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("image-text-bottom")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Image on top, text on bottom
@@ -425,7 +425,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-image-bottom")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, image on bottom
@@ -433,7 +433,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("image-text-right")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Image on left, text on right
@@ -441,7 +441,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-image-left")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <PictureInPicture2 className="mr-2 h-4 w-4" />
                 Text on left, image on right
@@ -450,20 +450,20 @@ function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+          <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <Video className="mr-2 h-4 w-4" />
             Video
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
-              <DropdownMenuItem onClick={() => onAddBlock("video")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+              <DropdownMenuItem onClick={() => onAddBlock("video")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <Video className="mr-2 h-4 w-4" />
                 Single Video
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("two-column-video")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <GalleryHorizontal className="mr-2 h-4 w-4" />
                 Two Column Video
@@ -471,7 +471,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("three-column-video")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <GalleryVertical className="mr-2 h-4 w-4" />
                 Three Column Video
@@ -479,7 +479,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("video-text-bottom")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <ChevronsDownUp className="mr-2 h-4 w-4" />
                 Video on top, text on bottom
@@ -487,7 +487,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("text-video-bottom")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <ChevronsUpDown className="mr-2 h-4 w-4" />
                 Text on top, video on bottom
@@ -495,7 +495,7 @@ function AddBlockMenu({
               <DropdownMenuItem
                 disabled
                 onClick={() => onAddBlock("video-text-right")}
-                className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10"
+                className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
               >
                 <PictureInPicture className="mr-2 h-4 w-4" />
                 Video on left, text on right
@@ -511,11 +511,11 @@ function AddBlockMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuItem onClick={() => onAddBlock("quiz")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+        <DropdownMenuItem onClick={() => onAddBlock("quiz")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
           <HelpCircle className="mr-2 h-4 w-4" />
           Quiz
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onAddBlock("summary")} className="px-2 py-1.5 text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+        <DropdownMenuItem onClick={() => onAddBlock("summary")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
           <FileText className="mr-2 h-4 w-4" />
           Summary
         </DropdownMenuItem>
