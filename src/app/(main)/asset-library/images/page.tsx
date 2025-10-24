@@ -100,9 +100,9 @@ export default function ImagesPage() {
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 overflow-auto px-4">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="px-8 py-6">
+                    <div className="pt-6 pb-2">
                         <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
@@ -118,8 +118,8 @@ export default function ImagesPage() {
                             </TabsTrigger>
                         </TabsList>
                     </div>
-                    <TabsContent value="uploaded" className="mt-0">
-                        <div className="px-8 pb-6">
+                    <TabsContent value="uploaded" className="mt-0 border rounded-lg">
+                        <div className="px-6 pt-4">
                             <div className="flex justify-between items-center mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Images</h2>
@@ -155,7 +155,7 @@ export default function ImagesPage() {
                             
                             {/* Filters */}
                             <div className="flex items-center gap-3 mb-6">
-                                <div className="w-80 relative">
+                                <div className="w-78 relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -165,7 +165,7 @@ export default function ImagesPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[140px]">
+                                    <SelectTrigger className="w-[135px]">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -199,12 +199,12 @@ export default function ImagesPage() {
                         </div>
                         
                         {view === 'table' ? (
-                            <div className="border rounded-lg mx-8">
+                            <div className="px-8 pb-8">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead className="w-20">Thumbnail</TableHead>
-                                            <TableHead className="flex-1">File Name</TableHead>
+                                            <TableHead className="w-10">Thumbnail</TableHead>
+                                            <TableHead className="flex-1 w-10">File Name</TableHead>
                                             <TableHead className="w-32">Upload Date</TableHead>
                                             <TableHead className="w-32">Uploaded By</TableHead>
                                             <TableHead className="text-right w-16">Actions</TableHead>
