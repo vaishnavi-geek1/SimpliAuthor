@@ -324,19 +324,6 @@ export default function CoursesPage() {
   const handleDeleteCourse = async () => {
     if (!courseToDelete) return;
     try {
-      // Prevent deletion if modules exist
-      const modules = await getModulesByCourseId(courseToDelete.id);
-      const moduleCount = Array.isArray(modules) ? modules.length : 0;
-      if (moduleCount >= 1) {
-        toast({
-          variant: "destructive",
-          title: "Delete",
-          description: "First delete module to delete course",
-        });
-        return;
-      }
-    } catch (e) {}
-
     await deleteCourseMutation.mutateAsync(courseToDelete.id);
     toast({
       title: "Course Deleted",
@@ -345,6 +332,15 @@ export default function CoursesPage() {
     setCourseToDelete(null);
     setDeleteConfirmationInput("");
     infinite.refetch();
+  } 
+  catch (e: any) {
+    console.error("Course deletion failed:", e);
+    toast({
+      variant: "destructive",
+      title: "Delete Failed",
+      description: e?.message || "Unable to delete the course.",
+    });
+  }
   };
 
   const handleExport = async (
