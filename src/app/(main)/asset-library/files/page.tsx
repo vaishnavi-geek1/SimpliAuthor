@@ -81,9 +81,9 @@ export default function FilesPage() {
     );
 
     return (
-        <div className="h-full flex flex-col">
+        <div className=" flex flex-col border rounded-lg mt-8 pb-7 ">
             {/* Header */}
-            <div className="px-8 py-4">
+            <div className="pt-3 px-8">
                 <div className="flex justify-between items-center">
                     <div>
                         <h2 className="text-xl font-semibold">Uploaded Files</h2>
@@ -99,7 +99,7 @@ export default function FilesPage() {
             <div className="flex-1 overflow-auto px-8 py-6">
                 {/* Filters */}
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="w-full max-w-sm relative">
+                    <div className=" max-w-sm relative">
                         <Input
                             placeholder="Search by name..."
                             className="pl-8"
@@ -130,7 +130,7 @@ export default function FilesPage() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <div className="w-full max-w-sm relative">
+                    <div className="w-80 max-w-sm relative">
                         <Input
                             placeholder="Filter by tag..."
                             className="pl-8"
@@ -167,7 +167,7 @@ export default function FilesPage() {
                     </TableBody>
                 </Table>
                 {filteredFiles.length === 0 && (
-                    <div className="text-center py-12 text-muted-foreground">
+                    <div className="text-center py-5 text-muted-foreground">
                         No files found matching your criteria.
                     </div>
                 )}
