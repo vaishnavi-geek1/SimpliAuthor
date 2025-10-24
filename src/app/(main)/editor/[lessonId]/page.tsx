@@ -163,7 +163,7 @@ function renderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
       const safeHtml = DOMPurify.sanitize(textContent);
       return (
         <div
-          className="prose prose-sm max-w-none text-muted-foreground break-words"
+          className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
           dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
       );
@@ -592,11 +592,11 @@ function SortableBlockItem({
           </div>
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (
-              <div className="prose max-w-none pointer-events-none tinymce-readonly">
+              <div className="prose max-w-none tinymce-readonly">
                 <div
-                   className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                   className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
                    style={{maxHeight: "200px", overflowY: "scroll"}}
-                  dangerouslySetInnerHTML={{ __html: block.content}}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(block.content)}}
                 />
                 {/* <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"

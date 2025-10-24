@@ -78,10 +78,16 @@ export function useCloneLesson() {
 }
 
 export function useSaveLessonAsTemplate() {
+  const qc = useQueryClient();
   return useMutation({
     mutationKey: ["lessons", "save-as-template"],
     mutationFn: ({ lessonId, name, description }: { lessonId: string; name: string; description: string }) =>
       saveLessonAsTemplateApi({ lessonId, name, description }),
+    onSuccess: () => {
+      // Invalidate lesson templates list queries
+      qc.invalidateQueries({ queryKey: ["lesson-templates"] });
+      qc.invalidateQueries({ queryKey: LESSON_TEMPLATES_KEY });
+    },
   });
 }
 
