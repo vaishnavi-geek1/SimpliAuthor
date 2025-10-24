@@ -224,9 +224,9 @@ export function CourseExplorer() {
       )}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
-          <Link href="/file-library" title="Asset Library">
+          <Link href="/asset-library" title="Asset Library">
             <Button
-              variant={getVariant("/file-library")}
+              variant={getVariant("/asset-library")}
               size="sm"
               className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
               title="Asset Library"
@@ -236,26 +236,23 @@ export function CourseExplorer() {
             </Button>
           </Link>
         ) : (
-          <Button
-            variant={getVariant("/file-library")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Asset Library (Coming soon)"
-          >
-            <Folder className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Asset Library</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
+          <Link href="/asset-library" title="Asset Library">
+            <Button
+              variant={getVariant("/asset-library")}
+              size="sm"
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+              title="Asset Library"
+            >
+              <Folder className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2 flex flex-col items-start">
+                  <span>Asset Library</span>
                 </span>
-              </span>
-            )}
-          </Button>
+              )}
+            </Button>
+          </Link>
         ))}
     </>
   );
