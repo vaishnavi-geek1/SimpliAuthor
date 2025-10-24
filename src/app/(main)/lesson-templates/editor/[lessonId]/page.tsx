@@ -2530,6 +2530,10 @@ export default function EditorPage() {
         title: "Save failed",
         description: err?.message || "Unable to save lesson.",
       });
+    } finally {
+      setTimeout(() => {
+        window.open(`/lesson-templates/preview/${lesson.id}`, "_blank");
+      }, 4000);
     }
   };
 
@@ -2931,7 +2935,7 @@ export default function EditorPage() {
           </Button> */}
             <Button size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="h-4 w-4" />{" "}
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? "Saving..." : "Save & Preview"}
             </Button>
           </div>
         </div>
