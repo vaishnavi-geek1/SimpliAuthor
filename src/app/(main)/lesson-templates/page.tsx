@@ -218,7 +218,7 @@ export default function LessonTemplatesPage() {
             e.stopPropagation();
             openEditSheet(template);
           }} 
-          className="text-destructive focus:text-destructive focus:bg-destructive/10"
+          className="text-black focus:text-black focus:bg-black/10"
         >
           <Pencil className="mr-2 h-4 w-4" />
           Rename

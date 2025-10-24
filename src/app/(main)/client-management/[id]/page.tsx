@@ -89,8 +89,8 @@ export default function ClientDetailPage() {
                         <Button variant="ghost" size="icon" aria-label="Client actions"><MoreHorizontal className="h-5 w-5" /></Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => setClientSheetOpen(true)}><Edit className="mr-2 h-4 w-4" />Edit Organization</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setDeleteConfirmText(''); setShowDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete Organization</DropdownMenuItem>
+                        <DropdownMenuItem className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10" onClick={() => setClientSheetOpen(true)}><Edit className="mr-2 h-4 w-4" />Edit Organization</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => { setDeleteConfirmText(''); setShowDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete Organization</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
@@ -237,8 +237,8 @@ export default function ClientDetailPage() {
                                                                             <Button variant="ghost" size="icon" aria-label="User actions"><MoreHorizontal className="h-4 w-4" /></Button>
                                                                         </DropdownMenuTrigger>
                                                                         <DropdownMenuContent align="end">
-                                                                            <DropdownMenuItem onClick={() => { setSelectedUserId(String(u.id)); setUsersSheetOpen(true); }}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => { setUserToDelete(u); setShowUserDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                                                                            <DropdownMenuItem className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10" onClick={() => { setSelectedUserId(String(u.id)); setUsersSheetOpen(true); }}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => { setUserToDelete(u); setShowUserDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
                                                                         </DropdownMenuContent>
                                                                     </DropdownMenu>
                                                                 </div>

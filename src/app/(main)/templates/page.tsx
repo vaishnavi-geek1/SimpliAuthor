@@ -157,6 +157,7 @@ export default function TemplatesPage() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
+        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

@@ -543,14 +543,14 @@ export default function CoursesPage() {
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
           <DropdownMenuItem
-            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
             onClick={() => handleEditCourse(course.id)}
           >
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+            <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
               <Download className="mr-2 h-4 w-4" />
               Export
             </DropdownMenuSubTrigger>
@@ -558,13 +558,13 @@ export default function CoursesPage() {
               <DropdownMenuSubContent>
                 {/* <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem> */}
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+                  <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
                     SCORM (.zip)
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent>
                       <DropdownMenuItem
-                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
                         onClick={() =>
                           handleExport(course.id, "scorm", "SCORM_1.2")
                         }
@@ -572,7 +572,7 @@ export default function CoursesPage() {
                         SCORM 1.2
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
                         onClick={() =>
                           handleExport(course.id, "scorm", "SCORM_2004")
                         }
@@ -588,7 +588,7 @@ export default function CoursesPage() {
                     <span className="cursor-not-allowed w-full block">
                       <DropdownMenuItem
                         disabled
-                        className="opacity-70 text-destructive/70"
+                        className="opacity-70 text-black/70"
                       >
                         PDF (Coming soon)
                       </DropdownMenuItem>
@@ -606,7 +606,7 @@ export default function CoursesPage() {
                       {/* Note: the onClick is still here but disabled=true takes precedence, opacity added for clarity */}
                       <DropdownMenuItem
                         disabled
-                        className="opacity-70 text-destructive/70"
+                        className="opacity-70 text-black/70"
                         onClick={() => handleExport(course.id, "xapi")}
                       >
                         xAPI (.zip) (Coming soon)
@@ -622,7 +622,7 @@ export default function CoursesPage() {
           </DropdownMenuSub>
 
           <DropdownMenuItem
-            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
             onClick={() => handleCloneCourse(course.id)}
           >
             <Copy className="mr-2 h-4 w-4" />
@@ -631,7 +631,7 @@ export default function CoursesPage() {
 
           {/* 2. Save as Template */}
           <DropdownMenuItem
-            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
             onClick={() => handleSaveCourseAsTemplate(course)}
           >
             <Save className="mr-2 h-4 w-4" />
