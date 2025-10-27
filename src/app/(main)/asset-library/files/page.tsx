@@ -81,25 +81,21 @@ export default function FilesPage() {
     );
 
     return (
-        <div className=" flex flex-col border rounded-lg mt-8 pb-7 ">
-            {/* Header */}
-            <div className="pt-3 px-8">
-                <div className="flex justify-between items-center">
+        <div className="h-full flex flex-col px-2 sm:px-4 py-6 max-w-[calc(100%-60px)] max-h-[calc(100%-400px)]">
+            {/* Header and Upload Button - Inside the bordered container */}
+            <div className="border rounded-lg px-4 sm:px-8 pt-6 pb-7 max-h-[calc(100%)]">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                     <div>
                         <h2 className="text-xl font-semibold">Uploaded Files</h2>
                         <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
                     </div>
-                    <Button onClick={() => {/* Open upload modal */}}>
+                    <Button onClick={() => {/* Open upload modal */}} className="w-full sm:w-auto">
                         <UploadCloud className="mr-2 h-4 w-4" /> Upload File
                     </Button>
                 </div>
-            </div>
-
-            {/* Content Area */}
-            <div className="flex-1 overflow-auto px-8 py-6">
                 {/* Filters */}
-                <div className="flex items-center gap-3 mb-6">
-                    <div className=" max-w-sm relative">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+                    <div className="w-full sm:w-80 relative">
                         <Input
                             placeholder="Search by name..."
                             className="pl-8"
@@ -109,7 +105,7 @@ export default function FilesPage() {
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
                     <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                        <SelectTrigger className="w-[140px]">
+                        <SelectTrigger className="w-full sm:w-[140px]">
                             <SelectValue placeholder="All File Types" />
                         </SelectTrigger>
                         <SelectContent>
@@ -120,7 +116,7 @@ export default function FilesPage() {
                         </SelectContent>
                     </Select>
                     <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                        <SelectTrigger className="w-[150px]">
+                        <SelectTrigger className="w-full sm:w-[150px]">
                             <SelectValue placeholder="All Uploaders" />
                         </SelectTrigger>
                         <SelectContent>
@@ -130,7 +126,7 @@ export default function FilesPage() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <div className="w-80 max-w-sm relative">
+                    <div className="w-full sm:w-80 relative">
                         <Input
                             placeholder="Filter by tag..."
                             className="pl-8"
@@ -140,17 +136,18 @@ export default function FilesPage() {
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
                 </div>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Type</TableHead>
-                            <TableHead>File Name</TableHead>
-                            <TableHead>Size</TableHead>
-                            <TableHead>Upload Date</TableHead>
-                            <TableHead>Uploaded By</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-20">Type</TableHead>
+                                <TableHead className="flex-1">File Name</TableHead>
+                                <TableHead className="w-32">Size</TableHead>
+                                <TableHead className="w-32">Upload Date</TableHead>
+                                <TableHead className="w-32">Uploaded By</TableHead>
+                                <TableHead className="text-right w-16">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
                     <TableBody>
                         {filteredFiles.map(asset => (
                             <TableRow key={asset.id}>
@@ -165,7 +162,8 @@ export default function FilesPage() {
                             </TableRow>
                         ))}
                     </TableBody>
-                </Table>
+                    </Table>
+                </div>
                 {filteredFiles.length === 0 && (
                     <div className="text-center py-5 text-muted-foreground">
                         No files found matching your criteria.
