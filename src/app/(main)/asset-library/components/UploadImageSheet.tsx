@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, Save } from 'lucide-react';
+import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
+import { uploadFile } from '@/store/feature/api/files';
 
 interface UploadImageSheetProps {
   open: boolean;
@@ -24,6 +25,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
     const [description, setDescription] = useState('');
     const [altText, setAltText] = useState('');
     const [tags, setTags] = useState('');
+    const [isUploading, setIsUploading] = useState(false);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -54,33 +56,55 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
         }
     };
 
-    const handleSaveFile = () => {
+    const handleSaveFile = async () => {
         if (!file) {
             toast({ variant: 'destructive', title: 'No image selected.' });
             return;
         }
 
-        const newAsset: Asset = {
-            id: `upload_${crypto.randomUUID()}`,
-            name: file.name,
-            description: description,
-            alt: altText,
-            type: file.type,
-            source: 'upload',
-            size: file.size,
-            uploadedBy: 'Current User', // Replace with actual user
-            uploadedAt: new Date(),
-            url: previewUrl || '', // Use the preview URL
-            duration: null,
-            dimensions: imageDimensions,
-            tags: tags.split(',').map(t => t.trim()).filter(t => t),
-            isAiGenerated: false,
-            exif: null,
-        };
+        setIsUploading(true);
+        try {
+            const uploadedFile = await uploadFile(file);
+            
+            // Construct full URL if fileUrl is relative
+            let fullUrl = uploadedFile.fileUrl || previewUrl || '';
+            if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
+                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+                fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
+            }
+            
+            const newAsset: Asset = {
+                id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
+                name: uploadedFile.originalFilename || file.name,
+                description: description,
+                alt: altText || file.name,
+                type: file.type,
+                source: 'upload',
+                size: uploadedFile.fileSize || file.size,
+                uploadedBy: 'Current User', // Replace with actual user
+                uploadedAt: new Date(),
+                url: fullUrl,
+                duration: null,
+                dimensions: imageDimensions,
+                tags: tags.split(',').map(t => t.trim()).filter(t => t),
+                isAiGenerated: false,
+                exif: null,
+            };
 
-        onSave(newAsset);
-        handleClose();
-        toast({ title: 'Image Uploaded', description: `${file.name} has been added to the library.` });
+            onSave(newAsset);
+            handleClose();
+            toast({ title: 'Image Uploaded', description: `${file.name} has been added to the library.` });
+        } catch (error) {
+            console.error('Upload failed:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to upload image. Please try again.';
+            toast({ 
+                variant: 'destructive', 
+                title: 'Upload Failed', 
+                description: errorMessage 
+            });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     const handleClose = () => {
@@ -142,9 +166,17 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     </div>
                 </div>
                 <SheetFooter>
-                    <Button variant="outline" onClick={handleClose}>Cancel</Button>
-                    <Button onClick={handleSaveFile} disabled={!file}>
-                        <Save className="mr-2 h-4 w-4" /> Save to Library
+                    <Button variant="outline" onClick={handleClose} disabled={isUploading}>Cancel</Button>
+                    <Button onClick={handleSaveFile} disabled={!file || isUploading}>
+                        {isUploading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading...
+                            </>
+                        ) : (
+                            <>
+                                <Save className="mr-2 h-4 w-4" /> Save to Library
+                            </>
+                        )}
                     </Button>
                 </SheetFooter>
             </SheetContent>
