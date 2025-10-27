@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
 import { getFiles, deleteFile, FilesListResponse } from "@/store/feature/api/files";
 
 export function useFiles(page: number = 1, size: number = 10, contentType?: string): UseQueryResult<FilesListResponse, Error> {
@@ -11,6 +11,33 @@ export function useFiles(page: number = 1, size: number = 10, contentType?: stri
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
     refetchOnReconnect: "always",
+  });
+}
+
+export function useFilesInfinite(size: number = 20, contentType?: string) {
+  return useInfiniteQuery({
+    queryKey: ["files", "infinite", { size, contentType }],
+    queryFn: async ({ pageParam = 1 }) => {
+      const page = Number(pageParam) || 1;
+      const response = await getFiles(page, size, contentType);
+      return {
+        items: response.data?.files || [],
+        total: response.data?.files?.length || 0,
+        totalPages: response.data?.totalPages || 0,
+        page,
+      };
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      const currentPage = lastPage.page;
+      const totalPages = lastPage.totalPages;
+      
+      // If we've loaded all pages, return undefined
+      if (currentPage >= totalPages) return undefined;
+      
+      // Otherwise, load the next page
+      return currentPage + 1;
+    },
+    initialPageParam: 1,
   });
 }
 

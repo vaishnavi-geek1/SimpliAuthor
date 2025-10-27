@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { VideoDetailsSlider, UploadVideoSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFiles, useDeleteFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile } from '@/hooks/use-files';
 
 type ViewType = 'grid' | 'table';
 
@@ -28,52 +28,41 @@ const formatDuration = (seconds: number | null) => {
 };
 
 export default function VideosPage() {
-    // Fetch files from API
-    const { data: allFilesResponse, isLoading, error, refetch } = useFiles(1, 50);
+    // Use infinite query for pagination
+    const infinite = useFilesInfinite(20);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     
-    // Convert API response to Asset format and filter for videos
+    // Extract all files from all pages
+    const allFiles = useMemo(() => {
+        return infinite.data?.pages.flatMap(page => page.items) || [];
+    }, [infinite.data]);
+    
+    // Convert API response to Asset format and filter for videos only
     const allVideos = useMemo(() => {
-        console.log('Processing files response for videos:', allFilesResponse);
-        
-        if (!allFilesResponse) {
-            console.log('No filesResponse data');
-            return [];
-        }
-        
-        // Extract files from the API response structure
-        let files = [];
-        
-        if (allFilesResponse && allFilesResponse.data && allFilesResponse.data.files) {
-            files = allFilesResponse.data.files;
-        } else {
-            console.log('Unexpected API response structure:', allFilesResponse);
-            return [];
-        }
-        
-        console.log('All files from API:', files.length);
-        
-        if (!Array.isArray(files)) {
-            console.error('Files is not an array:', files);
+        if (!allFiles || allFiles.length === 0) {
             return [];
         }
         
         try {
             // Filter for video files only
-            const videoFiles = files.filter(file => {
+            const videoFiles = allFiles.filter(file => {
                 const contentType = file.contentType || '';
                 return contentType.startsWith('video/');
             });
             
-            console.log(`Found ${videoFiles.length} videos out of ${files.length} total files`);
+            console.log(`Found ${videoFiles.length} videos out of ${allFiles.length} total files`);
             
             return videoFiles.map(mapApiFileToAsset);
         } catch (error) {
             console.error('Error mapping files to assets:', error);
             return [];
         }
-    }, [allFilesResponse]);
+    }, [allFiles]);
+    
+    const isLoading = infinite.isLoading;
+    const error = infinite.error;
+    const refetch = () => infinite.refetch();
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
     const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
@@ -343,7 +332,20 @@ export default function VideosPage() {
                                 ))}
                             </div>
                         )}
-                        {uploadedVideos.length === 0 && (
+                        
+                        {infinite.hasNextPage && (
+                            <div className="flex justify-center mt-6">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => infinite.fetchNextPage()}
+                                    disabled={infinite.isFetchingNextPage}
+                                >
+                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                </Button>
+                            </div>
+                        )}
+                        
+                        {uploadedVideos.length === 0 && !infinite.hasNextPage && (
                             <div className="text-center py-12 text-muted-foreground">
                                 No uploaded videos found matching your search.
                             </div>
