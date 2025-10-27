@@ -39,7 +39,7 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
       {/* Main Content Area with Sidebar */}
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar Navigation */}
-        <div className="w-64 flex-shrink-0 p-4">
+        <div className="w-64 flex-shrink-0 p-4 mb-8 pb-2 ">
           <Card className="h-full">
             <div className="p-2">
               <nav className="space-y-1">
