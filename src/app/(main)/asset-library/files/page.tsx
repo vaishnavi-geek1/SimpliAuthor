@@ -83,7 +83,7 @@ export default function FilesPage() {
     return (
         <div className="h-full flex flex-col px-2 sm:px-4 py-6 max-w-[calc(100%-60px)] max-h-[calc(100%-400px)]">
             {/* Header and Upload Button - Inside the bordered container */}
-            <div className="border rounded-lg px-4 sm:px-8 pt-6 pb-7 max-h-[calc(100%)]">
+            <div className="border rounded-lg px-4 sm:px-8 pt-6 pb-7 ">
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                     <div>
                         <h2 className="text-xl font-semibold">Uploaded Files</h2>
