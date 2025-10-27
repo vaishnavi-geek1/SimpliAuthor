@@ -12,7 +12,7 @@ import { formatBytes } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 // Import the shared components and types
-import { FilesSection } from '../components';
+import { UploadFileSheet } from '../components';
 import { Asset } from '../types';
 
 // Dummy data - in a real app, this would come from a database/API
@@ -23,6 +23,7 @@ const dummyFiles: Asset[] = [
 
 export default function FilesPage() {
     const [allFiles, setAllFiles] = useState(dummyFiles);
+    const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
@@ -53,6 +54,10 @@ export default function FilesPage() {
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
         setAllFiles(prevAssets => [newAsset, ...prevAssets]);
+    };
+
+    const handleSaveFile = (newFile: Asset) => {
+        setAllFiles(prevFiles => [newFile, ...prevFiles]);
     };
 
     const getFileIcon = (fileType: string) => {
@@ -89,7 +94,7 @@ export default function FilesPage() {
                         <h2 className="text-xl font-semibold">Uploaded Files</h2>
                         <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
                     </div>
-                    <Button onClick={() => {/* Open upload modal */}} className="w-full sm:w-auto">
+                    <Button onClick={() => setIsUploadFileSheetOpen(true)} className="w-full sm:w-auto">
                         <UploadCloud className="mr-2 h-4 w-4" /> Upload File
                     </Button>
                 </div>
@@ -170,6 +175,13 @@ export default function FilesPage() {
                     </div>
                 )}
             </div>
+            
+            {/* Modal */}
+            <UploadFileSheet 
+                open={isUploadFileSheetOpen}
+                onOpenChange={setIsUploadFileSheetOpen}
+                onSave={handleSaveFile}
+            />
         </div>
     );
 }
