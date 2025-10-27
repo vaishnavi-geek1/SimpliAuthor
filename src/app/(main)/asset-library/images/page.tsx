@@ -16,61 +16,46 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFiles, useDeleteFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile } from '@/hooks/use-files';
 
 type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
-    // For debugging, let's start with just fetching all files
-    const { data: allFilesResponse, isLoading: isLoadingAll, error: errorAll, refetch } = useFiles(1, 50);
+    // Use infinite query for pagination
+    const infinite = useFilesInfinite(20);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     
-    // Use all files response for now
-    const actualFilesResponse = allFilesResponse;
+    // Extract all files from all pages
+    const allFiles = useMemo(() => {
+        return infinite.data?.pages.flatMap(page => page.items) || [];
+    }, [infinite.data]);
     
-    // Convert API response to Asset format
+    // Convert API response to Asset format and filter for images only
     const allImages = useMemo(() => {
-        console.log('Processing files response:', actualFilesResponse);
-        
-        if (!actualFilesResponse) {
-            console.log('No filesResponse data');
-            return [];
-        }
-        
-        // Extract files from the API response structure
-        let files = [];
-        
-        if (actualFilesResponse && actualFilesResponse.data && actualFilesResponse.data.files) {
-            files = actualFilesResponse.data.files;
-        } else {
-            console.log('Unexpected API response structure:', actualFilesResponse);
-            return [];
-        }
-        
-        console.log('Final files array:', files);
-        console.log('Files array length:', files.length);
-        
-        if (!Array.isArray(files)) {
-            console.error('Files is not an array:', files);
+        if (!allFiles || allFiles.length === 0) {
             return [];
         }
         
         try {
             // Filter for image files only
-            const imageFiles = files.filter(file => {
+            const imageFiles = allFiles.filter(file => {
                 const contentType = file.contentType || '';
                 return contentType.startsWith('image/');
             });
             
-            console.log(`Found ${imageFiles.length} images out of ${files.length} total files`);
+            console.log(`Found ${imageFiles.length} images out of ${allFiles.length} total files`);
             
             return imageFiles.map(mapApiFileToAsset);
         } catch (error) {
             console.error('Error mapping files to assets:', error);
             return [];
         }
-    }, [allFilesResponse, actualFilesResponse]);
+    }, [allFiles]);
+    
+    const isLoadingAll = infinite.isLoading;
+    const errorAll = infinite.error;
+    const refetch = () => infinite.refetch();
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
@@ -339,7 +324,20 @@ export default function ImagesPage() {
                                 ))}
                             </div>
                         )}
-                        {uploadedImages.length === 0 && (
+                        
+                        {infinite.hasNextPage && (
+                            <div className="flex justify-center  mb-2">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => infinite.fetchNextPage()}
+                                    disabled={infinite.isFetchingNextPage}
+                                >
+                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                </Button>
+                            </div>
+                        )}
+                        
+                        {uploadedImages.length === 0 && !infinite.hasNextPage && (
                             <div className="text-center py-12 text-muted-foreground">
                                 <p>No uploaded images found matching your search.</p>
                             </div>
