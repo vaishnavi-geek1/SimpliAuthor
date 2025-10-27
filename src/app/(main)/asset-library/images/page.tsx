@@ -7,25 +7,70 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Search, MoreHorizontal, UploadCloud, Database, Wand2, LayoutGrid, List } from 'lucide-react';
+import { Search, MoreHorizontal, UploadCloud, Database, Wand2, LayoutGrid, List, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
-import { Asset } from '../types';
-
-// Dummy data - in a real app, this would come from a database/API
-const dummyImages: Asset[] = [
-  { id: 'img1', name: 'product_shot_1.png', description: 'A close-up shot of the new product, highlighting its main features.', alt: 'New product on a clean background', type: 'image/png', source: 'upload', size: 1200000, uploadedBy: 'Alice', uploadedAt: new Date(2024, 5, 15), url: 'https://picsum.photos/seed/img1/800/600', duration: null, dimensions: { width: 800, height: 600 }, tags: ['product', 'marketing'], isAiGenerated: false, exif: { camera: 'Canon EOS R5', exposure: '1/125s at f/2.8', iso: 100, focalLength: '50mm' } },
-  { id: 'img2', name: 'marketing_banner_ai.jpg', description: 'AI-generated abstract banner for the summer marketing campaign.', alt: 'Abstract colorful banner', type: 'image/jpeg', source: 'ai', size: 850000, uploadedBy: 'AI Generator', uploadedAt: new Date(2024, 5, 14), url: 'https://picsum.photos/seed/img2/1200/400', duration: null, dimensions: { width: 1200, height: 400 }, tags: ['banner', 'abstract'], isAiGenerated: true, exif: null },
-  { id: 'img3', name: 'stock_photo_workspace.jpg', description: 'A modern office workspace with a laptop and coffee.', alt: 'Modern office desk', type: 'image/jpeg', source: 'stock', size: 2100000, uploadedBy: 'Stock Library', uploadedAt: new Date(2024, 5, 13), url: 'https://picsum.photos/seed/img3/800/600', duration: null, dimensions: { width: 800, height: 600 }, tags: ['office', 'desk', 'tech'], isAiGenerated: false, exif: { camera: 'Sony A7 IV', exposure: '1/250s at f/4.0', iso: 400, focalLength: '35mm' } },
-];
+import { Asset, mapApiFileToAsset } from '../types';
+import { useFiles, useDeleteFile } from '@/hooks/use-files';
 
 type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
-    const [allImages, setAllImages] = useState(dummyImages);
+    // For debugging, let's start with just fetching all files
+    const { data: allFilesResponse, isLoading: isLoadingAll, error: errorAll, refetch } = useFiles(1, 50);
+    const deleteFileMutation = useDeleteFile();
+    const { toast } = useToast();
+    
+    // Use all files response for now
+    const actualFilesResponse = allFilesResponse;
+    
+    // Convert API response to Asset format
+    const allImages = useMemo(() => {
+        console.log('Processing files response:', actualFilesResponse);
+        
+        if (!actualFilesResponse) {
+            console.log('No filesResponse data');
+            return [];
+        }
+        
+        // Extract files from the API response structure
+        let files = [];
+        
+        if (actualFilesResponse && actualFilesResponse.data && actualFilesResponse.data.files) {
+            files = actualFilesResponse.data.files;
+        } else {
+            console.log('Unexpected API response structure:', actualFilesResponse);
+            return [];
+        }
+        
+        console.log('Final files array:', files);
+        console.log('Files array length:', files.length);
+        
+        if (!Array.isArray(files)) {
+            console.error('Files is not an array:', files);
+            return [];
+        }
+        
+        try {
+            // Filter for image files only
+            const imageFiles = files.filter(file => {
+                const contentType = file.contentType || '';
+                return contentType.startsWith('image/');
+            });
+            
+            console.log(`Found ${imageFiles.length} images out of ${files.length} total files`);
+            
+            return imageFiles.map(mapApiFileToAsset);
+        } catch (error) {
+            console.error('Error mapping files to assets:', error);
+            return [];
+        }
+    }, [allFilesResponse, actualFilesResponse]);
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
@@ -35,6 +80,8 @@ export default function ImagesPage() {
     const [uploaderFilter, setUploaderFilter] = useState('all');
     const [tagFilter, setTagFilter] = useState('');
     const [activeTab, setActiveTab] = useState('uploaded');
+    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
@@ -65,15 +112,37 @@ export default function ImagesPage() {
     };
 
     const handleSaveAsset = (updatedAsset: Asset) => {
-        setAllImages(prevAssets => 
-            prevAssets.map(asset => 
-                asset.id === updatedAsset.id ? updatedAsset : asset
-            )
-        );
+        // In a real implementation, you would call an API to update the asset
+        // For now, we'll just refetch the data
+        refetch();
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
-        setAllImages(prevAssets => [newAsset, ...prevAssets]);
+        // In a real implementation, you would call an API to save the new asset
+        // For now, we'll just refetch the data
+        refetch();
+    };
+
+    const handleDeleteAsset = async () => {
+        if (!assetToDelete) return;
+        
+        try {
+            await deleteFileMutation.mutateAsync(assetToDelete.id);
+            toast({
+                title: "Success",
+                description: "Image deleted successfully",
+            });
+            setAssetToDelete(null);
+            setDeleteConfirmText('');
+        } catch (error) {
+            console.error('Failed to delete asset:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to delete image. Please try again.';
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
+        }
     };
 
     const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
@@ -90,12 +159,40 @@ export default function ImagesPage() {
                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleAssetClick(asset); }}>
                     View Details
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive focus:text-destructive">
+                <DropdownMenuItem 
+                    className="text-destructive focus:text-destructive"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setAssetToDelete(asset);
+                    }}
+                >
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Delete
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     );
+
+    // Show loading state
+    if (isLoadingAll) {
+        return (
+            <div className="h-full flex flex-col items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin mb-4" />
+                <p className="text-muted-foreground">Loading images...</p>
+            </div>
+        );
+    }
+
+    // Show error state
+    if (errorAll) {
+        return (
+            <div className="h-full flex flex-col items-center justify-center">
+                <p className="text-destructive mb-4">Failed to load images</p>
+                <p className="text-sm text-muted-foreground mb-4">{errorAll.message}</p>
+                <Button onClick={() => refetch()}>Try Again</Button>
+            </div>
+        );
+    }
 
     return (
         <div className="h-full flex flex-col">
@@ -244,7 +341,7 @@ export default function ImagesPage() {
                         )}
                         {uploadedImages.length === 0 && (
                             <div className="text-center py-12 text-muted-foreground">
-                                No uploaded images found matching your search.
+                                <p>No uploaded images found matching your search.</p>
                             </div>
                         )}
                     </TabsContent>
@@ -449,6 +546,46 @@ export default function ImagesPage() {
                 onOpenChange={setIsUploadImageSheetOpen}
                 onSave={handleSaveGeneratedAsset}
             />
+            
+            {/* Delete Confirmation Dialog */}
+            <AlertDialog open={!!assetToDelete} onOpenChange={() => {
+                setAssetToDelete(null);
+                setDeleteConfirmText('');
+            }}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="flex items-center gap-2">
+                            <AlertTriangle className="text-destructive" />
+                            Are you absolutely sure?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the image <b>"{assetToDelete?.name}"</b>.
+                            <br /><br />
+                            To confirm, please type <strong>DELETE</strong> in the box below.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <Input
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder="DELETE"
+                        className="my-2"
+                        autoFocus
+                    />
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => {
+                            setAssetToDelete(null);
+                            setDeleteConfirmText('');
+                        }}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            className="bg-destructive hover:bg-destructive/90"
+                            onClick={handleDeleteAsset}
+                            disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
+                        >
+                            {deleteFileMutation.isPending ? 'Deleting...' : 'Delete Forever'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

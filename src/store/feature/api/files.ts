@@ -2,15 +2,49 @@ import { API_BASE_URL } from '@/lib/api-client';
 import { getAuthTokenCookie } from '@/lib/auth';
 
 export type UploadedFile = {
-  fileId: string;
+  id: string;
+  fileId?: string; // For backwards compatibility
   fileUrl?: string;
   originalFilename?: string;
+  storedFilename?: string;
   contentType?: string;
   fileSize?: number;
   context?: string;
   entityId?: string;
   entityType?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+  updatedBy?: string | null;
   [key: string]: unknown;
+};
+
+export type FileResponse = {
+  id: string;
+  originalFilename: string;
+  storedFilename: string;
+  fileUrl: string;
+  fileSize: number;
+  contentType: string;
+  context: string;
+  entityId: string;
+  entityType: string;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
+  updatedBy: string | null;
+};
+
+// Based on the actual API response structure
+export type FilesListResponse = {
+  success: boolean;
+  status: number;
+  message: string;
+  data: {
+    size: number;
+    totalPages: number;
+    files: FileResponse[];
+  };
 };
 
 export async function uploadFile(file: File): Promise<UploadedFile> {
@@ -34,7 +68,19 @@ export async function uploadFile(file: File): Promise<UploadedFile> {
   }
 
   const data = await res.json();
-  const payload = (data && data.data) ? data.data : data;
+  console.log('Upload response:', data);
+  
+  // The API returns a response with a data property
+  let payload = (data && data.data) ? data.data : data;
+  
+  // Map the API response to match our expected structure
+  if (payload.id) {
+    payload = {
+      ...payload,
+      fileId: payload.id, // For backwards compatibility
+    };
+  }
+  
   return payload as UploadedFile;
 }
 
@@ -51,4 +97,58 @@ export async function getFileObjectUrl(fileId: string): Promise<string> {
   }
   const blob = await res.blob();
   return URL.createObjectURL(blob);
+}
+
+export async function getFiles(page: number = 1, size: number = 10, contentType?: string): Promise<FilesListResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+  
+  // Build query parameters
+  const params = new URLSearchParams({
+    page: page.toString(),
+    size: size.toString(),
+  });
+  
+  // Add contentType filter if provided
+  if (contentType) {
+    params.append('contentType', contentType);
+  }
+  
+  const url = `${API_BASE_URL}/api/files?${params.toString()}`;
+  console.log('Fetching files from:', url);
+  
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to fetch files (${res.status})`);
+  }
+  
+  const data = await res.json();
+  console.log('Files API response:', data);
+  
+  return data as FilesListResponse;
+}
+
+export async function deleteFile(fileId: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+  
+  const url = `${API_BASE_URL}/api/files/${fileId}`;
+  console.log('Deleting file:', url);
+  
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to delete file (${res.status})`);
+  }
+  
+  console.log('File deleted successfully');
 } 
