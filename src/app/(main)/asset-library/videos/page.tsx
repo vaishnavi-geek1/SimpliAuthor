@@ -105,9 +105,9 @@ export default function VideosPage() {
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
-            <div className="flex-1 overflow-auto">
+            <div className="flex-1 overflow-auto px-8 py-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="px-4 py-6">
+                    <div className="mb-1">
                         <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
@@ -121,43 +121,43 @@ export default function VideosPage() {
                     </div>
 
                     <TabsContent value="uploaded" className="mt-0">
-                        <div className="px-8 pb-6">
-                            <div className="flex justify-between items-center mb-6">
+                        <div className="border rounded-lg px-4 sm:px-8 pt-2 pb-7 max-w-[calc(100%-60px)]">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Videos</h2>
                                     <p className="text-sm text-muted-foreground">Videos uploaded manually by your team.</p>
                                 </div>
                                 <div className="flex items-center gap-3">
-                            <Button onClick={() => setIsUploadVideoSheetOpen(true)}>
-                                <UploadCloud className="mr-2 h-4 w-4" />
-                                Upload Video
-                            </Button>
-                            
-                            <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-                                <Button
-                                    variant={view === 'grid' ? 'secondary' : 'ghost'}
-                                    size="sm"
-                                    onClick={() => setView('grid')}
-                                    className="h-8 px-3"
-                                >
-                                    <LayoutGrid className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    variant={view === 'table' ? 'secondary' : 'ghost'}
-                                    size="sm"
-                                    onClick={() => setView('table')}
-                                    className="h-8 px-3"
-                                >
-                                    <List className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
+                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)} className="w-full sm:w-auto">
+                                        <UploadCloud className="mr-2 h-4 w-4" />
+                                        Upload Video
+                                    </Button>
+                                    
+                                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                                        <Button
+                                            variant={view === 'grid' ? 'secondary' : 'ghost'}
+                                            size="sm"
+                                            onClick={() => setView('grid')}
+                                            className="h-8 px-3"
+                                        >
+                                            <LayoutGrid className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                            variant={view === 'table' ? 'secondary' : 'ghost'}
+                                            size="sm"
+                                            onClick={() => setView('table')}
+                                            className="h-8 px-3"
+                                        >
+                                            <List className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </div>
                             </div>
                             
                             
                             {/* Filters */}
-                            <div className="flex items-center gap-3">
-                                <div className="w-80 max-w-sm relative">
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+                                <div className="w-full sm:w-80 relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -167,7 +167,7 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[140px]">
+                                    <SelectTrigger className="w-full sm:w-[140px]">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -178,7 +178,7 @@ export default function VideosPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full sm:w-[150px]">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -188,7 +188,7 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-full sm:w-80 relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -198,10 +198,10 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                             </div>
-                        </div>
-                        
-                        {view === 'table' ? (
-                            <Table className='mx-5'>
+                            
+                            {view === 'table' ? (
+                            <div className="overflow-x-auto">
+                                <Table>
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-20">Preview</TableHead>
@@ -230,7 +230,8 @@ export default function VideosPage() {
                                         </TableRow>
                                     ))}
                                 </TableBody>
-                            </Table>
+                                </Table>
+                            </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pl-7">
                                 {uploadedVideos.map(asset => (
@@ -253,6 +254,7 @@ export default function VideosPage() {
                                 No uploaded videos found matching your search.
                             </div>
                         )}
+                        </div>
                     </TabsContent>
                     
                     <TabsContent value="ai" className="mt-0">
