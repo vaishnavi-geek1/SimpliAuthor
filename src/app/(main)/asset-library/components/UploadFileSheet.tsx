@@ -26,6 +26,12 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
+            // Check file size (limit to 10MB)
+            if (selectedFile.size > 10 * 1024 * 1024) {
+                toast({ variant: 'destructive', title: 'File Too Large', description: 'Please select a file smaller than 10MB.' });
+                return;
+            }
+            
             setFile(selectedFile);
         }
     };
@@ -37,16 +43,16 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
         }
 
         const newAsset: Asset = {
-            id: `file_${crypto.randomUUID()}`,
+            id: `upload_${crypto.randomUUID()}`,
             name: file.name,
             description: description,
-            alt: description,
+            alt: file.name,
             type: file.type,
             source: 'upload',
             size: file.size,
             uploadedBy: 'Current User', // Replace with actual user
             uploadedAt: new Date(),
-            url: URL.createObjectURL(file), // This is temporary
+            url: '', // Files don't have preview URLs
             duration: null,
             dimensions: null,
             tags: tags.split(',').map(t => t.trim()).filter(t => t),
@@ -68,7 +74,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
 
     return (
         <Sheet open={open} onOpenChange={handleClose}>
-            <SheetContent className="sm:max-w-md">
+            <SheetContent className="sm:max-w-md overflow-y-auto">
                 <SheetHeader>
                     <SheetTitle>Upload a File</SheetTitle>
                     <SheetDescription>Add a new document or other file to your asset library.</SheetDescription>
@@ -78,10 +84,18 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                         className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                         onClick={() => fileInputRef.current?.click()}
                     >
-                        <UploadCloud className="h-8 w-8 text-muted-foreground" />
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            {file ? file.name : 'Click to select a file'}
-                        </p>
+                        {file ? (
+                            <>
+                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm text-muted-foreground">{file.name}</p>
+                                <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
+                            </>
+                        ) : (
+                            <>
+                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm text-muted-foreground">Click to select a file</p>
+                            </>
+                        )}
                         <Input
                             ref={fileInputRef}
                             type="file"
@@ -89,7 +103,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                             onChange={handleFileSelect}
                         />
                     </div>
-                     <div className="space-y-2">
+                    <div className="space-y-2">
                         <Label htmlFor="file-description">Description</Label>
                         <Textarea id="file-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the file." />
                     </div>
