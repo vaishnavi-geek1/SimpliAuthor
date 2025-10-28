@@ -1,0 +1,192 @@
+"use client";
+import {
+  Block,
+  BlockType,
+
+} from "@/types/course";
+import { Button } from "@/components/ui/button";
+import {
+  PlusCircle,
+  Type,
+  Image as ImageIcon,
+  Video,
+  HelpCircle,
+  Trash2,
+  GripVertical,
+  FileText,
+  Pilcrow,
+  Quote,
+  Columns,
+  Baseline,
+  PictureInPicture,
+  PictureInPicture2,
+  GalleryVertical,
+  GalleryHorizontal,
+  ChevronsUpDown,
+  ChevronsDownUp,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import DOMPurify from "dompurify";
+import {
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import RenderBlockPreview from "./renderBlockPreview";
+import AddBlockMenu from "./addBlockMenu";
+export const blockIcons: Record<BlockType, React.ElementType> = {
+    title: Type,
+    text: Type,
+    "heading-text": Pilcrow,
+    quote: Quote,
+    "two-column-text": Columns,
+    "three-column-text": Baseline,
+    image: ImageIcon,
+    "two-column-image": GalleryHorizontal,
+    "three-column-image": GalleryVertical,
+    "image-text-bottom": ChevronsDownUp,
+    "text-image-bottom": ChevronsUpDown,
+    "image-text-right": PictureInPicture,
+    "text-image-left": PictureInPicture2,
+    video: Video,
+    "two-column-video": GalleryHorizontal,
+    "three-column-video": GalleryVertical,
+    "video-text-bottom": ChevronsDownUp,
+    "text-video-bottom": ChevronsUpDown,
+    "video-text-right": PictureInPicture,
+    "text-video-left": PictureInPicture2,
+    quiz: HelpCircle,
+    summary: FileText,
+  };
+  
+  export default function SortableBlockItem({
+    block,
+    onSelectBlock,
+    onRemoveBlock,
+    onAddBlock,
+    onBlockUpdate,
+    selectedBlockId,
+    index,
+    loadingBlocks,
+  }: {
+    block: Block;
+    onSelectBlock: (id: string) => void;
+    onRemoveBlock: (id: string) => void;
+    onAddBlock: (type: BlockType, index: number) => void;
+    onBlockUpdate: (updatedBlock: Block) => void;
+    selectedBlockId: string | null;
+    index: number;
+    loadingBlocks?: Set<string>;
+  }) {
+    const {
+      attributes,
+      listeners,
+      setNodeRef,
+      transform,
+      transition,
+      isDragging,
+    } = useSortable({ id: block.id, disabled: block.type === "title" });
+  
+    const style = {
+      transform: CSS.Transform.toString(transform),
+      transition,
+      zIndex: isDragging ? 10 : undefined,
+    };
+  
+    const Icon = blockIcons[block.type] || Type;
+  
+    return (
+      <div className="relative group/item">
+        <div
+          ref={setNodeRef}
+          style={style}
+          onClick={() => onSelectBlock(block.id)}
+          className={cn(
+            "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4",
+            selectedBlockId === block.id
+              ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+              : "hover:bg-muted/50",
+            isDragging && "opacity-50"
+          )}
+        >
+          {block.type !== "title" && (
+            <div
+              {...attributes}
+              {...listeners}
+              className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab"
+            >
+              <GripVertical className="h-5 w-5" />
+            </div>
+          )}
+          {block.type === "title" && <div className="w-7"></div>}
+  
+          <div className="flex-1">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
+              <Icon className="h-3 w-3" />
+              {block.type.replace(/-/g, " ")}
+            </div>
+            <div className="mt-2 whitespace-pre-wrap">
+              {block.type === "text" ? (
+                <div className="prose max-w-none tinymce-readonly">
+                  <div
+                     className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                     style={{maxHeight: "200px", overflowY: "scroll"}}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(block.content)}}
+                  />
+                  {/* <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({ ...block, content: newValue })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 100,
+                      max_height: 100,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      toolbar: false,
+                      plugins: [""],
+                      inline: false,
+                      readonly: true,
+                      content_style:
+                      'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; pointer-events: none; }',
+                    }}
+                    disabled
+                  /> */}
+                </div>
+                // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
+              ) : (
+                RenderBlockPreview(block, loadingBlocks)
+              )}
+            </div>
+          </div>
+  
+          {block.type !== "title" && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemoveBlock(block.id);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
+          <AddBlockMenu
+            onAddBlock={(type) => onAddBlock(type, index + 1)}
+            trigger={
+              <Button variant="ghost" size="sm" className="h-7 text-xs">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Insert block here
+              </Button>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
