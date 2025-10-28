@@ -16,12 +16,13 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFiles, useDeleteFile } from '@/hooks/use-files';
+import { useFiles, useDeleteFile, useDownloadFile } from '@/hooks/use-files';
 
 export default function FilesPage() {
     // Fetch files from API
     const { data: allFilesResponse, isLoading, error, refetch } = useFiles(1, 50);
     const deleteFileMutation = useDeleteFile();
+    const downloadFileMutation = useDownloadFile();
     
     // Convert API response to Asset format and filter for files (exclude images and videos)
     const allFiles = useMemo(() => {
@@ -153,6 +154,24 @@ export default function FilesPage() {
         }
     };
 
+    const handleDownloadAsset = async (asset: Asset) => {
+        try {
+            await downloadFileMutation.mutateAsync({ fileId: asset.id, filename: asset.name });
+            toast({
+                title: "Success",
+                description: "File downloaded successfully",
+            });
+        } catch (error) {
+            console.error('Failed to download asset:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to download file. Please try again.';
+            toast({
+                title: "Error",
+                description: errorMessage,
+                variant: "destructive",
+            });
+        }
+    };
+
     const getFileIcon = (fileType: string) => {
         if (fileType.includes('pdf')) return <FileText className="h-6 w-6 text-red-500" />;
         if (fileType.includes('word')) return <FileText className="h-6 w-6 text-blue-500" />;
@@ -168,8 +187,15 @@ export default function FilesPage() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                    <Download className="mr-2 h-4 w-4" /> Download
+                <DropdownMenuItem 
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownloadAsset(asset);
+                    }}
+                    disabled={downloadFileMutation.isPending}
+                >
+                    <Download className="mr-2 h-4 w-4" />
+                    {downloadFileMutation.isPending ? 'Downloading...' : 'Download'}
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                     className="text-destructive focus:text-destructive"
@@ -264,15 +290,6 @@ export default function FilesPage() {
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
                 </div>
-                
-                {/* Debug Info */}
-                {process.env.NODE_ENV === 'development' && (
-                    <div className="mb-4 p-4 bg-muted rounded text-xs">
-                        <p>Total files from API: {allFilesResponse?.data?.files?.length || 0}</p>
-                        <p>All files after filtering: {allFiles.length}</p>
-                        <p>Filtered files: {filteredFiles.length}</p>
-                    </div>
-                )}
                 
                 {filteredFiles.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground">

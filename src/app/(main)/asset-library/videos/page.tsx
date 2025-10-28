@@ -203,15 +203,15 @@ export default function VideosPage() {
                         </TabsList>
                     </div>
 
-                    <TabsContent value="uploaded" className="mt-0">
-                        <div className="border rounded-lg px-4 sm:px-8 pt-2 pb-7 max-w-[calc(100%-60px)]">
-                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                    <TabsContent value="uploaded" className="mt-0 border rounded-lg">
+                        <div className="px-6 pt-4">
+                            <div className="flex justify-between items-center mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Videos</h2>
                                     <p className="text-sm text-muted-foreground">Videos uploaded manually by your team.</p>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)} className="w-full sm:w-auto">
+                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)}>
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Video
                                     </Button>
@@ -239,8 +239,8 @@ export default function VideosPage() {
                             
                             
                             {/* Filters */}
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-                                <div className="w-full sm:w-80 relative">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-78 relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -250,7 +250,7 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-full sm:w-[140px]">
+                                    <SelectTrigger className="w-[135px]">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -261,7 +261,7 @@ export default function VideosPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-full sm:w-[150px]">
+                                    <SelectTrigger className="w-[150px]">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -271,7 +271,7 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full sm:w-80 relative">
+                                <div className="w-80 relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -281,9 +281,10 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                             </div>
-                            
-                            {view === 'table' ? (
-                            <div className="overflow-x-auto">
+                        </div>
+                        
+                        {view === 'table' ? (
+                            <div className="px-8 pb-8">
                                 <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -316,7 +317,7 @@ export default function VideosPage() {
                                 </Table>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 pl-7">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
                                 {uploadedVideos.map(asset => (
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
@@ -334,7 +335,7 @@ export default function VideosPage() {
                         )}
                         
                         {infinite.hasNextPage && (
-                            <div className="flex justify-center mt-6">
+                            <div className="flex justify-center  mb-2">
                                 <Button
                                     variant="outline"
                                     onClick={() => infinite.fetchNextPage()}
@@ -347,10 +348,9 @@ export default function VideosPage() {
                         
                         {uploadedVideos.length === 0 && !infinite.hasNextPage && (
                             <div className="text-center py-12 text-muted-foreground">
-                                No uploaded videos found matching your search.
+                                <p>No uploaded videos found matching your search.</p>
                             </div>
                         )}
-                        </div>
                     </TabsContent>
                     
                     <TabsContent value="ai" className="mt-0">
