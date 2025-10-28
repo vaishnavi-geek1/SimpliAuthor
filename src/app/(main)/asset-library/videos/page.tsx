@@ -188,9 +188,9 @@ export default function VideosPage() {
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
-            <div className="flex-1 overflow-auto px-8 py-6">
+            <div className="flex-1 overflow-auto px-4">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="mb-1">
+                    <div className="pt-6 pb-2">
                         <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
