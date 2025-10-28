@@ -275,7 +275,7 @@ export function UserManagement({
     const fetchUsers = useCallback(async () => {
         setLoading(true);
         try {
-            const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase() : '';
+            const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase()  : '';
             const statusParam = selectedStatus !== 'all' ? selectedStatus.toLocaleLowerCase() : '';
             const searchParam = searchQuery.trim() || '';
 
