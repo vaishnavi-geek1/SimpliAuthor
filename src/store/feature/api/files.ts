@@ -99,6 +99,45 @@ export async function getFileObjectUrl(fileId: string): Promise<string> {
   return URL.createObjectURL(blob);
 }
 
+export async function downloadFile(fileId: string, filename?: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+  
+  const res = await fetch(`${API_BASE_URL}/api/files/${encodeURIComponent(fileId)}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Download failed (${res.status})`);
+  }
+  
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  
+  // Get filename from Content-Disposition header or use provided filename
+  let downloadFilename = filename;
+  const contentDisposition = res.headers.get('Content-Disposition');
+  if (contentDisposition) {
+    const filenameMatch = contentDisposition.match(/filename="?(.+)"?/i);
+    if (filenameMatch) {
+      downloadFilename = filenameMatch[1];
+    }
+  }
+  
+  // Create a temporary link and trigger download
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = downloadFilename || 'download';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  // Clean up the object URL
+  URL.revokeObjectURL(url);
+}
+
 export async function getFiles(page: number = 1, size: number = 10, contentType?: string): Promise<FilesListResponse> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
