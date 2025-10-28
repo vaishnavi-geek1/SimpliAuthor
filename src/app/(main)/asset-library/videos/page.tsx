@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { VideoDetailsSlider, UploadVideoSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails } from '@/hooks/use-files';
 
 type ViewType = 'grid' | 'table';
 
@@ -98,9 +98,39 @@ export default function VideosPage() {
         };
     }, [allVideos, searchQuery, fileTypeFilter, uploaderFilter, tagFilter]);
 
-    const handleAssetClick = (asset: Asset) => {
+    const fileDetails = useFileDetails();
+
+    const enrichAssetWithDetails = (asset: Asset, details: any): Asset => {
+        if (!details || !details.data) return asset;
+        const d = details.data;
+        const createdBy = d.createdByUser ? [d.createdByUser.firstName, d.createdByUser.lastName].filter(Boolean).join(' ') || d.createdByUser.email : asset.uploadedBy;
+        let url = d.fileUrl || asset.url;
+        if (url && url.startsWith('/')) {
+            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+            url = `${baseUrl}${url}`;
+        }
+        return {
+            ...asset,
+            name: d.originalFilename || asset.name,
+            alt: d.originalFilename || asset.alt,
+            type: d.contentType || asset.type,
+            size: typeof d.fileSize === 'number' ? d.fileSize : asset.size,
+            uploadedBy: createdBy || asset.uploadedBy,
+            url,
+        };
+    };
+
+    const handleAssetClick = async (asset: Asset) => {
+        // Optimistically show slider, then enrich with details
         setSelectedAsset(asset);
         setIsVideoSliderOpen(true);
+        try {
+            const details = await fileDetails.mutateAsync(asset.id);
+            setSelectedAsset(prev => prev ? enrichAssetWithDetails(prev, details) : enrichAssetWithDetails(asset, details));
+        } catch (e) {
+            // Swallow details error; basic asset info still shows
+            console.error('Failed to load file details for video:', e);
+        }
     };
 
     const handleSaveAsset = (updatedAsset: Asset) => {

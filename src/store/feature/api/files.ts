@@ -47,6 +47,37 @@ export type FilesListResponse = {
   };
 };
 
+export type FileDetailsResponse = {
+  success: boolean;
+  status: number;
+  message: string;
+  data: {
+    id: string;
+    originalFilename: string;
+    storedFilename: string;
+    fileUrl: string;
+    fileSize: number;
+    contentType: string;
+    context: string;
+    entityId: string;
+    entityType: string;
+    createdAt: string;
+    updatedAt: string;
+    createdByUser?: {
+      userId: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+    } | null;
+    updatedByUser?: {
+      userId: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+    } | null;
+  };
+};
+
 export async function uploadFile(file: File): Promise<UploadedFile> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
@@ -170,6 +201,32 @@ export async function getFiles(page: number = 1, size: number = 10, contentType?
   console.log('Files API response:', data);
   
   return data as FilesListResponse;
+}
+
+export async function getFileDetails(fileId: string): Promise<FileDetailsResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  // Prefer path param endpoint, fall back to query param if needed
+  const tryFetch = async (url: string) => {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(text || `Failed to fetch file details (${res.status})`);
+    }
+    return (await res.json()) as FileDetailsResponse;
+  };
+
+  const pathUrl = `${API_BASE_URL}/api/files/details/${encodeURIComponent(fileId)}`;
+  try {
+    return await tryFetch(pathUrl);
+  } catch (e) {
+    const queryUrl = `${API_BASE_URL}/api/files/details?${new URLSearchParams({ fileId }).toString()}`;
+    return await tryFetch(queryUrl);
+  }
 }
 
 export async function deleteFile(fileId: string): Promise<void> {
