@@ -186,10 +186,10 @@ export async function getFiles(
   if (!token) throw new Error('Not authenticated');
   
   // Build query parameters
-  const params = new URLSearchParams({
-    page: page.toString(),
-    size: size.toString(),
-  });
+  const params = new URLSearchParams();
+  // API expects page starting at 0
+  params.set('page', page.toString());
+  params.set('size', size.toString());
   
   // Add contentType filter if provided
   if (contentType) {

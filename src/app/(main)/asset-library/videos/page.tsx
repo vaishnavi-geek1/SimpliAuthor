@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
@@ -66,6 +66,7 @@ export default function VideosPage() {
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
     const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
+    const [durationById, setDurationById] = useState<Record<string, number>>({});
     const [view, setView] = useState<ViewType>('table');
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
@@ -168,6 +169,20 @@ export default function VideosPage() {
     };
 
     const uploadedVideos = filteredAssets.filter(a => a.source === 'upload');
+
+    // Compute missing durations client-side for list
+    useEffect(() => {
+        uploadedVideos.forEach(a => {
+            if ((a.duration == null || a.duration === 0) && !durationById[a.id] && a.url) {
+                const video = document.createElement('video');
+                video.src = a.url;
+                video.addEventListener('loadedmetadata', () => {
+                    setDurationById(prev => ({ ...prev, [a.id]: Math.floor(video.duration) }));
+                });
+            }
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [uploadedVideos.map(a => a.id).join(','), uploadedVideos.map(a => a.url).join(',')]);
 
     const AssetActions = ({ asset }: { asset: Asset }) => (
         <DropdownMenu>
@@ -335,7 +350,7 @@ export default function VideosPage() {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="font-medium">{asset.name}</TableCell>
-                                            <TableCell>{formatDuration(asset.duration)}</TableCell>
+                                            <TableCell>{formatDuration(asset.duration ?? durationById[asset.id] ?? null)}</TableCell>
                                             <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
                                             <TableCell>{asset.uploadedBy}</TableCell>
                                             <TableCell className="text-right">
