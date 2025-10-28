@@ -30,6 +30,8 @@ const formatDuration = (seconds: number | null) => {
 
 export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoDetailsSliderProps) => {
     const [formData, setFormData] = useState<Partial<Asset>>({});
+    const [computedDimensions, setComputedDimensions] = useState<{ width: number; height: number } | null>(null);
+    const [computedDuration, setComputedDuration] = useState<number | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -39,6 +41,19 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                 description: asset.description,
                 tags: asset.tags,
             });
+            if (asset.url) {
+                // Compute video intrinsic dimensions when metadata is loaded
+                const video = document.createElement('video');
+                video.src = asset.url;
+                video.addEventListener('loadedmetadata', () => {
+                    setComputedDimensions({ width: video.videoWidth, height: video.videoHeight });
+                    if (asset.duration == null || asset.duration === 0) {
+                        setComputedDuration(Math.floor(video.duration));
+                    }
+                });
+            } else {
+                setComputedDimensions(asset.dimensions || null);
+            }
         }
     }, [asset]);
 
@@ -101,13 +116,13 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                     <Separator />
                     
                     <div className="space-y-4 text-sm">
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Dimensions</span>
-                            <span className="font-medium">{asset.dimensions?.width} x {asset.dimensions?.height} px</span>
+                            <span className="font-medium">{(asset.dimensions?.width || computedDimensions?.width || '?')} x {(asset.dimensions?.height || computedDimensions?.height || '?')} px</span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Duration</span>
-                            <span className="font-medium">{formatDuration(asset.duration)}</span>
+                            <span className="font-medium">{formatDuration(asset.duration ?? computedDuration)}</span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Uploaded By</span>

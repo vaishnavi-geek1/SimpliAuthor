@@ -17,8 +17,8 @@ export function useFiles(page: number = 1, size: number = 10, contentType?: stri
 export function useFilesInfinite(size: number = 10, contentType?: string, filters?: FilesQueryFilters) {
   return useInfiniteQuery({
     queryKey: ["files", "infinite", { size, contentType, filters }],
-    queryFn: async ({ pageParam = 1 }) => {
-      const page = Number(pageParam) || 1;
+    queryFn: async ({ pageParam = 0 }) => {
+      const page = Number(pageParam) || 0;
       const response = await getFiles(page, size, contentType, filters);
       return {
         items: response.data?.files || [],
@@ -37,7 +37,7 @@ export function useFilesInfinite(size: number = 10, contentType?: string, filter
       // Otherwise, load the next page
       return currentPage + 1;
     },
-    initialPageParam: 1,
+    initialPageParam: 0,
   });
 }
 

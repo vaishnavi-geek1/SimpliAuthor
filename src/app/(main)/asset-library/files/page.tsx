@@ -19,8 +19,27 @@ import { Asset, mapApiFileToAsset } from '../types';
 import { useFiles, useDeleteFile, useDownloadFile } from '@/hooks/use-files';
 
 export default function FilesPage() {
-    // Fetch files from API
-    const { data: allFilesResponse, isLoading, error, refetch } = useFiles(1, 50);
+    const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [fileTypeFilter, setFileTypeFilter] = useState('all');
+    const [uploaderFilter, setUploaderFilter] = useState('all');
+    const [tagFilter, setTagFilter] = useState('');
+    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const { toast } = useToast();
+
+    // Fetch files from API (server-side filtering)
+    const { data: allFilesResponse, isLoading, error, refetch } = useFiles(
+        1,
+        50,
+        undefined,
+        {
+            contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
+            name: searchQuery || undefined,
+            tag: tagFilter || undefined,
+            uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+        }
+    );
     const deleteFileMutation = useDeleteFile();
     const downloadFileMutation = useDownloadFile();
     
@@ -88,14 +107,7 @@ export default function FilesPage() {
             return [];
         }
     }, [allFilesResponse]);
-    const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [fileTypeFilter, setFileTypeFilter] = useState('all');
-    const [uploaderFilter, setUploaderFilter] = useState('all');
-    const [tagFilter, setTagFilter] = useState('');
-    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
-    const { toast } = useToast();
+    
 
     const { filteredFiles, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
