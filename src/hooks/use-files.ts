@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
-import { getFiles, deleteFile, downloadFile, FilesListResponse } from "@/store/feature/api/files";
+import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse } from "@/store/feature/api/files";
 
 export function useFiles(page: number = 1, size: number = 10, contentType?: string): UseQueryResult<FilesListResponse, Error> {
   return useQuery({
@@ -56,5 +56,11 @@ export function useDeleteFile(): UseMutationResult<void, Error, string> {
 export function useDownloadFile(): UseMutationResult<void, Error, { fileId: string; filename?: string }> {
   return useMutation({
     mutationFn: ({ fileId, filename }) => downloadFile(fileId, filename),
+  });
+}
+
+export function useFileDetails(): UseMutationResult<FileDetailsResponse, Error, string> {
+  return useMutation({
+    mutationFn: (fileId: string) => getFileDetails(fileId),
   });
 }
