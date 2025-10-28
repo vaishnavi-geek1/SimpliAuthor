@@ -24,6 +24,7 @@ interface ImageDetailsSliderProps {
 
 export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageDetailsSliderProps) => {
     const [formData, setFormData] = useState<Partial<Asset>>({});
+    const [computedDimensions, setComputedDimensions] = useState<{ width: number; height: number } | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -34,6 +35,16 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 alt: asset.alt,
                 tags: asset.tags,
             });
+            // Compute dimensions client-side if missing
+            if (!asset.dimensions && asset.url) {
+                const img = new window.Image();
+                img.src = asset.url;
+                img.onload = () => {
+                    setComputedDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                };
+            } else {
+                setComputedDimensions(asset.dimensions || null);
+            }
         }
     }, [asset]);
 
@@ -102,7 +113,9 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                     <div className="space-y-4 text-sm">
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Dimensions</span>
-                            <span className="font-medium">{asset.dimensions?.width} x {asset.dimensions?.height} px</span>
+                            <span className="font-medium">
+                                {(asset.dimensions?.width || computedDimensions?.width || '?')} x {(asset.dimensions?.height || computedDimensions?.height || '?')} px
+                            </span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Uploaded By</span>
