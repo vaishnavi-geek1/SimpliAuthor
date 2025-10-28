@@ -2169,6 +2169,7 @@ export default function EditorPage() {
   };
 
   useEffect(() => {
+    if (isDirty) return;
     // Derive lesson model from server blocks
     const initializedRef =
       (EditorPage as any)._initRef ||
@@ -2411,7 +2412,7 @@ export default function EditorPage() {
       initializedRef.initialized = false;
       initializedRef.hash = null;
     };
-  }, [lessonId, serverBlocks, isDirty, blocksLoading]);
+  }, [lessonId, serverBlocks, blocksLoading]);
 
   // Force refetch when navigating back to this page to avoid stale cache
   useEffect(() => {

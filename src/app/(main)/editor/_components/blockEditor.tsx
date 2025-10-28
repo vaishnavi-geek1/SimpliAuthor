@@ -703,17 +703,31 @@ export default function BlockEditor({
               </div>
               <div>
                 <Label htmlFor="text-content">Text Content</Label>
-                <Textarea
-                  id="text-content"
-                  value={block.content.text}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, text: e.target.value },
-                    })
-                  }
-                  rows={8}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.text || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, text: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 300,
+                      max_height: 300,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter text content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
               <div className="space-y-4 rounded-md border bg-muted/50 p-4">
                 <div className="space-y-1">
@@ -786,31 +800,59 @@ export default function BlockEditor({
             <div className="space-y-4">
               <div>
                 <Label htmlFor="col1-text">Column 1 Text</Label>
-                <Textarea
-                  id="col1-text"
-                  value={block.content.column1}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, column1: e.target.value },
-                    })
-                  }
-                  rows={8}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.column1 || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, column1: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 250,
+                      max_height: 250,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter column 1 content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
               <div>
                 <Label htmlFor="col2-text">Column 2 Text</Label>
-                <Textarea
-                  id="col2-text"
-                  value={block.content.column2}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, column2: e.target.value },
-                    })
-                  }
-                  rows={8}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.column2 || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, column2: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 250,
+                      max_height: 250,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter column 2 content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
             </div>
           );
@@ -819,45 +861,87 @@ export default function BlockEditor({
             <div className="space-y-4">
               <div>
                 <Label htmlFor="col1-text-3">Column 1 Text</Label>
-                <Textarea
-                  id="col1-text-3"
-                  value={block.content.column1}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, column1: e.target.value },
-                    })
-                  }
-                  rows={6}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.column1 || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, column1: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 200,
+                      max_height: 200,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter column 1 content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
               <div>
                 <Label htmlFor="col2-text-3">Column 2 Text</Label>
-                <Textarea
-                  id="col2-text-3"
-                  value={block.content.column2}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, column2: e.target.value },
-                    })
-                  }
-                  rows={6}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.column2 || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, column2: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 200,
+                      max_height: 200,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter column 2 content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
               <div>
                 <Label htmlFor="col3-text-3">Column 3 Text</Label>
-                <Textarea
-                  id="col3-text-3"
-                  value={block.content.column3}
-                  onChange={(e) =>
-                    onBlockUpdate({
-                      ...block,
-                      content: { ...block.content, column3: e.target.value },
-                    })
-                  }
-                  rows={6}
-                />
+                <div className="prose max-w-none">
+                  <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.column3 || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, column3: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 200,
+                      max_height: 200,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "bold italic underline | bullist numlist",
+                      placeholder: "Enter column 3 content here.",
+                      content_style:
+                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                    }}
+                  />
+                </div>
               </div>
             </div>
           );
