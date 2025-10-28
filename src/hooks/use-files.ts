@@ -1,12 +1,12 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
-import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse } from "@/store/feature/api/files";
+import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse, FilesQueryFilters } from "@/store/feature/api/files";
 
-export function useFiles(page: number = 1, size: number = 10, contentType?: string): UseQueryResult<FilesListResponse, Error> {
+export function useFiles(page: number = 1, size: number = 10, contentType?: string, filters?: FilesQueryFilters): UseQueryResult<FilesListResponse, Error> {
   return useQuery({
-    queryKey: ["files", page, size, contentType],
-    queryFn: () => getFiles(page, size, contentType),
+    queryKey: ["files", page, size, contentType, filters],
+    queryFn: () => getFiles(page, size, contentType, filters),
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
@@ -14,12 +14,12 @@ export function useFiles(page: number = 1, size: number = 10, contentType?: stri
   });
 }
 
-export function useFilesInfinite(size: number = 20, contentType?: string) {
+export function useFilesInfinite(size: number = 10, contentType?: string, filters?: FilesQueryFilters) {
   return useInfiniteQuery({
-    queryKey: ["files", "infinite", { size, contentType }],
+    queryKey: ["files", "infinite", { size, contentType, filters }],
     queryFn: async ({ pageParam = 1 }) => {
       const page = Number(pageParam) || 1;
-      const response = await getFiles(page, size, contentType);
+      const response = await getFiles(page, size, contentType, filters);
       return {
         items: response.data?.files || [],
         total: response.data?.files?.length || 0,
