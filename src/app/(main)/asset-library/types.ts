@@ -36,7 +36,22 @@ export type ApiFileResponse = {
   updatedAt: string;
   createdBy: string;
   updatedBy: string | null;
+  createdByUser?: {
+    userId?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  } | null;
+  updatedByUser?: {
+    userId?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  } | null;
+  createdByName?: string | null;
+  updatedByName?: string | null;
 };
+
 
 // Function to map API response to Asset type
 export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
@@ -67,7 +82,16 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
     type: apiFile.contentType || 'application/octet-stream',
     source: 'upload', // Default to upload since these are uploaded files
     size: apiFile.fileSize || 0,
-    uploadedBy: apiFile.createdBy || 'Unknown',
+     uploadedBy: (() => {
+      const u = apiFile.createdByUser || null;
+      const composed = [u?.firstName?.trim(), u?.lastName?.trim()]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+      if (composed) return composed;
+      if (apiFile.createdByName && apiFile.createdByName.trim()) return apiFile.createdByName;
+      return 'Unknown';
+    })(),
     uploadedAt: new Date(apiFile.createdAt),
     url: fullUrl,
     duration: null, // Not applicable for files

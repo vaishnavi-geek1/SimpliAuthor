@@ -22,7 +22,7 @@ type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
     // Use infinite query for pagination
-    const infinite = useFilesInfinite(20);
+    const infinite = useFilesInfinite(10);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     

@@ -169,7 +169,19 @@ export async function downloadFile(fileId: string, filename?: string): Promise<v
   URL.revokeObjectURL(url);
 }
 
-export async function getFiles(page: number = 1, size: number = 10, contentType?: string): Promise<FilesListResponse> {
+export type FilesQueryFilters = {
+  contentTypeDetail?: string;
+  name?: string;
+  tag?: string;
+  uploader?: string; // created_by
+};
+
+export async function getFiles(
+  page: number = 1,
+  size: number = 10,
+  contentType?: string,
+  filters?: FilesQueryFilters,
+): Promise<FilesListResponse> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
   
@@ -182,6 +194,19 @@ export async function getFiles(page: number = 1, size: number = 10, contentType?
   // Add contentType filter if provided
   if (contentType) {
     params.append('contentType', contentType);
+  }
+
+  if (filters?.contentTypeDetail) {
+    params.append('contentTypeDetail', filters.contentTypeDetail);
+  }
+  if (filters?.name) {
+    params.append('name', filters.name);
+  }
+  if (filters?.tag) {
+    params.append('tag', filters.tag);
+  }
+  if (filters?.uploader) {
+    params.append('uploader', filters.uploader);
   }
   
   const url = `${API_BASE_URL}/api/files?${params.toString()}`;

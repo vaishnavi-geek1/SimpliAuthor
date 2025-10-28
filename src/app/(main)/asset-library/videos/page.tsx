@@ -29,7 +29,7 @@ const formatDuration = (seconds: number | null) => {
 
 export default function VideosPage() {
     // Use infinite query for pagination
-    const infinite = useFilesInfinite(20);
+    const infinite = useFilesInfinite(10);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     
