@@ -895,7 +895,7 @@ export function UserManagement({
                             <List />
                         </Button>
                     </div>
-                    <Button onClick={() => openUserSheet("add")} variant={"secondary"} disabled>
+                    <Button onClick={() => openUserSheet("add")} variant={"secondary"}>
                         <PlusCircle className="mr-2 h-4 w-4" /> New User
                     </Button>
                 </div>
