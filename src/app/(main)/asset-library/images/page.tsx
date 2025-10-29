@@ -258,13 +258,13 @@ export default function ImagesPage() {
                     </div>
                     <TabsContent value="uploaded" className="mt-0 border rounded-lg">
                         <div className="px-6 pt-4">
-                            <div className="flex justify-between items-center mb-6">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Images</h2>
                                     <p className="text-sm text-muted-foreground">Images uploaded manually by your team.</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadImageSheetOpen(true)}>
+                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                    <Button onClick={() => setIsUploadImageSheetOpen(true)} className="w-full sm:w-auto">
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Image
                                     </Button>
@@ -292,8 +292,8 @@ export default function ImagesPage() {
                            
                             
                             {/* Filters */}
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-78 relative">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -303,7 +303,7 @@ export default function ImagesPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[135px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -314,7 +314,7 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -324,7 +324,7 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-80 relative">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
