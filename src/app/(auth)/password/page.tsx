@@ -41,6 +41,7 @@ const ForgotPassword = () => {
       
       // Additional check for business logic errors (in case API client doesn't catch them)
       if (response && typeof response === 'object') {
+        const rawMsg = (response as any).message || (response as any).data || "";
         // Check for success field
         if ('success' in response && response.success === false) {
           toast({
@@ -52,12 +53,22 @@ const ForgotPassword = () => {
         }
         
         // Check for error indicators in the response
-        if ('message' in response && typeof response.message === 'string') {
-          const message = response.message.toLowerCase();
-          if (message.includes('not found') || message.includes('invalid') || message.includes('does not exist')) {
+        if (('message' in response && typeof response.message === 'string') || ('data' in response && typeof (response as any).data === 'string')) {
+          const raw = (response as any).message || (response as any).data;
+          const message = (raw as string).toLowerCase();
+          if (
+            message.includes('not found') ||
+            message.includes('invalid') ||
+            message.includes('does not exist') ||
+            message.includes('not active') ||
+            message.includes('inactive') ||
+            message.includes('deactivated') ||
+            message.includes('disabled') ||
+            message.includes('blocked')
+          ) {
             toast({
               title: "Error",
-              description: response.message,
+              description: raw,
               variant: "destructive",
             });
             return;
@@ -69,7 +80,8 @@ const ForgotPassword = () => {
       setIsSubmitted(true);
       toast({
         title: "Success",
-        description: "Password reset instructions have been sent to your email.",
+        description: (response as any)?.message || (response as any)?.data || "Password reset instructions have been sent to your email.",
+        variant: "success" as any,
       });
     } catch (error: any) {
       console.error('Forgot password error:', error);
