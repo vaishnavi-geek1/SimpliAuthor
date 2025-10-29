@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
-import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse, FilesQueryFilters } from "@/store/feature/api/files";
+import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse, FilesQueryFilters, updateFile, UpdateFileRequest } from "@/store/feature/api/files";
 
 export function useFiles(page: number = 1, size: number = 10, contentType?: string, filters?: FilesQueryFilters): UseQueryResult<FilesListResponse, Error> {
   return useQuery({
@@ -62,5 +62,15 @@ export function useDownloadFile(): UseMutationResult<void, Error, { fileId: stri
 export function useFileDetails(): UseMutationResult<FileDetailsResponse, Error, string> {
   return useMutation({
     mutationFn: (fileId: string) => getFileDetails(fileId),
+  });
+}
+
+export function useUpdateFile(): UseMutationResult<void, Error, UpdateFileRequest> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateFileRequest) => updateFile(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["files"] });
+    },
   });
 }

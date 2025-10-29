@@ -33,6 +33,10 @@ export type FileResponse = {
   updatedAt: string;
   createdBy: string;
   updatedBy: string | null;
+  // Optional metadata fields that may be returned by API
+  altText?: string;
+  description?: string;
+  tag?: string; // comma-separated tags
 };
 
 // Based on the actual API response structure
@@ -45,6 +49,13 @@ export type FilesListResponse = {
     totalPages: number;
     files: FileResponse[];
   };
+};
+
+export type UpdateFileRequest = {
+  fileId: string;
+  altText?: string;
+  description?: string;
+  tag?: string; // comma-separated list
 };
 
 export type FileDetailsResponse = {
@@ -273,3 +284,23 @@ export async function deleteFile(fileId: string): Promise<void> {
   
   console.log('File deleted successfully');
 } 
+
+export async function updateFile(payload: UpdateFileRequest): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const url = `${API_BASE_URL}/api/files`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to update file (${res.status})`);
+  }
+}
