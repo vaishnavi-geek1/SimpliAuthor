@@ -228,6 +228,17 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "HEADING_TEXT": {
+                const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
+                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const block = {
+                  id: b.id,
+                  type: "heading-text",
+                  content: { heading, text },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "TEXT": {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
@@ -235,6 +246,29 @@ export default function EditorPage() {
                   id: b.id,
                   type: "text",
                   content: text,
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TWO_COLUMN_TEXT": {
+                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const block = {
+                  id: b.id,
+                  type: "two-column-text",
+                  content: { column1, column2 },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_TEXT": {
+                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const column3 = typeof parsed?.column3 === "string" ? parsed.column3 : "";
+                const block = {
+                  id: b.id,
+                  type: "three-column-text",
+                  content: { column1, column2, column3 },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -247,6 +281,92 @@ export default function EditorPage() {
                   type: "image",
                   content: { url, alt, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TWO_COLUMN_IMAGE": {
+                const i1 = parsed?.image1 || {};
+                const i2 = parsed?.image2 || {};
+                const block = {
+                  id: b.id,
+                  type: "two-column-image",
+                  content: {
+                    images: [
+                      { url: i1.fileUrl || "", alt: i1.altText || "", fileId: i1.fileId },
+                      { url: i2.fileUrl || "", alt: i2.altText || "", fileId: i2.fileId },
+                    ],
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_IMAGE": {
+                const i1 = parsed?.image1 || {};
+                const i2 = parsed?.image2 || {};
+                const i3 = parsed?.image3 || {};
+                const block = {
+                  id: b.id,
+                  type: "three-column-image",
+                  content: {
+                    images: [
+                      { url: i1.fileUrl || "", alt: i1.altText || "", fileId: i1.fileId },
+                      { url: i2.fileUrl || "", alt: i2.altText || "", fileId: i2.fileId },
+                      { url: i3.fileUrl || "", alt: i3.altText || "", fileId: i3.fileId },
+                    ],
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "IMAGE_TEXT_BOTTOM": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "image-text-bottom",
+                  content: {
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_IMAGE_BOTTOM": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "text-image-bottom",
+                  content: {
+                    text: parsed?.text || "",
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "IMAGE_TEXT_RIGHT": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "image-text-right",
+                  content: {
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_IMAGE_LEFT": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "text-image-left",
+                  content: {
+                    text: parsed?.text || "",
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
               }
@@ -332,31 +452,63 @@ export default function EditorPage() {
       } as any;
 
       setLesson(model);
-      // After setting, hydrate previews for image and video blocks that have fileId but no url
+      // After setting, hydrate previews for image/video and composite image blocks that have fileId but no url
       (async () => {
         try {
           const updated = { ...model } as Lesson;
           let changed = false;
           for (let i = 0; i < updated.blocks.length; i++) {
             const blk: any = updated.blocks[i];
+            const addLoading = () => setLoadingBlocks(prev => new Set(prev).add(blk.id));
+            const clearLoading = () => setLoadingBlocks(prev => { const next = new Set(prev); next.delete(blk.id); return next; });
+            // Single image/video
             if (blk.type === "image" || blk.type === "video") {
               const fileId = blk?.content?.fileId;
               const hasUrl = Boolean(blk?.content?.url);
               if (fileId && !hasUrl) {
                 try {
-                  setLoadingBlocks(prev => new Set(prev).add(blk.id));
+                  addLoading();
                   const objUrl = await getFileObjectUrl(String(fileId));
                   blk.content = { ...(blk.content || {}), url: objUrl };
                   changed = true;
-                } catch {
-                  /* ignore preview fetch errors */
-                } finally {
-                  setLoadingBlocks(prev => {
-                    const next = new Set(prev);
-                    next.delete(blk.id);
-                    return next;
-                  });
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+            }
+            // Two/Three column image blocks
+            if (blk.type === "two-column-image" || blk.type === "three-column-image") {
+              const imgs = Array.isArray(blk?.content?.images) ? blk.content.images : [];
+              let mutated = false;
+              for (let j = 0; j < imgs.length; j++) {
+                const it = imgs[j];
+                if (it?.fileId && !it?.url) {
+                  try {
+                    addLoading();
+                    const objUrl = await getFileObjectUrl(String(it.fileId));
+                    imgs[j] = { ...(it || {}), url: objUrl };
+                    mutated = true;
+                  } catch { /* ignore */ } finally { clearLoading(); }
                 }
+              }
+              if (mutated) {
+                blk.content = { ...(blk.content || {}), images: imgs };
+                changed = true;
+              }
+            }
+            // Image + Text combinations
+            if (
+              blk.type === "image-text-bottom" ||
+              blk.type === "text-image-bottom" ||
+              blk.type === "image-text-right" ||
+              blk.type === "text-image-left"
+            ) {
+              const img = blk?.content?.image;
+              if (img?.fileId && !img?.url) {
+                try {
+                  addLoading();
+                  const objUrl = await getFileObjectUrl(String(img.fileId));
+                  blk.content = { ...(blk.content || {}), image: { ...(img || {}), url: objUrl } };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
               }
             }
           }
@@ -419,6 +571,101 @@ export default function EditorPage() {
               content: {
                 altText: b.content?.alt || "Alt text for the image",
                 fileId: b.content?.fileId,
+              },
+              orderIndex,
+            } as any;
+          case "two-column-image": {
+            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
+            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+            return {
+              id: b.serverId,
+              type: "TWO_COLUMN_IMAGE",
+              content: {
+                image1: {
+                  altText: img1?.alt || "",
+                  fileId: img1?.fileId,
+                },
+                image2: {
+                  altText: img2?.alt || "",
+                  fileId: img2?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          }
+          case "three-column-image": {
+            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
+            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+            const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
+            return {
+              id: b.serverId,
+              type: "THREE_COLUMN_IMAGE",
+              content: {
+                image1: {
+                  altText: img1?.alt || "",
+                  fileId: img1?.fileId,
+                },
+                image2: {
+                  altText: img2?.alt || "",
+                  fileId: img2?.fileId,
+                },
+                image3: {
+                  altText: img3?.alt || "",
+                  fileId: img3?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          }
+          case "image-text-bottom":
+            return {
+              id: b.serverId,
+              type: "IMAGE_TEXT_BOTTOM",
+              content: {
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+              orderIndex,
+            } as any;
+          case "text-image-bottom":
+            return {
+              id: b.serverId,
+              type: "TEXT_IMAGE_BOTTOM",
+              content: {
+                text: b.content?.text || "",
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          case "image-text-right":
+            return {
+              id: b.serverId,
+              type: "IMAGE_TEXT_RIGHT",
+              content: {
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+              orderIndex,
+            } as any;
+          case "text-image-left":
+            return {
+              id: b.serverId,
+              type: "TEXT_IMAGE_LEFT",
+              content: {
+                text: b.content?.text || "",
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
               },
               orderIndex,
             } as any;

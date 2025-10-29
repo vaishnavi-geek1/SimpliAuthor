@@ -37,15 +37,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
-    case "heading-text":
+    case "heading-text": {
+      const heading = block?.content?.heading || "";
+      const textHtml = block?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
       return (
         <div>
-          <h3 className="font-semibold truncate">{block.content.heading}</h3>
-          <p className="text-sm text-muted-foreground truncate">
-            {block.content.text}
-          </p>
+          <h3 className="font-semibold truncate">{heading}</h3>
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words truncate [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
         </div>
       );
+    }
 
     case "quote":
       return (
@@ -157,23 +162,210 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     // Generic layouts
-    case "two-column-text":
-      return <p className="text-sm text-muted-foreground truncate">[Two column text]</p>;
+    case "two-column-text": {
+      const col1 = DOMPurify.sanitize(block?.content?.column1 || "");
+      const col2 = DOMPurify.sanitize(block?.content?.column2 || "");
+      return (
+        <div className="grid grid-cols-2 gap-4">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: col1 }}
+          />
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: col2 }}
+          />
+        </div>
+      );
+    }
 
-    case "three-column-text":
-      return <p className="text-sm text-muted-foreground truncate">[Three column text]</p>;
+    case "three-column-text": {
+      const col1 = DOMPurify.sanitize(block?.content?.column1 || "");
+      const col2 = DOMPurify.sanitize(block?.content?.column2 || "");
+      const col3 = DOMPurify.sanitize(block?.content?.column3 || "");
+      return (
+        <div className="grid grid-cols-3 gap-4">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: col1 }}
+          />
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: col2 }}
+          />
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: col3 }}
+          />
+        </div>
+      );
+    }
 
-    case "two-column-image":
-      return <p className="text-sm text-muted-foreground truncate">[Two column image]</p>;
+    case "two-column-image": {
+      const imgs = Array.isArray((block as any)?.content?.images)
+        ? (block as any).content.images
+        : [];
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2">
+          {[0, 1].map((i) => {
+            const it = imgs[i] || {};
+            return isLoading ? (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <div className="text-xs text-muted-foreground">Loading...</div>
+              </div>
+            ) : it?.url ? (
+              <Image
+                key={i}
+                src={it.url}
+                alt={it.alt || `Image ${i + 1}`}
+                width={80}
+                height={45}
+                className="rounded-sm object-contain w-20 h-12"
+              />
+            ) : (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
 
-    case "three-column-image":
-      return <p className="text-sm text-muted-foreground truncate">[Three column image]</p>;
+    case "three-column-image": {
+      const imgs = Array.isArray((block as any)?.content?.images)
+        ? (block as any).content.images
+        : [];
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {[0, 1, 2].map((i) => {
+            const it = imgs[i] || {};
+            return isLoading ? (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <div className="text-xs text-muted-foreground">Loading...</div>
+              </div>
+            ) : it?.url ? (
+              <Image
+                key={i}
+                src={it.url}
+                alt={it.alt || `Image ${i + 1}`}
+                width={80}
+                height={45}
+                className="rounded-sm object-contain w-20 h-12"
+              />
+            ) : (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
 
-    case "image-text-bottom":
-    case "text-image-bottom":
-    case "image-text-right":
-    case "text-image-left":
-      return <p className="text-sm text-muted-foreground truncate">[Image & Text]</p>;
+    case "image-text-bottom": {
+      const img = (block as any)?.content?.image || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      console.log(block.content, 'block.content');
+      return (
+        <div className="space-y-2">
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : img?.url ? (
+            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+        </div>
+      );
+    }
+    case "text-image-bottom": {
+      const img = (block as any)?.content?.image || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="space-y-2">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : img?.url ? (
+            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "image-text-right": {
+      const img = (block as any)?.content?.image || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2 items-start">
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : img?.url ? (
+            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+        </div>
+      );
+    }
+    case "text-image-left": {
+      const img = (block as any)?.content?.image || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2 items-start">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : img?.url ? (
+            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+        </div>
+      );
+    }
 
     case "two-column-video":
       return <p className="text-sm text-muted-foreground truncate">[Two column video]</p>;
