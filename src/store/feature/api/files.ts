@@ -198,8 +198,9 @@ export async function getFiles(
   
   // Build query parameters
   const params = new URLSearchParams();
-  // API expects page starting at 0
-  params.set('page', page.toString());
+  // API expects page starting at 0; convert 1-based inputs to 0-based
+  const zeroBasedPage = Math.max(0, page - 1);
+  params.set('page', zeroBasedPage.toString());
   params.set('size', size.toString());
   
   // Add contentType filter if provided
