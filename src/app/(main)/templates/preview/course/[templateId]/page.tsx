@@ -450,6 +450,7 @@ export default function CoursePreviewPage() {
             settemplateInfo(null);
             return;
         }
+        
         const template: Template = { id: templateData.template.id, name: String((templateData.template as any).name || ''), description: String((templateData.template as any).description || '') } as any;
         const modules: TemplateModule[] = (templateData.modules || []).map((m: any) => ({
             id: String(m.id),
@@ -459,123 +460,101 @@ export default function CoursePreviewPage() {
                 id: String(l.id),
                 moduleId: String(l.moduleId),
                 title: String(l.title || ''),
-                 blocks: Array.isArray(l.blocks)
-                ? l.blocks.map((b: any) => {
-                    let parsed: any = b?.contentJson;
-                    if (typeof parsed === 'string') {
-                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
-                    }
-                    switch (b.type) {
-                        case 'TITLE':
-                            return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
-                        case 'TEXT':
-                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
-                        case 'SUMMARY':
-                            return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
-                        case 'IMAGE':
-                            return { id: b.id, type: 'image', content: { url: '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
-                        case 'VIDEO':
-                            return { id: b.id, type: 'video', content: { url: '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
-                        case 'QUIZ': {
-                            let questions: any[] = [];
-                            if (Array.isArray(parsed)) {
-                                questions = parsed.map((q: any, idx: number) => ({
-                                    id: q.id || `q-${b.id}-${idx}`,
-                                    question: q.question || '',
-                                    options: q.options || [],
-                                    answer: q.correctAnswer ?? q.answer ?? '',
-                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
-                                }));
-                            } else if (parsed && typeof parsed === 'object') {
-                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
-                            }
-                            return { id: b.id, type: 'quiz', content: questions } as Block;
+                blocks: Array.isArray(l.blocks)
+                    ? l.blocks.map((b: any) => {
+                        let parsed: any = b?.contentJson;
+                        if (typeof parsed === 'string') {
+                            try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
                         }
-                        default:
-                            return { id: b.id, type: 'text', content: '' } as Block;
-                    }
-                })
-                : [],
+                        switch (b.type) {
+                            case 'TITLE':
+                                return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                            case 'TEXT':
+                                return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                            case 'SUMMARY':
+                                return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                            case 'IMAGE':
+                                return { id: b.id, type: 'image', content: { url: '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                            case 'VIDEO':
+                                return { id: b.id, type: 'video', content: { url: '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                            case 'QUIZ': {
+                                let questions: any[] = [];
+                                if (Array.isArray(parsed)) {
+                                    questions = parsed.map((q: any, idx: number) => ({
+                                        id: q.id || `q-${b.id}-${idx}`,
+                                        question: q.question || '',
+                                        options: q.options || [],
+                                        answer: q.correctAnswer ?? q.answer ?? '',
+                                        questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                    }));
+                                } else if (parsed && typeof parsed === 'object') {
+                                    questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
+                                }
+                                return { id: b.id, type: 'quiz', content: questions } as Block;
+                            }
+                            default:
+                                return { id: b.id, type: 'text', content: '' } as Block;
+                        }
+                    })
+                    : [],
             }))
         }));
+        
+        setLoading(false);
         settemplateInfo({ template, modules });
+        
+        // Hydrate media previews in separate async block after setting initial state
+        (async () => {
+            try {
+                const updatedModules: TemplateModule[] = await Promise.all(modules.map(async (mod) => {
+                    const updatedLessons = await Promise.all(mod.lessons.map(async (les) => {
+                        const updatedBlocks = [...les.blocks];
+                        let changed = false;
+                        for (let i = 0; i < updatedBlocks.length; i++) {
+                            const blk: any = updatedBlocks[i];
+                            if (blk.type === 'image') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
+                                }
+                            }
+                            if (blk.type === 'video') {
+                                const fid = blk?.content?.fileId;
+                                if (fid && !blk?.content?.url) {
+                                    try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
+                                        const obj = await getFileObjectUrl(String(fid));
+                                        blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                        return changed ? { ...les, blocks: updatedBlocks } : les;
+                    }));
+                    return { ...mod, lessons: updatedLessons };
+                }));
+                settemplateInfo({ template, modules: updatedModules });
+            } catch { }
+        })();
     }, [templateData]);
-
-    // Handle loading states for images and videos
-    useEffect(() => {
-        if (!templateInfo) return;
-        
-        
-        const processBlocks = async () => {
-            let changed = false;
-            const updatedModules: TemplateModule[] = [];
-            
-            for (const module of templateInfo.modules) {
-                const updatedLessons = [];
-                
-                for (const lesson of module.lessons) {
-                    const updatedBlocks = [];
-                    
-                    for (const block of lesson.blocks) {
-                        let updatedBlock = { ...block };
-                        
-                        if (block.type === 'image') {
-                            const fid = block?.content?.fileId;
-                           
-                            if (fid && !block?.content?.url) {
-                                try {
-                                 
-                                    setLoadingIds(prev => new Set(prev).add(block.id));
-                                    const obj = await getFileObjectUrl(String(fid));
-                                 
-                                    updatedBlock.content = { ...(block.content || {}), url: obj };
-                                    changed = true;
-                                } catch (error) {
-                                    console.error('Error fetching image file:', error);
-                                } finally {
-                                    setLoadingIds(prev => {
-                                        const next = new Set(prev);
-                                        next.delete(block.id);
-                                        return next;
-                                    });
-                                }
-                            }
-                        }
-                        
-                        if (block.type === 'video') {
-                            const fid = block?.content?.fileId;
-                            if (fid && !block?.content?.url) {
-                                try {
-                                    setLoadingIds(prev => new Set(prev).add(block.id));
-                                    const obj = await getFileObjectUrl(String(fid));
-                                    updatedBlock.content = { ...(block.content || {}), url: obj };
-                                    changed = true;
-                                } catch { } finally {
-                                    setLoadingIds(prev => {
-                                        const next = new Set(prev);
-                                        next.delete(block.id);
-                                        return next;
-                                    });
-                                }
-                            }
-                        }
-                        
-                        updatedBlocks.push(updatedBlock);
-                    }
-                    
-                    updatedLessons.push({ ...lesson, blocks: updatedBlocks });
-                }
-                
-                updatedModules.push({ ...module, lessons: updatedLessons });
-            }
-            
-            if (changed) {
-                settemplateInfo(prev => prev ? { ...prev, modules: updatedModules } : null);
-            }
-        };
-        
-        processBlocks();
-    }, [templateInfo]);
 
 
     const handleDownloadXapi = async () => {
