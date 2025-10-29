@@ -50,8 +50,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useModuleById } from "@/hooks/use-modules";
 import { useCourseById } from "@/hooks/use-courses";
-import EditorCanvas from "../_components/editorCanvas";
-import BlockSettings from "../_components/blockSetting";
+import EditorCanvas from "../../../../components/blocks/editorCanvas";
+import BlockSettings from "../../../../components/blocks/blockSetting";
 
 export default function EditorPage() {
   const params = useParams();
@@ -381,6 +381,81 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "TWO_COLUMN_VIDEO": {
+                const v1 = parsed?.video1 || {};
+                const v2 = parsed?.video2 || {};
+                const block = {
+                  id: b.id,
+                  type: "two-column-video",
+                  content: { videos: [{ url: v1.fileUrl || "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileUrl || "", title: v2.title || "", fileId: v2.fileId }] },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_VIDEO": {
+                const v1 = parsed?.video1 || {};
+                const v2 = parsed?.video2 || {};
+                const v3 = parsed?.video3 || {};
+                const block = {
+                  id: b.id,
+                  type: "three-column-video",
+                  content: { videos: [{ url: v1.fileUrl || "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileUrl || "", title: v2.title || "", fileId: v2.fileId }, { url: v3.fileUrl || "", title: v3.title || "", fileId: v3.fileId }] },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "VIDEO_TEXT_BOTTOM": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "video-text-bottom",
+                  content: {
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_VIDEO_BOTTOM": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "text-video-bottom",
+                  content: {
+                    text: parsed?.text || "",
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "VIDEO_TEXT_RIGHT": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "video-text-right",
+                  content: {
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_VIDEO_LEFT": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "text-video-left",
+                  content: {
+                    text: parsed?.text || "",
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "QUIZ": {
                 let quizArray: any[] = [];
                 if (Array.isArray(parsed)) {
@@ -494,6 +569,26 @@ export default function EditorPage() {
                 changed = true;
               }
             }
+            // Two/Three column video blocks
+            if (blk.type === "two-column-video" || blk.type === "three-column-video") {
+              const vids = Array.isArray(blk?.content?.videos) ? blk.content.videos : [];
+              let mutated = false;
+              for (let j = 0; j < vids.length; j++) {
+                const it = vids[j];
+                if (it?.fileId && !it?.url) {
+                  try {
+                    addLoading();
+                    const objUrl = await getFileObjectUrl(String(it.fileId));
+                    vids[j] = { ...(it || {}), url: objUrl };
+                    mutated = true;
+                  } catch { /* ignore */ } finally { clearLoading(); }
+                }
+              }
+              if (mutated) {
+                blk.content = { ...(blk.content || {}), videos: vids };
+                changed = true;
+              }
+            }
             // Image + Text combinations
             if (
               blk.type === "image-text-bottom" ||
@@ -507,6 +602,23 @@ export default function EditorPage() {
                   addLoading();
                   const objUrl = await getFileObjectUrl(String(img.fileId));
                   blk.content = { ...(blk.content || {}), image: { ...(img || {}), url: objUrl } };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+            }
+            // Video + Text combinations
+            if (
+              blk.type === "video-text-bottom" ||
+              blk.type === "text-video-bottom" ||
+              blk.type === "video-text-right" ||
+              blk.type === "text-video-left"
+            ) {
+              const vid = blk?.content?.video;
+              if (vid?.fileId && !vid?.url) {
+                try {
+                  addLoading();
+                  const objUrl = await getFileObjectUrl(String(vid.fileId));
+                  blk.content = { ...(blk.content || {}), video: { ...(vid || {}), url: objUrl } };
                   changed = true;
                 } catch { /* ignore */ } finally { clearLoading(); }
               }
@@ -679,6 +791,101 @@ export default function EditorPage() {
               },
               orderIndex,
             };
+          case "two-column-video": {
+            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
+            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
+            return {
+              id: b.serverId,
+              type: "TWO_COLUMN_VIDEO",
+              content: {
+                video1: {
+                  title: v1?.title || "",
+                  fileId: v1?.fileId,
+                },
+                video2: {
+                  title: v2?.title || "",
+                  fileId: v2?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          }
+          case "three-column-video": {
+            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
+            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
+            const v3 = Array.isArray(b.content?.videos) ? b.content.videos[2] : undefined;
+            return {
+              id: b.serverId,
+              type: "THREE_COLUMN_VIDEO",
+              content: {
+                video1: {
+                  title: v1?.title || "",
+                  fileId: v1?.fileId,
+                },
+                video2: {
+                  title: v2?.title || "",
+                  fileId: v2?.fileId,
+                },
+                video3: {
+                  title: v3?.title || "",
+                  fileId: v3?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          }
+          case "video-text-bottom":
+            return {
+              id: b.serverId,
+              type: "VIDEO_TEXT_BOTTOM",
+              content: {
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+              orderIndex,
+            } as any;
+          case "text-video-bottom":
+            return {
+              id: b.serverId,
+              type: "TEXT_VIDEO_BOTTOM",
+              content: {
+                text: b.content?.text || "",
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          case "video-text-right":
+            return {
+              id: b.serverId,
+              type: "VIDEO_TEXT_RIGHT",
+              content: {
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+              orderIndex,
+            } as any;
+          case "text-video-left":
+            return {
+              id: b.serverId,
+              type: "TEXT_VIDEO_LEFT",
+              content: {
+                text: b.content?.text || "",
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => ({

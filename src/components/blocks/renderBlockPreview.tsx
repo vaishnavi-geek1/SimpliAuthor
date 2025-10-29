@@ -39,13 +39,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
 
     case "heading-text": {
       const heading = block?.content?.heading || "";
+      const safeHeading = DOMPurify.sanitize(heading);
       const textHtml = block?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);
       return (
         <div>
-          <h3 className="font-semibold truncate">{heading}</h3>
+           <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHeading }}
+          />
           <div
-            className="prose prose-sm max-w-none text-muted-foreground break-words truncate [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
         </div>
@@ -270,7 +274,6 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const textHtml = (block as any)?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
-      console.log(block.content, 'block.content');
       return (
         <div className="space-y-2">
           {isLoading ? (
@@ -367,17 +370,168 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
-    case "two-column-video":
-      return <p className="text-sm text-muted-foreground truncate">[Two column video]</p>;
+    case "two-column-video": {
+      const vids = Array.isArray((block as any)?.content?.videos)
+        ? (block as any).content.videos
+        : [];
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2">
+          {[0, 1].map((i) => {
+            const it = vids[i] || {};
+            return isLoading ? (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <div className="text-xs text-muted-foreground">Loading...</div>
+              </div>
+            ) : it?.url ? (
+              <video
+                key={i}
+                src={it.url}
+                className="w-20 h-12 rounded-sm object-cover"
+                muted
+                preload="metadata"
+              />
+            ) : (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <Video className="h-6 w-6 text-muted-foreground" />
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
 
-    case "three-column-video":
-      return <p className="text-sm text-muted-foreground truncate">[Three column video]</p>;
+    case "three-column-video": {
+      const vids = Array.isArray((block as any)?.content?.videos)
+        ? (block as any).content.videos
+        : [];
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {[0, 1, 2].map((i) => {
+            const it = vids[i] || {};
+            return isLoading ? (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <div className="text-xs text-muted-foreground">Loading...</div>
+              </div>
+            ) : it?.url ? (
+              <video
+                key={i}
+                src={it.url}
+                muted
+                preload="metadata"
+                className="w-20 h-12 rounded-sm object-cover"
+              />
+            ) : (
+              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+                <Video className="h-6 w-6 text-muted-foreground" />
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
 
-    case "video-text-bottom":
-    case "text-video-bottom":
-    case "video-text-right":
-    case "text-video-left":
-      return <p className="text-sm text-muted-foreground truncate">[Video & Text]</p>;
+    case "video-text-bottom": {
+      const vid = (block as any)?.content?.video || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="space-y-2">
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : vid?.url ? (
+            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <Video className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+        </div>
+      );
+    }
+    case "text-video-bottom": {
+      const vid = (block as any)?.content?.video || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="space-y-2">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : vid?.url ? (
+            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <Video className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "video-text-right": {
+      const vid = (block as any)?.content?.video || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2 items-start">
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : vid?.url ? (
+            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <Video className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+        </div>
+      );
+    }
+    case "text-video-left": {
+      const vid = (block as any)?.content?.video || {};
+      const textHtml = (block as any)?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-2 gap-2 items-start">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+          {isLoading ? (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <div className="text-xs text-muted-foreground">Loading...</div>
+            </div>
+          ) : vid?.url ? (
+            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
+          ) : (
+            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
+              <Video className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+        </div>
+      );
+    }
 
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
