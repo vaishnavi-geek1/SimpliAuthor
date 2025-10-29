@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Card } from '@/components/ui/card';
-import { Search, MoreHorizontal, UploadCloud, FileText, Download, Trash2, Loader2, Database, AlertTriangle } from 'lucide-react';
+import { Search, MoreHorizontal, UploadCloud, FileText, Download, Trash2, Loader2, Database, AlertTriangle, Wand2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { formatBytes } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -24,6 +25,7 @@ export default function FilesPage() {
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
     const [tagFilter, setTagFilter] = useState('');
+    const [activeTab, setActiveTab] = useState('uploaded');
     const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const { toast } = useToast();
@@ -245,20 +247,37 @@ export default function FilesPage() {
     }
 
     return (
-        <div className="h-full flex flex-col px-2 sm:px-4 py-6 max-w-[calc(100%-60px)] max-h-[calc(100%-400px)]">
-            {/* Header and Upload Button - Inside the bordered container */}
-            <div className="border rounded-lg px-4 sm:px-8 pt-6 pb-7 ">
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-                    <div>
-                        <h2 className="text-xl font-semibold">Uploaded Files</h2>
-                        <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
+        <div className="h-full flex flex-col">
+            {/* Tabs and Content */}
+            <div className="flex-1 overflow-auto px-2">
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <div className="pt-6 pb-2">
+                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
+                            <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                                <UploadCloud className="h-4 w-4 mr-2" />
+                                Uploaded
+                            </TabsTrigger>
+                            <TabsTrigger value="ai-generated" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                                <Wand2 className="h-4 w-4 mr-2" />
+                                AI Generated (Coming Soon)
+                            </TabsTrigger>
+                        </TabsList>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <Button onClick={() => setIsUploadFileSheetOpen(true)} className="w-full sm:w-auto">
-                            <UploadCloud className="mr-2 h-4 w-4" /> Upload File
-                        </Button>
-                    </div>
-                </div>
+                    
+                    <TabsContent value="uploaded" className="border rounded-lg">
+                        <div className="px-4 pt-6 max-w-5xl">
+                            {/* Header and Upload Button */}
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                                <div>
+                                    <h2 className="text-xl font-semibold">Uploaded Files</h2>
+                                    <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <Button onClick={() => setIsUploadFileSheetOpen(true)} className="w-full sm:w-auto">
+                                        <UploadCloud className="mr-2 h-4 w-4" /> Upload File
+                                    </Button>
+                                </div>
+                            </div>
                 {/* Filters */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
                     <div className="w-full sm:w-80 relative">
@@ -328,7 +347,7 @@ export default function FilesPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-20">Type</TableHead>
-                                    <TableHead className="flex-1">File Name</TableHead>
+                                    <TableHead className="flex-1 w-21 ">File Name</TableHead>
                                     <TableHead className="w-32">Size</TableHead>
                                     <TableHead className="w-32">Upload Date</TableHead>
                                     <TableHead className="w-32">Uploaded By</TableHead>
@@ -352,6 +371,9 @@ export default function FilesPage() {
                         </Table>
                     </div>
                 )}
+                        </div>
+                    </TabsContent>
+                </Tabs>
             </div>
             
             {/* Modal */}
