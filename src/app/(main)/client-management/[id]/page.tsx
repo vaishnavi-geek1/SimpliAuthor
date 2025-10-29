@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';
 
-type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
+type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string };
 
 export default function ClientDetailPage() {
     const params = useParams();
@@ -62,6 +62,7 @@ export default function ClientDetailPage() {
             secondaryContact: d.secondaryContact || { name: '', email: '', phone: '' },
             users: Array.from({ length: Number(d.users || d.usersCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
             courses: Array.from({ length: Number(d.courses || d.coursesCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
+            createdAt: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : 'N/A',
         };
     }, [data]);
 
@@ -118,7 +119,7 @@ export default function ClientDetailPage() {
                   
                             <div className="flex items-center gap-2"><span className="rounded-full border px-3 py-0.5 text-xs capitalize">{String(client.status)}</span></div>
         
-                            <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>Creation date not available</span></div>
+                            <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>{client?.createdAt}</span></div>
                         </div>
                         {client.website && (
                             <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
