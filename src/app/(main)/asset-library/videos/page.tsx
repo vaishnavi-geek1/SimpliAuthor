@@ -28,8 +28,24 @@ const formatDuration = (seconds: number | null) => {
 };
 
 export default function VideosPage() {
-    // Use infinite query for pagination
-    const infinite = useFilesInfinite(10);
+    // Filters (must be declared before hook usage)
+    const [view, setView] = useState<ViewType>('table');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [fileTypeFilter, setFileTypeFilter] = useState('all');
+    const [uploaderFilter, setUploaderFilter] = useState('all');
+    const [tagFilter, setTagFilter] = useState('');
+    const [activeTab, setActiveTab] = useState('uploaded');
+    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const [uploaderNames, setUploaderNames] = useState<Record<string, string>>({});
+    const [durationById, setDurationById] = useState<Record<string, number>>({});
+
+    // Use infinite query for pagination (first 10 records)
+    const infinite = useFilesInfinite(10, 'video/mp4', {
+        name: searchQuery || undefined,
+        tag: tagFilter || undefined,
+        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+    });
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     
@@ -51,8 +67,6 @@ export default function VideosPage() {
                 return contentType.startsWith('video/');
             });
             
-            console.log(`Found ${videoFiles.length} videos out of ${allFiles.length} total files`);
-            
             return videoFiles.map(mapApiFileToAsset);
         } catch (error) {
             console.error('Error mapping files to assets:', error);
@@ -66,15 +80,6 @@ export default function VideosPage() {
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
     const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
-    const [durationById, setDurationById] = useState<Record<string, number>>({});
-    const [view, setView] = useState<ViewType>('table');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [fileTypeFilter, setFileTypeFilter] = useState('all');
-    const [uploaderFilter, setUploaderFilter] = useState('all');
-    const [tagFilter, setTagFilter] = useState('');
-    const [activeTab, setActiveTab] = useState('uploaded');
-    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
@@ -172,17 +177,39 @@ export default function VideosPage() {
 
     // Compute missing durations client-side for list
     useEffect(() => {
+        const disposers: Array<() => void> = [];
         uploadedVideos.forEach(a => {
             if ((a.duration == null || a.duration === 0) && !durationById[a.id] && a.url) {
                 const video = document.createElement('video');
+                video.preload = 'metadata';
                 video.src = a.url;
-                video.addEventListener('loadedmetadata', () => {
-                    setDurationById(prev => ({ ...prev, [a.id]: Math.floor(video.duration) }));
+                const onLoaded = () => {
+                    setDurationById(prev => ({ ...prev, [a.id]: Math.floor(video.duration || 0) }));
+                };
+                const onError = () => {
+                    setDurationById(prev => ({ ...prev, [a.id]: 0 }));
+                };
+                video.addEventListener('loadedmetadata', onLoaded);
+                video.addEventListener('error', onError);
+                // ensure the request is kicked off
+                try { video.load(); } catch {}
+                disposers.push(() => {
+                    video.removeEventListener('loadedmetadata', onLoaded);
+                    video.removeEventListener('error', onError);
                 });
             }
         });
+        return () => { disposers.forEach(d => d()); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [uploadedVideos.map(a => a.id).join(','), uploadedVideos.map(a => a.url).join(',')]);
+
+    const renderDuration = (asset: Asset) => {
+        const seconds = asset.duration ?? durationById[asset.id] ?? null;
+        if (seconds == null) {
+            return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Loading duration"/>;
+        }
+        return formatDuration(seconds);
+    };
 
     const AssetActions = ({ asset }: { asset: Asset }) => (
         <DropdownMenu>
@@ -334,23 +361,24 @@ export default function VideosPage() {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-20">Preview</TableHead>
-                                        <TableHead className="flex-1 ">File Name</TableHead>
+                                        <TableHead className="flex-1">File Name</TableHead>
                                         <TableHead className="w-20">Duration</TableHead>
-                                        <TableHead className="w-30">Upload Date</TableHead>
-                                        <TableHead className="w-30">Uploaded By</TableHead>
-                                        <TableHead className="text-right w-20">Actions</TableHead>
+                                        <TableHead className="w-32">Upload Date</TableHead>
+                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {uploadedVideos.map(asset => (
                                         <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <TableCell>
-                                                <div className="w-24 h-16 bg-slate-800 rounded-md flex items-center justify-center">
+                                                <div className="w-28 aspect-video bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
+                                                    {/* If a thumbnail becomes available, it will fit the frame */}
                                                     <Play className="h-6 w-6 text-white"/>
                                                 </div>
                                             </TableCell>
                                             <TableCell className="font-medium">{asset.name}</TableCell>
-                                            <TableCell>{formatDuration(asset.duration ?? durationById[asset.id] ?? null)}</TableCell>
+                                            <TableCell>{renderDuration(asset)}</TableCell>
                                             <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
                                             <TableCell>{asset.uploadedBy}</TableCell>
                                             <TableCell className="text-right">
@@ -366,7 +394,8 @@ export default function VideosPage() {
                                 {uploadedVideos.map(asset => (
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                            <div className="w-full h-full bg-slate-800 rounded-lg flex items-center justify-center">
+                                            {/* Placeholder fits frame; replace with thumbnail poster when available */}
+                                            <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
                                                 <Play className="h-8 w-8 text-white"/>
                                             </div>
                                             <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">

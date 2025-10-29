@@ -315,7 +315,7 @@ export default function ImagesPage() {
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="w-10">Thumbnail</TableHead>
-                                            <TableHead className="flex-1 w-10">File Name</TableHead>
+                                            <TableHead className="flex-1">File Name</TableHead>
                                             <TableHead className="w-32">Upload Date</TableHead>
                                             <TableHead className="w-32">Uploaded By</TableHead>
                                             <TableHead className="text-right w-16">Actions</TableHead>
@@ -427,11 +427,11 @@ export default function ImagesPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Thumbnail</TableHead>
-                                        <TableHead>File Name</TableHead>
-                                        <TableHead>Upload Date</TableHead>
-                                        <TableHead>Uploaded By</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
+                                        <TableHead className="w-20">Thumbnail</TableHead>
+                                        <TableHead className="flex-1">File Name</TableHead>
+                                        <TableHead className="w-32">Upload Date</TableHead>
+                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
