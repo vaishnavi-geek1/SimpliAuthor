@@ -58,11 +58,28 @@ export async function apiPost<TResponse = unknown>(path: string, body: JsonValue
   // Check for business logic errors in successful HTTP responses
   if (data && typeof data === 'object' && 'success' in data) {
     const responseData = data as any;
-    console.log('API Response:', responseData); // Debug log
     if (responseData.success === false) {
       const message = responseData.message || 'Request failed';
-      console.log('Business logic error detected:', message); // Debug log
       throw new ApiError(String(message), res.status, data);
+    }
+  }
+
+  // Special handling for forgot-password: treat inactive user messages as errors even when success === true
+  if (typeof path === 'string' && path.includes('/auth/forgot-password')) {
+    if (data && typeof data === 'object') {
+      const rawMsg: unknown = (data as any).message ?? (data as any).data;
+      if (typeof rawMsg === 'string') {
+        const m = rawMsg.toLowerCase();
+        const indicatesInactive =
+          m.includes('not active') ||
+          m.includes('inactive') ||
+          m.includes('deactivated') ||
+          m.includes('disabled') ||
+          m.includes('blocked');
+        if (indicatesInactive) {
+          throw new ApiError(String(rawMsg), res.status, data);
+        }
+      }
     }
   }
 
