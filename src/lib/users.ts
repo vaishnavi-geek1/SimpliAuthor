@@ -59,19 +59,23 @@ export async function getUsers(
   size = 10,
   sortBy = "createdAt",
   sortDir = "desc",
-  workspaceId?: string,
-  searchTerm?: string,
-  role?: string,
-  status?: string
+  workspaceId?: string
+  // searchTerm?: string,
+  // role?: string,
+  // status?: string
 ) {
   const ws = workspaceId
     ? `&workspaceId=${encodeURIComponent(workspaceId)}`
     : "";
+
   return apiGet<UserListResponse>(
-    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
-      role || ""
-    }&status=${status || ""}`
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}}`
   );
+  // return apiGet<UserListResponse>(
+  //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
+  //     role || ""
+  //   }&status=${status || ""}`
+  // );
 }
 
 export async function deleteUser(userId: string, workspaceId?: string) {

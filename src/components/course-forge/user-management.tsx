@@ -275,9 +275,9 @@ export function UserManagement({
     const fetchUsers = useCallback(async () => {
         setLoading(true);
         try {
-            const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase()  : '';
-            const statusParam = selectedStatus !== 'all' ? selectedStatus.toLocaleLowerCase() : '';
-            const searchParam = searchQuery.trim() || '';
+            // const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase()  : '';
+            // const statusParam = selectedStatus !== 'all' ? selectedStatus.toLocaleLowerCase() : '';
+            // const searchParam = searchQuery.trim() || '';
 
             const response = await getUsers(
                 0,
@@ -285,9 +285,9 @@ export function UserManagement({
                 'createdAt',
                 'desc',
                 tenantId,
-                searchParam,
-                roleParam,
-                statusParam
+                // searchParam,
+                // roleParam,
+                // statusParam
             );
 
             if (response.success && response.data) {
@@ -901,7 +901,7 @@ export function UserManagement({
                 </div>
             </div>
 
-            <div className="flex items-center gap-4 mb-8">
+            {/* <div className="flex items-center gap-4 mb-8">
                 <div className="relative w-full max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -936,7 +936,7 @@ export function UserManagement({
                         <SelectItem value="Suspended">Suspended</SelectItem>
                     </SelectContent>
                 </Select>
-            </div>
+            </div> */}
 
             {loading ? (
                 <LoadingSkeleton />
