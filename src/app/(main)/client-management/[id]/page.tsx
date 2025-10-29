@@ -156,7 +156,7 @@ export default function ClientDetailPage() {
                                         <CardTitle>User Management</CardTitle>
                                         <CardDescription>Add, edit, or remove users for this client.</CardDescription>
                                     </div>
-                                    <Button variant="default" onClick={() => setUsersSheetOpen(true)}><Users className="mr-2 h-4 w-4" /> New User</Button>
+                                    <Button variant="default"  onClick={() => setUsersSheetOpen(true)}><Users className="mr-2 h-4 w-4" /> New User</Button>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="flex flex-wrap items-center gap-3 mb-6">

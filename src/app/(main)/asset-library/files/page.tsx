@@ -17,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFiles, useDeleteFile, useDownloadFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useDownloadFile } from '@/hooks/use-files';
 
 export default function FilesPage() {
     const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
@@ -30,10 +30,9 @@ export default function FilesPage() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const { toast } = useToast();
 
-    // Fetch files from API (server-side filtering)
-    const { data: allFilesResponse, isLoading, error, refetch } = useFiles(
-        1,
-        50,
+    // Infinite files query (server-side filtering), 10 per page
+    const infinite = useFilesInfinite(
+        10,
         undefined,
         {
             contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
@@ -47,49 +46,14 @@ export default function FilesPage() {
     
     // Convert API response to Asset format and filter for files (exclude images and videos)
     const allFiles = useMemo(() => {
-        console.log('Processing files response for documents:', allFilesResponse);
-        
-        if (!allFilesResponse) {
-            console.log('No filesResponse data');
-            return [];
-        }
-        
-        // Extract files from the API response structure
-        let files = [];
-        
-        if (allFilesResponse && allFilesResponse.data && allFilesResponse.data.files) {
-            files = allFilesResponse.data.files;
-        } else {
-            console.log('Unexpected API response structure:', allFilesResponse);
-            return [];
-        }
-        
-        console.log('All files from API:', files.length);
-        
-        if (!Array.isArray(files)) {
-            console.error('Files is not an array:', files);
-            return [];
-        }
-        
+        const files = infinite.data?.pages.flatMap(p => p.items) || [];
         try {
-            // Filter for document files only (exclude images and videos)
             const documentFiles = files.filter(file => {
                 const contentType = (file.contentType || '').toLowerCase();
-                // Exclude images and videos, include everything else
                 const isImage = contentType.startsWith('image/');
                 const isVideo = contentType.startsWith('video/');
-                
-                // Include files that are not images or videos
-                const isValidDocument = !isImage && !isVideo;
-                
-                console.log(`File ${file.originalFilename || file.id}: contentType="${contentType}", isImage=${isImage}, isVideo=${isVideo}, isValidDocument=${isValidDocument}`);
-                
-                return isValidDocument;
+                return !isImage && !isVideo;
             });
-            
-            console.log(`Found ${documentFiles.length} documents out of ${files.length} total files`);
-            
-            // Map the document files to assets with error handling
             const mappedAssets = documentFiles
                 .map(file => {
                     try {
@@ -100,15 +64,12 @@ export default function FilesPage() {
                     }
                 })
                 .filter(asset => asset !== null);
-            
-            console.log('Mapped assets:', mappedAssets);
-            
             return mappedAssets as Asset[];
         } catch (error) {
             console.error('Error mapping files to assets:', error);
             return [];
         }
-    }, [allFilesResponse]);
+    }, [infinite.data]);
     
 
     const { filteredFiles, uniqueTypes, uniqueUploaders } = useMemo(() => {
@@ -135,15 +96,11 @@ export default function FilesPage() {
     }, [allFiles, searchQuery, fileTypeFilter, uploaderFilter, tagFilter]);
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
-        // In a real implementation, you would call an API to save the new asset
-        // For now, we'll just refetch the data
-        refetch();
+        infinite.refetch();
     };
 
     const handleSaveFile = (newFile: Asset) => {
-        // In a real implementation, you would call an API to save the new file
-        // For now, we'll just refetch the data
-        refetch();
+        infinite.refetch();
     };
 
     const handleDeleteAsset = async () => {
@@ -226,7 +183,7 @@ export default function FilesPage() {
     );
 
     // Show loading state
-    if (isLoading) {
+    if (infinite.isLoading) {
         return (
             <div className="h-full flex flex-col items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin mb-4" />
@@ -236,12 +193,12 @@ export default function FilesPage() {
     }
 
     // Show error state
-    if (error) {
+    if (infinite.isError) {
         return (
             <div className="h-full flex flex-col items-center justify-center">
                 <p className="text-destructive mb-4">Failed to load files</p>
-                <p className="text-sm text-muted-foreground mb-4">{error.message}</p>
-                <Button onClick={() => refetch()}>Try Again</Button>
+                <p className="text-sm text-muted-foreground mb-4">{(infinite.error as Error)?.message}</p>
+                <Button onClick={() => infinite.refetch()}>Try Again</Button>
             </div>
         );
     }
@@ -313,20 +270,7 @@ export default function FilesPage() {
                     <div className="text-center py-12 text-muted-foreground">
                         <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
                         <p className="text-lg font-medium mb-2">No document files found</p>
-                        {allFiles.length === 0 && (allFilesResponse?.data?.files?.length ?? 0) > 0 ? (
-                            <div className="space-y-2">
-                                <p className="text-sm">
-                                    The Files page only shows document files (PDF, Word, Excel, etc.). 
-                                    Images and videos are shown on their respective pages.
-                                </p>
-                                <p className="text-xs">
-                                    You have {(allFilesResponse?.data?.files?.length ?? 0)} total files in your library, 
-                                    but none are document files.
-                                </p>
-                            </div>
-                        ) : (
-                            <p className="text-sm">No files found matching your criteria.</p>
-                        )}
+                        <p className="text-sm">No files found matching your criteria.</p>
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
@@ -356,6 +300,17 @@ export default function FilesPage() {
                                 ))}
                             </TableBody>
                         </Table>
+                        {infinite.hasNextPage && (
+                            <div className="flex justify-center  mb-2 mt-4">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => infinite.fetchNextPage()}
+                                    disabled={infinite.isFetchingNextPage}
+                                >
+                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 )}
                     </div>
