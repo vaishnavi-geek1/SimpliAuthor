@@ -69,7 +69,7 @@ export async function getUsers(
     : "";
 
   return apiGet<UserListResponse>(
-    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}}`
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`
   );
   // return apiGet<UserListResponse>(
   //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
