@@ -77,8 +77,8 @@ const clientSchema = z.object({
   website: z
     .string()
     .trim()
-    .min(1, { message: "Website is required" }) // first check if empty
-    .refine((val) => /\.com\b/i.test(val), {
+    .min(1, { message: "Website is required" })
+    .refine((val) => /\.[a-zA-Z]{2,}$/i.test(val), {
       message: "Website must be a valid URL",
     }),
   primaryContact: z.object({
