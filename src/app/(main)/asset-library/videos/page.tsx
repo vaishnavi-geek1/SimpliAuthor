@@ -302,13 +302,13 @@ export default function VideosPage() {
 
                     <TabsContent value="uploaded" className="mt-0 border rounded-lg">
                         <div className="px-6 pt-4">
-                            <div className="flex justify-between items-center mb-6">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Videos</h2>
                                     <p className="text-sm text-muted-foreground">Videos uploaded manually by your team.</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)}>
+                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)} className="w-full sm:w-auto">
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Video
                                     </Button>
@@ -336,8 +336,8 @@ export default function VideosPage() {
                             
                             
                             {/* Filters */}
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-78 relative">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -347,7 +347,7 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[135px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -358,7 +358,7 @@ export default function VideosPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -368,7 +368,7 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-80 relative">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -382,14 +382,15 @@ export default function VideosPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
+                                <div className="overflow-x-auto">
                                 <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-20">Preview</TableHead>
-                                        <TableHead className="flex-1">File Name</TableHead>
-                                        <TableHead className="w-20">Duration</TableHead>
-                                        <TableHead className="w-32">Upload Date</TableHead>
-                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="w-10">Thumbnail</TableHead>
+                                            <TableHead className="flex-1">File Name</TableHead>
+                                            <TableHead className="w-24">Duration</TableHead>
+                                            <TableHead className="w-32 hidden md:table-cell">Upload Date</TableHead>
+                                            <TableHead className="w-32 hidden lg:table-cell">Uploaded By</TableHead>
                                         <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -397,15 +398,15 @@ export default function VideosPage() {
                                     {uploadedVideos.map(asset => (
                                         <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <TableCell>
-                                                <div className="w-28 aspect-video bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
-                                                    {/* If a thumbnail becomes available, it will fit the frame */}
-                                                    <Play className="h-6 w-6 text-white"/>
+                                                <div className="w-12 h-12 bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
+                                                    {/* Placeholder to mirror image thumbnail behavior */}
+                                                    <Play className="h-5 w-5 text-white"/>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="font-medium">{asset.name}</TableCell>
+                                            <TableCell className="font-medium max-w-[320px] truncate" title={asset.name}>{asset.name}</TableCell>
                                             <TableCell>{renderDuration(asset)}</TableCell>
-                                            <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                            <TableCell>{asset.uploadedBy}</TableCell>
+                                            <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                            <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                             <TableCell className="text-right">
                                                 <AssetActions asset={asset} />
                                             </TableCell>
@@ -413,6 +414,7 @@ export default function VideosPage() {
                                     ))}
                                 </TableBody>
                                 </Table>
+                                </div>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">

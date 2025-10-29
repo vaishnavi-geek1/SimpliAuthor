@@ -38,8 +38,8 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
 
       {/* Main Content Area with Sidebar */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar Navigation */}
-        <div className="w-64 flex-shrink-0 p-4 mb-8 pb-2 ">
+        {/* Sidebar Navigation (desktop only) */}
+        <div className="hidden lg:block w-64 flex-shrink-0 p-4 mb-8 pb-2 ">
           <Card className="h-full">
             <div className="p-2">
               <nav className="space-y-1">
@@ -69,7 +69,32 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-hidden bg-background ml-2">
+        <div className="flex-1 overflow-hidden bg-background ml-0 lg:ml-2">
+          {/* Mobile/Tablet top tabs (Images / Videos / Files) */}
+          <div className="block lg:hidden px-4 pt-4">
+            <Card className="p-2">
+              <nav className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-full">
+                {navigationItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={cn(
+                        'inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all',
+                        isActive ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground'
+                      )}
+                    >
+                      <Icon className="h-4 w-4 mr-2" />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </Card>
+          </div>
+
           {children}
         </div>
       </div>

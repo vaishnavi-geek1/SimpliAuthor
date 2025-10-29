@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 // Removed tabs for single-section layout
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,18 @@ export default function FilesPage() {
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
     const [tagFilter, setTagFilter] = useState('');
+    // Local debounced value hook
+    function useDebouncedValue<T>(value: T, delayMs: number) {
+        const [debounced, setDebounced] = useState<T>(value);
+        useEffect(() => {
+            const handle = setTimeout(() => setDebounced(value), delayMs);
+            return () => clearTimeout(handle);
+        }, [value, delayMs]);
+        return debounced;
+    }
+
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
     // Single-section layout; no tabs
     const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -36,8 +48,8 @@ export default function FilesPage() {
         undefined,
         {
             contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-            name: searchQuery || undefined,
-            tag: tagFilter || undefined,
+            name: debouncedSearchQuery || undefined,
+            tag: debouncedTagFilter || undefined,
             uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
         }
     );
@@ -204,12 +216,11 @@ export default function FilesPage() {
     }
 
     return (
-        <div className="h-full flex flex-col">
+        <div className="container-fluid mx-auto p-4 md:p-6 lg:p-8 flex flex-col h-full">
             {/* Content */}
-            <div className="flex-1 overflow-auto px-2">
-                <div className="pt-3 pb-2" />
+            <div className="flex-1 overflow-auto">
                 <div className="border rounded-lg">
-                    <div className="px-4 pt-6 max-w-5xl">
+                    <div className="px-4 md:px-6 pt-6">
                             {/* Header and Upload Button */}
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
@@ -223,8 +234,8 @@ export default function FilesPage() {
                                 </div>
                             </div>
                 {/* Filters */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-                    <div className="w-full sm:w-80 relative">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                    <div className="w-full relative">
                         <Input
                             placeholder="Search by name..."
                             className="pl-8"
@@ -234,7 +245,7 @@ export default function FilesPage() {
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
                     <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                        <SelectTrigger className="w-full sm:w-[140px]">
+                        <SelectTrigger className="w-full">
                             <SelectValue placeholder="All File Types" />
                         </SelectTrigger>
                         <SelectContent>
@@ -245,7 +256,7 @@ export default function FilesPage() {
                         </SelectContent>
                     </Select>
                     <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                        <SelectTrigger className="w-full sm:w-[150px]">
+                        <SelectTrigger className="w-full">
                             <SelectValue placeholder="All Uploaders" />
                         </SelectTrigger>
                         <SelectContent>
@@ -255,7 +266,7 @@ export default function FilesPage() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <div className="w-full sm:w-80 relative">
+                    <div className="w-full relative">
                         <Input
                             placeholder="Filter by tag..."
                             className="pl-8"
@@ -278,10 +289,10 @@ export default function FilesPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-20">Type</TableHead>
-                                    <TableHead className="flex-1 w-21 ">File Name</TableHead>
-                                    <TableHead className="w-32">Size</TableHead>
-                                    <TableHead className="w-32">Upload Date</TableHead>
-                                    <TableHead className="w-32">Uploaded By</TableHead>
+                                    <TableHead className="flex-1">File Name</TableHead>
+                                    <TableHead className="w-28 hidden sm:table-cell">Size</TableHead>
+                                    <TableHead className="w-36 hidden md:table-cell">Upload Date</TableHead>
+                                    <TableHead className="w-36 hidden lg:table-cell">Uploaded By</TableHead>
                                     <TableHead className="text-right w-16">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -289,10 +300,10 @@ export default function FilesPage() {
                                 {filteredFiles.map(asset => (
                                     <TableRow key={asset.id}>
                                         <TableCell>{getFileIcon(asset.type)}</TableCell>
-                                        <TableCell className="font-medium">{asset.name}</TableCell>
-                                        <TableCell>{formatBytes(asset.size)}</TableCell>
-                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                        <TableCell className="font-medium break-words max-w-[320px]">{asset.name}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{formatBytes(asset.size)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                         <TableCell className="text-right">
                                             <AssetActions asset={asset} />
                                         </TableCell>
@@ -301,7 +312,7 @@ export default function FilesPage() {
                             </TableBody>
                         </Table>
                         {infinite.hasNextPage && (
-                            <div className="flex justify-center  mb-2 mt-4">
+                            <div className="flex justify-center mb-2 mt-4">
                                 <Button
                                     variant="outline"
                                     onClick={() => infinite.fetchNextPage()}
