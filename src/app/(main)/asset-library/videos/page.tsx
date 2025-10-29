@@ -40,10 +40,24 @@ export default function VideosPage() {
     const [uploaderNames, setUploaderNames] = useState<Record<string, string>>({});
     const [durationById, setDurationById] = useState<Record<string, number>>({});
 
-    // Use infinite query for pagination (first 10 records)
-    const infinite = useFilesInfinite(10, 'video/mp4', {
-        name: searchQuery || undefined,
-        tag: tagFilter || undefined,
+    // Local debounced value hook
+    function useDebouncedValue<T>(value: T, delayMs: number) {
+        const [debounced, setDebounced] = useState<T>(value);
+        useEffect(() => {
+            const handle = setTimeout(() => setDebounced(value), delayMs);
+            return () => clearTimeout(handle);
+        }, [value, delayMs]);
+        return debounced;
+    }
+
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+
+    // Use infinite query for pagination (first 10 records) with server-side filtering
+    const infinite = useFilesInfinite(10, 'video', {
+        contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
+        name: debouncedSearchQuery || undefined,
+        tag: debouncedTagFilter || undefined,
         uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
     });
     const deleteFileMutation = useDeleteFile();

@@ -33,7 +33,7 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
       {/* Header at Top */}
       <div className="bg-background px-8 py-6 flex-shrink-0">
         <h1 className="font-sans font-bold tracking-tight text-[18px] md:text-[28px]  mb-1">Asset Library</h1>
-        <p className="font-sans text-[14px] md:text-[16px] text-muted-foreground">Manage all your creative assets in one place.</p>
+        <p className="font-sans text-[14px] md:text-[16px] text-muted-foreground text-color-gray">Manage all your creative assets in one place.</p>
       </div>
 
       {/* Main Content Area with Sidebar */}

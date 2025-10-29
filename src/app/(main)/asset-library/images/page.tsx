@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -21,10 +21,40 @@ import { useFilesInfinite, useDeleteFile, useFileDetails } from '@/hooks/use-fil
 type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
-    // Use infinite query for pagination
-    const infinite = useFilesInfinite(10);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
+    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+    const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
+    const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+    const [view, setView] = useState<ViewType>('table');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [fileTypeFilter, setFileTypeFilter] = useState('all');
+    const [uploaderFilter, setUploaderFilter] = useState('all');
+    const [tagFilter, setTagFilter] = useState('');
+    const [activeTab, setActiveTab] = useState('uploaded');
+    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
+    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+
+    // Local debounced value hook (kept local to avoid new file creation)
+    function useDebouncedValue<T>(value: T, delayMs: number) {
+        const [debounced, setDebounced] = useState<T>(value);
+        useEffect(() => {
+            const handle = setTimeout(() => setDebounced(value), delayMs);
+            return () => clearTimeout(handle);
+        }, [value, delayMs]);
+        return debounced;
+    }
+
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+
+    // Use infinite query for pagination with server-side filtering
+    const infinite = useFilesInfinite(10, 'image', {
+        contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
+        name: debouncedSearchQuery || undefined,
+        tag: debouncedTagFilter || undefined,
+        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+    });
     
     // Extract all files from all pages
     const allFiles = useMemo(() => {
@@ -38,13 +68,10 @@ export default function ImagesPage() {
         }
         
         try {
-            // Filter for image files only
             const imageFiles = allFiles.filter(file => {
                 const contentType = file.contentType || '';
                 return contentType.startsWith('image/');
             });
-            
-            console.log(`Found ${imageFiles.length} images out of ${allFiles.length} total files`);
             
             return imageFiles.map(mapApiFileToAsset);
         } catch (error) {
@@ -56,17 +83,6 @@ export default function ImagesPage() {
     const isLoadingAll = infinite.isLoading;
     const errorAll = infinite.error;
     const refetch = () => infinite.refetch();
-    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
-    const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
-    const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
-    const [view, setView] = useState<ViewType>('table');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [fileTypeFilter, setFileTypeFilter] = useState('all');
-    const [uploaderFilter, setUploaderFilter] = useState('all');
-    const [tagFilter, setTagFilter] = useState('');
-    const [activeTab, setActiveTab] = useState('uploaded');
-    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
