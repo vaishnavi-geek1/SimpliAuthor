@@ -205,7 +205,6 @@
 //   );
 // }
 
-
 "use client";
 
 import React, { useState } from "react";
@@ -226,7 +225,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/course-forge/header";
 import { AppFooter } from "@/components/course-forge/footer";
 import { useResetPassword } from "@/hooks/use-reset-password";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeIcon, EyeOff, EyeOffIcon } from "lucide-react";
 
 const Schema = z
   .object({
@@ -266,11 +265,23 @@ function PasswordUpdateForm() {
   const hasInput = Boolean(passwordValue && passwordValue.length > 0);
 
   const passwordRules = [
-    { label: "8-20 characters", test: (v: string) => v.length >= 8 && v.length <= 20 },
-    { label: "At least one uppercase letter", test: (v: string) => /[A-Z]/.test(v) },
-    { label: "At least one lowercase letter", test: (v: string) => /[a-z]/.test(v) },
+    {
+      label: "8-20 characters",
+      test: (v: string) => v.length >= 8 && v.length <= 20,
+    },
+    {
+      label: "At least one uppercase letter",
+      test: (v: string) => /[A-Z]/.test(v),
+    },
+    {
+      label: "At least one lowercase letter",
+      test: (v: string) => /[a-z]/.test(v),
+    },
     { label: "At least one number", test: (v: string) => /[0-9]/.test(v) },
-    { label: "At least one special character", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+    {
+      label: "At least one special character",
+      test: (v: string) => /[^A-Za-z0-9]/.test(v),
+    },
   ];
 
   function hexToRgba(hex: string, alpha: number) {
@@ -283,20 +294,46 @@ function PasswordUpdateForm() {
   }
 
   const strength = (() => {
-    const passed = passwordRules.reduce((acc, r) => acc + (r.test(passwordValue) ? 1 : 0), 0);
+    const passed = passwordRules.reduce(
+      (acc, r) => acc + (r.test(passwordValue) ? 1 : 0),
+      0
+    );
     if (passed >= 3)
-      return { label: "Strong", textClass: "text-green-600", baseColor: "#16a34a", widthClass: "w-full" } as const;
+      return {
+        label: "Strong",
+        textClass: "text-green-600",
+        baseColor: "#16a34a",
+        widthClass: "w-full",
+      } as const;
     if (passed === 2)
-      return { label: "Medium", textClass: "text-yellow-600", baseColor: "#f59e0b", widthClass: "w-2/3" } as const;
+      return {
+        label: "Medium",
+        textClass: "text-yellow-600",
+        baseColor: "#f59e0b",
+        widthClass: "w-2/3",
+      } as const;
     if (passed === 1)
-      return { label: "Weak", textClass: "text-orange-600", baseColor: "#f97316", widthClass: "w-1/2" } as const;
-    return { label: "Weak", textClass: "text-red-600", baseColor: "#ef4444", widthClass: "w-1/3" } as const;
+      return {
+        label: "Weak",
+        textClass: "text-orange-600",
+        baseColor: "#f97316",
+        widthClass: "w-1/2",
+      } as const;
+    return {
+      label: "Weak",
+      textClass: "text-red-600",
+      baseColor: "#ef4444",
+      widthClass: "w-1/3",
+    } as const;
   })();
 
   async function onSubmit(values: FormInputs) {
     const token = searchParams.get("token");
     if (!token) return;
-    await resetPassword.mutateAsync({ key: token, newPassword: values.newPassword });
+    await resetPassword.mutateAsync({
+      key: token,
+      newPassword: values.newPassword,
+    });
     router.replace("/login");
   }
 
@@ -318,10 +355,35 @@ function PasswordUpdateForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Enter New Password <span className="text-red-500">*</span>
+                        Enter New Password{" "}
+                        <span className="text-red-500">*</span>
                       </FormLabel>
                       <FormControl>
-                        <div className="relative">
+                         <div className="flex items-center space-x-2">
+                            <Input
+                            {...field}
+                            type={showNewPassword ? "text" : "password"}
+                            placeholder="Enter New Password"
+                            maxLength={255}
+                          />
+                            <button
+                              type="button"
+                             onClick={() => setShowNewPassword((prev) => !prev)}
+                              className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                              aria-label={
+                                showConfirmPassword
+                                  ? "Hide confirmation password"
+                                  : "Show confirmation password"
+                              }
+                            >
+                              {showNewPassword ? (
+                                <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                              ) : (
+                                <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                              )}
+                            </button>
+                          </div>
+                        {/* <div className="relative">
                           <Input
                             {...field}
                             type={showNewPassword ? "text" : "password"}
@@ -333,9 +395,13 @@ function PasswordUpdateForm() {
                             onClick={() => setShowNewPassword((prev) => !prev)}
                             className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
                           >
-                            {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                            {showNewPassword ? (
+                              <EyeOff size={18} />
+                            ) : (
+                              <Eye size={18} />
+                            )}
                           </button>
-                        </div>
+                        </div> */}
                       </FormControl>
                       <FormMessage className="text-red-600 dark:text-red-400" />
                     </FormItem>
@@ -350,10 +416,11 @@ function PasswordUpdateForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                          Reenter New Password <span className="text-red-500">*</span>
+                          Reenter New Password{" "}
+                          <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
-                          <div className="relative">
+                          <div className="flex items-center space-x-2">
                             <Input
                               {...field}
                               type={showConfirmPassword ? "text" : "password"}
@@ -362,12 +429,42 @@ function PasswordUpdateForm() {
                             />
                             <button
                               type="button"
-                              onClick={() => setShowConfirmPassword((prev) => !prev)}
-                              className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                              onClick={() => setShowConfirmPassword((v) => !v)}
+                              className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                              aria-label={
+                                showConfirmPassword
+                                  ? "Hide confirmation password"
+                                  : "Show confirmation password"
+                              }
                             >
-                              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                              {showConfirmPassword ? (
+                                <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                              ) : (
+                                <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                              )}
                             </button>
                           </div>
+                          {/* <div className="relative">
+                            <Input
+                              {...field}
+                              type={showConfirmPassword ? "text" : "password"}
+                              placeholder="Reenter New Password"
+                              maxLength={255}
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowConfirmPassword((prev) => !prev)
+                              }
+                              className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700"
+                            >
+                              {showConfirmPassword ? (
+                                <EyeOff size={18} />
+                              ) : (
+                                <Eye size={18} />
+                              )}
+                            </button>
+                          </div> */}
                         </FormControl>
                         <FormMessage className="text-red-600 dark:text-red-400" />
                       </FormItem>
@@ -378,8 +475,12 @@ function PasswordUpdateForm() {
                 {/* Password Strength */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="text-gray-700 dark:text-gray-300">Password Indicator</span>
-                    <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
+                    <span className="text-gray-700 dark:text-gray-300">
+                      Password Indicator
+                    </span>
+                    <span className={`font-semibold ${strength.textClass}`}>
+                      {strength.label}
+                    </span>
                   </div>
                   <div className="h-4 w-full bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
                     <div
@@ -388,7 +489,10 @@ function PasswordUpdateForm() {
                         backgroundImage: `repeating-linear-gradient(45deg, ${hexToRgba(
                           strength.baseColor,
                           0.9
-                        )} 0, ${hexToRgba(strength.baseColor, 0.9)} 10px, ${hexToRgba(
+                        )} 0, ${hexToRgba(
+                          strength.baseColor,
+                          0.9
+                        )} 10px, ${hexToRgba(
                           strength.baseColor,
                           0.7
                         )} 10px, ${hexToRgba(strength.baseColor, 0.7)} 20px)`,
@@ -467,6 +571,3 @@ export default function PasswordUpdatePage() {
     </div>
   );
 }
-
-
-
