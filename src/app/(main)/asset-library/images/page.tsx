@@ -16,13 +16,14 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
 
 type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
+    const updateFileMutation = useUpdateFile();
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
@@ -141,10 +142,20 @@ export default function ImagesPage() {
         }
     };
 
-    const handleSaveAsset = (updatedAsset: Asset) => {
-        // In a real implementation, you would call an API to update the asset
-        // For now, we'll just refetch the data
-        refetch();
+    const handleSaveAsset = async (updatedAsset: Asset) => {
+        try {
+            await updateFileMutation.mutateAsync({
+                fileId: updatedAsset.id,
+                altText: updatedAsset.alt || undefined,
+                description: updatedAsset.description || undefined,
+                tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
+            });
+            toast({ title: 'Saved', description: 'Image details updated successfully' });
+            refetch();
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : 'Failed to update image';
+            toast({ title: 'Error', description: msg, variant: 'destructive' });
+        }
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
