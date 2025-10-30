@@ -42,14 +42,23 @@ function PasswordVerificationForm() {
         setStatus("success");
       } catch (err: any) {
         if (!isActive) return;
+        // If API says the key was already used but has not expired yet, treat it as valid
+        const apiData = err?.data as any;
+        const payload = apiData && typeof apiData === 'object' ? apiData.data : undefined;
+        const alreadyUsed = payload && typeof payload === 'object' ? Boolean(payload.alreadyUsed) : false;
+        const expiresAtStr = payload && typeof payload === 'object' ? payload.expiresAt : undefined;
+        const expiresAt = expiresAtStr ? new Date(expiresAtStr) : undefined;
+        const now = new Date();
+        if (alreadyUsed && expiresAt && expiresAt > now) {
+          const msg = (payload.message as string) || err?.message || "Your password reset token is valid.";
+          setMessage(msg);
+          setStatus("success");
+          return;
+        }
+
         const desc = err?.message || "Password reset verification failed";
         setMessage(desc);
         setStatus("failure");
-        // const lower = String(desc).toLowerCase();
-        // if (lower.includes('already been used') || lower.includes('expired')) {
-        //   router.replace(`/password?reason=${encodeURIComponent(desc)}`);
-        //   return;
-        // }
         toast({ title: "Error", description: desc, variant: "destructive" });
       }
     })();
