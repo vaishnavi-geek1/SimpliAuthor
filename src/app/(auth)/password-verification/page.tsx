@@ -46,9 +46,14 @@ function PasswordVerificationForm() {
         const apiData = err?.data as any;
         const payload = apiData && typeof apiData === 'object' ? apiData.data : undefined;
         const alreadyUsed = payload && typeof payload === 'object' ? Boolean(payload.alreadyUsed) : false;
+        const isPasswordUpdated = payload && typeof payload === 'object' ? Boolean(payload.isPasswordUpdated) : false;
         const expiresAtStr = payload && typeof payload === 'object' ? payload.expiresAt : undefined;
         const expiresAt = expiresAtStr ? new Date(expiresAtStr) : undefined;
         const now = new Date();
+        if (isPasswordUpdated) {
+          router.replace('/password');
+          return;
+        }
         if (alreadyUsed && expiresAt && expiresAt > now) {
           const msg = (payload.message as string) || err?.message || "Your password reset token is valid.";
           setMessage(msg);
