@@ -1,4 +1,4 @@
-import { apiPost, apiPut, apiGet, apiDelete } from '@/lib/api-client';
+import { apiPost, apiPut, apiGet, apiDelete } from "@/lib/api-client";
 
 export type RegisterUserRequest = {
   email: string;
@@ -14,7 +14,7 @@ export type RegisterUserRequest = {
 };
 
 export async function tenantRegistration(body: RegisterUserRequest) {
-  return apiPost('/users/tenant-registration', body);
+  return apiPost("/users/tenant-registration", body);
 }
 
 export async function activateTenant(otp: string) {
@@ -22,11 +22,11 @@ export async function activateTenant(otp: string) {
 }
 
 export async function registerUser(body: RegisterUserRequest) {
-  return apiPost('/users/register', body);
+  return apiPost("/users/register", body);
 }
 
 export async function login(body: { email: string; password: string }) {
-  return apiPost('/auth/login', body);
+  return apiPost("/auth/login", body);
 }
 
 export type UserListResponse = {
@@ -54,30 +54,55 @@ export type UserListResponse = {
   timestamp: string;
 };
 
-export async function getUsers(page = 0, size = 10, sortBy = 'createdAt', sortDir = 'desc') {
-  return apiGet<UserListResponse>(`/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}`);
+export async function getUsers(
+  page = 0,
+  size = 10,
+  sortBy = "createdAt",
+  sortDir = "desc",
+  workspaceId?: string
+  // searchTerm?: string,
+  // role?: string,
+  // status?: string
+) {
+  const ws = workspaceId
+    ? `&workspaceId=${encodeURIComponent(workspaceId)}`
+    : "";
+
+  return apiGet<UserListResponse>(
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`
+  );
+  // return apiGet<UserListResponse>(
+  //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
+  //     role || ""
+  //   }&status=${status || ""}`
+  // );
 }
 
-export async function deleteUser(userId: string) {
-  return apiDelete(`/users/${encodeURIComponent(userId)}`);
+export async function deleteUser(userId: string, workspaceId?: string) {
+  const ws = workspaceId
+    ? `?workspaceId=${encodeURIComponent(workspaceId)}`
+    : "";
+  return apiDelete(`/users/${encodeURIComponent(userId)}${ws}`);
 }
 
 export type UpdateUserRequest = {
   email?: string;
+  password?: string; // optional for reset/change
   firstName?: string;
   lastName?: string;
+  phoneNumber?: string | null; // API expects phoneNumber
   role?: string;
   status?: string;
   address?: string | null;
   zipCode?: string | null;
-  phoneNumber?: string | null;
+  workspaceId?: string; // required by API
 };
 
 export async function updateUser(userId: string, body: UpdateUserRequest) {
+  // workspaceId should be present in body per API contract
   return apiPut(`/users/${encodeURIComponent(userId)}`, body);
 }
 
 export async function getUserById(userId: string) {
   return apiGet<any>(`/users/${encodeURIComponent(userId)}`);
 }
-

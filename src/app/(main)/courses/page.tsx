@@ -85,7 +85,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
+import { useCreateCourseTemplate } from "@/hooks/use-courses";
 import {
   useCoursesInfinite,
   useDeleteCourse,
@@ -104,7 +105,6 @@ import {
 import { useExportCourse } from "@/hooks/use-scorm";
 import { ScormVersion } from "@/store/feature/api/scorm";
 import CreateCourses from "./_components/CreateCourses";
-// ... (rest of your existing imports)
 
 type ViewType = "grid" | "table";
 
@@ -135,7 +135,7 @@ export default function CoursesPage() {
   const profileImageFileRef = useRef<File | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
   const exportCourseMutation = useExportCourse();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("all");
@@ -152,6 +152,7 @@ export default function CoursesPage() {
   const infinite = useCoursesInfinite({ size: 12, sortBy, sortDir });
   const deleteCourseMutation = useDeleteCourse();
   const cloneCourseMutation = useCloneCourse();
+  const createCourseTemplateMutation = useCreateCourseTemplate();
   const createCourseMultipartMutation = useCreateCourseMultipart();
   // Per-course count will be fetched in the UI via ModuleCount component
 
@@ -323,19 +324,6 @@ export default function CoursesPage() {
   const handleDeleteCourse = async () => {
     if (!courseToDelete) return;
     try {
-      // Prevent deletion if modules exist
-      const modules = await getModulesByCourseId(courseToDelete.id);
-      const moduleCount = Array.isArray(modules) ? modules.length : 0;
-      if (moduleCount >= 1) {
-        toast({
-          variant: "destructive",
-          title: "Delete",
-          description: "First delete module to delete course",
-        });
-        return;
-      }
-    } catch (e) {}
-
     await deleteCourseMutation.mutateAsync(courseToDelete.id);
     toast({
       title: "Course Deleted",
@@ -344,6 +332,15 @@ export default function CoursesPage() {
     setCourseToDelete(null);
     setDeleteConfirmationInput("");
     infinite.refetch();
+  } 
+  catch (e: any) {
+    console.error("Course deletion failed:", e);
+    toast({
+      variant: "destructive",
+      title: "Delete Failed",
+      description: e?.message || "Unable to delete the course.",
+    });
+  }
   };
 
   const handleExport = async (
@@ -423,12 +420,12 @@ export default function CoursesPage() {
         description: "A copy of the course has been created.",
       });
       infinite.refetch();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Course cloning failed:", error);
       toast({
         variant: "destructive",
         title: "Clone Failed",
-        description: "Could not clone the course.",
+        description: error?.message || "Could not clone the course.",
       });
     }
   };
@@ -508,6 +505,26 @@ export default function CoursesPage() {
   //   }
   // };
 
+  const handleSaveCourseAsTemplate = async (course: any) => {
+    try {
+      await createCourseTemplateMutation.mutateAsync({
+        courseId: course.id,
+        name: course.title || "New Course Template",
+        description: course.description || "",
+      });
+      toast({
+        title: "Template Saved!",
+        description: "The course has been saved as a new template.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: error?.message || "There was an error saving as template.",
+      });
+    }
+  };
+
   const CourseActions = ({ course }: { course: Course }) => (
     <TooltipProvider>
       <DropdownMenu>
@@ -526,14 +543,14 @@ export default function CoursesPage() {
 
           {/* 1. Open Course - Disabled DropdownMenuItem with Tooltip */}
           <DropdownMenuItem
-            className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
             onClick={() => handleEditCourse(course.id)}
           >
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+            <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
               <Download className="mr-2 h-4 w-4" />
               Export
             </DropdownMenuSubTrigger>
@@ -541,13 +558,13 @@ export default function CoursesPage() {
               <DropdownMenuSubContent>
                 {/* <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem> */}
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="text-destructive hover:text-destructive focus:text-destructive data-[state=open]:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 data-[state=open]:bg-destructive/10">
+                  <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
                     SCORM (.zip)
                   </DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent>
                       <DropdownMenuItem
-                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
                         onClick={() =>
                           handleExport(course.id, "scorm", "SCORM_1.2")
                         }
@@ -555,7 +572,7 @@ export default function CoursesPage() {
                         SCORM 1.2
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        className="text-destructive hover:text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10"
+                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
                         onClick={() =>
                           handleExport(course.id, "scorm", "SCORM_2004")
                         }
@@ -571,7 +588,7 @@ export default function CoursesPage() {
                     <span className="cursor-not-allowed w-full block">
                       <DropdownMenuItem
                         disabled
-                        className="opacity-70 text-destructive/70"
+                        className="opacity-70 text-black/70"
                       >
                         PDF (Coming soon)
                       </DropdownMenuItem>
@@ -589,7 +606,7 @@ export default function CoursesPage() {
                       {/* Note: the onClick is still here but disabled=true takes precedence, opacity added for clarity */}
                       <DropdownMenuItem
                         disabled
-                        className="opacity-70 text-destructive/70"
+                        className="opacity-70 text-black/70"
                         onClick={() => handleExport(course.id, "xapi")}
                       >
                         xAPI (.zip) (Coming soon)
@@ -604,41 +621,22 @@ export default function CoursesPage() {
             </DropdownMenuPortal>
           </DropdownMenuSub>
 
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem
-                  disabled
-                  onClick={() => handleCloneCourse(course.id)}
-                  className="opacity-70 text-destructive/70"
-                >
-                  <Copy className="mr-2 h-4 w-4" />
-                  Clone (Coming soon)
-                </DropdownMenuItem>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Coming soon</p>
-            </TooltipContent>
-          </Tooltip>
+          <DropdownMenuItem
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
+            onClick={() => handleCloneCourse(course.id)}
+          >
+            <Copy className="mr-2 h-4 w-4" />
+            Clone
+          </DropdownMenuItem>
 
-          {/* 2. Save as Template - Disabled DropdownMenuItem with Tooltip */}
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <span className="cursor-not-allowed w-full block">
-                <DropdownMenuItem
-                  disabled
-                  className="opacity-70 text-destructive/70"
-                >
-                  <Save className="mr-2 h-4 w-4" />
-                  Save as Template (Coming soon)
-                </DropdownMenuItem>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Coming soon</p>
-            </TooltipContent>
-          </Tooltip>
+          {/* 2. Save as Template */}
+          <DropdownMenuItem
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
+            onClick={() => handleSaveCourseAsTemplate(course)}
+          >
+            <Save className="mr-2 h-4 w-4" />
+            Save as Template
+          </DropdownMenuItem>
 
           <DropdownMenuSeparator />
 
@@ -709,7 +707,7 @@ export default function CoursesPage() {
                 )}
                 {course.updatedByName && course.updatedAt && (
                   <div className="flex items-center gap-2">
-                    <Edit className="h-9 w-9" />
+                    <Edit  />
                     <span>
                       Modified by {course.updatedByName || "Not Provided"}{" "}
                       {formatDistanceToNow(
@@ -838,11 +836,11 @@ export default function CoursesPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
         <h1 className="text-3xl font-bold">
           Your Courses {coursesCount ? `(${coursesCount})` : ""}
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
               variant={view === "grid" ? "secondary" : "ghost"}
@@ -862,7 +860,7 @@ export default function CoursesPage() {
             </Button>
           </div>
           <Select value={sortKey} onValueChange={setSortKey}>
-            <SelectTrigger className="w-[220px] bg-white border-white border focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+            <SelectTrigger className="w-[220px] bg-white h-10">
               <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
@@ -887,11 +885,11 @@ export default function CoursesPage() {
             placeholder="Search by title or description..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10  bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600"
+            className="pl-10  bg-white"
           />
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[18%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[18%] bg-white h-10">
             <SelectValue placeholder="Filter by language" />
           </SelectTrigger>
           <SelectContent>
@@ -904,7 +902,7 @@ export default function CoursesPage() {
           </SelectContent>
         </Select>
         <Select value={selectedCreator} onValueChange={setSelectedCreator}>
-          <SelectTrigger className="w-[20%] bg-white border-white border border-r-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:border-purple-600">
+          <SelectTrigger className="w-[20%] bg-white h-10">
             <SelectValue placeholder="Filter by creator" />
           </SelectTrigger>
           <SelectContent>

@@ -18,7 +18,7 @@ body{
     --card-foreground: 224 71.4% 4.1%;
     --popover:  0 0% 100%;
     --popover-foreground: 0 0% 50%;
-    --primary: 205 90% 45%;
+    --primary: 204.71 100% 50%;
     --primary-foreground: 0 0% 98%;
     --secondary: 256 97.66% 44.69%;
     --secondary-foreground:  0 0% 100%;
@@ -26,7 +26,7 @@ body{
     /* --muted-foreground:258 87% 65%; */
     --accent: 0 0% 50%;
     --accent-foreground: 224 71.4% 4.1%;
-    --destructive:  224 71.4% 4.1%;
+    --destructive: 0 76% 31%;
     --destructive-foreground: 0 0% 98%;
     --border: 230.85 100% 91.67%;
     --input: 258 87% 65%;
@@ -214,4 +214,7 @@ body{
 .site-footer{
   background-color: var(--dark-blue);
   color: var(--txt-white);
+}
+.tinymce-readonly .tox-tinymce {
+  border: none !important;
 }

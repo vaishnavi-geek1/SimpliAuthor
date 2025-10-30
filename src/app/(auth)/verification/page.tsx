@@ -7,6 +7,8 @@ import './VerificationStatus.css';
 import { AppHeader } from '@/components/course-forge/header';
 import { AppFooter } from '@/components/course-forge/footer';
 import Link from 'next/link';
+import { clearAllAuthCookies } from '@/lib/auth';
+import { Button } from '@/components/ui/button';
 
 function VerificationForm() {
   const searchParams = useSearchParams();
@@ -16,7 +18,9 @@ function VerificationForm() {
   type Status = 'idle' | 'loading' | 'success' | 'failure';
   const [status, setStatus] = React.useState<Status>('idle');
   const [message, setMessage] = React.useState<string>('');
-
+  const handleLogout = () => {
+    clearAllAuthCookies();
+  };
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');
 
@@ -31,6 +35,7 @@ function VerificationForm() {
     (async () => {
       try {
         setStatus('loading');
+        handleLogout();
         const res = await activateTenant(qpOtp);
         if (!isActive) return;
         const desc = typeof res === 'object' && res && 'message' in (res as any)
@@ -54,6 +59,8 @@ function VerificationForm() {
   function onContinue() {
     router.push('/login');
   }
+
+  
 
   return (
     <div className="verification-status-container">

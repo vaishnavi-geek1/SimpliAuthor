@@ -89,7 +89,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import {
   useModulesByCourse,
   useCreateModule,
@@ -103,6 +103,7 @@ import {
   useDeleteLesson,
   useCloneLesson,
   useSaveLessonAsTemplate,
+  useLessonTemplates,
 } from "@/hooks/use-lessons";
 import {
   Tooltip,
@@ -110,7 +111,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -167,12 +167,12 @@ export default function CourseDetailPage() {
   const courseIdParam = params.courseId;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const courseImageInputRef = useRef<HTMLInputElement>(null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
 
   // Course comes from API; modules are derived via useMemo
-  const lessonTemplates: Template[] = [];
+  const { data: lessonTemplates = [] } = useLessonTemplates();
   const [lessonToDelete, setLessonToDelete] = useState<any>(null);
-  const [moduleToDelete, setModuleToDelete] = useState<any>(null);      
+  const [moduleToDelete, setModuleToDelete] = useState<any>(null);
   const [sheetState, setSheetState] = useState<SheetState>({
     open: false,
     type: null,
@@ -276,7 +276,7 @@ export default function CourseDetailPage() {
       });
       setModuleToDelete(null);
     }
-     catch (error:any) {
+    catch (error: any) {
       toast({
         variant: "destructive",
         title: "Delete Failed",
@@ -304,12 +304,16 @@ export default function CourseDetailPage() {
     }
   };
 
-  const handleSaveLessonAsTemplate = async (lessonId: string) => {
+  const handleSaveLessonAsTemplate = async (lessonId: string, lessonTitle?: string) => {
     try {
-      await saveLessonAsTemplateMutation.mutateAsync({ id: lessonId });
+      await saveLessonAsTemplateMutation.mutateAsync({
+        lessonId,
+        name: lessonTitle || "New Lesson Template",
+        description: "",
+      });
       toast({
-        title: "Saved as Template",
-        description: "This lesson can now be reused from the template library.",
+        title: "Template Saved!",
+        description: "The course has been saved as a new template.",
       });
     } catch (error) {
       console.error("Failed to save lesson as template:", error);
@@ -407,10 +411,10 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch {}
+              } catch { }
               closeSheet();
             } else if (lessonMode === "template") {
-              if (selectedTemplateId === "none") {
+              if (!selectedTemplateId || selectedTemplateId === "none") {
                 toast({
                   variant: "destructive",
                   title: "No Template Selected",
@@ -696,8 +700,8 @@ export default function CourseDetailPage() {
       </div>
 
       <Card className="mb-8">
-        <CardHeader className="flex flex-row items-start justify-between">
-          <div className="flex items-start gap-4">
+        <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
+          <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
             {(apiCourse as any)?.profileImage && (
               <Image
                 src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
@@ -725,7 +729,8 @@ export default function CourseDetailPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/preview/course/${(apiCourse as any)?.id}`}>
+              <Link href={`/preview/course/${(apiCourse as any)?.id}`} target="_blank"
+                rel="noopener noreferrer">
                 <Eye className="mr-2 h-4 w-4" />
                 Preview Course
               </Link>
@@ -748,7 +753,7 @@ export default function CourseDetailPage() {
         </CardHeader>
       </Card>
 
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap md:flex-nowrap lg:flex-nowrap items-center justify-between gap-4 mb-4">
         {/* MODIFIED: Added dynamic module count here */}
         <h2 className="text-2xl font-bold flex items-center gap-2">
           Course Content
@@ -793,13 +798,13 @@ export default function CourseDetailPage() {
                 </Button>
               </div>
               <Button
-            variant="ghost"
-            size="icon"
-            className=""
-            onClick={() => confirmDeleteModule({...module, moduleId: module.id})}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+                variant="ghost"
+                size="icon"
+                className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </div>
             <AccordionContent className="p-6 pt-0">
               {module.lessons.length > 0 ? (
@@ -833,16 +838,17 @@ export default function CourseDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                              disabled
+                             className="text-black focus:text-black focus:bg-black/10"
+                              
                               onClick={() => handleCloneLesson(lesson.id)}
                             >
                               <Copy className="mr-2 h-4 w-4" /> Clone
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              disabled
+                             className="text-black focus:text-black focus:bg-black/10"
                               title="Coming soon"
                               onClick={() =>
-                                handleSaveLessonAsTemplate(lesson.id)
+                                handleSaveLessonAsTemplate(lesson.id, lesson.title)
                               }
                             >
                               <Save className="mr-2 h-4 w-4" /> Save as Template
@@ -885,32 +891,32 @@ export default function CourseDetailPage() {
         ))}
       </Accordion>
 
-        <AlertDialog
-          open={!!lessonToDelete}
-          onOpenChange={() => setLessonToDelete(null)}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="text-destructive" /> Are you sure?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently delete the lesson "{lessonToDelete?.title}".
-                This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-destructive hover:bg-destructive/90"
-                onClick={handleDeleteLesson}
-                disabled={isDeleting}
-              >
-                {isDeleting ? "Deleting..." : "Delete Forever"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      <AlertDialog
+        open={!!lessonToDelete}
+        onOpenChange={() => setLessonToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="text-destructive" /> Are you sure?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the lesson "{lessonToDelete?.title}".
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90"
+              onClick={handleDeleteLesson}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Forever"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog
         open={!!moduleToDelete}
@@ -955,11 +961,10 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${
-                      newItemTitle.length > MAX_TITLE_LENGTH
+                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
                         ? "text-destructive"
                         : "text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -982,11 +987,10 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${
-                      newItemDescription.length > 2000
+                    className={`float-right text-sm ${newItemDescription.length > 2000
                         ? "text-destructive"
                         : "text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1129,7 +1133,7 @@ export default function CourseDetailPage() {
                     <Label htmlFor="scratch">Create from scratch</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="template" id="template" disabled />
+                    <RadioGroupItem value="template" id="template" />
                     <Label htmlFor="template" className="text-muted-foreground">
                       Use a template
                     </Label>
@@ -1148,11 +1152,10 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${
-                          newItemTitle.length > MAX_TITLE_LENGTH
+                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
                             ? "text-destructive"
                             : "text-muted-foreground"
-                        }`}
+                          }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1170,7 +1173,9 @@ export default function CourseDetailPage() {
                 {lessonMode === "template" && (
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="lesson-template">Lesson Template</Label>
+                      <Label htmlFor="lesson-template">
+                        Lesson Template <span className="text-destructive">*</span>
+                      </Label>
                       <Select
                         value={selectedTemplateId}
                         onValueChange={setSelectedTemplateId}
@@ -1184,7 +1189,7 @@ export default function CourseDetailPage() {
                           </SelectItem>
                           {lessonTemplates.map((template) => (
                             <SelectItem key={template.id} value={template.id}>
-                              {template.name}
+                              {template.title}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -1253,19 +1258,20 @@ export default function CourseDetailPage() {
                 disabled={
                   isSubmitting ||
                   isGenerating ||
-                  newItemTitle.length > MAX_TITLE_LENGTH
+                  newItemTitle.length > MAX_TITLE_LENGTH ||
+                  (lessonMode === "template" && (!selectedTemplateId || selectedTemplateId === "none"))
                 }
                 variant={"secondary"}
               >
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                  ? "Saving..."
-                  : sheetState.type?.startsWith("add")
-                  ? sheetState.type === "add-lesson"
-                    ? "Add Lesson"
-                    : "Add"
-                  : "Save Changes"}
+                    ? "Saving..."
+                    : sheetState.type?.startsWith("add")
+                      ? sheetState.type === "add-lesson"
+                        ? "Add Lesson"
+                        : "Add"
+                      : "Save Changes"}
               </Button>
             </div>
           </form>

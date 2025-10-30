@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { UploadCloud, Loader2, FileArchive, CheckCircle, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import { useRouter } from 'next/navigation';
 import { useScormConvert } from '@/hooks/use-scorm';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -29,7 +29,7 @@ export default function ScormCreatorPage() {
     const [selectedVersion, setSelectedVersion] = useState<'SCORM_1.2' | 'SCORM_2004'>('SCORM_1.2');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
-    const [user] = useLocalStorage<User | null>('user', null);
+    const [user] = useCookie<User | null>('userData', null);
     const router = useRouter();
     const scormConvert = useScormConvert();
 
@@ -150,7 +150,7 @@ export default function ScormCreatorPage() {
         router.push(`/courses/${generatedCourseId}`);
     };
 
-    const isFreeUser = user?.subscriptionPlan === 'FREE for LIFE';
+    const isFreeUser = user?.subscriptionPlan === 'FREEMIUM';
 
     return (
         <div className="container-fluid mx-auto p-4 md:p-8 relative">

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import type { User, UserRole } from "@/types/course";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,17 +18,14 @@ import { clearAllAuthCookies } from "@/lib/auth";
 import { useEffect, useState } from "react";
 
 export function UserNav() {
-  const [user, setUser] = useLocalStorage<User | null>("user", null);
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
+  const [user, setUser] = useCookie<User | null>("userData", null);
+  const [, setRole] = useCookie<UserRole | null>("role", null);
   const [userData, setUserData] = useState(user);
   const router = useRouter();
   const handleLogout = () => {
     setRole(null);
     setUser(null);
     clearAllAuthCookies();
-    try {
-      localStorage.removeItem("authToken");
-    } catch {}
     router.replace("/login");
   };
 
@@ -59,7 +56,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
+            <p className="text-sm text-black font-medium leading-none">
               {userData.firstName} {userData.lastName}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
@@ -68,11 +65,13 @@ export function UserNav() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem asChild className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">
           <Link href="/profile">Profile</Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleLogout}>Log out</DropdownMenuItem>
+        <DropdownMenuItem asChild className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">
+          <Link href="/change-password">Change Password</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout} className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10">Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

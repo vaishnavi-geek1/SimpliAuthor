@@ -38,7 +38,8 @@ export interface Block {
   id:string;
   type: BlockType;
   content: any;
-  moduleId?: string; // Add this to associate with a module for AI context
+  moduleId?: string;
+  contentJson?: any; // Add this to associate with a module for AI context
 }
 
 export interface Lesson {
@@ -99,6 +100,7 @@ export interface Template {
   blocks?: Omit<Block, 'id'>[];
   // For 'course' type
   modules?: TemplateModule[];
+  blockCount?: number;
 }
 
 export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR';
@@ -117,9 +119,11 @@ export interface Contact {
 export interface Tenant {
   id: string;
   name: string;
-  status: 'active' | 'suspended';
-  billingPlan: 'free' | 'basic' | 'premium';
-  subdomain: string;
+  status: 'active' | 'pending';
+  billingPlan: 'free' | 'trial';
+  subdomain?: string;
+  address?: string;
+  zipCode?: string;
   website?: string;
   primaryContact: Contact;
   secondaryContact: Contact;

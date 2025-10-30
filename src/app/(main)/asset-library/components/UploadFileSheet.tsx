@@ -1,0 +1,157 @@
+'use client';
+
+import { useState, useRef } from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { UploadCloud, Save, Loader2 } from 'lucide-react';
+import { Asset } from '../types';
+import { uploadFile } from '@/store/feature/api/files';
+
+interface UploadFileSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSave: (asset: Asset) => void;
+}
+
+export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetProps) => {
+    const [file, setFile] = useState<File | null>(null);
+    const [description, setDescription] = useState('');
+    const [tags, setTags] = useState('');
+    const [isUploading, setIsUploading] = useState(false);
+    const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            // Check file size (limit to 10MB)
+            if (selectedFile.size > 10 * 1024 * 1024) {
+                toast({ variant: 'destructive', title: 'File Too Large', description: 'Please select a file smaller than 10MB.' });
+                return;
+            }
+            
+            setFile(selectedFile);
+        }
+    };
+
+    const handleSaveFile = async () => {
+        if (!file) {
+            toast({ variant: 'destructive', title: 'No file selected.' });
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            const uploadedFile = await uploadFile(file);
+            
+            // Construct full URL if fileUrl is relative
+            let fullUrl = uploadedFile.fileUrl || '';
+            if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
+                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+                fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
+            }
+            
+            const newAsset: Asset = {
+                id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
+                name: uploadedFile.originalFilename || file.name,
+                description: description,
+                alt: file.name,
+                type: file.type,
+                source: 'upload',
+                size: uploadedFile.fileSize || file.size,
+                uploadedBy: 'Current User', // Replace with actual user
+                uploadedAt: new Date(),
+                url: fullUrl,
+                duration: null,
+                dimensions: null,
+                tags: tags.split(',').map(t => t.trim()).filter(t => t),
+                isAiGenerated: false,
+                exif: null,
+            };
+
+            onSave(newAsset);
+            handleClose();
+            toast({ title: 'File Uploaded', description: `${file.name} has been added to the library.` });
+        } catch (error) {
+            console.error('Upload failed:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Failed to upload file. Please try again.';
+            toast({ 
+                variant: 'destructive', 
+                title: 'Upload Failed', 
+                description: errorMessage 
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    const handleClose = () => {
+        setFile(null);
+        setDescription('');
+        setTags('');
+        onOpenChange(false);
+    };
+
+    return (
+        <Sheet open={open} onOpenChange={handleClose}>
+            <SheetContent className="sm:max-w-md overflow-y-auto">
+                <SheetHeader>
+                    <SheetTitle>Upload a File</SheetTitle>
+                    <SheetDescription>Add a new document or other file to your asset library.</SheetDescription>
+                </SheetHeader>
+                <div className="py-6 space-y-4">
+                    <div
+                        className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                        onClick={() => fileInputRef.current?.click()}
+                    >
+                        {file ? (
+                            <>
+                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm text-muted-foreground">{file.name}</p>
+                                <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
+                            </>
+                        ) : (
+                            <>
+                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm text-muted-foreground">Click to select a file</p>
+                            </>
+                        )}
+                        <Input
+                            ref={fileInputRef}
+                            type="file"
+                            className="hidden"
+                            onChange={handleFileSelect}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="file-description">Description</Label>
+                        <Textarea id="file-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the file." />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="file-tags">Tags</Label>
+                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., guide, internal, hr"/>
+                        <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
+                    </div>
+                </div>
+                <SheetFooter>
+                    <Button variant="outline" onClick={handleClose} disabled={isUploading}>Cancel</Button>
+                    <Button onClick={handleSaveFile} disabled={!file || isUploading}>
+                        {isUploading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading...
+                            </>
+                        ) : (
+                            <>
+                                <Save className="mr-2 h-4 w-4" /> Save to Library
+                            </>
+                        )}
+                    </Button>
+                </SheetFooter>
+            </SheetContent>
+        </Sheet>
+    );
+};

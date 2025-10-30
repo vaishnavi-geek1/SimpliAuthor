@@ -1,5 +1,4 @@
-// export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
 
 type JsonValue = Record<string, unknown> | unknown[] | string | number | boolean | null;
 
@@ -55,6 +54,35 @@ export async function apiPost<TResponse = unknown>(path: string, body: JsonValue
     const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
+
+  // Check for business logic errors in successful HTTP responses
+  if (data && typeof data === 'object' && 'success' in data) {
+    const responseData = data as any;
+    if (responseData.success === false) {
+      const message = responseData.message || 'Request failed';
+      throw new ApiError(String(message), res.status, data);
+    }
+  }
+
+  // Special handling for forgot-password: treat inactive user messages as errors even when success === true
+  if (typeof path === 'string' && path.includes('/auth/forgot-password')) {
+    if (data && typeof data === 'object') {
+      const rawMsg: unknown = (data as any).message ?? (data as any).data;
+      if (typeof rawMsg === 'string') {
+        const m = rawMsg.toLowerCase();
+        const indicatesInactive =
+          m.includes('not active') ||
+          m.includes('inactive') ||
+          m.includes('deactivated') ||
+          m.includes('disabled') ||
+          m.includes('blocked');
+        if (indicatesInactive) {
+          throw new ApiError(String(rawMsg), res.status, data);
+        }
+      }
+    }
+  }
+
   return data as TResponse;
 }
 

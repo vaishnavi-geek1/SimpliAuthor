@@ -97,9 +97,23 @@ export async function deleteCourse(id: string): Promise<{ success: boolean } | v
 }
 
 
+type CloneCourseResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: CourseDto;
+};
+
 export async function cloneCourse(id: string): Promise<CourseDto | void> {
-  // Some backends ignore body, send empty object for compatibility
-  return apiPost<CourseDto>(`/courses/${id}/clone`, {});
+  const res = await apiPost<CloneCourseResponse | CourseDto>(`/courses/clone/${encodeURIComponent(id)}`, {});
+  return (res as any)?.data ? ((res as any).data as CourseDto) : (res as CourseDto);
+}
+
+// Create Course Template
+export async function createCourseTemplate(payload: { courseId: string; name: string; description: string }): Promise<{ templateId?: string } | void> {
+  const res = await apiPost<unknown>(`/course-templates`, payload);
+  const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
+  return templateId ? { templateId } : undefined;
 }
 
 export type CreateCourseArgs = {
@@ -108,6 +122,15 @@ export type CreateCourseArgs = {
   language?: string; // e.g., 'en'
   status?: string; // default ACTIVE
   profileImageFile?: File | null;
+};
+
+export type CreateCourseFromTemplateArgs = {
+  title: string;
+  description?: string;
+  language?: string; // e.g., 'en'
+  status?: string; // default ACTIVE
+  profileImageFile?: File | null;
+  templateId: string;
 };
 
 export async function createCourseMultipart(args: CreateCourseArgs): Promise<CourseDto | void> {
@@ -124,6 +147,35 @@ export async function createCourseMultipart(args: CreateCourseArgs): Promise<Cou
   }
 
   const res = await fetch(`${API_BASE_URL}/api/courses`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+
+  return res.json();
+}
+
+export async function createCourseFromTemplateMultipart(args: CreateCourseFromTemplateArgs): Promise<CourseDto | void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const form = new FormData();
+  form.append('title', args.title);
+  form.append('description', args.description ?? '');
+  form.append('language', args.language ?? 'en');
+  form.append('templateId', args.templateId);
+  if (args.profileImageFile) {
+    form.append('profileImage', args.profileImageFile);
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/courses/from-template`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

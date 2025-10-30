@@ -30,7 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { User } from "@/types/course";
 import { useToast } from "@/hooks/use-toast";
 import { useRequestSubscriptionChange } from "@/hooks/use-subscriptions";
@@ -122,7 +122,7 @@ export default function SubscriptionsPage() {
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">(
     "monthly"
   );
-  const [user, setUser] = useLocalStorage<User | null>("user", null);
+  const [user, setUser] = useCookie<User | null>("userData", null);
   const { toast } = useToast();
   // Only FREE TRIAL is selectable for eligible roles/plans
   const enabledPlans = new Set(["FREE TRIAL"]);

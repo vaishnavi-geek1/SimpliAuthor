@@ -76,7 +76,11 @@ export async function createLessonFromTemplateApi(payload: { moduleId: string; t
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/from-template`, payload);
+  // Use the API endpoint from the documentation: /lesson-templates/{templateLessonId}/create
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lesson-templates/${encodeURIComponent(payload.templateId)}/create`, {
+    moduleId: payload.moduleId,
+    title: payload.title || '',
+  });
   return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
 }
 
@@ -99,15 +103,18 @@ export async function cloneLessonApi(id: string): Promise<LessonDto> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/${encodeURIComponent(id)}/clone`, {});
+  const res = await apiPost<LessonDto | LessonWrapperResponse>(`/lessons/clone/${encodeURIComponent(id)}`, {});
   return (res as any)?.data ? ((res as any).data as LessonDto) : (res as LessonDto);
 }
 
-export async function saveLessonAsTemplateApi(id: string): Promise<{ templateId: string }> {
+export async function saveLessonAsTemplateApi(payload: { lessonId: string; name: string; description: string }): Promise<{ templateId?: string } | void> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await apiPost<SaveAsTemplateResponse>(`/lessons/${encodeURIComponent(id)}/save-as-template`, {});
+  // New endpoint for creating lesson templates
+  // POST /api/lesson-templates with { lessonId, name, description }
+  const res = await apiPost<unknown>(`/lesson-templates`, payload);
+  // Some backends may return { templateId } or a data wrapper; we keep it permissive
   const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
-  return { templateId };
-} 
+  return templateId ? { templateId } : undefined;
+}

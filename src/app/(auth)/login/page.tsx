@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +14,8 @@ import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
 import { User, UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
+import { useCookie } from "@/hooks/use-cookie";
+import { setAuthTokenCookie, setWorkspaceDataCookie, updateCookiesFromApiResponse } from "@/lib/auth";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 // Zod schema
@@ -33,9 +32,6 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const login = useLogin();
-  const [, setRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [, setToken] = useLocalStorage<string | null>("authToken", null);
-  const [, setUser] = useLocalStorage<User | null>("user", null);
 
   const {
     register,
@@ -53,14 +49,8 @@ export default function LoginPage() {
         ? document.cookie.match(/(?:^|; )authToken=([^;]*)/)
         : null;
     const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
-    const tokenLocal = (() => {
-      try {
-        return localStorage.getItem("authToken");
-      } catch {
-        return null;
-      }
-    })();
-    if (tokenCookie || tokenLocal) {
+    
+    if (tokenCookie) {
       const params = new URLSearchParams(window.location.search);
       const redirectTo = params.get("redirectTo");
       router.replace(
@@ -73,34 +63,35 @@ export default function LoginPage() {
     try {
       const res: any = await login.mutateAsync(data);
 
-      const token = res?.data?.token || res?.data?.accessToken;
-      const role = res?.data?.user?.role as UserRole;
+      // Use the new comprehensive cookie update function
+      updateCookiesFromApiResponse(res, 7);
+      
+      // Navigate directly to the correct landing page to avoid relying on refresh
+      const role = res?.data?.workspaces?.[0]?.role as UserRole;
+      const workspaceType = String(res?.data?.workspaces?.[0]?.workspaceType || '').toUpperCase();
 
-      if (token) {
-        setToken(token);
-        setAuthTokenCookie(token);
-        setWorkspaceDataCookie(res.data);
-      }
-      if (role) {
-        setRole(role);
-      }
-      if (res?.data?.user) {
-        setUser({
-          id: res.data.user.id,
-          tenantId: res.data.workspaces?.[0]?.workspaceId,
-          firstName: res.data.user.firstName,
-          lastName: res.data.user.lastName,
-          email: res.data.user.email,
-          role: res.data.workspaces?.[0]?.role,
-          status: "Active",
-          subscriptionPlan:
-            res.data.workspaces?.[0]?.workspaceType === "FREEMIUM"
-              ? "FREE for LIFE"
-              : res.data.workspaces?.[0]?.workspaceType,
-        });
+      // Navigate directly to the correct landing page to avoid relying on refresh
+      const isFree = ["FREE", "FREEMIUM", "FREE FOR LIFE"].includes(workspaceType);
+      let target = "/";
+      if (role === "SUPER_ADMIN") target = "/super-admin";
+      else if ((role === "AUTHOR" || role === "TENANT") && isFree) target = "/scorm-creator";
+      else if (role === "AUTHOR" && workspaceType === "TRIAL") target = "/author";
+      else if (role === "TENANT" && workspaceType === "TRIAL") target = "/tenant-admin";
+      else {
+        switch (role) {
+          case "AUTHOR":
+            target = "/author";
+            break;
+          case "TENANT":
+            target = "/tenant-admin";
+            break;
+          default:
+            target = "/";
+        }
       }
 
-      router.push("/");
+      window.location.href = target;
+
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
@@ -170,13 +161,13 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* <div className="text-center mt-4">
-              <Link href="#" className="text-sm underline">
+            <div className="text-center mt-4">
+              <Link href="/password" className="text-sm underline">
                 Trouble logging in?
               </Link>
-            </div> */}
+            </div>
 
-            <div className="text-center mt-6 text-sm text-muted-foreground">
+            <div className="text-center mt-4 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
               <Link href="/register" className="underline">
                 Register
@@ -192,7 +183,7 @@ export default function LoginPage() {
         </Card>
 
         <div className="text-center mt-6 text-white">
-          <p className="mb-1">Empowering People to Succeed through Learning</p>
+          {/* <p className="mb-1">Empowering People to Succeed through Learning</p> */}
           <p className="text-sm">
             © Copyright 2025 SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">

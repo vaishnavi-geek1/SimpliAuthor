@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs } from "@/store/feature/api/courses";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs } from "@/store/feature/api/courses";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -64,6 +64,17 @@ export function useCreateCourseMultipart() {
   });
 }
 
+export function useCreateCourseFromTemplateMultipart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "create", "from-template", "multipart"],
+    mutationFn: createCourseFromTemplateMultipart,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
 export function useUpdateCourse() {
   const qc = useQueryClient();
   return useMutation({
@@ -115,6 +126,20 @@ export function useCloneCourse() {
     mutationFn: (id: string) => cloneCourse(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COURSES_KEY });
+    },
+  });
+}
+
+export function useCreateCourseTemplate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["courses", "save-as-template"],
+    mutationFn: ({ courseId, name, description }: { courseId: string; name: string; description: string }) =>
+      createCourseTemplate({ courseId, name, description }),
+    onSuccess: () => {
+      // Invalidate course templates list queries
+      qc.invalidateQueries({ queryKey: ["templates"] });
+      qc.invalidateQueries({ queryKey: ["course-templates"] });
     },
   });
 }

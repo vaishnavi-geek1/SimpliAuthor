@@ -11,13 +11,13 @@ import { CourseExplorer } from "@/components/course-forge/course-explorer";
 import { AppHeader } from "@/components/course-forge/header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppFooter } from "@/components/course-forge/footer";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { usePathname, useRouter } from "next/navigation";
 import { User, UserRole } from "@/types/course";
 
 export default function MainAppLayout({ children }: { children: ReactNode }) {
-  const [userRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [userRole] = useCookie<UserRole | null>("role", null);
+  const [user] = useCookie<User | null>("userData", null);
   const router = useRouter();
   const pathname = usePathname();
 

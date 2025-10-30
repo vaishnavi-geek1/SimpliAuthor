@@ -2,6 +2,7 @@
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto, getLessonById, type LessonMetaDto } from "@/store/feature/api/lessons";
+import { listLessonTemplates, updateLessonTemplate, deleteLessonTemplate, type LessonTemplateDto } from "@/store/feature/api/lesson-templates";
 
 const LESSONS_KEY = ["lessons"] as const;
 
@@ -77,8 +78,47 @@ export function useCloneLesson() {
 }
 
 export function useSaveLessonAsTemplate() {
+  const qc = useQueryClient();
   return useMutation({
     mutationKey: ["lessons", "save-as-template"],
-    mutationFn: ({ id }: { id: string }) => saveLessonAsTemplateApi(id),
+    mutationFn: ({ lessonId, name, description }: { lessonId: string; name: string; description: string }) =>
+      saveLessonAsTemplateApi({ lessonId, name, description }),
+    onSuccess: () => {
+      // Invalidate lesson templates list queries
+      qc.invalidateQueries({ queryKey: ["lesson-templates"] });
+      qc.invalidateQueries({ queryKey: LESSON_TEMPLATES_KEY });
+    },
   });
-} 
+}
+
+const LESSON_TEMPLATES_KEY = ["lesson-templates"] as const;
+
+export function useLessonTemplates() {
+  return useQuery({
+    queryKey: LESSON_TEMPLATES_KEY,
+    queryFn: () => listLessonTemplates(),
+  });
+}
+
+export function useUpdateLessonTemplate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["lesson-templates", "update"],
+    mutationFn: ({ lessonId, title }: { lessonId: string; title: string }) =>
+      updateLessonTemplate(lessonId, { title }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: LESSON_TEMPLATES_KEY });
+    },
+  });
+}
+
+export function useDeleteLessonTemplate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["lesson-templates", "delete"],
+    mutationFn: (lessonId: string) => deleteLessonTemplate(lessonId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: LESSON_TEMPLATES_KEY });
+    },
+  });
+}

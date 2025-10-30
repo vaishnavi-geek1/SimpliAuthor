@@ -62,7 +62,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useCookie } from "@/hooks/use-cookie";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { formatBytes } from "@/lib/utils";
 import {
@@ -165,7 +165,7 @@ export default function FileLibraryPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [fileToDelete, setFileToDelete] = useState<FileAsset | null>(null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [user] = useCookie<User | null>("userData", null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -512,9 +512,9 @@ export default function FileLibraryPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
         <h1 className="text-3xl font-bold">File Library</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
               variant={view === "grid" ? "secondary" : "ghost"}

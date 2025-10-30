@@ -27,7 +27,7 @@ import {
   CheckSquare,
   CreditCard,
 } from "lucide-react";
-import { Course, User } from "@/types/course";
+import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
 import { usePathname } from "next/navigation";
 // import { cn } from '@/lib/utils';
@@ -41,8 +41,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useLocalStorage } from "@/hooks/use-local-storage";
-import { UserRole } from "@/types/course";
+import { useCookie } from "@/hooks/use-cookie";
 import { Separator } from "../ui/separator";
 import { useMenu } from "@/hooks/use-menu";
 import { Loader2 } from "lucide-react";
@@ -57,8 +56,8 @@ export function CourseExplorer() {
     type: "course";
     title: string;
   } | null>(null);
-  const [userRole] = useLocalStorage<UserRole | null>("userRole", null);
-  const [user] = useLocalStorage<User | null>("user", null);
+  const [userRole] = useCookie<UserRole | null>("role", null);
+  const [user] = useCookie<User | null>("userData", null);
   const pathname = usePathname();
   const {
     data: menuData,
@@ -94,7 +93,7 @@ export function CourseExplorer() {
       ? "secondary"
       : "ghost";
 
-  const isFreeUser = user?.subscriptionPlan === "FREE for LIFE";
+  const isFreeUser = user?.subscriptionPlan === "FREEMIUM";
 
   const isCollapsedDesktop = !open && !isMobile;
 
@@ -176,7 +175,7 @@ export function CourseExplorer() {
           </Button>
         ))}
       {isPresent("course-templates") &&
-        (isVisible("course-templates") ? (
+        // (isVisible("course-templates") ? (
           <Link href="/templates" title="Course Templates">
             <Button
               variant={getVariant("/templates")}
@@ -188,68 +187,46 @@ export function CourseExplorer() {
               {!isCollapsedDesktop && <span className="ml-2">Course Templates</span>}
             </Button>
           </Link>
-        ) : (
-          <Button
-            variant={getVariant("/templates")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Course Templates (Coming soon)"
-          >
-            <Library className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Course Templates</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
-          </Button>
-        ))}
-      {isPresent("lesson-templates") &&
-        (isVisible("lesson-templates") ? (
-          <Link href="/lesson-templates" title="Lesson Templates">
-            <Button
-              variant={getVariant("/lesson-templates")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
-              title="Lesson Templates"
-            >
-              <FilePlus className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
-            </Button>
-          </Link>
-        ) : (
+        // ) : (
+        //   <Button
+        //     variant={getVariant("/templates")}
+        //     size="sm"
+        //     // className="w-full justify-center"
+        //     className={`w-full ${
+        //       isCollapsedDesktop ? "justify-center" : "justify-start"
+        //     }`}
+        //     disabled
+        //     title="Course Templates (Coming soon)"
+        //   >
+        //     <Library className="h-5 w-5" />
+        //     {!isCollapsedDesktop && (
+        //       <span className="ml-2 flex flex-col items-start">
+        //         <span>Course Templates</span>
+        //         <span className="text-[10px] italic text-muted-foreground">
+        //           Coming soon
+        //         </span>
+        //       </span>
+        //     )}
+        //   </Button>
+        }
+      {isPresent("lesson-templates") && (
+        <Link href="/lesson-templates" title="Lesson Templates">
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Lesson Templates (Coming soon)"
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+            title="Lesson Templates"
           >
             <FilePlus className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Lesson Templates</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
+            {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
           </Button>
-        ))}
+        </Link>
+      )}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
-          <Link href="/file-library" title="Asset Library">
+          <Link href="/asset-library" title="Asset Library">
             <Button
-              variant={getVariant("/file-library")}
+              variant={getVariant("/asset-library")}
               size="sm"
               className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
               title="Asset Library"
@@ -259,26 +236,23 @@ export function CourseExplorer() {
             </Button>
           </Link>
         ) : (
-          <Button
-            variant={getVariant("/file-library")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-            disabled
-            title="Asset Library (Coming soon)"
-          >
-            <Folder className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Asset Library</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
+          <Link href="/asset-library" title="Asset Library">
+            <Button
+              variant={getVariant("/asset-library")}
+              size="sm"
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+              title="Asset Library"
+            >
+              <Folder className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2 flex flex-col items-start">
+                  <span>Asset Library</span>
                 </span>
-              </span>
-            )}
-          </Button>
+              )}
+            </Button>
+          </Link>
         ))}
     </>
   );
@@ -576,9 +550,9 @@ export function CourseExplorer() {
               ))}
             {isPresent("user-management") &&
               (isVisible("user-management") ? (
-                <Link href="/user-management">
+                <Link href="/admin/user-management">
                   <Button
-                    variant={getVariant("/user-management")}
+                    variant={getVariant("/admin/user-management")}
                     size="sm"
                     className="w-full justify-start"
                   >
@@ -588,7 +562,7 @@ export function CourseExplorer() {
                 </Link>
               ) : (
                 <Button
-                  variant={getVariant("/user-management")}
+                  variant={getVariant("/admin/user-management")}
                   size="sm"
                   className="w-full justify-start"
                   disabled
@@ -643,7 +617,7 @@ export function CourseExplorer() {
   };
 
   return (
-    <div className="flex h-full flex-col p-2">
+    <div className="flex h-full flex-col py-2">
       {!isCollapsedDesktop && (
         <div className="px-3 py-3 flex items-center justify-between p-2">
           <h2 className="text-lg font-semibold">Workspace</h2>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useCookie } from '@/hooks/use-cookie';
 import type { User, UserRole } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -10,8 +10,8 @@ import { clearAllAuthCookies } from '@/lib/auth';
 
   
 export function RoleSwitcher() {
-  const [role, setRole] = useLocalStorage<UserRole | null>('userRole', 'AUTHOR');
-  const [, setUser] = useLocalStorage<User | null>('user', null);
+  const [role, setRole] = useCookie<UserRole | null>('role', 'AUTHOR');
+  const [, setUser] = useCookie<User | null>('userData', null);
   const router = useRouter();
 
 
