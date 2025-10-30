@@ -68,10 +68,10 @@ export default function LessonTemplatesPage() {
     const items = Array.isArray(lessonTemplatesQuery.data) ? lessonTemplatesQuery.data : [];
     
     // Debug: Log the raw data to see what we're getting
-    console.log('Raw lesson templates data:', items);
+   // console.log('Raw lesson templates data:', items);
     
     const mapped: Template[] = items.map((t: any) => {
-      console.log('Mapping template:', t);
+      // console.log('Mapping template:', t);
       return {
         id: t.id,
         name: t.title,
@@ -81,7 +81,7 @@ export default function LessonTemplatesPage() {
       };
     });
     
-    console.log('Mapped templates:', mapped);
+    // console.log('Mapped templates:', mapped);
     setTemplates(mapped);
     setLoading(lessonTemplatesQuery.isLoading);
   }, [lessonTemplatesQuery.data, lessonTemplatesQuery.isLoading]);
@@ -105,10 +105,10 @@ export default function LessonTemplatesPage() {
     if (!templateToEdit) return;
     
     // Debug: Log the template data to check ID
-    console.log('Template to edit:', templateToEdit);
-    console.log('Template ID:', templateToEdit.id);
-    console.log('Template ID type:', typeof templateToEdit.id);
-    console.log('Template ID length:', templateToEdit.id?.length);
+  //  console.log('Template to edit:', templateToEdit);
+  //  console.log('Template ID:', templateToEdit.id);
+  //  console.log('Template ID type:', typeof templateToEdit.id);
+  //  console.log('Template ID length:', templateToEdit.id?.length);
     
     if (!templateToEdit.id) {
       toast({ 
@@ -162,10 +162,10 @@ export default function LessonTemplatesPage() {
     }
 
     // Debug: Log the template data to check ID
-    console.log('Template to delete:', templateToDelete);
-    console.log('Template ID:', templateToDelete.id);
-    console.log('Template ID type:', typeof templateToDelete.id);
-    console.log('Template ID length:', templateToDelete.id?.length);
+   // console.log('Template to delete:', templateToDelete);
+  //  console.log('Template ID:', templateToDelete.id);
+  //  console.log('Template ID type:', typeof templateToDelete.id);
+  //  console.log('Template ID length:', templateToDelete.id?.length);
     
     if (!templateToDelete.id) {
       toast({ 

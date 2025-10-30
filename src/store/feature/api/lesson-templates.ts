@@ -31,9 +31,9 @@ export async function updateLessonTemplate(
   payload: { title: string }
 ): Promise<LessonTemplateDto> {
   try {
-    console.log('API: Updating lesson template with ID:', lessonId);
-    console.log('API: Payload:', payload);
-    console.log('API: Full URL:', `/course-templates/template-lessons/${encodeURIComponent(lessonId)}`);
+   // console.log('API: Updating lesson template with ID:', lessonId);
+   // console.log('API: Payload:', payload);
+   // console.log('API: Full URL:', `/course-templates/template-lessons/${encodeURIComponent(lessonId)}`);
     
     const res = await apiPut<LessonTemplateDto | { data: LessonTemplateDto }>(
       `/course-templates/template-lessons/${encodeURIComponent(lessonId)}`,
@@ -54,9 +54,9 @@ export async function updateLessonTemplate(
 
 export async function deleteLessonTemplate(lessonId: string): Promise<void> {
   try {
-    console.log('API: Deleting lesson template with ID:', lessonId);
-    console.log('API: Encoded ID:', encodeURIComponent(lessonId));
-    console.log('API: Full URL:', `/course-templates/template-lessons/${encodeURIComponent(lessonId)}`);
+   // console.log('API: Deleting lesson template with ID:', lessonId);
+   // console.log('API: Encoded ID:', encodeURIComponent(lessonId));
+   // console.log('API: Full URL:', `/course-templates/template-lessons/${encodeURIComponent(lessonId)}`);
     
     await apiDelete<void>(`/course-templates/template-lessons/${encodeURIComponent(lessonId)}`);
   } catch (error: any) {
