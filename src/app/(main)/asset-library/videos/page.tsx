@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { VideoDetailsSlider, UploadVideoSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
 import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
 
@@ -50,15 +51,12 @@ export default function VideosPage() {
         return debounced;
     }
 
-    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
-    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
-
-    // Use infinite query for pagination (first 10 records) with server-side filtering
+    // useFilesInfinite does API/server-side filtering with all filters applied:
     const infinite = useFilesInfinite(10, 'video', {
         contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-        name: debouncedSearchQuery || undefined,
-        tag: debouncedTagFilter || undefined,
         uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+        name: searchQuery || undefined,
+        tag: tagFilter.trim() || undefined
     });
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
@@ -69,25 +67,20 @@ export default function VideosPage() {
         return infinite.data?.pages.flatMap(page => page.items) || [];
     }, [infinite.data]);
     
-    // Convert API response to Asset format and filter for videos only
+    // allVideos are already filtered by API
     const allVideos = useMemo(() => {
-        if (!allFiles || allFiles.length === 0) {
-            return [];
-        }
-        
+        const allFiles = infinite.data?.pages.flatMap(page => page.items) || [];
         try {
-            // Filter for video files only
             const videoFiles = allFiles.filter(file => {
                 const contentType = file.contentType || '';
                 return contentType.startsWith('video/');
             });
-            
             return videoFiles.map(mapApiFileToAsset);
         } catch (error) {
             console.error('Error mapping files to assets:', error);
             return [];
         }
-    }, [allFiles]);
+    }, [infinite.data]);
     
     const isLoading = infinite.isLoading;
     const error = infinite.error;
@@ -96,6 +89,7 @@ export default function VideosPage() {
     const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
     const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
 
+    // Now only filter in-memory (instant search)
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
         const uploaders = new Set<string>();
@@ -103,7 +97,6 @@ export default function VideosPage() {
             types.add(asset.type);
             uploaders.add(asset.uploadedBy);
         });
-
         const filtered = allVideos.filter(asset => {
             const searchMatch = asset.name.toLowerCase().includes(searchQuery.toLowerCase());
             const typeMatch = fileTypeFilter === 'all' || asset.type === fileTypeFilter;
@@ -111,7 +104,6 @@ export default function VideosPage() {
             const tagMatch = tagFilter.trim() === '' || asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim()));
             return searchMatch && typeMatch && uploaderMatch && tagMatch;
         });
-        
         return {
             filteredAssets: filtered,
             uniqueTypes: Array.from(types),
@@ -261,27 +253,6 @@ export default function VideosPage() {
         </DropdownMenu>
     );
 
-    // Show loading state
-    if (isLoading) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                <p className="text-muted-foreground">Loading videos...</p>
-            </div>
-        );
-    }
-
-    // Show error state
-    if (error) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <p className="text-destructive mb-4">Failed to load videos</p>
-                <p className="text-sm text-muted-foreground mb-4">{error.message}</p>
-                <Button onClick={() => refetch()}>Try Again</Button>
-            </div>
-        );
-    }
-
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
@@ -395,43 +366,65 @@ export default function VideosPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {uploadedVideos.map(asset => (
-                                        <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                            <TableCell>
-                                                <div className="w-12 h-12 bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
-                                                    {/* Placeholder to mirror image thumbnail behavior */}
-                                                    <Play className="h-5 w-5 text-white"/>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="font-medium max-w-[320px] truncate" title={asset.name}>{asset.name}</TableCell>
-                                            <TableCell>{renderDuration(asset)}</TableCell>
-                                            <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
-                                            <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
-                                            <TableCell className="text-right">
-                                                <AssetActions asset={asset} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {infinite.isLoading || infinite.isFetching ? (
+                                        // Render 10 skeleton rows for loading
+                                        Array.from({length: 10}).map((_, i) => (
+                                            <TableRow key={`skel-${i}`}>  
+                                                <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                                <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        uploadedVideos.map(asset => (
+                                            <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                                <TableCell>
+                                                    <div className="w-12 h-12 bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
+                                                        {/* Placeholder to mirror image thumbnail behavior */}
+                                                        <Play className="h-5 w-5 text-white"/>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="font-medium max-w-[320px] truncate" title={asset.name}>{asset.name}</TableCell>
+                                                <TableCell>{renderDuration(asset)}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
+                                                <TableCell className="text-right">
+                                                    <AssetActions asset={asset} />
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
                                 </TableBody>
                                 </Table>
                                 </div>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
-                                {uploadedVideos.map(asset => (
-                                    <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                        <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                            {/* Placeholder fits frame; replace with thumbnail poster when available */}
-                                            <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
-                                                <Play className="h-8 w-8 text-white"/>
-                                            </div>
-                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <AssetActions asset={asset} />
-                                            </div>
+                                {(infinite.isLoading || infinite.isFetching)
+                                    ? Array.from({length: 10}).map((_, i) => (
+                                        <div key={`skel-card-${i}`} className="flex flex-col items-center">
+                                            <Skeleton className="w-full aspect-video rounded-lg mb-2" />
+                                            <Skeleton className="h-4 w-32 rounded" />
                                         </div>
-                                        <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
-                                    </div>
-                                ))}
+                                      ))
+                                    : uploadedVideos.map(asset => (
+                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                                {/* Placeholder fits frame; replace with thumbnail poster when available */}
+                                                <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
+                                                    <Play className="h-8 w-8 text-white"/>
+                                                </div>
+                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <AssetActions asset={asset} />
+                                                </div>
+                                            </div>
+                                            <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
+                                        </div>
+                                      ))
+                                }
                             </div>
                         )}
                         
