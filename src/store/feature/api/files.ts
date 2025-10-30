@@ -110,7 +110,7 @@ export async function uploadFile(file: File): Promise<UploadedFile> {
   }
 
   const data = await res.json();
-  console.log('Upload response:', data);
+ // console.log('Upload response:', data);
   
   // The API returns a response with a data property
   let payload = (data && data.data) ? data.data : data;
@@ -222,7 +222,7 @@ export async function getFiles(
   }
   
   const url = `${API_BASE_URL}/api/files?${params.toString()}`;
-  console.log('Fetching files from:', url);
+ // console.log('Fetching files from:', url);
   
   const res = await fetch(url, {
     method: 'GET',
@@ -235,7 +235,7 @@ export async function getFiles(
   }
   
   const data = await res.json();
-  console.log('Files API response:', data);
+  //console.log('Files API response:', data);
   
   return data as FilesListResponse;
 }
@@ -271,7 +271,7 @@ export async function deleteFile(fileId: string): Promise<void> {
   if (!token) throw new Error('Not authenticated');
   
   const url = `${API_BASE_URL}/api/files/${fileId}`;
-  console.log('Deleting file:', url);
+  //console.log('Deleting file:', url);
   
   const res = await fetch(url, {
     method: 'DELETE',
@@ -283,7 +283,7 @@ export async function deleteFile(fileId: string): Promise<void> {
     throw new Error(text || `Failed to delete file (${res.status})`);
   }
   
-  console.log('File deleted successfully');
+  //console.log('File deleted successfully');
 } 
 
 export async function updateFile(payload: UpdateFileRequest): Promise<void> {

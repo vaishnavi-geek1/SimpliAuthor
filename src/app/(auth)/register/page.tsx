@@ -77,7 +77,7 @@ export default function RegisterPage() {
         router.push('/login');
       }, 2000);
     } catch (error:any) {
-      console.log(error,"error");
+      // console.log(error,"error");
       toast({ title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
     }
     finally {

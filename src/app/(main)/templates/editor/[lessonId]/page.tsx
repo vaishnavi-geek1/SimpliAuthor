@@ -199,7 +199,7 @@ function renderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
           </div>
         );
       }
-      console.log(block.content);
+     // console.log(block.content);
       return block?.content?.url ? (
         <Image
           src={block.content.url}
@@ -2884,7 +2884,7 @@ export default function EditorPage() {
 
   const selectedBlock =
     lesson?.blocks.find((b) => b.id === selectedBlockId) || null;
-console.log(course);
+// console.log(course);
   if (loading || blocksLoading) {
     return (
       <div className="p-8">
