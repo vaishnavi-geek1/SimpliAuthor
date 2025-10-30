@@ -13,6 +13,7 @@ import { formatBytes } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
@@ -42,21 +43,21 @@ export default function FilesPage() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const { toast } = useToast();
 
-    // Infinite files query (server-side filtering), 10 per page
+    // Use API-side filtering for all filters
     const infinite = useFilesInfinite(
-        10,
+        10, // page size
         undefined,
         {
             contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-            name: debouncedSearchQuery || undefined,
-            tag: debouncedTagFilter || undefined,
             uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+            name: searchQuery || undefined,
+            tag: tagFilter.trim() || undefined
         }
     );
     const deleteFileMutation = useDeleteFile();
     const downloadFileMutation = useDownloadFile();
     
-    // Convert API response to Asset format and filter for files (exclude images and videos)
+    // allFiles contains all files (docs/pdfs/etc) filtered by API
     const allFiles = useMemo(() => {
         const files = infinite.data?.pages.flatMap(p => p.items) || [];
         try {
@@ -82,30 +83,16 @@ export default function FilesPage() {
             return [];
         }
     }, [infinite.data]);
-    
-
-    const { filteredFiles, uniqueTypes, uniqueUploaders } = useMemo(() => {
-        const types = new Set<string>();
-        const uploaders = new Set<string>();
-        allFiles.forEach(asset => {
-            types.add(asset.type);
-            uploaders.add(asset.uploadedBy);
-        });
-
-        const filtered = allFiles.filter(asset => {
-            const searchMatch = asset.name.toLowerCase().includes(searchQuery.toLowerCase());
-            const typeMatch = fileTypeFilter === 'all' || asset.type === fileTypeFilter;
-            const uploaderMatch = uploaderFilter === 'all' || asset.uploadedBy === uploaderFilter;
-            const tagMatch = tagFilter.trim() === '' || (asset.tags && asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim())));
-            return searchMatch && typeMatch && uploaderMatch && tagMatch;
-        });
-
-        return {
-            filteredFiles: filtered,
-            uniqueTypes: Array.from(types),
-            uniqueUploaders: Array.from(uploaders),
-        };
-    }, [allFiles, searchQuery, fileTypeFilter, uploaderFilter, tagFilter]);
+    // Extract unique types/uploaders for dropdowns (from current API result)
+    const types = new Set<string>();
+    const uploaders = new Set<string>();
+    allFiles.forEach(asset => {
+        types.add(asset.type);
+        uploaders.add(asset.uploadedBy);
+    });
+    const filteredFiles = allFiles; // already API filtered
+    const uniqueTypes = Array.from(types);
+    const uniqueUploaders = Array.from(uploaders);
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
         infinite.refetch();
@@ -194,15 +181,7 @@ export default function FilesPage() {
         </DropdownMenu>
     );
 
-    // Show loading state
-    if (infinite.isLoading) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                <p className="text-muted-foreground">Loading files...</p>
-            </div>
-        );
-    }
+    // Always render table/grid and let TableBody skeleton logic handle all loading.
 
     // Show error state
     if (infinite.isError) {
@@ -277,7 +256,7 @@ export default function FilesPage() {
                     </div>
                 </div>
                 
-                {filteredFiles.length === 0 ? (
+                {filteredFiles.length === 0 && !(infinite.isLoading || infinite.isFetching) ? (
                     <div className="text-center py-12 text-muted-foreground">
                         <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
                         <p className="text-lg font-medium mb-2">No document files found</p>
@@ -297,18 +276,31 @@ export default function FilesPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {filteredFiles.map(asset => (
-                                    <TableRow key={asset.id}>
-                                        <TableCell>{getFileIcon(asset.type)}</TableCell>
-                                        <TableCell className="font-medium break-words max-w-[320px]">{asset.name}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">{formatBytes(asset.size)}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
-                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
-                                        <TableCell className="text-right">
-                                            <AssetActions asset={asset} />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                                {(infinite.isLoading || infinite.isFetching) ? (
+                                    Array.from({length: 10}).map((_, i) => (
+                                        <TableRow key={`skel-file-${i}`}>  
+                                            <TableCell><Skeleton className="w-8 h-8 rounded" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-40 rounded" /></TableCell>
+                                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                            <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                            <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    filteredFiles.map(asset => (
+                                        <TableRow key={asset.id}>
+                                            <TableCell>{getFileIcon(asset.type)}</TableCell>
+                                            <TableCell className="font-medium break-words max-w-[320px]">{asset.name}</TableCell>
+                                            <TableCell className="hidden sm:table-cell">{formatBytes(asset.size)}</TableCell>
+                                            <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                            <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
+                                            <TableCell className="text-right">
+                                                <AssetActions asset={asset} />
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
                             </TableBody>
                         </Table>
                         {infinite.hasNextPage && (
