@@ -495,7 +495,7 @@ export default function EditorPage() {
             };
         }
       };
-      console.log(lesson.blocks);
+      // console.log(lesson.blocks);
       const allPayload = lesson.blocks.map((b: any, idx) =>
         makeBlockPayload(b, idx + 1)
       );

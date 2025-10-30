@@ -59,7 +59,7 @@ export type ApiFileResponse = {
 
 // Function to map API response to Asset type
 export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
-  console.log('Mapping file:', apiFile);
+  // console.log('Mapping file:', apiFile);
   
   // Validate required fields
   if (!apiFile || !apiFile.id || !apiFile.originalFilename) {
@@ -111,6 +111,6 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
     exif: null, // Not provided by API
   };
   
-  console.log('Mapped asset:', asset);
+  // console.log('Mapped asset:', asset);
   return asset;
 }
