@@ -661,7 +661,7 @@ export function UserManagement({
   const handleDeleteItem = async () => {
     if (!itemToDelete) return;
     try {
-      await deleteUser(itemToDelete.id);
+      await deleteUser(itemToDelete.id, tenantId);
       setUsers((prev) => prev.filter((u) => u.id !== itemToDelete.id));
       toast({
         title: "User Deleted",
