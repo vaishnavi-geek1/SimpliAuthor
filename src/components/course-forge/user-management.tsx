@@ -278,19 +278,21 @@ export function UserManagement({
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      // const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase()  : '';
-      // const statusParam = selectedStatus !== 'all' ? selectedStatus.toLocaleLowerCase() : '';
-      // const searchParam = searchQuery.trim() || '';
+      const roleParam =
+        selectedRole !== "all" ? selectedRole.toLocaleLowerCase() : "";
+      const statusParam =
+        selectedStatus !== "all" ? selectedStatus.toLocaleLowerCase() : "";
+      const searchParam = searchQuery.trim() || "";
 
       const response = await getUsers(
         0,
         50,
         "createdAt",
         "desc",
-        tenantId
-        // searchParam,
-        // roleParam,
-        // statusParam
+        tenantId,
+        searchParam,
+        roleParam,
+        statusParam
       );
 
       if (response.success && response.data) {
@@ -903,42 +905,44 @@ export function UserManagement({
         </div>
       </div>
 
-      {/* <div className="flex items-center gap-4 mb-8">
-                <div className="relative w-full max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        placeholder="Search by name or email..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-                <Select
-                    value={selectedRole} onValueChange={(v) => setSelectedRole(v as any)}
-                >
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filter by role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Roles</SelectItem>
-                        <SelectItem value="Admin">Admin</SelectItem>
-                        <SelectItem value="Author">Author</SelectItem>
-                    </SelectContent>
-                </Select>
-                <Select
-                    value={selectedStatus} onValueChange={(v) => setSelectedStatus(v as any)}
-                >
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filter by status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        <SelectItem value="Active">Active</SelectItem>
-                        <SelectItem value="Suspended">Suspended</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div> */}
+      <div className="flex items-center gap-4 mb-8">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search by name or email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <Select
+          value={selectedRole}
+          onValueChange={(v) => setSelectedRole(v as any)}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Roles</SelectItem>
+            <SelectItem value="Admin">Admin</SelectItem>
+            <SelectItem value="Author">Author</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={selectedStatus}
+          onValueChange={(v) => setSelectedStatus(v as any)}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="Active">Active</SelectItem>
+            <SelectItem value="Suspended">Suspended</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       {loading ? (
         <LoadingSkeleton />
