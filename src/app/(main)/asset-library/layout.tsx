@@ -32,14 +32,14 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
     <div className="h-full flex flex-col">
       {/* Header at Top */}
       <div className="bg-background px-8 py-6 flex-shrink-0">
-        <h1 className="text-2xl font-bold mb-1">Asset Library</h1>
-        <p className="text-sm text-muted-foreground">Manage all your creative assets in one place.</p>
+        <h1 className="font-sans font-bold tracking-tight text-[18px] md:text-[28px]">Asset Library</h1>
+        <p className="font-sans text-[16px] md:text-[18px] text-muted-foreground transition-colors text-accent-foreground">Manage all your creative assets in one place.</p>
       </div>
 
       {/* Main Content Area with Sidebar */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar Navigation */}
-        <div className="w-64 flex-shrink-0 p-4 mb-8 pb-2 ">
+        {/* Sidebar Navigation (desktop only) */}
+        <div className="hidden lg:block w-64 flex-shrink-0 p-4 mb-8 pb-2 ">
           <Card className="h-full">
             <div className="p-2">
               <nav className="space-y-1">
@@ -69,7 +69,32 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
         </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 overflow-hidden bg-background ml-2">
+        <div className="flex-1 overflow-hidden bg-background ml-0 lg:ml-2">
+          {/* Mobile/Tablet top tabs (Images / Videos / Files) */}
+          <div className="block lg:hidden px-4 pt-4">
+            <Card className="p-2">
+              <nav className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-full">
+                {navigationItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={cn(
+                        'inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all',
+                        isActive ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground'
+                      )}
+                    >
+                      <Icon className="h-4 w-4 mr-2" />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </Card>
+          </div>
+
           {children}
         </div>
       </div>

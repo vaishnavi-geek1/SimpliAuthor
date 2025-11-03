@@ -16,7 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { VideoDetailsSlider, UploadVideoSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
 
@@ -28,45 +29,7 @@ const formatDuration = (seconds: number | null) => {
 };
 
 export default function VideosPage() {
-    // Use infinite query for pagination
-    const infinite = useFilesInfinite(10);
-    const deleteFileMutation = useDeleteFile();
-    const { toast } = useToast();
-    
-    // Extract all files from all pages
-    const allFiles = useMemo(() => {
-        return infinite.data?.pages.flatMap(page => page.items) || [];
-    }, [infinite.data]);
-    
-    // Convert API response to Asset format and filter for videos only
-    const allVideos = useMemo(() => {
-        if (!allFiles || allFiles.length === 0) {
-            return [];
-        }
-        
-        try {
-            // Filter for video files only
-            const videoFiles = allFiles.filter(file => {
-                const contentType = file.contentType || '';
-                return contentType.startsWith('video/');
-            });
-            
-            console.log(`Found ${videoFiles.length} videos out of ${allFiles.length} total files`);
-            
-            return videoFiles.map(mapApiFileToAsset);
-        } catch (error) {
-            console.error('Error mapping files to assets:', error);
-            return [];
-        }
-    }, [allFiles]);
-    
-    const isLoading = infinite.isLoading;
-    const error = infinite.error;
-    const refetch = () => infinite.refetch();
-    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
-    const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
-    const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
-    const [durationById, setDurationById] = useState<Record<string, number>>({});
+    // Filters (must be declared before hook usage)
     const [view, setView] = useState<ViewType>('table');
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
@@ -75,7 +38,58 @@ export default function VideosPage() {
     const [activeTab, setActiveTab] = useState('uploaded');
     const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const [uploaderNames, setUploaderNames] = useState<Record<string, string>>({});
+    const [durationById, setDurationById] = useState<Record<string, number>>({});
 
+    // Local debounced value hook
+    function useDebouncedValue<T>(value: T, delayMs: number) {
+        const [debounced, setDebounced] = useState<T>(value);
+        useEffect(() => {
+            const handle = setTimeout(() => setDebounced(value), delayMs);
+            return () => clearTimeout(handle);
+        }, [value, delayMs]);
+        return debounced;
+    }
+
+    // useFilesInfinite does API/server-side filtering with all filters applied:
+    const infinite = useFilesInfinite(10, 'video', {
+        contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
+        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+        name: searchQuery || undefined,
+        tag: tagFilter.trim() || undefined
+    });
+    const deleteFileMutation = useDeleteFile();
+    const { toast } = useToast();
+    const updateFileMutation = useUpdateFile();
+    
+    // Extract all files from all pages
+    const allFiles = useMemo(() => {
+        return infinite.data?.pages.flatMap(page => page.items) || [];
+    }, [infinite.data]);
+    
+    // allVideos are already filtered by API
+    const allVideos = useMemo(() => {
+        const allFiles = infinite.data?.pages.flatMap(page => page.items) || [];
+        try {
+            const videoFiles = allFiles.filter(file => {
+                const contentType = file.contentType || '';
+                return contentType.startsWith('video/');
+            });
+            return videoFiles.map(mapApiFileToAsset);
+        } catch (error) {
+            console.error('Error mapping files to assets:', error);
+            return [];
+        }
+    }, [infinite.data]);
+    
+    const isLoading = infinite.isLoading;
+    const error = infinite.error;
+    const refetch = () => infinite.refetch();
+    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+    const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
+    const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
+
+    // Now only filter in-memory (instant search)
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
         const uploaders = new Set<string>();
@@ -83,7 +97,6 @@ export default function VideosPage() {
             types.add(asset.type);
             uploaders.add(asset.uploadedBy);
         });
-
         const filtered = allVideos.filter(asset => {
             const searchMatch = asset.name.toLowerCase().includes(searchQuery.toLowerCase());
             const typeMatch = fileTypeFilter === 'all' || asset.type === fileTypeFilter;
@@ -91,7 +104,6 @@ export default function VideosPage() {
             const tagMatch = tagFilter.trim() === '' || asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim()));
             return searchMatch && typeMatch && uploaderMatch && tagMatch;
         });
-        
         return {
             filteredAssets: filtered,
             uniqueTypes: Array.from(types),
@@ -134,10 +146,20 @@ export default function VideosPage() {
         }
     };
 
-    const handleSaveAsset = (updatedAsset: Asset) => {
-        // In a real implementation, you would call an API to update the asset
-        // For now, we'll just refetch the data
-        refetch();
+    const handleSaveAsset = async (updatedAsset: Asset) => {
+        try {
+            await updateFileMutation.mutateAsync({
+                fileId: updatedAsset.id,
+                altText: updatedAsset.alt || undefined,
+                description: updatedAsset.description || undefined,
+                tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
+            });
+            toast({ title: 'Saved', description: 'Video details updated successfully' });
+            refetch();
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : 'Failed to update video';
+            toast({ title: 'Error', description: msg, variant: 'destructive' });
+        }
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
@@ -172,17 +194,39 @@ export default function VideosPage() {
 
     // Compute missing durations client-side for list
     useEffect(() => {
+        const disposers: Array<() => void> = [];
         uploadedVideos.forEach(a => {
             if ((a.duration == null || a.duration === 0) && !durationById[a.id] && a.url) {
                 const video = document.createElement('video');
+                video.preload = 'metadata';
                 video.src = a.url;
-                video.addEventListener('loadedmetadata', () => {
-                    setDurationById(prev => ({ ...prev, [a.id]: Math.floor(video.duration) }));
+                const onLoaded = () => {
+                    setDurationById(prev => ({ ...prev, [a.id]: Math.floor(video.duration || 0) }));
+                };
+                const onError = () => {
+                    setDurationById(prev => ({ ...prev, [a.id]: 0 }));
+                };
+                video.addEventListener('loadedmetadata', onLoaded);
+                video.addEventListener('error', onError);
+                // ensure the request is kicked off
+                try { video.load(); } catch {}
+                disposers.push(() => {
+                    video.removeEventListener('loadedmetadata', onLoaded);
+                    video.removeEventListener('error', onError);
                 });
             }
         });
+        return () => { disposers.forEach(d => d()); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [uploadedVideos.map(a => a.id).join(','), uploadedVideos.map(a => a.url).join(',')]);
+
+    const renderDuration = (asset: Asset) => {
+        const seconds = asset.duration ?? durationById[asset.id] ?? null;
+        if (seconds == null) {
+            return <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-label="Loading duration"/>;
+        }
+        return formatDuration(seconds);
+    };
 
     const AssetActions = ({ asset }: { asset: Asset }) => (
         <DropdownMenu>
@@ -209,27 +253,6 @@ export default function VideosPage() {
         </DropdownMenu>
     );
 
-    // Show loading state
-    if (isLoading) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                <p className="text-muted-foreground">Loading videos...</p>
-            </div>
-        );
-    }
-
-    // Show error state
-    if (error) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <p className="text-destructive mb-4">Failed to load videos</p>
-                <p className="text-sm text-muted-foreground mb-4">{error.message}</p>
-                <Button onClick={() => refetch()}>Try Again</Button>
-            </div>
-        );
-    }
-
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
@@ -243,20 +266,20 @@ export default function VideosPage() {
                             </TabsTrigger>
                             <TabsTrigger value="ai" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Wand2 className="h-4 w-4 mr-2" />
-                                AI Generated (Coming Soon)
+                                AI Generated (Coming soon)
                             </TabsTrigger>
                         </TabsList>
                     </div>
 
                     <TabsContent value="uploaded" className="mt-0 border rounded-lg">
                         <div className="px-6 pt-4">
-                            <div className="flex justify-between items-center mb-6">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Videos</h2>
                                     <p className="text-sm text-muted-foreground">Videos uploaded manually by your team.</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)}>
+                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                    <Button onClick={() => setIsUploadVideoSheetOpen(true)} className="w-full sm:w-auto">
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Video
                                     </Button>
@@ -284,8 +307,8 @@ export default function VideosPage() {
                             
                             
                             {/* Filters */}
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-78 relative">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -295,7 +318,7 @@ export default function VideosPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[135px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -306,7 +329,7 @@ export default function VideosPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -316,7 +339,7 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-80 relative">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -330,52 +353,78 @@ export default function VideosPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
+                                <div className="overflow-x-auto">
                                 <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-20">Preview</TableHead>
-                                        <TableHead className="flex-1 ">File Name</TableHead>
-                                        <TableHead className="w-20">Duration</TableHead>
-                                        <TableHead className="w-30">Upload Date</TableHead>
-                                        <TableHead className="w-30">Uploaded By</TableHead>
-                                        <TableHead className="text-right w-20">Actions</TableHead>
+                                        <TableHead className="w-10">Thumbnail</TableHead>
+                                            <TableHead className="flex-1">File Name</TableHead>
+                                            <TableHead className="w-24">Duration</TableHead>
+                                            <TableHead className="w-32 hidden md:table-cell">Upload Date</TableHead>
+                                            <TableHead className="w-32 hidden lg:table-cell">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {uploadedVideos.map(asset => (
-                                        <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                            <TableCell>
-                                                <div className="w-24 h-16 bg-slate-800 rounded-md flex items-center justify-center">
-                                                    <Play className="h-6 w-6 text-white"/>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="font-medium">{asset.name}</TableCell>
-                                            <TableCell>{formatDuration(asset.duration ?? durationById[asset.id] ?? null)}</TableCell>
-                                            <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                            <TableCell>{asset.uploadedBy}</TableCell>
-                                            <TableCell className="text-right">
-                                                <AssetActions asset={asset} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {infinite.isLoading || infinite.isFetching ? (
+                                        // Render 10 skeleton rows for loading
+                                        Array.from({length: 10}).map((_, i) => (
+                                            <TableRow key={`skel-${i}`}>  
+                                                <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                                <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        uploadedVideos.map(asset => (
+                                            <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                                <TableCell>
+                                                    <div className="w-12 h-12 bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
+                                                        {/* Placeholder to mirror image thumbnail behavior */}
+                                                        <Play className="h-5 w-5 text-white"/>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="font-medium max-w-[320px] truncate" title={asset.name}>{asset.name}</TableCell>
+                                                <TableCell>{renderDuration(asset)}</TableCell>
+                                                <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
+                                                <TableCell className="text-right">
+                                                    <AssetActions asset={asset} />
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
                                 </TableBody>
                                 </Table>
+                                </div>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
-                                {uploadedVideos.map(asset => (
-                                    <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                        <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                            <div className="w-full h-full bg-slate-800 rounded-lg flex items-center justify-center">
-                                                <Play className="h-8 w-8 text-white"/>
-                                            </div>
-                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <AssetActions asset={asset} />
-                                            </div>
+                                {(infinite.isLoading || infinite.isFetching)
+                                    ? Array.from({length: 10}).map((_, i) => (
+                                        <div key={`skel-card-${i}`} className="flex flex-col items-center">
+                                            <Skeleton className="w-full aspect-video rounded-lg mb-2" />
+                                            <Skeleton className="h-4 w-32 rounded" />
                                         </div>
-                                        <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
-                                    </div>
-                                ))}
+                                      ))
+                                    : uploadedVideos.map(asset => (
+                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                                {/* Placeholder fits frame; replace with thumbnail poster when available */}
+                                                <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
+                                                    <Play className="h-8 w-8 text-white"/>
+                                                </div>
+                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <AssetActions asset={asset} />
+                                                </div>
+                                            </div>
+                                            <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
+                                        </div>
+                                      ))
+                                }
                             </div>
                         )}
                         
@@ -408,7 +457,7 @@ export default function VideosPage() {
                                 <div className="flex items-center gap-3">
                                     <Button disabled>
                                         <Wand2 className="mr-2 h-4 w-4" />
-                                        Generate Video (Coming Soon)
+                                        Generate Video (Coming soon)
                                     </Button>
                                     
                                     <div className="flex items-center gap-1 rounded-md bg-muted p-1">

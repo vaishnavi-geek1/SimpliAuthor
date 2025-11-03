@@ -36,6 +36,10 @@ export type ApiFileResponse = {
   updatedAt: string;
   createdBy: string;
   updatedBy: string | null;
+  // Optional metadata fields returned by files list/details
+  altText?: string;
+  description?: string;
+  tag?: string; // comma-separated tags
   createdByUser?: {
     userId?: string;
     firstName?: string;
@@ -55,7 +59,7 @@ export type ApiFileResponse = {
 
 // Function to map API response to Asset type
 export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
-  console.log('Mapping file:', apiFile);
+  // console.log('Mapping file:', apiFile);
   
   // Validate required fields
   if (!apiFile || !apiFile.id || !apiFile.originalFilename) {
@@ -77,8 +81,8 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
   const asset: Asset = {
     id: apiFile.id,
     name: apiFile.originalFilename,
-    description: '', // Not provided by API
-    alt: apiFile.originalFilename,
+    description: apiFile.description || '',
+    alt: apiFile.altText || apiFile.originalFilename,
     type: apiFile.contentType || 'application/octet-stream',
     source: 'upload', // Default to upload since these are uploaded files
     size: apiFile.fileSize || 0,
@@ -96,11 +100,17 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
     url: fullUrl,
     duration: null, // Not applicable for files
     dimensions: null, // Not provided by API
-    tags: [], // Not provided by API
+    tags: (() => {
+      const raw = apiFile.tag || '';
+      return raw
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    })(),
     isAiGenerated: false, // Default to false
     exif: null, // Not provided by API
   };
   
-  console.log('Mapped asset:', asset);
+  // console.log('Mapped asset:', asset);
   return asset;
 }

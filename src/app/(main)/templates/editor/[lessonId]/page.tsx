@@ -837,7 +837,7 @@ export default function EditorPage() {
 
   const selectedBlock =
     lesson?.blocks.find((b) => b.id === selectedBlockId) || null;
-console.log(course);
+// console.log(course);
   if (loading || blocksLoading) {
     return (
       <div className="p-8">

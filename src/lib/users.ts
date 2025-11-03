@@ -11,6 +11,8 @@ export type RegisterUserRequest = {
   zipCode?: string;
   workspaceType?: string;
   role?: string;
+  status?: string;
+  workspaceId?: string;
 };
 
 export async function tenantRegistration(body: RegisterUserRequest) {
@@ -59,19 +61,23 @@ export async function getUsers(
   size = 10,
   sortBy = "createdAt",
   sortDir = "desc",
-  workspaceId?: string,
-  searchTerm?: string,
-  role?: string,
-  status?: string
+  workspaceId?: string
+  // searchTerm?: string,
+  // role?: string,
+  // status?: string
 ) {
   const ws = workspaceId
     ? `&workspaceId=${encodeURIComponent(workspaceId)}`
     : "";
+
   return apiGet<UserListResponse>(
-    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
-      role || ""
-    }&status=${status || ""}`
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`
   );
+  // return apiGet<UserListResponse>(
+  //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
+  //     role || ""
+  //   }&status=${status || ""}`
+  // );
 }
 
 export async function deleteUser(userId: string, workspaceId?: string) {
@@ -82,6 +88,7 @@ export async function deleteUser(userId: string, workspaceId?: string) {
 }
 
 export type UpdateUserRequest = {
+  userId: string; // required by new API contract
   email?: string;
   password?: string; // optional for reset/change
   firstName?: string;
@@ -94,9 +101,9 @@ export type UpdateUserRequest = {
   workspaceId?: string; // required by API
 };
 
-export async function updateUser(userId: string, body: UpdateUserRequest) {
-  // workspaceId should be present in body per API contract
-  return apiPut(`/users/${encodeURIComponent(userId)}`, body);
+export async function updateUser(body: UpdateUserRequest) {
+  // New API expects PUT /users with userId in request body
+  return apiPut(`/users`, body);
 }
 
 export async function getUserById(userId: string) {

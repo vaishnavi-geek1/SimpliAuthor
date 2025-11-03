@@ -28,14 +28,20 @@ export type ForgotPasswordResult = {
 
 export async function forgotPasswordApi(payload: ForgotPasswordPayload): Promise<ForgotPasswordResult> {
   const res = await apiPost<ForgotPasswordResult>('/auth/forgot-password', payload);
-  // Normalize odd success=true with error message cases
+  // Treat known inactive-user messages as errors even if success === true
   if (res && typeof res === 'object') {
-    const maybeMessage = (res as any).message;
-    const maybeData = (res as any).data;
-    const isSuccessFalse = 'success' in res && (res as any).success === false;
-    const looksLikeErrorMessage = typeof maybeMessage === 'string' && maybeMessage.trim().length > 0 && (!maybeData || typeof maybeData === 'string');
-    if (isSuccessFalse || looksLikeErrorMessage) {
-      throw new Error(typeof maybeData === 'string' && maybeData ? maybeData : (maybeMessage || 'Request failed'));
+    const message: string | undefined = (res as any).message || (res as any).data;
+    if (typeof message === 'string') {
+      const msg = message.toLowerCase();
+      const indicatesInactive =
+        msg.includes('not active') ||
+        msg.includes('inactive') ||
+        msg.includes('deactivated') ||
+        msg.includes('disabled') ||
+        msg.includes('blocked');
+      if (indicatesInactive) {
+        throw new Error(message);
+      }
     }
   }
   return res;

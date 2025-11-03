@@ -33,6 +33,10 @@ export type FileResponse = {
   updatedAt: string;
   createdBy: string;
   updatedBy: string | null;
+  // Optional metadata fields that may be returned by API
+  altText?: string;
+  description?: string;
+  tag?: string; // comma-separated tags
 };
 
 // Based on the actual API response structure
@@ -45,6 +49,13 @@ export type FilesListResponse = {
     totalPages: number;
     files: FileResponse[];
   };
+};
+
+export type UpdateFileRequest = {
+  fileId: string;
+  altText?: string;
+  description?: string;
+  tag?: string; // comma-separated list
 };
 
 export type FileDetailsResponse = {
@@ -99,7 +110,7 @@ export async function uploadFile(file: File): Promise<UploadedFile> {
   }
 
   const data = await res.json();
-  console.log('Upload response:', data);
+ // console.log('Upload response:', data);
   
   // The API returns a response with a data property
   let payload = (data && data.data) ? data.data : data;
@@ -187,8 +198,9 @@ export async function getFiles(
   
   // Build query parameters
   const params = new URLSearchParams();
-  // API expects page starting at 0
-  params.set('page', page.toString());
+  // API expects page starting at 0; convert 1-based inputs to 0-based
+  const zeroBasedPage = Math.max(0, page - 1);
+  params.set('page', zeroBasedPage.toString());
   params.set('size', size.toString());
   
   // Add contentType filter if provided
@@ -210,7 +222,7 @@ export async function getFiles(
   }
   
   const url = `${API_BASE_URL}/api/files?${params.toString()}`;
-  console.log('Fetching files from:', url);
+ // console.log('Fetching files from:', url);
   
   const res = await fetch(url, {
     method: 'GET',
@@ -223,7 +235,7 @@ export async function getFiles(
   }
   
   const data = await res.json();
-  console.log('Files API response:', data);
+  //console.log('Files API response:', data);
   
   return data as FilesListResponse;
 }
@@ -259,7 +271,7 @@ export async function deleteFile(fileId: string): Promise<void> {
   if (!token) throw new Error('Not authenticated');
   
   const url = `${API_BASE_URL}/api/files/${fileId}`;
-  console.log('Deleting file:', url);
+  //console.log('Deleting file:', url);
   
   const res = await fetch(url, {
     method: 'DELETE',
@@ -271,5 +283,25 @@ export async function deleteFile(fileId: string): Promise<void> {
     throw new Error(text || `Failed to delete file (${res.status})`);
   }
   
-  console.log('File deleted successfully');
+  //console.log('File deleted successfully');
 } 
+
+export async function updateFile(payload: UpdateFileRequest): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const url = `${API_BASE_URL}/api/files`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to update file (${res.status})`);
+  }
+}

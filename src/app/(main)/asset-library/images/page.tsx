@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -16,46 +16,15 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
 
 export default function ImagesPage() {
-    // Use infinite query for pagination
-    const infinite = useFilesInfinite(10);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
-    
-    // Extract all files from all pages
-    const allFiles = useMemo(() => {
-        return infinite.data?.pages.flatMap(page => page.items) || [];
-    }, [infinite.data]);
-    
-    // Convert API response to Asset format and filter for images only
-    const allImages = useMemo(() => {
-        if (!allFiles || allFiles.length === 0) {
-            return [];
-        }
-        
-        try {
-            // Filter for image files only
-            const imageFiles = allFiles.filter(file => {
-                const contentType = file.contentType || '';
-                return contentType.startsWith('image/');
-            });
-            
-            console.log(`Found ${imageFiles.length} images out of ${allFiles.length} total files`);
-            
-            return imageFiles.map(mapApiFileToAsset);
-        } catch (error) {
-            console.error('Error mapping files to assets:', error);
-            return [];
-        }
-    }, [allFiles]);
-    
-    const isLoadingAll = infinite.isLoading;
-    const errorAll = infinite.error;
-    const refetch = () => infinite.refetch();
+    const updateFileMutation = useUpdateFile();
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
@@ -68,28 +37,54 @@ export default function ImagesPage() {
     const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
-    const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
-        const types = new Set<string>();
-        const uploaders = new Set<string>();
-        allImages.forEach(asset => {
-            types.add(asset.type);
-            uploaders.add(asset.uploadedBy);
-        });
+    // Local debounced value hook (kept local to avoid new file creation)
+    function useDebouncedValue<T>(value: T, delayMs: number) {
+        const [debounced, setDebounced] = useState<T>(value);
+        useEffect(() => {
+            const handle = setTimeout(() => setDebounced(value), delayMs);
+            return () => clearTimeout(handle);
+        }, [value, delayMs]);
+        return debounced;
+    }
 
-        const filtered = allImages.filter(asset => {
-            const searchMatch = asset.name.toLowerCase().includes(searchQuery.toLowerCase());
-            const typeMatch = fileTypeFilter === 'all' || asset.type === fileTypeFilter;
-            const uploaderMatch = uploaderFilter === 'all' || asset.uploadedBy === uploaderFilter;
-            const tagMatch = tagFilter.trim() === '' || asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim()));
-            return searchMatch && typeMatch && uploaderMatch && tagMatch;
-        });
-        
-        return {
-            filteredAssets: filtered,
-            uniqueTypes: Array.from(types),
-            uniqueUploaders: Array.from(uploaders),
-        };
-    }, [allImages, searchQuery, fileTypeFilter, uploaderFilter, tagFilter]);
+    // Use API-side filtering for all filters
+    const infinite = useFilesInfinite(10, 'image', {
+        contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
+        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+        name: searchQuery || undefined,
+        tag: tagFilter.trim() || undefined
+    });
+    
+    // allImages should be all images from current API page(s), already filtered by the server
+    const allImages = useMemo(() => {
+        const allFiles = infinite.data?.pages.flatMap(page => page.items) || [];
+        try {
+            const imageFiles = allFiles.filter(file => {
+                const contentType = file.contentType || '';
+                return contentType.startsWith('image/');
+            });
+            return imageFiles.map(mapApiFileToAsset);
+        } catch (error) {
+            console.error('Error mapping files to assets:', error);
+            return [];
+        }
+    }, [infinite.data]);
+
+    // Remove client-only filtering; uniqueTypes/uniqueUploaders are still extracted from allImages for the current page(s)
+    const types = new Set<string>();
+    const uploaders = new Set<string>();
+    allImages.forEach(asset => {
+        types.add(asset.type);
+        uploaders.add(asset.uploadedBy);
+    });
+    const filteredAssets = allImages; // already filtered by API
+    const uniqueTypes = Array.from(types);
+    const uniqueUploaders = Array.from(uploaders);
+
+    // Loader (infinite.isLoading) only shows for page API fetches, not for filters/search.
+    const isLoadingAll = infinite.isLoading;
+    const errorAll = infinite.error;
+    const refetch = () => infinite.refetch();
 
     const fileDetails = useFileDetails();
 
@@ -125,10 +120,20 @@ export default function ImagesPage() {
         }
     };
 
-    const handleSaveAsset = (updatedAsset: Asset) => {
-        // In a real implementation, you would call an API to update the asset
-        // For now, we'll just refetch the data
-        refetch();
+    const handleSaveAsset = async (updatedAsset: Asset) => {
+        try {
+            await updateFileMutation.mutateAsync({
+                fileId: updatedAsset.id,
+                altText: updatedAsset.alt || undefined,
+                description: updatedAsset.description || undefined,
+                tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
+            });
+            toast({ title: 'Saved', description: 'Image details updated successfully' });
+            refetch();
+        } catch (e) {
+            const msg = e instanceof Error ? e.message : 'Failed to update image';
+            toast({ title: 'Error', description: msg, variant: 'destructive' });
+        }
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
@@ -187,27 +192,6 @@ export default function ImagesPage() {
         </DropdownMenu>
     );
 
-    // Show loading state
-    if (isLoadingAll) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin mb-4" />
-                <p className="text-muted-foreground">Loading images...</p>
-            </div>
-        );
-    }
-
-    // Show error state
-    if (errorAll) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center">
-                <p className="text-destructive mb-4">Failed to load images</p>
-                <p className="text-sm text-muted-foreground mb-4">{errorAll.message}</p>
-                <Button onClick={() => refetch()}>Try Again</Button>
-            </div>
-        );
-    }
-
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
@@ -221,23 +205,23 @@ export default function ImagesPage() {
                             </TabsTrigger>
                             <TabsTrigger value="stock" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Database className="h-4 w-4 mr-2" />
-                                Stock Images (Coming Soon)
+                                Stock Images (Coming soon)
                             </TabsTrigger>
                             <TabsTrigger value="ai" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Wand2 className="h-4 w-4 mr-2" />
-                                AI Generated (Coming Soon)
+                                AI Generated (Coming soon)
                             </TabsTrigger>
                         </TabsList>
                     </div>
                     <TabsContent value="uploaded" className="mt-0 border rounded-lg">
                         <div className="px-6 pt-4">
-                            <div className="flex justify-between items-center mb-6">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Images</h2>
                                     <p className="text-sm text-muted-foreground">Images uploaded manually by your team.</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadImageSheetOpen(true)}>
+                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                    <Button onClick={() => setIsUploadImageSheetOpen(true)} className="w-full sm:w-auto">
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Image
                                     </Button>
@@ -265,8 +249,8 @@ export default function ImagesPage() {
                            
                             
                             {/* Filters */}
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-78 relative">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Search by name..." 
                                         className="pl-8"
@@ -276,7 +260,7 @@ export default function ImagesPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
-                                    <SelectTrigger className="w-[135px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Types" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -287,7 +271,7 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder="All Uploaders" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -297,7 +281,7 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-80 relative">
+                                <div className="w-full relative">
                                     <Input 
                                         placeholder="Filter by tag..." 
                                         className="pl-8"
@@ -311,46 +295,68 @@ export default function ImagesPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="w-10">Thumbnail</TableHead>
-                                            <TableHead className="flex-1 w-10">File Name</TableHead>
-                                            <TableHead className="w-32">Upload Date</TableHead>
-                                            <TableHead className="w-32">Uploaded By</TableHead>
-                                            <TableHead className="text-right w-16">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {uploadedImages.map(asset => (
-                                            <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
-                                                <TableCell>
-                                                    <Image src={asset.url} alt={asset.name} width={48} height={48} className="rounded-md object-cover w-12 h-12" />
-                                                </TableCell>
-                                                <TableCell className="font-medium">{asset.name}</TableCell>
-                                                <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                                <TableCell>{asset.uploadedBy}</TableCell>
-                                                <TableCell className="text-right">
-                                                    <AssetActions asset={asset} />
-                                                </TableCell>
+                                <div className="overflow-x-auto">
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead className="w-10">Thumbnail</TableHead>
+                                                <TableHead className="flex-1">File Name</TableHead>
+                                                <TableHead className="w-32">Upload Date</TableHead>
+                                                <TableHead className="w-32">Uploaded By</TableHead>
+                                                <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {infinite.isLoading || infinite.isFetching ? (
+                                                Array.from({length: 10}).map((_, i) => (
+                                                    <TableRow key={`skel-img-${i}`}>  
+                                                        <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                                    </TableRow>
+                                                ))
+                                            ) : (
+                                                uploadedImages.map(asset => (
+                                                    <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
+                                                        <TableCell>
+                                                            <Image src={asset.url} alt={asset.name} width={48} height={48} className="rounded-md object-cover w-12 h-12" />
+                                                        </TableCell>
+                                                        <TableCell className="font-medium">{asset.name}</TableCell>
+                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="text-right">
+                                                            <AssetActions asset={asset} />
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))
+                                            )}
+                                        </TableBody>
+                                    </Table>
+                                </div>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
-                                {uploadedImages.map(asset => (
-                                    <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                        <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                            <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
-                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <AssetActions asset={asset} />
-                                            </div>
+                                {(infinite.isLoading || infinite.isFetching)
+                                    ? Array.from({length: 10}).map((_, i) => (
+                                        <div key={`skel-card-${i}`} className="flex flex-col items-center">
+                                            <Skeleton className="w-full aspect-video rounded-lg mb-2" />
+                                            <Skeleton className="h-4 w-32 rounded" />
                                         </div>
-                                        <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
-                                    </div>
-                                ))}
+                                      ))
+                                    : uploadedImages.map(asset => (
+                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
+                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <AssetActions asset={asset} />
+                                                </div>
+                                            </div>
+                                            <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
+                                        </div>
+                                      ))
+                                }
                             </div>
                         )}
                         
@@ -427,11 +433,11 @@ export default function ImagesPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Thumbnail</TableHead>
-                                        <TableHead>File Name</TableHead>
-                                        <TableHead>Upload Date</TableHead>
-                                        <TableHead>Uploaded By</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
+                                        <TableHead className="w-20">Thumbnail</TableHead>
+                                        <TableHead className="flex-1">File Name</TableHead>
+                                        <TableHead className="w-32">Upload Date</TableHead>
+                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
