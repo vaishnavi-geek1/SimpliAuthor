@@ -88,6 +88,7 @@ export async function deleteUser(userId: string, workspaceId?: string) {
 }
 
 export type UpdateUserRequest = {
+  userId: string; // required by new API contract
   email?: string;
   password?: string; // optional for reset/change
   firstName?: string;
@@ -100,9 +101,9 @@ export type UpdateUserRequest = {
   workspaceId?: string; // required by API
 };
 
-export async function updateUser(userId: string, body: UpdateUserRequest) {
-  // workspaceId should be present in body per API contract
-  return apiPut(`/users/${encodeURIComponent(userId)}`, body);
+export async function updateUser(body: UpdateUserRequest) {
+  // New API expects PUT /users with userId in request body
+  return apiPut(`/users`, body);
 }
 
 export async function getUserById(userId: string) {
