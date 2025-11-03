@@ -1694,8 +1694,14 @@ function BlockEditor({
         );
       case "quiz":
         const quizContent: QuizQuestion[] = Array.isArray(block.content)
-          ? block.content
-          : [];
+        ? block.content.map((q: any) => ({
+            id: q.id || `q${Date.now() + Math.random()}`,
+            questionType: q.questionType || "single-choice",
+            question: q.question || "",
+            options: q.options || ["Option 1", "Option 2", "Option 3", "Option 4"],
+            answer: q.answer ?? q.correctAnswer ?? "Option 1",
+          }))
+        : [];
 
         const handleQuestionChange = (
           qIndex: number,
