@@ -11,6 +11,8 @@ export type RegisterUserRequest = {
   zipCode?: string;
   workspaceType?: string;
   role?: string;
+  status?: string;
+  workspaceId?: string;
 };
 
 export async function tenantRegistration(body: RegisterUserRequest) {

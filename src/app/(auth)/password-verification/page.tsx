@@ -101,7 +101,7 @@ function PasswordVerificationForm() {
               <h2 className="status-title success-title">
                 Token verified successfully
               </h2>
-              <p className="status-message">{message}</p>
+              {/* Success message intentionally hidden per requirements */}
               <button className="continue-button" onClick={onContinue}>
                 Continue to Reset Password
               </button>
