@@ -602,7 +602,7 @@ export function UserManagement({
           // @ts-ignore backend accepts password
           password: userFormData.password || "",
         };
-        await updateUser(userFormData.id, body as any);
+        await updateUser({ userId: userFormData.id, ...(body as any) });
         setUsers((prev) =>
           prev.map((u) =>
             u.id === userFormData.id
