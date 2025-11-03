@@ -50,8 +50,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useModuleById } from "@/hooks/use-modules";
 import { useCourseById } from "@/hooks/use-courses";
-import EditorCanvas from "../../../../components/blocks/editorCanvas";
-import BlockSettings from "../../../../components/blocks/blockSetting";
+import EditorCanvas from "@/components/blocks/editorCanvas";
+import BlockSettings from "@/components/blocks/blockSetting";
 
 export default function EditorPage() {
   const params = useParams();
@@ -949,7 +949,6 @@ export default function EditorPage() {
             };
         }
       };
-      // console.log(lesson.blocks);
       const allPayload = lesson.blocks.map((b: any, idx) =>
         makeBlockPayload(b, idx + 1)
       );
