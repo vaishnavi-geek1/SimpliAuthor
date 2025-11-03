@@ -202,7 +202,8 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                 } as any);
                 toast({ title: 'User Added', description: `${values.firstName} has been added.` });
             } else {
-                await updateUser(String(editingUserId || ''), {
+                await updateUser({
+                    userId: String(editingUserId || ''),
                     firstName: values.firstName,
                     lastName: values.lastName,
                     email: values.email,
