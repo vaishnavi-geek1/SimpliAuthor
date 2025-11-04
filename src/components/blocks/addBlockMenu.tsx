@@ -236,7 +236,7 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -247,8 +247,8 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Two Column Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
-                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -259,9 +259,9 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Three Column Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
-                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
-                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -272,7 +272,7 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Video Text Bottom</div>
                     <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
                       <span className="text-xs text-gray-500">Supporting text for the video above.</span>
                     </div>
                   </div>
@@ -285,7 +285,7 @@ export default function AddBlockMenu({
                     <div className="font-medium">Text Video Bottom</div>
                     <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Introductory text for the video below.</span>
-                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
                       
                     </div>
                   </div>
@@ -297,7 +297,7 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Video Text Right</div>
                     <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
                     <span className="text-xs text-gray-500">Text accompanying the video on the left.</span>
                     </div>
                   </div>
@@ -310,7 +310,7 @@ export default function AddBlockMenu({
                     <div className="font-medium">Text Video Left</div>
                     <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Text accompanying the video on the right.</span>
-                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
                    
                     </div>
                   </div>
@@ -348,35 +348,35 @@ export default function AddBlockMenu({
   
           {/* Quiz - Direct Preview Box */}
           <div className="px-3 py-2">
-            <div className="flex items-center gap-3 px-3 py-2 text-black  focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            {/* <div className="flex items-center gap-3 px-3 py-2 text-black  focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
               <div className="w-5 h-5 flex items-center justify-center">
                 <HelpCircle className="h-4 w-4" />
               </div>
               Quiz
-            </div>
-            <div 
+            </div> */}
+              <div 
               onClick={() => onAddBlock("quiz")}
               className="mt-2 bg-gray-50 rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
             >
-              <HelpCircle className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="text-sm text-gray-500 font-medium">Quiz</span>
+                <HelpCircle className="h-8 w-8 text-gray-500 mb-2" />
+                <span className="text-sm font-normal text-black">Quiz</span>
             </div>
           </div>
   
           {/* Summary - Direct Preview Box */}
           <div className="px-3 py-2">
-            <div className="flex items-center gap-3 px-3 py-2 text-black  data-[state=open]:text-black data-[state=open]:bg-black/10">
+            {/* <div className="flex items-center gap-3 px-3 py-2 text-black  data-[state=open]:text-black data-[state=open]:bg-black/10">
               <div className="w-5 h-5 flex items-center justify-center">
                 <FileText className="h-4 w-4" />
               </div>
               Summary
-            </div>
-            <div 
+            </div> */}
+              <div 
               onClick={() => onAddBlock("summary")}
               className="mt-2 bg-gray-50 rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
             >
-              <FileText className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="text-sm text-gray-500 font-medium">Summary</span>
+                <FileText className="h-8 w-8 text-gray-500 mb-2" />
+                <span className="text-sm font-normal text-black">Summary</span>
             </div>
           </div>
         </DropdownMenuContent>
