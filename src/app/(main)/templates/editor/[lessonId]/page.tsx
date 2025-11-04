@@ -432,7 +432,7 @@ export default function EditorPage() {
               question: q?.question || "",
               options: Array.isArray(q?.options) ? q.options : [],
               correctAnswer: q?.answer ?? "",
-              // questionType: q?.questionType || 'single-choice',
+              questionType: q?.questionType || 'single-choice',
             }));
             return {
               ...basePayload,
