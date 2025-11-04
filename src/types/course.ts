@@ -9,6 +9,8 @@ export type BlockType =
   | 'summary'
   | 'heading-text'
   | 'quote'
+  | 'quote-large-text'
+  | 'quote-boxed'
   | 'two-column-text'
   | 'three-column-text'
   | 'two-column-image'
