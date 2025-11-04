@@ -423,7 +423,7 @@ export default function EditorPage() {
             const payloadArray = questions.map((q: any) => ({
               question: q?.question || "",
               options: Array.isArray(q?.options) ? q.options : [],
-              correctAnswer: q?.answer ?? "",
+              correctAnswer: q?.answer || q?.correctAnswer || "",
               questionType: q?.questionType || 'single-choice',
             }));
             return {
