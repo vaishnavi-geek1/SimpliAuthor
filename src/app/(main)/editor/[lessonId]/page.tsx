@@ -52,7 +52,6 @@ import { useModuleById } from "@/hooks/use-modules";
 import { useCourseById } from "@/hooks/use-courses";
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
-// Default assets live in /public; use absolute URLs instead of importing
 
 export default function EditorPage() {
   const params = useParams();
