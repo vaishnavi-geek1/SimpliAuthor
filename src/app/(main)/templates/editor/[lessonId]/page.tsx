@@ -165,12 +165,12 @@ export default function EditorPage() {
           {
             id: newId(),
             type: "image",
-            content: { url: "", alt: "Alt text for the image" },
+            content: { url: defaultImageAsset, alt: "Alt text for the image" },
           } as unknown as Block,
           {
             id: newId(),
             type: "video",
-            content: { url: "" },
+            content: { url: defaultVideoAsset },
           } as unknown as Block,
           {
             id: newId(),
