@@ -19,8 +19,20 @@ type ListLessonTemplatesWrapper = {
   count?: number;
 };
 
-export async function listLessonTemplates(): Promise<LessonTemplateDto[]> {
-  const res = await apiGet<ListLessonTemplatesWrapper | LessonTemplateDto[]>('/lesson-templates');
+export type LessonTemplatesQuery = {
+  query?: string;
+  authorId?: string;
+  sortBy?: 'newest' | 'oldest' | 'name_asc' | 'name_desc';
+};
+
+export async function listLessonTemplates(params?: LessonTemplatesQuery): Promise<LessonTemplateDto[]> {
+  const search = new URLSearchParams();
+  if (params?.query) search.set('query', params.query);
+  if (params?.authorId) search.set('authorId', params.authorId);
+  if (params?.sortBy) search.set('sortBy', params.sortBy);
+  const qs = search.toString();
+  const url = qs ? `/lesson-templates?${qs}` : '/lesson-templates';
+  const res = await apiGet<ListLessonTemplatesWrapper | LessonTemplateDto[]>(url);
   if (Array.isArray(res)) return res as LessonTemplateDto[];
   const wrapper = res as ListLessonTemplatesWrapper;
   return Array.isArray(wrapper?.data) ? (wrapper.data as LessonTemplateDto[]) : [];
