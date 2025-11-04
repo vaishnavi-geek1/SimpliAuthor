@@ -31,7 +31,7 @@ import {
   useUpdateBlocks,
 } from "@/hooks/use-template-blocks";
 import { useTemplateLessonById } from "@/hooks/use-template-lessons";
-import { getFileObjectUrl } from "@/store/feature/api/files";
+import { getFileObjectUrl, uploadFile } from "@/store/feature/api/files";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,7 +46,8 @@ import { useTemplateModuleById } from "@/hooks/use-template-modules";
 import { deleteTemplateBlock } from "@/store/feature/api/templateLessons";
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
-
+const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+const defaultVideoAsset = "/283431_tiny.mp4";
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
@@ -974,10 +975,11 @@ export default function EditorPage() {
   };
 
   const handleAddBlock = (type: BlockType, index: number) => {
+    const generatedId = `blk-${crypto.randomUUID()}`;
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
 
-      const newId = `blk-${crypto.randomUUID()}`;
+      const newId = generatedId;
       let newBlock: Block;
 
       const defaultImage = {
@@ -1197,6 +1199,141 @@ export default function EditorPage() {
 
       return { ...prevLesson, blocks: updatedBlocks };
     });
+    (async () => {
+      try {
+        const makeFileFromUrl = async (url: string, name: string) => {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const inferred = blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg');
+          return new File([blob], name, { type: inferred });
+        };
+        const updateBlockContent = (updater: (b: Block) => Block) => {
+          setLesson((prev) => {
+            if (!prev) return prev;
+            const blocks = prev.blocks.map((b) => (b.id === generatedId ? updater(b) : b));
+            return { ...prev, blocks } as Lesson;
+          });
+        };
+        // Image single
+        if (type === "image") {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Two/Three column image
+        if (type === "two-column-image" || type === "three-column-image") {
+          setIsUploading(true);
+          const count = type === "two-column-image" ? 2 : 3;
+          const files = await Promise.all(
+            Array.from({ length: count }).map((_, i) =>
+              makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}-${i + 1}.jpg`)
+            )
+          );
+          const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
+          const previews = files.map((f) => URL.createObjectURL(f));
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              images: Array.from({ length: count }).map((_, i) => ({
+                url: previews[i],
+                alt: `Image ${i + 1}`,
+                fileId: (uploaded[i] as any).fileId,
+              })),
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Image + Text combinations
+        if (
+          type === "image-text-bottom" ||
+          type === "text-image-bottom" ||
+          type === "image-text-right" ||
+          type === "text-image-left"
+        ) {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              ...(b as any).content,
+              image: { ...((b as any).content?.image || {}), url: previewUrl, fileId: uploaded.fileId },
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Video single
+        if (type === "video") {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Two/Three column video
+        if (type === "two-column-video" || type === "three-column-video") {
+          setIsUploading(true);
+          const count = type === "two-column-video" ? 2 : 3;
+          const files = await Promise.all(
+            Array.from({ length: count }).map((_, i) =>
+              makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}-${i + 1}.mp4`)
+            )
+          );
+          const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
+          const previews = files.map((f) => URL.createObjectURL(f));
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              videos: Array.from({ length: count }).map((_, i) => ({
+                url: previews[i],
+                title: (b as any).content?.videos?.[i]?.title || "",
+                fileId: (uploaded[i] as any).fileId,
+              })),
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Video + Text combinations
+        if (
+          type === "video-text-bottom" ||
+          type === "text-video-bottom" ||
+          type === "video-text-right" ||
+          type === "text-video-left"
+        ) {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              ...(b as any).content,
+              video: { ...((b as any).content?.video || {}), url: previewUrl, fileId: uploaded.fileId },
+            },
+          } as any));
+          setIsUploading(false);
+        }
+      } catch (e) {
+        console.error("Failed to seed default media:", e);
+        setIsUploading(false);
+      }
+    })();
   };
 
   const handleRemoveBlock = async (blockId: string) => {
