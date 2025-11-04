@@ -53,8 +53,7 @@ import { useCourseById } from "@/hooks/use-courses";
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
 // Default assets live in /public; use absolute URLs instead of importing
-const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
-const defaultVideoAsset = "/283431_tiny.mp4";
+
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();

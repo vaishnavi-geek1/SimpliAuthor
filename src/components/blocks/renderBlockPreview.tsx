@@ -2,7 +2,8 @@ import DOMPurify from "dompurify";
 import Image from "next/image";
 import { ImageIcon, Video } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
-
+const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+const defaultVideoAsset = "/283431_tiny.mp4";
 export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
   if (!block) return null;
 
@@ -92,7 +93,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         />
       ) : (
         <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-          <ImageIcon className="h-6 w-6 text-muted-foreground" />
+          <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
         </div>
       );
     }
@@ -115,7 +116,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         />
       ) : (
         <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-          <Video className="h-6 w-6 text-muted-foreground" />
+          <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
         </div>
       );
     }
@@ -229,7 +230,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               />
             ) : (
               <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
               </div>
             );
           })}
@@ -261,7 +262,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               />
             ) : (
               <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
               </div>
             );
           })}
@@ -284,7 +285,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
             </div>
           )}
           <div
@@ -313,7 +314,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
             </div>
           )}
         </div>
@@ -334,7 +335,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
             </div>
           )}
           <div
@@ -363,7 +364,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-muted-foreground" />
+              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
             </div>
           )}
         </div>
@@ -393,7 +394,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               />
             ) : (
               <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <Video className="h-6 w-6 text-muted-foreground" />
+                <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
               </div>
             );
           })}
@@ -424,7 +425,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               />
             ) : (
               <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <Video className="h-6 w-6 text-muted-foreground" />
+                <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
               </div>
             );
           })}
@@ -447,7 +448,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Video className="h-6 w-6 text-muted-foreground" />
+              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
             </div>
           )}
           <div
@@ -476,7 +477,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Video className="h-6 w-6 text-muted-foreground" />
+              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
             </div>
           )}
         </div>
@@ -497,7 +498,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Video className="h-6 w-6 text-muted-foreground" />
+              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
             </div>
           )}
           <div
@@ -526,7 +527,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
           ) : (
             <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Video className="h-6 w-6 text-muted-foreground" />
+              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
             </div>
           )}
         </div>
