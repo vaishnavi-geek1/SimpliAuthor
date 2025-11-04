@@ -160,7 +160,7 @@ export default function EditorPage() {
           {
             id: newId(),
             type: "text",
-            content: "",
+            content: "This is text block. Edit your lesson content here.",
           } as Block,
           {
             id: newId(),
@@ -519,6 +519,47 @@ export default function EditorPage() {
       } as any;
 
       setLesson(model);
+      if ((blocks || []).length === 0) {
+        (async () => {
+          try {
+            const makeFileFromUrl = async (url: string, name: string) => {
+              const res = await fetch(url);
+              const blob = await res.blob();
+              const inferred = blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg');
+              return new File([blob], name, { type: inferred });
+            };
+            const updated: Lesson = JSON.parse(JSON.stringify(model));
+            let changed = false;
+            for (let i = 0; i < updated.blocks.length; i++) {
+              const blk: any = updated.blocks[i];
+              const addLoading = () => setLoadingBlocks(prev => new Set(prev).add(blk.id));
+              const clearLoading = () => setLoadingBlocks(prev => { const next = new Set(prev); next.delete(blk.id); return next; });
+              // Single image
+              if (blk.type === 'image' && !blk?.content?.fileId) {
+                try { addLoading();
+                  const file = await makeFileFromUrl(defaultImageAsset, `default-image-${blk.id}.jpg`);
+                  const uploaded = await uploadFile(file);
+                  const previewUrl = URL.createObjectURL(file);
+                  blk.content = { ...(blk.content||{}), url: previewUrl, fileId: uploaded.fileId };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+             
+              // Single video
+              if (blk.type === 'video' && !blk?.content?.fileId) {
+                try { addLoading();
+                  const file = await makeFileFromUrl(defaultVideoAsset, `default-video-${blk.id}.mp4`);
+                  const uploaded = await uploadFile(file);
+                  const previewUrl = URL.createObjectURL(file);
+                  blk.content = { ...(blk.content||{}), url: previewUrl, fileId: uploaded.fileId };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+            }
+            if (changed) setLesson({ ...(updated as any) });
+          } catch { /* ignore */ }
+        })();
+      }
       // After setting, hydrate previews for image and video blocks that have fileId but no url
       (async () => {
         try {
