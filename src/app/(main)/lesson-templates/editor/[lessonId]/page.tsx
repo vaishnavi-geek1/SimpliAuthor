@@ -170,7 +170,7 @@ export default function EditorPage() {
             content: [
               {
                 id: `q-${Date.now()}`,
-                questionType: "single-choice",
+                quizType: "single-choice",
                 question: "Your new question here",
                 options: ["Option 1", "Option 2", "Option 3", "Option 4"],
                 answer: "Option 1",
@@ -452,7 +452,7 @@ export default function EditorPage() {
                   quizArray = [
                     {
                       id: `q-${b.id}`,
-                      questionType: "single-choice",
+                      quizType: parsed.quizType || "single-choice",
                       question: parsed.question || "",
                       options: Array.isArray(parsed.options)
                         ? parsed.options
@@ -908,7 +908,7 @@ export default function EditorPage() {
               question: q?.question || "",
               options: Array.isArray(q?.options) ? q.options : [],
               correctAnswer: q?.answer || q?.correctAnswer || "",
-              questionType: q?.questionType || 'single-choice',
+              quizType: q?.quizType || 'single-choice',
             }));
             return {
               ...basePayload,
@@ -1211,7 +1211,7 @@ export default function EditorPage() {
             content: [
               {
                 id: `q-${Date.now()}`,
-                questionType: "single-choice",
+                quizType: "single-choice",
                 question: "Your new question here",
                 options: ["Option 1", "Option 2", "Option 3", "Option 4"],
                 answer: "Option 1",

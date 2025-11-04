@@ -242,7 +242,7 @@ export default function BlockEditor({
             content: result.questions.map((q, i) => ({
               ...q,
               id: `q${Date.now()}${i}`,
-              questionType: "single-choice",
+              quizType: "single-choice",
             })),
           });
         }
@@ -1275,7 +1275,7 @@ export default function BlockEditor({
         const quizContent: QuizQuestion[] = Array.isArray(block.content)
         ? block.content.map((q: any) => ({
             id: q.id || `q${Date.now() + Math.random()}`,
-            questionType: q.questionType || "single-choice",
+            quizType: q.quizType || "single-choice",
             question: q.question || "",
             options: q.options || ["Option 1", "Option 2", "Option 3", "Option 4"],
             answer: q.answer ?? q.correctAnswer ?? "Option 1",
@@ -1292,8 +1292,8 @@ export default function BlockEditor({
             // Create a new question object with the changed field
             const newQuestion: QuizQuestion = { ...oldQuestion, [field]: value };
   
-            // If questionType is changed, reset related fields
-            if (field === "questionType") {
+            // If quizType is changed, reset related fields
+            if (field === "quizType") {
               switch (value as QuizQuestionType) {
                 case "single-choice":
                   newQuestion.options =
@@ -1365,7 +1365,7 @@ export default function BlockEditor({
           const handleAddQuestion = () => {
             const newQuestion: QuizQuestion = {
               id: `q${Date.now()}`,
-              questionType: "single-choice",
+              quizType: "single-choice",
               question: "New Question",
               options: ["Option 1", "Option 2", "Option 3", "Option 4"],
               answer: "Option 1",
@@ -1412,9 +1412,9 @@ export default function BlockEditor({
                     <div className="space-y-2">
                       <Label>Question Type</Label>
                       <Select
-                        value={question.questionType || "single-choice"}
+                        value={question.quizType || "single-choice"}
                         onValueChange={(value: QuizQuestionType) =>
-                          handleQuestionChange(qIndex, "questionType", value)
+                          handleQuestionChange(qIndex, "quizType", value)
                         }
                       >
                         <SelectTrigger>
@@ -1438,8 +1438,8 @@ export default function BlockEditor({
                     </div>
                   </div>
   
-                  {(question.questionType === "single-choice" ||
-                    question.questionType === "multiple-choice") &&
+                  {(question.quizType === "single-choice" ||
+                    question.quizType === "multiple-choice") &&
                     question?.options && (
                       <div className="space-y-2">
                         <Label>Options</Label>
@@ -1460,7 +1460,7 @@ export default function BlockEditor({
   
                   <div className="space-y-2">
                     <Label>Correct Answer</Label>
-                    {question.questionType === "single-choice" &&
+                    {question.quizType === "single-choice" &&
                       question?.options && (
                         <Select
                           value={question.answer as string}
@@ -1489,7 +1489,7 @@ export default function BlockEditor({
                           </SelectContent>
                         </Select>
                       )}
-                    {question.questionType === "multiple-choice" &&
+                    {question.quizType === "multiple-choice" &&
                       question.options && (
                         <div className="space-y-2 rounded-md border p-4">
                           {question.options.map((option, index) => (
@@ -1517,7 +1517,7 @@ export default function BlockEditor({
                           ))}
                         </div>
                       )}
-                    {question.questionType === "true-false" && (
+                    {question.quizType === "true-false" && (
                       <Select
                         value={question.answer as string}
                         onValueChange={(value) =>
@@ -1533,7 +1533,7 @@ export default function BlockEditor({
                         </SelectContent>
                       </Select>
                     )}
-                    {question.questionType === "fill-in-the-blanks" && (
+                    {question.quizType === "fill-in-the-blanks" && (
                       <Textarea
                         value={question.answer as string}
                         onChange={(e) =>

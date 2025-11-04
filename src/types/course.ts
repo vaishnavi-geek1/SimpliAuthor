@@ -28,7 +28,7 @@ export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false
 
 export interface QuizQuestion {
   id: string;
-  questionType: QuizQuestionType;
+  quizType: QuizQuestionType;
   question: string;
   options?: string[];
   answer: string | string[]; // string for single-choice, true-false, fill-in; array for multiple-choice
