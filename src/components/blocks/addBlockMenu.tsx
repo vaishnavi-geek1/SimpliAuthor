@@ -39,10 +39,19 @@ export default function AddBlockMenu({
     onAddBlock: (type: BlockType) => void;
     trigger: React.ReactNode;
   }) {
+    const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+    const defaultVideoAsset = "/283431_tiny.mp4";
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-        <DropdownMenuContent className="w-72 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
+        <DropdownMenuContent
+          side="right"
+          align="start"
+          sideOffset={8}
+          avoidCollisions
+          collisionPadding={12}
+          className="w-72 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto"
+        >
           {/* Text Category */}
           <DropdownMenuSub>
             <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
@@ -52,10 +61,10 @@ export default function AddBlockMenu({
                 </div>
                 Text
               </div>
-              <ChevronRight className="h-4 w-4" />
+            
             </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
-              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
                 <DropdownMenuItem onClick={() => onAddBlock("text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                   <div className="w-5 h-5 flex items-center justify-center">
                     <Type className="h-4 w-4" />
@@ -86,8 +95,8 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Two Column Text</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-2 gap-1">
-                      <div className="bg-gray-200 h-8 rounded"></div>
-                      <div className="bg-gray-200 h-8 rounded"></div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -98,9 +107,9 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Three Column Text</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-3 gap-1">
-                      <div className="bg-gray-200 h-8 rounded"></div>
-                      <div className="bg-gray-200 h-8 rounded"></div>
-                      <div className="bg-gray-200 h-8 rounded"></div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -117,10 +126,9 @@ export default function AddBlockMenu({
                 </div>
                 Image
               </div>
-              <ChevronRight className="h-4 w-4" />
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
                 <DropdownMenuItem onClick={() => onAddBlock("image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                   <div className="w-5 h-5 flex items-center justify-center">
                     <ImageIcon className="h-4 w-4" />
@@ -128,7 +136,7 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Image</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <ImageIcon className="h-6 w-6 text-gray-400" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -139,8 +147,8 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Two Column Image</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <ImageIcon className="h-4 w-4 text-gray-400" />
-                      <ImageIcon className="h-4 w-4 text-gray-400" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -151,9 +159,9 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Three Column Image</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <ImageIcon className="h-4 w-4 text-gray-400" />
-                      <ImageIcon className="h-4 w-4 text-gray-400" />
-                      <ImageIcon className="h-4 w-4 text-gray-400" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -163,8 +171,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Image Text Bottom</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <ImageIcon className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" /> 
+                      <span className="text-xs text-gray-500">Supporting text for the image above.</span>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -174,8 +183,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Text Image Bottom</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <ImageIcon className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Introductory text for the image below.</span>
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -185,8 +195,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Image Text Right</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <ImageIcon className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <span className="text-xs text-gray-500">Text accompanying the image on the left.</span>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -196,8 +207,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Text Image Left</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <ImageIcon className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Text accompanying the image on the right.</span>
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -214,10 +226,9 @@ export default function AddBlockMenu({
                 </div>
                 Video
               </div>
-              <ChevronRight className="h-4 w-4" />
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
                 <DropdownMenuItem onClick={() => onAddBlock("video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                   <div className="w-5 h-5 flex items-center justify-center">
                     <Video className="h-4 w-4" />
@@ -225,7 +236,7 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <Video className="h-6 w-6 text-gray-400" />
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -236,8 +247,8 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Two Column Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <Video className="h-4 w-4 text-gray-400" />
-                      <Video className="h-4 w-4 text-gray-400" />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -248,9 +259,9 @@ export default function AddBlockMenu({
                   <div className="flex-1">
                     <div className="font-medium">Three Column Video</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                      <Video className="h-4 w-4 text-gray-400" />
-                      <Video className="h-4 w-4 text-gray-400" />
-                      <Video className="h-4 w-4 text-gray-400" />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted autoPlay loop playsInline />
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -260,8 +271,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Video Text Bottom</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <Video className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                      <span className="text-xs text-gray-500">Supporting text for the video above.</span>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -271,8 +283,10 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Text Video Bottom</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <Video className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Introductory text for the video below.</span>
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                      
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -282,8 +296,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Video Text Right</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <Video className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                    <span className="text-xs text-gray-500">Text accompanying the video on the left.</span>
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -293,8 +308,10 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">Text Video Left</div>
-                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                      <Video className="h-6 w-6 text-gray-400" />
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Text accompanying the video on the right.</span>
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted autoPlay loop playsInline />
+                   
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -311,7 +328,6 @@ export default function AddBlockMenu({
                 </div>
                 Quote
               </div>
-              <ChevronRight className="h-4 w-4" />
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
               <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
@@ -332,7 +348,7 @@ export default function AddBlockMenu({
   
           {/* Quiz - Direct Preview Box */}
           <div className="px-3 py-2">
-            <div className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3 px-3 py-2 text-black  focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
               <div className="w-5 h-5 flex items-center justify-center">
                 <HelpCircle className="h-4 w-4" />
               </div>
@@ -349,7 +365,7 @@ export default function AddBlockMenu({
   
           {/* Summary - Direct Preview Box */}
           <div className="px-3 py-2">
-            <div className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3 px-3 py-2 text-black  data-[state=open]:text-black data-[state=open]:bg-black/10">
               <div className="w-5 h-5 flex items-center justify-center">
                 <FileText className="h-4 w-4" />
               </div>

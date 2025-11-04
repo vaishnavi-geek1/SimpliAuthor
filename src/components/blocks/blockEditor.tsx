@@ -130,6 +130,83 @@ export default function BlockEditor({
         setIsLoading(false);
       }
     };
+
+    const handleGenerateColumns = async (numColumns: 2 | 3) => {
+      if (!aiPrompt) {
+        toast({
+          variant: "destructive",
+          title: "Prompt is required",
+          description: "Please enter a prompt for the AI.",
+        });
+        return;
+      }
+      setIsLoading(true);
+      try {
+        const clampedWordCount = Math.min(100, Math.max(1, wordCount || 100));
+        const base = aiPrompt.trim();
+
+        // Build a single structured prompt so the model returns distinct outputs
+        const header = numColumns === 2
+          ? `Explain ${base} in two columns, column 1 and column 2, in ${clampedWordCount} words each.`
+          : `Explain ${base} in three columns, column 1, column 2 and column 3, in ${clampedWordCount} words each.`;
+        // Use HTML-safe markers to reduce escaping problems
+        const format = `Respond ONLY with these markers and no extra text:\n[[[COLUMN1]]]\n[text for column 1]\n[[[COLUMN2]]]\n[text for column 2]${numColumns === 3 ? "\n[[[COLUMN3]]]\n[text for column 3]" : ""}`;
+
+        const result = await generateAiText({
+          prompt: `${header}\n${format}`,
+          context: base,
+        });
+
+        const raw = String(result?.text || "");
+
+        // Decode common HTML entities the API may return
+        const decodeEntities = (s: string) =>
+          s
+            .replace(/&lt;/gi, "<")
+            .replace(/&gt;/gi, ">")
+            .replace(/&amp;/gi, "&");
+        const decoded = decodeEntities(raw);
+
+        // Build robust regex to extract content between markers regardless of HTML wrappers
+        const markerPattern = (n: 1 | 2 | 3) =>
+          `(?:\\[\\[\\[\\s*COLUMN${n}\\s*\\]\\]\\]|<<<\\s*COLUMN${n}\\s*>>>|<<\\s*COLUMN${n}\\s*>>|<<\\s*<\\s*COLUM[N]?${n}\\s*>\\s*>>|<\\s*COLUM[N]?${n}\\s*>)`;
+
+        const extract = (
+          src: string,
+          n: 1 | 2 | 3,
+          next?: 2 | 3
+        ) => {
+          const start = markerPattern(n);
+          const end = next ? markerPattern(next) : "$";
+          const re = new RegExp(`${start}\\s*([\\s\\S]*?)\\s*(?=${end})`, "i");
+          const m = src.match(re);
+          return m ? m[1].trim() : "";
+        };
+
+        const seg1 = extract(decoded, 1, 2);
+        const seg2 = extract(decoded, 2, numColumns === 3 ? 3 : undefined as any);
+        const seg3 = numColumns === 3 ? extract(decoded, 3) : "";
+
+        const col1 = htmlToPlainText(seg1 || decoded);
+        const col2 = htmlToPlainText(seg2);
+        const col3 = numColumns === 3 ? htmlToPlainText(seg3) : "";
+
+        const nextContent: any = { ...(block.content || {}) };
+        nextContent.column1 = col1;
+        nextContent.column2 = col2;
+        if (numColumns === 3) nextContent.column3 = col3;
+        onBlockUpdate({ ...block, content: nextContent });
+      } catch (error) {
+        console.error("AI multi-column generation failed:", error);
+        toast({
+          variant: "destructive",
+          title: "AI Error",
+          description: "Failed to generate column content.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
   
     const handleSuggestQuiz = async () => {
       if (block.type !== "quiz") return;
@@ -887,6 +964,35 @@ export default function BlockEditor({
                   />
                 </div>
               </div>
+              <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+                <div className="space-y-1">
+                  <h4 className="text-sm font-semibold flex items-center gap-2">
+                    <Wand2 className="h-4 w-4" />
+                    AI Content Generation
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    Generate content for both columns from a prompt.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="ai-2col-prompt">Prompt</Label>
+                  <Textarea
+                    id="ai-2col-prompt"
+                    placeholder='e.g., "Compare TCP and UDP for networking"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+                <Button
+                  onClick={() => handleGenerateColumns(2)}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  {isLoading ? "Generating..." : "Generate with AI"}
+                </Button>
+              </div>
             </div>
           );
         case "three-column-text":
@@ -975,6 +1081,35 @@ export default function BlockEditor({
                     }}
                   />
                 </div>
+              </div>
+              <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+                <div className="space-y-1">
+                  <h4 className="text-sm font-semibold flex items-center gap-2">
+                    <Wand2 className="h-4 w-4" />
+                    AI Content Generation
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    Generate content for all three columns from a prompt.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="ai-3col-prompt">Prompt</Label>
+                  <Textarea
+                    id="ai-3col-prompt"
+                    placeholder='e.g., "Outline intro, body, conclusion for cloud security"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+                <Button
+                  onClick={() => handleGenerateColumns(3)}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  {isLoading ? "Generating..." : "Generate with AI"}
+                </Button>
               </div>
             </div>
           );
@@ -1289,13 +1424,13 @@ export default function BlockEditor({
                           <SelectItem value="single-choice">
                             Single Choice
                           </SelectItem>
-                          <SelectItem value="multiple-choice" disabled>
+                          <SelectItem value="multiple-choice">
                             Multiple Choice
                           </SelectItem>
-                          <SelectItem value="true-false" disabled>
+                          <SelectItem value="true-false">
                             True/False
                           </SelectItem>
-                          <SelectItem value="fill-in-the-blanks" disabled>
+                          <SelectItem value="fill-in-the-blanks">
                             Fill in the Blanks
                           </SelectItem>
                         </SelectContent>
