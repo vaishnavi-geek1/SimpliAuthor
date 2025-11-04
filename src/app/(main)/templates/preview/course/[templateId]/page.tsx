@@ -26,8 +26,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useExportCourse } from '@/hooks/use-scorm';
 
 // NOTE: This BlockRenderer is duplicated from the lesson preview page.
-// In a real app, this would be a shared component.
-function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<string> }) {
+import DOMPurify from "dompurify";
+function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
@@ -46,38 +46,73 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                             readonly: false,
                             plugins: ['autolink', 'lists'],
                             toolbar: false,
-                            contentJson_style:
+                            content_style:
                                 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
                         }}
                     />
                 </div>
             );
         case 'heading-text':
+            const heading = block?.content?.heading || "";
+            const safeHeading = DOMPurify.sanitize(heading);
+            const textHtml = block?.content?.text || "";
+            const safeHtml = DOMPurify.sanitize(textHtml);
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <h2 className="text-3xl font-bold mb-2">{block.contentJson.heading}</h2>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHeading }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
                 </div>
             );
         case 'quote':
             return (
                 <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <p className="text-base">{block.contentJson.text}</p>
+                    <p className="text-base">{block.content.text}</p>
                 </div>
             );
         case 'two-column-text':
+            const column1 = block?.content?.column1 || "";
+            const safeColumn1 = DOMPurify.sanitize(column1);
+            const column2 = block?.content?.column2 || "";
+            const safeColumn2 = DOMPurify.sanitize(column2);
             return (
-                <div className="grid md:grid-cols-2 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column2}</p>
+                <div className="rounded-lg grid md:grid-cols-2 gap-8 mb-6 bg-muted/40 border-l-4 border-emerald-900/2 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeColumn1 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeColumn2 }}
+                    />
                 </div>
             );
         case 'three-column-text':
+            const col1 = block?.content?.column1 || "";
+            const safeCol1 = DOMPurify.sanitize(col1);
+            const col2 = block?.content?.column2 || "";
+            const safeCol2 = DOMPurify.sanitize(col2);
+            const col3 = block?.content?.column3 || "";
+            const safeCol3 = DOMPurify.sanitize(col3);
             return (
-                <div className="grid md:grid-cols-3 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column2}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.column3}</p>
+                <div className="grid md:grid-cols-3 gap-8 mb-6 bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol1 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol2 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol3 }}
+                    />
                 </div>
             );
         case 'summary':
@@ -88,7 +123,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                 </div>
             );
         case 'image': {
-            const isLoading = loadingIds?.has(block.id);
+            const isLoading = loadingIds.has(block.id);
             return (
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
@@ -100,7 +135,9 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                         <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
                     ) : (
                         !isLoading ? (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
+                                {block.content.alt ? block.content.alt : 'No image'}
+                            </div>
                         ) : null
                     )}
                 </div>
@@ -108,13 +145,13 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
         }
         case 'two-column-image':
             return (
-                <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.contentJson.images.map((img: { url: string, alt: string }, i: number) => (
+                <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground"></div>
                             )}
                         </div>
                     ))}
@@ -122,8 +159,8 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
             );
         case 'three-column-image':
             return (
-                <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.contentJson.images.map((img: { url: string, alt: string }, i: number) => (
+                <div className="grid grid-cols-3 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
@@ -135,25 +172,35 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                 </div>
             );
         case 'image-text-bottom':
+            const textH = block?.content?.text || "";
+            const safeText = DOMPurify.sanitize(textH);
             return (
-                <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.contentJson.image?.url ? (
-                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
+                <div className="my-6 space-y-4 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30 ">
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeText }}
+                    />
                 </div>
             );
         case 'text-image-bottom':
+            const textHt = block?.content?.text || "";
+            const safeTextt = DOMPurify.sanitize(textHt);
             return (
-                <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                <div className="my-6 space-y-4 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextt }}
+                    />
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.contentJson.image?.url ? (
-                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
@@ -161,25 +208,35 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                 </div>
             );
         case 'image-text-right':
+            const textHrt = block?.content?.text || "";
+            const safeTextrt = DOMPurify.sanitize(textHrt);
             return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.contentJson.image?.url ? (
-                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextrt }}
+                    />
                 </div>
             );
         case 'text-image-left':
+            const textLt = block?.content?.text || "";
+            const safeTextlt = DOMPurify.sanitize(textLt);
             return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextlt }}
+                    />
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.contentJson.image?.url ? (
-                            <Image src={block.contentJson.image.url} alt={block.contentJson.image.alt} fill className="object-contain" />
+                        {block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
                         )}
@@ -187,7 +244,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                 </div>
             );
         case 'video': {
-            const isLoading = loadingIds?.has(block.id);
+            const isLoading = loadingIds.has(block.id);
             return (
                 <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
@@ -208,7 +265,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
         case 'two-column-video':
             return (
                 <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.contentJson.videos.map((vid: { url: string }, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
@@ -218,7 +275,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
         case 'three-column-video':
             return (
                 <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.contentJson.videos.map((vid: { url: string }, i: number) => (
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             <video src={vid.url} controls className="w-full h-full object-cover" />
                         </div>
@@ -226,38 +283,58 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds?: Set<s
                 </div>
             );
         case 'video-text-bottom':
+            const textBt = block?.content?.text || "";
+            const safeTextbt = DOMPurify.sanitize(textBt);
             return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextbt }}
+                    />
                 </div>
             );
         case 'text-video-bottom':
+            const textBtt = block?.content?.text || "";
+            const safeTextbtt = DOMPurify.sanitize(textBtt);
             return (
                 <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextbtt }}
+                    />
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
         case 'video-text-right':
+            const textRt = block?.content?.text || "";
+            const safeTextrttt = DOMPurify.sanitize(textRt);
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextrttt }}
+                    />
                 </div>
             );
         case 'text-video-left':
+            const textLtt = block?.content?.text || "";
+            const safeTextltt = DOMPurify.sanitize(textLtt);
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.contentJson.text}</p>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextltt }}
+                    />
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.contentJson.video.url} controls className="w-full h-full object-cover" />
+                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
                     </div>
                 </div>
             );
@@ -469,14 +546,74 @@ export default function CoursePreviewPage() {
                         switch (b.type) {
                             case 'TITLE':
                                 return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                            case 'HEADING_TEXT':
+                                return { id: b.id, type: 'heading-text', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
                             case 'TEXT':
                                 return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                            case 'TWO_COLUMN_TEXT':
+                                return { id: b.id, type: 'two-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '' } } as Block;
+                            case 'THREE_COLUMN_TEXT':
+                                return { id: b.id, type: 'three-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '', column3: parsed?.column3 || '' } } as Block;
                             case 'SUMMARY':
                                 return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
                             case 'IMAGE':
-                                return { id: b.id, type: 'image', content: { url: '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                                return { id: b.id, type: 'image', content: { url: parsed?.fileUrl || '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                            case 'TWO_COLUMN_IMAGE': {
+                                const img1 = parsed?.image1 || {};
+                                const img2 = parsed?.image2 || {};
+                                return { id: b.id, type: 'two-column-image', content: { images: [{ url: img1.fileUrl || '', alt: img1.altText || '', fileId: img1.fileId }, { url: img2.fileUrl || '', alt: img2.altText || '', fileId: img2.fileId }] } } as unknown as Block;
+                            }
+                            case 'THREE_COLUMN_IMAGE': {
+                                const img1 = parsed?.image1 || {};
+                                const img2 = parsed?.image2 || {};
+                                const img3 = parsed?.image3 || {};
+                                return { id: b.id, type: 'three-column-image', content: { images: [{ url: img1.fileUrl || '', alt: img1.altText || '', fileId: img1.fileId }, { url: img2.fileUrl || '', alt: img2.altText || '', fileId: img2.fileId }, { url: img3.fileUrl || '', alt: img3.altText || '', fileId: img3.fileId }] } } as unknown as Block;
+                            }
+                            case 'IMAGE_TEXT_BOTTOM': {
+                                const img = parsed?.image || {};
+                                return { id: b.id, type: 'image-text-bottom', content: { image: { url: img.fileUrl || '', alt: img.altText || '', fileId: img.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                            }
+                            case 'TEXT_IMAGE_BOTTOM': {
+                                const img = parsed?.image || {};
+                                return { id: b.id, type: 'text-image-bottom', content: { text: parsed?.text || '', image: { url: img.fileUrl || '', alt: img.altText || '', fileId: img.fileId } } } as unknown as Block;
+                            }
+                            case 'IMAGE_TEXT_RIGHT': {
+                                const img = parsed?.image || {};
+                                return { id: b.id, type: 'image-text-right', content: { image: { url: img.fileUrl || '', alt: img.altText || '', fileId: img.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                            }
+                            case 'TEXT_IMAGE_LEFT': {
+                                const img = parsed?.image || {};
+                                return { id: b.id, type: 'text-image-left', content: { text: parsed?.text || '', image: { url: img.fileUrl || '', alt: img.altText || '', fileId: img.fileId } } } as unknown as Block;
+                            }
                             case 'VIDEO':
-                                return { id: b.id, type: 'video', content: { url: '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                                return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                            case 'TWO_COLUMN_VIDEO': {
+                                const v1 = parsed?.video1 || {};
+                                const v2 = parsed?.video2 || {};
+                                return { id: b.id, type: 'two-column-video', content: { videos: [{ url: v1.fileUrl || '', title: v1.title || '', fileId: v1.fileId }, { url: v2.fileUrl || '', title: v2.title || '', fileId: v2.fileId }] } } as unknown as Block;
+                            }
+                            case 'THREE_COLUMN_VIDEO': {
+                                const v1 = parsed?.video1 || {};
+                                const v2 = parsed?.video2 || {};
+                                const v3 = parsed?.video3 || {};
+                                return { id: b.id, type: 'three-column-video', content: { videos: [{ url: v1.fileUrl || '', title: v1.title || '', fileId: v1.fileId }, { url: v2.fileUrl || '', title: v2.title || '', fileId: v2.fileId }, { url: v3.fileUrl || '', title: v3.title || '', fileId: v3.fileId }] } } as unknown as Block;
+                            }
+                            case 'VIDEO_TEXT_BOTTOM': {
+                                const vid = parsed?.video || {};
+                                return { id: b.id, type: 'video-text-bottom', content: { video: { url: vid.fileUrl || '', title: vid.title || '', fileId: vid.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                            }
+                            case 'TEXT_VIDEO_BOTTOM': {
+                                const vid = parsed?.video || {};
+                                return { id: b.id, type: 'text-video-bottom', content: { text: parsed?.text || '', video: { url: vid.fileUrl || '', title: vid.title || '', fileId: vid.fileId } } } as unknown as Block;
+                            }
+                            case 'VIDEO_TEXT_RIGHT': {
+                                const vid = parsed?.video || {};
+                                return { id: b.id, type: 'video-text-right', content: { video: { url: vid.fileUrl || '', title: vid.title || '', fileId: vid.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                            }
+                            case 'TEXT_VIDEO_LEFT': {
+                                const vid = parsed?.video || {};
+                                return { id: b.id, type: 'text-video-left', content: { text: parsed?.text || '', video: { url: vid.fileUrl || '', title: vid.title || '', fileId: vid.fileId } } } as unknown as Block;
+                            }
                             case 'QUIZ': {
                                 let questions: any[] = [];
                                 if (Array.isArray(parsed)) {
@@ -488,7 +625,13 @@ export default function CoursePreviewPage() {
                                         questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
                                     }));
                                 } else if (parsed && typeof parsed === 'object') {
-                                    questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
+                                    questions = [{
+                                        id: `q-${b.id}`,
+                                        questionType: 'single-choice',
+                                        question: parsed.question || '',
+                                        options: parsed.options || [],
+                                        answer: parsed.correctAnswer || parsed.answer || '',
+                                    }];
                                 }
                                 return { id: b.id, type: 'quiz', content: questions } as Block;
                             }
@@ -536,6 +679,91 @@ export default function CoursePreviewPage() {
                                         setLoadingIds(prev => new Set(prev).add(blk.id));
                                         const obj = await getFileObjectUrl(String(fid));
                                         blk.content = { ...(blk.content || {}), url: obj };
+                                        changed = true;
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
+                                }
+                            }
+                             // Two/Three column video blocks
+                             if (blk.type === 'two-column-video' || blk.type === 'three-column-video') {
+                                const vids = blk?.content?.videos || [];
+                                for (let j = 0; j < vids.length; j++) {
+                                    const it = vids[j];
+                                    if (it?.fileId && !it?.url) {
+                                        try {
+                                            setLoadingIds(prev => new Set(prev).add(blk.id));
+                                            const obj = await getFileObjectUrl(String(it.fileId));
+                                            vids[j] = { ...it, url: obj };
+                                            changed = true;
+                                        } catch { } finally {
+                                            setLoadingIds(prev => {
+                                                const next = new Set(prev);
+                                                next.delete(blk.id);
+                                                return next;
+                                            });
+                                        }
+                                    }
+                                }
+                                if (vids.length > 0) blk.content = { ...(blk.content || {}), videos: vids };
+                            }
+                            // Video + Text combination blocks
+                            if (blk.type === 'video-text-bottom' || blk.type === 'text-video-bottom' || blk.type === 'video-text-right' || blk.type === 'text-video-left') {
+                                const vid = blk?.content?.video;
+                                if (vid?.fileId && !vid?.url) {
+                                    try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
+                                        const obj = await getFileObjectUrl(String(vid.fileId));
+                                        blk.content = { ...(blk.content || {}), video: { ...vid, url: obj } };
+                                        changed = true;
+                                    } catch { } finally {
+                                        setLoadingIds(prev => {
+                                            const next = new Set(prev);
+                                            next.delete(blk.id);
+                                            return next;
+                                        });
+                                    }
+                                }
+                            }
+
+                            // Two/Three column image blocks
+                            if (blk.type === 'two-column-image' || blk.type === 'three-column-image') {
+                                const imgs = blk?.content?.images || [];
+                                for (let j = 0; j < imgs.length; j++) {
+                                    const it = imgs[j];
+                                    if (it?.fileId && !it?.url) {
+                                        try {
+                                            setLoadingIds(prev => new Set(prev).add(blk.id));
+                                            const obj = await getFileObjectUrl(String(it.fileId));
+                                            imgs[j] = { ...it, url: obj };
+                                            changed = true;
+                                        } catch { } finally {
+                                            setLoadingIds(prev => {
+                                                const next = new Set(prev);
+                                                next.delete(blk.id);
+                                                return next;
+                                            });
+                                        }
+                                    }
+                                }
+                                if (imgs.length > 0) {
+                                    blk.content = { ...(blk.content || {}), images: imgs };
+                                }
+                            }
+
+                            // Image + Text combination blocks
+                            if (blk.type === 'image-text-bottom' || blk.type === 'text-image-bottom' ||
+                                blk.type === 'image-text-right' || blk.type === 'text-image-left') {
+                                const img = blk?.content?.image;
+                                if (img?.fileId && !img?.url) {
+                                    try {
+                                        setLoadingIds(prev => new Set(prev).add(blk.id));
+                                        const obj = await getFileObjectUrl(String(img.fileId));
+                                        blk.content = { ...(blk.content || {}), image: { ...img, url: obj } };
                                         changed = true;
                                     } catch { } finally {
                                         setLoadingIds(prev => {
