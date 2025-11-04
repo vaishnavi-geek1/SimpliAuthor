@@ -21,7 +21,8 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
-
+const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+const defaultVideoAsset = "/283431_tiny.mp4";
 import DOMPurify from "dompurify";
 function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
@@ -130,11 +131,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                     {block.content.url ? (
                         <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
                     ) : (
-                        !isLoading ? (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">
-                                {block.content.alt ? block.content.alt : 'No image'}
-                            </div>
-                        ) : null
+                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                     )}
                 </div>
             );
@@ -147,7 +144,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground"></div>
+                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                             )}
                         </div>
                     ))}
@@ -161,7 +158,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                             {img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                             )}
                         </div>
                     ))}
@@ -176,7 +173,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         {block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
                     </div>
                     <div
@@ -198,7 +195,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         {block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
                     </div>
                 </div>
@@ -212,7 +209,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         {block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
                     </div>
                     <div
@@ -234,7 +231,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         {block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
                     </div>
                 </div>
@@ -251,9 +248,7 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                     {block.content.url ? (
                         <video src={block.content.url} controls className="w-full h-full rounded-lg object-contain" />
                     ) : (
-                        !isLoading ? (
-                            <div className="absolute inset-0 w-full h-full flex items-center justify-center text-sm text-muted-foreground">No video</div>
-                        ) : null
+                        <video src={defaultVideoAsset} controls className="w-full h-full rounded-lg object-contain" />
                     )}
                 </div>
             );
@@ -263,7 +258,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                 <div className="grid grid-cols-2 gap-4 my-6">
                     {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover" />
+                            {vid.url ? (
+                                <video src={vid.url} controls className="w-full h-full object-cover" />
+                            ) : (
+                                <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                            )}
                         </div>
                     ))}
                 </div>
@@ -273,7 +272,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                 <div className="grid grid-cols-3 gap-4 my-6">
                     {block.content.videos.map((vid: { url: string }, i: number) => (
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover" />
+                            {vid.url ? (
+                                <video src={vid.url} controls className="w-full h-full object-cover" />
+                            ) : (
+                                <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                            )}
                         </div>
                     ))}
                 </div>
@@ -284,7 +287,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="my-6 space-y-4">
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        {block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
                     </div>
                     <div
                         className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
@@ -302,7 +309,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         dangerouslySetInnerHTML={{ __html: safeTextbtt }}
                     />
                     <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        {block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
                     </div>
                 </div>
             );
@@ -312,7 +323,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
             return (
                 <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        {block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
                     </div>
                     <div
                         className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
@@ -330,7 +345,11 @@ function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<st
                         dangerouslySetInnerHTML={{ __html: safeTextltt }}
                     />
                     <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        {block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
                     </div>
                 </div>
             );
@@ -687,8 +706,8 @@ export default function PreviewPage() {
                                     }
                                 }
                             }
-                             // Two/Three column video blocks
-                             if (blk.type === 'two-column-video' || blk.type === 'three-column-video') {
+                            // Two/Three column video blocks
+                            if (blk.type === 'two-column-video' || blk.type === 'three-column-video') {
                                 const vids = blk?.content?.videos || [];
                                 for (let j = 0; j < vids.length; j++) {
                                     const it = vids[j];
