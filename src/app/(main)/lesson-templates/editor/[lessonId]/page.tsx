@@ -31,7 +31,7 @@ import {
   useUpdateBlocks,
 } from "@/hooks/use-template-blocks";
 import { useTemplateLessonById } from "@/hooks/use-template-lessons";
-import { getFileObjectUrl } from "@/store/feature/api/files";
+import { getFileObjectUrl, uploadFile } from "@/store/feature/api/files";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,7 +46,8 @@ import { useTemplateModuleById } from "@/hooks/use-template-modules";
 import { deleteTemplateBlock } from "@/store/feature/api/templateLessons";
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
-
+const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+const defaultVideoAsset = "/283431_tiny.mp4";
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
@@ -211,6 +212,17 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "HEADING_TEXT": {
+                const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
+                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const block = {
+                  id: b.id,
+                  type: "heading-text",
+                  content: { heading, text },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "TEXT": {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
@@ -218,6 +230,29 @@ export default function EditorPage() {
                   id: b.id,
                   type: "text",
                   content: text,
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TWO_COLUMN_TEXT": {
+                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const block = {
+                  id: b.id,
+                  type: "two-column-text",
+                  content: { column1, column2 },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_TEXT": {
+                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const column3 = typeof parsed?.column3 === "string" ? parsed.column3 : "";
+                const block = {
+                  id: b.id,
+                  type: "three-column-text",
+                  content: { column1, column2, column3 },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -233,6 +268,92 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "TWO_COLUMN_IMAGE": {
+                const i1 = parsed?.image1 || {};
+                const i2 = parsed?.image2 || {};
+                const block = {
+                  id: b.id,
+                  type: "two-column-image",
+                  content: {
+                    images: [
+                      { url: i1.fileUrl || "", alt: i1.altText || "", fileId: i1.fileId },
+                      { url: i2.fileUrl || "", alt: i2.altText || "", fileId: i2.fileId },
+                    ],
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_IMAGE": {
+                const i1 = parsed?.image1 || {};
+                const i2 = parsed?.image2 || {};
+                const i3 = parsed?.image3 || {};
+                const block = {
+                  id: b.id,
+                  type: "three-column-image",
+                  content: {
+                    images: [
+                      { url: i1.fileUrl || "", alt: i1.altText || "", fileId: i1.fileId },
+                      { url: i2.fileUrl || "", alt: i2.altText || "", fileId: i2.fileId },
+                      { url: i3.fileUrl || "", alt: i3.altText || "", fileId: i3.fileId },
+                    ],
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "IMAGE_TEXT_BOTTOM": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "image-text-bottom",
+                  content: {
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_IMAGE_BOTTOM": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "text-image-bottom",
+                  content: {
+                    text: parsed?.text || "",
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "IMAGE_TEXT_RIGHT": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "image-text-right",
+                  content: {
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_IMAGE_LEFT": {
+                const img = parsed?.image || {};
+                const block = {
+                  id: b.id,
+                  type: "text-image-left",
+                  content: {
+                    text: parsed?.text || "",
+                    image: { url: img.fileUrl || "", alt: img.altText || "", fileId: img.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "VIDEO": {
                 const url = parsed?.fileUrl || "";
                 const title = parsed?.title || "";
@@ -241,6 +362,81 @@ export default function EditorPage() {
                   type: "video",
                   content: { url, title, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TWO_COLUMN_VIDEO": {
+                const v1 = parsed?.video1 || {};
+                const v2 = parsed?.video2 || {};
+                const block = {
+                  id: b.id,
+                  type: "two-column-video",
+                  content: { videos: [{ url: v1.fileUrl || "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileUrl || "", title: v2.title || "", fileId: v2.fileId }] },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "THREE_COLUMN_VIDEO": {
+                const v1 = parsed?.video1 || {};
+                const v2 = parsed?.video2 || {};
+                const v3 = parsed?.video3 || {};
+                const block = {
+                  id: b.id,
+                  type: "three-column-video",
+                  content: { videos: [{ url: v1.fileUrl || "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileUrl || "", title: v2.title || "", fileId: v2.fileId }, { url: v3.fileUrl || "", title: v3.title || "", fileId: v3.fileId }] },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "VIDEO_TEXT_BOTTOM": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "video-text-bottom",
+                  content: {
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_VIDEO_BOTTOM": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "text-video-bottom",
+                  content: {
+                    text: parsed?.text || "",
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "VIDEO_TEXT_RIGHT": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "video-text-right",
+                  content: {
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                    text: parsed?.text || "",
+                  },
+                } as unknown as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TEXT_VIDEO_LEFT": {
+                const vid = parsed?.video || {};
+                const block = {
+                  id: b.id,
+                  type: "text-video-left",
+                  content: {
+                    text: parsed?.text || "",
+                    video: { url: vid.fileUrl || "", title: vid.title || "", fileId: vid.fileId },
+                  },
+                } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
               }
@@ -322,24 +518,93 @@ export default function EditorPage() {
           let changed = false;
           for (let i = 0; i < updated.blocks.length; i++) {
             const blk: any = updated.blocks[i];
+            const addLoading = () => setLoadingBlocks(prev => new Set(prev).add(blk.id));
+            const clearLoading = () => setLoadingBlocks(prev => { const next = new Set(prev); next.delete(blk.id); return next; });
+            // Single image/video
             if (blk.type === "image" || blk.type === "video") {
               const fileId = blk?.content?.fileId;
               const hasUrl = Boolean(blk?.content?.url);
               if (fileId && !hasUrl) {
                 try {
-                  setLoadingBlocks(prev => new Set(prev).add(blk.id));
+                  addLoading();
                   const objUrl = await getFileObjectUrl(String(fileId));
                   blk.content = { ...(blk.content || {}), url: objUrl };
                   changed = true;
-                } catch {
-                  /* ignore preview fetch errors */
-                } finally {
-                  setLoadingBlocks(prev => {
-                    const next = new Set(prev);
-                    next.delete(blk.id);
-                    return next;
-                  });
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+            }
+            // Two/Three column image blocks
+            if (blk.type === "two-column-image" || blk.type === "three-column-image") {
+              const imgs = Array.isArray(blk?.content?.images) ? blk.content.images : [];
+              let mutated = false;
+              for (let j = 0; j < imgs.length; j++) {
+                const it = imgs[j];
+                if (it?.fileId && !it?.url) {
+                  try {
+                    addLoading();
+                    const objUrl = await getFileObjectUrl(String(it.fileId));
+                    imgs[j] = { ...(it || {}), url: objUrl };
+                    mutated = true;
+                  } catch { /* ignore */ } finally { clearLoading(); }
                 }
+              }
+              if (mutated) {
+                blk.content = { ...(blk.content || {}), images: imgs };
+                changed = true;
+              }
+            }
+            // Two/Three column video blocks
+            if (blk.type === "two-column-video" || blk.type === "three-column-video") {
+              const vids = Array.isArray(blk?.content?.videos) ? blk.content.videos : [];
+              let mutated = false;
+              for (let j = 0; j < vids.length; j++) {
+                const it = vids[j];
+                if (it?.fileId && !it?.url) {
+                  try {
+                    addLoading();
+                    const objUrl = await getFileObjectUrl(String(it.fileId));
+                    vids[j] = { ...(it || {}), url: objUrl };
+                    mutated = true;
+                  } catch { /* ignore */ } finally { clearLoading(); }
+                }
+              }
+              if (mutated) {
+                blk.content = { ...(blk.content || {}), videos: vids };
+                changed = true;
+              }
+            }
+            // Image + Text combinations
+            if (
+              blk.type === "image-text-bottom" ||
+              blk.type === "text-image-bottom" ||
+              blk.type === "image-text-right" ||
+              blk.type === "text-image-left"
+            ) {
+              const img = blk?.content?.image;
+              if (img?.fileId && !img?.url) {
+                try {
+                  addLoading();
+                  const objUrl = await getFileObjectUrl(String(img.fileId));
+                  blk.content = { ...(blk.content || {}), image: { ...(img || {}), url: objUrl } };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
+              }
+            }
+            // Video + Text combinations
+            if (
+              blk.type === "video-text-bottom" ||
+              blk.type === "text-video-bottom" ||
+              blk.type === "video-text-right" ||
+              blk.type === "text-video-left"
+            ) {
+              const vid = blk?.content?.video;
+              if (vid?.fileId && !vid?.url) {
+                try {
+                  addLoading();
+                  const objUrl = await getFileObjectUrl(String(vid.fileId));
+                  blk.content = { ...(blk.content || {}), video: { ...(vid || {}), url: objUrl } };
+                  changed = true;
+                } catch { /* ignore */ } finally { clearLoading(); }
               }
             }
           }
@@ -406,7 +671,96 @@ export default function EditorPage() {
               content: {
                 altText: b.content?.alt || "Alt text for the image",
                 fileId: b.content?.fileId,
-                url: b.content?.url, // Include URL for reference
+              },
+            } as any;
+          case "two-column-image": {
+            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
+            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+            return {
+              ...basePayload,
+              type: "TWO_COLUMN_IMAGE",
+              content: {
+                image1: {
+                  altText: img1?.alt || "",
+                  fileId: img1?.fileId,
+                },
+                image2: {
+                  altText: img2?.alt || "",
+                  fileId: img2?.fileId,
+                },
+              },
+            } as any;
+          }
+          case "three-column-image": {
+            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
+            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+            const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
+            return {
+              ...basePayload,
+              type: "THREE_COLUMN_IMAGE",
+              content: {
+                image1: {
+                  altText: img1?.alt || "",
+                  fileId: img1?.fileId,
+                },
+                image2: {
+                  altText: img2?.alt || "",
+                  fileId: img2?.fileId,
+                },
+                image3: {
+                  altText: img3?.alt || "",
+                  fileId: img3?.fileId,
+                },
+              },
+            } as any;
+          }
+          case "image-text-bottom":
+            return {
+              ...basePayload,
+              type: "IMAGE_TEXT_BOTTOM",
+              content: {
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+            } as any;
+          case "text-image-bottom":
+            return {
+              id: b.serverId,
+              type: "TEXT_IMAGE_BOTTOM",
+              content: {
+                text: b.content?.text || "",
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+              },
+              orderIndex,
+            } as any;
+          case "image-text-right":
+            return {
+              ...basePayload,
+              type: "IMAGE_TEXT_RIGHT",
+              content: {
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+            } as any;
+          case "text-image-left":
+            return {
+              ...basePayload,
+              type: "TEXT_IMAGE_LEFT",
+              content: {
+                text: b.content?.text || "",
+                image: {
+                  altText: b.content?.image?.alt || "",
+                  fileId: b.content?.image?.fileId,
+                },
               },
             } as any;
           case "video":
@@ -418,6 +772,95 @@ export default function EditorPage() {
                 fileId: b.content?.fileId,
               },
             };
+          case "two-column-video": {
+            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
+            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
+            return {
+              ...basePayload,
+              type: "TWO_COLUMN_VIDEO",
+              content: {
+                video1: {
+                  title: v1?.title || "",
+                  fileId: v1?.fileId,
+                },
+                video2: {
+                  title: v2?.title || "",
+                  fileId: v2?.fileId,
+                },
+              },
+            } as any;
+          }
+          case "three-column-video": {
+            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
+            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
+            const v3 = Array.isArray(b.content?.videos) ? b.content.videos[2] : undefined;
+            return {
+              ...basePayload,
+              type: "THREE_COLUMN_VIDEO",
+              content: {
+                video1: {
+                  title: v1?.title || "",
+                  fileId: v1?.fileId,
+                },
+                video2: {
+                  title: v2?.title || "",
+                  fileId: v2?.fileId,
+                },
+                video3: {
+                  title: v3?.title || "",
+                  fileId: v3?.fileId,
+                },
+              },
+            } as any;
+          }
+          case "video-text-bottom":
+            return {
+              ...basePayload,
+              type: "VIDEO_TEXT_BOTTOM",
+              content: {
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+            } as any;
+          case "text-video-bottom":
+            return {
+              ...basePayload,
+              type: "TEXT_VIDEO_BOTTOM",
+              content: {
+                text: b.content?.text || "",
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+              },
+            } as any;
+          case "video-text-right":
+            return {
+              ...basePayload,
+              type: "VIDEO_TEXT_RIGHT",
+              content: {
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+                text: b.content?.text || "",
+              },
+            } as any;
+          case "text-video-left":
+            return {
+              ...basePayload,
+              type: "TEXT_VIDEO_LEFT",
+              content: {
+                text: b.content?.text || "",
+                video: {
+                  title: b.content?.video?.title || "",
+                  fileId: b.content?.video?.fileId,
+                },
+              },
+            } as any;
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => ({
@@ -438,6 +881,34 @@ export default function EditorPage() {
               ...basePayload,
               type: "SUMMARY",
               content: { text: b.content?.summary || "" },
+            };
+          case "heading-text":
+            return {
+              ...basePayload,
+              type: "HEADING_TEXT",
+              content: {
+                text: b.content?.text || "",
+                heading: b.content?.heading || "",
+              },
+            };
+          case "two-column-text":
+            return {
+              ...basePayload,
+              type: "TWO_COLUMN_TEXT",
+              content: {
+                column1: b.content?.column1 || "",
+                column2: b.content?.column2 || "",
+              },
+            };
+          case "three-column-text":
+            return {
+              ...basePayload,
+              type: "THREE_COLUMN_TEXT",
+              content: {
+                column1: b.content?.column1 || "",
+                column2: b.content?.column2 || "",
+                column3: b.content?.column3 || "",
+              },
             };
           default:
             return {
@@ -504,10 +975,11 @@ export default function EditorPage() {
   };
 
   const handleAddBlock = (type: BlockType, index: number) => {
+    const generatedId = `blk-${crypto.randomUUID()}`;
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
 
-      const newId = `blk-${crypto.randomUUID()}`;
+      const newId = generatedId;
       let newBlock: Block;
 
       const defaultImage = {
@@ -727,6 +1199,141 @@ export default function EditorPage() {
 
       return { ...prevLesson, blocks: updatedBlocks };
     });
+    (async () => {
+      try {
+        const makeFileFromUrl = async (url: string, name: string) => {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const inferred = blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg');
+          return new File([blob], name, { type: inferred });
+        };
+        const updateBlockContent = (updater: (b: Block) => Block) => {
+          setLesson((prev) => {
+            if (!prev) return prev;
+            const blocks = prev.blocks.map((b) => (b.id === generatedId ? updater(b) : b));
+            return { ...prev, blocks } as Lesson;
+          });
+        };
+        // Image single
+        if (type === "image") {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Two/Three column image
+        if (type === "two-column-image" || type === "three-column-image") {
+          setIsUploading(true);
+          const count = type === "two-column-image" ? 2 : 3;
+          const files = await Promise.all(
+            Array.from({ length: count }).map((_, i) =>
+              makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}-${i + 1}.jpg`)
+            )
+          );
+          const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
+          const previews = files.map((f) => URL.createObjectURL(f));
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              images: Array.from({ length: count }).map((_, i) => ({
+                url: previews[i],
+                alt: `Image ${i + 1}`,
+                fileId: (uploaded[i] as any).fileId,
+              })),
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Image + Text combinations
+        if (
+          type === "image-text-bottom" ||
+          type === "text-image-bottom" ||
+          type === "image-text-right" ||
+          type === "text-image-left"
+        ) {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              ...(b as any).content,
+              image: { ...((b as any).content?.image || {}), url: previewUrl, fileId: uploaded.fileId },
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Video single
+        if (type === "video") {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Two/Three column video
+        if (type === "two-column-video" || type === "three-column-video") {
+          setIsUploading(true);
+          const count = type === "two-column-video" ? 2 : 3;
+          const files = await Promise.all(
+            Array.from({ length: count }).map((_, i) =>
+              makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}-${i + 1}.mp4`)
+            )
+          );
+          const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
+          const previews = files.map((f) => URL.createObjectURL(f));
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              videos: Array.from({ length: count }).map((_, i) => ({
+                url: previews[i],
+                title: (b as any).content?.videos?.[i]?.title || "",
+                fileId: (uploaded[i] as any).fileId,
+              })),
+            },
+          } as any));
+          setIsUploading(false);
+          return;
+        }
+        // Video + Text combinations
+        if (
+          type === "video-text-bottom" ||
+          type === "text-video-bottom" ||
+          type === "video-text-right" ||
+          type === "text-video-left"
+        ) {
+          setIsUploading(true);
+          const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
+          const uploaded = await uploadFile(file);
+          const previewUrl = URL.createObjectURL(file);
+          updateBlockContent((b) => ({
+            ...b,
+            content: {
+              ...(b as any).content,
+              video: { ...((b as any).content?.video || {}), url: previewUrl, fileId: uploaded.fileId },
+            },
+          } as any));
+          setIsUploading(false);
+        }
+      } catch (e) {
+        console.error("Failed to seed default media:", e);
+        setIsUploading(false);
+      }
+    })();
   };
 
   const handleRemoveBlock = async (blockId: string) => {
