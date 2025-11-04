@@ -905,6 +905,76 @@ export default function BlockEditor({
               </div>
             </div>
           );
+          case "quote-large-text":
+            return (
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="quote-large-text">Quote Large Text</Label>
+                  <Textarea
+                    id="quote-large-text"
+                    value={block.content.text}
+                    onChange={(e) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, text: e.target.value },
+                      })
+                    }
+                    rows={4}
+                    placeholder='"The journey of a thousand miles begins with a single step."'
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="quote-author">Author</Label>
+                  <Textarea
+                    id="quote-author"
+                    value={block.content.author}
+                    onChange={(e) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, author: e.target.value },
+                      })
+                    }
+                    placeholder="Lao Tzu"
+                    rows={1}
+                  />
+                </div>
+              </div>
+            );
+            case "quote-boxed":
+              return (
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="quote-boxed">Quote Boxed</Label>
+                    <Textarea
+                      id="quote-boxed"
+                      value={block.content.text}
+                      onChange={(e) =>
+                        onBlockUpdate({
+                          ...block,
+                          content: { ...block.content, text: e.target.value },
+                        })
+                      }
+                      rows={4}
+                      placeholder='"The journey of a thousand miles begins with a single step."'
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="quote-author">Author</Label>
+                    <Textarea
+                      id="quote-author"
+                      value={block.content.author}
+                      onChange={(e) =>
+                        onBlockUpdate({
+                          ...block,
+                          content: { ...block.content, author: e.target.value },
+                        })
+                      }
+                      placeholder="Lao Tzu"
+                      rows={1}
+                    />
+                  </div>
+                </div>
+              );
         case "two-column-text":
           return (
             <div className="space-y-4">

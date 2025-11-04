@@ -456,6 +456,39 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "QUOTE": {
+                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const block = {
+                  id: b.id,
+                  type: "quote",
+                  content: { text, author },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "QUOTE_LARGE_TEXT": {
+                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const block = {
+                  id: b.id,
+                  type: "quote-large-text",
+                  content: { text, author },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "QUOTE_BOXED": {
+                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const block = {
+                  id: b.id,
+                  type: "quote-boxed",
+                  content: { text, author },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "QUIZ": {
                 let quizArray: any[] = [];
                 if (Array.isArray(parsed)) {
@@ -929,6 +962,36 @@ export default function EditorPage() {
               },
               orderIndex,
             } as any;
+          case "quote":
+            return {
+              id: b.serverId,
+              type: "QUOTE",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+              orderIndex,
+            };
+          case "quote-large-text":
+            return {
+              id: b.serverId,
+              type: "QUOTE_LARGE_TEXT",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+              orderIndex,
+            };
+          case "quote-boxed":
+            return {
+              id: b.serverId,
+              type: "QUOTE_BOXED",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+              orderIndex,
+            };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => ({
@@ -1087,6 +1150,20 @@ export default function EditorPage() {
             id: newId,
             type: "quote",
             content: { text: "This is a new quote.", author: "Author" },
+          };
+          break;
+        case "quote-large-text":
+          newBlock = {
+            id: newId,
+            type: "quote-large-text",
+            content: { text: "This is a large quote.", author: "Author" },
+          };
+          break;
+        case "quote-boxed":
+          newBlock = {
+            id: newId,
+            type: "quote-boxed",
+            content: { text: "This is a boxed quote.", author: "Author" },
           };
           break;
         case "two-column-text":

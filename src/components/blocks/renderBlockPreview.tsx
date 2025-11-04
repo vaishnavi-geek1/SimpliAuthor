@@ -72,7 +72,36 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           </p>
         </blockquote>
       );
-
+      case "quote-large-text":
+        return (
+          <blockquote className="pl-2 border-l-2">
+            <p
+              className="text-sm text-muted-foreground italic break-words overflow-hidden"
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+              }}
+            >
+              "{block.content.text}"
+            </p>
+          </blockquote>
+        );
+        case "quote-boxed":
+          return (
+            <blockquote className="pl-2 border-l-2">
+              <p
+                className="text-sm text-muted-foreground italic break-words overflow-hidden"
+                style={{
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical",
+                }}
+              >
+                "{block.content.text}"
+              </p>
+            </blockquote>
+          );
     case "image": {
         console.log(block.content, 'block.content');
       const isImageLoading = loadingBlocks?.has(block.id);
