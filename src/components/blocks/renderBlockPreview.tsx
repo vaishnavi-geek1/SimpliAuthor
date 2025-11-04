@@ -128,7 +128,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           {questions.slice(0, 2).map((q: QuizQuestion, index: number) => (
             <div key={q.id || index} className="mt-1">
               <p className="text-xs text-muted-foreground uppercase">
-                {(q.questionType || "single-choice").replace("-", " ")}
+                {(q.quizType || "single-choice").replace("-", " ")}
               </p>
               <p
                 className="text-sm text-muted-foreground break-words overflow-hidden"

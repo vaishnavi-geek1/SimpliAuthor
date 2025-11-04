@@ -3,7 +3,7 @@ import type { Template, QuizQuestion } from '@/types/course';
 
 const defaultQuizQuestion: QuizQuestion = {
   id: 'q1',
-  questionType: 'single-choice',
+  quizType: 'single-choice',
   question: 'What is the main topic?',
   options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
   answer: 'Option 1'
@@ -11,7 +11,7 @@ const defaultQuizQuestion: QuizQuestion = {
 
 const videoFirstQuiz: QuizQuestion = {
   id: 'q1',
-  questionType: 'single-choice',
+  quizType: 'single-choice',
   question: 'What was the video about?',
   options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
   answer: 'Option 1'
@@ -19,7 +19,7 @@ const videoFirstQuiz: QuizQuestion = {
 
 const quizDrivenQuiz1: QuizQuestion = {
   id: 'q1',
-  questionType: 'single-choice',
+  quizType: 'single-choice',
   question: 'First question about the topic.',
   options: ['Option 1', 'Option 2', 'Option 3', 'Option 4'],
   answer: 'Option 1'
@@ -27,7 +27,7 @@ const quizDrivenQuiz1: QuizQuestion = {
 
 const quizDrivenQuiz2: QuizQuestion = {
   id: 'q2',
-  questionType: 'single-choice',
+  quizType: 'single-choice',
   question: 'Second question, digging deeper.',
   options: ['Option A', 'Option B', 'Option C', 'Option D'],
   answer: 'Option A'

@@ -356,7 +356,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
     useEffect(() => {
         const initialAnswers: AnswerState = {};
         questions.forEach(q => {
-            if (q.questionType === 'multiple-choice') {
+            if (q.quizType === 'multiple-choice') {
                 initialAnswers[q.id] = [];
             } else {
                 initialAnswers[q.id] = '';
@@ -389,7 +389,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
     const handleReset = () => {
         const initialAnswers: AnswerState = {};
         questions.forEach(q => {
-            if (q.questionType === 'multiple-choice') {
+            if (q.quizType === 'multiple-choice') {
                 initialAnswers[q.id] = [];
             } else {
                 initialAnswers[q.id] = '';
@@ -401,19 +401,19 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
 
     const allAnswered = questions.every(q => {
         const answer = answers[q.id];
-        if (q.questionType === 'multiple-choice') {
+        if (q.quizType === 'multiple-choice') {
             return Array.isArray(answer) && answer.length > 0;
         }
         return !!answer;
     });
 
     const isCorrect = (q: QuizQuestion, answer: string | string[]): boolean => {
-        if (q.questionType === 'multiple-choice') {
+        if (q.quizType === 'multiple-choice') {
             const correctAnswers = q.answer as string[];
             const selectedAnswers = answer as string[];
             return correctAnswers.length === selectedAnswers.length && correctAnswers.every(a => selectedAnswers.includes(a));
         }
-        if (q.questionType === 'fill-in-the-blanks') {
+        if (q.quizType === 'fill-in-the-blanks') {
             return (answer as string).toLowerCase() === (q.answer as string).toLowerCase();
         }
         return answer === q.answer;
@@ -430,7 +430,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                     <div key={q.id}>
                         <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
 
-                        {q.questionType === 'single-choice' && q.options &&
+                        {q.quizType === 'single-choice' && q.options &&
                             <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
@@ -447,7 +447,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                             </RadioGroup>
                         }
 
-                        {q.questionType === 'multiple-choice' && q.options &&
+                        {q.quizType === 'multiple-choice' && q.options &&
                             <div className="space-y-2">
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = (answers[q.id] as string[])?.includes(option);
@@ -464,7 +464,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                             </div>
                         }
 
-                        {q.questionType === 'true-false' && q.options &&
+                        {q.quizType === 'true-false' && q.options &&
                             <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
@@ -481,7 +481,7 @@ function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
                             </RadioGroup>
                         }
 
-                        {q.questionType === 'fill-in-the-blanks' &&
+                        {q.quizType === 'fill-in-the-blanks' &&
                             <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
@@ -622,12 +622,12 @@ export default function CoursePreviewPage() {
                                                     question: q.question || '',
                                                     options: q.options || [],
                                                     answer: q.correctAnswer ?? q.answer ?? '',
-                                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                                    quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
                                                 }));
                                             } else if (parsed && typeof parsed === 'object') {
                                                 questions = [{
                                                     id: `q-${b.id}`,
-                                                    questionType: 'single-choice',
+                                                    quizType: parsed?.quizType || 'single-choice',
                                                     question: parsed.question || '',
                                                     options: parsed.options || [],
                                                     answer: parsed.correctAnswer || parsed.answer || '',
