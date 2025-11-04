@@ -889,7 +889,6 @@ export default function EditorPage() {
               orderIndex,
             } as any;
           case "quiz": {
-            console.log("quiz", b.content);
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => ({
               question: q?.question || "",
