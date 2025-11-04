@@ -1,11 +1,14 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Template } from '@/types/course';
 import { useLessonTemplates, useUpdateLessonTemplate, useDeleteLessonTemplate } from '@/hooks/use-lessons';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Search } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -29,7 +32,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Input } from '@/components/ui/input';
+// Input already imported above
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LayoutGrid, List, MoreHorizontal, Trash2, AlertTriangle, Library, Pencil, FilePlus } from 'lucide-react';
@@ -54,37 +57,70 @@ export default function LessonTemplatesPage() {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [view, setView] = useState<ViewType>('grid');
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [authorFilter, setAuthorFilter] = useState<string>('all'); // stores authorId or 'all'
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'name_asc' | 'name_desc'>('newest');
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
   const { toast } = useToast();
-  const lessonTemplatesQuery = useLessonTemplates();
+  // Debounce search to limit API calls
+  function useDebouncedValue<T>(value: T, delayMs: number) {
+    const [debounced, setDebounced] = useState<T>(value);
+    useEffect(() => {
+      const handle = setTimeout(() => setDebounced(value), delayMs);
+      return () => clearTimeout(handle);
+    }, [value, delayMs]);
+    return debounced;
+  }
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+
+  const lessonTemplatesQuery = useLessonTemplates({
+    query: (debouncedSearch || '').trim() || undefined,
+    authorId: authorFilter !== 'all' ? authorFilter : undefined,
+    sortBy: sortOrder,
+  });
   const updateLessonTemplate = useUpdateLessonTemplate();
   const deleteLessonTemplate = useDeleteLessonTemplate();
 
   const fetchTemplates = useCallback(async () => {
     setLoading(true);
     const items = Array.isArray(lessonTemplatesQuery.data) ? lessonTemplatesQuery.data : [];
-    
-    // Debug: Log the raw data to see what we're getting
-   // console.log('Raw lesson templates data:', items);
-    
-    const mapped: Template[] = items.map((t: any) => {
-      // console.log('Mapping template:', t);
-      return {
-        id: t.id,
-        name: t.title,
-        description: t.description || '',
-        type: 'lesson',
-        blockCount: t.blockCount,
-      };
+
+    // Client-side fallback filtering/sorting to mirror User Management behavior
+    const search = (debouncedSearch || '').trim().toLowerCase();
+    const filtered = items.filter((t: any) => {
+      const matchesSearch = !search ||
+        (t?.title || '').toLowerCase().includes(search) ||
+        (t?.description || '').toLowerCase().includes(search);
+      const authorIdApi = t?.createdByUser?.userId || t?.createdBy || undefined;
+      const matchesAuthor = authorFilter === 'all' || (!!authorIdApi && authorIdApi === authorFilter);
+      return matchesSearch && matchesAuthor;
     });
-    
-    // console.log('Mapped templates:', mapped);
+
+    const sorted = [...filtered].sort((a: any, b: any) => {
+      if (sortOrder === 'newest' || sortOrder === 'oldest') {
+        const aTime = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const bTime = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return sortOrder === 'newest' ? bTime - aTime : aTime - bTime;
+      }
+      const aName = (a?.title || '').toLowerCase();
+      const bName = (b?.title || '').toLowerCase();
+      return sortOrder === 'name_asc' ? aName.localeCompare(bName) : bName.localeCompare(aName);
+    });
+
+    const mapped: Template[] = sorted.map((t: any) => ({
+      id: t.id,
+      name: t.title,
+      description: t.description || '',
+      type: 'lesson',
+      blockCount: t.blockCount,
+    }));
+
     setTemplates(mapped);
     setLoading(lessonTemplatesQuery.isLoading);
-  }, [lessonTemplatesQuery.data, lessonTemplatesQuery.isLoading]);
+  }, [lessonTemplatesQuery.data, lessonTemplatesQuery.isLoading, debouncedSearch, authorFilter, sortOrder]);
 
   useEffect(() => {
     fetchTemplates();
@@ -327,15 +363,63 @@ export default function LessonTemplatesPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
-        <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
-        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
+          {/* View toggle */}
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-             <div className="flex items-center gap-1 rounded-md bg-muted p-1">
-                        <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
-                        <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
-                    </div>
+            <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
+            <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
           </div>
+        </div>
+        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
+          {/* Search */}
+          <div className="relative flex-1 min-w-[220px] max-w-[420px]">
+            <Input
+              placeholder="Search by name or description..."
+              className="pl-8"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
+          {/* Authors */}
+          <Select value={authorFilter} onValueChange={setAuthorFilter}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="All Authors" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Authors</SelectItem>
+              {(() => {
+                const data = Array.isArray(lessonTemplatesQuery.data) ? lessonTemplatesQuery.data : [];
+                const pairs = new Map<string, string>();
+                data.forEach((t: any) => {
+                  const id = t?.createdByUser?.userId || t?.createdBy || undefined;
+                  if (!id) return;
+                  const label = t?.createdByUser
+                    ? ([t.createdByUser.firstName, t.createdByUser.lastName].filter(Boolean).join(' ') || t.createdByUser.email || id)
+                    : id;
+                  if (!pairs.has(id)) pairs.set(id, label);
+                });
+                return Array.from(pairs.entries()).map(([id, label]) => (
+                  <SelectItem key={id} value={id}>{label}</SelectItem>
+                ));
+              })()}
+            </SelectContent>
+          </Select>
+          {/* Sort */}
+          <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as any)}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="Sort" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest to Oldest</SelectItem>
+              <SelectItem value="oldest">Oldest to Newest</SelectItem>
+              <SelectItem value="name_asc">Name A → Z</SelectItem>
+              <SelectItem value="name_desc">Name Z → A</SelectItem>
+            </SelectContent>
+          </Select>
+          
         </div>
       </div>
 
@@ -344,10 +428,19 @@ export default function LessonTemplatesPage() {
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
             <FilePlus className="w-16 h-16 text-muted-foreground" />
-            <h2 className="text-xl font-semibold mt-4">No Lesson Templates Found</h2>
-            <p className="text-muted-foreground mt-2">
-                You can save a lesson as a template from any course detail page.
-            </p>
+            {debouncedSearch?.trim() ? (
+              <>
+                <h2 className="text-xl font-semibold mt-4">No results for "{debouncedSearch}"</h2>
+                <p className="text-muted-foreground mt-2">Try a different keyword or clear filters.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-xl font-semibold mt-4">No Lesson Templates Found</h2>
+                <p className="text-muted-foreground mt-2">
+                  You can save a lesson as a template from any course detail page.
+                </p>
+              </>
+            )}
         </div>
       ) : view === 'grid' ? (
         <TemplatesGrid />
