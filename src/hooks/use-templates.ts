@@ -10,8 +10,8 @@ const TEMPLATES_KEY = ["templates"] as const;
 export function useTemplates(params: ListTemplatesParams = {}) {
   const { page = 0, size = 12, search = "" } = params;
   return useQuery({
-    queryKey: [...TEMPLATES_KEY, { page, size, search }],
-    queryFn: () => listTemplatesPaged({ page, size, search }),
+    queryKey: [...TEMPLATES_KEY, { page, size, ...params }],
+    queryFn: () => listTemplatesPaged({ page, size, ...params }),
   });
 }
 export function useTemplateById(id: string | undefined) {
@@ -50,12 +50,12 @@ export function useTemplatePreview(templateId: string | undefined) {
 }
 export function useTemplatesInfinite(initialParams: Omit<ListTemplatesParams, 'page'> & { size?: number } = {}) {
   const size = initialParams.size ?? 12;
-  const search = initialParams.search ?? "";
+  const baseParams = { ...initialParams } as ListTemplatesParams;
   return useInfiniteQuery({
-    queryKey: [...TEMPLATES_KEY, 'infinite', { size, search }],
+    queryKey: [...TEMPLATES_KEY, 'infinite', { size, ...baseParams }],
     queryFn: async ({ pageParam = 0 }) => {
       const page = Number(pageParam) || 0;
-      const { items, total } = await listTemplatesPaged({ page, size, search });
+      const { items, total } = await listTemplatesPaged({ page, size, ...baseParams });
       return { items, total, page };
     },
     getNextPageParam: (lastPage, allPages) => {

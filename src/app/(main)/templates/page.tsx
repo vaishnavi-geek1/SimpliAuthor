@@ -33,6 +33,8 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Search } from 'lucide-react';
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -76,7 +78,21 @@ export default function TemplatesPage() {
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const { toast } = useToast();
 
-  const templatesInfinite = useTemplatesInfinite({ size: 12 });
+  const [searchQuery, setSearchQuery] = useState('');
+  const [authorFilter, setAuthorFilter] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'name_asc' | 'name_desc'>('newest');
+
+  function useDebouncedValue<T>(value: T, delayMs: number) {
+    const [debounced, setDebounced] = useState<T>(value);
+    useEffect(() => {
+      const handle = setTimeout(() => setDebounced(value), delayMs);
+      return () => clearTimeout(handle);
+    }, [value, delayMs]);
+    return debounced;
+  }
+  const debouncedSearch = useDebouncedValue(searchQuery, 300);
+
+  const templatesInfinite = useTemplatesInfinite({ size: 12, query: (debouncedSearch || '').trim() || undefined, authorId: authorFilter !== 'all' ? authorFilter : undefined, sortBy: sortOrder });
   const isLoading = templatesInfinite.isLoading || templatesInfinite.isFetching && !(templatesInfinite.data);
   const updateTemplateMutation = useUpdateTemplate();
   const deleteTemplateMutation = useDeleteTemplate();
@@ -86,17 +102,47 @@ export default function TemplatesPage() {
     try {
       const pages = templatesInfinite.data?.pages ?? [];
       const items = pages.flatMap(p => p.items || []);
-      const mapped: Template[] = items.map((t: any) => ({
+
+      // Client-side fallback filter + sort to ensure UI respects controls even if API ignores params
+      const search = (debouncedSearch || '').trim().toLowerCase();
+      const filtered = items.filter((t: any) => {
+        const matchesSearch = !search ||
+          (t?.name || '').toLowerCase().includes(search) ||
+          (t?.description || '').toLowerCase().includes(search);
+        const apiAuthorId = t?.authorId || t?.createdBy || t?.createdByUser?.userId || t?.createdByUserId || undefined;
+        const matchesAuthor = authorFilter === 'all' || (!!apiAuthorId && apiAuthorId === authorFilter);
+        return matchesSearch && matchesAuthor;
+      });
+
+      const sorted = [...filtered].sort((a: any, b: any) => {
+        if (sortOrder === 'newest' || sortOrder === 'oldest') {
+          const aTime = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const bTime = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return sortOrder === 'newest' ? bTime - aTime : aTime - bTime;
+        }
+        const aName = (a?.name || '').toLowerCase();
+        const bName = (b?.name || '').toLowerCase();
+        return sortOrder === 'name_asc' ? aName.localeCompare(bName) : bName.localeCompare(aName);
+      });
+
+      const mapped: Template[] = sorted.map((t: any) => ({
         id: String(t.id),
         name: String(t.name),
         description: String(t.description || ''),
         type: (t.type as any) === 'course' || (t.type as any) === 'lesson' ? t.type : 'lesson',
+        // carry author fields for dropdown derivation
+        // @ts-ignore
+        createdByUserId: t.createdByUserId || t?.createdByUser?.userId || t?.createdBy,
+        // @ts-ignore
+        createdByName: t.createdByName || (t?.createdByUser ? ([t.createdByUser.firstName, t.createdByUser.lastName].filter(Boolean).join(' ') || t.createdByUser.email) : undefined),
+        // @ts-ignore
+        authorId: t.authorId || t.createdBy || undefined,
       }));
       setTemplates(mapped);
     } finally {
       setLoading(false);
     }
-  }, [templatesInfinite.data]);
+  }, [templatesInfinite.data, debouncedSearch, authorFilter, sortOrder]);
 
   useEffect(() => {
     fetchTemplates();
@@ -270,11 +316,9 @@ export default function TemplatesPage() {
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
-        <h1 className="text-3xl font-bold">
-          Course Templates ({templates.length})
-        </h1>
-        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-3xl font-bold">Course Templates ({templates.length})</h1>
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
               variant={view === "grid" ? "secondary" : "ghost"}
@@ -294,6 +338,36 @@ export default function TemplatesPage() {
             </Button>
           </div>
         </div>
+        <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
+          <div className="relative flex-1 min-w-[220px] max-w-[420px]">
+            <Input placeholder="Search by name or description..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
+          <Select value={authorFilter} onValueChange={setAuthorFilter}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="All Authors" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Authors</SelectItem>
+              {Array.from(new Map(templates.map(t => [String((t as any).authorId || ''), String((t as any).createdByName || (t as any).authorId || '')])).entries())
+                .filter(([id, label]) => id && label)
+                .map(([id, label]) => (
+                  <SelectItem key={id} value={id}>{label}</SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+          <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as any)}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="Sort" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest to Oldest</SelectItem>
+              <SelectItem value="oldest">Oldest to Newest</SelectItem>
+              <SelectItem value="name_asc">Name A → Z</SelectItem>
+              <SelectItem value="name_desc">Name Z → A</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {loading || isLoading ? (
@@ -301,10 +375,19 @@ export default function TemplatesPage() {
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <Library className="w-16 h-16 text-muted-foreground" />
-          <h2 className="text-xl font-semibold mt-4">No Templates Found</h2>
-          <p className="text-muted-foreground mt-2">
-            You can save a course as a template from the courses page.
-          </p>
+          {debouncedSearch?.trim() ? (
+            <>
+              <h2 className="text-xl font-semibold mt-4">No results for "{debouncedSearch}"</h2>
+              <p className="text-muted-foreground mt-2">Try a different keyword or clear filters.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-xl font-semibold mt-4">No Templates Found</h2>
+              <p className="text-muted-foreground mt-2">
+                You can save a course as a template from the courses page.
+              </p>
+            </>
+          )}
         </div>
       ) : view === "grid" ? (
         <TemplatesGrid />
