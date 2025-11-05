@@ -138,8 +138,8 @@ const AssetSection = ({
           >
             <TableCell>
               <Image
-                src={asset.url}
-                alt={asset.name}
+                src={asset?.url}
+                alt={asset?.name}
                 width={40}
                 height={40}
                 className="rounded-md object-cover w-10 h-10"
@@ -150,7 +150,9 @@ const AssetSection = ({
               {/* {asset.source === 'upload' ? 'Current User' : 'N/A'} */}
               current user
             </TableCell>
-            <TableCell>{format(new Date(asset.uploadedAt), "PP")}</TableCell>
+            <TableCell>
+              {asset?.uploadedAt ? asset.uploadedAt : "N/A"}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -219,77 +221,17 @@ export function AssetLibrarySelector({
         const contentType = file.contentType || "";
         return contentType.startsWith("image/");
       });
-      return imageFiles.map(file => ({
+      return imageFiles.map((file) => ({
         ...mapApiFileToAsset(file),
-        uploadedAt: (file as any).uploadedAt ? new Date((file as any).uploadedAt).toISOString() : "", // Ensure uploadedAt is a string
+        uploadedAt: (file as any).uploadedAt
+          ? new Date((file as any).uploadedAt).toISOString()
+          : "", // Ensure uploadedAt is a string
       }));
     } catch (error) {
       console.error("Error mapping files to assets:", error);
       return [];
     }
   }, [infinite.data]);
-  console.log(allImages);
-
-  // const { filteredAssets, uniqueTypes, uniqueUploaders, uniqueTags } =
-  //   useMemo(() => {
-  //     const types = new Set<string>();
-  //     const tags = new Set<string>();
-
-  //     allAssets.forEach((asset) => {
-  //       types.add(asset.type);
-  //       if (asset.tags) asset.tags.forEach((tag) => tags.add(tag));
-  //     });
-
-  //     const filtered = allAssets.filter((asset) => {
-  //       const searchMatch = asset.name
-  //         .toLowerCase()
-  //         .includes(searchQuery.toLowerCase());
-  //       const typeMatch = typeFilter === "all" || asset.type === typeFilter;
-  //       // Uploader filter is mocked as we don't have real user data on assets yet
-  //       const uploaderMatch = uploaderFilter === "all";
-  //       const tagMatch =
-  //         tagFilter === "all" || (asset.tags && asset.tags.includes(tagFilter));
-
-  //       return searchMatch && typeMatch && uploaderMatch && tagMatch;
-  //     });
-
-  //     return {
-  //       filteredAssets: filtered,
-  //       uniqueTypes: Array.from(types),
-  //       // uniqueUploaders: Array.from(uploaders),
-  //       uniqueTags: Array.from(tags),
-  //     };
-  //   }, [allAssets, searchQuery, typeFilter, uploaderFilter, tagFilter]);
-
-  //   const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
-  //   const aiImages = filteredAssets.filter(a => a.source === 'ai');
-  //   const stockImages = filteredAssets.filter(a => a.source === 'stock');
-
-  //   const handleGenerateImage = async () => {
-  //     if (!aiPrompt) return;
-  //     setIsGenerating(true);
-  //     try {
-  //         const result = await generateImage({ prompt: aiPrompt });
-  //         const newAsset: FileAsset = {
-  //             id: `ai_${crypto.randomUUID()}`,
-  //             name: `${aiPrompt.substring(0, 30).replace(/\s/g, '_')}.jpg`,
-  //             type: 'image/jpeg',
-  //             size: Math.floor(Math.random() * (2000000 - 500000) + 500000), // Mock size
-  //             url: result.imageUrl,
-  //             uploadedAt: new Date().toISOString(),
-  //             source: 'ai',
-  //             tags: [aiPrompt.split(' ')[0]],
-  //         };
-  //         setAllAssets(prev => [newAsset, ...prev]);
-  //         setSelectedAsset(newAsset);
-  //         setAiPrompt('');
-  //         toast({ title: "Image Generated!" });
-  //     } catch(e) {
-  //         toast({ variant: 'destructive', title: "Generation Failed" });
-  //     } finally {
-  //         setIsGenerating(false);
-  //     }
-  //   }
 
   return (
     <div className="flex flex-col h-full pt-2">
@@ -405,7 +347,14 @@ export function AssetLibrarySelector({
                         setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
                       />
                     </div>
-                    <AssetSection assets={allImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
+                    <div className="h-40">
+                      <AssetSection
+                        assets={allImages}
+                        onAssetClick={setSelectedAsset}
+                        selectedAssetId={selectedAsset?.id || null}
+                        view={view}
+                      />
+                    </div>
                   </TabsContent>
                   {/* <TabsContent value="stock">
                     <AssetSection assets={stockImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
@@ -474,7 +423,7 @@ export function AssetLibrarySelector({
                 <div className="flex justify-between">
                   <span>Uploaded:</span>{" "}
                   <span className="font-medium text-foreground">
-                    {format(new Date(selectedAsset.uploadedAt), "PP")}
+                   {selectedAsset.uploadedAt ? selectedAsset.uploadedAt : "N/A"}
                   </span>
                 </div>
               </div>
