@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Lesson,
   Block,
@@ -69,6 +69,11 @@ export default function BlockEditor({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showAiConfirm, setShowAiConfirm] = useState(false);
     const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
+    // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
+    const latestBlockRef = useRef<Block>(block);
+    useEffect(() => {
+      latestBlockRef.current = block;
+    }, [block]);
   
     // Strip HTML tags to plain text for non-rich-text blocks
     const htmlToPlainText = (html: string) => {
@@ -426,8 +431,10 @@ export default function BlockEditor({
         console.log("uploaded", uploaded);
         // Keep a preview url locally while storing fileId for payload
         const previewUrl = URL.createObjectURL(file);
+        // Use latest block state to avoid overwriting concurrent edits
+        const latest = latestBlockRef.current;
         // Deep clone content to avoid mutating shared references
-        let newContent = JSON.parse(JSON.stringify(block.content || {}));
+        let newContent = JSON.parse(JSON.stringify(latest.content || {}));
         if (field === "image") {
           newContent.image = {
             ...(newContent.image || {}),
@@ -451,7 +458,7 @@ export default function BlockEditor({
             fileId: uploaded.fileId,
           };
         }
-        onBlockUpdate({ ...block, content: newContent });
+        onBlockUpdate({ ...latest, content: newContent });
         console.log("newContent", newContent);
       } catch (err) {
         console.error("Image upload failed:", err);
@@ -498,8 +505,10 @@ export default function BlockEditor({
       try {
         const uploaded = await uploadFile(file);
         const previewUrl = URL.createObjectURL(file);
+        // Use latest block state to avoid overwriting concurrent edits
+        const latest = latestBlockRef.current;
         // Deep clone content to avoid mutating shared references
-        let newContent = JSON.parse(JSON.stringify(block.content || {}));
+        let newContent = JSON.parse(JSON.stringify(latest.content || {}));
         if (field === "video") {
           newContent.video = {
             ...(newContent.video || {}),
@@ -523,7 +532,7 @@ export default function BlockEditor({
             fileId: uploaded.fileId,
           };
         }
-        onBlockUpdate({ ...block, content: newContent });
+        onBlockUpdate({ ...latest, content: newContent });
       } catch (err) {
         console.error("Video upload failed:", err);
         toast({
