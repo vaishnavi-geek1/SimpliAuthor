@@ -1,5 +1,11 @@
-import { apiGet, apiPost, apiPut, apiDelete, API_BASE_URL } from '@/lib/api-client';
-import { getAuthTokenCookie } from '@/lib/auth';
+import {
+  apiGet,
+  apiPost,
+  apiPut,
+  apiDelete,
+  API_BASE_URL,
+} from "@/lib/api-client";
+import { getAuthTokenCookie } from "@/lib/auth";
 
 export type CourseDto = {
   id: string;
@@ -10,14 +16,14 @@ export type CourseDto = {
 };
 
 export async function listCourses(): Promise<CourseDto[]> {
-  return apiGet<CourseDto[]>('/courses');
+  return apiGet<CourseDto[]>("/courses");
 }
 
 export type ListCoursesParams = {
   page?: number;
   size?: number;
   sortBy?: string;
-  sortDir?: 'asc' | 'desc';
+  sortDir?: "asc" | "desc";
 };
 
 type ListCoursesResponse = {
@@ -28,10 +34,24 @@ type ListCoursesResponse = {
   count?: number;
 };
 
-export async function listCoursesPaged(params: ListCoursesParams = {}): Promise<{ items: CourseDto[]; total?: number; }> {
-  const { page = 0, size = 10, sortBy = 'createdAt', sortDir = 'desc' } = params;
-  const search = new URLSearchParams({ page: String(page), size: String(size), sortBy, sortDir });
-  const wrapper = await apiGet<ListCoursesResponse>(`/courses?${search.toString()}`);
+export async function listCoursesPaged(
+  params: ListCoursesParams = {}
+): Promise<{ items: CourseDto[]; total?: number }> {
+  const {
+    page = 0,
+    size = 10,
+    sortBy = "createdAt",
+    sortDir = "desc",
+  } = params;
+  const search = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+    sortBy,
+    sortDir,
+  });
+  const wrapper = await apiGet<ListCoursesResponse>(
+    `/courses?${search.toString()}`
+  );
   const items = Array.isArray(wrapper?.data) ? wrapper.data : [];
   return { items, total: wrapper?.count };
 }
@@ -45,14 +65,21 @@ type CourseByIdResponse = {
 
 export async function getCourseById(id: string): Promise<CourseDto | null> {
   const wrapper = await apiGet<CourseByIdResponse>(`/courses/${id}`);
-  return (wrapper && (wrapper as any).data) ? (wrapper as any).data as CourseDto : null;
+  return wrapper && (wrapper as any).data
+    ? ((wrapper as any).data as CourseDto)
+    : null;
 }
 
-export async function createCourse(payload: Partial<CourseDto>): Promise<CourseDto> {
-  return apiPost<CourseDto>('/courses', payload);
+export async function createCourse(
+  payload: Partial<CourseDto>
+): Promise<CourseDto> {
+  return apiPost<CourseDto>("/courses", payload);
 }
 
-export async function updateCourse(id: string, payload: Partial<CourseDto>): Promise<CourseDto> {
+export async function updateCourse(
+  id: string,
+  payload: Partial<CourseDto>
+): Promise<CourseDto> {
   // Legacy JSON updater (kept for compatibility if needed)
   return apiPut<CourseDto>(`/courses/${id}`, payload);
 }
@@ -66,19 +93,24 @@ export type UpdateCourseQueryArgs = {
 };
 
 // Preferred: send text fields as query parameters with empty/missing body
-export async function updateCourseWithQuery(args: UpdateCourseQueryArgs): Promise<CourseDto | void> {
+export async function updateCourseWithQuery(
+  args: UpdateCourseQueryArgs
+): Promise<CourseDto | void> {
   const token = getAuthTokenCookie();
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new Error("Not authenticated");
 
   const qs = new URLSearchParams();
-  if (typeof args.title === 'string') qs.set('title', args.title);
-  if (typeof args.description === 'string') qs.set('description', args.description);
-  if (typeof args.status === 'string') qs.set('status', args.status);
-  if (typeof args.language === 'string') qs.set('language', args.language);
+  if (typeof args.title === "string") qs.set("title", args.title);
+  if (typeof args.description === "string")
+    qs.set("description", args.description);
+  if (typeof args.status === "string") qs.set("status", args.status);
+  if (typeof args.language === "string") qs.set("language", args.language);
 
-  const url = `${API_BASE_URL}/api/courses/${args.id}${qs.toString() ? `?${qs.toString()}` : ''}`;
+  const url = `${API_BASE_URL}/api/courses/${args.id}${
+    qs.toString() ? `?${qs.toString()}` : ""
+  }`;
   const res = await fetch(url, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -92,10 +124,11 @@ export async function updateCourseWithQuery(args: UpdateCourseQueryArgs): Promis
   return res.json();
 }
 
-export async function deleteCourse(id: string): Promise<{ success: boolean } | void> {
+export async function deleteCourse(
+  id: string
+): Promise<{ success: boolean } | void> {
   return apiDelete<{ success: boolean }>(`/courses/${id}`);
 }
-
 
 type CloneCourseResponse = {
   success: boolean;
@@ -105,12 +138,21 @@ type CloneCourseResponse = {
 };
 
 export async function cloneCourse(id: string): Promise<CourseDto | void> {
-  const res = await apiPost<CloneCourseResponse | CourseDto>(`/courses/clone/${encodeURIComponent(id)}`, {});
-  return (res as any)?.data ? ((res as any).data as CourseDto) : (res as CourseDto);
+  const res = await apiPost<CloneCourseResponse | CourseDto>(
+    `/courses/clone/${encodeURIComponent(id)}`,
+    {}
+  );
+  return (res as any)?.data
+    ? ((res as any).data as CourseDto)
+    : (res as CourseDto);
 }
 
 // Create Course Template
-export async function createCourseTemplate(payload: { courseId: string; name: string; description: string }): Promise<{ templateId?: string } | void> {
+export async function createCourseTemplate(payload: {
+  courseId: string;
+  name: string;
+  description: string;
+}): Promise<{ templateId?: string } | void> {
   const res = await apiPost<unknown>(`/course-templates`, payload);
   const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
   return templateId ? { templateId } : undefined;
@@ -121,7 +163,7 @@ export type CreateCourseArgs = {
   description?: string;
   language?: string; // e.g., 'en'
   status?: string; // default ACTIVE
-  profileImageFile?: File | null;
+  profileImageFile?: string | null;
 };
 
 export type CreateCourseFromTemplateArgs = {
@@ -129,25 +171,27 @@ export type CreateCourseFromTemplateArgs = {
   description?: string;
   language?: string; // e.g., 'en'
   status?: string; // default ACTIVE
-  profileImageFile?: File | null;
+  profileImageFile?: string | null;
   templateId: string;
 };
 
-export async function createCourseMultipart(args: CreateCourseArgs): Promise<CourseDto | void> {
+export async function createCourseMultipart(
+  args: CreateCourseArgs
+): Promise<CourseDto | void> {
   const token = getAuthTokenCookie();
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new Error("Not authenticated");
 
   const form = new FormData();
-  form.append('title', args.title);
-  form.append('description', args.description ?? '');
-  form.append('language', args.language ?? 'en');
-  form.append('status', args.status ?? 'ACTIVE');
+  form.append("title", args.title);
+  form.append("description", args.description ?? "");
+  form.append("language", args.language ?? "en");
+  form.append("status", args.status ?? "ACTIVE");
   if (args.profileImageFile) {
-    form.append('profileImage', args.profileImageFile);
+    form.append("profileImageFileId", args.profileImageFile);
   }
 
   const res = await fetch(`${API_BASE_URL}/api/courses`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -162,21 +206,23 @@ export async function createCourseMultipart(args: CreateCourseArgs): Promise<Cou
   return res.json();
 }
 
-export async function createCourseFromTemplateMultipart(args: CreateCourseFromTemplateArgs): Promise<CourseDto | void> {
+export async function createCourseFromTemplateMultipart(
+  args: CreateCourseFromTemplateArgs
+): Promise<CourseDto | void> {
   const token = getAuthTokenCookie();
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new Error("Not authenticated");
 
   const form = new FormData();
-  form.append('title', args.title);
-  form.append('description', args.description ?? '');
-  form.append('language', args.language ?? 'en');
-  form.append('templateId', args.templateId);
+  form.append("title", args.title);
+  form.append("description", args.description ?? "");
+  form.append("language", args.language ?? "en");
+  form.append("templateId", args.templateId);
   if (args.profileImageFile) {
-    form.append('profileImage', args.profileImageFile);
+    form.append("profileImageFileId", args.profileImageFile);
   }
 
   const res = await fetch(`${API_BASE_URL}/api/courses/from-template`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -197,25 +243,28 @@ export type UpdateCourseArgs = {
   description?: string;
   language?: string;
   status?: string;
-  profileImageFile?: File | null;
+  profileImageFile?: string | null;
 };
 
-export async function updateCourseMultipart(args: UpdateCourseArgs): Promise<CourseDto | void> {
+export async function updateCourseMultipart(
+  args: UpdateCourseArgs
+): Promise<CourseDto | void> {
   const token = getAuthTokenCookie();
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new Error("Not authenticated");
 
   const form = new FormData();
-  if (typeof args.title === 'string') form.append('title', args.title);
-  if (typeof args.description === 'string') form.append('description', args.description);
-  if (typeof args.language === 'string') form.append('language', args.language);
-  if (typeof args.status === 'string') form.append('status', args.status);
+  if (typeof args.title === "string") form.append("title", args.title);
+  if (typeof args.description === "string")
+    form.append("description", args.description);
+  if (typeof args.language === "string") form.append("language", args.language);
+  if (typeof args.status === "string") form.append("status", args.status);
   if (args.profileImageFile) {
-    form.append('profileImage', args.profileImageFile);
+    form.append("profileImageFileId", args.profileImageFile);
   }
 
   const url = `${API_BASE_URL}/api/courses/${args.id}`;
   const res = await fetch(url, {
-    method: 'PUT',
+    method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -229,4 +278,3 @@ export async function updateCourseMultipart(args: UpdateCourseArgs): Promise<Cou
 
   return res.json();
 }
-

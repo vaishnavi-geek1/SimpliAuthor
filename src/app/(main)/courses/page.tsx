@@ -123,9 +123,6 @@ export default function CoursesPage() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [newCourseTitle, setNewCourseTitle] = useState("");
   const [newCourseDescription, setNewCourseDescription] = useState("");
-  const [newCourseProfileImage, setNewCourseProfileImage] = useState<
-    string | undefined
-  >(undefined);
   const [newCourseLanguage, setNewCourseLanguage] = useState("English");
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
@@ -143,6 +140,10 @@ export default function CoursesPage() {
   const [selectedLanguage, setSelectedLanguage] = useState("all");
   const [selectedCreator, setSelectedCreator] = useState("all");
   const [sortKey, setSortKey] = useState<string>("createdAt:desc");
+  const [NewCourseProfileImage, setNewCourseProfileImage] =
+    useState<string>("");
+  const [NewCourseProfileImageId, setNewCourseProfileImageId] =
+    useState<string>("");
 
   const sortBy = useMemo(() => sortKey.split(":")[0] || "createdAt", [sortKey]);
   const sortDir = useMemo(
@@ -259,63 +260,12 @@ export default function CoursesPage() {
   const openNewCourseSheet = () => {
     setNewCourseTitle("");
     setNewCourseDescription("");
-    setNewCourseProfileImage(undefined);
+    setNewCourseProfileImage("");
     setNewCourseLanguage("English");
     setAiImagePrompt("");
     setSelectedTemplateId("none");
     setIsSheetOpen(true);
     profileImageFileRef.current = null; // Clear file ref when opening sheet
-  };
-
-  const handleAddCourse = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // 1. Title Existence Validation (Existing)
-    if (newCourseTitle.trim() === "" || !user) {
-      toast({ variant: "destructive", title: "Title is required" });
-      return;
-    }
-
-    // 2. Title Max Length Validation (NEW)
-    if (newCourseTitle.length > MAX_TITLE_LENGTH) {
-      toast({
-        variant: "destructive",
-        title: "Title is too long",
-        description: `Course title cannot exceed ${MAX_TITLE_LENGTH} characters.`,
-      });
-      return;
-    }
-
-    // 3. Image File Validation (Existing)
-    if (
-      profileImageFileRef.current &&
-      !isImageFile(profileImageFileRef.current)
-    ) {
-      toast({
-        variant: "destructive",
-        title: "Invalid File",
-        description: "The selected file is not a supported image format.",
-      });
-      return;
-    }
-
-    try {
-      await createCourseMultipartMutation.mutateAsync({
-        title: newCourseTitle,
-        description: newCourseDescription,
-        language: newCourseLanguage === "English" ? "en" : newCourseLanguage,
-        status: "ACTIVE",
-        profileImageFile: profileImageFileRef.current,
-      });
-      toast({
-        title: "Course Created",
-        description: `"${newCourseTitle}" has been created.`,
-      });
-    } finally {
-      infinite.refetch();
-      setIsSheetOpen(false);
-      profileImageFileRef.current = null;
-    }
   };
 
   const confirmDeleteCourse = (course: Course) => {
@@ -445,7 +395,7 @@ export default function CoursesPage() {
 
     // Clear previous references/previews if no file is selected or if file is invalid
     profileImageFileRef.current = null;
-    setNewCourseProfileImage(undefined);
+    setNewCourseProfileImage("");
 
     if (file) {
       // 1. Validation Check
@@ -1092,6 +1042,8 @@ export default function CoursesPage() {
         onOpenChange={() => setIsSheetOpen(false)}
         onCourseCreated={() => infinite.refetch()}
         setIsAssetLibraryOpen={() => setOpenImageLibrayModal(true)}
+        newCourseAssetURL={NewCourseProfileImage}
+        newCourseAssetId={NewCourseProfileImageId}
       />
 
       <AlertDialog
@@ -1140,6 +1092,8 @@ export default function CoursesPage() {
         <ImageLibrary
           isAssetLibraryOpen={openImageLibrayModal}
           setIsAssetLibraryOpen={setOpenImageLibrayModal}
+          setNewCourseAssetURL={setNewCourseProfileImage}
+          setNewCourseAssetId={setNewCourseProfileImageId}
         />
       )}
     </div>
