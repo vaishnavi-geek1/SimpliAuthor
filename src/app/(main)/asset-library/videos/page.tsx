@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { VideoDetailsSlider, UploadVideoSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/hooks/use-files';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
@@ -51,13 +51,51 @@ export default function VideosPage() {
         return debounced;
     }
 
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+
+    // Active users for uploader dropdown and mapping
+    const activeUsersQuery = useActiveUsers();
+    const uploaderNameToIdMap = useMemo(() => {
+        const map: Record<string, string> = {};
+        const users = activeUsersQuery.data?.data || [];
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            const id = u.email || u.id || u.userId || '';
+            if (display && id) map[display] = id;
+        });
+        return map;
+    }, [activeUsersQuery.data]);
+
+    // Build filters object - only include defined values
+    const filters = useMemo(() => {
+        const filterObj: {
+            contentTypeDetail?: string;
+            uploader?: string;
+            name?: string;
+            tag?: string;
+        } = {};
+        
+        if (fileTypeFilter !== 'all' && fileTypeFilter) {
+            filterObj.contentTypeDetail = fileTypeFilter;
+        }
+        if (uploaderFilter !== 'all' && uploaderFilter) {
+            filterObj.uploader = uploaderNameToIdMap[uploaderFilter] || uploaderFilter;
+        }
+        if (debouncedSearchQuery && debouncedSearchQuery.trim()) {
+            filterObj.name = debouncedSearchQuery.trim();
+        }
+        if (debouncedTagFilter && debouncedTagFilter.trim()) {
+            filterObj.tag = debouncedTagFilter.trim();
+        }
+        
+        // Return undefined if no filters are applied, otherwise return the filter object
+        return Object.keys(filterObj).length > 0 ? filterObj : undefined;
+    }, [fileTypeFilter, uploaderFilter, debouncedSearchQuery, debouncedTagFilter, uploaderNameToIdMap]);
+
     // useFilesInfinite does API/server-side filtering with all filters applied:
-    const infinite = useFilesInfinite(10, 'video', {
-        contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
-        name: searchQuery || undefined,
-        tag: tagFilter.trim() || undefined
-    });
+    const infinite = useFilesInfinite(10, 'video', filters);
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     const updateFileMutation = useUpdateFile();
@@ -89,27 +127,22 @@ export default function VideosPage() {
     const [isVideoSliderOpen, setIsVideoSliderOpen] = useState(false);
     const [isUploadVideoSheetOpen, setIsUploadVideoSheetOpen] = useState(false);
 
-    // Now only filter in-memory (instant search)
-    const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
-        const types = new Set<string>();
-        const uploaders = new Set<string>();
-        allVideos.forEach(asset => {
-            types.add(asset.type);
-            uploaders.add(asset.uploadedBy);
+    // Get content types from API with pattern=video
+    const contentTypesQuery = useContentTypes('video');
+    const uniqueTypes = contentTypesQuery.data?.data || [];
+    
+    // Extract unique uploaders from active users for dropdown
+    const uniqueUploaders = useMemo(() => {
+        const users = activeUsersQuery.data?.data || [];
+        const set = new Set<string>();
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            if (display) set.add(display);
         });
-        const filtered = allVideos.filter(asset => {
-            const searchMatch = asset.name.toLowerCase().includes(searchQuery.toLowerCase());
-            const typeMatch = fileTypeFilter === 'all' || asset.type === fileTypeFilter;
-            const uploaderMatch = uploaderFilter === 'all' || asset.uploadedBy === uploaderFilter;
-            const tagMatch = tagFilter.trim() === '' || asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim()));
-            return searchMatch && typeMatch && uploaderMatch && tagMatch;
-        });
-        return {
-            filteredAssets: filtered,
-            uniqueTypes: Array.from(types),
-            uniqueUploaders: Array.from(uploaders),
-        };
-    }, [allVideos, searchQuery, fileTypeFilter, uploaderFilter, tagFilter]);
+        return Array.from(set);
+    }, [activeUsersQuery.data]);
+    const filteredAssets = allVideos; // already filtered by API
 
     const fileDetails = useFileDetails();
 
@@ -317,9 +350,9 @@ export default function VideosPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
@@ -328,9 +361,9 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -492,9 +525,9 @@ export default function VideosPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
@@ -503,9 +536,9 @@ export default function VideosPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[150px]">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Uploaders</SelectItem>

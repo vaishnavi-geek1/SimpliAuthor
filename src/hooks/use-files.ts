@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, UseQueryResult, UseMutationResult } from "@tanstack/react-query";
-import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse, FilesQueryFilters, updateFile, UpdateFileRequest } from "@/store/feature/api/files";
+import { getFiles, deleteFile, downloadFile, getFileDetails, FilesListResponse, FileDetailsResponse, FilesQueryFilters, updateFile, UpdateFileRequest, getContentTypes, ContentTypeResponse } from "@/store/feature/api/files";
+import { getActiveUsers, ActiveUsersResponse } from "@/store/feature/api/users";
 
 export function useFiles(page: number = 1, size: number = 10, contentType?: string, filters?: FilesQueryFilters): UseQueryResult<FilesListResponse, Error> {
   return useQuery({
@@ -72,5 +73,27 @@ export function useUpdateFile(): UseMutationResult<void, Error, UpdateFileReques
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["files"] });
     },
+  });
+}
+
+export function useContentTypes(pattern?: string): UseQueryResult<ContentTypeResponse, Error> {
+  return useQuery({
+    queryKey: ["contentTypes", pattern],
+    queryFn: () => getContentTypes(pattern),
+    staleTime: 30 * 60 * 1000, // 30 minutes - content types don't change often
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
+  });
+}
+
+export function useActiveUsers(): UseQueryResult<ActiveUsersResponse, Error> {
+  return useQuery({
+    queryKey: ["activeUsers"],
+    queryFn: () => getActiveUsers(),
+    staleTime: 5 * 60 * 1000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: "always",
   });
 }

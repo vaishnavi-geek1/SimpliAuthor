@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useDownloadFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useDownloadFile, useActiveUsers } from '@/hooks/use-files';
 
 export default function FilesPage() {
     const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
@@ -43,13 +43,27 @@ export default function FilesPage() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const { toast } = useToast();
 
+    // Active users for uploader dropdown and mapping
+    const activeUsersQuery = useActiveUsers();
+    const uploaderNameToIdMap = useMemo(() => {
+        const map: Record<string, string> = {};
+        const users = activeUsersQuery.data?.data || [];
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            const id = u.email || u.id || u.userId || '';
+            if (display && id) map[display] = id;
+        });
+        return map;
+    }, [activeUsersQuery.data]);
+
     // Use API-side filtering for all filters
     const infinite = useFilesInfinite(
         10, // page size
         undefined,
         {
             contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-            uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
+            uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
             name: searchQuery || undefined,
             tag: tagFilter.trim() || undefined
         }
@@ -83,16 +97,25 @@ export default function FilesPage() {
             return [];
         }
     }, [infinite.data]);
-    // Extract unique types/uploaders for dropdowns (from current API result)
+    // Extract unique types for dropdown (from current API result)
     const types = new Set<string>();
-    const uploaders = new Set<string>();
     allFiles.forEach(asset => {
         types.add(asset.type);
-        uploaders.add(asset.uploadedBy);
     });
-    const filteredFiles = allFiles; // already API filtered
     const uniqueTypes = Array.from(types);
-    const uniqueUploaders = Array.from(uploaders);
+    
+    // Uploader list from active users API
+    const uniqueUploaders = useMemo(() => {
+        const users = activeUsersQuery.data?.data || [];
+        const set = new Set<string>();
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            if (display) set.add(display);
+        });
+        return Array.from(set);
+    }, [activeUsersQuery.data]);
+    const filteredFiles = allFiles; // already API filtered
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
         infinite.refetch();
@@ -234,9 +257,9 @@ export default function FilesPage() {
                             ))}
                         </SelectContent>
                     </Select>
-                    <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                    <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                         <SelectTrigger className="w-full">
-                            <SelectValue placeholder="All Uploaders" />
+                            <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">All Uploaders</SelectItem>

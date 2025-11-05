@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/hooks/use-files';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
@@ -47,12 +47,29 @@ export default function ImagesPage() {
         return debounced;
     }
 
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+
+    // Active users for uploader dropdown and mapping
+    const activeUsersQuery = useActiveUsers();
+    const uploaderNameToIdMap = useMemo(() => {
+        const map: Record<string, string> = {};
+        const users = activeUsersQuery.data?.data || [];
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            const id = u.email || u.id || u.userId || '';
+            if (display && id) map[display] = id;
+        });
+        return map;
+    }, [activeUsersQuery.data]);
+
     // Use API-side filtering for all filters
     const infinite = useFilesInfinite(10, 'image', {
         contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
-        name: searchQuery || undefined,
-        tag: tagFilter.trim() || undefined
+        uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
+        name: debouncedSearchQuery || undefined,
+        tag: debouncedTagFilter.trim() || undefined
     });
     
     // allImages should be all images from current API page(s), already filtered by the server
@@ -70,16 +87,22 @@ export default function ImagesPage() {
         }
     }, [infinite.data]);
 
-    // Remove client-only filtering; uniqueTypes/uniqueUploaders are still extracted from allImages for the current page(s)
-    const types = new Set<string>();
-    const uploaders = new Set<string>();
-    allImages.forEach(asset => {
-        types.add(asset.type);
-        uploaders.add(asset.uploadedBy);
-    });
+    // Get content types from API with pattern=image
+    const contentTypesQuery = useContentTypes('image');
+    const uniqueTypes = contentTypesQuery.data?.data || [];
+    
+    // Extract unique uploaders from active users for dropdown
+    const uniqueUploaders = useMemo(() => {
+        const users = activeUsersQuery.data?.data || [];
+        const set = new Set<string>();
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            if (display) set.add(display);
+        });
+        return Array.from(set);
+    }, [activeUsersQuery.data]);
     const filteredAssets = allImages; // already filtered by API
-    const uniqueTypes = Array.from(types);
-    const uniqueUploaders = Array.from(uploaders);
 
     // Loader (infinite.isLoading) only shows for page API fetches, not for filters/search.
     const isLoadingAll = infinite.isLoading;
@@ -259,9 +282,9 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
@@ -270,9 +293,9 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -395,9 +418,9 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
@@ -406,9 +429,9 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -523,9 +546,9 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
@@ -534,9 +557,9 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[150px]">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">All Uploaders</SelectItem>
