@@ -105,6 +105,7 @@ import {
 import { useExportCourse } from "@/hooks/use-scorm";
 import { ScormVersion } from "@/store/feature/api/scorm";
 import CreateCourses from "./_components/CreateCourses";
+import ImageLibrary from "./_components/ImageLibrary";
 
 type ViewType = "grid" | "table";
 
@@ -128,6 +129,7 @@ export default function CoursesPage() {
   const [newCourseLanguage, setNewCourseLanguage] = useState("English");
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
+  const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const router = useRouter();
   const { toast } = useToast();
@@ -324,23 +326,22 @@ export default function CoursesPage() {
   const handleDeleteCourse = async () => {
     if (!courseToDelete) return;
     try {
-    await deleteCourseMutation.mutateAsync(courseToDelete.id);
-    toast({
-      title: "Course Deleted",
-      description: `"${courseToDelete.title}" has been permanently deleted.`,
-    });
-    setCourseToDelete(null);
-    setDeleteConfirmationInput("");
-    infinite.refetch();
-  } 
-  catch (e: any) {
-    console.error("Course deletion failed:", e);
-    toast({
-      variant: "destructive",
-      title: "Delete Failed",
-      description: e?.message || "Unable to delete the course.",
-    });
-  }
+      await deleteCourseMutation.mutateAsync(courseToDelete.id);
+      toast({
+        title: "Course Deleted",
+        description: `"${courseToDelete.title}" has been permanently deleted.`,
+      });
+      setCourseToDelete(null);
+      setDeleteConfirmationInput("");
+      infinite.refetch();
+    } catch (e: any) {
+      console.error("Course deletion failed:", e);
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: e?.message || "Unable to delete the course.",
+      });
+    }
   };
 
   const handleExport = async (
@@ -707,7 +708,7 @@ export default function CoursesPage() {
                 )}
                 {course.updatedByName && course.updatedAt && (
                   <div className="flex items-center gap-2">
-                    <Edit  />
+                    <Edit />
                     <span>
                       Modified by {course.updatedByName || "Not Provided"}{" "}
                       {formatDistanceToNow(
@@ -1090,6 +1091,7 @@ export default function CoursesPage() {
         open={isSheetOpen}
         onOpenChange={() => setIsSheetOpen(false)}
         onCourseCreated={() => infinite.refetch()}
+        setIsAssetLibraryOpen={() => setOpenImageLibrayModal(true)}
       />
 
       <AlertDialog
@@ -1133,6 +1135,13 @@ export default function CoursesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {openImageLibrayModal && (
+        <ImageLibrary
+          isAssetLibraryOpen={openImageLibrayModal}
+          setIsAssetLibraryOpen={setOpenImageLibrayModal}
+        />
+      )}
     </div>
   );
 }
