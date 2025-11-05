@@ -20,7 +20,7 @@ import {
 import { FileAsset } from "@/types/course";
 import { Skeleton } from "../ui/skeleton";
 import { cn, formatBytes } from "@/lib/utils";
-import { ScrollArea } from "../ui/scroll-area";
+// Using native scroll container instead of Radix ScrollArea
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -192,7 +192,7 @@ const UploadImageDropdown = ({
 export function AssetLibrarySelector({
   onSelectImage,
 }: AssetLibrarySelectorProps) {
-  const [loading, setLoading] = useState(false);
+  // loading is derived from the infinite hook
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAsset, setSelectedAsset] = useState<FileAsset | null>(null);
   const [view, setView] = useState<ViewType>("grid");
@@ -241,8 +241,10 @@ export function AssetLibrarySelector({
         ? uploaderNameToIdMap[uploaderFilter]
         : undefined,
     name: searchQuery.trim() || undefined,
-    tag: tagFilter !== "all" ? tagFilter.trim() : undefined,
+    tag: tagFilter.trim() || undefined,
   });
+
+  const loading = infinite.isLoading;
 
   const refetch = () => infinite.refetch();
 
@@ -254,36 +256,26 @@ export function AssetLibrarySelector({
     infinite.refetch();
   }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
 
-  // Infinite scroll hook
-  // const infinite = useFilesInfinite(10, "image", {});
-  const loaderRef = useRef<HTMLDivElement | null>(null);
+  // Scroll-based pagination: observe ScrollArea scroll position and fetch next page when near bottom
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
-  // Intersection Observer for scroll pagination
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries[0].isIntersecting &&
-          infinite.hasNextPage &&
-          !infinite.isFetchingNextPage
-        ) {
-          infinite.fetchNextPage();
-        }
-      },
-      { threshold: 1 }
-    );
-
-    const currentRef = loaderRef.current;
-    if (currentRef) observer.observe(currentRef);
-
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-    };
-  }, [
-    infinite.hasNextPage,
-    infinite.isFetchingNextPage,
-    infinite.fetchNextPage,
-  ]);
+  const handleScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const target = e.currentTarget;
+      // distance from bottom
+      const distanceFromBottom =
+        target.scrollHeight - target.scrollTop - target.clientHeight;
+      const THRESHOLD = 300; // px before bottom to trigger load
+      if (
+        distanceFromBottom <= THRESHOLD &&
+        infinite.hasNextPage &&
+        !infinite.isFetchingNextPage
+      ) {
+        infinite.fetchNextPage();
+      }
+    },
+    [infinite]
+  );
 
   const allImages = useMemo(() => {
     const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
@@ -411,46 +403,51 @@ export function AssetLibrarySelector({
                 </div>
               </div>
             </div>
+            <div className="h-[45vh]">
+              <div
+                ref={scrollAreaRef}
+                onScroll={handleScroll}
+                className="flex-1 mt-4 pr-4 overflow-y-auto h-full"
+              >
+                {loading ? (
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <Skeleton key={i} className="aspect-square" />
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <TabsContent value="uploaded">
+                      <div className="flex justify-end mb-4">
+                        <UploadImageDropdown
+                          setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
+                        />
+                      </div>
+                      <div>
+                        <AssetSection
+                          assets={allImages}
+                          onAssetClick={setSelectedAsset}
+                          selectedAssetId={selectedAsset?.id || null}
+                          view={view}
+                        />
+                      </div>
+                      {/* Infinite Scroll Loader */}
+                      <div className="flex justify-center py-6">
+                        {infinite.isFetchingNextPage && (
+                          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                        )}
+                      </div>
 
-            <ScrollArea className="flex-1 mt-4 pr-4 h-full overflow-y-auto">
-              {loading ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <Skeleton key={i} className="aspect-square" />
-                  ))}
-                </div>
-              ) : (
-                <>
-                  <TabsContent value="uploaded">
-                    <div className="flex justify-end mb-4">
-                      <UploadImageDropdown
-                        setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
-                      />
-                    </div>
-                    <div>
-                      <AssetSection
-                        assets={allImages}
-                        onAssetClick={setSelectedAsset}
-                        selectedAssetId={selectedAsset?.id || null}
-                        view={view}
-                      />
-                    </div>
-                    {/* Infinite Scroll Loader */}
-                    <div ref={loaderRef} className="flex justify-center py-6">
-                      {infinite.isFetchingNextPage && (
-                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                      {!infinite.hasNextPage && (
+                        <p className="text-center text-sm text-muted-foreground py-4">
+                          No more images to load
+                        </p>
                       )}
-                    </div>
-
-                    {!infinite.hasNextPage && (
-                      <p className="text-center text-sm text-muted-foreground py-4">
-                        No more images to load
-                      </p>
-                    )}
-                  </TabsContent>
-                </>
-              )}
-            </ScrollArea>
+                    </TabsContent>
+                  </>
+                )}
+              </div>
+            </div>
           </Tabs>
         </div>
         <div className="hidden md:block col-span-1 bg-muted/50 rounded-lg p-4 h-full overflow-y-auto">
