@@ -1457,7 +1457,16 @@ export function UserManagement({
                 >
                   Cancel
                 </Button>
-                <Button type="submit">Save</Button>
+                <Button type="submit" disabled={addForm.formState.isSubmitting}>
+                  {addForm.formState.isSubmitting ? (
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                    Saving...
+                  </div>
+                  ) : (
+                  "Save"
+                  )}
+                </Button>
               </SheetFooter>
             </form>
           </Form>
