@@ -42,6 +42,35 @@ export function useFilesInfinite(size: number = 10, contentType?: string, filter
   });
 }
 
+export function useFileInfinite(size: number = 10, contentType?: string, filters?: FilesQueryFilters) {
+  return useInfiniteQuery({
+    queryKey: ["files", "infinite", { size, contentType, filters }],
+    queryFn: async ({ pageParam = 0 }) => {
+      const page = Number(pageParam) || 0;
+      const response = await getFiles(page, size, contentType, filters);
+
+      const data = response?.data;
+      const totalPages = data?.totalPages ?? 0;
+      const hasNext = totalPages > 0 ? page < totalPages - 1 : false;
+
+      return {
+        items: data?.files || [],
+        hasNext,
+        currentPage: page,
+        totalPages,
+      };
+    },
+    getNextPageParam: (lastPage) => {
+      if (lastPage.hasNext) {
+        return lastPage.currentPage + 1;
+      }
+      return undefined;
+    },
+    initialPageParam: 0,
+  });
+}
+
+
 export function useDeleteFile(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient();
   

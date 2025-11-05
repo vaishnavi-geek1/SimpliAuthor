@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +61,7 @@ const createCourseSchema = z.object({
       `Description cannot exceed ${MAX_DESC_LENGTH} characters.`
     ),
   templateId: z.string().optional(),
+  
 });
 
 type CreateCourseForm = z.infer<typeof createCourseSchema>;
@@ -70,14 +71,16 @@ export default function CreateCourses({
   onOpenChange,
   onCourseCreated,
   setIsAssetLibraryOpen,
+  newCourseAssetURL,
+  newCourseAssetId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCourseCreated?: () => void;
   setIsAssetLibraryOpen?: (open: boolean) => void;
+  newCourseAssetURL?: string;
+  newCourseAssetId?: string;
 }) {
-  const imageInputRef = useRef<HTMLInputElement>(null);
-  const profileImageFileRef = useRef<File | null>(null);
   const [newCourseProfileImage, setNewCourseProfileImage] = useState<
     string | undefined
   >(undefined);
@@ -107,37 +110,37 @@ export default function CreateCourses({
   const description = watch("description");
   const templateId = watch("templateId");
 
-  // File validation utility
-  const isImageFile = (file: File): boolean => {
-    const extension = file.name.split(".").pop()?.toLowerCase();
-    // Only allow png, jpg, jpeg
-    if (["png", "jpg", "jpeg"].includes(extension || "")) return true;
-    // Also allow by mime when available
-    return ["image/png", "image/jpeg"].includes(file.type);
-  };
+  // // File validation utility
+  // const isImageFile = (file: File): boolean => {
+  //   const extension = file.name.split(".").pop()?.toLowerCase();
+  //   // Only allow png, jpg, jpeg
+  //   if (["png", "jpg", "jpeg"].includes(extension || "")) return true;
+  //   // Also allow by mime when available
+  //   return ["image/png", "image/jpeg"].includes(file.type);
+  // };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    profileImageFileRef.current = null;
-    setNewCourseProfileImage(undefined);
-    if (file) {
-      if (!isImageFile(file)) {
-        toast({
-          variant: "destructive",
-          title: "Invalid File Type",
-          description: "Please upload a supported image file (JPG, JPEG, PNG).",
-        });
-        e.target.value = "";
-        return;
-      }
-      profileImageFileRef.current = file;
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setNewCourseProfileImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0];
+  //   profileImageFileRef.current = null;
+  //   setNewCourseProfileImage(undefined);
+  //   if (file) {
+  //     if (!isImageFile(file)) {
+  //       toast({
+  //         variant: "destructive",
+  //         title: "Invalid File Type",
+  //         description: "Please upload a supported image file (JPG, JPEG, PNG).",
+  //       });
+  //       e.target.value = "";
+  //       return;
+  //     }
+  //     profileImageFileRef.current = file;
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //       setNewCourseProfileImage(reader.result as string);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   // Placeholder for AI image generation
   const handleGenerateImage = async () => {
@@ -149,25 +152,13 @@ export default function CreateCourses({
   };
 
   const onSubmit = async (data: CreateCourseForm) => {
-    if (
-      profileImageFileRef.current &&
-      !isImageFile(profileImageFileRef.current)
-    ) {
-      toast({
-        variant: "destructive",
-        title: "Invalid File",
-        description: "Only JPG, JPEG, or PNG images are supported.",
-      });
-      return;
-    }
     try {
       const basePayload = {
         title: data.title,
         description: data.description,
         language: "en",
-        ...(profileImageFileRef.current
-          ? { profileImageFile: profileImageFileRef.current }
-          : {}),
+        profileImageFile: newCourseAssetId || " ",
+        // ...(profileImageFileRef.current ? { profileImageFile: profileImageFileRef.current } : {}),
       };
 
       // Check if a template is selected
@@ -197,7 +188,6 @@ export default function CreateCourses({
       onOpenChange(false);
       reset();
       setNewCourseProfileImage(undefined);
-      profileImageFileRef.current = null;
     } catch (err: any) {
       // Try to parse error message from API error
       let errorMsg = "Unable to create course.";
@@ -225,6 +215,12 @@ export default function CreateCourses({
       });
     }
   };
+
+  useEffect(() => {
+    if (newCourseAssetURL) {
+      setNewCourseProfileImage(newCourseAssetURL);
+    }
+  }, [newCourseAssetURL, newCourseAssetId]);
 
   return (
     <Sheet
@@ -352,17 +348,6 @@ export default function CreateCourses({
                   </TooltipProvider>
                 </TabsList>
                 <TabsContent value="upload" className="pt-2">
-                  {/* <Button type="button" variant="outline" className="w-full" onClick={() => imageInputRef.current?.click()}>
-                    <UploadCloud className="mr-2 h-4 w-4" />
-                    Upload Image
-                  </Button>
-                  <Input
-                    ref={imageInputRef}
-                    type="file"
-                    className="hidden"
-                    accept="image/png, image/jpeg, image/jpg"
-                    onChange={handleImageUpload}
-                  /> */}
                   <Button
                     type="button"
                     variant="outline"
@@ -372,9 +357,6 @@ export default function CreateCourses({
                     <Library className="mr-2 h-4 w-4" />
                     Choose from Library
                   </Button>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Supported formats: JPG, JPEG, PNG
-                  </p>
                 </TabsContent>
                 <TabsContent value="generate" className="pt-2 space-y-2">
                   <Input

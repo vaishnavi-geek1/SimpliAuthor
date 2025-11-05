@@ -49,12 +49,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "../ui/separator";
 import { Label } from "../ui/label";
-import { useFilesInfinite } from "@/hooks/use-files";
+import { useFileInfinite, useFilesInfinite } from "@/hooks/use-files";
 import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
 import { UploadImageSheet } from "@/app/(main)/asset-library/components";
 
 interface AssetLibrarySelectorProps {
-  onSelectImage: (imageUrl: string) => void;
+  onSelectImage: (image: FileAsset) => void;
 }
 
 type ViewType = "grid" | "table";
@@ -192,16 +192,13 @@ export function AssetLibrarySelector({
   const [selectedAsset, setSelectedAsset] = useState<FileAsset | null>(null);
   const [view, setView] = useState<ViewType>("grid");
 
-  // const [aiPrompt, setAiPrompt] = useState("");
-  // const [isGenerating, setIsGenerating] = useState(false);
-
   const [typeFilter, setTypeFilter] = useState("all");
   const [uploaderFilter, setUploaderFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("all");
 
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
 
-  const infinite = useFilesInfinite(10, "image", {
+  const infinite = useFileInfinite(10, "image", {
     //   contentTypeDetail: fileTypeFilter !== "all" ? fileTypeFilter : undefined,
     // uploader: "all",
     // name: searchQuery || undefined,
@@ -213,6 +210,37 @@ export function AssetLibrarySelector({
   const handleSaveGeneratedAsset = (asset: Asset) => {
     refetch();
   };
+
+  // Infinite scroll hook
+  // const infinite = useFilesInfinite(10, "image", {});
+  const loaderRef = useRef<HTMLDivElement | null>(null);
+
+  // Intersection Observer for scroll pagination
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0].isIntersecting &&
+          infinite.hasNextPage &&
+          !infinite.isFetchingNextPage
+        ) {
+          infinite.fetchNextPage();
+        }
+      },
+      { threshold: 1 }
+    );
+
+    const currentRef = loaderRef.current;
+    if (currentRef) observer.observe(currentRef);
+
+    return () => {
+      if (currentRef) observer.unobserve(currentRef);
+    };
+  }, [
+    infinite.hasNextPage,
+    infinite.isFetchingNextPage,
+    infinite.fetchNextPage,
+  ]);
 
   const allImages = useMemo(() => {
     const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
@@ -340,7 +368,7 @@ export function AssetLibrarySelector({
                   ))}
                 </div>
               ) : (
-                <>
+                <ScrollArea className="flex-1 mt-4 pr-4">
                   <TabsContent value="uploaded">
                     <div className="flex justify-end mb-4">
                       <UploadImageDropdown
@@ -355,36 +383,20 @@ export function AssetLibrarySelector({
                         view={view}
                       />
                     </div>
-                  </TabsContent>
-                  {/* <TabsContent value="stock">
-                    <AssetSection assets={stockImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
-                  </TabsContent> */}
-                  {/* <TabsContent value="ai">
-                    <div className="p-4 border rounded-lg mb-6 bg-muted/50">
-                      <Label htmlFor="ai-prompt" className="font-semibold">
-                        Generate a new image
-                      </Label>
-                      <div className="flex gap-2 mt-2">
-                        <Textarea
-                          id="ai-prompt"
-                          value={aiPrompt}
-                          onChange={(e) => setAiPrompt(e.target.value)}
-                          placeholder='e.g., "A photorealistic cat wearing a wizard hat"'
-                          rows={1}
-                        />
-                        <Button disabled={isGenerating}>
-                          {isGenerating ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          ) : (
-                            <Sparkles className="mr-2 h-4 w-4" />
-                          )}
-                          Generate
-                        </Button>
-                      </div>
+                    {/* Infinite Scroll Loader */}
+                    <div ref={loaderRef} className="flex justify-center py-6">
+                      {infinite.isFetchingNextPage && (
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                      )}
                     </div>
-                    <AssetSection assets={aiImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
-                  </TabsContent> */}
-                </>
+
+                    {!infinite.hasNextPage && (
+                      <p className="text-center text-sm text-muted-foreground py-4">
+                        No more images to load
+                      </p>
+                    )}
+                  </TabsContent>
+                </ScrollArea>
               )}
             </ScrollArea>
           </Tabs>
@@ -418,12 +430,12 @@ export function AssetLibrarySelector({
                     {formatBytes(selectedAsset.size)}
                   </span>
                 </div>
-                {/* <div className="flex justify-between"><span>Dimensions:</span> <span className="font-medium text-foreground">{selectedAsset.dimensions ? `${selectedAsset.dimensions.width} x ${selectedAsset.dimensions.height}` : 'N/A'}</span></div>
-                             <div className="flex justify-between"><span>Source:</span> <span className="font-medium text-foreground capitalize">{selectedAsset.source}</span></div> */}
                 <div className="flex justify-between">
                   <span>Uploaded:</span>{" "}
                   <span className="font-medium text-foreground">
-                   {selectedAsset.uploadedAt ? selectedAsset.uploadedAt : "N/A"}
+                    {selectedAsset.uploadedAt
+                      ? selectedAsset.uploadedAt
+                      : "N/A"}
                   </span>
                 </div>
               </div>
@@ -455,7 +467,10 @@ export function AssetLibrarySelector({
       </div>
       <div className="mt-4 flex-shrink-0 flex justify-end">
         <Button
-          onClick={() => selectedAsset && onSelectImage(selectedAsset.url)}
+          onClick={() => {
+            console.log(selectedAsset);
+            selectedAsset && onSelectImage(selectedAsset);
+          }}
           disabled={!selectedAsset}
         >
           Insert Image

@@ -12,20 +12,16 @@ import {
 interface ImageLibraryProps {
   isAssetLibraryOpen: boolean;
   setIsAssetLibraryOpen: (open: boolean) => void;
+  setNewCourseAssetURL: (url: string) => void;
+  setNewCourseAssetId: (id: string) => void;
 }
 
 export default function ImageLibrary({
   isAssetLibraryOpen,
   setIsAssetLibraryOpen,
+  setNewCourseAssetURL,
+  setNewCourseAssetId,
 }: ImageLibraryProps) {
-  const setNewCourseProfileImage = (imageUrl: string) => {
-    if (!imageUrl) return;
-    // This function should be passed as a prop from the parent component
-    console.warn(
-      "setNewCourseProfileImage should be implemented by parent component"
-    );
-  };
-
   return (
     <Dialog open={isAssetLibraryOpen} onOpenChange={setIsAssetLibraryOpen}>
       <DialogContent className="max-w-6xl h-[90vh]">
@@ -34,8 +30,9 @@ export default function ImageLibrary({
         </DialogHeader>
         <div className="h-full overflow-hidden">
           <AssetLibrarySelector
-            onSelectImage={(imageUrl) => {
-              setNewCourseProfileImage(imageUrl);
+            onSelectImage={(image) => {
+              setNewCourseAssetURL(image?.url || "");
+              setNewCourseAssetId(image?.id || "");
               setIsAssetLibraryOpen(false);
             }}
           />
