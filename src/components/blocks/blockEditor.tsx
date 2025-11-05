@@ -1811,6 +1811,7 @@ export default function BlockEditor({
           setIsAssetLibraryOpen={setOpenImageLibrayModal}
           setNewCourseAssetURL={setNewAssetImage}
           setNewCourseAssetId={setNewAssetImageId}
+          type="image"
         />
       )}
     </div>

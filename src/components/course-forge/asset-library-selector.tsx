@@ -60,6 +60,7 @@ import { UploadImageSheet } from "@/app/(main)/asset-library/components";
 
 interface AssetLibrarySelectorProps {
   onSelectImage: (image: FileAsset) => void;
+  type?: "image" | "video" | "document";
 }
 
 type ViewType = "grid" | "table";
@@ -79,8 +80,8 @@ const AssetSection = ({
     return (
       <div className="text-center py-12 text-muted-foreground">
         <FolderOpen className="mx-auto h-12 w-12" />
-        <h3 className="mt-4 text-lg font-semibold">No Images Found</h3>
-        <p className="mt-1 text-sm">There are no images in this category.</p>
+        <h3 className="mt-4 text-lg font-semibold">No assets found</h3>
+        <p className="mt-1 text-sm">There are no items in this category.</p>
       </div>
     );
   }
@@ -98,12 +99,33 @@ const AssetSection = ({
             onClick={() => onAssetClick(asset)}
           >
             <div className="relative aspect-square">
-              <Image
+              {/* <Image
                 src={asset.url}
                 alt={asset.name}
                 fill
                 className="object-cover"
-              />
+              /> */}
+              {asset.type?.startsWith?.("image/") ? (
+                <Image
+                  src={asset.url}
+                  alt={asset.name}
+                  fill
+                  className="object-cover"
+                />
+              ) : asset.type?.startsWith?.("video/") ? (
+                <video
+                  src={asset.url}
+                  className="object-cover w-full h-full"
+                  muted
+                  playsInline
+                  loop
+                />
+              ) : (
+                // fallback: show image if available else name placeholder
+                <div className="flex items-center justify-center h-full">
+                  <Sparkles className="h-8 w-8 text-muted-foreground" />
+                </div>
+              )}
               {selectedAssetId === asset.id && (
                 <div className="absolute inset-0 bg-primary/60 flex items-center justify-center">
                   <CheckCircle className="h-8 w-8 text-primary-foreground" />
@@ -142,13 +164,29 @@ const AssetSection = ({
             onClick={() => onAssetClick(asset)}
           >
             <TableCell>
-              <Image
-                src={asset?.url}
-                alt={asset?.name}
-                width={40}
-                height={40}
-                className="rounded-md object-cover w-10 h-10"
-              />
+              {asset.type?.startsWith?.("image/") ? (
+                <Image
+                  src={asset?.url}
+                  alt={asset?.name}
+                  width={40}
+                  height={40}
+                  className="rounded-md object-cover w-10 h-10"
+                />
+              ) : asset.type?.startsWith?.("video/") ? (
+                <video
+                  src={asset.url}
+                  width={40}
+                  height={40}
+                  className="rounded-md object-cover w-10 h-10"
+                  muted
+                  playsInline
+                  loop
+                />
+              ) : (
+                <div className="rounded-md bg-muted/30 flex items-center justify-center w-10 h-10 text-xs">
+                  {asset.name?.slice(0, 3).toUpperCase()}
+                </div>
+              )}
             </TableCell>
             <TableCell className="font-medium">{asset.name}</TableCell>
             <TableCell>
@@ -191,6 +229,7 @@ const UploadImageDropdown = ({
 
 export function AssetLibrarySelector({
   onSelectImage,
+  type,
 }: AssetLibrarySelectorProps) {
   // loading is derived from the infinite hook
   const [searchQuery, setSearchQuery] = useState("");
@@ -207,7 +246,7 @@ export function AssetLibrarySelector({
     infinite.refetch();
   }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
 
-  const contentTypesQuery = useContentTypes("image");
+  const contentTypesQuery = useContentTypes(type);
   const uniqueTypes = contentTypesQuery.data?.data || [];
 
   const activeUsersQuery = useActiveUsers();
@@ -234,7 +273,7 @@ export function AssetLibrarySelector({
     return Array.from(set);
   }, [activeUsersQuery.data]);
 
-  const infinite = useFileInfinite(10, "image", {
+  const infinite = useFileInfinite(10, type, {
     contentTypeDetail: typeFilter !== "all" ? typeFilter : undefined,
     uploader:
       uploaderFilter !== "all"
@@ -275,28 +314,62 @@ export function AssetLibrarySelector({
     [infinite]
   );
 
-  const allImages = useMemo(() => {
+  // const allImages = useMemo(() => {
+  //   const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
+  //   try {
+  //     const imageFiles = allFiles.filter((file) => {
+  //       const contentType = file.contentType || "";
+  //       return contentType.startsWith("image/");
+  //     });
+  //     return imageFiles.map((file) => ({
+  //       ...mapApiFileToAsset(file),
+  //       uploadedAt: (file as any).uploadedAt
+  //         ? new Date((file as any).uploadedAt).toISOString()
+  //         : "", // Ensure uploadedAt is a string
+  //     }));
+  //   } catch (error) {
+  //     console.error("Error mapping files to assets:", error);
+  //     return [];
+  //   }
+  // }, [infinite.data]);
+
+  const assetsList = useMemo(() => {
     const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
     try {
-      const imageFiles = allFiles.filter((file) => {
+      const filterFn = (file: any) => {
         const contentType = file.contentType || "";
-        return contentType.startsWith("image/");
-      });
-      return imageFiles.map((file) => ({
+        if (type === "image") return contentType.startsWith("image/");
+        if (type === "video") return contentType.startsWith("video/");
+        if (type === "document") {
+          // treat non-image/video as document (PDF, docx, etc.)
+          return (
+            !contentType.startsWith("image/") &&
+            !contentType.startsWith("video/")
+          );
+        }
+        // default: include all
+        return true;
+      };
+      const filtered = allFiles.filter(filterFn);
+      return filtered.map((file) => ({
         ...mapApiFileToAsset(file),
         uploadedAt: (file as any).uploadedAt
           ? new Date((file as any).uploadedAt).toISOString()
           : "", // Ensure uploadedAt is a string
-      }));
+      })) as FileAsset[];
     } catch (error) {
       console.error("Error mapping files to assets:", error);
       return [];
     }
-  }, [infinite.data]);
+  }, [infinite.data, type]);
 
   return (
     <div className="flex flex-col h-full min-h-0 pt-2">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-200px)] overflow-hidden">
+      <div
+        className={` ${
+          type === "image" ? "grid grid-cols-1 md:grid-cols-3" : ""
+        } " gap-6 h-[calc(100vh-200px)] overflow-hidden"`}
+      >
         <div className="md:col-span-2 flex flex-col h-full">
           <Tabs
             defaultValue="uploaded"
@@ -309,9 +382,12 @@ export function AssetLibrarySelector({
                     <TabsTrigger value="uploaded">
                       <UploadCloud className="mr-2 h-4 w-4" /> Uploaded
                     </TabsTrigger>
-                    <TabsTrigger disabled value="stock">
-                      <Database className="mr-2 h-4 w-4" /> Stock (Coming soon)
-                    </TabsTrigger>
+                    {type === "image" && (
+                      <TabsTrigger disabled value="stock">
+                        <Database className="mr-2 h-4 w-4" /> Stock (Coming
+                        soon)
+                      </TabsTrigger>
+                    )}
                     <TabsTrigger disabled value="ai">
                       <Wand2 className="mr-2 h-4 w-4" /> AI Generated (Coming
                       soon)
@@ -374,22 +450,24 @@ export function AssetLibrarySelector({
                     ))}
                   </SelectContent>
                 </Select> */}
-                <Select
-                  value={uploaderFilter}
-                  onValueChange={setUploaderFilter}
-                >
-                  <SelectTrigger className="w-[150px]">
-                    <SelectValue placeholder="Filter by uploader" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Uploaders</SelectItem>
-                    {uniqueUploaders.map((uploader) => (
-                      <SelectItem key={uploader} value={uploader}>
-                        {uploader}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {type === "image" && (
+                  <Select
+                    value={uploaderFilter}
+                    onValueChange={setUploaderFilter}
+                  >
+                    <SelectTrigger className="w-[150px]">
+                      <SelectValue placeholder="Filter by uploader" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Uploaders</SelectItem>
+                      {uniqueUploaders.map((uploader) => (
+                        <SelectItem key={uploader} value={uploader}>
+                          {uploader}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
                 <div className="w-[150px] relative">
                   <Input
                     placeholder="Filter by tag..."
@@ -416,14 +494,18 @@ export function AssetLibrarySelector({
                 ) : (
                   <>
                     <TabsContent value="uploaded">
-                      <div className="flex justify-end mb-4">
-                        <UploadImageDropdown
-                          setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
-                        />
-                      </div>
+                      {type === "image" && (
+                        <div className="flex justify-end mb-4">
+                          <UploadImageDropdown
+                            setIsUploadImageSheetOpen={
+                              setIsUploadImageSheetOpen
+                            }
+                          />
+                        </div>
+                      )}
                       <div>
                         <AssetSection
-                          assets={allImages}
+                          assets={assetsList}
                           onAssetClick={setSelectedAsset}
                           selectedAssetId={selectedAsset?.id || null}
                           view={view}
@@ -448,69 +530,71 @@ export function AssetLibrarySelector({
             </div>
           </Tabs>
         </div>
-        <div className="hidden md:block col-span-1 bg-muted/50 rounded-lg p-4 h-full overflow-y-auto">
-          <h3 className="font-semibold mb-4">Image Details</h3>
-          {selectedAsset ? (
-            <div className="space-y-3">
-              <div className="relative aspect-video rounded-lg overflow-hidden border">
-                <Image
-                  src={selectedAsset.url}
-                  alt={selectedAsset.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <p className="text-sm font-semibold break-words">
-                {selectedAsset.name}
-              </p>
-              <Separator />
-              <div className="text-xs text-muted-foreground space-y-2">
-                <div className="flex justify-between">
-                  <span>File Type:</span>{" "}
-                  <span className="font-medium text-foreground">
-                    {selectedAsset.type}
-                  </span>
+        {type === "image" && (
+          <div className="hidden md:block col-span-1 bg-muted/50 rounded-lg p-4 h-full overflow-y-auto">
+            <h3 className="font-semibold mb-4">Image Details</h3>
+            {selectedAsset ? (
+              <div className="space-y-3">
+                <div className="relative aspect-video rounded-lg overflow-hidden border">
+                  <Image
+                    src={selectedAsset.url}
+                    alt={selectedAsset.name}
+                    fill
+                    className="object-cover"
+                  />
                 </div>
-                <div className="flex justify-between">
-                  <span>File Size:</span>{" "}
-                  <span className="font-medium text-foreground">
-                    {formatBytes(selectedAsset.size)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Uploaded:</span>{" "}
-                  <span className="font-medium text-foreground">
-                    {selectedAsset.uploadedAt
-                      ? selectedAsset.uploadedAt
-                      : "N/A"}
-                  </span>
-                </div>
-              </div>
-              {selectedAsset.tags && selectedAsset.tags.length > 0 && (
-                <div>
-                  <Separator className="my-3" />
-                  <h4 className="text-sm font-semibold mb-2">Tags</h4>
-                  <div className="flex flex-wrap gap-1">
-                    {selectedAsset.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                <p className="text-sm font-semibold break-words">
+                  {selectedAsset.name}
+                </p>
+                <Separator />
+                <div className="text-xs text-muted-foreground space-y-2">
+                  <div className="flex justify-between">
+                    <span>File Type:</span>{" "}
+                    <span className="font-medium text-foreground">
+                      {selectedAsset.type}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>File Size:</span>{" "}
+                    <span className="font-medium text-foreground">
+                      {formatBytes(selectedAsset.size)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Uploaded:</span>{" "}
+                    <span className="font-medium text-foreground">
+                      {selectedAsset.uploadedAt
+                        ? selectedAsset.uploadedAt
+                        : "N/A"}
+                    </span>
                   </div>
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <p className="text-sm text-muted-foreground">
-                Select an image to see details
-              </p>
-            </div>
-          )}
-        </div>
+                {selectedAsset.tags && selectedAsset.tags.length > 0 && (
+                  <div>
+                    <Separator className="my-3" />
+                    <h4 className="text-sm font-semibold mb-2">Tags</h4>
+                    <div className="flex flex-wrap gap-1">
+                      {selectedAsset.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-center h-full">
+                <p className="text-sm text-muted-foreground">
+                  Select an image to see details
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <div className="mt-4 flex-shrink-0 flex justify-end">
         <Button
@@ -520,7 +604,7 @@ export function AssetLibrarySelector({
           }}
           disabled={!selectedAsset}
         >
-          Insert Image
+          {type === "image" ? "Insert Image" : "Insert Video"}
         </Button>
       </div>
 

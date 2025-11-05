@@ -14,6 +14,7 @@ interface ImageLibraryProps {
   setIsAssetLibraryOpen: (open: boolean) => void;
   setNewCourseAssetURL: (url: string) => void;
   setNewCourseAssetId: (id: string) => void;
+  type?: "image" | "video" | "document";
 }
 
 export default function ImageLibrary({
@@ -21,6 +22,7 @@ export default function ImageLibrary({
   setIsAssetLibraryOpen,
   setNewCourseAssetURL,
   setNewCourseAssetId,
+  type,
 }: ImageLibraryProps) {
   return (
     <Dialog open={isAssetLibraryOpen} onOpenChange={setIsAssetLibraryOpen}>
@@ -35,6 +37,7 @@ export default function ImageLibrary({
               setNewCourseAssetId(image?.id || "");
               setIsAssetLibraryOpen(false);
             }}
+            type={type}
           />
         </div>
         <DialogFooter>

@@ -1094,6 +1094,7 @@ export default function CoursesPage() {
           setIsAssetLibraryOpen={setOpenImageLibrayModal}
           setNewCourseAssetURL={setNewCourseProfileImage}
           setNewCourseAssetId={setNewCourseProfileImageId}
+          type="image"
         />
       )}
     </div>
