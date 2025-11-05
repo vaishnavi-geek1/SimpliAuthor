@@ -37,6 +37,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
     title: Type,
     text: Type,
     "heading-text": Pilcrow,
+    "heading-only": Pilcrow,
     quote: Quote,
     "quote-large-text": Quote,
     "quote-boxed": Quote,
