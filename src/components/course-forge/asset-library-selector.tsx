@@ -49,7 +49,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "../ui/separator";
 import { Label } from "../ui/label";
-import { useFileInfinite, useFilesInfinite } from "@/hooks/use-files";
+import {
+  useActiveUsers,
+  useContentTypes,
+  useFileInfinite,
+  useFilesInfinite,
+} from "@/hooks/use-files";
 import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
 import { UploadImageSheet } from "@/app/(main)/asset-library/components";
 
@@ -194,15 +199,49 @@ export function AssetLibrarySelector({
 
   const [typeFilter, setTypeFilter] = useState("all");
   const [uploaderFilter, setUploaderFilter] = useState("all");
-  const [tagFilter, setTagFilter] = useState("all");
-
+  const [tagFilter, setTagFilter] = useState("");
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
 
+  // Reset and refetch when filters change
+  useEffect(() => {
+    infinite.refetch();
+  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
+
+  const contentTypesQuery = useContentTypes("image");
+  const uniqueTypes = contentTypesQuery.data?.data || [];
+
+  const activeUsersQuery = useActiveUsers();
+  const uploaderNameToIdMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    const users = activeUsersQuery.data?.data || [];
+    users.forEach((u) => {
+      const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ");
+      const display = fullName || u.email || "";
+      const id = u.email || u.id || u.userId || "";
+      if (display && id) map[display] = id;
+    });
+    return map;
+  }, [activeUsersQuery.data]);
+
+  const uniqueUploaders = useMemo(() => {
+    const users = activeUsersQuery.data?.data || [];
+    const set = new Set<string>();
+    users.forEach((u) => {
+      const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ");
+      const display = fullName || u.email || "";
+      if (display) set.add(display);
+    });
+    return Array.from(set);
+  }, [activeUsersQuery.data]);
+
   const infinite = useFileInfinite(10, "image", {
-    //   contentTypeDetail: fileTypeFilter !== "all" ? fileTypeFilter : undefined,
-    // uploader: "all",
-    // name: searchQuery || undefined,
-    // tag: tagFilter.trim() || undefined,
+    contentTypeDetail: typeFilter !== "all" ? typeFilter : undefined,
+    uploader:
+      uploaderFilter !== "all"
+        ? uploaderNameToIdMap[uploaderFilter]
+        : undefined,
+    name: searchQuery.trim() || undefined,
+    tag: tagFilter !== "all" ? tagFilter.trim() : undefined,
   });
 
   const refetch = () => infinite.refetch();
@@ -210,6 +249,10 @@ export function AssetLibrarySelector({
   const handleSaveGeneratedAsset = (asset: Asset) => {
     refetch();
   };
+
+  useEffect(() => {
+    infinite.refetch();
+  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
 
   // Infinite scroll hook
   // const infinite = useFilesInfinite(10, "image", {});
@@ -262,8 +305,8 @@ export function AssetLibrarySelector({
   }, [infinite.data]);
 
   return (
-    <div className="flex flex-col h-full pt-2">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 overflow-hidden h-full">
+    <div className="flex flex-col h-full min-h-0 pt-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-200px)] overflow-hidden">
         <div className="md:col-span-2 flex flex-col h-full">
           <Tabs
             defaultValue="uploaded"
@@ -321,26 +364,26 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    {/* {uniqueTypes.map((type) => (
+                    {uniqueTypes.map((type) => (
                       <SelectItem key={type} value={type}>
                         {type}
                       </SelectItem>
-                    ))} */}
+                    ))}
                   </SelectContent>
                 </Select>
-                <Select value={tagFilter} onValueChange={setTagFilter}>
+                {/* <Select value={tagFilter} onValueChange={setTagFilter}>
                   <SelectTrigger className="w-[150px]">
                     <SelectValue placeholder="Filter by tag" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Tags</SelectItem>
-                    {/* {uniqueTags.map((tag) => (
-                      <SelectItem key={tag} value={tag}>
-                        {tag}
+                    {uniqueTypes.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {type}
                       </SelectItem>
-                    ))} */}
+                    ))}
                   </SelectContent>
-                </Select>
+                </Select> */}
                 <Select
                   value={uploaderFilter}
                   onValueChange={setUploaderFilter}
@@ -350,17 +393,26 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Uploaders</SelectItem>
-                    {/* {uniqueUploaders.map((uploader) => (
+                    {uniqueUploaders.map((uploader) => (
                       <SelectItem key={uploader} value={uploader}>
                         {uploader}
                       </SelectItem>
-                    ))} */}
+                    ))}
                   </SelectContent>
                 </Select>
+                <div className="w-[150px] relative">
+                  <Input
+                    placeholder="Filter by tag..."
+                    className="pl-8"
+                    value={tagFilter}
+                    onChange={(e) => setTagFilter(e.target.value)}
+                  />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                </div>
               </div>
             </div>
 
-            <ScrollArea className="flex-1 mt-4 pr-4">
+            <ScrollArea className="flex-1 mt-4 pr-4 h-full overflow-y-auto">
               {loading ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {Array.from({ length: 8 }).map((_, i) => (
@@ -368,14 +420,14 @@ export function AssetLibrarySelector({
                   ))}
                 </div>
               ) : (
-                <ScrollArea className="flex-1 mt-4 pr-4">
+                <>
                   <TabsContent value="uploaded">
                     <div className="flex justify-end mb-4">
                       <UploadImageDropdown
                         setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
                       />
                     </div>
-                    <div className="h-40">
+                    <div>
                       <AssetSection
                         assets={allImages}
                         onAssetClick={setSelectedAsset}
@@ -396,7 +448,7 @@ export function AssetLibrarySelector({
                       </p>
                     )}
                   </TabsContent>
-                </ScrollArea>
+                </>
               )}
             </ScrollArea>
           </Tabs>
