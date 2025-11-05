@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useDownloadFile, useActiveUsers } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useDownloadFile, useActiveUsers, useContentTypes } from '@/hooks/use-files';
 
 export default function FilesPage() {
     const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);
@@ -43,6 +43,12 @@ export default function FilesPage() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const { toast } = useToast();
 
+    // Normalize empty dropdown values to 'all' so no filters are applied
+    useEffect(() => {
+        if (!fileTypeFilter) setFileTypeFilter('all');
+        if (!uploaderFilter) setUploaderFilter('all');
+    }, [fileTypeFilter, uploaderFilter]);
+
     // Active users for uploader dropdown and mapping
     const activeUsersQuery = useActiveUsers();
     const uploaderNameToIdMap = useMemo(() => {
@@ -57,16 +63,30 @@ export default function FilesPage() {
         return map;
     }, [activeUsersQuery.data]);
 
+    // Build filters object and omit entirely when empty
+    const apiFilters = useMemo(() => {
+        const f: {
+            contentTypeDetail?: string;
+            uploader?: string;
+            name?: string;
+            tag?: string;
+        } = {};
+        const ct = (fileTypeFilter && fileTypeFilter !== 'all') ? fileTypeFilter : undefined;
+        const up = (uploaderFilter && uploaderFilter !== 'all') ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined;
+        const name = debouncedSearchQuery && debouncedSearchQuery.trim() ? debouncedSearchQuery.trim() : undefined;
+        const tag = debouncedTagFilter && debouncedTagFilter.trim() ? debouncedTagFilter.trim() : undefined;
+        if (ct) f.contentTypeDetail = ct;
+        if (up) f.uploader = up;
+        if (name) f.name = name;
+        if (tag) f.tag = tag;
+        return Object.keys(f).length > 0 ? f : undefined;
+    }, [fileTypeFilter, uploaderFilter, debouncedSearchQuery, debouncedTagFilter, uploaderNameToIdMap]);
+
     // Use API-side filtering for all filters
     const infinite = useFilesInfinite(
         10, // page size
         undefined,
-        {
-            contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-            uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
-            name: searchQuery || undefined,
-            tag: tagFilter.trim() || undefined
-        }
+        apiFilters
     );
     const deleteFileMutation = useDeleteFile();
     const downloadFileMutation = useDownloadFile();
@@ -75,13 +95,17 @@ export default function FilesPage() {
     const allFiles = useMemo(() => {
         const files = infinite.data?.pages.flatMap(p => p.items) || [];
         try {
-            const documentFiles = files.filter(file => {
+            let selected = files.filter(file => {
                 const contentType = (file.contentType || '').toLowerCase();
                 const isImage = contentType.startsWith('image/');
                 const isVideo = contentType.startsWith('video/');
                 return !isImage && !isVideo;
             });
-            const mappedAssets = documentFiles
+            // If no document files were found, fall back to showing all files
+            if (selected.length === 0 && files.length > 0) {
+                selected = files;
+            }
+            const mappedAssets = selected
                 .map(file => {
                     try {
                         return mapApiFileToAsset(file);
@@ -97,12 +121,18 @@ export default function FilesPage() {
             return [];
         }
     }, [infinite.data]);
-    // Extract unique types for dropdown (from current API result)
-    const types = new Set<string>();
-    allFiles.forEach(asset => {
-        types.add(asset.type);
-    });
-    const uniqueTypes = Array.from(types);
+    // Get content types from API (no pattern) for dropdown
+    const contentTypesQuery = useContentTypes();
+    const uniqueTypes = useMemo(() => {
+        const all = (contentTypesQuery.data?.data || []);
+        // Files tab should exclude images/videos
+        const filtered = all.filter(t => typeof t === 'string' && !t.startsWith('image/') && !t.startsWith('video/'));
+        if (filtered.length > 0) return filtered;
+        // Fallback to current page-derived types if API returns none
+        const set = new Set<string>();
+        allFiles.forEach(a => set.add(a.type));
+        return Array.from(set);
+    }, [contentTypesQuery.data, allFiles]);
     
     // Uploader list from active users API
     const uniqueUploaders = useMemo(() => {
@@ -246,9 +276,9 @@ export default function FilesPage() {
                         />
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
-                    <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                    <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                         <SelectTrigger className="w-full">
-                            <SelectValue placeholder="All File Types" />
+                            <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">All File Types</SelectItem>
