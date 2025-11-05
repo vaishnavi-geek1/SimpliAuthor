@@ -562,6 +562,12 @@ export default function EditorPage() {
         }
       }
 
+      // If user started editing while we were normalizing, don't apply
+      if (isDirty) {
+        setLoading(false);
+        return;
+      }
+
       const model: Lesson = {
         id: lessonId,
         moduleId: "unknown",
@@ -569,7 +575,8 @@ export default function EditorPage() {
         blocks: normalizedBlocks,
       } as any;
 
-      setLesson(model);
+      // Recheck before applying
+      if (!isDirty) setLesson(model);
       // If this is a brand new lesson (seeded defaults), upload the default media
       // and bind fileId so subsequent saves persist files properly
       // if ((blocks || []).length === 0) {
@@ -710,7 +717,61 @@ export default function EditorPage() {
               }
             }
           }
-          if (changed) setLesson({ ...updated });
+          if (changed) {
+            if (isDirty) return; // do not hydrate over local edits
+            setLesson((prev) => {
+              if (!prev) return { ...updated } as Lesson;
+              const mergedBlocks = prev.blocks.map((prevBlock: any) => {
+                const updBlock: any = (updated.blocks as any).find((b: any) => b.id === prevBlock.id);
+                if (!updBlock) return prevBlock;
+                switch (prevBlock.type) {
+                  case "image": {
+                    const url = updBlock?.content?.url ?? prevBlock?.content?.url;
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), url } };
+                  }
+                  case "video": {
+                    const url = updBlock?.content?.url ?? prevBlock?.content?.url;
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), url } };
+                  }
+                  case "two-column-image":
+                  case "three-column-image": {
+                    const prevImages = Array.isArray(prevBlock?.content?.images) ? prevBlock.content.images : [];
+                    const updImages = Array.isArray(updBlock?.content?.images) ? updBlock.content.images : [];
+                    const images = prevImages.map((img: any, i: number) => ({ ...(img || {}), url: updImages[i]?.url ?? img?.url }));
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), images } };
+                  }
+                  case "two-column-video":
+                  case "three-column-video": {
+                    const prevVideos = Array.isArray(prevBlock?.content?.videos) ? prevBlock.content.videos : [];
+                    const updVideos = Array.isArray(updBlock?.content?.videos) ? updBlock.content.videos : [];
+                    const videos = prevVideos.map((vid: any, i: number) => ({ ...(vid || {}), url: updVideos[i]?.url ?? vid?.url }));
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), videos } };
+                  }
+                  case "image-text-bottom":
+                  case "text-image-bottom":
+                  case "image-text-right":
+                  case "text-image-left": {
+                    const prevImage = (prevBlock?.content?.image) || {};
+                    const updImage = (updBlock?.content?.image) || {};
+                    const image = { ...(prevImage || {}), url: updImage?.url ?? prevImage?.url };
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), image } };
+                  }
+                  case "video-text-bottom":
+                  case "text-video-bottom":
+                  case "video-text-right":
+                  case "text-video-left": {
+                    const prevVideo = (prevBlock?.content?.video) || {};
+                    const updVideo = (updBlock?.content?.video) || {};
+                    const video = { ...(prevVideo || {}), url: updVideo?.url ?? prevVideo?.url };
+                    return { ...prevBlock, content: { ...(prevBlock.content || {}), video } };
+                  }
+                  default:
+                    return prevBlock;
+                }
+              });
+              return { ...prev, blocks: mergedBlocks } as Lesson;
+            });
+          }
         } catch {
           /* ignore */
         }
@@ -728,7 +789,7 @@ export default function EditorPage() {
       initializedRef.initialized = false;
       initializedRef.hash = null;
     };
-  }, [lessonId, serverBlocks, blocksLoading]);
+  }, [lessonId, serverBlocks]);
 
   // Force refetch when navigating back to this page to avoid stale cache
   useEffect(() => {
@@ -1375,142 +1436,6 @@ export default function EditorPage() {
 
       return { ...prevLesson, blocks: updatedBlocks };
     });
-    // //  default media (image/video) by uploading local assets and binding fileId
-    // (async () => {
-    //   try {
-    //     const makeFileFromUrl = async (url: string, name: string) => {
-    //       const res = await fetch(url);
-    //       const blob = await res.blob();
-    //       const inferred = blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg');
-    //       return new File([blob], name, { type: inferred });
-    //     };
-    //     const updateBlockContent = (updater: (b: Block) => Block) => {
-    //       setLesson((prev) => {
-    //         if (!prev) return prev;
-    //         const blocks = prev.blocks.map((b) => (b.id === generatedId ? updater(b) : b));
-    //         return { ...prev, blocks } as Lesson;
-    //       });
-    //     };
-    //     // Image single
-    //     if (type === "image") {
-    //       setIsUploading(true);
-    //       const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
-    //       const uploaded = await uploadFile(file);
-    //       const previewUrl = URL.createObjectURL(file);
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
-    //       } as any));
-    //       setIsUploading(false);
-    //       return;
-    //     }
-    //     // Two/Three column image
-    //     if (type === "two-column-image" || type === "three-column-image") {
-    //       setIsUploading(true);
-    //       const count = type === "two-column-image" ? 2 : 3;
-    //       const files = await Promise.all(
-    //         Array.from({ length: count }).map((_, i) =>
-    //           makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}-${i + 1}.jpg`)
-    //         )
-    //       );
-    //       const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
-    //       const previews = files.map((f) => URL.createObjectURL(f));
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: {
-    //           images: Array.from({ length: count }).map((_, i) => ({
-    //             url: previews[i],
-    //             alt: `Image ${i + 1}`,
-    //             fileId: (uploaded[i] as any).fileId,
-    //           })),
-    //         },
-    //       } as any));
-    //       setIsUploading(false);
-    //       return;
-    //     }
-    //     // Image + Text combinations
-    //     if (
-    //       type === "image-text-bottom" ||
-    //       type === "text-image-bottom" ||
-    //       type === "image-text-right" ||
-    //       type === "text-image-left"
-    //     ) {
-    //       setIsUploading(true);
-    //       const file = await makeFileFromUrl(String(defaultImageAsset), `default-image-${generatedId}.jpg`);
-    //       const uploaded = await uploadFile(file);
-    //       const previewUrl = URL.createObjectURL(file);
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: {
-    //           ...(b as any).content,
-    //           image: { ...((b as any).content?.image || {}), url: previewUrl, fileId: uploaded.fileId },
-    //         },
-    //       } as any));
-    //       setIsUploading(false);
-    //       return;
-    //     }
-    //     // Video single
-    //     if (type === "video") {
-    //       setIsUploading(true);
-    //       const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
-    //       const uploaded = await uploadFile(file);
-    //       const previewUrl = URL.createObjectURL(file);
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: { ...(b as any).content, url: previewUrl, fileId: uploaded.fileId },
-    //       } as any));
-    //       setIsUploading(false);
-    //       return;
-    //     }
-    //     // Two/Three column video
-    //     if (type === "two-column-video" || type === "three-column-video") {
-    //       setIsUploading(true);
-    //       const count = type === "two-column-video" ? 2 : 3;
-    //       const files = await Promise.all(
-    //         Array.from({ length: count }).map((_, i) =>
-    //           makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}-${i + 1}.mp4`)
-    //         )
-    //       );
-    //       const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
-    //       const previews = files.map((f) => URL.createObjectURL(f));
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: {
-    //           videos: Array.from({ length: count }).map((_, i) => ({
-    //             url: previews[i],
-    //             title: (b as any).content?.videos?.[i]?.title || "",
-    //             fileId: (uploaded[i] as any).fileId,
-    //           })),
-    //         },
-    //       } as any));
-    //       setIsUploading(false);
-    //       return;
-    //     }
-    //     // Video + Text combinations
-    //     if (
-    //       type === "video-text-bottom" ||
-    //       type === "text-video-bottom" ||
-    //       type === "video-text-right" ||
-    //       type === "text-video-left"
-    //     ) {
-    //       setIsUploading(true);
-    //       const file = await makeFileFromUrl(String(defaultVideoAsset), `default-video-${generatedId}.mp4`);
-    //       const uploaded = await uploadFile(file);
-    //       const previewUrl = URL.createObjectURL(file);
-    //       updateBlockContent((b) => ({
-    //         ...b,
-    //         content: {
-    //           ...(b as any).content,
-    //           video: { ...((b as any).content?.video || {}), url: previewUrl, fileId: uploaded.fileId },
-    //         },
-    //       } as any));
-    //       setIsUploading(false);
-    //     }
-    //   } catch (e) {
-    //     console.error("Failed to seed default media:", e);
-    //     setIsUploading(false);
-    //   }
-    // })();
   };
 
   const handleRemoveBlock = async (blockId: string) => {
