@@ -761,6 +761,58 @@ export default function BlockEditor({
               </div>
             </div>
           );
+        case "heading-only":
+          return (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="heading-content">Heading</Label>
+                <TinyMCEEditor
+                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    value={String(block.content.heading || "")}
+                    onEditorChange={(newValue) =>
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, heading: newValue },
+                      })
+                    }
+                    init={{
+                      license_key: "gpl",
+                      height: 150,
+                      max_height: 150,
+                      menubar: false,
+                      statusbar: false,
+                      branding: false,
+                      plugins: ["autolink", "lists"],
+                      toolbar: "italic underline | bullist numlist",
+                      placeholder: "Enter heading here.",
+                      content_style: `
+                      body {
+                        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+                        font-size: 14px;
+                        font-weight: bold; /* ✅ All text appears bold */
+                      }
+                      strong, b {
+                        font-weight: bold !important;
+                      }
+                    `,
+                    setup: (editor) => {
+                      // ✅ Ensure every new input stays bold (for pasted text or new content)
+                      editor.on("init", () => {
+                        editor.execCommand("Bold", false, null);
+                      });
+                
+                      editor.on("BeforeSetContent", (e) => {
+                        // Wrap pasted/plain content in <strong> automatically
+                        if (e.content && !e.content.includes("<strong>") && !e.content.includes("<b>")) {
+                          e.content = `<strong>${e.content}</strong>`;
+                        }
+                      });
+                    },
+                    }}
+                  />
+              </div>
+            </div>
+          );
         case "heading-text":
           return (
             <div className="space-y-4">

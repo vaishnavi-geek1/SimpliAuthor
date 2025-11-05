@@ -51,6 +51,14 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     />
                 </div>
             );
+        case 'heading-only':
+            const headingOnly = block?.content?.heading || "";
+            const safeHeadingOnly = DOMPurify.sanitize(headingOnly);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc" dangerouslySetInnerHTML={{ __html: safeHeadingOnly }} />
+                </div>
+            );
         case 'quote':
             return (
                 <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">

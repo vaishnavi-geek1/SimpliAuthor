@@ -57,6 +57,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "heading-only": {
+      const heading = block?.content?.heading || "";
+      const safeHeading = DOMPurify.sanitize(heading);
+      return (
+        <div className="space-y-4">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHeading }}
+          />
+        </div>
+      );
+    }
     case "quote":
       return (
         <blockquote className="pl-2 border-l-2">
