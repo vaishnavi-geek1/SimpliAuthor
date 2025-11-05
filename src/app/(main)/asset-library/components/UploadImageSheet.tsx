@@ -48,7 +48,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
             setPreviewUrl(url);
             
             // Read image dimensions
-            const img = new Image();
+            const img = new window.Image();
             img.onload = () => {
                 setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
             };

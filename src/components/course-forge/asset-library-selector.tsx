@@ -50,6 +50,8 @@ import {
 import { Separator } from "../ui/separator";
 import { Label } from "../ui/label";
 import { useFilesInfinite } from "@/hooks/use-files";
+import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
+import { UploadImageSheet } from "@/app/(main)/asset-library/components";
 
 interface AssetLibrarySelectorProps {
   onSelectImage: (imageUrl: string) => void;
@@ -157,19 +159,10 @@ const AssetSection = ({
 };
 
 const UploadImageDropdown = ({
-  onUpload,
+  setIsUploadImageSheetOpen,
 }: {
-  onUpload: (file: File) => void;
+  setIsUploadImageSheetOpen: (open: boolean) => void;
 }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onUpload(file);
-    }
-  };
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -178,15 +171,8 @@ const UploadImageDropdown = ({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem onClick={() => inputRef.current?.click()}>
+        <DropdownMenuItem onClick={() => setIsUploadImageSheetOpen(true)}>
           From Device
-          <input
-            type="file"
-            ref={inputRef}
-            className="hidden"
-            onChange={handleFileChange}
-            accept="image/*"
-          />
         </DropdownMenuItem>
         <DropdownMenuItem disabled>From Google Drive</DropdownMenuItem>
         <DropdownMenuItem disabled>From OneDrive</DropdownMenuItem>
@@ -199,97 +185,85 @@ const UploadImageDropdown = ({
 export function AssetLibrarySelector({
   onSelectImage,
 }: AssetLibrarySelectorProps) {
-  const [allAssets, setAllAssets] = useState<FileAsset[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAsset, setSelectedAsset] = useState<FileAsset | null>(null);
   const [view, setView] = useState<ViewType>("grid");
 
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-  const { toast } = useToast();
+  // const [aiPrompt, setAiPrompt] = useState("");
+  // const [isGenerating, setIsGenerating] = useState(false);
 
   const [typeFilter, setTypeFilter] = useState("all");
   const [uploaderFilter, setUploaderFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("all");
 
+  const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+
   const infinite = useFilesInfinite(10, "image", {
     //   contentTypeDetail: fileTypeFilter !== "all" ? fileTypeFilter : undefined,
-    uploader: uploaderFilter !== "all" ? uploaderFilter : undefined,
-    name: searchQuery || undefined,
-    tag: tagFilter.trim() || undefined,
+    // uploader: "all",
+    // name: searchQuery || undefined,
+    // tag: tagFilter.trim() || undefined,
   });
-  console.log(infinite);
 
-  const fetchAssets = useCallback(async () => {
-    setLoading(true);
-    // const allFiles = await db.getAll('files');
-    // const imageAssets = allFiles.filter(file => file.type.startsWith('image/'));
-    // setAllAssets(imageAssets);
-    setLoading(false);
-  }, []);
+  const refetch = () => infinite.refetch();
 
-  useEffect(() => {
-    fetchAssets();
-  }, [fetchAssets]);
+  const handleSaveGeneratedAsset = (asset: Asset) => {
+    refetch();
+  };
 
-  const { filteredAssets, uniqueTypes, uniqueUploaders, uniqueTags } =
-    useMemo(() => {
-      const types = new Set<string>();
-      const uploaders = new Set<string>([
-        "AI Generator",
-        "Stock Library",
-        "Current User",
-      ]); // Mock
-      const tags = new Set<string>();
-
-      allAssets.forEach((asset) => {
-        types.add(asset.type);
-        if (asset.tags) asset.tags.forEach((tag) => tags.add(tag));
+  const allImages = useMemo(() => {
+    const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
+    try {
+      const imageFiles = allFiles.filter((file) => {
+        const contentType = file.contentType || "";
+        return contentType.startsWith("image/");
       });
+      return imageFiles.map(file => ({
+        ...mapApiFileToAsset(file),
+        uploadedAt: (file as any).uploadedAt ? new Date((file as any).uploadedAt).toISOString() : "", // Ensure uploadedAt is a string
+      }));
+    } catch (error) {
+      console.error("Error mapping files to assets:", error);
+      return [];
+    }
+  }, [infinite.data]);
+  console.log(allImages);
 
-      const filtered = allAssets.filter((asset) => {
-        const searchMatch = asset.name
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
-        const typeMatch = typeFilter === "all" || asset.type === typeFilter;
-        // Uploader filter is mocked as we don't have real user data on assets yet
-        const uploaderMatch = uploaderFilter === "all";
-        const tagMatch =
-          tagFilter === "all" || (asset.tags && asset.tags.includes(tagFilter));
+  // const { filteredAssets, uniqueTypes, uniqueUploaders, uniqueTags } =
+  //   useMemo(() => {
+  //     const types = new Set<string>();
+  //     const tags = new Set<string>();
 
-        return searchMatch && typeMatch && uploaderMatch && tagMatch;
-      });
+  //     allAssets.forEach((asset) => {
+  //       types.add(asset.type);
+  //       if (asset.tags) asset.tags.forEach((tag) => tags.add(tag));
+  //     });
 
-      return {
-        filteredAssets: filtered,
-        uniqueTypes: Array.from(types),
-        uniqueUploaders: Array.from(uploaders),
-        uniqueTags: Array.from(tags),
-      };
-    }, [allAssets, searchQuery, typeFilter, uploaderFilter, tagFilter]);
+  //     const filtered = allAssets.filter((asset) => {
+  //       const searchMatch = asset.name
+  //         .toLowerCase()
+  //         .includes(searchQuery.toLowerCase());
+  //       const typeMatch = typeFilter === "all" || asset.type === typeFilter;
+  //       // Uploader filter is mocked as we don't have real user data on assets yet
+  //       const uploaderMatch = uploaderFilter === "all";
+  //       const tagMatch =
+  //         tagFilter === "all" || (asset.tags && asset.tags.includes(tagFilter));
+
+  //       return searchMatch && typeMatch && uploaderMatch && tagMatch;
+  //     });
+
+  //     return {
+  //       filteredAssets: filtered,
+  //       uniqueTypes: Array.from(types),
+  //       // uniqueUploaders: Array.from(uploaders),
+  //       uniqueTags: Array.from(tags),
+  //     };
+  //   }, [allAssets, searchQuery, typeFilter, uploaderFilter, tagFilter]);
 
   //   const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
   //   const aiImages = filteredAssets.filter(a => a.source === 'ai');
   //   const stockImages = filteredAssets.filter(a => a.source === 'stock');
-
-  const handleUpload = (file: File) => {
-    const newAsset: FileAsset = {
-      id: `upload_${crypto.randomUUID()}`,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      url: URL.createObjectURL(file),
-      uploadedAt: new Date().toISOString(),
-      // source: 'upload',
-      tags: [],
-    };
-    setAllAssets((prev) => [newAsset, ...prev]);
-    toast({
-      title: "Image Uploaded",
-      description: `${file.name} is now available in your library.`,
-    });
-  };
 
   //   const handleGenerateImage = async () => {
   //     if (!aiPrompt) return;
@@ -377,11 +351,11 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    {uniqueTypes.map((type) => (
+                    {/* {uniqueTypes.map((type) => (
                       <SelectItem key={type} value={type}>
                         {type}
                       </SelectItem>
-                    ))}
+                    ))} */}
                   </SelectContent>
                 </Select>
                 <Select value={tagFilter} onValueChange={setTagFilter}>
@@ -390,11 +364,11 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Tags</SelectItem>
-                    {uniqueTags.map((tag) => (
+                    {/* {uniqueTags.map((tag) => (
                       <SelectItem key={tag} value={tag}>
                         {tag}
                       </SelectItem>
-                    ))}
+                    ))} */}
                   </SelectContent>
                 </Select>
                 <Select
@@ -406,11 +380,11 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Uploaders</SelectItem>
-                    {uniqueUploaders.map((uploader) => (
+                    {/* {uniqueUploaders.map((uploader) => (
                       <SelectItem key={uploader} value={uploader}>
                         {uploader}
                       </SelectItem>
-                    ))}
+                    ))} */}
                   </SelectContent>
                 </Select>
               </div>
@@ -427,14 +401,16 @@ export function AssetLibrarySelector({
                 <>
                   <TabsContent value="uploaded">
                     <div className="flex justify-end mb-4">
-                      <UploadImageDropdown onUpload={handleUpload} />
+                      <UploadImageDropdown
+                        setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
+                      />
                     </div>
-                    {/* <AssetSection assets={uploadedImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/> */}
+                    <AssetSection assets={allImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
                   </TabsContent>
-                  <TabsContent value="stock">
-                    {/* <AssetSection assets={stockImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/> */}
-                  </TabsContent>
-                  <TabsContent value="ai">
+                  {/* <TabsContent value="stock">
+                    <AssetSection assets={stockImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
+                  </TabsContent> */}
+                  {/* <TabsContent value="ai">
                     <div className="p-4 border rounded-lg mb-6 bg-muted/50">
                       <Label htmlFor="ai-prompt" className="font-semibold">
                         Generate a new image
@@ -457,8 +433,8 @@ export function AssetLibrarySelector({
                         </Button>
                       </div>
                     </div>
-                    {/* <AssetSection assets={aiImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/> */}
-                  </TabsContent>
+                    <AssetSection assets={aiImages} onAssetClick={setSelectedAsset} selectedAssetId={selectedAsset?.id || null} view={view}/>
+                  </TabsContent> */}
                 </>
               )}
             </ScrollArea>
@@ -536,6 +512,12 @@ export function AssetLibrarySelector({
           Insert Image
         </Button>
       </div>
+
+      <UploadImageSheet
+        open={isUploadImageSheetOpen}
+        onOpenChange={setIsUploadImageSheetOpen}
+        onSave={handleSaveGeneratedAsset}
+      />
     </div>
   );
 }
