@@ -31,28 +31,40 @@ export async function login(body: { email: string; password: string }) {
   return apiPost("/auth/login", body);
 }
 
+
+
+export type User = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+  status: string;
+  workspaceId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string | null;
+  updatedBy: string | null;
+  address: string | null;
+  zipCode: string | null;
+};
+
 export type UserListResponse = {
   success: boolean;
   status: number;
   message: string;
-  data: Array<{
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    role: string;
-    status: string;
-    workspaceId: string | null;
-    createdAt: string;
-    updatedAt: string;
-    createdBy: string | null;
-    updatedBy: string | null;
-    address: string | null;
-    zipCode: string | null;
-  }>;
-  count: number;
-  errors: any;
-  errorCode: any;
+  data: {
+    size: number;
+    totalPages: number;
+    hasPrevious: boolean;
+    hasNext: boolean;
+    currentPage: number;
+    totalElements: number;
+    users: User[];
+  };
+  count: number | null;
+  errors: any | null;
+  errorCode: any | null;
   timestamp: string;
 };
 
