@@ -246,10 +246,8 @@ export function AssetLibrarySelector({
 
   const loading = infinite.isLoading;
 
-  const refetch = () => infinite.refetch();
-
   const handleSaveGeneratedAsset = (asset: Asset) => {
-    refetch();
+    infinite.refetch();
   };
 
   useEffect(() => {
