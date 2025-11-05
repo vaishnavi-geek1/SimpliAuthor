@@ -8,6 +8,7 @@ export type BlockType =
   | 'quiz'
   | 'summary'
   | 'heading-text'
+  | 'heading-only'
   | 'quote'
   | 'quote-large-text'
   | 'quote-boxed'

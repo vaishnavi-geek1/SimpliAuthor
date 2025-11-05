@@ -210,6 +210,16 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "HEADING_ONLY": {
+                const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
+                const block = {
+                  id: b.id,
+                  type: "heading-only",
+                  content: { heading },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "HEADING_TEXT": {
                 const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
@@ -940,6 +950,12 @@ export default function EditorPage() {
               type: "SUMMARY",
               content: { text: b.content?.summary || "" },
             };
+          case "heading-only":
+            return {
+              ...basePayload,
+              type: "HEADING_ONLY",
+              content: { heading: b.content?.heading || "" },
+            };
           case "heading-text":
             return {
               ...basePayload,
@@ -1065,6 +1081,13 @@ export default function EditorPage() {
               heading: "New Heading",
               text: "This is the supporting text.",
             },
+          };
+          break;
+        case "heading-only":
+          newBlock = {
+            id: newId,
+            type: "heading-only",
+            content: { heading: "New Heading" },
           };
           break;
         case "quote":

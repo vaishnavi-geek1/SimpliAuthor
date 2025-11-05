@@ -59,6 +59,8 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
                         case 'HEADING_TEXT':
                             return { id: b.id, type: 'heading-text', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                        case 'HEADING_ONLY':
+                            return { id: b.id, type: 'heading-only', content: { heading: parsed?.heading || '' } } as Block;
                         case 'TEXT':
                             return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
                         case 'TWO_COLUMN_TEXT':

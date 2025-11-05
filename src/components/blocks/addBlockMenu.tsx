@@ -76,6 +76,17 @@ export default function AddBlockMenu({
                     </div>
                   </div>
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("heading-only")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Pilcrow className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Heading Only</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                      <div className="font-bold">Heading</div>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onAddBlock("heading-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                   <div className="w-5 h-5 flex items-center justify-center">
                     <Pilcrow className="h-4 w-4" />
