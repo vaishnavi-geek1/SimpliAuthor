@@ -28,7 +28,13 @@ export default function ImagesPage() {
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
-    const [view, setView] = useState<ViewType>('table');
+    const [view, setView] = useState<ViewType>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = window.localStorage.getItem('asset_images_view');
+            if (saved === 'grid' || saved === 'table') return saved as ViewType;
+        }
+        return 'table';
+    });
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
@@ -90,6 +96,7 @@ export default function ImagesPage() {
     // Get content types from API with pattern=image
     const contentTypesQuery = useContentTypes('image');
     const uniqueTypes = contentTypesQuery.data?.data || [];
+    const formatTypeLabel = (t: string) => (typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t);
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
@@ -178,7 +185,9 @@ export default function ImagesPage() {
             setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to delete image. Please try again.';
+            const raw = error instanceof Error ? error.message : String(error);
+            const inUse = /in use|used in|referenced|associated/i.test(raw);
+            const errorMessage = inUse ? 'This image is used in a course or lesson and cannot be deleted.' : (raw || 'Failed to delete image. Please try again.');
             toast({
                 title: "Error",
                 description: errorMessage,
@@ -186,6 +195,13 @@ export default function ImagesPage() {
             });
         }
     };
+
+    // Persist view mode per session
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('asset_images_view', view);
+        }
+    }, [view]);
 
     const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
     const stockImages = filteredAssets.filter(a => a.source === 'stock');
@@ -289,7 +305,7 @@ export default function ImagesPage() {
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -318,14 +334,14 @@ export default function ImagesPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
-                                <div className="overflow-x-auto">
-                                    <Table>
+                                <div className="overflow-x-auto min-h-[200px]">
+                                    <Table className="table-fixed w-full min-w-[720px]">
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="w-10">Thumbnail</TableHead>
-                                                <TableHead className="flex-1">File Name</TableHead>
-                                                <TableHead className="w-32">Upload Date</TableHead>
-                                                <TableHead className="w-32">Uploaded By</TableHead>
+                                                <TableHead className="w-18 whitespace-nowrap">Thumbnail</TableHead>
+                                                <TableHead className="flex-1 whitespace-nowrap pl-2 text-left">File Name</TableHead>
+                                                <TableHead className="w-32 hidden md:table-cell">Upload Date</TableHead>
+                                                <TableHead className="w-32 hidden lg:table-cell">Uploaded By</TableHead>
                                                 <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -343,12 +359,14 @@ export default function ImagesPage() {
                                             ) : (
                                                 uploadedImages.map(asset => (
                                                     <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
-                                                        <TableCell>
-                                                            <Image src={asset.url} alt={asset.name} width={48} height={48} className="rounded-md object-cover w-12 h-12" />
+                                                        <TableCell className="w-16">
+                                                            <div className="relative w-12 h-12 rounded-md overflow-hidden">
+                                                                <Image src={asset.url} alt={asset.name} fill className="object-cover" />
+                                                            </div>
                                                         </TableCell>
-                                                        <TableCell className="font-medium">{asset.name}</TableCell>
-                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="font-medium max-w-[360px] truncate pl-2" title={asset.name}> {asset.name} </TableCell>
+                                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                                         <TableCell className="text-right">
                                                             <AssetActions asset={asset} />
                                                         </TableCell>
@@ -425,7 +443,7 @@ export default function ImagesPage() {
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -553,7 +571,7 @@ export default function ImagesPage() {
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
