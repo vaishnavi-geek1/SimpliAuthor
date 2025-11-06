@@ -39,7 +39,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "heading-text": {
-      const heading = block?.content?.heading || "";
+      let heading = block?.content?.heading || "";
+      if (!heading.includes("<strong>")) {
+        heading = `<p><strong>${heading.replace(/<[^>]*>?/gm, "")}</strong></p>`;
+      }
       const safeHeading = DOMPurify.sanitize(heading);
       const textHtml = block?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);
@@ -58,7 +61,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "heading-only": {
-      const heading = block?.content?.heading || "";
+      let heading = block?.content?.heading || "";
+      if (!heading.includes("<strong>")) {
+        heading = `<p><strong>${heading.replace(/<[^>]*>?/gm, "")}</strong></p>`;
+      }
       const safeHeading = DOMPurify.sanitize(heading);
       return (
         <div className="space-y-4">
