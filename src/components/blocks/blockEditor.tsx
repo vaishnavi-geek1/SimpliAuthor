@@ -65,12 +65,17 @@ export default function BlockEditor({
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
+  const [aiPerBlock, setAiPerBlock] = useState<Record<string, { prompt: string; wordCount?: number }>>({});
+  const blockKey = String((block as any)?.id ?? `${block.type}`);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showAiConfirm, setShowAiConfirm] = useState(false);
   const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
+  const [showAiConfirmTextSection, setShowAiConfirmTextSection] = useState(false);
+  const [showAiConfirm2Col, setShowAiConfirm2Col] = useState(false);
+  const [showAiConfirm3Col, setShowAiConfirm3Col] = useState(false);
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [imageLibraryTarget, setImageLibraryTarget] = useState<
     | { type: "root" }
@@ -98,6 +103,27 @@ export default function BlockEditor({
   useEffect(() => {
     latestBlockRef.current = block;
   }, [block]);
+
+  // Load AI state for current block
+  useEffect(() => {
+    const state = aiPerBlock[blockKey];
+    if (state) {
+      setAiPrompt(state.prompt || "");
+      setWordCount(typeof state.wordCount === "number" ? state.wordCount : 100);
+    } else {
+      setAiPrompt("");
+      setWordCount(100);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blockKey]);
+
+  // Persist AI state per block whenever it changes
+  useEffect(() => {
+    setAiPerBlock((prev) => ({
+      ...prev,
+      [blockKey]: { prompt: aiPrompt, wordCount },
+    }));
+  }, [aiPrompt, wordCount, blockKey]);
 
   // When a new asset is chosen from the library, merge it into the correct image field
   useEffect(() => {
@@ -808,7 +834,7 @@ export default function BlockEditor({
                       setWordCount(clamped);
                     }
                   }}
-                  placeholder="e.g., 150"
+                  placeholder="e.g., 100"
                 />
               </div>
 
@@ -990,23 +1016,76 @@ export default function BlockEditor({
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-text-prompt">Prompt</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-text-prompt">Prompt</Label>
+                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                </div>
                 <Textarea
                   id="ai-text-prompt"
                   placeholder='e.g., "Explain the theory of relativity in simple terms"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
+                  maxLength={200}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center ">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
+                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                </div>
+                <Input
+                  id="ai-word-count"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={wordCount}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (Number.isNaN(v)) {
+                      setWordCount(undefined);
+                    } else {
+                      const clamped = Math.min(100, Math.max(1, v));
+                      setWordCount(clamped);
+                    }
+                  }}
+                  placeholder="e.g., 100"
                 />
               </div>
               <Button
-                onClick={() => handleGenerateText("text")}
+                onClick={() => setShowAiConfirmTextSection(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showAiConfirmTextSection} onOpenChange={setShowAiConfirmTextSection}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowAiConfirmTextSection(false)}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowAiConfirmTextSection(false);
+                        handleGenerateText("text");
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
@@ -1185,23 +1264,76 @@ export default function BlockEditor({
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-2col-prompt">Prompt</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-2col-prompt">Prompt</Label>
+                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                </div>
                 <Textarea
                   id="ai-2col-prompt"
                   placeholder='e.g., "Compare TCP and UDP for networking"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
+                  maxLength={200}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center ">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
+                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                </div>
+                <Input
+                  id="ai-word-count"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={wordCount}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (Number.isNaN(v)) {
+                      setWordCount(undefined);
+                    } else {
+                      const clamped = Math.min(100, Math.max(1, v));
+                      setWordCount(clamped);
+                    }
+                  }}
+                  placeholder="e.g., 100"
                 />
               </div>
               <Button
-                onClick={() => handleGenerateColumns(2)}
+                onClick={() => setShowAiConfirm2Col(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showAiConfirm2Col} onOpenChange={setShowAiConfirm2Col}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowAiConfirm2Col(false)}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowAiConfirm2Col(false);
+                        handleGenerateColumns(2);
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
@@ -1303,23 +1435,76 @@ export default function BlockEditor({
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ai-3col-prompt">Prompt</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="ai-3col-prompt">Prompt</Label>
+                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                </div>
                 <Textarea
                   id="ai-3col-prompt"
                   placeholder='e.g., "Outline intro, body, conclusion for cloud security"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
+                  maxLength={200}
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center ">
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
+                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                </div>
+                <Input
+                  id="ai-word-count"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={wordCount}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    if (Number.isNaN(v)) {
+                      setWordCount(undefined);
+                    } else {
+                      const clamped = Math.min(100, Math.max(1, v));
+                      setWordCount(clamped);
+                    }
+                  }}
+                  placeholder="e.g., 100"
                 />
               </div>
               <Button
-                onClick={() => handleGenerateColumns(3)}
+                onClick={() => setShowAiConfirm3Col(true)}
                 disabled={isLoading}
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
+              <AlertDialog open={showAiConfirm3Col} onOpenChange={setShowAiConfirm3Col}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Replace existing content?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will replace all your existing content available in
+                      this block. Click OK to proceed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowAiConfirm3Col(false)}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => {
+                        setShowAiConfirm3Col(false);
+                        handleGenerateColumns(3);
+                      }}
+                    >
+                      OK
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
