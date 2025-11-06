@@ -35,6 +35,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 alt: asset.alt,
                 tags: asset.tags,
             });
+            console.log(asset);
             // Compute dimensions client-side if missing
             if (!asset.dimensions && asset.url) {
                 const img = new window.Image();
@@ -107,7 +108,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 </SheetHeader>
                 <div className="py-6 space-y-6">
                     <div className="relative aspect-video rounded-lg overflow-hidden border">
-                        <Image src={asset.url} alt={asset.name} fill className="object-contain" />
+                        <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill className="object-contain" />
                     </div>
                     
                     <div className="space-y-4">

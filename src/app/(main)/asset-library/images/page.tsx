@@ -131,7 +131,7 @@ export default function ImagesPage() {
         return {
             ...asset,
             name: d.originalFilename || asset.name,
-            alt: d.originalFilename || asset.alt,
+            alt: d.altText || asset.alt,
             type: d.contentType || asset.type,
             size: typeof d.fileSize === 'number' ? d.fileSize : asset.size,
             uploadedBy: createdBy || asset.uploadedBy,
@@ -158,6 +158,8 @@ export default function ImagesPage() {
                 description: updatedAsset.description || undefined,
                 tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
             });
+            // Reflect immediately in the slider and any open cards
+            setSelectedAsset(prev => prev && prev.id === updatedAsset.id ? { ...prev, alt: updatedAsset.alt, description: updatedAsset.description, tags: updatedAsset.tags } : prev);
             toast({ title: 'Saved', description: 'Image details updated successfully' });
             refetch();
         } catch (e) {
