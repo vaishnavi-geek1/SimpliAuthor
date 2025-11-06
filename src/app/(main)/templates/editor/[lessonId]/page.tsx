@@ -1080,7 +1080,7 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "text",
-            content: "",
+            content: "This is text block. Edit your lesson content here.",
           };
           break;
         case "heading-text":
@@ -1152,8 +1152,8 @@ export default function EditorPage() {
             type: "two-column-image",
             content: {
               images: [
-                { url: "", alt: "Image 1" },
-                { url: "", alt: "Image 2" },
+                { url: "", alt: "Alt text for the image1" },
+                { url: "", alt: "Alt text for the image2" },
               ],
             },
           };
@@ -1164,9 +1164,9 @@ export default function EditorPage() {
             type: "three-column-image",
             content: {
               images: [
-                { url: "", alt: "Image 1" },
-                { url: "", alt: "Image 2" },
-                { url: "", alt: "Image 3" },
+                { url: "", alt: "Alt text for the image1" },
+                { url: "", alt: "Alt text for the image2" },
+                { url: "", alt: "Alt text for the image3" },
               ],
             },
           };
@@ -1176,7 +1176,7 @@ export default function EditorPage() {
             id: newId,
             type: "image-text-bottom",
             content: {
-              image: { url: "", alt: "Image" },
+              image: { url: "", alt: "Alt text for the image" },
               text: "Supporting text for the image above.",
             },
           };
@@ -1187,7 +1187,7 @@ export default function EditorPage() {
             type: "text-image-bottom",
             content: {
               text: "Introductory text for the image below.",
-              image: { url: "", alt: "Image" },
+              image: { url: "", alt: "Alt text for the image" },
             },
           };
           break;
@@ -1196,7 +1196,7 @@ export default function EditorPage() {
             id: newId,
             type: "image-text-right",
             content: {
-              image: { url: "", alt: "Image" },
+              image: { url: "", alt: "Alt text for the image" },
               text: "Text accompanying the image on the left.",
             },
           };
@@ -1207,7 +1207,7 @@ export default function EditorPage() {
             type: "text-image-left",
             content: {
               text: "Text accompanying the image on the right.",
-              image: { url: "", alt: "Image" },
+              image: { url: "", alt: "Alt text for the image" },
             },
           };
           break;
