@@ -38,6 +38,13 @@ export default function FilesPage() {
 
     const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
     const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+    // Key used to reset list UI when filters/search change, so stale rows don't linger
+    const listResetKey = useMemo(() => JSON.stringify({
+        search: debouncedSearchQuery || '',
+        type: fileTypeFilter || 'all',
+        uploader: uploaderFilter || 'all',
+        tag: debouncedTagFilter || '',
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
     // Single-section layout; no tabs
     const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -98,8 +105,9 @@ export default function FilesPage() {
             let selected = files.filter(file => {
                 const contentType = (file.contentType || '').toLowerCase();
                 const isImage = contentType.startsWith('image/');
-                const isVideo = contentType.startsWith('video/');
-                return !isImage && !isVideo;
+                const isMp4 = contentType === 'video/mp4' || (file.originalFilename || '').toLowerCase().endsWith('.mp4');
+                // Files view should exclude images and mp4 videos specifically
+                return !isImage && !isMp4;
             });
             // If no document files were found, fall back to showing all files
             if (selected.length === 0 && files.length > 0) {
@@ -146,6 +154,13 @@ export default function FilesPage() {
         return Array.from(set);
     }, [activeUsersQuery.data]);
     const filteredFiles = allFiles; // already API filtered
+
+    // When filters/search change, proactively refetch to clear previous pages quickly
+    useEffect(() => {
+        // react-query will refetch due to changed queryKey; explicit refetch ensures prompt UI
+        infinite.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listResetKey]);
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
         infinite.refetch();
@@ -317,7 +332,7 @@ export default function FilesPage() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <Table>
+                        <Table key={listResetKey}>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-20">Type</TableHead>
@@ -356,7 +371,7 @@ export default function FilesPage() {
                                 )}
                             </TableBody>
                         </Table>
-                        {infinite.hasNextPage && (
+                        {infinite.hasNextPage && filteredFiles.length >= 10 && (
                             <div className="flex justify-center mb-2 mt-4">
                                 <Button
                                     variant="outline"
