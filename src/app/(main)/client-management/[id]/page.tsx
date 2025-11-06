@@ -41,10 +41,8 @@ export default function ClientDetailPage() {
     const { data, isLoading, isError, error, refetch } = useAdminClient(id, true);
     const { data: usersResp, isLoading: isUsersLoading, refetch: refetchUsers } = useUsersPaged({ page: 0, size: 50, workspaceId: id });
     const usersCount = useMemo(() => {
-        const r: any = usersResp || {};
-        if (typeof r.count === 'number') return r.count;
-        if (Array.isArray(r.data.users)) return r.data.users.length;
-        return Array.isArray((r?.data as any)?.data) ? (r.data as any).data.users.length : 0;
+        const count = usersResp?.data?.users?.length;
+        return count ?? 0;
     }, [usersResp]);
     const deleteClient = useDeleteAdminClient();
 
