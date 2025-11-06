@@ -70,6 +70,28 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
     
     const handleSaveChanges = () => {
         if (!asset) return;
+        // Prevent file extension change or removal
+        if (formData.name && typeof formData.name === 'string') {
+            const originalExt = (asset.name.includes('.') ? asset.name.substring(asset.name.lastIndexOf('.')) : '').toLowerCase();
+            const hasNewExt = formData.name.includes('.');
+            const newExt = hasNewExt ? formData.name.substring(formData.name.lastIndexOf('.')).toLowerCase() : '';
+            if (!hasNewExt) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Invalid File Name',
+                    description: 'File extension is required and cannot be removed for videos.',
+                });
+                return;
+            }
+            if (originalExt && newExt && originalExt !== newExt) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Invalid File Name',
+                    description: 'Changing the file extension is not allowed for videos.',
+                });
+                return;
+            }
+        }
         const updatedAsset: Asset = {
             ...asset,
             ...formData,

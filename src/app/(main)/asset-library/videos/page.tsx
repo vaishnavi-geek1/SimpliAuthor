@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,13 @@ const formatDuration = (seconds: number | null) => {
 
 export default function VideosPage() {
     // Filters (must be declared before hook usage)
-    const [view, setView] = useState<ViewType>('table');
+    const [view, setView] = useState<ViewType>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = window.localStorage.getItem('asset_videos_view');
+            if (saved === 'grid' || saved === 'table') return saved as ViewType;
+        }
+        return 'table';
+    });
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
@@ -40,6 +47,7 @@ export default function VideosPage() {
     const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [uploaderNames, setUploaderNames] = useState<Record<string, string>>({});
     const [durationById, setDurationById] = useState<Record<string, number>>({});
+    const [thumbnailById, setThumbnailById] = useState<Record<string, string>>({});
 
     // Local debounced value hook
     function useDebouncedValue<T>(value: T, delayMs: number) {
@@ -130,6 +138,7 @@ export default function VideosPage() {
     // Get content types from API with pattern=video
     const contentTypesQuery = useContentTypes('video');
     const uniqueTypes = contentTypesQuery.data?.data || [];
+    const formatTypeLabel = (t: string) => (typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t);
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
@@ -214,7 +223,9 @@ export default function VideosPage() {
             setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to delete video. Please try again.';
+            const raw = error instanceof Error ? error.message : String(error);
+            const inUse = /in use|used in|referenced|associated/i.test(raw);
+            const errorMessage = inUse ? 'This video is used in a course or lesson and cannot be deleted.' : (raw || 'Failed to delete video. Please try again.');
             toast({
                 title: "Error",
                 description: errorMessage,
@@ -223,9 +234,16 @@ export default function VideosPage() {
         }
     };
 
+    // Persist view mode per session
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('asset_videos_view', view);
+        }
+    }, [view]);
+
     const uploadedVideos = filteredAssets.filter(a => a.source === 'upload');
 
-    // Compute missing durations client-side for list
+    // Compute missing durations and lightweight thumbnails client-side for list/grid
     useEffect(() => {
         const disposers: Array<() => void> = [];
         uploadedVideos.forEach(a => {
@@ -248,10 +266,50 @@ export default function VideosPage() {
                     video.removeEventListener('error', onError);
                 });
             }
+
+            // Generate a thumbnail (first frame) if missing
+            if (!thumbnailById[a.id] && a.url) {
+                const video = document.createElement('video');
+                video.preload = 'auto';
+                video.muted = true;
+                video.crossOrigin = 'anonymous';
+                video.src = a.url;
+                const capture = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const targetW = 160; // small thumb
+                        const ratio = video.videoWidth && video.videoHeight ? video.videoHeight / video.videoWidth : 9/16;
+                        canvas.width = targetW;
+                        canvas.height = Math.round(targetW * ratio);
+                        const ctx = canvas.getContext('2d');
+                        if (ctx) {
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            const dataUrl = canvas.toDataURL('image/jpeg');
+                            setThumbnailById(prev => ({ ...prev, [a.id]: dataUrl }));
+                        }
+                    } catch {}
+                };
+                const onLoaded = () => {
+                    // Seek a tiny bit to ensure frame available
+                    try { video.currentTime = Math.min(0.1, (video.duration || 1) - 0.1); } catch {}
+                };
+                const onSeeked = () => { capture(); cleanup(); };
+                const onError = () => { cleanup(); };
+                const cleanup = () => {
+                    video.removeEventListener('loadedmetadata', onLoaded);
+                    video.removeEventListener('seeked', onSeeked);
+                    video.removeEventListener('error', onError);
+                };
+                video.addEventListener('loadedmetadata', onLoaded);
+                video.addEventListener('seeked', onSeeked);
+                video.addEventListener('error', onError);
+                try { video.load(); } catch {}
+                disposers.push(cleanup);
+            }
         });
         return () => { disposers.forEach(d => d()); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [uploadedVideos.map(a => a.id).join(','), uploadedVideos.map(a => a.url).join(',')]);
+    }, [uploadedVideos.map(a => a.id).join(','), uploadedVideos.map(a => a.url).join(','), Object.keys(thumbnailById).length]);
 
     const renderDuration = (asset: Asset) => {
         const seconds = asset.duration ?? durationById[asset.id] ?? null;
@@ -357,7 +415,7 @@ export default function VideosPage() {
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -386,12 +444,12 @@ export default function VideosPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
-                                <div className="overflow-x-auto">
-                                <Table>
+                                <div className="overflow-x-auto min-h-[200px]">
+                                <Table className="table-fixed w-full min-w-[720px]">
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-10">Thumbnail</TableHead>
-                                            <TableHead className="flex-1">File Name</TableHead>
+                                        <TableHead className="w-18 whitespace-nowrap">Thumbnail</TableHead>
+                                            <TableHead className="flex-1 whitespace-nowrap pl-2 text-left">File Name</TableHead>
                                             <TableHead className="w-24">Duration</TableHead>
                                             <TableHead className="w-32 hidden md:table-cell">Upload Date</TableHead>
                                             <TableHead className="w-32 hidden lg:table-cell">Uploaded By</TableHead>
@@ -413,14 +471,19 @@ export default function VideosPage() {
                                         ))
                                     ) : (
                                         uploadedVideos.map(asset => (
-                                            <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                                <TableCell>
-                                                    <div className="w-12 h-12 bg-slate-800 rounded-md overflow-hidden flex items-center justify-center">
-                                                        {/* Placeholder to mirror image thumbnail behavior */}
-                                                        <Play className="h-5 w-5 text-white"/>
+                                            <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
+                                                <TableCell className="w-16">
+                                                    <div className="relative w-12 h-12 rounded-md overflow-hidden bg-slate-800">
+                                                        {thumbnailById[asset.id] ? (
+                                                            <Image src={thumbnailById[asset.id]} alt={asset.name} fill className="object-cover" />
+                                                        ) : (
+                                                            <div className="w-full h-full flex items-center justify-center">
+                                                                <Play className="h-5 w-5 text-white"/>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="font-medium max-w-[320px] truncate" title={asset.name}>{asset.name}</TableCell>
+                                                <TableCell className="font-medium max-w-[360px] truncate pl-2" title={asset.name}>{asset.name}</TableCell>
                                                 <TableCell>{renderDuration(asset)}</TableCell>
                                                 <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
                                                 <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
@@ -445,11 +508,14 @@ export default function VideosPage() {
                                       ))
                                     : uploadedVideos.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
-                                            <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                                {/* Placeholder fits frame; replace with thumbnail poster when available */}
-                                                <div className="absolute inset-0 bg-slate-800 flex items-center justify-center">
-                                                    <Play className="h-8 w-8 text-white"/>
-                                                </div>
+                                            <div className="relative aspect-video rounded-lg overflow-hidden border bg-slate-800">
+                                                {thumbnailById[asset.id] ? (
+                                                    <Image src={thumbnailById[asset.id]} alt={asset.name} fill className="object-cover" />
+                                                ) : (
+                                                    <div className="absolute inset-0 flex items-center justify-center">
+                                                        <Play className="h-8 w-8 text-white"/>
+                                                    </div>
+                                                )}
                                                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
@@ -532,7 +598,7 @@ export default function VideosPage() {
                                     <SelectContent>
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>

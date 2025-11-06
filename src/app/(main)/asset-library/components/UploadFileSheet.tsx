@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile } from '@/store/feature/api/files';
+import { uploadFile, getFiles } from '@/store/feature/api/files';
 
 interface UploadFileSheetProps {
   open: boolean;
@@ -28,6 +28,11 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
+            // Reject images and videos in Files category
+            if (selectedFile.type.startsWith('image/') || selectedFile.type.startsWith('video/')) {
+                toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Please select a document or other non-media file.' });
+                return;
+            }
             // Check file size (limit to 10MB)
             if (selectedFile.size > 10 * 1024 * 1024) {
                 toast({ variant: 'destructive', title: 'File Too Large', description: 'Please select a file smaller than 10MB.' });
@@ -46,6 +51,25 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
 
         setIsUploading(true);
         try {
+            // Duplicate name detection within files (documents)
+            try {
+                const existing = await getFiles(1, 1, undefined, { name: file.name });
+                const exists = (existing.data?.files || []).some(f => (f.originalFilename || '').toLowerCase() === file.name.toLowerCase());
+                if (exists) {
+                    const append = window.confirm('A file with this name already exists. Click OK to auto-append a timestamp, or Cancel to choose another name.');
+                    if (append) {
+                        const ext = file.name.includes('.') ? file.name.substring(file.name.lastIndexOf('.')) : '';
+                        const base = file.name.replace(ext, '');
+                        const newName = `${base}-${Date.now()}${ext}`;
+                        const renamed = new File([file], newName, { type: file.type });
+                        (file as any) = renamed;
+                    } else {
+                        setIsUploading(false);
+                        return;
+                    }
+                }
+            } catch {}
+
             const uploadedFile = await uploadFile(file);
             
             // Construct full URL if fileUrl is relative
