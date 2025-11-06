@@ -29,8 +29,11 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
-            if (!selectedFile.type.startsWith('video/')) {
-                toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Please select a video file.' });
+            const isMp4ByMime = selectedFile.type === 'video/mp4';
+            const isMp4ByExt = selectedFile.name.toLowerCase().endsWith('.mp4');
+            if (!isMp4ByMime && !isMp4ByExt) {
+                toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Only MP4 videos are allowed.' });
+                e.currentTarget.value = '';
                 return;
             }
             setFile(selectedFile);
@@ -41,6 +44,12 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     const handleSaveFile = async () => {
         if (!file) {
             toast({ variant: 'destructive', title: 'No video selected.' });
+            return;
+        }
+        const isMp4ByMime = file.type === 'video/mp4';
+        const isMp4ByExt = file.name.toLowerCase().endsWith('.mp4');
+        if (!isMp4ByMime && !isMp4ByExt) {
+            toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Only MP4 videos are allowed.' });
             return;
         }
 
@@ -133,17 +142,18 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                         ) : (
                             <>
                                 <UploadCloud className="h-8 w-8 text-muted-foreground" />
-                                <p className="mt-2 text-sm text-muted-foreground">Click to select a video</p>
+                                <p className="mt-2 text-sm text-muted-foreground">Click to select an MP4 video</p>
                             </>
                         )}
                         <Input
                             ref={fileInputRef}
                             type="file"
-                            accept="video/*"
+                            accept=".mp4,video/mp4"
                             className="hidden"
                             onChange={handleFileSelect}
                         />
                     </div>
+                    <p className="text-xs text-muted-foreground">Only .mp4 files are allowed.</p>
                      <div className="space-y-2">
                         <Label htmlFor="video-upload-description">Description</Label>
                         <Textarea id="video-upload-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the video." />

@@ -138,6 +138,12 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                     <Separator />
                     
                     <div className="space-y-4 text-sm">
+                        <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Video URL</span>
+                            <a href={asset.url} target="_blank" rel="noreferrer" className="font-medium text-primary truncate max-w-[60%]">
+                                {asset.url}
+                            </a>
+                        </div>
                         <div className="flex justify-between">
                             <span className="text-muted-foreground">Dimensions</span>
                             <span className="font-medium">{(asset.dimensions?.width || computedDimensions?.width || '?')} x {(asset.dimensions?.height || computedDimensions?.height || '?')} px</span>
