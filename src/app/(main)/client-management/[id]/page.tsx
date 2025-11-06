@@ -43,8 +43,8 @@ export default function ClientDetailPage() {
     const usersCount = useMemo(() => {
         const r: any = usersResp || {};
         if (typeof r.count === 'number') return r.count;
-        if (Array.isArray(r.data)) return r.data.length;
-        return Array.isArray((r?.data as any)?.data) ? (r.data as any).data.length : 0;
+        if (Array.isArray(r.data.users)) return r.data.users.length;
+        return Array.isArray((r?.data as any)?.data) ? (r.data as any).data.users.length : 0;
     }, [usersResp]);
     const deleteClient = useDeleteAdminClient();
 
