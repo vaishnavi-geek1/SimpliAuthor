@@ -55,6 +55,13 @@ export default function ImagesPage() {
 
     const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
     const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+    // Key to reset list when filters/search change to prevent stale concatenated results
+    const listResetKey = useMemo(() => JSON.stringify({
+        search: debouncedSearchQuery || '',
+        type: fileTypeFilter || 'all',
+        uploader: uploaderFilter || 'all',
+        tag: debouncedTagFilter || '',
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
 
     // Active users for uploader dropdown and mapping
     const activeUsersQuery = useActiveUsers();
@@ -110,6 +117,12 @@ export default function ImagesPage() {
         return Array.from(set);
     }, [activeUsersQuery.data]);
     const filteredAssets = allImages; // already filtered by API
+
+    // Proactively refetch when filters/search change to clear old pages from cache view
+    useEffect(() => {
+        infinite.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listResetKey]);
 
     // Loader (infinite.isLoading) only shows for page API fetches, not for filters/search.
     const isLoadingAll = infinite.isLoading;
@@ -337,7 +350,7 @@ export default function ImagesPage() {
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
                                 <div className="overflow-x-auto min-h-[200px]">
-                                    <Table className="table-fixed w-full min-w-[720px]">
+                                    <Table key={listResetKey} className="table-fixed w-full min-w-[720px]">
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead className="w-18 whitespace-nowrap">Thumbnail</TableHead>
@@ -403,7 +416,7 @@ export default function ImagesPage() {
                             </div>
                         )}
                         
-                        {infinite.hasNextPage && (
+                        {infinite.hasNextPage && uploadedImages.length >= 10 && (
                             <div className="flex justify-center  mb-2">
                                 <Button
                                     variant="outline"
