@@ -305,25 +305,25 @@ export function AssetLibrarySelector({
   }, [selectedAsset, onSelectionChange]);
 
   // Scroll-based pagination: observe ScrollArea scroll position and fetch next page when near bottom
-  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
+  // const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
-  const handleScroll = useCallback(
-    (e: React.UIEvent<HTMLDivElement>) => {
-      const target = e.currentTarget;
-      // distance from bottom
-      const distanceFromBottom =
-        target.scrollHeight - target.scrollTop - target.clientHeight;
-      const THRESHOLD = 300; // px before bottom to trigger load
-      if (
-        distanceFromBottom <= THRESHOLD &&
-        infinite.hasNextPage &&
-        !infinite.isFetchingNextPage
-      ) {
-        infinite.fetchNextPage();
-      }
-    },
-    [infinite]
-  );
+  // const handleScroll = useCallback(
+  //   (e: React.UIEvent<HTMLDivElement>) => {
+  //     const target = e.currentTarget;
+  //     // distance from bottom
+  //     const distanceFromBottom =
+  //       target.scrollHeight - target.scrollTop - target.clientHeight;
+  //     const THRESHOLD = 300; // px before bottom to trigger load
+  //     if (
+  //       distanceFromBottom <= THRESHOLD &&
+  //       infinite.hasNextPage &&
+  //       !infinite.isFetchingNextPage
+  //     ) {
+  //       infinite.fetchNextPage();
+  //     }
+  //   },
+  //   [infinite]
+  // );
 
   // const allImages = useMemo(() => {
   //   const allFiles = infinite.data?.pages.flatMap((page) => page.items) || [];
@@ -497,8 +497,8 @@ export function AssetLibrarySelector({
             </div>
             <div className="h-[45vh]">
               <div
-                ref={scrollAreaRef}
-                onScroll={handleScroll}
+                // ref={scrollAreaRef}
+                // onScroll={handleScroll}
                 className="flex-1 mt-4 pr-4 overflow-y-auto h-full"
               >
                 {loading ? (
@@ -527,8 +527,7 @@ export function AssetLibrarySelector({
                           view={view}
                         />
                       </div>
-                      {/* Infinite Scroll Loader */}
-                      <div className="flex justify-center py-6">
+                      {/* <div className="flex justify-center py-6">
                         {infinite.isFetchingNextPage && (
                           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                         )}
@@ -538,7 +537,26 @@ export function AssetLibrarySelector({
                         <p className="text-center text-sm text-muted-foreground py-4">
                           No more images to load
                         </p>
-                      )}
+                      )} */}
+                      {/* Load More Button Pagination */}
+                      <div className="flex justify-center py-6">
+                        {infinite.hasNextPage ? (
+                          <Button
+                            variant="outline"
+                            disabled={infinite.isFetchingNextPage}
+                            onClick={() => infinite.fetchNextPage()}
+                          >
+                            {infinite.isFetchingNextPage ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                                Loading...
+                              </>
+                            ) : (
+                              "Load More"
+                            )}
+                          </Button>
+                        ) : null}
+                      </div>
                     </TabsContent>
                   </>
                 )}
