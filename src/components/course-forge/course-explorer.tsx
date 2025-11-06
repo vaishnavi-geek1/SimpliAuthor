@@ -634,7 +634,7 @@ export function CourseExplorer() {
       )}
       {!isMenuLoading && (
         <>
-          <div className="space-y-1">
+          <div className="space-y-1 [&_button]:my-0.5">
             {showMenu ? renderNavForRole() : null}
           </div>
 
