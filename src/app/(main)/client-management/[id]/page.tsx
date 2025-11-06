@@ -199,8 +199,8 @@ export default function ClientDetailPage() {
                                     </div>
 
                                     {(() => {
-                                        const users = (((usersResp as any)?.data) ?? []) as any[];
-                                        const filtered = users.filter(u => {
+                                        const users = (((usersResp as any)?.data?.users) ?? []) as any[];
+                                        const filtered = users?.filter(u => {
                                             const q = userSearch.trim().toLowerCase();
                                             const matchesSearch = q === '' || `${u.firstName} ${u.lastName}`.toLowerCase().includes(q) || (u.email ?? '').toLowerCase().includes(q);
                                             const matchesRole = roleFilter === 'All' || String(u.role).toUpperCase() === roleFilter;
