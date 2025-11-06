@@ -88,7 +88,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         return (
           <blockquote className="pl-2 border-l-2">
             <p
-              className="text-sm text-muted-foreground italic break-words overflow-hidden"
+              className="text-2xl font-semibolds text-muted-foreground italic break-words overflow-hidden"
               style={{
                 display: "-webkit-box",
                 WebkitLineClamp: 2,
@@ -103,7 +103,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           return (
             <blockquote className="pl-2 border-l-2">
               <p
-                className="text-sm text-muted-foreground italic break-words overflow-hidden"
+                className="text-base text-muted-foreground italic break-words overflow-hidden"
                 style={{
                   display: "-webkit-box",
                   WebkitLineClamp: 2,
