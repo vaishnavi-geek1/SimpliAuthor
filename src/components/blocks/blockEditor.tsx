@@ -82,6 +82,17 @@ export default function BlockEditor({
     useState<string>("");
   const [newAssetImageId, setNewAssetImageId] =
     useState<string>("");
+  const [openVideoLibraryModal, setOpenVideoLibraryModal] = useState(false);
+  const [videoLibraryTarget, setVideoLibraryTarget] = useState<
+    | { type: "root" }
+    | { type: "videos"; index: number }
+    | { type: "nestedVideo" }
+    | null
+  >(null);
+  const [newAssetVideo, setNewAssetVideo] =
+    useState<string>("");
+  const [newAssetVideoId, setNewAssetVideoId] =
+    useState<string>("");
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
   useEffect(() => {
@@ -116,6 +127,35 @@ export default function BlockEditor({
     setNewAssetImage("");
     setNewAssetImageId("");
   }, [newAssetImage, newAssetImageId, imageLibraryTarget, onBlockUpdate]);
+
+  // When a new video asset is chosen from the library, merge it into the correct video field
+  useEffect(() => {
+    if (!videoLibraryTarget) return;
+    if (!newAssetVideo && !newAssetVideoId) return;
+    const latest = latestBlockRef.current;
+    const contentClone: any = JSON.parse(JSON.stringify(latest.content || {}));
+    const applyUrlAndId = (node: any) => {
+      if (newAssetVideo) node.url = newAssetVideo;
+      if (newAssetVideoId) node.fileId = newAssetVideoId;
+    };
+    if (videoLibraryTarget.type === "root") {
+      applyUrlAndId(contentClone);
+    } else if (videoLibraryTarget.type === "videos") {
+      const idx = videoLibraryTarget.index;
+      const videos = Array.isArray(contentClone.videos) ? [...contentClone.videos] : [];
+      videos[idx] = { ...(videos[idx] || {} ) };
+      applyUrlAndId(videos[idx]);
+      contentClone.videos = videos;
+    } else if (videoLibraryTarget.type === "nestedVideo") {
+      contentClone.video = { ...(contentClone.video || {}) };
+      applyUrlAndId(contentClone.video);
+    }
+    onBlockUpdate({ ...latest, content: contentClone });
+    // reset transient selection state
+    setVideoLibraryTarget(null);
+    setNewAssetVideo("");
+    setNewAssetVideoId("");
+  }, [newAssetVideo, newAssetVideoId, videoLibraryTarget, onBlockUpdate]);
 
   // Strip HTML tags to plain text for non-rich-text blocks
   const htmlToPlainText = (html: string) => {
@@ -634,19 +674,26 @@ export default function BlockEditor({
     return (
       <div className="space-y-4">
         <Tabs defaultValue="upload">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="url" disabled>
-              URL
-            </TabsTrigger>
-            <TabsTrigger value="upload">Upload</TabsTrigger>
-            <TabsTrigger value="generate" disabled>
-              Generate
-            </TabsTrigger>
-          </TabsList>
-          {/* URL tab disabled */}
-          {/* <TabsContent value="url" className="pt-4"> ... </TabsContent> */}
-          <TabsContent value="upload" className="pt-4">
-            <div className="space-y-2">
+          <TabsContent value="upload" className="pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full mb-4"
+              onClick={() => {
+                if (opts.field === "video") {
+                  setVideoLibraryTarget({ type: "nestedVideo" });
+                } else if (typeof opts.field === "number") {
+                  setVideoLibraryTarget({ type: "videos", index: opts.field });
+                } else {
+                  setVideoLibraryTarget({ type: "root" });
+                }
+                setOpenVideoLibraryModal(true);
+              }}
+            >
+              <Library className="mr-2 h-4 w-4" />
+              Choose from Library
+            </Button>
+            {/* <div className="space-y-2">
               <Label>Upload from Desktop</Label>
               <Input
                 key={`video-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
@@ -663,10 +710,8 @@ export default function BlockEditor({
                 <p className="text-xs italic text-muted-foreground">Supported format: .mp4</p>
                 <p className="text-xs italic text-muted-foreground">File size: Upto 50 mb</p>
               </div>
-            </div>
+            </div> */}
           </TabsContent>
-          {/* Generate tab disabled */}
-          {/* <TabsContent value="generate" className="pt-4"> ... </TabsContent> */}
         </Tabs>
       </div>
     );
@@ -1812,6 +1857,15 @@ export default function BlockEditor({
           setNewCourseAssetURL={setNewAssetImage}
           setNewCourseAssetId={setNewAssetImageId}
           type="image"
+        />
+      )}
+      {openVideoLibraryModal && (
+        <ImageLibrary
+          isAssetLibraryOpen={openVideoLibraryModal}
+          setIsAssetLibraryOpen={setOpenVideoLibraryModal}
+          setNewCourseAssetURL={setNewAssetVideo}
+          setNewCourseAssetId={setNewAssetVideoId}
+          type="video"
         />
       )}
     </div>
