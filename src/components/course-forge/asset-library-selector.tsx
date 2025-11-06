@@ -156,7 +156,7 @@ const AssetSection = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {assets.map((asset) => (
+        {assets.map((asset: any) => (
           <TableRow
             key={asset.id}
             className={cn(
@@ -192,8 +192,7 @@ const AssetSection = ({
             </TableCell>
             <TableCell className="font-medium">{asset.name}</TableCell>
             <TableCell>
-              {/* {asset.source === 'upload' ? 'Current User' : 'N/A'} */}
-              current user
+              {asset?.uploadedBy ? `${asset?.uploadedBy}` : "N/A"}
             </TableCell>
             <TableCell>
               {asset?.uploadedAt ? asset.uploadedAt : "N/A"}
@@ -442,11 +441,16 @@ export function AssetLibrarySelector({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    {uniqueTypes.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
-                      </SelectItem>
-                    ))}
+                    {uniqueTypes.map((type) => {
+                      // Format the content type for display (e.g., "image/jpeg" -> "JPEG")
+                      const displayText =
+                        type.split("/")[1]?.toUpperCase() || type;
+                      return (
+                        <SelectItem key={type} value={type}>
+                          {displayText}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
                 {/* <Select value={tagFilter} onValueChange={setTagFilter}>
