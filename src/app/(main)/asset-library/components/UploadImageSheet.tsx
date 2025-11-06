@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile, getFiles } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadImageSheetProps {
   open: boolean;
@@ -93,6 +93,22 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
             
+            // Persist metadata (alt, description, tags) on the uploaded file
+            try {
+                const uploadedId = uploadedFile.id || uploadedFile.fileId;
+                if (uploadedId) {
+                    await updateFile({
+                        fileId: uploadedId,
+                        altText: (altText || file.name) || undefined,
+                        description: description || undefined,
+                        tag: (tags && tags.split(',').map(t => t.trim()).filter(Boolean).join(', ')) || undefined,
+                    });
+                }
+            } catch (metaErr) {
+                // Non-fatal: continue, but inform user
+                console.warn('Failed to persist image metadata after upload:', metaErr);
+            }
+
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || file.name,
