@@ -61,6 +61,8 @@ import { UploadImageSheet } from "@/app/(main)/asset-library/components";
 interface AssetLibrarySelectorProps {
   onSelectImage: (image: FileAsset) => void;
   type?: "image" | "video" | "document";
+  // notify parent when selection changes (so parent can render Insert button)
+  onSelectionChange?: (image: FileAsset | null) => void;
 }
 
 type ViewType = "grid" | "table";
@@ -230,6 +232,7 @@ const UploadImageDropdown = ({
 export function AssetLibrarySelector({
   onSelectImage,
   type,
+  onSelectionChange,
 }: AssetLibrarySelectorProps) {
   // loading is derived from the infinite hook
   const [searchQuery, setSearchQuery] = useState("");
@@ -292,6 +295,15 @@ export function AssetLibrarySelector({
   useEffect(() => {
     infinite.refetch();
   }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
+
+  // notify parent when selected asset changes
+  useEffect(() => {
+    try {
+      onSelectionChange?.(selectedAsset);
+    } catch (e) {
+      // swallow
+    }
+  }, [selectedAsset, onSelectionChange]);
 
   // Scroll-based pagination: observe ScrollArea scroll position and fetch next page when near bottom
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
@@ -596,17 +608,7 @@ export function AssetLibrarySelector({
           </div>
         )}
       </div>
-      <div className="mt-4 flex-shrink-0 flex justify-end">
-        <Button
-          onClick={() => {
-            console.log(selectedAsset);
-            selectedAsset && onSelectImage(selectedAsset);
-          }}
-          disabled={!selectedAsset}
-        >
-          {type === "image" ? "Insert Image" : "Insert Video"}
-        </Button>
-      </div>
+      {/* Insert button is rendered by parent dialog (ImageLibrary) via selection callback */}
 
       <UploadImageSheet
         open={isUploadImageSheetOpen}
