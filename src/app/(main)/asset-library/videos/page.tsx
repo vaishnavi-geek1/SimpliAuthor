@@ -61,6 +61,13 @@ export default function VideosPage() {
 
     const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
     const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+    // Reset key to force list reset on filter/search changes and avoid stale concatenation
+    const listResetKey = useMemo(() => JSON.stringify({
+        search: debouncedSearchQuery || '',
+        type: fileTypeFilter || 'all',
+        uploader: uploaderFilter || 'all',
+        tag: debouncedTagFilter || '',
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
 
     // Active users for uploader dropdown and mapping
     const activeUsersQuery = useActiveUsers();
@@ -152,6 +159,12 @@ export default function VideosPage() {
         return Array.from(set);
     }, [activeUsersQuery.data]);
     const filteredAssets = allVideos; // already filtered by API
+
+    // Proactively refetch when filters/search change
+    useEffect(() => {
+        infinite.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listResetKey]);
 
     const fileDetails = useFileDetails();
 
@@ -445,7 +458,7 @@ export default function VideosPage() {
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
                                 <div className="overflow-x-auto min-h-[200px]">
-                                <Table className="table-fixed w-full min-w-[720px]">
+                                <Table key={listResetKey} className="table-fixed w-full min-w-[720px]">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-18 whitespace-nowrap">Thumbnail</TableHead>
@@ -527,7 +540,7 @@ export default function VideosPage() {
                             </div>
                         )}
                         
-                        {infinite.hasNextPage && (
+                        {infinite.hasNextPage && uploadedVideos.length >= 10 && (
                             <div className="flex justify-center  mb-2">
                                 <Button
                                     variant="outline"
