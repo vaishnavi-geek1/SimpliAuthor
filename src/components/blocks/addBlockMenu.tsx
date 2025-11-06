@@ -92,7 +92,7 @@ export default function AddBlockMenu({
                     <Pilcrow className="h-4 w-4" />
                   </div>
                   <div className="flex-1">
-                    <div className="font-medium">Heading Text</div>
+                    <div className="font-medium">Heading with Text</div>
                     <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                       <div className="font-bold">Heading</div>
                       <div className="text-gray-400">Paragraph...</div>
