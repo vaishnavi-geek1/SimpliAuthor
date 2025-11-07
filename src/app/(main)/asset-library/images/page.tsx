@@ -407,7 +407,7 @@ export default function ImagesPage() {
                                     : uploadedImages.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fit"  />
+                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill"  />
                                                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
