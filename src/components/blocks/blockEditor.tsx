@@ -879,7 +879,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="heading-content">Heading</Label>
+              <Label htmlFor="heading-content" className="required">Heading</Label>
               <TinyMCEEditor
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
@@ -931,7 +931,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="heading-content">Heading</Label>
+              <Label htmlFor="heading-content" className="required">Heading</Label>
               <TinyMCEEditor
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
