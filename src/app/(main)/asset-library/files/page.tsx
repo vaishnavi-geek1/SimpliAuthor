@@ -90,29 +90,27 @@ export default function FilesPage() {
     }, [fileTypeFilter, uploaderFilter, debouncedSearchQuery, debouncedTagFilter, uploaderNameToIdMap]);
 
     // Use API-side filtering for all filters
+    // When "All Types" is selected (fileTypeFilter === 'all'), contentType is undefined
+    // which fetches all file types from the API, then client-side filters exclude images and MP4 videos
     const infinite = useFilesInfinite(
         10, // page size
-        undefined,
+        undefined, // contentType is undefined to fetch all file types when "All Types" is selected
         apiFilters
     );
     const deleteFileMutation = useDeleteFile();
     const downloadFileMutation = useDownloadFile();
     
-    // allFiles contains all files (docs/pdfs/etc) filtered by API
+    // allFiles contains all files (docs/pdfs/etc) filtered by API, excluding images and MP4 videos
     const allFiles = useMemo(() => {
         const files = infinite.data?.pages.flatMap(p => p.items) || [];
         try {
+            // Files view should always exclude images and mp4 videos
             let selected = files.filter(file => {
                 const contentType = (file.contentType || '').toLowerCase();
                 const isImage = contentType.startsWith('image/');
                 const isMp4 = contentType === 'video/mp4' || (file.originalFilename || '').toLowerCase().endsWith('.mp4');
-                // Files view should exclude images and mp4 videos specifically
                 return !isImage && !isMp4;
             });
-            // If no document files were found, fall back to showing all files
-            if (selected.length === 0 && files.length > 0) {
-                selected = files;
-            }
             const mappedAssets = selected
                 .map(file => {
                     try {
@@ -129,13 +127,11 @@ export default function FilesPage() {
             return [];
         }
     }, [infinite.data]);
-    // Get content types from API (no pattern) for dropdown
-    const contentTypesQuery = useContentTypes();
+    // Get content types from API with pattern=files for dropdown
+    const contentTypesQuery = useContentTypes('files');
     const uniqueTypes = useMemo(() => {
         const all = (contentTypesQuery.data?.data || []);
-        // Files tab should exclude images/videos
-        const filtered = all.filter(t => typeof t === 'string' && !t.startsWith('image/') && !t.startsWith('video/'));
-        if (filtered.length > 0) return filtered;
+        if (all.length > 0) return all;
         // Fallback to current page-derived types if API returns none
         const set = new Set<string>();
         allFiles.forEach(a => set.add(a.type));
