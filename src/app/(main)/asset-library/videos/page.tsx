@@ -426,10 +426,10 @@ export default function VideosPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "ALL TYPES"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">ALL TYPES</SelectItem>
+                                        <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
@@ -609,10 +609,10 @@ export default function VideosPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "ALL TYPES"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">ALL TYPES</SelectItem>
+                                        <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
