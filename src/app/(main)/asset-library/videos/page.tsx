@@ -145,7 +145,10 @@ export default function VideosPage() {
     // Get content types from API with pattern=video
     const contentTypesQuery = useContentTypes('video');
     const uniqueTypes = contentTypesQuery.data?.data || [];
-    const formatTypeLabel = (t: string) => (typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t);
+    const formatTypeLabel = (t: string) => {
+        const label = typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t;
+        return label.toUpperCase();
+    };
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {

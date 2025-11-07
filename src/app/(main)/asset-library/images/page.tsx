@@ -103,7 +103,10 @@ export default function ImagesPage() {
     // Get content types from API with pattern=image
     const contentTypesQuery = useContentTypes('image');
     const uniqueTypes = contentTypesQuery.data?.data || [];
-    const formatTypeLabel = (t: string) => (typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t);
+    const formatTypeLabel = (t: string) => {
+        const label = typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t;
+        return label.toUpperCase();
+    };
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
