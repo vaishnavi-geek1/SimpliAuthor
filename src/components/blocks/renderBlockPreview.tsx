@@ -4,6 +4,7 @@ import { ImageIcon, Video } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
+
 export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
   if (!block) return null;
 
@@ -121,49 +122,39 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </blockquote>
           );
     case "image": {
-        console.log(block.content, 'block.content');
       const isImageLoading = loadingBlocks?.has(block.id);
-      if (isImageLoading) {
-        return (
-          <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-            <div className="text-xs text-muted-foreground">Loading...</div>
-          </div>
-        );
-      }
-      return block?.content?.url ? (
-        <Image
-          src={block.content.url}
-          alt={block.content.alt || "Image"}
-          width={80}
-          height={45}
-          className="rounded-sm object-cover"
-        />
-      ) : (
-        <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-          <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
+      const imageUrl = (block as any)?.content?.url;
+      return (
+        <div className="relative aspect-video my-2 rounded-md overflow-hidden bg-muted/30">
+          {isImageLoading ? (
+            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+              Loading image...
+            </div>
+          ) : imageUrl ? (
+            <Image src={imageUrl} alt={(block as any)?.content?.alt || "Image"} fill className="object-contain" />
+          ) : (
+            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+          )}
         </div>
       );
     }
 
     case "video": {
       const isVideoLoading = loadingBlocks?.has(block.id);
-      if (isVideoLoading) {
-        return (
-          <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-            <div className="text-xs text-muted-foreground">Loading...</div>
-          </div>
-        );
-      }
-      return block?.content?.url ? (
-        <video
-          src={block.content.url}
-          className="w-20 h-12 rounded-sm object-cover"
-          muted
-          preload="metadata"
-        />
-      ) : (
-        <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-          <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
+      return (
+        <div className="my-2 aspect-video relative rounded-md overflow-hidden bg-muted/30">
+          {isVideoLoading && (
+            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+              Loading video...
+            </div>
+          )}
+          {(block as any)?.content?.url ? (
+            <video src={(block as any).content.url} className="w-full h-full rounded-md object-contain" preload="metadata" />
+          ) : (
+            <video src={defaultVideoAsset} className="w-full h-full rounded-md object-contain" controls controlsList="nodownload nofullscreen noremoteplayback" />
+            
+          )}
+          
         </div>
       );
     }
@@ -259,28 +250,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         : [];
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2">
-          {[0, 1].map((i) => {
-            const it = imgs[i] || {};
-            return isLoading ? (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <div className="text-xs text-muted-foreground">Loading...</div>
-              </div>
-            ) : it?.url ? (
-              <Image
-                key={i}
-                src={it.url}
-                alt={it.alt || `Image ${i + 1}`}
-                width={80}
-                height={45}
-                className="rounded-sm object-contain w-20 h-12"
-              />
-            ) : (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-2 my-2">
+          {imgs.map((it: any, i: number) => (
+            <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
+              {isLoading ? (
+                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                  Loading image...
+                </div>
+              ) : it?.url ? (
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill className="object-contain" />
+              ) : (
+                <Image src={defaultImageAsset} alt="Default image" fill className="object-contain" />
+              )}
+            </div>
+          ))}
         </div>
       );
     }
@@ -291,28 +274,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         : [];
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-3 gap-2">
-          {[0, 1, 2].map((i) => {
-            const it = imgs[i] || {};
-            return isLoading ? (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <div className="text-xs text-muted-foreground">Loading...</div>
-              </div>
-            ) : it?.url ? (
-              <Image
-                key={i}
-                src={it.url}
-                alt={it.alt || `Image ${i + 1}`}
-                width={80}
-                height={45}
-                className="rounded-sm object-contain w-20 h-12"
-              />
-            ) : (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-3 gap-2 my-2">
+          {imgs.map((it: any, i: number) => (
+            <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
+              {isLoading ? (
+                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                  Loading image...
+                </div>
+              ) : it?.url ? (
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill className="object-contain" />
+              ) : (
+                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+              )}
+            </div>
+          ))}
         </div>
       );
     }
@@ -323,18 +298,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="space-y-2">
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : img?.url ? (
-            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-            </div>
-          )}
+        <div className="my-2 space-y-2">
+          <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30 ">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading image...
+              </div>
+            ) : img?.url ? (
+              <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
+            ) : (
+              <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+            )}
+          </div>
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
@@ -348,22 +323,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="space-y-2">
+        <div className="my-2 space-y-2">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : img?.url ? (
-            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-            </div>
-          )}
+          <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-start justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading image...
+              </div>
+            ) : img?.url ? (
+              <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
+            ) : (
+              <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+            )}
+          </div>
         </div>
       );
     }
@@ -373,18 +348,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2 items-start">
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : img?.url ? (
-            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-            </div>
-          )}
+        <div className="grid grid-cols-2 gap-2 my-2 items-start">
+          <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading image...
+              </div>
+            ) : img?.url ? (
+              <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
+            ) : (
+              <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+            )}
+          </div>
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
@@ -398,22 +373,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2 items-start">
+        <div className="grid grid-cols-2 gap-2 my-2 items-start">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : img?.url ? (
-            <Image src={img.url} alt={img.alt || "Image"} width={80} height={45} className="rounded-sm object-contain w-20 h-12" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <Image src={defaultImageAsset} alt="Image" width={80} height={45} className="rounded-sm object-cover" />
-            </div>
-          )}
+          <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading image...
+              </div>
+            ) : img?.url ? (
+              <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
+            ) : (
+              <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+            )}
+          </div>
         </div>
       );
     }
@@ -424,27 +399,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         : [];
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2">
-          {[0, 1].map((i) => {
-            const it = vids[i] || {};
-            return isLoading ? (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <div className="text-xs text-muted-foreground">Loading...</div>
-              </div>
-            ) : it?.url ? (
-              <video
-                key={i}
-                src={it.url}
-                className="w-20 h-12 rounded-sm object-cover"
-                muted
-                preload="metadata"
-              />
-            ) : (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-2 my-2">
+          {vids.map((it: any, i: number) => (
+            <div key={i} className="relative aspect-video rounded-md overflow-hidden">
+              {isLoading ? (
+                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                  Loading video...
+                </div>
+              ) : it?.url ? (
+                <video src={it.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              ) : (
+                <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              )}
+            </div>
+          ))}
         </div>
       );
     }
@@ -455,27 +423,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         : [];
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-3 gap-2">
-          {[0, 1, 2].map((i) => {
-            const it = vids[i] || {};
-            return isLoading ? (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <div className="text-xs text-muted-foreground">Loading...</div>
-              </div>
-            ) : it?.url ? (
-              <video
-                key={i}
-                src={it.url}
-                muted
-                preload="metadata"
-                className="w-20 h-12 rounded-sm object-cover"
-              />
-            ) : (
-              <div key={i} className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-                <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-3 gap-2 my-2">
+          {vids.map((it: any, i: number) => (
+            <div key={i} className="relative aspect-video rounded-md overflow-hidden">
+              {isLoading ? (
+                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                  Loading video...
+                </div>
+              ) : it?.url ? (
+                <video src={it.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              ) : (
+                <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              )}
+            </div>
+          ))}
         </div>
       );
     }
@@ -486,18 +447,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="space-y-2">
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : vid?.url ? (
-            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-            </div>
-          )}
+        <div className="my-2 space-y-2">
+          <div className="relative aspect-video rounded-md overflow-hidden">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading video...
+              </div>
+            ) : vid?.url ? (
+              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            ) : (
+              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            )}
+          </div>
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
@@ -511,22 +472,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="space-y-2">
+        <div className="my-2 space-y-2">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : vid?.url ? (
-            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-            </div>
-          )}
+          <div className="relative aspect-video rounded-md overflow-hidden">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading video...
+              </div>
+            ) : vid?.url ? (
+              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            ) : (
+              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            )}
+          </div>
         </div>
       );
     }
@@ -536,18 +497,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2 items-start">
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : vid?.url ? (
-            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-            </div>
-          )}
+        <div className="grid grid-cols-2 gap-2 my-2 items-start">
+          <div className="relative aspect-square rounded-md overflow-hidden">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading video...
+              </div>
+            ) : vid?.url ? (
+              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            ) : (
+              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            )}
+          </div>
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
@@ -561,22 +522,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       const isLoading = loadingBlocks?.has(block.id);
       return (
-        <div className="grid grid-cols-2 gap-2 items-start">
+        <div className="grid grid-cols-2 gap-2 my-2 items-start">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
-          {isLoading ? (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <div className="text-xs text-muted-foreground">Loading...</div>
-            </div>
-          ) : vid?.url ? (
-            <video src={vid.url} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-          ) : (
-            <div className="w-20 h-12 bg-muted/20 rounded-sm flex items-center justify-center">
-              <video src={defaultVideoAsset} className="w-20 h-12 rounded-sm object-cover" muted preload="metadata" />
-            </div>
-          )}
+          <div className="relative aspect-square rounded-md overflow-hidden">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading video...
+              </div>
+            ) : vid?.url ? (
+              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            ) : (
+              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+            )}
+          </div>
         </div>
       );
     }
