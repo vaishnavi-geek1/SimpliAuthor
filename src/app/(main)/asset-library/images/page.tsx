@@ -350,13 +350,13 @@ export default function ImagesPage() {
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
                                 <div className="overflow-x-auto min-h-[200px]">
-                                    <Table key={listResetKey} className="table-fixed w-full min-w-[720px]">
+                                    <Table key={listResetKey} className="w-full">
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="w-18 whitespace-nowrap">Thumbnail</TableHead>
-                                                <TableHead className="flex-1 whitespace-nowrap pl-2 text-left">File Name</TableHead>
-                                                <TableHead className="w-32 hidden md:table-cell">Upload Date</TableHead>
-                                                <TableHead className="w-32 hidden lg:table-cell">Uploaded By</TableHead>
+                                                <TableHead className="w-20">Thumbnail</TableHead>
+                                                <TableHead className="flex-1">File Name</TableHead>
+                                                <TableHead className="w-32">Upload Date</TableHead>
+                                                <TableHead className="w-32">Uploaded By</TableHead>
                                                 <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -366,22 +366,22 @@ export default function ImagesPage() {
                                                     <TableRow key={`skel-img-${i}`}>  
                                                         <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
-                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
-                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
                                                     </TableRow>
                                                 ))
                                             ) : (
                                                 uploadedImages.map(asset => (
                                                     <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
-                                                        <TableCell className="w-16">
+                                                        <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
                                                                 <Image src={asset.url} alt={asset.name} fill className="object-cover" />
                                                             </div>
                                                         </TableCell>
-                                                        <TableCell className="font-medium max-w-[360px] truncate pl-2" title={asset.name}> {asset.name} </TableCell>
-                                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
-                                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="font-medium" title={asset.name}>{asset.name}</TableCell>
+                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell>{asset.uploadedBy}</TableCell>
                                                         <TableCell className="text-right">
                                                             <AssetActions asset={asset} />
                                                         </TableCell>
