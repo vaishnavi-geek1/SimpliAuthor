@@ -145,7 +145,10 @@ export default function VideosPage() {
     // Get content types from API with pattern=video
     const contentTypesQuery = useContentTypes('video');
     const uniqueTypes = contentTypesQuery.data?.data || [];
-    const formatTypeLabel = (t: string) => (typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t);
+    const formatTypeLabel = (t: string) => {
+        const label = typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t;
+        return label.toUpperCase();
+    };
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
@@ -423,10 +426,10 @@ export default function VideosPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "ALL TYPES"} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">All Types</SelectItem>
+                                        <SelectItem value="all">ALL TYPES</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
@@ -606,10 +609,10 @@ export default function VideosPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "ALL TYPES"} />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="all">All Types</SelectItem>
+                                        <SelectItem value="all">ALL TYPES</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
