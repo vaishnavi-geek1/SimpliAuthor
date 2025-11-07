@@ -112,7 +112,7 @@ const AssetSection = ({
                   src={asset.url}
                   alt={asset.name}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                 />
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
@@ -172,7 +172,7 @@ const AssetSection = ({
                   alt={asset?.name}
                   width={40}
                   height={40}
-                  className="rounded-md object-cover w-10 h-10"
+                  className="rounded-md object-contain w-10 h-10"
                 />
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
@@ -574,7 +574,7 @@ export function AssetLibrarySelector({
                     src={selectedAsset.url}
                     alt={selectedAsset.name}
                     fill
-                    className="object-cover"
+                    className="object-contain"
                   />
                 </div>
                 <p className="text-sm font-semibold break-words">
