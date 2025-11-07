@@ -108,7 +108,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 </SheetHeader>
                 <div className="py-6 space-y-6">
                     <div className="relative aspect-video rounded-lg overflow-hidden border">
-                        <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill className="object-contain" />
+                        <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
                     </div>
                     
                     <div className="space-y-4">
