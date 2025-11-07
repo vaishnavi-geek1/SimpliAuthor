@@ -49,7 +49,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const safeHtml = DOMPurify.sanitize(textHtml);
       return (
         <div>
-           <div
+          <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHeading }}
           />
@@ -91,36 +91,36 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           </p>
         </blockquote>
       );
-      case "quote-large-text":
-        return (
-          <blockquote className="pl-2 border-l-2">
-            <p
-              className="text-2xl font-semibolds text-muted-foreground italic break-words overflow-hidden"
-              style={{
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-              }}
-            >
-              "{block.content.text}"
-            </p>
-          </blockquote>
-        );
-        case "quote-boxed":
-          return (
-            <blockquote className="pl-2 border-l-2">
-              <p
-                className="text-base text-muted-foreground italic break-words overflow-hidden"
-                style={{
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                }}
-              >
-                "{block.content.text}"
-              </p>
-            </blockquote>
-          );
+    case "quote-large-text":
+      return (
+        <blockquote className="pl-2 border-l-2">
+          <p
+            className="text-2xl font-semibolds text-muted-foreground italic break-words overflow-hidden"
+            style={{
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+            }}
+          >
+            "{block.content.text}"
+          </p>
+        </blockquote>
+      );
+    case "quote-boxed":
+      return (
+        <blockquote className="pl-2 border-l-2">
+          <p
+            className="text-base text-muted-foreground italic break-words overflow-hidden"
+            style={{
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+            }}
+          >
+            "{block.content.text}"
+          </p>
+        </blockquote>
+      );
     case "image": {
       const isImageLoading = loadingBlocks?.has(block.id);
       const imageUrl = (block as any)?.content?.url;
@@ -149,12 +149,21 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </div>
           )}
           {(block as any)?.content?.url ? (
-            <video src={(block as any).content.url} className="w-full h-full rounded-md object-contain" preload="metadata" />
+            <video src={(block as any).content.url}  
+             controls
+              playsInline
+              disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
+              className="w-full h-full object-cover video_controls_custom" />
           ) : (
-            <video src={defaultVideoAsset} className="w-full h-full rounded-md object-contain" controls controlsList="nodownload nofullscreen noremoteplayback" />
-            
+            <video src={defaultVideoAsset}  controls
+              playsInline
+              disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
+              className="w-full h-full object-cover video_controls_custom" />
+
           )}
-          
+
         </div>
       );
     }
@@ -407,9 +416,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   Loading video...
                 </div>
               ) : it?.url ? (
-                <video src={it.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+                <video src={it.url}
+                  controls
+                  playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload nofullscreen noremoteplayback"
+                  className="w-full h-full object-cover video_controls_custom" />
               ) : (
-                <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+                <video src={defaultVideoAsset} controls
+                  playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload nofullscreen noremoteplayback"
+                  className="w-full h-full object-cover video_controls_custom" />
               )}
             </div>
           ))}
@@ -431,9 +449,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   Loading video...
                 </div>
               ) : it?.url ? (
-                <video src={it.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+                <video src={it.url} controls
+                  playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload nofullscreen noremoteplayback"
+                  className="w-full h-full object-cover video_controls_custom" />
               ) : (
-                <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+                <video src={defaultVideoAsset} controls
+                  playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload nofullscreen noremoteplayback"
+                  className="w-full h-full object-cover video_controls_custom" />
               )}
             </div>
           ))}
@@ -454,9 +480,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading video...
               </div>
             ) : vid?.url ? (
-              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={vid.url} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             ) : (
-              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={defaultVideoAsset} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             )}
           </div>
           <div
@@ -483,9 +517,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading video...
               </div>
             ) : vid?.url ? (
-              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={vid.url} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             ) : (
-              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={defaultVideoAsset} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             )}
           </div>
         </div>
@@ -504,9 +546,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading video...
               </div>
             ) : vid?.url ? (
-              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={vid.url} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             ) : (
-              <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={defaultVideoAsset} controls
+                playsInline
+                disablePictureInPicture
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             )}
           </div>
           <div
@@ -533,7 +583,12 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading video...
               </div>
             ) : vid?.url ? (
-              <video src={vid.url} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
+              <video src={vid.url}
+                playsInline
+                disablePictureInPicture
+                controls
+                controlsList="nodownload nofullscreen noremoteplayback"
+                className="w-full h-full object-cover video_controls_custom" />
             ) : (
               <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
             )}

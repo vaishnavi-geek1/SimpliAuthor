@@ -218,3 +218,11 @@ body{
 .tinymce-readonly .tox-tinymce {
   border: none !important;
 }
+
+.video_controls_custom::-webkit-media-controls-fullscreen-button,
+.video_controls_custom::-webkit-media-controls-timeline-container,
+.video_controls_custom::-webkit-media-controls-current-time-display,
+.video_controls_custom::-webkit-media-controls-time-remaining-display,
+.video_controls_custom::-webkit-media-controls-overflow-button {
+  display: none !important;
+}
