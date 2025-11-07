@@ -694,6 +694,41 @@ export default function EditorPage() {
   const handleSave = async () => {
     if (isBusy) return; // prevent re-entry while saving or uploading
     if (!lesson) return;
+       // Validate heading blocks before saving
+       const headingBlocks = lesson.blocks.filter(
+        (b) => b.type === "heading-only" || b.type === "heading-text"
+      );
+      
+      // Helper function to strip HTML tags and check for actual content
+      const htmlToPlainText = (html: string) => {
+        if (typeof window !== "undefined") {
+          const div = document.createElement("div");
+          div.innerHTML = html;
+          return (div.textContent || div.innerText || "").trim();
+        }
+        return html.replace(/<[^>]*>/g, "").trim();
+      };
+      
+      for (const block of headingBlocks) {
+        const headingContent = (block.content as any)?.heading || "";
+        const plainHeading = htmlToPlainText(String(headingContent));
+        
+        if (!plainHeading) {
+          // Select the problematic block so user can see which one needs fixing
+          setSelectedBlockId(block.id);
+          
+          const blockType = block.type === "heading-only" 
+            ? "Heading Only" 
+            : "Heading with Text";
+          toast({
+            variant: "destructive",
+            title: "Validation Error",
+            description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
+          });
+          return;
+        }
+      }
+      
     try {
       // Map editor blocks to server payload schema
       const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
