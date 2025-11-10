@@ -67,6 +67,12 @@ interface AssetLibrarySelectorProps {
 
 type ViewType = "grid" | "table";
 
+const isSvgAsset = (asset: { type?: string | null; name?: string | null }) => {
+  const type = asset.type?.toLowerCase?.() || "";
+  const name = asset.name?.toLowerCase?.() || "";
+  return type.includes("svg") || name.endsWith(".svg");
+};
+
 const AssetSection = ({
   assets,
   onAssetClick,
@@ -108,12 +114,20 @@ const AssetSection = ({
                 className="object-cover"
               /> */}
               {asset.type?.startsWith?.("image/") ? (
-                <Image
-                  src={asset.url}
-                  alt={asset.name}
-                  fill
-                  className="object-contain"
-                />
+                isSvgAsset(asset) ? (
+                  <img
+                    src={asset.url}
+                    alt={asset.name}
+                    className="absolute inset-0 w-full h-full object-contain"
+                  />
+                ) : (
+                  <Image
+                    src={asset.url}
+                    alt={asset.name}
+                    fill
+                    className="object-contain"
+                  />
+                )
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
                   src={asset.url}
@@ -167,13 +181,21 @@ const AssetSection = ({
           >
             <TableCell>
               {asset.type?.startsWith?.("image/") ? (
-                <Image
-                  src={asset?.url}
-                  alt={asset?.name}
-                  width={40}
-                  height={40}
-                  className="rounded-md object-contain w-10 h-10"
-                />
+                isSvgAsset(asset) ? (
+                  <img
+                    src={asset.url}
+                    alt={asset.name}
+                    className="rounded-md object-contain w-10 h-10"
+                  />
+                ) : (
+                  <Image
+                    src={asset?.url}
+                    alt={asset?.name}
+                    width={40}
+                    height={40}
+                    className="rounded-md object-contain w-10 h-10"
+                  />
+                )
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
                   src={asset.url}
@@ -195,7 +217,11 @@ const AssetSection = ({
               {asset?.uploadedBy ? `${asset?.uploadedBy}` : "N/A"}
             </TableCell>
             <TableCell>
-              {asset?.updatedAt ? format(new Date(asset.updatedAt), 'PPp') : asset?.createdAt ? format(new Date(asset.createdAt), 'PPp') : "N/A"}
+              {asset?.updatedAt
+                ? format(new Date(asset.updatedAt), "PP")
+                : asset?.createdAt
+                ? format(new Date(asset.createdAt), "PP")
+                : "N/A"}
             </TableCell>
           </TableRow>
         ))}
@@ -569,12 +595,20 @@ export function AssetLibrarySelector({
             {selectedAsset ? (
               <div className="space-y-3">
                 <div className="relative aspect-video rounded-lg overflow-hidden border">
-                  <Image
-                    src={selectedAsset.url}
-                    alt={selectedAsset.name}
-                    fill
-                    className="object-contain"
-                  />
+                  {isSvgAsset(selectedAsset) ? (
+                    <img
+                      src={selectedAsset.url}
+                      alt={selectedAsset.name}
+                      className="absolute inset-0 w-full h-full object-contain"
+                    />
+                  ) : (
+                    <Image
+                      src={selectedAsset.url}
+                      alt={selectedAsset.name}
+                      fill
+                      className="object-contain"
+                    />
+                  )}
                 </div>
                 <p className="text-sm font-semibold break-words">
                   {selectedAsset.name}
@@ -596,7 +630,11 @@ export function AssetLibrarySelector({
                   <div className="flex justify-between">
                     <span>Uploaded:</span>{" "}
                     <span className="font-medium text-foreground">
-                      {selectedAsset.updatedAt ? format(new Date(selectedAsset.updatedAt), 'PPp') : selectedAsset.createdAt ? format(new Date(selectedAsset.createdAt), 'PPp') : "N/A"}
+                      {selectedAsset.updatedAt
+                        ? format(new Date(selectedAsset.updatedAt), "PP")
+                        : selectedAsset.createdAt
+                        ? format(new Date(selectedAsset.createdAt), "PP")
+                        : "N/A"}
                     </span>
                   </div>
                 </div>
