@@ -320,7 +320,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
@@ -331,7 +331,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
@@ -458,7 +458,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-[180px]">
                                         <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
@@ -469,7 +469,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-[180px]">
                                         <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
@@ -586,7 +586,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-[140px]">
                                         <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
                                             <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
@@ -597,7 +597,7 @@ export default function ImagesPage() {
                                     <SelectTrigger className="w-[150px]">
                                         <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>

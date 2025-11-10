@@ -291,7 +291,7 @@ export default function FilesPage() {
                         <SelectTrigger className="w-full">
                             <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                             <SelectItem value="all">All File Types</SelectItem>
                             {uniqueTypes.map(type => (
                                 <SelectItem key={type} value={type}>{type}</SelectItem>
@@ -302,7 +302,7 @@ export default function FilesPage() {
                         <SelectTrigger className="w-full">
                             <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                             <SelectItem value="all">All Uploaders</SelectItem>
                             {uniqueUploaders.map(uploader => (
                                 <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
