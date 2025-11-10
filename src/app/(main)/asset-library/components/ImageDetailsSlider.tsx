@@ -157,7 +157,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Upload Date</span>
-                            <span className="font-medium">{format(asset.uploadedAt, 'PPp')}</span>
+                            <span className="font-medium">{format(asset.uploadedAt, "PP")}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-muted-foreground">AI Generated</span>
