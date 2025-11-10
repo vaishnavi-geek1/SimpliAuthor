@@ -195,7 +195,7 @@ const AssetSection = ({
               {asset?.uploadedBy ? `${asset?.uploadedBy}` : "N/A"}
             </TableCell>
             <TableCell>
-              {asset?.uploadedAt ? asset.uploadedAt : "N/A"}
+              {asset?.updatedAt ? format(new Date(asset.updatedAt), 'PPp') : asset?.createdAt ? format(new Date(asset.createdAt), 'PPp') : "N/A"}
             </TableCell>
           </TableRow>
         ))}
@@ -364,10 +364,9 @@ export function AssetLibrarySelector({
       const filtered = allFiles.filter(filterFn);
       return filtered.map((file) => ({
         ...mapApiFileToAsset(file),
-        uploadedAt: (file as any).uploadedAt
-          ? new Date((file as any).uploadedAt).toISOString()
-          : "", // Ensure uploadedAt is a string
-      })) as FileAsset[];
+        updatedAt: (file as any).updatedAt ? new Date((file as any).updatedAt).toISOString() : "",
+        createdAt: (file as any).createdAt ? new Date((file as any).createdAt).toISOString() : "",
+      })) as unknown as FileAsset[];
     } catch (error) {
       console.error("Error mapping files to assets:", error);
       return [];
@@ -597,9 +596,7 @@ export function AssetLibrarySelector({
                   <div className="flex justify-between">
                     <span>Uploaded:</span>{" "}
                     <span className="font-medium text-foreground">
-                      {selectedAsset.uploadedAt
-                        ? selectedAsset.uploadedAt
-                        : "N/A"}
+                      {selectedAsset.updatedAt ? format(new Date(selectedAsset.updatedAt), 'PPp') : selectedAsset.createdAt ? format(new Date(selectedAsset.createdAt), 'PPp') : "N/A"}
                     </span>
                   </div>
                 </div>
