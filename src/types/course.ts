@@ -83,6 +83,8 @@ export interface FileAsset {
     uploadedAt: string;
     tenantId?: string;
     tags?: string[];
+    updatedAt?: string;
+    createdAt?: string;
 }
 
 
