@@ -127,7 +127,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
 
     return (
         <Sheet open={open} onOpenChange={handleClose}>
-            <SheetContent className="sm:max-w-md">
+            <SheetContent className="sm:max-w-md overflow-y-auto">
                 <SheetHeader>
                     <SheetTitle>Upload a Video</SheetTitle>
                     <SheetDescription>Add a new video to your asset library.</SheetDescription>
