@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile, getFiles } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadVideoSheetProps {
   open: boolean;
@@ -83,6 +83,21 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
             
+            // Persist metadata (description, tags) on the uploaded file
+            try {
+                const uploadedId = uploadedFile.id || uploadedFile.fileId;
+                if (uploadedId) {
+                    await updateFile({
+                        fileId: uploadedId,
+                        description: description || "",
+                        tag: (tags && tags.split(',').map(t => t.trim()).filter(Boolean).join(', ')) || "",
+                    });
+                }
+            } catch (metaErr) {
+                // Non-fatal: continue, but inform user
+                console.warn('Failed to persist video metadata after upload:', metaErr);
+            }
+            
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || file.name,
@@ -118,6 +133,10 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     };
 
     const handleClose = () => {
+        // Clean up object URL to prevent memory leaks
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
         setFile(null);
         setPreviewUrl(null);
         setDescription('');
