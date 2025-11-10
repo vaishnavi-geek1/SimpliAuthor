@@ -107,6 +107,11 @@ export default function ImagesPage() {
         const label = typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t;
         return label.toUpperCase();
     };
+    const isSvgAsset = (asset: Asset) => {
+        const type = (asset.type || '').toLowerCase();
+        const name = (asset.name || '').toLowerCase();
+        return type.includes('svg') || name.endsWith('.svg');
+    };
     
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
@@ -379,7 +384,11 @@ export default function ImagesPage() {
                                                     <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
-                                                                <Image src={asset.url} alt={asset.name} fill className="object-cover" />
+                                                                {isSvgAsset(asset) ? (
+                                                                    <img src={asset.url} alt={asset.alt || asset.name} className="w-full h-full object-contain" />
+                                                                ) : (
+                                                                    <Image src={asset.url} alt={asset.name} fill className="object-cover" />
+                                                                )}
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="font-medium" title={asset.name}>{asset.name}</TableCell>
@@ -407,7 +416,11 @@ export default function ImagesPage() {
                                     : uploadedImages.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill"  />
+                                                {isSvgAsset(asset) ? (
+                                                    <img src={asset.url} alt={asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" />
+                                                ) : (
+                                                    <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill"  />
+                                                )}
                                                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>

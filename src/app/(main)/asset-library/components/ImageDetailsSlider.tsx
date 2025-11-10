@@ -27,6 +27,13 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
     const [computedDimensions, setComputedDimensions] = useState<{ width: number; height: number } | null>(null);
     const { toast } = useToast();
 
+    const isSvgAsset = (a?: Asset | null) => {
+        if (!a) return false;
+        const type = (a.type || '').toLowerCase();
+        const name = (a.name || '').toLowerCase();
+        return type.includes('svg') || name.endsWith('.svg');
+    };
+
     useEffect(() => {
         if (asset) {
             setFormData({
@@ -108,7 +115,11 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 </SheetHeader>
                 <div className="py-6 space-y-6">
                     <div className="relative aspect-video rounded-lg overflow-hidden border">
-                        <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
+                        {isSvgAsset(asset) ? (
+                            <img src={asset.url} alt={formData.alt || asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" />
+                        ) : (
+                            <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
+                        )}
                     </div>
                     
                     <div className="space-y-4">
