@@ -380,7 +380,15 @@ export default function ImagesPage() {
                                                     </TableRow>
                                                 ))
                                             ) : (
-                                                uploadedImages.map(asset => (
+                                                uploadedImages.length === 0 && !infinite.hasNextPage ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={5}>
+                                                            <div className="flex justify-center text-center text-muted-foreground py-8">
+                                                                <p>No uploaded images found matching your search.</p>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ) : uploadedImages.map(asset => (
                                                     <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
@@ -413,7 +421,11 @@ export default function ImagesPage() {
                                             <Skeleton className="h-4 w-32 rounded" />
                                         </div>
                                       ))
-                                    : uploadedImages.map(asset => (
+                                    :   (uploadedImages.length === 0 && !infinite.hasNextPage ? (
+                                        <div className="col-span-full text-center text-muted-foreground py-8">
+                                            <p>No uploaded images found matching your search.</p>
+                                        </div>
+                                    ) : uploadedImages.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 {isSvgAsset(asset) ? (
@@ -427,11 +439,11 @@ export default function ImagesPage() {
                                             </div>
                                             <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
                                         </div>
-                                      ))
+                                      )))
                                 }
                             </div>
                         )}
-                        
+                      
                         {infinite.hasNextPage && uploadedImages.length >= 10 && (
                             <div className="flex justify-center  mb-2">
                                 <Button
@@ -444,11 +456,7 @@ export default function ImagesPage() {
                             </div>
                         )}
                         
-                        {uploadedImages.length === 0 && !infinite.hasNextPage && (
-                            <div className="text-center py-12 text-muted-foreground">
-                                <p>No uploaded images found matching your search.</p>
-                            </div>
-                        )}
+                        
                     </TabsContent>
                     
                     <TabsContent value="stock" className="mt-0">
