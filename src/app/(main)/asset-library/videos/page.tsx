@@ -975,12 +975,6 @@ export default function VideosPage() {
                 </Button>
               </div>
             )}
-
-            {uploadedVideos.length === 0 && !infinite.hasNextPage && (
-              <div className="text-center py-12 text-muted-foreground">
-                <p>No uploaded videos found matching your search.</p>
-              </div>
-            )}
           </TabsContent>
 
           <TabsContent value="ai" className="mt-0">
