@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadVideoSheetProps {
   open: boolean;
@@ -29,8 +29,11 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
-            if (!selectedFile.type.startsWith('video/')) {
-                toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Please select a video file.' });
+            const isMp4ByMime = selectedFile.type === 'video/mp4';
+            const isMp4ByExt = selectedFile.name.toLowerCase().endsWith('.mp4');
+            if (!isMp4ByMime && !isMp4ByExt) {
+                toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Only MP4 videos are allowed.' });
+                e.currentTarget.value = '';
                 return;
             }
             setFile(selectedFile);
@@ -43,9 +46,34 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
             toast({ variant: 'destructive', title: 'No video selected.' });
             return;
         }
+        const isMp4ByMime = file.type === 'video/mp4';
+        const isMp4ByExt = file.name.toLowerCase().endsWith('.mp4');
+        if (!isMp4ByMime && !isMp4ByExt) {
+            toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Only MP4 videos are allowed.' });
+            return;
+        }
 
         setIsUploading(true);
         try {
+            // Duplicate name detection within videos
+            try {
+                const existing = await getFiles(1, 1, 'video', { name: file.name });
+                const exists = (existing.data?.files || []).some(f => (f.originalFilename || '').toLowerCase() === file.name.toLowerCase());
+                if (exists) {
+                    const append = window.confirm('A video with this name already exists. Click OK to auto-append a timestamp, or Cancel to choose another name.');
+                    if (append) {
+                        const ext = file.name.includes('.') ? file.name.substring(file.name.lastIndexOf('.')) : '';
+                        const base = file.name.replace(ext, '');
+                        const newName = `${base}-${Date.now()}${ext}`;
+                        const renamed = new File([file], newName, { type: file.type });
+                        (file as any) = renamed;
+                    } else {
+                        setIsUploading(false);
+                        return;
+                    }
+                }
+            } catch {}
+
             const uploadedFile = await uploadFile(file);
             
             // Construct full URL if fileUrl is relative
@@ -53,6 +81,21 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
             if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
                 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
+            }
+            
+            // Persist metadata (description, tags) on the uploaded file
+            try {
+                const uploadedId = uploadedFile.id || uploadedFile.fileId;
+                if (uploadedId) {
+                    await updateFile({
+                        fileId: uploadedId,
+                        description: description || "",
+                        tag: (tags && tags.split(',').map(t => t.trim()).filter(Boolean).join(', ')) || "",
+                    });
+                }
+            } catch (metaErr) {
+                // Non-fatal: continue, but inform user
+                console.warn('Failed to persist video metadata after upload:', metaErr);
             }
             
             const newAsset: Asset = {
@@ -90,6 +133,10 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     };
 
     const handleClose = () => {
+        // Clean up object URL to prevent memory leaks
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
         setFile(null);
         setPreviewUrl(null);
         setDescription('');
@@ -99,7 +146,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
 
     return (
         <Sheet open={open} onOpenChange={handleClose}>
-            <SheetContent className="sm:max-w-md">
+            <SheetContent className="sm:max-w-md overflow-y-auto">
                 <SheetHeader>
                     <SheetTitle>Upload a Video</SheetTitle>
                     <SheetDescription>Add a new video to your asset library.</SheetDescription>
@@ -114,17 +161,18 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                         ) : (
                             <>
                                 <UploadCloud className="h-8 w-8 text-muted-foreground" />
-                                <p className="mt-2 text-sm text-muted-foreground">Click to select a video</p>
+                                <p className="mt-2 text-sm text-muted-foreground">Click to select an MP4 video</p>
                             </>
                         )}
                         <Input
                             ref={fileInputRef}
                             type="file"
-                            accept="video/*"
+                            accept=".mp4,video/mp4"
                             className="hidden"
                             onChange={handleFileSelect}
                         />
                     </div>
+                    <p className="text-xs text-muted-foreground">Only .mp4 files are allowed.</p>
                      <div className="space-y-2">
                         <Label htmlFor="video-upload-description">Description</Label>
                         <Textarea id="video-upload-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the video." />

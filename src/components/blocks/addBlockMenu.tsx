@@ -1,0 +1,597 @@
+"use client";
+
+import {
+  BlockType,
+} from "@/types/course";
+import {
+
+  Type,
+  Image as ImageIcon,
+  Video,
+  HelpCircle,
+  FileText,
+  Pilcrow,
+  Quote,
+  Columns,
+  Baseline,
+  ChevronRight,
+  PictureInPicture,
+  PictureInPicture2,
+  GalleryVertical,
+  GalleryHorizontal,
+  ChevronsUpDown,
+  ChevronsDownUp,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuPortal,
+} from "@/components/ui/dropdown-menu";
+export default function AddBlockMenu({
+    onAddBlock,
+    trigger,
+  }: {
+    onAddBlock: (type: BlockType) => void;
+    trigger: React.ReactNode;
+  }) {
+    const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+    const defaultVideoAsset = "/283431_tiny.mp4";
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent
+          side="right"
+          align="start"
+          sideOffset={8}
+          avoidCollisions
+          collisionPadding={12}
+          className="w-72 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto"
+        >
+          {/* Text Category */}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Type className="h-4 w-4" />
+                </div>
+                Text
+              </div>
+            
+            </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
+                <DropdownMenuItem onClick={() => onAddBlock("text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Type className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Text</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic">
+                      "Paragraph of text..."
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("heading-only")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Pilcrow className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Heading Only</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                      <div className="font-bold">Heading</div>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("heading-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Pilcrow className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Heading with Text</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                      <div className="font-bold">Heading</div>
+                      <div className="text-gray-400">Paragraph...</div>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("two-column-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Columns className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Two Column Text</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-2 gap-1">
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("three-column-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Baseline className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Three Column Text</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-3 gap-1">
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                      <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+  
+          {/* Image Category */}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <ImageIcon className="h-4 w-4" />
+                </div>
+                Image
+              </div>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
+                <DropdownMenuItem onClick={() => onAddBlock("image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <ImageIcon className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Image</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("two-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <GalleryHorizontal className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Two Column Image</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("three-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <GalleryVertical className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Three Column Image</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("image-text-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <ChevronsDownUp className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Image Text Bottom</div>
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" /> 
+                      <span className="text-xs text-gray-500">Supporting text for the image above.</span>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("text-image-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <ChevronsUpDown className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Text Image Bottom</div>
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Introductory text for the image below.</span>
+                      <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("image-text-right")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <PictureInPicture className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Image Text Right</div>
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <span className="text-xs text-gray-500">Text accompanying the image on the left.</span>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("text-image-left")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <PictureInPicture2 className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Text Image Left</div>
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Text accompanying the image on the right.</span>
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+  
+          {/* Video Category */}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Video className="h-4 w-4" />
+                </div>
+                Video
+              </div>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
+                <DropdownMenuItem onClick={() => onAddBlock("video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Video className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Video</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("two-column-video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <GalleryHorizontal className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Two Column Video</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("three-column-video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <GalleryVertical className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Three Column Video</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                      <video src={defaultVideoAsset} className="h-8 w-10 rounded object-cover" muted  />
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("video-text-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <ChevronsDownUp className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Video Text Bottom</div>
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
+                      <span className="text-xs text-gray-500">Supporting text for the video above.</span>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("text-video-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <ChevronsUpDown className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Text Video Bottom</div>
+                    <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Introductory text for the video below.</span>
+                      <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
+                      
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("video-text-right")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <PictureInPicture className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Video Text Right</div>
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
+                    <span className="text-xs text-gray-500">Text accompanying the video on the left.</span>
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("text-video-left")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <PictureInPicture2 className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Text Video Left</div>
+                    <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <span className="text-xs text-gray-500">Text accompanying the video on the right.</span>
+                    <video src={defaultVideoAsset} className="h-8 w-12 rounded object-cover" muted  />
+                   
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+  
+          {/* Quote Category */}
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="flex items-center gap-3">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Quote className="h-4 w-4" />
+                </div>
+                Quote
+              </div>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+                <DropdownMenuItem onClick={() => onAddBlock("quote")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Quote className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Quote</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic">
+                      "A quote..."
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("quote-large-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Quote className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Quote Large Text</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic text-base">
+                      "Large Quote"
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAddBlock("quote-boxed")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <Quote className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">Quote Boxed</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic border-2 border-gray-300">
+                      "Boxed..."
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+  
+          {/* Quiz - Direct Preview Box */}
+          <div className="px-3 py-2">
+            {/* <div className="flex items-center gap-3 px-3 py-2 text-black  focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <HelpCircle className="h-4 w-4" />
+              </div>
+              Quiz
+            </div> */}
+              <div 
+              onClick={() => onAddBlock("quiz")}
+              className="mt-2 bg-gray-50 rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+            >
+                <HelpCircle className="h-8 w-8 text-gray-500 mb-2" />
+                <span className="text-sm font-normal text-black">Quiz</span>
+            </div>
+          </div>
+  
+          {/* Summary - Direct Preview Box */}
+          <div className="px-3 py-2">
+            {/* <div className="flex items-center gap-3 px-3 py-2 text-black  data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <FileText className="h-4 w-4" />
+              </div>
+              Summary
+            </div> */}
+              <div 
+              onClick={() => onAddBlock("summary")}
+              className="mt-2 bg-gray-50 rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+            >
+                <FileText className="h-8 w-8 text-gray-500 mb-2" />
+                <span className="text-sm font-normal text-black">Summary</span>
+            </div>
+          </div>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    //   <DropdownMenu>
+    //   <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+    //   <DropdownMenuContent className="w-60 p-1 rounded-md shadow-lg">
+    //     <DropdownMenuSub>
+    //       <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //         <Type className="mr-2 h-4 w-4" />
+    //         Text
+    //       </DropdownMenuSubTrigger>
+    //       <DropdownMenuPortal>
+    //         <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+    //           <DropdownMenuItem onClick={() => onAddBlock("text")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //             <Type className="mr-2 h-4 w-4" />
+    //             Text
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("heading-text")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <Pilcrow className="mr-2 h-4 w-4" />
+    //             Heading + Text
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem disabled onClick={() => onAddBlock("quote")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //             <Quote className="mr-2 h-4 w-4" />
+    //             Quote
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("two-column-text")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <Columns className="mr-2 h-4 w-4" />
+    //             Two Column Text
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("three-column-text")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <Baseline className="mr-2 h-4 w-4" />
+    //             Three Column Text
+    //           </DropdownMenuItem>
+    //         </DropdownMenuSubContent>
+    //       </DropdownMenuPortal>
+    //     </DropdownMenuSub>
+    //     <DropdownMenuSub>
+    //       <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //         <ImageIcon className="mr-2 h-4 w-4" />
+    //         Image
+    //       </DropdownMenuSubTrigger>
+    //       <DropdownMenuPortal>
+    //         <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+    //           <DropdownMenuItem onClick={() => onAddBlock("image")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //             <ImageIcon className="mr-2 h-4 w-4" />
+    //             Single Image
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("two-column-image")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <GalleryHorizontal className="mr-2 h-4 w-4" />
+    //             Two Column Image
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("three-column-image")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <GalleryVertical className="mr-2 h-4 w-4" />
+    //             Three Column Image
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("image-text-bottom")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <ChevronsDownUp className="mr-2 h-4 w-4" />
+    //             Image on top, text on bottom
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("text-image-bottom")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <ChevronsUpDown className="mr-2 h-4 w-4" />
+    //             Text on top, image on bottom
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("image-text-right")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <PictureInPicture className="mr-2 h-4 w-4" />
+    //             Image on left, text on right
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("text-image-left")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <PictureInPicture2 className="mr-2 h-4 w-4" />
+    //             Text on left, image on right
+    //           </DropdownMenuItem>
+    //         </DropdownMenuSubContent>
+    //       </DropdownMenuPortal>
+    //     </DropdownMenuSub>
+    //     <DropdownMenuSub>
+    //       <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //         <Video className="mr-2 h-4 w-4" />
+    //         Video
+    //       </DropdownMenuSubTrigger>
+    //       <DropdownMenuPortal>
+    //         <DropdownMenuSubContent className="w-56 p-1 rounded-md shadow-lg">
+    //           <DropdownMenuItem onClick={() => onAddBlock("video")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //             <Video className="mr-2 h-4 w-4" />
+    //             Single Video
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("two-column-video")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <GalleryHorizontal className="mr-2 h-4 w-4" />
+    //             Two Column Video
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("three-column-video")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <GalleryVertical className="mr-2 h-4 w-4" />
+    //             Three Column Video
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("video-text-bottom")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <ChevronsDownUp className="mr-2 h-4 w-4" />
+    //             Video on top, text on bottom
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("text-video-bottom")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <ChevronsUpDown className="mr-2 h-4 w-4" />
+    //             Text on top, video on bottom
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("video-text-right")}
+    //             className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+    //           >
+    //             <PictureInPicture className="mr-2 h-4 w-4" />
+    //             Video on left, text on right
+    //           </DropdownMenuItem>
+    //           <DropdownMenuItem
+    //             disabled
+    //             onClick={() => onAddBlock("text-video-left")}
+    //             className="px-2 py-1.5 rounded-sm hover:bg-muted focus:bg-muted"
+    //           >
+    //             <PictureInPicture2 className="mr-2 h-4 w-4" />
+    //             Video on right, text on left
+    //           </DropdownMenuItem>
+    //         </DropdownMenuSubContent>
+    //       </DropdownMenuPortal>
+    //     </DropdownMenuSub>
+    //     <DropdownMenuItem onClick={() => onAddBlock("quiz")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //       <HelpCircle className="mr-2 h-4 w-4" />
+    //       Quiz
+    //     </DropdownMenuItem>
+    //     <DropdownMenuItem onClick={() => onAddBlock("summary")} className="px-2 py-1.5 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+    //       <FileText className="mr-2 h-4 w-4" />
+    //       Summary
+    //     </DropdownMenuItem>
+    //   </DropdownMenuContent>
+    // </DropdownMenu>
+    );
+  }

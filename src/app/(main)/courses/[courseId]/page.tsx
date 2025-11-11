@@ -49,6 +49,7 @@ import {
   Save,
   MoreHorizontal,
   Globe,
+  Library,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -111,6 +112,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import ImageLibrary from "../_components/ImageLibrary";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -212,6 +214,9 @@ export default function CourseDetailPage() {
   const deleteModuleMutation = useDeleteModule();
   const cloneLessonMutation = useCloneLesson();
   const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
+  const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
+  const [NewCourseProfileImageId, setNewCourseProfileImageId] =
+    useState<string>("");
 
   const modules = useMemo<PopulatedModule[]>(() => {
     if (!apiModules || apiModules.length === 0) return [];
@@ -275,12 +280,12 @@ export default function CourseDetailPage() {
         description: `"${moduleToDelete.title}" has been permanently deleted.`,
       });
       setModuleToDelete(null);
-    }
-    catch (error: any) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Delete Failed",
-        description: error?.message || "There was an error deleting the module.",
+        description:
+          error?.message || "There was an error deleting the module.",
       });
     } finally {
       setIsDeleting(false);
@@ -304,7 +309,10 @@ export default function CourseDetailPage() {
     }
   };
 
-  const handleSaveLessonAsTemplate = async (lessonId: string, lessonTitle?: string) => {
+  const handleSaveLessonAsTemplate = async (
+    lessonId: string,
+    lessonTitle?: string
+  ) => {
     try {
       await saveLessonAsTemplateMutation.mutateAsync({
         lessonId,
@@ -411,7 +419,7 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch { }
+              } catch {}
               closeSheet();
             } else if (lessonMode === "template") {
               if (!selectedTemplateId || selectedTemplateId === "none") {
@@ -486,21 +494,7 @@ export default function CourseDetailPage() {
             newItemTitle.trim()
           ) {
             try {
-              const hasImageFile = Boolean(newItemProfileImageFile);
-
-              // Final validation check for file type before submission (redundant, but safe)
-              if (
-                newItemProfileImageFile &&
-                !isImageFile(newItemProfileImageFile)
-              ) {
-                toast({
-                  variant: "destructive",
-                  title: "Invalid File",
-                  description:
-                    "The selected file is not a supported image format.",
-                });
-                return;
-              }
+              const hasImageFile = Boolean(NewCourseProfileImageId);
 
               await updateCourseMultipartMutation.mutateAsync({
                 id: courseIdParam,
@@ -508,7 +502,8 @@ export default function CourseDetailPage() {
                 description: newItemDescription,
                 language: (apiCourse as any)?.language,
                 status: (apiCourse as any)?.status,
-                profileImageFile: hasImageFile ? newItemProfileImageFile : null,
+                profileImageFile: hasImageFile ? NewCourseProfileImageId : null,
+                // profileImageFile: hasImageFile ? newItemProfileImageFile : null,
               });
               toast({
                 title: "Course Updated",
@@ -729,8 +724,11 @@ export default function CourseDetailPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" asChild>
-              <Link href={`/preview/course/${(apiCourse as any)?.id}`} target="_blank"
-                rel="noopener noreferrer">
+              <Link
+                href={`/preview/course/${(apiCourse as any)?.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <Eye className="mr-2 h-4 w-4" />
                 Preview Course
               </Link>
@@ -801,7 +799,9 @@ export default function CourseDetailPage() {
                 variant="ghost"
                 size="icon"
                 className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
+                onClick={() =>
+                  confirmDeleteModule({ ...module, moduleId: module.id })
+                }
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -838,17 +838,19 @@ export default function CourseDetailPage() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                             className="text-black focus:text-black focus:bg-black/10"
-                              
+                              className="text-black focus:text-black focus:bg-black/10"
                               onClick={() => handleCloneLesson(lesson.id)}
                             >
                               <Copy className="mr-2 h-4 w-4" /> Clone
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                             className="text-black focus:text-black focus:bg-black/10"
+                              className="text-black focus:text-black focus:bg-black/10"
                               title="Coming soon"
                               onClick={() =>
-                                handleSaveLessonAsTemplate(lesson.id, lesson.title)
+                                handleSaveLessonAsTemplate(
+                                  lesson.id,
+                                  lesson.title
+                                )
                               }
                             >
                               <Save className="mr-2 h-4 w-4" /> Save as Template
@@ -961,10 +963,11 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                    className={`float-right text-sm ${
+                      newItemTitle.length > MAX_TITLE_LENGTH
                         ? "text-destructive"
                         : "text-muted-foreground"
-                      }`}
+                    }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -987,10 +990,11 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${newItemDescription.length > 2000
+                    className={`float-right text-sm ${
+                      newItemDescription.length > 2000
                         ? "text-destructive"
                         : "text-muted-foreground"
-                      }`}
+                    }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1029,7 +1033,7 @@ export default function CourseDetailPage() {
                   <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
                     <TabsList className="grid w-full grid-cols-2">
                       <TooltipProvider>
-                        <TabsTrigger value="upload">Upload</TabsTrigger>
+                        <TabsTrigger value="upload">Library</TabsTrigger>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span className="cursor-not-allowed w-full block">
@@ -1049,21 +1053,11 @@ export default function CourseDetailPage() {
                         type="button"
                         variant="outline"
                         className="w-full"
-                        onClick={() => courseImageInputRef.current?.click()}
+                        onClick={() => setOpenImageLibrayModal?.(true)}
                       >
-                        <UploadCloud className="mr-2 h-4 w-4" />
-                        Upload Image
+                        <Library className="mr-2 h-4 w-4" />
+                        Choose from Library
                       </Button>
-                      <Input
-                        ref={courseImageInputRef}
-                        type="file"
-                        className="hidden"
-                        accept="image/png, image/jpeg, image/jpg"
-                        onChange={handleCourseImageUpload}
-                      />
-                      <p className="mt-2 text-xs text-muted-foreground">
-                        Supported formats: JPG, JPEG, PNG
-                      </p>
                     </TabsContent>
                     <TabsContent value="generate" className="pt-2 space-y-2">
                       <Input
@@ -1152,10 +1146,11 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                        className={`float-right text-sm ${
+                          newItemTitle.length > MAX_TITLE_LENGTH
                             ? "text-destructive"
                             : "text-muted-foreground"
-                          }`}
+                        }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1174,7 +1169,8 @@ export default function CourseDetailPage() {
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="lesson-template">
-                        Lesson Template <span className="text-destructive">*</span>
+                        Lesson Template{" "}
+                        <span className="text-destructive">*</span>
                       </Label>
                       <Select
                         value={selectedTemplateId}
@@ -1259,24 +1255,34 @@ export default function CourseDetailPage() {
                   isSubmitting ||
                   isGenerating ||
                   newItemTitle.length > MAX_TITLE_LENGTH ||
-                  (lessonMode === "template" && (!selectedTemplateId || selectedTemplateId === "none"))
+                  (lessonMode === "template" &&
+                    (!selectedTemplateId || selectedTemplateId === "none"))
                 }
                 variant={"secondary"}
               >
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                    ? "Saving..."
-                    : sheetState.type?.startsWith("add")
-                      ? sheetState.type === "add-lesson"
-                        ? "Add Lesson"
-                        : "Add"
-                      : "Save Changes"}
+                  ? "Saving..."
+                  : sheetState.type?.startsWith("add")
+                  ? sheetState.type === "add-lesson"
+                    ? "Add Lesson"
+                    : "Add"
+                  : "Save Changes"}
               </Button>
             </div>
           </form>
         </SheetContent>
       </Sheet>
+      {openImageLibrayModal && (
+        <ImageLibrary
+          isAssetLibraryOpen={openImageLibrayModal}
+          setIsAssetLibraryOpen={setOpenImageLibrayModal}
+          setNewCourseAssetURL={setNewItemProfileImage}
+          setNewCourseAssetId={setNewCourseProfileImageId}
+          type="image"
+        />
+      )}
     </div>
   );
 }

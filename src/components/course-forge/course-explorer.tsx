@@ -222,23 +222,38 @@ export function CourseExplorer() {
           </Button>
         </Link>
       )}
-      {isPresent("assets-library") && (
-        <Button
-          variant={getVariant("/asset-library")}
-          size="sm"
-          className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
-          title="Asset Library (Coming soon)"
-          disabled
-        >
-          <Folder className="h-5 w-5" />
-          {!isCollapsedDesktop && (
-            <span className="ml-2 flex flex-col items-start">
-              <span>Asset Library</span>
-              <span className="text-[10px] italic text-muted-foreground">Coming soon</span>
-            </span>
-          )}
-        </Button>
-      )}
+       {isPresent("assets-library") &&
+        (isVisible("assets-library") ? (
+          <Link href="/asset-library" title="Asset Library">
+            <Button
+              variant={getVariant("/asset-library")}
+              size="sm"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              title="Asset Library"
+            >
+              <Folder className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Asset Library</span>}
+            </Button>
+          </Link>
+        ) : (
+          <Link href="/asset-library" title="Asset Library">
+            <Button
+              variant={getVariant("/asset-library")}
+              size="sm"
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+              title="Asset Library"
+            >
+              <Folder className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2 flex flex-col items-start">
+                  <span>Asset Library</span>
+                </span>
+              )}
+            </Button>
+          </Link>
+        ))}
     </>
   );
 
@@ -619,7 +634,7 @@ export function CourseExplorer() {
       )}
       {!isMenuLoading && (
         <>
-          <div className="space-y-1">
+          <div className="space-y-1 [&_button]:my-0.5">
             {showMenu ? renderNavForRole() : null}
           </div>
 

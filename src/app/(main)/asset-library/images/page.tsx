@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/hooks/use-files';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';
@@ -28,7 +28,13 @@ export default function ImagesPage() {
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
-    const [view, setView] = useState<ViewType>('table');
+    const [view, setView] = useState<ViewType>(() => {
+        if (typeof window !== 'undefined') {
+            const saved = window.localStorage.getItem('asset_images_view');
+            if (saved === 'grid' || saved === 'table') return saved as ViewType;
+        }
+        return 'table';
+    });
     const [searchQuery, setSearchQuery] = useState('');
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
@@ -47,12 +53,36 @@ export default function ImagesPage() {
         return debounced;
     }
 
+    const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
+    const debouncedTagFilter = useDebouncedValue(tagFilter, 400);
+    // Key to reset list when filters/search change to prevent stale concatenated results
+    const listResetKey = useMemo(() => JSON.stringify({
+        search: debouncedSearchQuery || '',
+        type: fileTypeFilter || 'all',
+        uploader: uploaderFilter || 'all',
+        tag: debouncedTagFilter || '',
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
+
+    // Active users for uploader dropdown and mapping
+    const activeUsersQuery = useActiveUsers();
+    const uploaderNameToIdMap = useMemo(() => {
+        const map: Record<string, string> = {};
+        const users = activeUsersQuery.data?.data || [];
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            const id = u.email || u.id || u.userId || '';
+            if (display && id) map[display] = id;
+        });
+        return map;
+    }, [activeUsersQuery.data]);
+
     // Use API-side filtering for all filters
     const infinite = useFilesInfinite(10, 'image', {
         contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
-        uploader: uploaderFilter !== 'all' ? uploaderFilter : undefined,
-        name: searchQuery || undefined,
-        tag: tagFilter.trim() || undefined
+        uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
+        name: debouncedSearchQuery || undefined,
+        tag: debouncedTagFilter.trim() || undefined
     });
     
     // allImages should be all images from current API page(s), already filtered by the server
@@ -70,16 +100,37 @@ export default function ImagesPage() {
         }
     }, [infinite.data]);
 
-    // Remove client-only filtering; uniqueTypes/uniqueUploaders are still extracted from allImages for the current page(s)
-    const types = new Set<string>();
-    const uploaders = new Set<string>();
-    allImages.forEach(asset => {
-        types.add(asset.type);
-        uploaders.add(asset.uploadedBy);
-    });
+    // Get content types from API with pattern=image
+    const contentTypesQuery = useContentTypes('image');
+    const uniqueTypes = contentTypesQuery.data?.data || [];
+    const formatTypeLabel = (t: string) => {
+        const label = typeof t === 'string' && t.includes('/') ? t.split('/')[1] : t;
+        return label.toUpperCase();
+    };
+    const isSvgAsset = (asset: Asset) => {
+        const type = (asset.type || '').toLowerCase();
+        const name = (asset.name || '').toLowerCase();
+        return type.includes('svg') || name.endsWith('.svg');
+    };
+    
+    // Extract unique uploaders from active users for dropdown
+    const uniqueUploaders = useMemo(() => {
+        const users = activeUsersQuery.data?.data || [];
+        const set = new Set<string>();
+        users.forEach(u => {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ');
+            const display = fullName || u.email || '';
+            if (display) set.add(display);
+        });
+        return Array.from(set);
+    }, [activeUsersQuery.data]);
     const filteredAssets = allImages; // already filtered by API
-    const uniqueTypes = Array.from(types);
-    const uniqueUploaders = Array.from(uploaders);
+
+    // Proactively refetch when filters/search change to clear old pages from cache view
+    useEffect(() => {
+        infinite.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listResetKey]);
 
     // Loader (infinite.isLoading) only shows for page API fetches, not for filters/search.
     const isLoadingAll = infinite.isLoading;
@@ -101,7 +152,7 @@ export default function ImagesPage() {
         return {
             ...asset,
             name: d.originalFilename || asset.name,
-            alt: d.originalFilename || asset.alt,
+            alt: d.altText || asset.alt,
             type: d.contentType || asset.type,
             size: typeof d.fileSize === 'number' ? d.fileSize : asset.size,
             uploadedBy: createdBy || asset.uploadedBy,
@@ -128,6 +179,8 @@ export default function ImagesPage() {
                 description: updatedAsset.description || undefined,
                 tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
             });
+            // Reflect immediately in the slider and any open cards
+            setSelectedAsset(prev => prev && prev.id === updatedAsset.id ? { ...prev, alt: updatedAsset.alt, description: updatedAsset.description, tags: updatedAsset.tags } : prev);
             toast({ title: 'Saved', description: 'Image details updated successfully' });
             refetch();
         } catch (e) {
@@ -155,7 +208,9 @@ export default function ImagesPage() {
             setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to delete image. Please try again.';
+            const raw = error instanceof Error ? error.message : String(error);
+            const inUse = /in use|used in|referenced|associated/i.test(raw);
+            const errorMessage = inUse ? 'This image is used in a course or lesson and cannot be deleted.' : (raw || 'Failed to delete image. Please try again.');
             toast({
                 title: "Error",
                 description: errorMessage,
@@ -163,6 +218,13 @@ export default function ImagesPage() {
             });
         }
     };
+
+    // Persist view mode per session
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('asset_images_view', view);
+        }
+    }, [view]);
 
     const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
     const stockImages = filteredAssets.filter(a => a.source === 'stock');
@@ -259,22 +321,22 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
@@ -295,11 +357,11 @@ export default function ImagesPage() {
                         
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
-                                <div className="overflow-x-auto">
-                                    <Table>
+                                <div className="overflow-x-auto min-h-[200px]">
+                                    <Table key={listResetKey} className="w-full">
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="w-10">Thumbnail</TableHead>
+                                                <TableHead className="w-20">Thumbnail</TableHead>
                                                 <TableHead className="flex-1">File Name</TableHead>
                                                 <TableHead className="w-32">Upload Date</TableHead>
                                                 <TableHead className="w-32">Uploaded By</TableHead>
@@ -312,18 +374,32 @@ export default function ImagesPage() {
                                                     <TableRow key={`skel-img-${i}`}>  
                                                         <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
-                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
-                                                        <TableCell><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
                                                     </TableRow>
                                                 ))
                                             ) : (
-                                                uploadedImages.map(asset => (
+                                                uploadedImages.length === 0 && !infinite.hasNextPage ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={5}>
+                                                            <div className="flex justify-center text-center text-muted-foreground py-8">
+                                                                <p>No uploaded images found matching your search.</p>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ) : uploadedImages.map(asset => (
                                                     <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
                                                         <TableCell>
-                                                            <Image src={asset.url} alt={asset.name} width={48} height={48} className="rounded-md object-cover w-12 h-12" />
+                                                            <div className="relative w-12 h-12 rounded-md overflow-hidden">
+                                                                {isSvgAsset(asset) ? (
+                                                                    <img src={asset.url} alt={asset.alt || asset.name} className="w-full h-full object-contain" />
+                                                                ) : (
+                                                                    <Image src={asset.url} alt={asset.name} fill className="object-cover" />
+                                                                )}
+                                                            </div>
                                                         </TableCell>
-                                                        <TableCell className="font-medium">{asset.name}</TableCell>
+                                                        <TableCell className="font-medium" title={asset.name}>{asset.name}</TableCell>
                                                         <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
                                                         <TableCell>{asset.uploadedBy}</TableCell>
                                                         <TableCell className="text-right">
@@ -345,10 +421,18 @@ export default function ImagesPage() {
                                             <Skeleton className="h-4 w-32 rounded" />
                                         </div>
                                       ))
-                                    : uploadedImages.map(asset => (
+                                    : uploadedImages.length === 0 && !infinite.hasNextPage ? (
+                                        <div className="col-span-full text-center text-muted-foreground py-8">
+                                            <p>No uploaded images found matching your search.</p>
+                                        </div>
+                                    ) : uploadedImages.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
+                                                {isSvgAsset(asset) ? (
+                                                    <img src={asset.url} alt={asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" />
+                                                ) : (
+                                                    <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill"  />
+                                                )}
                                                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
@@ -360,7 +444,7 @@ export default function ImagesPage() {
                             </div>
                         )}
                         
-                        {infinite.hasNextPage && (
+                        {infinite.hasNextPage && uploadedImages.length >= 10 && (
                             <div className="flex justify-center  mb-2">
                                 <Button
                                     variant="outline"
@@ -369,12 +453,6 @@ export default function ImagesPage() {
                                 >
                                     {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
                                 </Button>
-                            </div>
-                        )}
-                        
-                        {uploadedImages.length === 0 && !infinite.hasNextPage && (
-                            <div className="text-center py-12 text-muted-foreground">
-                                <p>No uploaded images found matching your search.</p>
                             </div>
                         )}
                     </TabsContent>
@@ -395,22 +473,22 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
@@ -523,22 +601,22 @@ export default function ImagesPage() {
                                     />
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
-                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                                <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder="All Types" />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
                                         {uniqueTypes.map(type => (
-                                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                                            <SelectItem key={type} value={type}>{formatTypeLabel(type)}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                                <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[150px]">
-                                        <SelectValue placeholder="All Uploaders" />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
                                         {uniqueUploaders.map(uploader => (
                                             <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>

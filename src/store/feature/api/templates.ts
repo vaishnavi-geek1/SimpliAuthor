@@ -3,7 +3,10 @@ import { apiGet, apiPut, apiDelete } from '@/lib/api-client';
 export type ListTemplatesParams = {
   page?: number;
   size?: number;
-  search?: string;
+  search?: string; // legacy; prefer query
+  query?: string;
+  authorId?: string;
+  sortBy?: 'newest' | 'oldest' | 'name_asc' | 'name_desc';
 };
 
 export type TemplateDto = {
@@ -13,6 +16,9 @@ export type TemplateDto = {
   type?: string;
   createdAt?: string;
   updatedAt?: string;
+  createdByUserId?: string;
+  createdByName?: string;
+  authorId?: string; // mirrors backend createdBy for filtering
 };
 
 type TemplatesApiSuccess = {
@@ -30,6 +36,11 @@ function mapToTemplateDto(raw: any): TemplateDto {
     type: typeof raw?.type === 'string' ? raw.type : (typeof raw?.category === 'string' ? raw.category : undefined),
     createdAt: raw?.createdAt ?? raw?.created_at ?? undefined,
     updatedAt: raw?.updatedAt ?? raw?.updated_at ?? undefined,
+    createdByUserId: raw?.createdByUser?.userId || raw?.createdBy || undefined,
+    createdByName: raw?.createdByUser
+      ? ([raw.createdByUser.firstName, raw.createdByUser.lastName].filter(Boolean).join(' ') || raw.createdByUser.email)
+      : undefined,
+    authorId: raw?.createdBy || undefined,
   };
 }
 
@@ -38,10 +49,16 @@ export async function listTemplatesPaged(params: ListTemplatesParams = {}): Prom
   const page = typeof params.page === 'number' ? params.page : 0;
   const size = typeof params.size === 'number' ? params.size : 12;
   const search = params.search ?? '';
+  const query = params.query ?? '';
+  const authorId = params.authorId ?? '';
+  const sortBy = params.sortBy ?? '';
   const qs = new URLSearchParams();
   qs.set('page', String(page));
   qs.set('size', String(size));
   if (search) qs.set('search', search);
+  if (query) qs.set('query', query);
+  if (authorId) qs.set('authorId', authorId);
+  if (sortBy) qs.set('sortBy', sortBy);
 
   const res = await apiGet<TemplatesApiSuccess | any>(`/course-templates?${qs.toString()}`);
 

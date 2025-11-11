@@ -8,7 +8,10 @@ export type BlockType =
   | 'quiz'
   | 'summary'
   | 'heading-text'
+  | 'heading-only'
   | 'quote'
+  | 'quote-large-text'
+  | 'quote-boxed'
   | 'two-column-text'
   | 'three-column-text'
   | 'two-column-image'
@@ -28,7 +31,7 @@ export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false
 
 export interface QuizQuestion {
   id: string;
-  questionType: QuizQuestionType;
+  quizType: QuizQuestionType;
   question: string;
   options?: string[];
   answer: string | string[]; // string for single-choice, true-false, fill-in; array for multiple-choice
@@ -80,6 +83,8 @@ export interface FileAsset {
     uploadedAt: string;
     tenantId?: string;
     tags?: string[];
+    updatedAt?: string;
+    createdAt?: string;
 }
 
 

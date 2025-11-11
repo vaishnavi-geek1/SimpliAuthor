@@ -3,8 +3,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
-import { Lesson, Block, QuizQuestion, Course, Module, QuizQuestionType } from '@/types/course';
+import { Block, Course } from '@/types/course';
 import { getCourseById } from '@/store/feature/api/courses';
 import { getModulesByCourseId } from '@/store/feature/api/modules';
 import { getLessonsByModuleId } from '@/store/feature/api/lessons';
@@ -12,417 +11,16 @@ import { getBlocksByLesson } from '@/store/feature/api/blocks';
 import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, CheckCircle, XCircle, Download, FileDown, FileJson2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Download, FileDown, FileJson2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
-import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useExportCourse } from '@/hooks/use-scorm';
-
-// NOTE: This BlockRenderer is duplicated from the lesson preview page.
-// In a real app, this would be a shared component.
-function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
-    switch (block.type) {
-        case 'title':
-            return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
-        case 'text':
-            return (
-                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <TinyMCEEditor
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={String(block.content || '')}
-                        disabled
-                        init={{
-                            license_key: 'gpl',
-                            menubar: false,
-                            statusbar: false,
-                            branding: false,
-                            readonly: false,
-                            plugins: ['autolink', 'lists'],
-                            toolbar: false,
-                            content_style:
-                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
-                        }}
-                    />
-                </div>
-            );
-        case 'heading-text':
-            return (
-                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <h2 className="text-3xl font-bold mb-2">{block.content.heading}</h2>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                </div>
-            );
-        case 'quote':
-            return (
-                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <p className="text-base">{block.content.text}</p>
-                </div>
-            );
-        case 'two-column-text':
-            return (
-                <div className="grid md:grid-cols-2 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column2}</p>
-                </div>
-            );
-        case 'three-column-text':
-            return (
-                <div className="grid md:grid-cols-3 gap-8 mb-6">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column1}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column2}</p>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.column3}</p>
-                </div>
-            );
-        case 'summary':
-            return (
-                <div className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6">
-                    <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
-                    <p className="text-muted-foreground">{block.content.summary}</p>
-                </div>
-            );
-        case 'image': {
-            const isLoading = loadingIds.has(block.id);
-            return (
-                <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
-                    {isLoading && (
-                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading image...
-                        </div>
-                    )}
-                    {block.content.url ? (
-                        <Image src={block.content.url} alt={block.content.alt} fill className="object-contain" />
-                    ) : (
-                        !isLoading ? (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                        ) : null
-                    )}
-                </div>
-            );
-        }
-        case 'two-column-image':
-            return (
-                <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                            {img.url ? (
-                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            );
-        case 'three-column-image':
-            return (
-                <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                            {img.url ? (
-                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            );
-        case 'image-text-bottom':
-            return (
-                <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                        )}
-                    </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                </div>
-            );
-        case 'text-image-bottom':
-            return (
-                <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                        )}
-                    </div>
-                </div>
-            );
-        case 'image-text-right':
-            return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                        )}
-                    </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                </div>
-            );
-        case 'text-image-left':
-            return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
-                        {block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground">No image</div>
-                        )}
-                    </div>
-                </div>
-            );
-        case 'video': {
-            const isLoading = loadingIds.has(block.id);
-            return (
-                <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
-                    {isLoading && (
-                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading video...
-                        </div>
-                    )}
-                    {block.content.url ? (
-                        <video src={block.content.url} controls className="w-full h-full rounded-lg object-contain" />
-                    ) : (
-                        !isLoading ? (
-                            <div className="absolute inset-0 w-full h-full flex items-center justify-center text-sm text-muted-foreground">No video</div>
-                        ) : null
-                    )}
-                </div>
-            );
-        }
-        case 'two-column-video':
-            return (
-                <div className="grid grid-cols-2 gap-4 my-6">
-                    {block.content.videos.map((vid: { url: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover" />
-                        </div>
-                    ))}
-                </div>
-            );
-        case 'three-column-video':
-            return (
-                <div className="grid grid-cols-3 gap-4 my-6">
-                    {block.content.videos.map((vid: { url: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
-                            <video src={vid.url} controls className="w-full h-full object-cover" />
-                        </div>
-                    ))}
-                </div>
-            );
-        case 'video-text-bottom':
-            return (
-                <div className="my-6 space-y-4">
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
-                    </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                </div>
-            );
-        case 'text-video-bottom':
-            return (
-                <div className="my-6 space-y-4">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-video rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
-                    </div>
-                </div>
-            );
-        case 'video-text-right':
-            return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
-                    </div>
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                </div>
-            );
-        case 'text-video-left':
-            return (
-                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{block.content.text}</p>
-                    <div className="relative aspect-square rounded-lg overflow-hidden">
-                        <video src={block.content.video.url} controls className="w-full h-full object-cover" />
-                    </div>
-                </div>
-            );
-        case 'quiz':
-            return <QuizRenderer questions={block.content} />;
-        default:
-            return null;
-    }
-}
-
-type AnswerState = Record<string, string | string[]>;
-
-function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
-    const [answers, setAnswers] = useState<AnswerState>({});
-    const [submitted, setSubmitted] = useState(false);
-
-    useEffect(() => {
-        const initialAnswers: AnswerState = {};
-        questions.forEach(q => {
-            if (q.questionType === 'multiple-choice') {
-                initialAnswers[q.id] = [];
-            } else {
-                initialAnswers[q.id] = '';
-            }
-        });
-        setAnswers(initialAnswers);
-    }, [questions]);
-
-    const handleAnswerChange = (questionId: string, value: string) => {
-        setAnswers(prev => ({ ...prev, [questionId]: value }));
-    };
-
-    const handleMultiChoiceChange = (questionId: string, option: string, isChecked: boolean) => {
-        setAnswers(prev => {
-            const currentAnswers = (prev[questionId] as string[] | undefined) || [];
-            let newAnswers: string[];
-            if (isChecked) {
-                newAnswers = [...currentAnswers, option];
-            } else {
-                newAnswers = currentAnswers.filter(a => a !== option);
-            }
-            return { ...prev, [questionId]: newAnswers };
-        });
-    };
-
-    const handleSubmit = () => {
-        setSubmitted(true);
-    };
-
-    const handleReset = () => {
-        const initialAnswers: AnswerState = {};
-        questions.forEach(q => {
-            if (q.questionType === 'multiple-choice') {
-                initialAnswers[q.id] = [];
-            } else {
-                initialAnswers[q.id] = '';
-            }
-        });
-        setAnswers(initialAnswers);
-        setSubmitted(false);
-    }
-
-    const allAnswered = questions.every(q => {
-        const answer = answers[q.id];
-        if (q.questionType === 'multiple-choice') {
-            return Array.isArray(answer) && answer.length > 0;
-        }
-        return !!answer;
-    });
-
-    const isCorrect = (q: QuizQuestion, answer: string | string[]): boolean => {
-        if (q.questionType === 'multiple-choice') {
-            const correctAnswers = q.answer as string[];
-            const selectedAnswers = answer as string[];
-            return correctAnswers.length === selectedAnswers.length && correctAnswers.every(a => selectedAnswers.includes(a));
-        }
-        if (q.questionType === 'fill-in-the-blanks') {
-            return (answer as string).toLowerCase() === (q.answer as string).toLowerCase();
-        }
-        return answer === q.answer;
-    };
-
-    return (
-        <div className="my-8 rounded-lg bg-muted/40 border-l-4 border-amber-500 p-6">
-            <div className="mb-4">
-                <h3 className="text-lg font-semibold">Quiz Time!</h3>
-                <p className="text-sm text-muted-foreground">Test your knowledge with the questions below.</p>
-            </div>
-            <div className="space-y-6">
-                {questions.map((q, index) => (
-                    <div key={q.id}>
-                        <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
-
-                        {q.questionType === 'single-choice' && q.options &&
-                            <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
-                                {q.options.map((option, optIndex) => {
-                                    const isSelected = answers[q.id] === option;
-                                    const isAnswerCorrect = q.answer === option;
-                                    return (
-                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
-                                            <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
-                                            {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
-                                            {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
-                                        </div>
-                                    )
-                                })}
-                            </RadioGroup>
-                        }
-
-                        {q.questionType === 'multiple-choice' && q.options &&
-                            <div className="space-y-2">
-                                {q.options.map((option, optIndex) => {
-                                    const isSelected = (answers[q.id] as string[])?.includes(option);
-                                    const isAnswerCorrect = (q.answer as string[])?.includes(option);
-                                    return (
-                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <Checkbox id={`${q.id}-${optIndex}`} checked={isSelected} onCheckedChange={(checked) => handleMultiChoiceChange(q.id, option, !!checked)} disabled={submitted} />
-                                            <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
-                                            {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
-                                            {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
-                                        </div>
-                                    )
-                                })}
-                            </div>
-                        }
-
-                        {q.questionType === 'true-false' && q.options &&
-                            <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
-                                {q.options.map((option, optIndex) => {
-                                    const isSelected = answers[q.id] === option;
-                                    const isAnswerCorrect = q.answer === option;
-                                    return (
-                                        <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
-                                            <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
-                                            {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
-                                            {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
-                                        </div>
-                                    )
-                                })}
-                            </RadioGroup>
-                        }
-
-                        {q.questionType === 'fill-in-the-blanks' &&
-                            <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
-                        }
-
-                        {submitted && !isCorrect(q, answers[q.id]) && (
-                            <p className="text-sm mt-2 text-primary">Correct Answer: {Array.isArray(q.answer) ? q.answer.join(', ') : q.answer}</p>
-                        )}
-                    </div>
-                ))}
-                <div className="flex gap-2 mt-6">
-                    <Button onClick={handleSubmit} disabled={!allAnswered || submitted}>Check Answers</Button>
-                    {submitted && <Button variant="outline" onClick={handleReset}>Try Again</Button>}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-
+import BlockRenderer from '@/components/blocks/preview/blockRenderer';
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type PreviewModule = { id: string; title: string; courseId: string; lessons: PreviewLesson[] };
 
@@ -469,14 +67,82 @@ export default function CoursePreviewPage() {
                                     switch (b.type) {
                                         case 'TITLE':
                                             return { id: b.id, type: 'title', content: parsed?.text || '' } as Block;
+                                        case 'HEADING_TEXT':
+                                            return { id: b.id, type: 'heading-text', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                                        case 'HEADING_ONLY':
+                                            return { id: b.id, type: 'heading-only', content: { heading: parsed?.heading || '' } } as Block;
                                         case 'TEXT':
                                             return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                                        case 'TWO_COLUMN_TEXT':
+                                            return { id: b.id, type: 'two-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '' } } as Block;
+                                        case 'THREE_COLUMN_TEXT':
+                                            return { id: b.id, type: 'three-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '', column3: parsed?.column3 || '' } } as Block;
                                         case 'SUMMARY':
                                             return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
                                         case 'IMAGE':
-                                            return { id: b.id, type: 'image', content: { url: parsed?.fileUrl || '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                                            return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
+                                        case 'TWO_COLUMN_IMAGE': {
+                                            const img1 = parsed?.image1 || {};
+                                            const img2 = parsed?.image2 || {};
+                                            return { id: b.id, type: 'two-column-image', content: { images: [{ url: img1.fileId ? `${baseUrl}/api/files/${img1.fileId}` : '', alt: img1.altText || '', fileId: img1.fileId }, { url: img2.fileId ? `${baseUrl}/api/files/${img2.fileId}` : '', alt: img2.altText || '', fileId: img2.fileId }] } } as unknown as Block;
+                                        }
+                                        case 'THREE_COLUMN_IMAGE': {
+                                            const img1 = parsed?.image1 || {};
+                                            const img2 = parsed?.image2 || {};
+                                            const img3 = parsed?.image3 || {};
+                                            return { id: b.id, type: 'three-column-image', content: { images: [{ url: img1.fileId ? `${baseUrl}/api/files/${img1.fileId}` : '', alt: img1.altText || '', fileId: img1.fileId }, { url: img2.fileId ? `${baseUrl}/api/files/${img2.fileId}` : '', alt: img2.altText || '', fileId: img2.fileId }, { url: img3.fileId ? `${baseUrl}/api/files/${img3.fileId}` : '', alt: img3.altText || '', fileId: img3.fileId }] } } as unknown as Block;
+                                        }
+                                        case 'IMAGE_TEXT_BOTTOM': {
+                                            const img = parsed?.image || {};
+                                            return { id: b.id, type: 'image-text-bottom', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', alt: img.altText || '', fileId: img.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                                        }
+                                        case 'TEXT_IMAGE_BOTTOM': {
+                                            const img = parsed?.image || {};
+                                            return { id: b.id, type: 'text-image-bottom', content: { text: parsed?.text || '', image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', alt: img.altText || '', fileId: img.fileId } } } as unknown as Block;
+                                        }
+                                        case 'IMAGE_TEXT_RIGHT': {
+                                            const img = parsed?.image || {};
+                                            return { id: b.id, type: 'image-text-right', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', alt: img.altText || '', fileId: img.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                                        }
+                                        case 'TEXT_IMAGE_LEFT': {
+                                            const img = parsed?.image || {};
+                                            return { id: b.id, type: 'text-image-left', content: { text: parsed?.text || '', image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', alt: img.altText || '', fileId: img.fileId } } } as unknown as Block;
+                                        }
                                         case 'VIDEO':
-                                            return { id: b.id, type: 'video', content: { url: parsed?.fileUrl || '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                                            return { id: b.id, type: 'video', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', title: parsed?.title || '', fileId: parsed?.fileId } } as Block;
+                                        case 'TWO_COLUMN_VIDEO': {
+                                            const v1 = parsed?.video1 || {};
+                                            const v2 = parsed?.video2 || {};
+                                            return { id: b.id, type: 'two-column-video', content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : '', title: v1.title || '', fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : '', title: v2.title || '', fileId: v2.fileId }] } } as unknown as Block;
+                                        }
+                                        case 'THREE_COLUMN_VIDEO': {
+                                            const v1 = parsed?.video1 || {};
+                                            const v2 = parsed?.video2 || {};
+                                            const v3 = parsed?.video3 || {};
+                                            return { id: b.id, type: 'three-column-video', content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : '', title: v1.title || '', fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : '', title: v2.title || '', fileId: v2.fileId }, { url: v3.fileId ? `${baseUrl}/api/files/${v3.fileId}` : '', title: v3.title || '', fileId: v3.fileId }] } } as unknown as Block;
+                                        }
+                                        case 'VIDEO_TEXT_BOTTOM': {
+                                            const vid = parsed?.video || {};
+                                            return { id: b.id, type: 'video-text-bottom', content: { video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : '', title: vid.title || '', fileId: vid.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                                        }
+                                        case 'TEXT_VIDEO_BOTTOM': {
+                                            const vid = parsed?.video || {};
+                                            return { id: b.id, type: 'text-video-bottom', content: { text: parsed?.text || '', video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : '', title: vid.title || '', fileId: vid.fileId } } } as unknown as Block;
+                                        }
+                                        case 'VIDEO_TEXT_RIGHT': {
+                                            const vid = parsed?.video || {};
+                                            return { id: b.id, type: 'video-text-right', content: { video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : '', title: vid.title || '', fileId: vid.fileId }, text: parsed?.text || '' } } as unknown as Block;
+                                        }
+                                        case 'TEXT_VIDEO_LEFT': {
+                                            const vid = parsed?.video || {};
+                                            return { id: b.id, type: 'text-video-left', content: { text: parsed?.text || '', video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : '', title: vid.title || '', fileId: vid.fileId } } } as unknown as Block;
+                                        }
+                                        case 'QUOTE':
+                                            return { id: b.id, type: 'quote', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
+                                        case 'QUOTE_LARGE_TEXT':
+                                            return { id: b.id, type: 'quote-large-text', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
+                                        case 'QUOTE_BOXED':
+                                            return { id: b.id, type: 'quote-boxed', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
                                         case 'QUIZ': {
                                             let questions: any[] = [];
                                             if (Array.isArray(parsed)) {
@@ -485,10 +151,16 @@ export default function CoursePreviewPage() {
                                                     question: q.question || '',
                                                     options: q.options || [],
                                                     answer: q.correctAnswer ?? q.answer ?? '',
-                                                    questionType: q.questionType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                                    quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
                                                 }));
                                             } else if (parsed && typeof parsed === 'object') {
-                                                questions = [{ id: `q-${b.id}`, questionType: 'single-choice', question: parsed.question || '', options: parsed.options || [], answer: parsed.correctAnswer || parsed.answer || '' }]
+                                                questions = [{
+                                                    id: `q-${b.id}`,
+                                                    quizType: parsed?.quizType || 'single-choice',
+                                                    question: parsed.question || '',
+                                                    options: parsed.options || [],
+                                                    answer: parsed.correctAnswer || parsed.answer || '',
+                                                }];
                                             }
                                             return { id: b.id, type: 'quiz', content: questions } as Block;
                                         }
@@ -508,56 +180,141 @@ export default function CoursePreviewPage() {
                 setCourseInfo({ course, modules: populatedModules });
 
                 // Hydrate media previews where only fileId is present
-                (async () => {
-                    try {
-                        const updatedModules: PreviewModule[] = await Promise.all(populatedModules.map(async (mod) => {
-                            const updatedLessons = await Promise.all(mod.lessons.map(async (les) => {
-                                const updatedBlocks = [...les.blocks];
-                                let changed = false;
-                                for (let i = 0; i < updatedBlocks.length; i++) {
-                                    const blk: any = updatedBlocks[i];
-                                    if (blk.type === 'image') {
-                                        const fid = blk?.content?.fileId;
-                                        if (fid && !blk?.content?.url) {
-                                            try {
-                                                setLoadingIds(prev => new Set(prev).add(blk.id));
-                                                const obj = await getFileObjectUrl(String(fid));
-                                                blk.content = { ...(blk.content || {}), url: obj };
-                                                changed = true;
-                                            } catch { } finally {
-                                                setLoadingIds(prev => {
-                                                    const next = new Set(prev);
-                                                    next.delete(blk.id);
-                                                    return next;
-                                                });
-                                            }
-                                        }
-                                    }
-                                    if (blk.type === 'video') {
-                                        const fid = blk?.content?.fileId;
-                                        if (fid && !blk?.content?.url) {
-                                            try {
-                                                setLoadingIds(prev => new Set(prev).add(blk.id));
-                                                const obj = await getFileObjectUrl(String(fid));
-                                                blk.content = { ...(blk.content || {}), url: obj };
-                                                changed = true;
-                                            } catch { } finally {
-                                                setLoadingIds(prev => {
-                                                    const next = new Set(prev);
-                                                    next.delete(blk.id);
-                                                    return next;
-                                                });
-                                            }
-                                        }
-                                    }
-                                }
-                                return changed ? { ...les, blocks: updatedBlocks } : les;
-                            }));
-                            return { ...mod, lessons: updatedLessons };
-                        }));
-                        setCourseInfo({ course, modules: updatedModules });
-                    } catch { }
-                })();
+                // (async () => {
+                //     try {
+                //         const updatedModules: PreviewModule[] = await Promise.all(populatedModules.map(async (mod) => {
+                //             const updatedLessons = await Promise.all(mod.lessons.map(async (les) => {
+                //                 const updatedBlocks = [...les.blocks];
+                //                 let changed = false;
+                //                 for (let i = 0; i < updatedBlocks.length; i++) {
+                //                     const blk: any = updatedBlocks[i];
+                //                     if (blk.type === 'image') {
+                //                         const fid = blk?.content?.fileId;
+                //                         if (fid && !blk?.content?.url) {
+                //                             try {
+                //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                                 const obj = await getFileObjectUrl(String(fid));
+                //                                 blk.content = { ...(blk.content || {}), url: obj };
+                //                                 changed = true;
+                //                             } catch { } finally {
+                //                                 setLoadingIds(prev => {
+                //                                     const next = new Set(prev);
+                //                                     next.delete(blk.id);
+                //                                     return next;
+                //                                 });
+                //                             }
+                //                         }
+                //                     }
+                //                     if (blk.type === 'video') {
+                //                         const fid = blk?.content?.fileId;
+                //                         if (fid && !blk?.content?.url) {
+                //                             try {
+                //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                                 const obj = await getFileObjectUrl(String(fid));
+                //                                 blk.content = { ...(blk.content || {}), url: obj };
+                //                                 changed = true;
+                //                             } catch { } finally {
+                //                                 setLoadingIds(prev => {
+                //                                     const next = new Set(prev);
+                //                                     next.delete(blk.id);
+                //                                     return next;
+                //                                 });
+                //                             }
+                //                         }
+                //                     }
+                //                      // Two/Three column video blocks
+                //             if (blk.type === 'two-column-video' || blk.type === 'three-column-video') {
+                //                 const vids = blk?.content?.videos || [];
+                //                 for (let j = 0; j < vids.length; j++) {
+                //                     const it = vids[j];
+                //                     if (it?.fileId && !it?.url) {
+                //                         try {
+                //                             setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                             const obj = await getFileObjectUrl(String(it.fileId));
+                //                             vids[j] = { ...it, url: obj };
+                //                             changed = true;
+                //                         } catch { } finally {
+                //                             setLoadingIds(prev => {
+                //                                 const next = new Set(prev);
+                //                                 next.delete(blk.id);
+                //                                 return next;
+                //                             });
+                //                         }
+                //                     }
+                //                 }
+                //                 if (vids.length > 0) blk.content = { ...(blk.content || {}), videos: vids };
+                //             }
+                //             // Video + Text combination blocks
+                //             if (blk.type === 'video-text-bottom' || blk.type === 'text-video-bottom' || blk.type === 'video-text-right' || blk.type === 'text-video-left') {
+                //                 const vid = blk?.content?.video;
+                //                 if (vid?.fileId && !vid?.url) {
+                //                     try {
+                //                         setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                         const obj = await getFileObjectUrl(String(vid.fileId));
+                //                         blk.content = { ...(blk.content || {}), video: { ...vid, url: obj } };
+                //                         changed = true;
+                //                     } catch { } finally {
+                //                         setLoadingIds(prev => {
+                //                             const next = new Set(prev);
+                //                             next.delete(blk.id);
+                //                             return next;
+                //                         });
+                //                     }
+                //                 }
+                //             }
+
+                //             // Two/Three column image blocks
+                //             if (blk.type === 'two-column-image' || blk.type === 'three-column-image') {
+                //                 const imgs = blk?.content?.images || [];
+                //                 for (let j = 0; j < imgs.length; j++) {
+                //                     const it = imgs[j];
+                //                     if (it?.fileId && !it?.url) {
+                //                         try {
+                //                             setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                             const obj = await getFileObjectUrl(String(it.fileId));
+                //                             imgs[j] = { ...it, url: obj };
+                //                             changed = true;
+                //                         } catch { } finally {
+                //                             setLoadingIds(prev => {
+                //                                 const next = new Set(prev);
+                //                                 next.delete(blk.id);
+                //                                 return next;
+                //                             });
+                //                         }
+                //                     }
+                //                 }
+                //                 if (imgs.length > 0) {
+                //                     blk.content = { ...(blk.content || {}), images: imgs };
+                //                 }
+                //             }
+
+                //             // Image + Text combination blocks
+                //             if (blk.type === 'image-text-bottom' || blk.type === 'text-image-bottom' ||
+                //                 blk.type === 'image-text-right' || blk.type === 'text-image-left') {
+                //                 const img = blk?.content?.image;
+                //                 if (img?.fileId && !img?.url) {
+                //                     try {
+                //                         setLoadingIds(prev => new Set(prev).add(blk.id));
+                //                         const obj = await getFileObjectUrl(String(img.fileId));
+                //                         blk.content = { ...(blk.content || {}), image: { ...img, url: obj } };
+                //                         changed = true;
+                //                     } catch { } finally {
+                //                         setLoadingIds(prev => {
+                //                             const next = new Set(prev);
+                //                             next.delete(blk.id);
+                //                             return next;
+                //                         });
+                //                     }
+                //                 }
+                //             }
+                //                 }
+                //                 return changed ? { ...les, blocks: updatedBlocks } : les;
+                //             }));
+                //             return { ...mod, lessons: updatedLessons };
+                //         }));
+                //         setCourseInfo({ course, modules: updatedModules });
+                //     } catch { }
+                // })();
             } catch (err) {
                 console.error('Failed to load course preview data', err);
             }

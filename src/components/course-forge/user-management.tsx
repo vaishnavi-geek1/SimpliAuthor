@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { User } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
@@ -188,6 +188,10 @@ export function UserManagement({
 }: UserManagementProps) {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [hasNextPage, setHasNextPage] = useState(true);
+  const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
+  const loaderRef = useRef<HTMLDivElement>(null);
   const [userSheetState, setUserSheetState] = useState<UserSheetState>({
     open: false,
     mode: "add",
@@ -275,26 +279,33 @@ export function UserManagement({
   //     setLoading(false);
   // }, []);
 
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
+  const fetchUsers = useCallback(async (page: number = 0, isNextPage: boolean = false) => {
+    if (page === 0) {
+      setLoading(true);
+    } else {
+      setIsFetchingNextPage(true);
+    }
+
     try {
-      // const roleParam = selectedRole !== 'all' ? selectedRole.toLocaleLowerCase()  : '';
-      // const statusParam = selectedStatus !== 'all' ? selectedStatus.toLocaleLowerCase() : '';
-      // const searchParam = searchQuery.trim() || '';
+      const roleParam =
+        selectedRole !== "all" ? selectedRole.toLocaleLowerCase() : "";
+      const statusParam =
+        selectedStatus !== "all" ? selectedStatus.toLocaleLowerCase() : "";
+      const searchParam = searchQuery.trim() || "";
 
       const response = await getUsers(
-        0,
-        50,
+        page,
+        10, // Reduced page size for pagination
         "createdAt",
         "desc",
-        tenantId
-        // searchParam,
-        // roleParam,
-        // statusParam
+        tenantId,
+        searchParam,
+        roleParam,
+        statusParam
       );
 
-      if (response.success && response.data) {
-        const mappedUsers = response.data.map((apiUser: any) => {
+      if (response.success && response.data?.users) {
+        const mappedUsers = response.data.users.map((apiUser: any) => {
           const roleUi: "Author" | "Admin" =
             apiUser.role === "AUTHOR" ? "Author" : "Admin";
           const statusUi: "Active" | "Suspended" =
@@ -312,20 +323,56 @@ export function UserManagement({
           } as User;
         });
 
-        setUsers(mappedUsers);
+        setUsers(prev => isNextPage ? [...prev, ...mappedUsers] : mappedUsers);
+        setHasNextPage(response.data.hasNext);
+        setCurrentPage(response.data.currentPage);
       } else {
-        setUsers([]);
+        if (!isNextPage) {
+          setUsers([]);
+        }
       }
     } catch (error) {
       console.error("Failed to fetch users:", error);
-      setUsers([]);
+      if (!isNextPage) {
+        setUsers([]);
+      }
     }
+    
     setLoading(false);
+    setIsFetchingNextPage(false);
   }, [tenantId, searchQuery, selectedRole, selectedStatus]);
 
   useEffect(() => {
-    fetchUsers();
+    setCurrentPage(0);
+    setHasNextPage(true);
+    fetchUsers(0, false);
   }, [fetchUsers, searchQuery, selectedRole, selectedStatus]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage && !loading) {
+          fetchUsers(currentPage + 1, true);
+        }
+      },
+      {
+        threshold: 0.1,
+        rootMargin: "200px",
+      }
+    );
+
+    const currentLoaderRef = loaderRef.current;
+    if (currentLoaderRef) {
+      observer.observe(currentLoaderRef);
+    }
+
+    return () => {
+      if (currentLoaderRef) {
+        observer.unobserve(currentLoaderRef);
+      }
+    };
+  }, [currentPage, hasNextPage, isFetchingNextPage, loading, fetchUsers]);
 
   const openUserSheet = (mode: UserSheetMode, user?: User) => {
     setUserSheetState({ open: true, mode, user });
@@ -602,7 +649,7 @@ export function UserManagement({
           // @ts-ignore backend accepts password
           password: userFormData.password || "",
         };
-        await updateUser(userFormData.id, body as any);
+        await updateUser({ userId: userFormData.id, ...(body as any) });
         setUsers((prev) =>
           prev.map((u) =>
             u.id === userFormData.id
@@ -661,7 +708,7 @@ export function UserManagement({
   const handleDeleteItem = async () => {
     if (!itemToDelete) return;
     try {
-      await deleteUser(itemToDelete.id);
+      await deleteUser(itemToDelete.id, tenantId);
       setUsers((prev) => prev.filter((u) => u.id !== itemToDelete.id));
       toast({
         title: "User Deleted",
@@ -737,7 +784,7 @@ export function UserManagement({
       {users.map((user) => (
         <Card
           key={user.id}
-          className="flex flex-col hover:shadow-md transition-shadow flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
+          className="flex flex-col hover:shadow-xl transition-all transform duration-300 hover:scale-105"
         >
           <CardHeader
             className="flex-grow cursor-pointer"
@@ -903,46 +950,48 @@ export function UserManagement({
         </div>
       </div>
 
-      {/* <div className="flex items-center gap-4 mb-8">
-                <div className="relative w-full max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        placeholder="Search by name or email..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-                <Select
-                    value={selectedRole} onValueChange={(v) => setSelectedRole(v as any)}
-                >
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filter by role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Roles</SelectItem>
-                        <SelectItem value="Admin">Admin</SelectItem>
-                        <SelectItem value="Author">Author</SelectItem>
-                    </SelectContent>
-                </Select>
-                <Select
-                    value={selectedStatus} onValueChange={(v) => setSelectedStatus(v as any)}
-                >
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Filter by status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        <SelectItem value="Active">Active</SelectItem>
-                        <SelectItem value="Suspended">Suspended</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div> */}
+      <div className="flex items-center gap-4 mb-8">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search by name or email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <Select
+          value={selectedRole}
+          onValueChange={(v) => setSelectedRole(v as any)}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Roles</SelectItem>
+            <SelectItem value="Admin">Admin</SelectItem>
+            <SelectItem value="Author">Author</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={selectedStatus}
+          onValueChange={(v) => setSelectedStatus(v as any)}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Filter by status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+            <SelectItem value="Active">Active</SelectItem>
+            <SelectItem value="Suspended">Suspended</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       {loading ? (
         <LoadingSkeleton />
-      ) : users.length === 0 ? (
+      ) : users.length === 0 && !isFetchingNextPage ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <Users className="h-12 w-12 text-muted-foreground" />
           <h2 className="text-xl font-semibold mt-4">No Users Found</h2>
@@ -958,10 +1007,23 @@ export function UserManagement({
             <PlusCircle className="mr-2 h-4 w-4" /> Create User
           </Button>
         </div>
-      ) : view === "grid" ? (
-        renderGrid()
       ) : (
-        renderTable()
+        <div className="space-y-6">
+          {view === "grid" ? renderGrid() : renderTable()}
+          
+          {/* Infinite Scroll Loader */}
+          <div ref={loaderRef} className="flex justify-center py-4">
+            {isFetchingNextPage && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <span>Loading more...</span>
+              </div>
+            )}
+            {/* {!hasNextPage && users.length > 0 && (
+              <p className="text-sm text-muted-foreground">No more users to load</p>
+            )} */}
+          </div>
+        </div>
       )}
 
       <Sheet
@@ -1453,7 +1515,16 @@ export function UserManagement({
                 >
                   Cancel
                 </Button>
-                <Button type="submit">Save</Button>
+                <Button type="submit" disabled={addForm.formState.isSubmitting}>
+                  {addForm.formState.isSubmitting ? (
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                      Saving...
+                    </div>
+                  ) : (
+                    "Save"
+                  )}
+                </Button>
               </SheetFooter>
             </form>
           </Form>

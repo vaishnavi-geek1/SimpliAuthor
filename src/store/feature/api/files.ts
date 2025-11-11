@@ -305,3 +305,36 @@ export async function updateFile(payload: UpdateFileRequest): Promise<void> {
     throw new Error(text || `Failed to update file (${res.status})`);
   }
 }
+
+export type ContentTypeResponse = {
+  success: boolean;
+  status: number;
+  message: string;
+  data: string[];
+};
+
+export async function getContentTypes(pattern?: string): Promise<ContentTypeResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  // Build URL with optional pattern parameter
+  const params = new URLSearchParams();
+  if (pattern) {
+    params.append('pattern', pattern);
+  }
+  const queryString = params.toString();
+  const url = `${API_BASE_URL}/api/files/content-types${queryString ? `?${queryString}` : ''}`;
+  
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to fetch content types (${res.status})`);
+  }
+
+  const data = await res.json();
+  return data as ContentTypeResponse;
+}

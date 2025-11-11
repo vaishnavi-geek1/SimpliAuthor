@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadImageSheetProps {
   open: boolean;
@@ -48,7 +48,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
             setPreviewUrl(url);
             
             // Read image dimensions
-            const img = new Image();
+            const img = new window.Image();
             img.onload = () => {
                 setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
             };
@@ -64,6 +64,26 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
 
         setIsUploading(true);
         try {
+            // Duplicate name detection within images
+            try {
+                const existing = await getFiles(1, 1, 'image', { name: file.name });
+                const exists = (existing.data?.files || []).some(f => (f.originalFilename || '').toLowerCase() === file.name.toLowerCase());
+                if (exists) {
+                    const append = window.confirm('An image with this name already exists. Click OK to auto-append a timestamp, or Cancel to choose another name.');
+                    if (append) {
+                        const ext = file.name.includes('.') ? file.name.substring(file.name.lastIndexOf('.')) : '';
+                        const base = file.name.replace(ext, '');
+                        const newName = `${base}-${Date.now()}${ext}`;
+                        // Create a renamed File for upload
+                        const renamed = new File([file], newName, { type: file.type });
+                        (file as any) = renamed;
+                    } else {
+                        setIsUploading(false);
+                        return;
+                    }
+                }
+            } catch {}
+
             const uploadedFile = await uploadFile(file);
             
             // Construct full URL if fileUrl is relative
@@ -73,6 +93,22 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
             
+            // Persist metadata (alt, description, tags) on the uploaded file
+            try {
+                const uploadedId = uploadedFile.id || uploadedFile.fileId;
+                if (uploadedId) {
+                    await updateFile({
+                        fileId: uploadedId,
+                        altText: (altText || file.name) || undefined,
+                        description: description || undefined,
+                        tag: (tags && tags.split(',').map(t => t.trim()).filter(Boolean).join(', ')) || undefined,
+                    });
+                }
+            } catch (metaErr) {
+                // Non-fatal: continue, but inform user
+                console.warn('Failed to persist image metadata after upload:', metaErr);
+            }
+
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || file.name,

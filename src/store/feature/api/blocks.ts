@@ -19,7 +19,7 @@ type BlocksByLessonResponse = {
 export async function getBlocksByLesson(lessonId: string, params: { page?: number; size?: number; sortBy?: string; sortDir?: 'asc' | 'desc' } = {}): Promise<ServerBlock[]> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
-  const { page = 0, size = 10, sortBy = 'orderIndex', sortDir = 'asc' } = params;
+  const { page = 0, size = 100, sortBy = 'orderIndex', sortDir = 'asc' } = params;
   const qs = new URLSearchParams({ page: String(page), size: String(size), sortBy, sortDir });
   const wrapper = await apiGet<BlocksByLessonResponse>(`/blocks/lesson/${encodeURIComponent(lessonId)}?${qs.toString()}`);
   return Array.isArray((wrapper as any)?.data) ? ((wrapper as any).data as ServerBlock[]) : [];

@@ -27,6 +27,13 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
     const [computedDimensions, setComputedDimensions] = useState<{ width: number; height: number } | null>(null);
     const { toast } = useToast();
 
+    const isSvgAsset = (a?: Asset | null) => {
+        if (!a) return false;
+        const type = (a.type || '').toLowerCase();
+        const name = (a.name || '').toLowerCase();
+        return type.includes('svg') || name.endsWith('.svg');
+    };
+
     useEffect(() => {
         if (asset) {
             setFormData({
@@ -35,6 +42,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 alt: asset.alt,
                 tags: asset.tags,
             });
+            console.log(asset);
             // Compute dimensions client-side if missing
             if (!asset.dimensions && asset.url) {
                 const img = new window.Image();
@@ -61,6 +69,28 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
     
     const handleSaveChanges = () => {
         if (!asset) return;
+        // Prevent file extension change or removal
+        if (formData.name && typeof formData.name === 'string') {
+            const originalExt = (asset.name.includes('.') ? asset.name.substring(asset.name.lastIndexOf('.')) : '').toLowerCase();
+            const hasNewExt = formData.name.includes('.');
+            const newExt = hasNewExt ? formData.name.substring(formData.name.lastIndexOf('.')).toLowerCase() : '';
+            if (!hasNewExt) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Invalid File Name',
+                    description: 'File extension is required and cannot be removed for images.',
+                });
+                return;
+            }
+            if (originalExt && newExt && originalExt !== newExt) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Invalid File Name',
+                    description: 'Changing the file extension is not allowed for images.',
+                });
+                return;
+            }
+        }
         const updatedAsset: Asset = {
             ...asset,
             ...formData,
@@ -85,7 +115,11 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 </SheetHeader>
                 <div className="py-6 space-y-6">
                     <div className="relative aspect-video rounded-lg overflow-hidden border">
-                        <Image src={asset.url} alt={asset.name} fill className="object-contain" />
+                        {isSvgAsset(asset) ? (
+                            <img src={asset.url} alt={formData.alt || asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" />
+                        ) : (
+                            <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
+                        )}
                     </div>
                     
                     <div className="space-y-4">
@@ -123,7 +157,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                         </div>
                          <div className="flex justify-between">
                             <span className="text-muted-foreground">Upload Date</span>
-                            <span className="font-medium">{format(asset.uploadedAt, 'PPp')}</span>
+                            <span className="font-medium">{format(asset.uploadedAt, "PP")}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-muted-foreground">AI Generated</span>
