@@ -858,7 +858,15 @@ export default function VideosPage() {
                               </TableCell>
                             </TableRow>
                           ))
-                        : uploadedVideos.map((asset) => (
+                        :  uploadedVideos.length === 0 && !infinite.hasNextPage ? (
+                            <TableRow>
+                                <TableCell colSpan={6}>
+                                    <div className="flex justify-center text-center text-muted-foreground py-8">
+                                        <p>No uploaded videos found matching your search.</p>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : uploadedVideos.map(asset => (
                             <TableRow
                               key={asset.id}
                               className="cursor-pointer hover:bg-muted/50 transition-colors"
@@ -916,7 +924,11 @@ export default function VideosPage() {
                         <Skeleton className="h-4 w-28 sm:w-32 rounded" />
                       </div>
                     ))
-                  : uploadedVideos.map((asset) => (
+                  : (uploadedVideos.length === 0 && !infinite.hasNextPage ? (
+                    <div className="col-span-full text-center text-muted-foreground py-8">
+                        <p>No uploaded videos found matching your search.</p>
+                    </div>
+                ) : uploadedVideos.map(asset => (
                       <div
                         key={asset.id}
                         className="group cursor-pointer"
@@ -946,7 +958,7 @@ export default function VideosPage() {
                           {asset.name}
                         </p>
                       </div>
-                    ))}
+                    )))}
               </div>
             )}
 
@@ -961,12 +973,6 @@ export default function VideosPage() {
                     ? "Loading more..."
                     : "Load more"}
                 </Button>
-              </div>
-            )}
-
-            {uploadedVideos.length === 0 && !infinite.hasNextPage && (
-              <div className="text-center py-12 text-muted-foreground">
-                <p>No uploaded videos found matching your search.</p>
               </div>
             )}
           </TabsContent>
