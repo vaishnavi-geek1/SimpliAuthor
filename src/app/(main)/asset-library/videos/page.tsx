@@ -486,7 +486,15 @@ export default function VideosPage() {
                                             </TableRow>
                                         ))
                                     ) : (
-                                        uploadedVideos.map(asset => (
+                                        uploadedVideos.length === 0 && !infinite.hasNextPage ? (
+                                            <TableRow>
+                                                <TableCell colSpan={6}>
+                                                    <div className="flex justify-center text-center text-muted-foreground py-8">
+                                                        <p>No uploaded videos found matching your search.</p>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ) : uploadedVideos.map(asset => (
                                             <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
                                                 <TableCell>
                                                     <div className="relative w-12 h-12 rounded-md overflow-hidden bg-slate-800">
@@ -522,7 +530,11 @@ export default function VideosPage() {
                                             <Skeleton className="h-4 w-32 rounded" />
                                         </div>
                                       ))
-                                    : uploadedVideos.map(asset => (
+                                    : (uploadedVideos.length === 0 && !infinite.hasNextPage ? (
+                                        <div className="col-span-full text-center text-muted-foreground py-8">
+                                            <p>No uploaded videos found matching your search.</p>
+                                        </div>
+                                    ) : uploadedVideos.map(asset => (
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border bg-slate-800">
                                                 {thumbnailById[asset.id] ? (
@@ -538,7 +550,7 @@ export default function VideosPage() {
                                             </div>
                                             <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
                                         </div>
-                                      ))
+                                      )))
                                 }
                             </div>
                         )}
@@ -555,11 +567,6 @@ export default function VideosPage() {
                             </div>
                         )}
                         
-                        {uploadedVideos.length === 0 && !infinite.hasNextPage && (
-                            <div className="text-center py-12 text-muted-foreground">
-                                <p>No uploaded videos found matching your search.</p>
-                            </div>
-                        )}
                     </TabsContent>
                     
                     <TabsContent value="ai" className="mt-0">
