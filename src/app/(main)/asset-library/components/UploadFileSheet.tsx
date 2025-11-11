@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile, getFiles } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadFileSheetProps {
   open: boolean;
@@ -77,6 +77,21 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
             if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
                 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
+            }
+            
+            // Persist metadata (description, tags) on the uploaded file
+            try {
+                const uploadedId = uploadedFile.id || uploadedFile.fileId;
+                if (uploadedId) {
+                    await updateFile({
+                        fileId: uploadedId,
+                        description: description || "",
+                        tag: (tags && tags.split(',').map(t => t.trim()).filter(Boolean).join(', ')) || "",
+                    });
+                }
+            } catch (metaErr) {
+                // Non-fatal: continue, but inform user
+                console.warn('Failed to persist file metadata after upload:', metaErr);
             }
             
             const newAsset: Asset = {
