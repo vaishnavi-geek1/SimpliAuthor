@@ -17,7 +17,6 @@ import { useAdminClient, useDeleteAdminClient } from '@/hooks/use-clients';
 import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';
-import { useCookie } from '@/hooks/use-cookie';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string };
 
@@ -26,7 +25,6 @@ export default function ClientDetailPage() {
     const router = useRouter();
     const id = String(params?.id ?? '');
     const { toast } = useToast();
-    const [currentUser] = useCookie<User | null>("userData", null);
 
     const [clientSheetOpen, setClientSheetOpen] = useState(false);
     const [usersSheetOpen, setUsersSheetOpen] = useState(false);
@@ -222,13 +220,7 @@ export default function ClientDetailPage() {
                                                     <div className="py-8 text-center text-muted-foreground text-sm">No users match your criteria.</div>
                                                 ) : (
                                                     <div className="divide-y">
-                                                        {filtered.map(u => {
-                                                            const isSelf = Boolean(
-                                                                currentUser &&
-                                                                    (currentUser.id === (u as any).id ||
-                                                                        currentUser.email === u.email)
-                                                            );
-                                                            return (
+                                                        {filtered.map(u => (
                                                             <div key={u.id} className="grid grid-cols-5 gap-4 py-4 text-sm items-center text-left">
                                                                 <div>{u.firstName} {u.lastName}</div>
                                                                 <div>{u.email}</div>
@@ -245,14 +237,12 @@ export default function ClientDetailPage() {
                                                                         </DropdownMenuTrigger>
                                                                         <DropdownMenuContent align="end">
                                                                             <DropdownMenuItem className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10" onClick={() => { setSelectedUserId(String(u.id)); setUsersSheetOpen(true); }}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" 
-                                                                             disabled={isSelf}  title={isSelf ? "You cannot delete your own account." : undefined} 
-                                                                             onClick={() => { if (!isSelf) { setUserToDelete(u); setShowUserDeleteDialog(true); }}}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                                                                            <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => { setUserToDelete(u); setShowUserDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
                                                                         </DropdownMenuContent>
                                                                     </DropdownMenu>
                                                                 </div>
                                                             </div>
-                                                        )})}
+                                                        ))}
                                                     </div>
                                                 )}
                                             </>
