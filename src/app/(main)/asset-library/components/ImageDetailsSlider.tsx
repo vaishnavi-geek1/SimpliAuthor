@@ -42,7 +42,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                 alt: asset.alt,
                 tags: asset.tags,
             });
-            console.log(asset);
+            // console.log(asset);
             // Compute dimensions client-side if missing
             if (!asset.dimensions && asset.url) {
                 const img = new window.Image();
