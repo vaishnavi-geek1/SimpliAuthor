@@ -367,7 +367,7 @@ export default function FilesPage() {
                                 )}
                             </TableBody>
                         </Table>
-                        {infinite.hasNextPage && filteredFiles.length >= 10 && (
+                        {infinite.hasNextPage && filteredFiles.length > 0 && (
                             <div className="flex justify-center mb-2 mt-4">
                                 <Button
                                     variant="outline"
