@@ -536,7 +536,7 @@ export default function BlockEditor({
     onUploadingChange?.(true);
     try {
       const uploaded = await uploadFile(file);
-      console.log("uploaded", uploaded);
+      // console.log("uploaded", uploaded);
       // Keep a preview url locally while storing fileId for payload
       const previewUrl = URL.createObjectURL(file);
       // Use latest block state to avoid overwriting concurrent edits
@@ -567,7 +567,7 @@ export default function BlockEditor({
         };
       }
       onBlockUpdate({ ...latest, content: newContent });
-      console.log("newContent", newContent);
+      // console.log("newContent", newContent);
     } catch (err) {
       console.error("Image upload failed:", err);
       toast({
