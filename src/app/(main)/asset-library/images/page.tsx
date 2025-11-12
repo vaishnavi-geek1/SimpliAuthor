@@ -444,7 +444,8 @@ export default function ImagesPage() {
                             </div>
                         )}
                         
-                        {infinite.hasNextPage && uploadedImages.length >= 10 && (
+                        {/* Show Load more only when the server indicates more pages exist */}
+                        {infinite.hasNextPage && uploadedImages.length > 0 && (
                             <div className="flex justify-center  mb-2">
                                 <Button
                                     variant="outline"

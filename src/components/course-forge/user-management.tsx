@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { User } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
@@ -191,7 +191,6 @@ export function UserManagement({
   const [currentPage, setCurrentPage] = useState(0);
   const [hasNextPage, setHasNextPage] = useState(true);
   const [isFetchingNextPage, setIsFetchingNextPage] = useState(false);
-  const loaderRef = useRef<HTMLDivElement>(null);
   const [userSheetState, setUserSheetState] = useState<UserSheetState>({
     open: false,
     mode: "add",
@@ -347,32 +346,6 @@ export function UserManagement({
     setHasNextPage(true);
     fetchUsers(0, false);
   }, [fetchUsers, searchQuery, selectedRole, selectedStatus]);
-
-  // Intersection Observer for infinite scroll
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage && !loading) {
-          fetchUsers(currentPage + 1, true);
-        }
-      },
-      {
-        threshold: 0.1,
-        rootMargin: "200px",
-      }
-    );
-
-    const currentLoaderRef = loaderRef.current;
-    if (currentLoaderRef) {
-      observer.observe(currentLoaderRef);
-    }
-
-    return () => {
-      if (currentLoaderRef) {
-        observer.unobserve(currentLoaderRef);
-      }
-    };
-  }, [currentPage, hasNextPage, isFetchingNextPage, loading, fetchUsers]);
 
   const openUserSheet = (mode: UserSheetMode, user?: User) => {
     setUserSheetState({ open: true, mode, user });
@@ -1011,18 +984,18 @@ export function UserManagement({
         <div className="space-y-6">
           {view === "grid" ? renderGrid() : renderTable()}
           
-          {/* Infinite Scroll Loader */}
-          <div ref={loaderRef} className="flex justify-center py-4">
-            {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                <span>Loading more...</span>
-              </div>
-            )}
-            {/* {!hasNextPage && users.length > 0 && (
-              <p className="text-sm text-muted-foreground">No more users to load</p>
-            )} */}
-          </div>
+          {/* Load More Button */}
+          {hasNextPage && users.length > 0 && (
+            <div className="flex justify-center py-4">
+              <Button
+                variant="outline"
+                onClick={() => fetchUsers(currentPage + 1, true)}
+                disabled={isFetchingNextPage}
+              >
+                {isFetchingNextPage ? "Loading more..." : "Load more"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

@@ -962,7 +962,7 @@ export default function VideosPage() {
               </div>
             )}
 
-            {infinite.hasNextPage && uploadedVideos.length >= 10 && (
+            {infinite.hasNextPage && uploadedVideos.length > 0 && (
               <div className="flex justify-center  mb-2">
                 <Button
                   variant="outline"

@@ -20,7 +20,9 @@ export function useFilesInfinite(size: number = 10, contentType?: string, filter
     queryKey: ["files", "infinite", { size, contentType, filters }],
     queryFn: async ({ pageParam = 0 }) => {
       const page = Number(pageParam) || 0;
-      const response = await getFiles(page, size, contentType, filters);
+      // getFiles expects 1-based page and converts to 0-based internally.
+      // Our infinite paging is 0-based, so pass page + 1 here so the API receives the correct next page.
+      const response = await getFiles(page + 1, size, contentType, filters);
       return {
         items: response.data?.files || [],
         total: response.data?.files?.length || 0,
@@ -32,8 +34,8 @@ export function useFilesInfinite(size: number = 10, contentType?: string, filter
       const currentPage = lastPage.page;
       const totalPages = lastPage.totalPages;
       
-      // If we've loaded all pages, return undefined
-      if (currentPage >= totalPages) return undefined;
+      // If we've loaded all pages (0-indexed), return undefined
+      if (currentPage >= totalPages - 1) return undefined;
       
       // Otherwise, load the next page
       return currentPage + 1;
