@@ -1,0 +1,945 @@
+
+'use client';
+
+import * as React from 'react';
+import { useState, useRef } from 'react';
+import { Course, GeneratedLesson, Lesson, User } from '@/types/course';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, FileText, Sparkles, PlusCircle, ArrowLeft, ArrowRight, BookOpen, ListOrdered, Trash2, Pencil } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
+import { generateCourseOutline, GenerateCourseOutlineOutput } from '@/ai/flows/generate-course-outline';
+import { generateSampleText } from '@/ai/flows/generate-sample-text';
+import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useRouter } from 'next/navigation';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatBytes, cn } from '@/lib/utils';
+import Image from 'next/image';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+
+
+type ContentSource = 
+    | { type: 'file', data: File, name: string }
+    | { type: 'url', data: string, name: string }
+    | { type: 'text', data: string, name: string };
+
+
+const ContentSourceList = ({ sources, onRemove, onSelect }: { sources: ContentSource[], onRemove: (index: number) => void, onSelect: (source: ContentSource) => void }) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Content Sources</CardTitle>
+            <CardDescription>
+                {sources.length} source(s) added.
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            {sources.length > 0 ? (
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                    {sources.map((source, i) => (
+                        <li key={`source-${i}`} className="flex items-center justify-between bg-muted/50 p-2 rounded-md group">
+                            <button onClick={() => onSelect(source)} className="flex items-center gap-2 truncate text-left flex-1 hover:text-primary">
+                                {source.type === 'file' && <UploadCloud className="h-4 w-4 flex-shrink-0" />}
+                                {source.type === 'url' && <LinkIcon className="h-4 w-4 flex-shrink-0" />}
+                                {source.type === 'text' && <FileText className="h-4 w-4 flex-shrink-0" />}
+                                <span className="truncate" title={source.name}>{source.name}</span>
+                            </button>
+                            <Button variant="ghost" size="icon" className="h-6 w-6 flex-shrink-0 opacity-50 group-hover:opacity-100" onClick={() => onRemove(i)}>
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="text-sm text-muted-foreground text-center py-4">No content sources added yet.</p>
+            )}
+        </CardContent>
+    </Card>
+);
+
+const ContentSourceDetail = ({ source }: { source: ContentSource | null }) => {
+    
+    if (!source) return null;
+
+    const isImageFile = source.type === 'file' && source.data.type.startsWith('image/');
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+    if (isImageFile && !imageUrl) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setImageUrl(reader.result as string);
+        };
+        reader.readAsDataURL(source.data);
+    }
+    
+    return (
+        <div className="space-y-4">
+            {source.type === 'file' && (
+                <div className="space-y-4">
+                    <p><strong>Type:</strong> File</p>
+                    <p><strong>File Type:</strong> {source.data.type}</p>
+                    <p><strong>Size:</strong> {formatBytes(source.data.size)}</p>
+                    {isImageFile && imageUrl && (
+                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                            <Image src={imageUrl} alt={source.name} fill className="object-contain" />
+                        </div>
+                    )}
+                </div>
+            )}
+                {source.type === 'url' && (
+                <div>
+                    <p><strong>Type:</strong> URL</p>
+                    <a href={source.data} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{source.data}</a>
+                </div>
+            )}
+                {source.type === 'text' && (
+                <div className="space-y-2">
+                        <p><strong>Type:</strong> Text</p>
+                        <Textarea value={source.data} readOnly rows={15} className="bg-muted text-muted-foreground"/>
+                </div>
+            )}
+        </div>
+    );
+};
+
+function SortableLessonItem({ lesson, index, onEdit, onDelete }: { lesson: { title: string, description: string }, index: number, onEdit: () => void, onDelete: () => void }) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+    } = useSortable({id: index});
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} className="flex items-center gap-2 p-2 rounded-md hover:bg-muted/50 touch-none">
+            <Button variant="ghost" size="icon" {...attributes} {...listeners} className="cursor-grab">
+                <ListOrdered className="h-4 w-4 text-muted-foreground" />
+            </Button>
+            <div className="flex-1">
+                <p className="font-medium">{lesson.title}</p>
+                <p className="text-sm text-muted-foreground">{lesson.description}</p>
+            </div>
+            <Button variant="ghost" size="icon" onClick={onEdit}>
+                <Pencil className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={onDelete}>
+                <Trash2 className="h-4 w-4" />
+            </Button>
+        </div>
+    );
+}
+
+export default function GenerateCourseAiPage() {
+    const MAX_FILES = 5;
+    const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+    const MAX_TOTAL_UPLOAD_SIZE = 200 * 1024 * 1024; // 200 MB
+
+    const MAX_USER_TEXT_CHARS = 50000; // 50k
+    const MAX_EXTRACTED_FILE_CHARS = 200000; // 200k (total extracted from files)
+    const MAX_COMBINED_TEXT_CHARS = 250000; // 250k (user + extracted)
+
+    const MAX_URLS = 5;
+
+    const estimateExtractedCharsFromFile = (file: File) => {
+        const name = file.name.toLowerCase();
+        if (name.endsWith('.docx') || name.endsWith('.pptx')) {
+            // rough estimate: 1 byte ~= 1 char, cap per-file contribution to the global extracted cap
+            return Math.min(file.size, MAX_EXTRACTED_FILE_CHARS);
+        }
+        return 0;
+    };
+    const [step, setStep] = useState(1);
+    const [contentSources, setContentSources] = useState<ContentSource[]>([]);
+    const [selectedSource, setSelectedSource] = useState<ContentSource | null>(null);
+    const [currentUrl, setCurrentUrl] = useState('');
+    const [currentText, setCurrentText] = useState('');
+    const [aiPrompt, setAiPrompt] = useState('');
+    const [generatedText, setGeneratedText] = useState('');
+    const [isGeneratingText, setIsGeneratingText] = useState(false);
+    
+    const [courseTitle, setCourseTitle] = useState('');
+    const [courseDescription, setCourseDescription] = useState('');
+    const [courseLanguage, setCourseLanguage] = useState('English');
+    const [courseAudience, setCourseAudience] = useState('');
+    const [courseGoal, setCourseGoal] = useState('');
+    
+    const [courseTone, setCourseTone] = useState('');
+    const [courseType, setCourseType] = useState('');
+    const [numberOfLessons, setNumberOfLessons] = useState<number | undefined>(undefined);
+    const [numberOfQuestions, setNumberOfQuestions] = useState<number | undefined>(undefined);
+    
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [generatedOutline, setGeneratedOutline] = useState<GenerateCourseOutlineOutput | null>(null);
+    const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
+    
+    const [editingLesson, setEditingLesson] = useState<{index: number, title: string, description: string} | null>(null);
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const { toast } = useToast();
+    const [user] = useLocalStorage<User | null>('user', null);
+    const router = useRouter();
+
+    // External metadata API (provided by Java backend). Configure via NEXT_PUBLIC_COURSE_METADATA_URL
+    const METADATA_API_URL = (process.env.NEXT_PUBLIC_COURSE_METADATA_URL as string) || '/api/course/metadata';
+
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        // Validate counts
+        if (contentSources.filter(s => s.type === 'file').length + files.length > MAX_FILES) {
+            toast({ variant: 'destructive', title: 'Too Many Files', description: `You may only upload up to ${MAX_FILES} files.` });
+            return;
+        }
+
+        // Validate per-file size and total size
+        const existingFileSize = contentSources.filter(s => s.type === 'file').reduce((sum, s) => sum + (s.type === 'file' ? s.data.size : 0), 0);
+        const newFilesTotalSize = files.reduce((sum, f) => sum + f.size, 0);
+        if (files.some(f => f.size > MAX_FILE_SIZE)) {
+            toast({ variant: 'destructive', title: 'File Too Large', description: `Each file must be smaller than ${formatBytes(MAX_FILE_SIZE)}.` });
+            return;
+        }
+        if (existingFileSize + newFilesTotalSize > MAX_TOTAL_UPLOAD_SIZE) {
+            toast({ variant: 'destructive', title: 'Total Upload Too Large', description: `Total upload size cannot exceed ${formatBytes(MAX_TOTAL_UPLOAD_SIZE)}.` });
+            return;
+        }
+
+        // Validate extracted text caps (estimates)
+        const existingExtracted = contentSources.filter(s => s.type === 'file').reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
+        const newExtracted = files.reduce((sum, f) => sum + estimateExtractedCharsFromFile(f), 0);
+        if (existingExtracted + newExtracted > MAX_EXTRACTED_FILE_CHARS) {
+            toast({ variant: 'destructive', title: 'File Text Limit Exceeded', description: `Text extracted from files may not exceed ${MAX_EXTRACTED_FILE_CHARS.toLocaleString()} characters.` });
+            return;
+        }
+
+        const userTextChars = contentSources.filter(s => s.type === 'text').reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
+        if (userTextChars + existingExtracted + newExtracted > MAX_COMBINED_TEXT_CHARS) {
+            toast({ variant: 'destructive', title: 'Combined Text Limit Exceeded', description: `Combined user and extracted text cannot exceed ${MAX_COMBINED_TEXT_CHARS.toLocaleString()} characters.` });
+            return;
+        }
+
+        const newSources: ContentSource[] = files.map(file => ({ type: 'file', data: file, name: file.name }));
+        setContentSources(prev => [...prev, ...newSources]);
+        setGeneratedCourseId(null);
+        setGeneratedOutline(null);
+
+        if (files.length > 0 && !courseTitle) {
+            setCourseTitle(files[0].name.replace(/\.[^/.]+$/, ""));
+        }
+    };
+    
+    const handleRemoveSource = (index: number) => {
+        setContentSources(prev => prev.filter((_, i) => i !== index));
+        setGeneratedOutline(null);
+    };
+
+    const handleAddUrl = () => {
+        if (!currentUrl) return;
+        if (contentSources.filter(s => s.type === 'url').length >= MAX_URLS) {
+            toast({ variant: 'destructive', title: 'Too Many URLs', description: `You may only add up to ${MAX_URLS} URLs for metadata extraction.` });
+            return;
+        }
+        if (contentSources.some(s => s.type === 'url' && s.data === currentUrl)) return;
+
+        try {
+            new URL(currentUrl);
+            const newSource: ContentSource = { type: 'url', data: currentUrl, name: currentUrl };
+            setContentSources(prev => [...prev, newSource]);
+            setCurrentUrl('');
+            setGeneratedOutline(null);
+        } catch (_) {
+            toast({
+                variant: 'destructive',
+                title: 'Invalid URL',
+                description: 'Please enter a valid URL.',
+            });
+        }
+    };
+
+    const handleAddText = () => {
+        const text = currentText.trim();
+        if (!text) return;
+
+        const existingUserText = contentSources.filter(s => s.type === 'text').reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
+        if (existingUserText + text.length > MAX_USER_TEXT_CHARS) {
+            toast({ variant: 'destructive', title: 'Text Too Long', description: `User-entered text cannot exceed ${MAX_USER_TEXT_CHARS.toLocaleString()} characters in total.` });
+            return;
+        }
+
+        // Also ensure combined user + extracted doesn't exceed combined cap
+        const existingExtracted = contentSources.filter(s => s.type === 'file').reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
+        if (existingUserText + text.length + existingExtracted > MAX_COMBINED_TEXT_CHARS) {
+            toast({ variant: 'destructive', title: 'Combined Text Limit Exceeded', description: `Adding this text would exceed the combined limit of ${MAX_COMBINED_TEXT_CHARS.toLocaleString()} characters.` });
+            return;
+        }
+
+        const newSource: ContentSource = { type: 'text', data: text, name: `Text block (${text.substring(0, 20)}...)` };
+        setContentSources(prev => [...prev, newSource]);
+        setCurrentText('');
+        setGeneratedOutline(null);
+    };
+    
+    const handleGenerateText = async () => {
+        if (!aiPrompt.trim()) return;
+        setIsGeneratingText(true);
+        setGeneratedText('');
+        try {
+            const result = await generateSampleText({ prompt: aiPrompt });
+            setGeneratedText(result.text);
+        } catch (error) {
+            console.error("AI text generation failed:", error);
+            toast({ variant: "destructive", title: "AI Error", description: "Failed to generate text from the prompt." });
+        } finally {
+            setIsGeneratingText(false);
+        }
+    };
+
+    const handleAddGeneratedTextAsSource = () => {
+        if (!generatedText) return;
+        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0,20)}...` };
+        setContentSources(prev => [...prev, newSource]);
+        setGeneratedText('');
+        setAiPrompt('');
+        setGeneratedOutline(null);
+        toast({ title: "Text Source Added", description: "The AI-generated text has been added as a content source." });
+    };
+
+
+    const readFileAsDataURL = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
+            reader.readAsDataURL(file);
+        });
+    };
+    
+    const getDataUris = async () => {
+        const dataUris: string[] = [];
+        for (const source of contentSources) {
+            if (source.type === 'file') {
+                dataUris.push(await readFileAsDataURL(source.data));
+            } else if (source.type === 'url') {
+                dataUris.push(source.data);
+            } else if (source.type === 'text') {
+                const textAsDataUri = `data:text/plain;base64,${btoa(unescape(encodeURIComponent(source.data)))}`;
+                dataUris.push(textAsDataUri);
+            }
+        }
+        return dataUris;
+    }
+
+    const handleGenerateOutline = async () => {
+        if (!contentSources.some(s => s.type === 'file') || !courseTitle.trim()) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing Information',
+                description: 'Please provide a course title and at least one uploaded file.',
+            });
+            return;
+        }
+        setIsGenerating(true);
+        setGeneratedOutline(null);
+        try {
+            const formData = new FormData();
+
+            for (const s of contentSources) {
+                if (s.type === 'file') {
+                    formData.append('files', s.data, s.name);
+                } else if (s.type === 'url') {
+                    formData.append('urls', s.data);
+                } else if (s.type === 'text') {
+                    formData.append('texts', s.data);
+                }
+            }
+
+            formData.append('courseTitle', courseTitle);
+            formData.append('courseDescription', courseDescription);
+            formData.append('courseAudience', courseAudience);
+            formData.append('courseGoal', courseGoal);
+            formData.append('courseTone', courseTone);
+            formData.append('courseType', courseType);
+            if (numberOfLessons !== undefined) formData.append('numberOfLessons', String(numberOfLessons));
+
+            const res = await fetch(METADATA_API_URL, { method: 'POST', body: formData });
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text || 'Failed to generate outline');
+            }
+            const json = await res.json();
+            const outline = json?.outline ?? json;
+            setGeneratedOutline(outline);
+            nextStep();
+        } catch (error) {
+            console.error('Outline generation failed:', error);
+            toast({ variant: 'destructive', title: 'Outline Failed', description: 'The AI failed to generate an outline. Please try again.' });
+        } finally {
+            setIsGenerating(false);
+        }
+    }
+
+
+    const handleGenerateCourse = async () => {
+        if (!user || !generatedOutline) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Outline is missing. Please generate an outline first.' });
+            return;
+        }
+
+        setIsGenerating(true);
+        setGeneratedCourseId(null);
+        
+        try {
+            toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
+            const dataUris = await getDataUris();
+            
+            // const generatedLesson: GeneratedLesson = await generateLessonFromDocument({ 
+            //     fileDataUris: dataUris,
+            //     // courseAudience,
+            //     // courseGoal,
+            //     courseTone,
+            //     courseType,
+            //     numberOfLessons: generatedOutline.lessons.length,
+            //     numberOfQuestions
+            // });
+            
+            toast({ title: 'Assembling Your Course...', description: 'Finalizing the course structure.' });
+
+            const now = new Date().toISOString();
+            const createdBy = `${user.firstName} ${user.lastName}`;
+
+            const newCourseId = crypto.randomUUID();
+            // const newCourse: Course = {
+            //     id: newCourseId,
+            //     title: generatedOutline.title,
+            //     description: generatedOutline.description,
+            //     modules: [],
+            //     status: 'active',
+            //     tenantId: user.tenantId,
+            //     language: courseLanguage,
+            //     createdAt: now,
+            //     updatedAt: now,
+            //     createdBy,
+            //     updatedBy: createdBy,
+            //     isAIGenerated: true,
+            // };
+            // await db.addOrUpdate('courses', newCourse);
+
+            const newModuleId = crypto.randomUUID();
+            // const newModule = {
+            //     id: newModuleId,
+            //     courseId: newCourseId,
+            //     title: generatedLesson.title || 'Generated Module',
+            //     lessons: [],
+            // };
+            // await db.addOrUpdate('modules', newModule);
+
+            // const newLesson: Lesson = {
+            //     id: crypto.randomUUID(),
+            //     moduleId: newModuleId,
+            //     title: generatedLesson.title,
+            //     blocks: generatedLesson.blocks.map(b => ({ ...b, id: crypto.randomUUID() })),
+            // };
+            // await db.addOrUpdate('lessons', newLesson);
+            
+            setGeneratedCourseId(newCourseId);
+            nextStep();
+
+        } catch (error) {
+            console.error('Course generation failed:', error);
+            toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the course. Please try again.' });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+    
+    const handleAddLesson = () => {
+        if (!generatedOutline) return;
+        const newLesson = { title: 'New Lesson', description: 'A new lesson description.' };
+        setGeneratedOutline({
+            ...generatedOutline,
+            lessons: [...generatedOutline.lessons, newLesson]
+        });
+    };
+    
+    const handleDeleteLesson = (index: number) => {
+        if (!generatedOutline) return;
+        const newLessons = generatedOutline.lessons.filter((_, i) => i !== index);
+        setGeneratedOutline({
+            ...generatedOutline,
+            lessons: newLessons
+        });
+    };
+    
+    const handleSaveLessonEdit = () => {
+        if (!generatedOutline || !editingLesson) return;
+        const newLessons = [...generatedOutline.lessons];
+        newLessons[editingLesson.index] = { title: editingLesson.title, description: editingLesson.description };
+        setGeneratedOutline({
+            ...generatedOutline,
+            lessons: newLessons
+        });
+        setEditingLesson(null);
+    };
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const {active, over} = event;
+        
+        if (active.id !== over?.id && generatedOutline) {
+            const oldIndex = active.id as number;
+            const newIndex = over!.id as number;
+            
+            setGeneratedOutline((outline) => {
+                if (!outline) return null;
+                const newLessons = arrayMove(outline.lessons, oldIndex, newIndex);
+                return {...outline, lessons: newLessons};
+            });
+        }
+    }
+
+
+    const handleEditCourse = () => {
+        if (!generatedCourseId) return;
+        router.push(`/courses/${generatedCourseId}`);
+    };
+    
+    const nextStep = () => setStep(s => Math.min(s + 1, 4));
+    const prevStep = () => setStep(s => Math.max(s - 1, 1));
+
+    const Stepper = () => {
+        const steps = ["Add Content", "Course Info", "Outline", "Generate"];
+        return (
+            <div className="mb-12 w-full max-w-3xl mx-auto">
+                <div className="flex items-center">
+                    {steps.map((stepName, index) => (
+                        <React.Fragment key={index}>
+                            <div className="flex flex-col items-center">
+                                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-lg font-bold", step >= index + 1 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{index + 1}</div>
+                                <p className={cn("mt-2 text-sm text-center", step >= index + 1 && "font-semibold text-primary")}>{stepName}</p>
+                            </div>
+                            {index < steps.length - 1 && <div className={cn("flex-1 h-1 mx-4", step > index + 1 ? "bg-primary" : "bg-muted")}></div>}
+                        </React.Fragment>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    return (
+        <div className="container mx-auto p-4 md:p-8">
+            <div className="text-center mb-8">
+                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+                    Generate Course with AI
+                </h1>
+                <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                    Instantly convert your documents, articles, and raw text into a fully-structured course.
+                </p>
+            </div>
+            
+            <Stepper />
+
+            {step === 1 && (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div className="lg:col-span-2 space-y-8">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Add Your Content Sources</CardTitle>
+                                <CardDescription>Select files, add URLs, or paste text to be combined into a single course.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                <div 
+                                    className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                                    onClick={() => fileInputRef.current?.click()}
+                                >
+                                    <UploadCloud className="h-10 w-10 text-muted-foreground"/>
+                                    <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
+                                    <p className="text-xs text-muted-foreground">PDF, DOCX, or PPTX files</p>
+                                    <Input
+                                        ref={fileInputRef}
+                                        id="file-upload"
+                                        type="file"
+                                        accept=".pdf,.doc,.docx,.ppt,.pptx"
+                                        multiple
+                                        className="hidden"
+                                        onChange={handleFileChange}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="url-input">Add from URL</Label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            id="url-input"
+                                            value={currentUrl}
+                                            onChange={(e) => setCurrentUrl(e.target.value)}
+                                            placeholder="https://example.com/article"
+                                            onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
+                                        />
+                                        <Button type="button" variant="outline" onClick={handleAddUrl}>Add URL</Button>
+                                    </div>
+                                </div>
+                                
+                                <Tabs defaultValue="paste" className="w-full">
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="paste">Paste Text</TabsTrigger>
+                                        <TabsTrigger value="generate">Generate with AI</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="paste">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="text-input" className="sr-only">Paste Text</Label>
+                                            <Textarea
+                                                id="text-input"
+                                                value={currentText}
+                                                onChange={(e) => setCurrentText(e.target.value)}
+                                                placeholder="Paste your text content here..."
+                                                rows={5}
+                                            />
+                                            <div className="flex justify-end">
+                                                <Button type="button" variant="outline" onClick={handleAddText}>Add Text</Button>
+                                            </div>
+                                        </div>
+                                    </TabsContent>
+                                    <TabsContent value="generate">
+                                    <div className="space-y-2">
+                                            <Label htmlFor="ai-prompt-input">AI Prompt</Label>
+                                            <Textarea
+                                                id="ai-prompt-input"
+                                                value={aiPrompt}
+                                                onChange={(e) => setAiPrompt(e.target.value)}
+                                                placeholder="e.g., 'Write a short introduction to quantum physics'"
+                                                rows={3}
+                                            />
+                                            <div className="flex justify-end">
+                                                <Button type="button" onClick={handleGenerateText} disabled={isGeneratingText || !aiPrompt.trim()}>
+                                                    {isGeneratingText ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                                    {isGeneratingText ? 'Generating...' : 'Generate Text'}
+                                                </Button>
+                                            </div>
+                                            {generatedText && (
+                                                <div className="space-y-2 pt-4">
+                                                    <Label>Generated Text</Label>
+                                                    <Textarea
+                                                        value={generatedText}
+                                                        readOnly
+                                                        rows={8}
+                                                        className="bg-muted"
+                                                    />
+                                                    <div className="flex justify-end">
+                                                        <Button type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
+                                                            <PlusCircle className="mr-2 h-4 w-4"/>
+                                                            Add as Source
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </TabsContent>
+                                </Tabs>
+                            </CardContent>
+                        </Card>
+                    </div>
+                    
+                    <div className="lg:col-span-1 sticky top-24">
+                        <ContentSourceList sources={contentSources} onRemove={handleRemoveSource} onSelect={setSelectedSource} />
+                    </div>
+                    <div className="lg:col-span-3 flex justify-end mt-8">
+                                <Button onClick={nextStep} disabled={!contentSources.some(s => s.type === 'file')}>
+                                    Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                                </Button>
+                            </div>
+                </div>
+            )}
+            
+            {step === 2 && (
+                 <div>
+                    <Card className="max-w-3xl mx-auto">
+                        <CardHeader>
+                            <CardTitle>Course Information</CardTitle>
+                            <CardDescription>Provide the basic details for your course.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="space-y-2">
+                                <Label htmlFor="course-title">Course Title</Label>
+                                <Input 
+                                    id="course-title"
+                                    value={courseTitle}
+                                    onChange={(e) => setCourseTitle(e.target.value)}
+                                    placeholder="e.g., Introduction to Project Management"
+                                />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="course-description">Describe your course</Label>
+                                <Textarea
+                                    id="course-description"
+                                    value={courseDescription}
+                                    onChange={(e) => setCourseDescription(e.target.value)}
+                                    placeholder="e.g., A comprehensive guide for beginners to learn the fundamentals of project management."
+                                    rows={3}
+                                />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="course-audience">Course Audience</Label>
+                                <Textarea
+                                    id="course-audience"
+                                    value={courseAudience}
+                                    onChange={(e) => setCourseAudience(e.target.value)}
+                                    placeholder="e.g., Beginners with no prior experience, senior marketing managers"
+                                    rows={2}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="course-goal">Course Goal</Label>
+                                <Textarea
+                                    id="course-goal"
+                                    value={courseGoal}
+                                    onChange={(e) => setCourseGoal(e.target.value)}
+                                    placeholder="e.g., By the end of this course, learners should be able to create a project plan."
+                                    rows={2}
+                                />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="course-language">Course Language</Label>
+                                <Select value={courseLanguage} onValueChange={setCourseLanguage}>
+                                    <SelectTrigger id="course-language">
+                                        <SelectValue placeholder="Select course language" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="English">English</SelectItem>
+                                        <SelectItem value="Spanish">Spanish</SelectItem>
+                                        <SelectItem value="French">French</SelectItem>
+                                        <SelectItem value="German">German</SelectItem>
+                                        <SelectItem value="Mandarin">Mandarin</SelectItem>
+                                        <SelectItem value="Arabic">Arabic</SelectItem>
+                                        <SelectItem value="Hindi">Hindi</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="course-type">Course Type</Label>
+                                <Select value={courseType} onValueChange={setCourseType}>
+                                    <SelectTrigger id="course-type">
+                                        <SelectValue placeholder="Select a type (optional)" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Product Training">Product Training</SelectItem>
+                                        <SelectItem value="Compliance">Compliance</SelectItem>
+                                        <SelectItem value="Onboarding">Onboarding</SelectItem>
+                                        <SelectItem value="Sales Enablement">Sales Enablement</SelectItem>
+                                        <SelectItem value="Customer Education">Customer Education</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="course-tone">Tone &amp; Style Preference</Label>
+                                <Select value={courseTone} onValueChange={setCourseTone}>
+                                    <SelectTrigger id="course-tone">
+                                        <SelectValue placeholder="Select a tone (optional)" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="formal">Formal</SelectItem>
+                                        <SelectItem value="conversational">Conversational</SelectItem>
+                                        <SelectItem value="customer-facing">Customer-Facing</SelectItem>
+                                        <SelectItem value="internal">Internal Training</SelectItem>
+                                        <SelectItem value="technical">Technical</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="number-of-lessons">Desired Number of Lessons</Label>
+                                    <Input
+                                        id="number-of-lessons"
+                                        type="number"
+                                        value={numberOfLessons || ''}
+                                        onChange={(e) => setNumberOfLessons(e.target.value ? parseInt(e.target.value, 10) : undefined)}
+                                        placeholder="e.g., 5"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="number-of-questions">Questions per Lesson</Label>
+                                    <Input
+                                        id="number-of-questions"
+                                        type="number"
+                                        value={numberOfQuestions || ''}
+                                        onChange={(e) => setNumberOfQuestions(e.target.value ? parseInt(e.target.value, 10) : undefined)}
+                                        placeholder="e.g., 3"
+                                    />
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                     <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                        <Button variant="outline" onClick={prevStep}>
+                            <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                        </Button>
+                        <Button onClick={handleGenerateOutline} disabled={isGenerating}>
+                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
+                            {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
+                        </Button>
+                    </div>
+                </div>
+            )}
+            
+            {step === 3 && (
+                 <div>
+                    <Card className="max-w-3xl mx-auto">
+                        <CardHeader>
+                            <CardTitle>Generated Course Outline</CardTitle>
+                            <CardDescription>Review and edit the generated outline. You can go back to make changes or proceed to generate the full course.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            {generatedOutline ? (
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="outline-title">Course Title</Label>
+                                        <Input id="outline-title" value={generatedOutline.title} onChange={(e) => setGeneratedOutline({...generatedOutline, title: e.target.value})} className="text-lg font-bold h-auto py-2"/>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="outline-description">Course Overview</Label>
+                                        <Textarea id="outline-description" value={generatedOutline.description} onChange={(e) => setGeneratedOutline({...generatedOutline, description: e.target.value})} rows={3} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="outline-goal">Goals</Label>
+                                        <Textarea id="outline-goal" value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} rows={2} />
+                                    </div>
+                                    
+                                    <h4 className="font-semibold pt-4">Lessons</h4>
+                                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                                        <SortableContext items={generatedOutline.lessons.map((_, i) => i)} strategy={verticalListSortingStrategy}>
+                                            <div className="space-y-2">
+                                                {generatedOutline.lessons.map((lesson, index) => (
+                                                    <SortableLessonItem 
+                                                        key={index}
+                                                        index={index}
+                                                        lesson={lesson}
+                                                        onEdit={() => setEditingLesson({index, ...lesson})}
+                                                        onDelete={() => handleDeleteLesson(index)}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </SortableContext>
+                                    </DndContext>
+
+                                    <Button variant="outline" size="sm" onClick={handleAddLesson}>
+                                        <PlusCircle className="mr-2 h-4 w-4" /> Add Lesson
+                                    </Button>
+                                </div>
+                            ) : (
+                                <div className="text-center p-8 text-muted-foreground">
+                                    <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+                                    <p>Generating outline...</p>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                     <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                         <Button variant="outline" onClick={prevStep} disabled={isGenerating}>
+                            <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                        </Button>
+                        <Button 
+                            size="lg" 
+                            onClick={handleGenerateCourse} 
+                            disabled={isGenerating || !generatedOutline}
+                        >
+                            {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
+                            {isGenerating ? 'Generating Course...' : 'Generate Full Course'}
+                        </Button>
+                    </div>
+                </div>
+            )}
+            
+            {step === 4 && (
+                <Card className="max-w-2xl mx-auto mt-8 border-primary">
+                    <CardHeader className="text-center">
+                        <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
+                          <CheckCircle className="h-8 w-8 text-green-600" />
+                        </div>
+                        <CardTitle>Course Generation Complete!</CardTitle>
+                        <CardDescription>Your new course is ready. You can now edit it or export it.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex justify-center gap-4">
+                        <Button onClick={handleEditCourse} variant="secondary">
+                            <Edit className="mr-2 h-4 w-4"/>
+                            View/Edit Course
+                        </Button>
+                         <Button onClick={() => router.push('/courses')}>
+                            Go to Courses
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
+
+
+            <Sheet open={!!selectedSource} onOpenChange={(open) => !open && setSelectedSource(null)}>
+                <SheetContent>
+                    <SheetHeader>
+                        <SheetTitle className="truncate" title={selectedSource?.name}>{selectedSource?.name}</SheetTitle>
+                        <SheetDescription>Details for the selected content source.</SheetDescription>
+                    </SheetHeader>
+                    <div className="py-4">
+                        <ContentSourceDetail source={selectedSource} />
+                    </div>
+                </SheetContent>
+            </Sheet>
+
+            <Sheet open={!!editingLesson} onOpenChange={(open) => !open && setEditingLesson(null)}>
+                <SheetContent>
+                    <SheetHeader>
+                        <SheetTitle>Edit Lesson Outline</SheetTitle>
+                    </SheetHeader>
+                    <div className="py-4 space-y-4">
+                         <div className="space-y-2">
+                            <Label htmlFor="edit-lesson-title">Lesson Title</Label>
+                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} onChange={(e) => setEditingLesson(prev => prev && {...prev, title: e.target.value})} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="edit-lesson-description">Lesson Description</Label>
+                            <Textarea id="edit-lesson-description" value={editingLesson?.description || ''} onChange={(e) => setEditingLesson(prev => prev && {...prev, description: e.target.value})} rows={4} />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                            <Button variant="outline" onClick={() => setEditingLesson(null)}>Cancel</Button>
+                            <Button onClick={handleSaveLessonEdit}>Save</Button>
+                        </div>
+                    </div>
+                </SheetContent>
+            </Sheet>
+
+        </div>
+    );
+}

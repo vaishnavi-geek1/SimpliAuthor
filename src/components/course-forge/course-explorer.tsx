@@ -26,6 +26,7 @@ import {
   Tags,
   CheckSquare,
   CreditCard,
+  Wand2,
 } from "lucide-react";
 import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
@@ -110,11 +111,15 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/scorm-creator")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="SCORM Creator"
             >
               <FileArchive className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">SCORM Creator</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">SCORM Creator</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -145,7 +150,9 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/courses")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Courses"
             >
               <Book className="h-5 w-5" />
@@ -174,19 +181,36 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("course-templates") &&
-        // (isVisible("course-templates") ? (
+
+      <Link href="/generate-course-ai">
+        <Button
+          variant={getVariant("/generate-course-ai")}
+          size="sm"
+          className="w-full justify-start"
+        >
+          <Wand2 className="mr-2 h-4 w-4" />
+          AI Course Generator
+        </Button>
+      </Link>
+      {
+        isPresent("course-templates") && (
+          // (isVisible("course-templates") ? (
           <Link href="/templates" title="Course Templates">
             <Button
               variant={getVariant("/templates")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Course Templates"
             >
               <Library className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Course Templates</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Course Templates</span>
+              )}
             </Button>
           </Link>
+        )
         // ) : (
         //   <Button
         //     variant={getVariant("/templates")}
@@ -208,31 +232,39 @@ export function CourseExplorer() {
         //       </span>
         //     )}
         //   </Button>
-        }
+      }
       {isPresent("lesson-templates") && (
         <Link href="/lesson-templates" title="Lesson Templates">
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+            className={`w-full ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             title="Lesson Templates"
           >
             <FilePlus className="h-5 w-5" />
-            {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
+            {!isCollapsedDesktop && (
+              <span className="ml-2">Lesson Templates</span>
+            )}
           </Button>
         </Link>
       )}
-       {isPresent("assets-library") &&
+      {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Link href="/asset-library" title="Asset Library">
             <Button
               variant={getVariant("/asset-library")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Asset Library"
             >
               <Folder className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Asset Library</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Asset Library</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -270,7 +302,9 @@ export function CourseExplorer() {
             <Button
               variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Dashboard"
             >
               <LayoutDashboard className="h-5 w-5" />
@@ -305,11 +339,15 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/user-management")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="User Management"
             >
               <Users className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">User Management</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">User Management</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -340,11 +378,15 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/organization-details")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Organization Details"
             >
               <Building className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Organization Details</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Organization Details</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -375,7 +417,9 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/billings")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Billing"
             >
               <CreditCard className="h-5 w-5" />
@@ -410,7 +454,9 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/branding")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${
+                isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
               title="Branding"
             >
               <Palette className="h-5 w-5" />
