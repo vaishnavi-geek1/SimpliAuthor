@@ -17,9 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
-// import { generateAiText } from "@/store/feature/api/ai";
 import { generateAiText } from "@/store/feature/api/ai-text";
-import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -446,13 +444,14 @@ export default function BlockEditor({
         return;
       }
 
-      const result = await suggestQuizQuestions({
-        lessonContent: textContent as string,
-      });
+      // const result = await suggestQuizQuestions({
+      //   lessonContent: textContent as string,
+      // });
+      const result:any = {}
       if (result.questions && result.questions.length > 0) {
         onBlockUpdate({
           ...block,
-          content: result.questions.map((q, i) => ({
+          content: result.questions.map((q:any, i:any) => ({
             ...q,
             id: `q${Date.now()}${i}`,
             quizType: "single-choice",
