@@ -37,7 +37,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
             const urls = await generateImage({
                 prompt,
                 n: 4,
-                size: "1024x1024"
+                size: "512x512"
             });
 
             setGeneratedImages(urls);
@@ -150,7 +150,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                             </>
                         ) : (
                             <>
-                                <Wand2 className="mr-2 h-4 w-4" /> Generate Image
+                                <Wand2 className="mr-2 h-4 w-4" />{generatedImages?.length > 0 ? "Regenerate" : "Generate"} Image
                             </>
                         )}
                     </Button>
