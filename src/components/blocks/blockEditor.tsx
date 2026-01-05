@@ -1,12 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import {
-  Lesson,
-  Block,
-  QuizQuestion,
-  QuizQuestionType,
-} from "@/types/course";
+import { Lesson, Block, QuizQuestion, QuizQuestionType } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
   Sparkles,
@@ -22,7 +17,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
-import { generateAiText } from "@/store/feature/api/ai";
+// import { generateAiText } from "@/store/feature/api/ai";
+import { generateAiText } from "@/store/feature/api/ai-text";
 import { suggestQuizQuestions } from "@/ai/flows/suggest-quiz-questions";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,7 +43,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { blockIcons } from "./sortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
-
+import { Separator } from "@radix-ui/react-separator";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 
 export default function BlockEditor({
   lesson,
@@ -65,28 +62,35 @@ export default function BlockEditor({
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [wordCount, setWordCount] = useState<number | undefined>(100);
-  const [aiPerBlock, setAiPerBlock] = useState<Record<string, { prompt: string; wordCount?: number }>>({});
+  const [aiPerBlock, setAiPerBlock] = useState<
+    Record<string, { prompt: string; wordCount?: number }>
+  >({});
   const blockKey = String((block as any)?.id ?? `${block.type}`);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [showAiConfirm, setShowAiConfirm] = useState(false);
   const [showSummaryConfirm, setShowSummaryConfirm] = useState(false);
-  const [showAiConfirmTextSection, setShowAiConfirmTextSection] = useState(false);
+  const [showAiConfirmTextSection, setShowAiConfirmTextSection] =
+    useState(false);
   const [showAiConfirm2Col, setShowAiConfirm2Col] = useState(false);
   const [showAiConfirm3Col, setShowAiConfirm3Col] = useState(false);
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
+  const [aiPreviewText, setAiPreviewText] = useState<string | null>(null);
+  const [aiUsageMode, setAiUsageMode] = useState<"enhance" | "generate">(
+    "enhance"
+  );
+  const [tone, setTone] = useState("");
+  const [showConflictDialog, setShowConflictDialog] = useState(false);
+  const [audience, setAudience] = useState("");
+  const [instructions, setInstructions] = useState("");
   const [imageLibraryTarget, setImageLibraryTarget] = useState<
     | { type: "root" }
     | { type: "images"; index: number }
     | { type: "nestedImage" }
     | null
   >(null);
-  const [newAssetImage, setNewAssetImage] =
-    useState<string>("");
-  const [newAssetImageId, setNewAssetImageId] =
-    useState<string>("");
+  const [newAssetImage, setNewAssetImage] = useState<string>("");
+  const [newAssetImageId, setNewAssetImageId] = useState<string>("");
   const [openVideoLibraryModal, setOpenVideoLibraryModal] = useState(false);
   const [videoLibraryTarget, setVideoLibraryTarget] = useState<
     | { type: "root" }
@@ -94,10 +98,8 @@ export default function BlockEditor({
     | { type: "nestedVideo" }
     | null
   >(null);
-  const [newAssetVideo, setNewAssetVideo] =
-    useState<string>("");
-  const [newAssetVideoId, setNewAssetVideoId] =
-    useState<string>("");
+  const [newAssetVideo, setNewAssetVideo] = useState<string>("");
+  const [newAssetVideoId, setNewAssetVideoId] = useState<string>("");
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
   useEffect(() => {
@@ -139,8 +141,10 @@ export default function BlockEditor({
       applyUrlAndId(contentClone);
     } else if (imageLibraryTarget.type === "images") {
       const idx = imageLibraryTarget.index;
-      const images = Array.isArray(contentClone.images) ? [...contentClone.images] : [];
-      images[idx] = { ...(images[idx] || {} ) };
+      const images = Array.isArray(contentClone.images)
+        ? [...contentClone.images]
+        : [];
+      images[idx] = { ...(images[idx] || {}) };
       applyUrlAndId(images[idx]);
       contentClone.images = images;
     } else if (imageLibraryTarget.type === "nestedImage") {
@@ -168,8 +172,10 @@ export default function BlockEditor({
       applyUrlAndId(contentClone);
     } else if (videoLibraryTarget.type === "videos") {
       const idx = videoLibraryTarget.index;
-      const videos = Array.isArray(contentClone.videos) ? [...contentClone.videos] : [];
-      videos[idx] = { ...(videos[idx] || {} ) };
+      const videos = Array.isArray(contentClone.videos)
+        ? [...contentClone.videos]
+        : [];
+      videos[idx] = { ...(videos[idx] || {}) };
       applyUrlAndId(videos[idx]);
       contentClone.videos = videos;
     } else if (videoLibraryTarget.type === "nestedVideo") {
@@ -182,6 +188,99 @@ export default function BlockEditor({
     setNewAssetVideo("");
     setNewAssetVideoId("");
   }, [newAssetVideo, newAssetVideoId, videoLibraryTarget, onBlockUpdate]);
+
+  const handleTextEnhancement = async (
+    modeOverride?: "enhance" | "generate"
+  ) => {
+    const editingBlock = latestBlockRef.current;
+    if (!["text", "heading-text"].includes(editingBlock.type)) return;
+
+    const currentText =
+      editingBlock.type === "text"
+        ? editingBlock.content
+        : editingBlock.content.text;
+    const isTextEmpty = !currentText?.trim();
+    const isPromptEmpty = !aiPrompt.trim();
+
+    if (isTextEmpty && isPromptEmpty) {
+      toast({
+        variant: "destructive",
+        title: "Input required",
+        description: "Enter text or a prompt to use AI.",
+      });
+      return;
+    }
+
+    const resolvedMode = modeOverride || aiUsageMode;
+
+    if (!isTextEmpty && !isPromptEmpty && !modeOverride) {
+      setShowConflictDialog(true);
+      return;
+    }
+
+    let effectiveMode: "enhance" | "generate" = resolvedMode;
+    if (isTextEmpty) effectiveMode = "generate";
+    if (isPromptEmpty) effectiveMode = "enhance";
+
+    setIsLoading(true);
+    setAiPreviewText(null);
+
+    try {
+      const payload = {
+        prompt: aiPrompt || "",
+        userText: effectiveMode === "enhance" ? currentText : undefined,
+        context: aiPrompt || currentText || "",
+        wordCount: wordCount,
+        tone: tone || undefined,
+        audience: audience || undefined,
+        instructions: instructions || undefined,
+      };
+
+      const result = await generateAiText(payload as any);
+      setAiPreviewText(result.text || "");
+
+      toast({
+        title: "AI Preview Ready",
+        description: `Your text has been ${
+          effectiveMode === "generate" ? "generated" : "improved"
+        }. Review and accept the changes.`,
+      });
+    } catch (error) {
+      console.error("AI text enhancement failed:", error);
+      toast({
+        variant: "destructive",
+        title: "AI Error",
+        description: "Failed to enhance the text.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleAcceptAiPreview = () => {
+    if (aiPreviewText === null) return;
+
+    const latest = latestBlockRef.current;
+    // Sanitize HTML coming from the AI before inserting into editors
+    const safeHtml = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(aiPreviewText) : aiPreviewText;
+
+    let updatedBlock: Block;
+    if (latest.type === 'text') {
+      updatedBlock = { ...latest, content: safeHtml } as Block;
+    } else if (latest.type === 'heading-text') {
+      updatedBlock = { ...latest, content: { ...(latest.content || {}), text: safeHtml } } as Block;
+    } else {
+      // Fallback: try to set a `text` field if content is an object, otherwise replace content
+      if (typeof latest.content === 'object' && latest.content !== null) {
+        updatedBlock = { ...latest, content: { ...(latest.content as any), text: safeHtml } } as Block;
+      } else {
+        updatedBlock = { ...latest, content: safeHtml } as Block;
+      }
+    }
+
+    onBlockUpdate(updatedBlock);
+    setAiPreviewText(null);
+    setAiPrompt('');
+  };
 
   // Strip HTML tags to plain text for non-rich-text blocks
   const htmlToPlainText = (html: string) => {
@@ -259,11 +358,14 @@ export default function BlockEditor({
       const base = aiPrompt.trim();
 
       // Build a single structured prompt so the model returns distinct outputs
-      const header = numColumns === 2
-        ? `Explain ${base} in two columns, column 1 and column 2, in ${clampedWordCount} words each.`
-        : `Explain ${base} in three columns, column 1, column 2 and column 3, in ${clampedWordCount} words each.`;
+      const header =
+        numColumns === 2
+          ? `Explain ${base} in two columns, column 1 and column 2, in ${clampedWordCount} words each.`
+          : `Explain ${base} in three columns, column 1, column 2 and column 3, in ${clampedWordCount} words each.`;
       // Use HTML-safe markers to reduce escaping problems
-      const format = `Respond ONLY with these markers and no extra text:\n[[[COLUMN1]]]\n[text for column 1]\n[[[COLUMN2]]]\n[text for column 2]${numColumns === 3 ? "\n[[[COLUMN3]]]\n[text for column 3]" : ""}`;
+      const format = `Respond ONLY with these markers and no extra text:\n[[[COLUMN1]]]\n[text for column 1]\n[[[COLUMN2]]]\n[text for column 2]${
+        numColumns === 3 ? "\n[[[COLUMN3]]]\n[text for column 3]" : ""
+      }`;
 
       const result = await generateAiText({
         prompt: `${header}\n${format}`,
@@ -274,21 +376,14 @@ export default function BlockEditor({
 
       // Decode common HTML entities the API may return
       const decodeEntities = (s: string) =>
-        s
-          .replace(/&lt;/gi, "<")
-          .replace(/&gt;/gi, ">")
-          .replace(/&amp;/gi, "&");
+        s.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
       const decoded = decodeEntities(raw);
 
       // Build robust regex to extract content between markers regardless of HTML wrappers
       const markerPattern = (n: 1 | 2 | 3) =>
         `(?:\\[\\[\\[\\s*COLUMN${n}\\s*\\]\\]\\]|<<<\\s*COLUMN${n}\\s*>>>|<<\\s*COLUMN${n}\\s*>>|<<\\s*<\\s*COLUM[N]?${n}\\s*>\\s*>>|<\\s*COLUM[N]?${n}\\s*>)`;
 
-      const extract = (
-        src: string,
-        n: 1 | 2 | 3,
-        next?: 2 | 3
-      ) => {
+      const extract = (src: string, n: 1 | 2 | 3, next?: 2 | 3) => {
         const start = markerPattern(n);
         const end = next ? markerPattern(next) : "$";
         const re = new RegExp(`${start}\\s*([\\s\\S]*?)\\s*(?=${end})`, "i");
@@ -297,7 +392,11 @@ export default function BlockEditor({
       };
 
       const seg1 = extract(decoded, 1, 2);
-      const seg2 = extract(decoded, 2, numColumns === 3 ? 3 : undefined as any);
+      const seg2 = extract(
+        decoded,
+        2,
+        numColumns === 3 ? 3 : (undefined as any)
+      );
       const seg3 = numColumns === 3 ? extract(decoded, 3) : "";
 
       const col1 = htmlToPlainText(seg1 || decoded);
@@ -331,8 +430,9 @@ export default function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
-              }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${
+              b.content.column3 || ""
+            }`;
           return "";
         })
         .join("\n\n");
@@ -402,7 +502,8 @@ export default function BlockEditor({
           if (b.content?.text) return htmlToPlainText(String(b.content.text));
           if (b.content?.column1) {
             return htmlToPlainText(
-              `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
+              `${b.content.column1}\n${b.content.column2 || ""}\n${
+                b.content.column3 || ""
               }`
             );
           }
@@ -590,21 +691,22 @@ export default function BlockEditor({
     const file = inputEl.files?.[0];
     if (!file) return;
     // Client-side validation: only .mp4 and <= 50 MB
-    const isMp4 = file.type === 'video/mp4' || file.name.toLowerCase().endsWith('.mp4');
+    const isMp4 =
+      file.type === "video/mp4" || file.name.toLowerCase().endsWith(".mp4");
     const maxSizeBytes = 50 * 1024 * 1024; // 50 MB
     if (!isMp4) {
       toast({
-        variant: 'destructive',
-        title: 'Invalid file type',
-        description: 'Only .mp4 videos are supported.',
+        variant: "destructive",
+        title: "Invalid file type",
+        description: "Only .mp4 videos are supported.",
       });
       return;
     }
     if (file.size > maxSizeBytes) {
       toast({
-        variant: 'destructive',
-        title: 'File too large',
-        description: 'Maximum allowed size is 50 MB.',
+        variant: "destructive",
+        title: "File too large",
+        description: "Maximum allowed size is 50 MB.",
       });
       return;
     }
@@ -663,21 +765,21 @@ export default function BlockEditor({
     return (
       <div className="space-y-4">
         <Tabs defaultValue="upload">
-           <TabsContent value="upload" className="pt-2">
+          <TabsContent value="upload" className="pt-2">
             <Button
               type="button"
               variant="outline"
               className="w-full"
-               onClick={() => {
-                 if (opts.field === "image") {
-                   setImageLibraryTarget({ type: "nestedImage" });
-                 } else if (typeof opts.field === "number") {
-                   setImageLibraryTarget({ type: "images", index: opts.field });
-                 } else {
-                   setImageLibraryTarget({ type: "root" });
-                 }
-                 setOpenImageLibrayModal(true);
-               }}
+              onClick={() => {
+                if (opts.field === "image") {
+                  setImageLibraryTarget({ type: "nestedImage" });
+                } else if (typeof opts.field === "number") {
+                  setImageLibraryTarget({ type: "images", index: opts.field });
+                } else {
+                  setImageLibraryTarget({ type: "root" });
+                }
+                setOpenImageLibrayModal(true);
+              }}
             >
               <Library className="mr-2 h-4 w-4" />
               Choose from Library
@@ -788,6 +890,179 @@ export default function BlockEditor({
               </div>
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="h-4 w-4" />
+                AI Text Tools
+              </h4>
+              <RadioGroup
+                value={aiUsageMode}
+                onValueChange={(v: "enhance" | "generate") => setAiUsageMode(v)}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="enhance" id="enhance-mode" />
+                  <Label htmlFor="enhance-mode">Enhance existing text</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="generate" id="generate-mode" />
+                  <Label htmlFor="generate-mode">
+                    Generate new text using AI
+                  </Label>
+                </div>
+              </RadioGroup>
+
+              {aiUsageMode === "generate" && (
+                <div className="space-y-2">
+                  <Label htmlFor="ai-prompt">AI Prompt</Label>
+                  <Textarea
+                    id="ai-prompt"
+                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="tone-select">Tone</Label>
+                  <Select value={tone} onValueChange={setTone}>
+                    <SelectTrigger id="tone-select">
+                      <SelectValue placeholder="Professional" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Professional">Professional</SelectItem>
+                      <SelectItem value="Casual">Casual</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
+                      <SelectItem value="Friendly">Friendly</SelectItem>
+                      <SelectItem value="Formal">Formal</SelectItem>
+                      <SelectItem value="Conversational">
+                        Conversational
+                      </SelectItem>
+                      <SelectItem value="Authoritative">
+                        Authoritative
+                      </SelectItem>
+                      <SelectItem value="Empathetic">Empathetic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="audience-select">Target Audience</Label>
+                  <Select value={audience} onValueChange={setAudience}>
+                    <SelectTrigger id="audience-select">
+                      <SelectValue placeholder="General Audience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="General Audience">
+                        General Audience
+                      </SelectItem>
+                      <SelectItem value="Beginners">Beginners</SelectItem>
+                      <SelectItem value="Senior Marketing Manager">
+                        Senior Marketing Manager
+                      </SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical Audience
+                      </SelectItem>
+                      <SelectItem value="C-Level Executive">
+                        C-Level Executive
+                      </SelectItem>
+                      <SelectItem value="Students">Students</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-instructions">
+                  Additional Instructions (optional)
+                </Label>
+                <Textarea
+                  id="ai-instructions"
+                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <Button
+                onClick={() => handleTextEnhancement()}
+                disabled={isLoading}
+                className="w-full"
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generate"
+                  ? "Generate Text with AI"
+                  : "Enhance My Text with AI"}
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Please provide content or a prompt to enable AI.
+              </p>
+
+              {aiPreviewText !== null && (
+                <div className="space-y-4 pt-4">
+                  <Separator />
+                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <Textarea
+                    value={aiPreviewText}
+                    readOnly
+                    rows={8}
+                    className="bg-background"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAiPreviewText(null)}
+                    >
+                      Discard
+                    </Button>
+                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                      Accept & Apply
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <AlertDialog
+                open={showConflictDialog}
+                onOpenChange={setShowConflictDialog}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      How would you like to use AI?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      You have provided both existing text and an AI prompt.
+                      Please choose which action you'd like to perform.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("enhance");
+                      }}
+                    >
+                      Enhance Existing Text
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("generate");
+                      }}
+                    >
+                      Generate New Text
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+            {/* <div className="space-y-4 rounded-md border bg-muted/50 p-4">
               <div className="space-y-1">
                 <h4 className="text-sm font-semibold flex items-center gap-2">
                   <Wand2 className="h-4 w-4" />
@@ -872,14 +1147,16 @@ export default function BlockEditor({
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-            </div>
+            </div> */}
           </div>
         );
       case "heading-only":
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="heading-content" className="required">Heading</Label>
+              <Label htmlFor="heading-content" className="required">
+                Heading
+              </Label>
               <TinyMCEEditor
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
@@ -917,7 +1194,11 @@ export default function BlockEditor({
 
                     editor.on("BeforeSetContent", (e) => {
                       // Wrap pasted/plain content in <strong> automatically
-                      if (e.content && !e.content.includes("<strong>") && !e.content.includes("<b>")) {
+                      if (
+                        e.content &&
+                        !e.content.includes("<strong>") &&
+                        !e.content.includes("<b>")
+                      ) {
                         e.content = `<strong>${e.content}</strong>`;
                       }
                     });
@@ -931,7 +1212,9 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="heading-content" className="required">Heading</Label>
+              <Label htmlFor="heading-content" className="required">
+                Heading
+              </Label>
               <TinyMCEEditor
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
@@ -969,7 +1252,11 @@ export default function BlockEditor({
 
                     editor.on("BeforeSetContent", (e) => {
                       // Wrap pasted/plain content in <strong> automatically
-                      if (e.content && !e.content.includes("<strong>") && !e.content.includes("<b>")) {
+                      if (
+                        e.content &&
+                        !e.content.includes("<strong>") &&
+                        !e.content.includes("<b>")
+                      ) {
                         e.content = `<strong>${e.content}</strong>`;
                       }
                     });
@@ -1018,7 +1305,9 @@ export default function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-text-prompt">Prompt</Label>
-                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                  <span className="text-xs text-muted-foreground">
+                    {aiPrompt?.length || 0}/200
+                  </span>
                 </div>
                 <Textarea
                   id="ai-text-prompt"
@@ -1031,8 +1320,11 @@ export default function BlockEditor({
               </div>
               <div className="space-y-2">
                 <div className="flex items-center ">
-                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
-                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>{" "}
+                  &nbsp;
+                  <span className="text-xs text-muted-foreground">
+                    (Max 100)
+                  </span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1060,7 +1352,10 @@ export default function BlockEditor({
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
-              <AlertDialog open={showAiConfirmTextSection} onOpenChange={setShowAiConfirmTextSection}>
+              <AlertDialog
+                open={showAiConfirmTextSection}
+                onOpenChange={setShowAiConfirmTextSection}
+              >
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
@@ -1072,7 +1367,9 @@ export default function BlockEditor({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowAiConfirmTextSection(false)}>
+                    <AlertDialogCancel
+                      onClick={() => setShowAiConfirmTextSection(false)}
+                    >
                       Cancel
                     </AlertDialogCancel>
                     <AlertDialogAction
@@ -1266,7 +1563,9 @@ export default function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-2col-prompt">Prompt</Label>
-                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                  <span className="text-xs text-muted-foreground">
+                    {aiPrompt?.length || 0}/200
+                  </span>
                 </div>
                 <Textarea
                   id="ai-2col-prompt"
@@ -1279,8 +1578,11 @@ export default function BlockEditor({
               </div>
               <div className="space-y-2">
                 <div className="flex items-center ">
-                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
-                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>{" "}
+                  &nbsp;
+                  <span className="text-xs text-muted-foreground">
+                    (Max 100)
+                  </span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1308,7 +1610,10 @@ export default function BlockEditor({
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
-              <AlertDialog open={showAiConfirm2Col} onOpenChange={setShowAiConfirm2Col}>
+              <AlertDialog
+                open={showAiConfirm2Col}
+                onOpenChange={setShowAiConfirm2Col}
+              >
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
@@ -1320,7 +1625,9 @@ export default function BlockEditor({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowAiConfirm2Col(false)}>
+                    <AlertDialogCancel
+                      onClick={() => setShowAiConfirm2Col(false)}
+                    >
                       Cancel
                     </AlertDialogCancel>
                     <AlertDialogAction
@@ -1437,7 +1744,9 @@ export default function BlockEditor({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="ai-3col-prompt">Prompt</Label>
-                  <span className="text-xs text-muted-foreground">{aiPrompt?.length || 0}/200</span>
+                  <span className="text-xs text-muted-foreground">
+                    {aiPrompt?.length || 0}/200
+                  </span>
                 </div>
                 <Textarea
                   id="ai-3col-prompt"
@@ -1450,8 +1759,11 @@ export default function BlockEditor({
               </div>
               <div className="space-y-2">
                 <div className="flex items-center ">
-                  <Label htmlFor="ai-word-count">Approximate Word Count </Label> &nbsp;
-                  <span className="text-xs text-muted-foreground">(Max 100)</span>
+                  <Label htmlFor="ai-word-count">Approximate Word Count </Label>{" "}
+                  &nbsp;
+                  <span className="text-xs text-muted-foreground">
+                    (Max 100)
+                  </span>
                 </div>
                 <Input
                   id="ai-word-count"
@@ -1479,7 +1791,10 @@ export default function BlockEditor({
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Generating..." : "Generate with AI"}
               </Button>
-              <AlertDialog open={showAiConfirm3Col} onOpenChange={setShowAiConfirm3Col}>
+              <AlertDialog
+                open={showAiConfirm3Col}
+                onOpenChange={setShowAiConfirm3Col}
+              >
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
@@ -1491,7 +1806,9 @@ export default function BlockEditor({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setShowAiConfirm3Col(false)}>
+                    <AlertDialogCancel
+                      onClick={() => setShowAiConfirm3Col(false)}
+                    >
                       Cancel
                     </AlertDialogCancel>
                     <AlertDialogAction
@@ -1666,15 +1983,19 @@ export default function BlockEditor({
           </div>
         );
       case "quiz":
-
         const quizContent: QuizQuestion[] = Array.isArray(block.content)
           ? block.content.map((q: any) => ({
-            id: q.id || `q${Date.now() + Math.random()}`,
-            quizType: q.quizType || "single-choice",
-            question: q.question || "",
-            options: q.options || ["Option 1", "Option 2", "Option 3", "Option 4"],
-            answer: q.answer ?? q.correctAnswer ?? "Option 1",
-          }))
+              id: q.id || `q${Date.now() + Math.random()}`,
+              quizType: q.quizType || "single-choice",
+              question: q.question || "",
+              options: q.options || [
+                "Option 1",
+                "Option 2",
+                "Option 3",
+                "Option 4",
+              ],
+              answer: q.answer ?? q.correctAnswer ?? "Option 1",
+            }))
           : [];
         const handleQuestionChange = (
           qIndex: number,
@@ -1822,9 +2143,7 @@ export default function BlockEditor({
                         <SelectItem value="multiple-choice">
                           Multiple Choice
                         </SelectItem>
-                        <SelectItem value="true-false">
-                          True/False
-                        </SelectItem>
+                        <SelectItem value="true-false">True/False</SelectItem>
                         <SelectItem value="fill-in-the-blanks">
                           Fill in the Blanks
                         </SelectItem>
