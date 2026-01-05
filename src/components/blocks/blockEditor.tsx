@@ -1011,11 +1011,16 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <Textarea
-                    value={aiPreviewText}
-                    readOnly
-                    rows={8}
-                    className="bg-background"
+                  <div 
+                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
+                    dangerouslySetInnerHTML={{ 
+                      __html: typeof DOMPurify !== 'undefined' 
+                        ? DOMPurify.sanitize(aiPreviewText, { 
+                            ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                            ALLOWED_ATTR: []
+                          })
+                        : aiPreviewText
+                    }}
                   />
                   <div className="flex justify-end gap-2">
                     <Button
