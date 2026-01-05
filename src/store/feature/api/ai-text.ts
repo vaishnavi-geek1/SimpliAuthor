@@ -27,14 +27,14 @@ function getAuthHeader(): string | null {
 }
 
 export async function generateAiText(
-  payload: GenerateTextPayload
-): Promise<GenerateTextResponse> {
+  payload: any
+): Promise<any> {
   const url = `${API_BASE_URL}/api/ai/api/ai/text`;
 
   const body = {
     promptText: payload.prompt || "",
     userText: payload.userText ?? payload.context ?? "",
-    aiTextMode: "generateTextAI",
+    aiTextMode: payload.aiTextMode ?? "generateTextAI",
     enhancementOptions: {
       tone: payload.tone ?? "",
       audience: payload.audience ?? "",
