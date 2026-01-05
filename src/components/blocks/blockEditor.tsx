@@ -232,6 +232,7 @@ export default function BlockEditor({
         tone: tone || undefined,
         audience: audience || undefined,
         instructions: instructions || undefined,
+        aiTextMode: effectiveMode, // Pass the effective mode based on radio button selection
       };
 
       const result = await generateAiText(payload as any);
