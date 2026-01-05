@@ -38,7 +38,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { generateImage } from "@/ai/flows/generate-image";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "../ui/textarea";
 import {

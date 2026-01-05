@@ -11,9 +11,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, FileText, Sparkles, PlusCircle, ArrowLeft, ArrowRight, BookOpen, ListOrdered, Trash2, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { generateLessonFromDocument } from '@/ai/flows/generate-lesson-from-document';
-import { generateCourseOutline, GenerateCourseOutlineOutput } from '@/ai/flows/generate-course-outline';
-import { generateSampleText } from '@/ai/flows/generate-sample-text';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
 import { createAiCourseCreationApi } from '@/store/feature/api/ai_course';
@@ -199,7 +196,7 @@ export default function GenerateCourseAiPage() {
     
     const [isGenerating, setIsGenerating] = useState(false);
     const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
-    const [generatedOutline, setGeneratedOutline] = useState<GenerateCourseOutlineOutput | null>(null);
+    const [generatedOutline, setGeneratedOutline] = useState<any | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
     
     const [editingLesson, setEditingLesson] = useState<{index: number, title: string, description: string} | null>(null);
@@ -320,7 +317,8 @@ export default function GenerateCourseAiPage() {
         setIsGeneratingText(true);
         setGeneratedText('');
         try {
-            const result = await generateSampleText({ prompt: aiPrompt });
+            // const result = await generateSampleText({ prompt: aiPrompt });
+            const result:any = {};
             setGeneratedText(result.text);
         } catch (error) {
             console.error("AI text generation failed:", error);
@@ -422,16 +420,17 @@ export default function GenerateCourseAiPage() {
         setGeneratedOutline(null);
         try {
             const dataUris = await getDataUris();
-            const outline = await generateCourseOutline({
-                fileDataUris: dataUris,
-                courseTitle,
-                courseDescription,
-                courseAudience,
-                courseGoal,
-                courseTone,
-                courseType,
-                numberOfLessons,
-            });
+            // const outline = await generateCourseOutline({
+            //     fileDataUris: dataUris,
+            //     courseTitle,
+            //     courseDescription,
+            //     courseAudience,
+            //     courseGoal,
+            //     courseTone,
+            //     courseType,
+            //     numberOfLessons,
+            // });
+            const outline:any = {};
             setGeneratedOutline(outline);
             nextStep();
         } catch (error) {
@@ -527,7 +526,7 @@ export default function GenerateCourseAiPage() {
     
     const handleDeleteLesson = (index: number) => {
         if (!generatedOutline) return;
-        const newLessons = generatedOutline.lessons.filter((_, i) => i !== index);
+        const newLessons = generatedOutline.lessons.filter((_:any, i:any) => i !== index);
         setGeneratedOutline({
             ...generatedOutline,
             lessons: newLessons
@@ -552,7 +551,7 @@ export default function GenerateCourseAiPage() {
             const oldIndex = active.id as number;
             const newIndex = over!.id as number;
             
-            setGeneratedOutline((outline) => {
+            setGeneratedOutline((outline:any) => {
                 if (!outline) return null;
                 const newLessons = arrayMove(outline.lessons, oldIndex, newIndex);
                 return {...outline, lessons: newLessons};
@@ -877,9 +876,9 @@ export default function GenerateCourseAiPage() {
                                     
                                     <h4 className="font-semibold pt-4">Lessons</h4>
                                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                                        <SortableContext items={generatedOutline.lessons.map((_, i) => i)} strategy={verticalListSortingStrategy}>
+                                        <SortableContext items={generatedOutline.lessons.map((_:any, i:any) => i)} strategy={verticalListSortingStrategy}>
                                             <div className="space-y-2">
-                                                {generatedOutline.lessons.map((lesson, index) => (
+                                                {generatedOutline.lessons.map((lesson:any, index:any) => (
                                                     <SortableLessonItem 
                                                         key={index}
                                                         index={index}
