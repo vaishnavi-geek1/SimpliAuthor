@@ -55,7 +55,7 @@ import {
   useFilesInfinite,
 } from "@/hooks/use-files";
 import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
-import { UploadImageSheet } from "@/app/(main)/asset-library/components";
+import { UploadImageSheet, GenerateImageSheet } from "@/app/(main)/asset-library/components";
 
 interface AssetLibrarySelectorProps {
   onSelectImage: (image: FileAsset) => void;
@@ -219,8 +219,8 @@ const AssetSection = ({
               {asset?.updatedAt
                 ? format(new Date(asset.updatedAt), "PP")
                 : asset?.createdAt
-                ? format(new Date(asset.createdAt), "PP")
-                : "N/A"}
+                  ? format(new Date(asset.createdAt), "PP")
+                  : "N/A"}
             </TableCell>
           </TableRow>
         ))}
@@ -267,6 +267,7 @@ export function AssetLibrarySelector({
   const [uploaderFilter, setUploaderFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("");
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+  const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
 
   // Reset and refetch when filters change
   useEffect(() => {
@@ -398,12 +399,14 @@ export function AssetLibrarySelector({
     }
   }, [infinite.data, type]);
 
+  const uploadedAssets = useMemo(() => assetsList.filter((a: any) => !a.isAiGenerated), [assetsList]);
+  const aiAssets = useMemo(() => assetsList.filter((a: any) => a.isAiGenerated), [assetsList]);
+
   return (
     <div className="flex flex-col h-full min-h-0 pt-2">
       <div
-        className={` ${
-          type === "image" ? "grid grid-cols-1 md:grid-cols-3" : ""
-        } " gap-6 h-[calc(100vh-200px)] overflow-hidden"`}
+        className={` ${type === "image" ? "grid grid-cols-1 md:grid-cols-3" : ""
+          } " gap-6 h-[calc(100vh-200px)] overflow-hidden"`}
       >
         <div className="md:col-span-2 flex flex-col h-full">
           <Tabs
@@ -423,9 +426,8 @@ export function AssetLibrarySelector({
                         soon)
                       </TabsTrigger>
                     )}
-                    <TabsTrigger disabled value="ai">
-                      <Wand2 className="mr-2 h-4 w-4" /> AI Generated (Coming
-                      soon)
+                    <TabsTrigger value="ai">
+                      <Wand2 className="mr-2 h-4 w-4" /> AI Generated
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -545,7 +547,7 @@ export function AssetLibrarySelector({
                       )}
                       <div>
                         <AssetSection
-                          assets={assetsList}
+                          assets={uploadedAssets}
                           onAssetClick={setSelectedAsset}
                           selectedAssetId={selectedAsset?.id || null}
                           view={view}
@@ -565,6 +567,42 @@ export function AssetLibrarySelector({
                       {/* Load More Button Pagination */}
                       <div className="flex justify-center py-6">
                         {infinite.hasNextPage ? (
+                          <Button
+                            variant="outline"
+                            disabled={infinite.isFetchingNextPage}
+                            onClick={() => infinite.fetchNextPage()}
+                          >
+                            {infinite.isFetchingNextPage ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                                Loading...
+                              </>
+                            ) : (
+                              "Load More"
+                            )}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="ai">
+                      <div className="flex justify-end mb-4">
+                        <Button onClick={() => setIsGenerateSheetOpen(true)}>
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          Generate Image
+                        </Button>
+                      </div>
+                      <div>
+                        <AssetSection
+                          assets={aiAssets}
+                          onAssetClick={setSelectedAsset}
+                          selectedAssetId={selectedAsset?.id || null}
+                          view={view}
+                        />
+                      </div>
+                      {/* Load More for AI as well - simplified for now sharing same pagination */}
+                      <div className="flex justify-center py-6">
+                        {infinite.hasNextPage && aiAssets.length > 0 ? (
                           <Button
                             variant="outline"
                             disabled={infinite.isFetchingNextPage}
@@ -632,8 +670,8 @@ export function AssetLibrarySelector({
                       {selectedAsset.updatedAt
                         ? format(new Date(selectedAsset.updatedAt), "PP")
                         : selectedAsset.createdAt
-                        ? format(new Date(selectedAsset.createdAt), "PP")
-                        : "N/A"}
+                          ? format(new Date(selectedAsset.createdAt), "PP")
+                          : "N/A"}
                     </span>
                   </div>
                 </div>
@@ -669,6 +707,11 @@ export function AssetLibrarySelector({
       <UploadImageSheet
         open={isUploadImageSheetOpen}
         onOpenChange={setIsUploadImageSheetOpen}
+        onSave={handleSaveGeneratedAsset}
+      />
+      <GenerateImageSheet
+        open={isGenerateSheetOpen}
+        onOpenChange={setIsGenerateSheetOpen}
         onSave={handleSaveGeneratedAsset}
       />
     </div>
