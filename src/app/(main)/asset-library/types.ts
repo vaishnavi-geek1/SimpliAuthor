@@ -12,7 +12,8 @@ export type Asset = {
   duration: number | null;
   dimensions: { width: number; height: number } | null;
   tags: string[];
-  isAiGenerated: boolean;
+  isAiGenerated?: boolean;
+  promptText?: string | null;
   exif: {
     camera: string;
     exposure: string;
@@ -54,30 +55,32 @@ export type ApiFileResponse = {
   } | null;
   createdByName?: string | null;
   updatedByName?: string | null;
+  generatedByAI?: boolean;
+  promptText?: string | null;
 };
 
 
 // Function to map API response to Asset type
 export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
   // console.log('Mapping file:', apiFile);
-  
+
   // Validate required fields
   if (!apiFile || !apiFile.id || !apiFile.originalFilename) {
     console.error('Invalid file data:', apiFile);
     throw new Error('Invalid file data: missing required fields');
   }
-  
+
   // Construct full URL from the API base URL
   let fullUrl = apiFile.fileUrl || '';
   if (fullUrl && fullUrl.startsWith('/api/')) {
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     fullUrl = `${baseUrl}${apiFile.fileUrl}`;
   } else if (fullUrl && !fullUrl.startsWith('http')) {
     // If it doesn't start with http, it's likely already a relative URL
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     fullUrl = `${baseUrl}${fullUrl}`;
   }
-  
+
   const asset: Asset = {
     id: apiFile.id,
     name: apiFile.originalFilename,
@@ -86,7 +89,7 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
     type: apiFile.contentType || 'application/octet-stream',
     source: 'upload', // Default to upload since these are uploaded files
     size: apiFile.fileSize || 0,
-     uploadedBy: (() => {
+    uploadedBy: (() => {
       const u = apiFile.createdByUser || null;
       const composed = [u?.firstName?.trim(), u?.lastName?.trim()]
         .filter(Boolean)
@@ -107,10 +110,11 @@ export function mapApiFileToAsset(apiFile: ApiFileResponse): Asset {
         .map(s => s.trim())
         .filter(Boolean);
     })(),
-    isAiGenerated: false, // Default to false
+    isAiGenerated: apiFile.generatedByAI || false,
+    promptText: apiFile.promptText || null,
     exif: null, // Not provided by API
   };
-  
+
   // console.log('Mapped asset:', asset);
   return asset;
 }
