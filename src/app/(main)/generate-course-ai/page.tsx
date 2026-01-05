@@ -16,6 +16,7 @@ import { generateCourseOutline, GenerateCourseOutlineOutput } from '@/ai/flows/g
 import { generateSampleText } from '@/ai/flows/generate-sample-text';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
+import { createAiCourseCreationApi } from '@/store/feature/api/ai_course';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatBytes, cn } from '@/lib/utils';
@@ -197,6 +198,7 @@ export default function GenerateCourseAiPage() {
     const [numberOfQuestions, setNumberOfQuestions] = useState<number | undefined>(undefined);
     
     const [isGenerating, setIsGenerating] = useState(false);
+    const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
     const [generatedOutline, setGeneratedOutline] = useState<GenerateCourseOutlineOutput | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
     
@@ -214,9 +216,6 @@ export default function GenerateCourseAiPage() {
     const { toast } = useToast();
     const [user] = useLocalStorage<User | null>('user', null);
     const router = useRouter();
-
-    // External metadata API (provided by Java backend). Configure via NEXT_PUBLIC_COURSE_METADATA_URL
-    const METADATA_API_URL = (process.env.NEXT_PUBLIC_COURSE_METADATA_URL as string) || '/api/course/metadata';
 
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -341,6 +340,49 @@ export default function GenerateCourseAiPage() {
         toast({ title: "Text Source Added", description: "The AI-generated text has been added as a content source." });
     };
 
+    const handleNextFromAddContent = async () => {
+        if (!contentSources.some(s => s.type === 'file')) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing Files',
+                description: 'Please add at least one file to continue.',
+            });
+            return;
+        }
+
+        setIsLoadingMetadata(true);
+        try {
+            // Extract files, text, and URLs from contentSources
+            const files: File[] = contentSources
+                .filter((s): s is { type: 'file', data: File, name: string } => s.type === 'file')
+                .map(s => s.data);
+            
+            const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
+            const combinedText = textSources.map(s => s.data).join('\n\n');
+            
+            const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
+            const combinedUrls = urlSources.map(s => s.data).join('\n');
+
+            // Call the API
+            await createAiCourseCreationApi({
+                files: files.length > 0 ? files : undefined,
+                text: combinedText || undefined,
+                urls: combinedUrls || undefined,
+            });
+
+            // Proceed to next step
+            nextStep();
+        } catch (error) {
+            console.error('Metadata generation failed:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Failed to Generate Metadata',
+                description: error instanceof Error ? error.message : 'An error occurred while generating course metadata. Please try again.',
+            });
+        } finally {
+            setIsLoadingMetadata(false);
+        }
+    };
 
     const readFileAsDataURL = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -375,36 +417,21 @@ export default function GenerateCourseAiPage() {
             });
             return;
         }
+
         setIsGenerating(true);
         setGeneratedOutline(null);
         try {
-            const formData = new FormData();
-
-            for (const s of contentSources) {
-                if (s.type === 'file') {
-                    formData.append('files', s.data, s.name);
-                } else if (s.type === 'url') {
-                    formData.append('urls', s.data);
-                } else if (s.type === 'text') {
-                    formData.append('texts', s.data);
-                }
-            }
-
-            formData.append('courseTitle', courseTitle);
-            formData.append('courseDescription', courseDescription);
-            formData.append('courseAudience', courseAudience);
-            formData.append('courseGoal', courseGoal);
-            formData.append('courseTone', courseTone);
-            formData.append('courseType', courseType);
-            if (numberOfLessons !== undefined) formData.append('numberOfLessons', String(numberOfLessons));
-
-            const res = await fetch(METADATA_API_URL, { method: 'POST', body: formData });
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(text || 'Failed to generate outline');
-            }
-            const json = await res.json();
-            const outline = json?.outline ?? json;
+            const dataUris = await getDataUris();
+            const outline = await generateCourseOutline({
+                fileDataUris: dataUris,
+                courseTitle,
+                courseDescription,
+                courseAudience,
+                courseGoal,
+                courseTone,
+                courseType,
+                numberOfLessons,
+            });
             setGeneratedOutline(outline);
             nextStep();
         } catch (error) {
@@ -679,8 +706,17 @@ export default function GenerateCourseAiPage() {
                         <ContentSourceList sources={contentSources} onRemove={handleRemoveSource} onSelect={setSelectedSource} />
                     </div>
                     <div className="lg:col-span-3 flex justify-end mt-8">
-                                <Button onClick={nextStep} disabled={!contentSources.some(s => s.type === 'file')}>
-                                    Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                                <Button onClick={handleNextFromAddContent} disabled={!contentSources.some(s => s.type === 'file') || isLoadingMetadata}>
+                                    {isLoadingMetadata ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Generating Metadata...
+                                        </>
+                                    ) : (
+                                        <>
+                                            Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                                        </>
+                                    )}
                                 </Button>
                             </div>
                 </div>
