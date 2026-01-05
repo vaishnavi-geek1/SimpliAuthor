@@ -13,7 +13,7 @@ import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, Fi
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
-import { createAiCourseCreationApi } from '@/store/feature/api/ai_course';
+import { createAiCourseCreationApi, generateCourseOutlineApi, generateFullCourseApi } from '@/store/feature/api/ai_course';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatBytes, cn } from '@/lib/utils';
@@ -21,25 +21,25 @@ import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
 } from '@dnd-kit/core';
 import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    useSortable,
+    verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 
-type ContentSource = 
+type ContentSource =
     | { type: 'file', data: File, name: string }
     | { type: 'url', data: string, name: string }
     | { type: 'text', data: string, name: string };
@@ -78,7 +78,7 @@ const ContentSourceList = ({ sources, onRemove, onSelect }: { sources: ContentSo
 );
 
 const ContentSourceDetail = ({ source }: { source: ContentSource | null }) => {
-    
+
     if (!source) return null;
 
     const isImageFile = source.type === 'file' && source.data.type.startsWith('image/');
@@ -91,7 +91,7 @@ const ContentSourceDetail = ({ source }: { source: ContentSource | null }) => {
         };
         reader.readAsDataURL(source.data);
     }
-    
+
     return (
         <div className="space-y-4">
             {source.type === 'file' && (
@@ -100,22 +100,22 @@ const ContentSourceDetail = ({ source }: { source: ContentSource | null }) => {
                     <p><strong>File Type:</strong> {source.data.type}</p>
                     <p><strong>Size:</strong> {formatBytes(source.data.size)}</p>
                     {isImageFile && imageUrl && (
-                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                        <div className="relative aspect-video rounded-lg overflow-hidden border">
                             <Image src={imageUrl} alt={source.name} fill className="object-contain" />
                         </div>
                     )}
                 </div>
             )}
-                {source.type === 'url' && (
+            {source.type === 'url' && (
                 <div>
                     <p><strong>Type:</strong> URL</p>
                     <a href={source.data} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline break-all">{source.data}</a>
                 </div>
             )}
-                {source.type === 'text' && (
+            {source.type === 'text' && (
                 <div className="space-y-2">
-                        <p><strong>Type:</strong> Text</p>
-                        <Textarea value={source.data} readOnly rows={15} className="bg-muted text-muted-foreground"/>
+                    <p><strong>Type:</strong> Text</p>
+                    <Textarea value={source.data} readOnly rows={15} className="bg-muted text-muted-foreground" />
                 </div>
             )}
         </div>
@@ -129,7 +129,7 @@ function SortableLessonItem({ lesson, index, onEdit, onDelete }: { lesson: { tit
         setNodeRef,
         transform,
         transition,
-    } = useSortable({id: index});
+    } = useSortable({ id: index });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -175,6 +175,7 @@ export default function GenerateCourseAiPage() {
         return 0;
     };
     const [step, setStep] = useState(1);
+    const [contentData, setContentData] = useState<any | null>(null);
     const [contentSources, setContentSources] = useState<ContentSource[]>([]);
     const [selectedSource, setSelectedSource] = useState<ContentSource | null>(null);
     const [currentUrl, setCurrentUrl] = useState('');
@@ -182,24 +183,24 @@ export default function GenerateCourseAiPage() {
     const [aiPrompt, setAiPrompt] = useState('');
     const [generatedText, setGeneratedText] = useState('');
     const [isGeneratingText, setIsGeneratingText] = useState(false);
-    
+
     const [courseTitle, setCourseTitle] = useState('');
     const [courseDescription, setCourseDescription] = useState('');
     const [courseLanguage, setCourseLanguage] = useState('English');
     const [courseAudience, setCourseAudience] = useState('');
     const [courseGoal, setCourseGoal] = useState('');
-    
+
     const [courseTone, setCourseTone] = useState('');
     const [courseType, setCourseType] = useState('');
     const [numberOfLessons, setNumberOfLessons] = useState<number | undefined>(undefined);
     const [numberOfQuestions, setNumberOfQuestions] = useState<number | undefined>(undefined);
-    
+
     const [isGenerating, setIsGenerating] = useState(false);
     const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
     const [generatedOutline, setGeneratedOutline] = useState<any | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
-    
-    const [editingLesson, setEditingLesson] = useState<{index: number, title: string, description: string} | null>(null);
+
+    const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -260,7 +261,7 @@ export default function GenerateCourseAiPage() {
             setCourseTitle(files[0].name.replace(/\.[^/.]+$/, ""));
         }
     };
-    
+
     const handleRemoveSource = (index: number) => {
         setContentSources(prev => prev.filter((_, i) => i !== index));
         setGeneratedOutline(null);
@@ -311,14 +312,14 @@ export default function GenerateCourseAiPage() {
         setCurrentText('');
         setGeneratedOutline(null);
     };
-    
+
     const handleGenerateText = async () => {
         if (!aiPrompt.trim()) return;
         setIsGeneratingText(true);
         setGeneratedText('');
         try {
             // const result = await generateSampleText({ prompt: aiPrompt });
-            const result:any = {};
+            const result: any = {};
             setGeneratedText(result.text);
         } catch (error) {
             console.error("AI text generation failed:", error);
@@ -330,7 +331,7 @@ export default function GenerateCourseAiPage() {
 
     const handleAddGeneratedTextAsSource = () => {
         if (!generatedText) return;
-        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0,20)}...` };
+        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)}...` };
         setContentSources(prev => [...prev, newSource]);
         setGeneratedText('');
         setAiPrompt('');
@@ -339,11 +340,11 @@ export default function GenerateCourseAiPage() {
     };
 
     const handleNextFromAddContent = async () => {
-        if (!contentSources.some(s => s.type === 'file')) {
+        if (contentSources.length === 0) {
             toast({
                 variant: 'destructive',
-                title: 'Missing Files',
-                description: 'Please add at least one file to continue.',
+                title: 'Missing Content',
+                description: 'Please add at least one file, URL, or text content to continue.',
             });
             return;
         }
@@ -354,28 +355,49 @@ export default function GenerateCourseAiPage() {
             const files: File[] = contentSources
                 .filter((s): s is { type: 'file', data: File, name: string } => s.type === 'file')
                 .map(s => s.data);
-            
+
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
             const combinedText = textSources.map(s => s.data).join('\n\n');
-            
+
             const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
             const combinedUrls = urlSources.map(s => s.data).join('\n');
 
             // Call the API
-            await createAiCourseCreationApi({
+            const result: any = await createAiCourseCreationApi({
                 files: files.length > 0 ? files : undefined,
                 text: combinedText || undefined,
                 urls: combinedUrls || undefined,
             });
 
+            setContentData(result?.data);
+
+            setCourseTitle(result?.data?.title || '');
+            setCourseDescription(result?.data?.description || '');
+            setCourseAudience(result?.data?.audience || '');
+            setCourseGoal(result?.data?.goal || '');
+
             // Proceed to next step
             nextStep();
-        } catch (error) {
-            console.error('Metadata generation failed:', error);
+        } catch (error: any) {
+            console.error('Metadata generation failed:', error, error?.response?.data?.message);
+
+            let description =
+                'An error occurred while generating course metadata. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
+
+
             toast({
                 variant: 'destructive',
                 title: 'Failed to Generate Metadata',
-                description: error instanceof Error ? error.message : 'An error occurred while generating course metadata. Please try again.',
+                description,
             });
         } finally {
             setIsLoadingMetadata(false);
@@ -390,7 +412,7 @@ export default function GenerateCourseAiPage() {
             reader.readAsDataURL(file);
         });
     };
-    
+
     const getDataUris = async () => {
         const dataUris: string[] = [];
         for (const source of contentSources) {
@@ -407,11 +429,11 @@ export default function GenerateCourseAiPage() {
     }
 
     const handleGenerateOutline = async () => {
-        if (!contentSources.some(s => s.type === 'file') || !courseTitle.trim()) {
+        if (!courseTitle.trim()) {
             toast({
                 variant: 'destructive',
                 title: 'Missing Information',
-                description: 'Please provide a course title and at least one uploaded file.',
+                description: 'Please provide a course title.',
             });
             return;
         }
@@ -419,23 +441,48 @@ export default function GenerateCourseAiPage() {
         setIsGenerating(true);
         setGeneratedOutline(null);
         try {
-            const dataUris = await getDataUris();
-            // const outline = await generateCourseOutline({
-            //     fileDataUris: dataUris,
-            //     courseTitle,
-            //     courseDescription,
-            //     courseAudience,
-            //     courseGoal,
-            //     courseTone,
-            //     courseType,
-            //     numberOfLessons,
-            // });
-            const outline:any = {};
-            setGeneratedOutline(outline);
+            // Extract text and URLs from contentSources
+            const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
+            const combinedText = textSources.map(s => s.data).join('\n\n');
+            
+            const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
+            const urlsArray = urlSources.map(s => s.data);
+
+            // Build the request body
+            const requestBody = {
+                metadata: {
+                    title: courseTitle,
+                    description: courseDescription || undefined,
+                    audience: courseAudience || undefined,
+                    goal: courseGoal || undefined,
+                    fileIds: contentData?.fileIds || undefined,
+                    text: combinedText || undefined,
+                    summarizedExtractedText: contentData?.summarizedExtractedText || undefined,
+                    urls: urlsArray.length > 0 ? urlsArray : undefined,
+                },
+                optional: {
+                    ...(numberOfLessons ? { desiredLessons: numberOfLessons } : {}),
+                    ...(courseTone ? { tone: courseTone } : {}),
+                    ...(courseLanguage ? { language: courseLanguage } : {}),
+                    ...(courseType ? { courseType: courseType } : {}),
+                },
+            };
+
+            // Call the API
+            const response = await generateCourseOutlineApi(requestBody);
+            
+            // Handle response - check if it's wrapped in data property
+            const outlineData = (response as any)?.data || response;
+            
+            setGeneratedOutline(outlineData);
             nextStep();
         } catch (error) {
             console.error('Outline generation failed:', error);
-            toast({ variant: 'destructive', title: 'Outline Failed', description: 'The AI failed to generate an outline. Please try again.' });
+            toast({ 
+                variant: 'destructive', 
+                title: 'Outline Failed', 
+                description: error instanceof Error ? error.message : 'The AI failed to generate an outline. Please try again.' 
+            });
         } finally {
             setIsGenerating(false);
         }
@@ -450,71 +497,62 @@ export default function GenerateCourseAiPage() {
 
         setIsGenerating(true);
         setGeneratedCourseId(null);
-        
+
         try {
             toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
-            const dataUris = await getDataUris();
             
-            // const generatedLesson: GeneratedLesson = await generateLessonFromDocument({ 
-            //     fileDataUris: dataUris,
-            //     // courseAudience,
-            //     // courseGoal,
-            //     courseTone,
-            //     courseType,
-            //     numberOfLessons: generatedOutline.lessons.length,
-            //     numberOfQuestions
-            // });
+            // Extract text and URLs from contentSources
+            const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
+            const combinedText = textSources.map(s => s.data).join('\n\n');
+            
+            const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
+            const urlsArray = urlSources.map(s => s.data);
+
+            // Build the request body
+            const requestBody = {
+                metadata: {
+                    title: courseTitle,
+                    description: courseDescription || undefined,
+                    audience: courseAudience || undefined,
+                    goal: courseGoal || undefined,
+                    fileIds: contentData?.fileIds || undefined,
+                    text: combinedText || undefined,
+                    summarizedExtractedText: contentData?.summarizedExtractedText || undefined,
+                    urls: urlsArray.length > 0 ? urlsArray : undefined,
+                },
+                outline: {
+                    lessons: generatedOutline.lessons || [],
+                },
+                questionsPerLesson: numberOfQuestions || undefined,
+                generateImages: true, // Default to true as per API spec
+            };
+
+            // Call the API
+            const response = await generateFullCourseApi(requestBody);
+            
+            // Handle response - check if it's wrapped in data property
+            const courseData = (response as any)?.data || response;
+            const courseId = courseData?.id || courseData?.courseId;
+            
+            if (courseId) {
+                setGeneratedCourseId(courseId);
+            }
             
             toast({ title: 'Assembling Your Course...', description: 'Finalizing the course structure.' });
-
-            const now = new Date().toISOString();
-            const createdBy = `${user.firstName} ${user.lastName}`;
-
-            const newCourseId = crypto.randomUUID();
-            // const newCourse: Course = {
-            //     id: newCourseId,
-            //     title: generatedOutline.title,
-            //     description: generatedOutline.description,
-            //     modules: [],
-            //     status: 'active',
-            //     tenantId: user.tenantId,
-            //     language: courseLanguage,
-            //     createdAt: now,
-            //     updatedAt: now,
-            //     createdBy,
-            //     updatedBy: createdBy,
-            //     isAIGenerated: true,
-            // };
-            // await db.addOrUpdate('courses', newCourse);
-
-            const newModuleId = crypto.randomUUID();
-            // const newModule = {
-            //     id: newModuleId,
-            //     courseId: newCourseId,
-            //     title: generatedLesson.title || 'Generated Module',
-            //     lessons: [],
-            // };
-            // await db.addOrUpdate('modules', newModule);
-
-            // const newLesson: Lesson = {
-            //     id: crypto.randomUUID(),
-            //     moduleId: newModuleId,
-            //     title: generatedLesson.title,
-            //     blocks: generatedLesson.blocks.map(b => ({ ...b, id: crypto.randomUUID() })),
-            // };
-            // await db.addOrUpdate('lessons', newLesson);
-            
-            setGeneratedCourseId(newCourseId);
             nextStep();
 
         } catch (error) {
             console.error('Course generation failed:', error);
-            toast({ variant: 'destructive', title: 'Generation Failed', description: 'The AI failed to generate the course. Please try again.' });
+            toast({ 
+                variant: 'destructive', 
+                title: 'Generation Failed', 
+                description: error instanceof Error ? error.message : 'The AI failed to generate the course. Please try again.' 
+            });
         } finally {
             setIsGenerating(false);
         }
     };
-    
+
     const handleAddLesson = () => {
         if (!generatedOutline) return;
         const newLesson = { title: 'New Lesson', description: 'A new lesson description.' };
@@ -523,16 +561,16 @@ export default function GenerateCourseAiPage() {
             lessons: [...generatedOutline.lessons, newLesson]
         });
     };
-    
+
     const handleDeleteLesson = (index: number) => {
         if (!generatedOutline) return;
-        const newLessons = generatedOutline.lessons.filter((_:any, i:any) => i !== index);
+        const newLessons = generatedOutline.lessons.filter((_: any, i: any) => i !== index);
         setGeneratedOutline({
             ...generatedOutline,
             lessons: newLessons
         });
     };
-    
+
     const handleSaveLessonEdit = () => {
         if (!generatedOutline || !editingLesson) return;
         const newLessons = [...generatedOutline.lessons];
@@ -545,16 +583,16 @@ export default function GenerateCourseAiPage() {
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        const {active, over} = event;
-        
+        const { active, over } = event;
+
         if (active.id !== over?.id && generatedOutline) {
             const oldIndex = active.id as number;
             const newIndex = over!.id as number;
-            
-            setGeneratedOutline((outline:any) => {
+
+            setGeneratedOutline((outline: any) => {
                 if (!outline) return null;
                 const newLessons = arrayMove(outline.lessons, oldIndex, newIndex);
-                return {...outline, lessons: newLessons};
+                return { ...outline, lessons: newLessons };
             });
         }
     }
@@ -564,7 +602,7 @@ export default function GenerateCourseAiPage() {
         if (!generatedCourseId) return;
         router.push(`/courses/${generatedCourseId}`);
     };
-    
+
     const nextStep = () => setStep(s => Math.min(s + 1, 4));
     const prevStep = () => setStep(s => Math.max(s - 1, 1));
 
@@ -597,7 +635,7 @@ export default function GenerateCourseAiPage() {
                     Instantly convert your documents, articles, and raw text into a fully-structured course.
                 </p>
             </div>
-            
+
             <Stepper />
 
             {step === 1 && (
@@ -609,11 +647,11 @@ export default function GenerateCourseAiPage() {
                                 <CardDescription>Select files, add URLs, or paste text to be combined into a single course.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
-                                <div 
+                                <div
                                     className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                                     onClick={() => fileInputRef.current?.click()}
                                 >
-                                    <UploadCloud className="h-10 w-10 text-muted-foreground"/>
+                                    <UploadCloud className="h-10 w-10 text-muted-foreground" />
                                     <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                     <p className="text-xs text-muted-foreground">PDF, DOCX, or PPTX files</p>
                                     <Input
@@ -640,7 +678,7 @@ export default function GenerateCourseAiPage() {
                                         <Button type="button" variant="outline" onClick={handleAddUrl}>Add URL</Button>
                                     </div>
                                 </div>
-                                
+
                                 <Tabs defaultValue="paste" className="w-full">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="paste">Paste Text</TabsTrigger>
@@ -662,7 +700,7 @@ export default function GenerateCourseAiPage() {
                                         </div>
                                     </TabsContent>
                                     <TabsContent value="generate">
-                                    <div className="space-y-2">
+                                        <div className="space-y-2">
                                             <Label htmlFor="ai-prompt-input">AI Prompt</Label>
                                             <Textarea
                                                 id="ai-prompt-input"
@@ -688,7 +726,7 @@ export default function GenerateCourseAiPage() {
                                                     />
                                                     <div className="flex justify-end">
                                                         <Button type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
-                                                            <PlusCircle className="mr-2 h-4 w-4"/>
+                                                            <PlusCircle className="mr-2 h-4 w-4" />
                                                             Add as Source
                                                         </Button>
                                                     </div>
@@ -700,29 +738,29 @@ export default function GenerateCourseAiPage() {
                             </CardContent>
                         </Card>
                     </div>
-                    
+
                     <div className="lg:col-span-1 sticky top-24">
                         <ContentSourceList sources={contentSources} onRemove={handleRemoveSource} onSelect={setSelectedSource} />
                     </div>
                     <div className="lg:col-span-3 flex justify-end mt-8">
-                                <Button onClick={handleNextFromAddContent} disabled={!contentSources.some(s => s.type === 'file') || isLoadingMetadata}>
-                                    {isLoadingMetadata ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            Generating Metadata...
-                                        </>
-                                    ) : (
-                                        <>
-                                            Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
-                                        </>
-                                    )}
-                                </Button>
-                            </div>
+                        <Button onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
+                            {isLoadingMetadata ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Generating Metadata...
+                                </>
+                            ) : (
+                                <>
+                                    Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                                </>
+                            )}
+                        </Button>
+                    </div>
                 </div>
             )}
-            
+
             {step === 2 && (
-                 <div>
+                <div>
                     <Card className="max-w-3xl mx-auto">
                         <CardHeader>
                             <CardTitle>Course Information</CardTitle>
@@ -731,14 +769,14 @@ export default function GenerateCourseAiPage() {
                         <CardContent className="space-y-6">
                             <div className="space-y-2">
                                 <Label htmlFor="course-title">Course Title</Label>
-                                <Input 
+                                <Input
                                     id="course-title"
                                     value={courseTitle}
                                     onChange={(e) => setCourseTitle(e.target.value)}
                                     placeholder="e.g., Introduction to Project Management"
                                 />
                             </div>
-                             <div className="space-y-2">
+                            <div className="space-y-2">
                                 <Label htmlFor="course-description">Describe your course</Label>
                                 <Textarea
                                     id="course-description"
@@ -748,7 +786,7 @@ export default function GenerateCourseAiPage() {
                                     rows={3}
                                 />
                             </div>
-                             <div className="space-y-2">
+                            <div className="space-y-2">
                                 <Label htmlFor="course-audience">Course Audience</Label>
                                 <Textarea
                                     id="course-audience"
@@ -768,7 +806,7 @@ export default function GenerateCourseAiPage() {
                                     rows={2}
                                 />
                             </div>
-                             <div className="space-y-2">
+                            <div className="space-y-2">
                                 <Label htmlFor="course-language">Course Language</Label>
                                 <Select value={courseLanguage} onValueChange={setCourseLanguage}>
                                     <SelectTrigger id="course-language">
@@ -839,20 +877,20 @@ export default function GenerateCourseAiPage() {
                             </div>
                         </CardContent>
                     </Card>
-                     <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                    <div className="flex justify-between mt-8 max-w-3xl mx-auto">
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
                         <Button onClick={handleGenerateOutline} disabled={isGenerating}>
-                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
+                            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
                             {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
                         </Button>
                     </div>
                 </div>
             )}
-            
+
             {step === 3 && (
-                 <div>
+                <div>
                     <Card className="max-w-3xl mx-auto">
                         <CardHeader>
                             <CardTitle>Generated Course Outline</CardTitle>
@@ -863,27 +901,27 @@ export default function GenerateCourseAiPage() {
                                 <div className="space-y-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="outline-title">Course Title</Label>
-                                        <Input id="outline-title" value={generatedOutline.title} onChange={(e) => setGeneratedOutline({...generatedOutline, title: e.target.value})} className="text-lg font-bold h-auto py-2"/>
+                                        <Input id="outline-title" value={generatedOutline.title} onChange={(e) => setGeneratedOutline({ ...generatedOutline, title: e.target.value })} className="text-lg font-bold h-auto py-2" />
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="outline-description">Course Overview</Label>
-                                        <Textarea id="outline-description" value={generatedOutline.description} onChange={(e) => setGeneratedOutline({...generatedOutline, description: e.target.value})} rows={3} />
+                                        <Textarea id="outline-description" value={generatedOutline.description} onChange={(e) => setGeneratedOutline({ ...generatedOutline, description: e.target.value })} rows={3} />
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="outline-goal">Goals</Label>
                                         <Textarea id="outline-goal" value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} rows={2} />
                                     </div>
-                                    
+
                                     <h4 className="font-semibold pt-4">Lessons</h4>
                                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                                        <SortableContext items={generatedOutline.lessons.map((_:any, i:any) => i)} strategy={verticalListSortingStrategy}>
+                                        <SortableContext items={generatedOutline.lessons.map((_: any, i: any) => i)} strategy={verticalListSortingStrategy}>
                                             <div className="space-y-2">
-                                                {generatedOutline.lessons.map((lesson:any, index:any) => (
-                                                    <SortableLessonItem 
+                                                {generatedOutline.lessons.map((lesson: any, index: any) => (
+                                                    <SortableLessonItem
                                                         key={index}
                                                         index={index}
                                                         lesson={lesson}
-                                                        onEdit={() => setEditingLesson({index, ...lesson})}
+                                                        onEdit={() => setEditingLesson({ index, ...lesson })}
                                                         onDelete={() => handleDeleteLesson(index)}
                                                     />
                                                 ))}
@@ -903,13 +941,13 @@ export default function GenerateCourseAiPage() {
                             )}
                         </CardContent>
                     </Card>
-                     <div className="flex justify-between mt-8 max-w-3xl mx-auto">
-                         <Button variant="outline" onClick={prevStep} disabled={isGenerating}>
+                    <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                        <Button variant="outline" onClick={prevStep} disabled={isGenerating}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
-                        <Button 
-                            size="lg" 
-                            onClick={handleGenerateCourse} 
+                        <Button
+                            size="lg"
+                            onClick={handleGenerateCourse}
                             disabled={isGenerating || !generatedOutline}
                         >
                             {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
@@ -918,22 +956,22 @@ export default function GenerateCourseAiPage() {
                     </div>
                 </div>
             )}
-            
+
             {step === 4 && (
                 <Card className="max-w-2xl mx-auto mt-8 border-primary">
                     <CardHeader className="text-center">
                         <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
-                          <CheckCircle className="h-8 w-8 text-green-600" />
+                            <CheckCircle className="h-8 w-8 text-green-600" />
                         </div>
                         <CardTitle>Course Generation Complete!</CardTitle>
                         <CardDescription>Your new course is ready. You can now edit it or export it.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex justify-center gap-4">
                         <Button onClick={handleEditCourse} variant="secondary">
-                            <Edit className="mr-2 h-4 w-4"/>
+                            <Edit className="mr-2 h-4 w-4" />
                             View/Edit Course
                         </Button>
-                         <Button onClick={() => router.push('/courses')}>
+                        <Button onClick={() => router.push('/courses')}>
                             Go to Courses
                         </Button>
                     </CardContent>
@@ -959,13 +997,13 @@ export default function GenerateCourseAiPage() {
                         <SheetTitle>Edit Lesson Outline</SheetTitle>
                     </SheetHeader>
                     <div className="py-4 space-y-4">
-                         <div className="space-y-2">
+                        <div className="space-y-2">
                             <Label htmlFor="edit-lesson-title">Lesson Title</Label>
-                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} onChange={(e) => setEditingLesson(prev => prev && {...prev, title: e.target.value})} />
+                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} onChange={(e) => setEditingLesson(prev => prev && { ...prev, title: e.target.value })} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="edit-lesson-description">Lesson Description</Label>
-                            <Textarea id="edit-lesson-description" value={editingLesson?.description || ''} onChange={(e) => setEditingLesson(prev => prev && {...prev, description: e.target.value})} rows={4} />
+                            <Textarea id="edit-lesson-description" value={editingLesson?.description || ''} onChange={(e) => setEditingLesson(prev => prev && { ...prev, description: e.target.value })} rows={4} />
                         </div>
                         <div className="flex justify-end gap-2">
                             <Button variant="outline" onClick={() => setEditingLesson(null)}>Cancel</Button>

@@ -74,8 +74,8 @@ export default function BlockEditor({
   const [showAiConfirm3Col, setShowAiConfirm3Col] = useState(false);
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [aiPreviewText, setAiPreviewText] = useState<string | null>(null);
-  const [aiUsageMode, setAiUsageMode] = useState<"enhance" | "generate">(
-    "enhance"
+  const [aiUsageMode, setAiUsageMode] = useState<"enhanceText" | "generateTextAI">(
+    "enhanceText"
   );
   const [tone, setTone] = useState("");
   const [showConflictDialog, setShowConflictDialog] = useState(false);
@@ -188,7 +188,7 @@ export default function BlockEditor({
   }, [newAssetVideo, newAssetVideoId, videoLibraryTarget, onBlockUpdate]);
 
   const handleTextEnhancement = async (
-    modeOverride?: "enhance" | "generate"
+    modeOverride?: "enhanceText" | "generateTextAI"
   ) => {
     const editingBlock = latestBlockRef.current;
     if (!["text", "heading-text"].includes(editingBlock.type)) return;
@@ -216,9 +216,9 @@ export default function BlockEditor({
       return;
     }
 
-    let effectiveMode: "enhance" | "generate" = resolvedMode;
-    if (isTextEmpty) effectiveMode = "generate";
-    if (isPromptEmpty) effectiveMode = "enhance";
+    let effectiveMode: "enhanceText" | "generateTextAI" = resolvedMode;
+    if (isTextEmpty) effectiveMode = "generateTextAI";
+    if (isPromptEmpty) effectiveMode = "enhanceText";
 
     setIsLoading(true);
     setAiPreviewText(null);
@@ -226,7 +226,7 @@ export default function BlockEditor({
     try {
       const payload = {
         prompt: aiPrompt || "",
-        userText: effectiveMode === "enhance" ? currentText : undefined,
+        userText: effectiveMode === "enhanceText" ? currentText : undefined,
         context: aiPrompt || currentText || "",
         wordCount: wordCount,
         tone: tone || undefined,
@@ -240,7 +240,7 @@ export default function BlockEditor({
       toast({
         title: "AI Preview Ready",
         description: `Your text has been ${
-          effectiveMode === "generate" ? "generated" : "improved"
+          effectiveMode === "generateTextAI" ? "generated" : "improved"
         }. Review and accept the changes.`,
       });
     } catch (error) {
@@ -310,8 +310,14 @@ export default function BlockEditor({
     try {
       const clampedWordCount = Math.min(100, Math.max(1, wordCount || 100));
       const result = await generateAiText({
-        prompt: `${aiPrompt} in ${clampedWordCount} words`,
+        prompt: aiPrompt,
+        wordCount: clampedWordCount,
         context: aiPrompt,
+        aiTextMode: aiUsageMode === "generateTextAI" ? "generateTextAI" : "enhanceText",
+        tone: tone || undefined,
+        audience: audience || undefined,
+        instructions: instructions || undefined,
+        fileIds: block.content?.images?.map((image: any) => image.fileId) || [],
       });
 
       // Strip tags for all blocks so generated content is plain text everywhere
@@ -895,21 +901,21 @@ export default function BlockEditor({
               </h4>
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhance" | "generate") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhance" id="enhance-mode" />
+                  <RadioGroupItem value="enhanceText" id="enhance-mode" />
                   <Label htmlFor="enhance-mode">Enhance existing text</Label>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generate" id="generate-mode" />
+                <div className="flex items-center space-x-2"> 
+                  <RadioGroupItem value="generateTextAI" id="generate-mode" />
                   <Label htmlFor="generate-mode">
                     Generate new text using AI
                   </Label>
                 </div>
               </RadioGroup>
 
-              {aiUsageMode === "generate" && (
+              {aiUsageMode === "generateTextAI" && (
                 <div className="space-y-2">
                   <Label htmlFor="ai-prompt">AI Prompt</Label>
                   <Textarea
@@ -992,7 +998,7 @@ export default function BlockEditor({
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
                   ? "Processing..."
-                  : aiUsageMode === "generate"
+                  : aiUsageMode === "generateTextAI"
                   ? "Generate Text with AI"
                   : "Enhance My Text with AI"}
               </Button>
@@ -1044,7 +1050,7 @@ export default function BlockEditor({
                       variant="outline"
                       onClick={() => {
                         setShowConflictDialog(false);
-                        handleTextEnhancement("enhance");
+                        handleTextEnhancement("enhanceText");
                       }}
                     >
                       Enhance Existing Text
@@ -1052,7 +1058,7 @@ export default function BlockEditor({
                     <Button
                       onClick={() => {
                         setShowConflictDialog(false);
-                        handleTextEnhancement("generate");
+                        handleTextEnhancement("generateTextAI");
                       }}
                     >
                       Generate New Text

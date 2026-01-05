@@ -100,7 +100,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"; // <-- Add this line if not present
+} from "@/components/ui/tooltip";
 import { useExportCourse } from "@/hooks/use-scorm";
 import { ScormVersion } from "@/store/feature/api/scorm";
 import CreateCourses from "./_components/CreateCourses";
