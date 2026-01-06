@@ -187,6 +187,7 @@ export type FilesQueryFilters = {
   name?: string;
   tag?: string;
   uploader?: string; // created_by
+  generatedByAI?: boolean;
 };
 
 export async function getFiles(
@@ -221,6 +222,9 @@ export async function getFiles(
   }
   if (filters?.uploader) {
     params.append('uploader', filters.uploader);
+  }
+  if (filters?.generatedByAI !== undefined) {
+    params.append('generatedByAI', String(filters.generatedByAI));
   }
 
   const url = `${API_BASE_URL}/api/files?${params.toString()}`;
