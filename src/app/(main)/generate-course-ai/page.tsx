@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useState, useRef } from 'react';
-import { Course, GeneratedLesson, Lesson, User } from '@/types/course';
+import { User } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,12 +14,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
 import { createAiCourseCreationApi, generateCourseOutlineApi, generateFullCourseApi } from '@/store/feature/api/ai_course';
+import { generateAiText } from '@/store/feature/api/ai-text';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatBytes, cn } from '@/lib/utils';
 import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import {
     DndContext,
     closestCenter,
@@ -318,9 +318,11 @@ export default function GenerateCourseAiPage() {
         setIsGeneratingText(true);
         setGeneratedText('');
         try {
-            // const result = await generateSampleText({ prompt: aiPrompt });
-            const result: any = {};
-            setGeneratedText(result.text);
+            const result = await generateAiText({ prompt: aiPrompt });
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(result.text, 'text/html');
+            const cleanText = doc.body.textContent || "";
+            setGeneratedText(cleanText);
         } catch (error) {
             console.error("AI text generation failed:", error);
             toast({ variant: "destructive", title: "AI Error", description: "Failed to generate text from the prompt." });
@@ -444,7 +446,7 @@ export default function GenerateCourseAiPage() {
             // Extract text and URLs from contentSources
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
             const combinedText = textSources.map(s => s.data).join('\n\n');
-            
+
             const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
             const urlsArray = urlSources.map(s => s.data);
 
@@ -470,18 +472,18 @@ export default function GenerateCourseAiPage() {
 
             // Call the API
             const response = await generateCourseOutlineApi(requestBody);
-            
+
             // Handle response - check if it's wrapped in data property
             const outlineData = (response as any)?.data || response;
-            
-            setGeneratedOutline(outlineData);
+
+            setGeneratedOutline({ ...outlineData, title: courseTitle, description: courseDescription });
             nextStep();
         } catch (error) {
             console.error('Outline generation failed:', error);
-            toast({ 
-                variant: 'destructive', 
-                title: 'Outline Failed', 
-                description: error instanceof Error ? error.message : 'The AI failed to generate an outline. Please try again.' 
+            toast({
+                variant: 'destructive',
+                title: 'Outline Failed',
+                description: error instanceof Error ? error.message : 'The AI failed to generate an outline. Please try again.'
             });
         } finally {
             setIsGenerating(false);
@@ -500,11 +502,11 @@ export default function GenerateCourseAiPage() {
 
         try {
             toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
-            
+
             // Extract text and URLs from contentSources
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
             const combinedText = textSources.map(s => s.data).join('\n\n');
-            
+
             const urlSources = contentSources.filter((s): s is { type: 'url', data: string, name: string } => s.type === 'url');
             const urlsArray = urlSources.map(s => s.data);
 
@@ -528,25 +530,25 @@ export default function GenerateCourseAiPage() {
             };
 
             // Call the API
-            const response = await generateFullCourseApi(requestBody);
-            
+            const response: any = await generateFullCourseApi(requestBody);
+
             // Handle response - check if it's wrapped in data property
-            const courseData = (response as any)?.data || response;
+            const courseData = response?.data || response;
             const courseId = courseData?.id || courseData?.courseId;
-            
+
             if (courseId) {
                 setGeneratedCourseId(courseId);
             }
-            
-            toast({ title: 'Assembling Your Course...', description: 'Finalizing the course structure.' });
+
+            toast({ title: 'Assembling Your Course...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
             nextStep();
 
         } catch (error) {
             console.error('Course generation failed:', error);
-            toast({ 
-                variant: 'destructive', 
-                title: 'Generation Failed', 
-                description: error instanceof Error ? error.message : 'The AI failed to generate the course. Please try again.' 
+            toast({
+                variant: 'destructive',
+                title: 'Generation Failed',
+                description: error instanceof Error ? error.message : 'The AI failed to generate the course. Please try again.'
             });
         } finally {
             setIsGenerating(false);
@@ -859,10 +861,37 @@ export default function GenerateCourseAiPage() {
                                     <Input
                                         id="number-of-lessons"
                                         type="number"
+                                        min={1}
+                                        max={12}
                                         value={numberOfLessons || ''}
-                                        onChange={(e) => setNumberOfLessons(e.target.value ? parseInt(e.target.value, 10) : undefined)}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (!value) {
+                                                setNumberOfLessons(undefined);
+                                                return;
+                                            }
+                                            const numValue = parseInt(value, 10);
+                                            if (isNaN(numValue)) {
+                                                return;
+                                            }
+                                            if (numValue > 12) {
+                                                toast({
+                                                    variant: 'destructive',
+                                                    title: 'Invalid Number of Lessons',
+                                                    description: 'Maximum number of lessons is 12.',
+                                                });
+                                                setNumberOfLessons(12);
+                                                return;
+                                            }
+                                            if (numValue < 1) {
+                                                setNumberOfLessons(undefined);
+                                                return;
+                                            }
+                                            setNumberOfLessons(numValue);
+                                        }}
                                         placeholder="e.g., 5"
                                     />
+                                    <p className="text-xs text-muted-foreground">Maximum 12 lessons</p>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="number-of-questions">Questions per Lesson</Label>
