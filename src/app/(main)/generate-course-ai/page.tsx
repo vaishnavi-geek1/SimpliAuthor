@@ -492,10 +492,11 @@ export default function GenerateCourseAiPage() {
 
 
     const handleGenerateCourse = async () => {
-        if (!user) {
-            toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to generate a course.' });
-            return;
-        }
+        console.log(user)
+        // if (!user) {
+        //     toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to generate a course.' });
+        //     return;
+        // }
 
         if (!generatedOutline) {
             toast({ variant: 'destructive', title: 'Error', description: 'Outline is missing. Please generate an outline first.' });
