@@ -70,6 +70,45 @@ export async function getCourseById(id: string): Promise<CourseDto | null> {
     : null;
 }
 
+export interface BlockDetailDto {
+  id: string;
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface LessonDetailDto {
+  id: string;
+  blocks: BlockDetailDto[];
+  [key: string]: unknown;
+}
+
+export interface ModuleDetailDto {
+  id: string;
+  lessons: LessonDetailDto[];
+  [key: string]: unknown;
+}
+
+export interface CourseDetailDto extends CourseDto {
+  modules: ModuleDetailDto[];
+}
+
+type CourseDetailsResponse = {
+  success: boolean;
+  status: number;
+  message?: string;
+  data: CourseDetailDto;
+};
+
+export async function getCourseDetails(id: string): Promise<CourseDetailDto | null> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error("Not authenticated");
+
+  const wrapper = await apiGet<CourseDetailsResponse>(`/courses/${encodeURIComponent(id)}/details`);
+  return wrapper && (wrapper as any).data
+    ? ((wrapper as any).data as CourseDetailDto)
+    : null;
+}
+
 export async function createCourse(
   payload: Partial<CourseDto>
 ): Promise<CourseDto> {
@@ -106,9 +145,8 @@ export async function updateCourseWithQuery(
   if (typeof args.status === "string") qs.set("status", args.status);
   if (typeof args.language === "string") qs.set("language", args.language);
 
-  const url = `${API_BASE_URL}/api/courses/${args.id}${
-    qs.toString() ? `?${qs.toString()}` : ""
-  }`;
+  const url = `${API_BASE_URL}/api/courses/${args.id}${qs.toString() ? `?${qs.toString()}` : ""
+    }`;
   const res = await fetch(url, {
     method: "PUT",
     headers: {

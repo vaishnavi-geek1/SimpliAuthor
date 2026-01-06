@@ -101,8 +101,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useExportCourse } from "@/hooks/use-scorm";
-import { ScormVersion } from "@/store/feature/api/scorm";
 import CreateCourses from "./_components/CreateCourses";
 import ImageLibrary from "./_components/ImageLibrary";
 
@@ -134,7 +132,6 @@ export default function CoursesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [user] = useCookie<User | null>("userData", null);
-  const exportCourseMutation = useExportCourse();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("all");
   const [selectedCreator, setSelectedCreator] = useState("all");
@@ -293,71 +290,6 @@ export default function CoursesPage() {
     }
   };
 
-  const handleExport = async (
-    courseId: string,
-    format: "scorm" | "pdf" | "xapi",
-    version?: "SCORM_1.2" | "SCORM_2004"
-  ) => {
-    switch (format) {
-      case "scorm":
-        try {
-          toast({
-            title: "SCORM generating...",
-            description: `Preparing SCORM ${
-              version === "SCORM_1.2" ? "1.2" : "2004"
-            }. Please wait.`,
-          });
-          const blob = await exportCourseMutation.mutateAsync({
-            courseId: courseId as string,
-            exportType: version as ScormVersion,
-          });
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          const filename = `course-${courseId}-scorm-${version}.zip`;
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          window.URL.revokeObjectURL(url);
-          toast({
-            title: "SCORM export ready",
-            description: `Downloaded SCORM ${version}`,
-          });
-        } catch (e: any) {
-          toast({
-            variant: "destructive",
-            title: "SCORM export failed",
-            description: e?.message || "Unable to export SCORM",
-          });
-        }
-        break;
-      case "pdf":
-        toast({
-          variant: "destructive",
-          title: "Not Implemented",
-          description:
-            "PDF export for an entire course is not available. Please export individual lessons.",
-        });
-        break;
-      case "xapi":
-        try {
-          toast({
-            title: "Generating xAPI Package...",
-            description: "This may take a moment.",
-          });
-        } catch (error) {
-          console.error("xAPI export failed:", error);
-          toast({
-            variant: "destructive",
-            title: "Export Failed",
-            description: "Could not generate xAPI package.",
-          });
-        }
-        break;
-    }
-  };
-
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({
@@ -499,77 +431,14 @@ export default function CoursesPage() {
             <BookOpen className="mr-2 h-4 w-4" />
             Open Course
           </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
-              <Download className="mr-2 h-4 w-4" />
-              Export
-            </DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                {/* <DropdownMenuItem onClick={() => handleExport(course.id, 'scorm')}>SCORM (.zip)</DropdownMenuItem> */}
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="text-black hover:text-black focus:text-black data-[state=open]:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:bg-black/10">
-                    SCORM (.zip)
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuItem
-                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
-                        onClick={() =>
-                          handleExport(course.id, "scorm", "SCORM_1.2")
-                        }
-                      >
-                        SCORM 1.2
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
-                        onClick={() =>
-                          handleExport(course.id, "scorm", "SCORM_2004")
-                        }
-                      >
-                        SCORM 2004
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-                {/* 3. PDF Export - Disabled DropdownMenuItem with Tooltip */}
-                <Tooltip delayDuration={300}>
-                  <TooltipTrigger asChild>
-                    <span className="cursor-not-allowed w-full block">
-                      <DropdownMenuItem
-                        disabled
-                        className="opacity-70 text-black/70"
-                      >
-                        PDF (Coming soon)
-                      </DropdownMenuItem>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Coming soon</p>
-                  </TooltipContent>
-                </Tooltip>
 
-                {/* 4. xAPI Export - Disabled DropdownMenuItem with Tooltip */}
-                <Tooltip delayDuration={300}>
-                  <TooltipTrigger asChild>
-                    <span className="cursor-not-allowed w-full block">
-                      {/* Note: the onClick is still here but disabled=true takes precedence, opacity added for clarity */}
-                      <DropdownMenuItem
-                        disabled
-                        className="opacity-70 text-black/70"
-                        onClick={() => handleExport(course.id, "xapi")}
-                      >
-                        xAPI (.zip) (Coming soon)
-                      </DropdownMenuItem>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Coming soon</p>
-                  </TooltipContent>
-                </Tooltip>
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
-          </DropdownMenuSub>
+          <DropdownMenuItem
+            className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
+            onClick={() => router.push(`/courses/export/${course.id}`)}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export
+          </DropdownMenuItem>
 
           <DropdownMenuItem
             className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
@@ -721,8 +590,8 @@ export default function CoursesPage() {
             <TableCell className="hidden md:table-cell text-muted-foreground">
               {course.updatedByName
                 ? `${formatDistanceToNow(parseISO(course.updatedAt), {
-                    addSuffix: true,
-                  })} by ${course.updatedByName || "N/A"}`
+                  addSuffix: true,
+                })} by ${course.updatedByName || "N/A"}`
                 : "N/A"}
             </TableCell>
             <TableCell className="hidden md:table-cell">
@@ -872,15 +741,15 @@ export default function CoursesPage() {
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <h2 className="text-xl font-semibold">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "No Matching Courses"
               : "No Courses Yet"}
           </h2>
           <p className="text-muted-foreground mt-2">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "Try adjusting your search or filters."
               : "Get started by creating your first course."}
           </p>

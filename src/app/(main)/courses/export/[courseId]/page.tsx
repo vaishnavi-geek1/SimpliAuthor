@@ -1,0 +1,485 @@
+"use client";
+
+import { use, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { ArrowLeft, Download, Box, Package, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import {
+    Form,
+    FormControl,
+    FormDescription,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useToast } from "@/hooks/use-toast";
+import { useExportCourse } from "@/hooks/use-scorm";
+import { useCourseDetails } from "@/hooks/use-courses";
+import { ScormVersion } from "@/store/feature/api/scorm";
+import { cn } from "@/lib/utils";
+
+const formSchema = z.object({
+    version: z.enum(["SCORM_1.2", "SCORM_2004"]),
+    packageName: z.string().min(1, "Package name is required"),
+    edition: z.string().optional(),
+    reporting: z.string(),
+    tracking: z.enum(["completion", "quiz"]),
+    completionScore: z.string().optional(),
+    passingScore: z.string().optional(),
+}).superRefine((data, ctx) => {
+    if (data.tracking === "completion") {
+        if (!data.completionScore) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Required",
+                path: ["completionScore"],
+            });
+        } else {
+            const val = Number(data.completionScore);
+            if (isNaN(val) || val < 0 || val > 100) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: "0-100",
+                    path: ["completionScore"],
+                });
+            }
+        }
+    }
+
+    if (data.tracking === "quiz") {
+        if (!data.passingScore) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Required",
+                path: ["passingScore"],
+            });
+        } else {
+            const val = Number(data.passingScore);
+            if (isNaN(val) || val < 0 || val > 100) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: "0-100",
+                    path: ["passingScore"],
+                });
+            }
+        }
+    }
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export default function CourseExportPage({
+    params,
+}: {
+    params: Promise<{ courseId: string }>;
+}) {
+    const { courseId } = use(params);
+    const router = useRouter();
+    const { toast } = useToast();
+    const exportCourseMutation = useExportCourse();
+    const [isExporting, setIsExporting] = useState(false);
+
+    // Default values
+    const form = useForm<FormValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            version: "SCORM_2004",
+            packageName: "New Package",
+            edition: "3rd Edition",
+            reporting: "completed-incomplete",
+            tracking: "completion",
+            completionScore: "100",
+            passingScore: "80",
+        },
+    });
+
+    const { data: courseDetails } = useCourseDetails(courseId);
+
+    useEffect(() => {
+        if (courseDetails?.title) {
+            form.setValue("packageName", courseDetails.title);
+        }
+    }, [courseDetails, form]);
+
+    const hasQuiz = courseDetails?.modules?.some((m: any) =>
+        m.lessons?.some((l: any) =>
+            l.blocks?.some((b: any) => b.type === 'QUIZ')
+        )
+    ) ?? false;
+
+    const onSubmit = async (data: FormValues) => {
+        setIsExporting(true);
+        try {
+            toast({
+                title: "SCORM generating...",
+                description: `Preparing ${data.version === "SCORM_1.2" ? "SCORM 1.2" : "SCORM 2004"
+                    } package.`,
+            });
+
+            // Mapping form data to API payload structure
+            const payload = {
+                courseId,
+                exportType: data.version as ScormVersion,
+                scorm2004Edition: data.edition?.replace(" Edition", ""),
+                reporting: data.reporting.replace("-", "_"),
+                trackingType: data.tracking === "completion" ? "COURSE_COMPLETION" : "QUIZ",
+                packageName: data.packageName,
+                ...(data.tracking === "completion"
+                    ? { completionThreshold: Number(data.completionScore) }
+                    : { passingScore: Number(data.passingScore) }
+                ),
+            };
+
+            const blob = await exportCourseMutation.mutateAsync({
+                courseId,
+                options: payload,
+            });
+
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const filename = `${data.packageName}.zip`;
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+
+            toast({
+                title: "Export Ready",
+                description: "Your SCORM package has been downloaded successfully.",
+            });
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Export Failed",
+                description: error?.message || "Unable to export course.",
+            });
+        } finally {
+            setIsExporting(false);
+        }
+    }
+
+    const selectedVersion = form.watch("version");
+
+    return (
+        <div className="container mx-auto p-6 max-w-5xl">
+            <div className="flex flex-col items-start gap-4 mb-8">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.back()}
+
+                >
+                    <ArrowLeft className="h-6 w-6" /> Back to Courses
+                </Button>
+                <div>
+                    <h1 className="text-3xl font-bold">Export Course</h1>
+                    <p style={{ color: "#64748b" }}>
+                        Export {courseDetails?.title} into your desired format.
+                    </p>
+                </div>
+            </div>
+
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+                        {/* Left Column: Export Type Selection */}
+                        <div className="md:col-span-4 space-y-6">
+                            <h2 className="text-xl font-semibold mb-4">Export Type</h2>
+                            <FormField
+                                control={form.control}
+                                name="version"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                                className="flex flex-col gap-4"
+                                            >
+                                                <FormItem>
+                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                        <Card
+                                                            className={cn(
+                                                                "cursor-pointer transition-all hover:border-primary",
+                                                                field.value === "SCORM_1.2"
+                                                                    ? "border-2 border-primary ring-2 ring-primary/20"
+                                                                    : ""
+                                                            )}
+                                                        >
+                                                            <CardContent className="flex items-center gap-4 p-6">
+                                                                <FormControl>
+                                                                    <RadioGroupItem
+                                                                        value="SCORM_1.2"
+                                                                    />
+                                                                </FormControl>
+                                                                <Box className="w-8 h-8" />
+                                                                <div>
+                                                                    <h3 className="font-semibold text-lg">
+                                                                        SCORM 1.2
+                                                                    </h3>
+                                                                    <p className="text-sm text-muted-foreground mt-1">
+                                                                        Package for older Learning Management Systems.
+                                                                    </p>
+                                                                </div>
+                                                            </CardContent>
+                                                        </Card>
+                                                    </FormLabel>
+                                                </FormItem>
+
+                                                <FormItem>
+                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                        <Card
+                                                            className={cn(
+                                                                "cursor-pointer transition-all hover:border-primary",
+                                                                field.value === "SCORM_2004"
+                                                                    ? "border-2 border-primary ring-2 ring-primary/20"
+                                                                    : ""
+                                                            )}
+                                                        >
+                                                            <CardContent className="flex items-center gap-4 p-6">
+                                                                <FormControl>
+                                                                    <RadioGroupItem
+                                                                        value="SCORM_2004"
+                                                                    />
+                                                                </FormControl>
+                                                                <Package className="w-8 h-8" />
+                                                                <div>
+                                                                    <h3 className="font-semibold text-lg">
+                                                                        SCORM 2004
+                                                                    </h3>
+                                                                    <p className="text-sm text-muted-foreground mt-1">
+                                                                        The latest standard for most modern LMS.
+                                                                    </p>
+                                                                </div>
+                                                            </CardContent>
+                                                        </Card>
+                                                    </FormLabel>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                        {/* Right Column: Configuration Options */}
+                        <div className="md:col-span-8">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Configuration Options</CardTitle>
+                                    <CardDescription>
+                                        Adjust the settings for your selected export format.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-6">
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-2">
+                                            <FormLabel>SCORM Version</FormLabel>
+                                            <Input
+                                                disabled
+                                                value={
+                                                    selectedVersion === "SCORM_1.2" ? "1.2" : "2004"
+                                                }
+                                                className="bg-muted"
+                                            />
+                                        </div>
+                                        <FormField
+                                            control={form.control}
+                                            name="packageName"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Package Name</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="Course Title" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+
+
+                                    {selectedVersion === "SCORM_2004" && (
+                                        <FormField
+                                            control={form.control}
+                                            name="edition"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Edition</FormLabel>
+                                                    <Select
+                                                        onValueChange={field.onChange}
+                                                        defaultValue={field.value}
+                                                    >
+                                                        <FormControl>
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Select edition" />
+                                                            </SelectTrigger>
+                                                        </FormControl>
+                                                        <SelectContent>
+                                                            <SelectItem value="3rd Edition">3rd Edition</SelectItem>
+                                                            <SelectItem value="4th Edition">4th Edition</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    )}
+
+
+                                    <FormField
+                                        control={form.control}
+                                        name="reporting"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Reporting</FormLabel>
+                                                <Select
+                                                    onValueChange={field.onChange}
+                                                    defaultValue={field.value}
+                                                >
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select reporting status" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        <SelectItem value="passed-incomplete">Passed/Incomplete</SelectItem>
+                                                        <SelectItem value="passes-failed">Passed/Failed</SelectItem>
+                                                        <SelectItem value="completed-incomplete">Completed/Incomplete</SelectItem>
+                                                        <SelectItem value="completed-failed">Completed/Failed</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+
+
+                                    <FormField
+                                        control={form.control}
+                                        name="tracking"
+                                        render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>Tracking</FormLabel>
+                                                <FormControl>
+                                                    <RadioGroup
+                                                        onValueChange={field.onChange}
+                                                        defaultValue={field.value}
+                                                        className="flex flex-col space-y-1"
+                                                    >
+                                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                                            <FormControl>
+                                                                <RadioGroupItem value="completion" />
+                                                            </FormControl>
+                                                            <FormLabel className="font-normal flex-1 flex items-center gap-2">
+                                                                Track using course completion
+                                                                <FormField
+                                                                    control={form.control}
+                                                                    name="completionScore"
+                                                                    render={({ field: scoreField }) => (
+                                                                        <Input
+                                                                            {...scoreField}
+                                                                            className="w-16 h-8 text-center"
+                                                                            disabled={field.value !== 'completion'}
+                                                                            onInput={(e) => {
+                                                                                const input = e.target as HTMLInputElement;
+                                                                                input.value = input.value.replace(/\D/g, "");
+                                                                            }}
+                                                                        />
+                                                                    )}
+                                                                />
+                                                                %
+                                                            </FormLabel>
+                                                        </FormItem>
+                                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                                            <FormControl>
+                                                                <RadioGroupItem value="quiz" disabled={!hasQuiz} />
+                                                            </FormControl>
+                                                            <FormLabel className={cn("font-normal flex-1 flex items-center gap-2", !hasQuiz && "text-muted-foreground")}>
+                                                                Track using quiz result
+                                                                <FormField
+                                                                    control={form.control}
+                                                                    name="passingScore"
+                                                                    render={({ field: scoreField }) => (
+                                                                        <div className="flex flex-col relative">
+                                                                            <Input
+                                                                                {...scoreField}
+                                                                                className="w-16 h-8 text-center"
+                                                                                disabled={field.value !== 'quiz'}
+                                                                                maxLength={3}
+                                                                                onInput={(e) => {
+                                                                                    const input = e.target as HTMLInputElement;
+                                                                                    let val = input.value.replace(/\D/g, "");
+                                                                                    if (Number(val) > 100) val = "100";
+                                                                                    input.value = val;
+                                                                                }}
+                                                                            />
+                                                                            <div className="absolute -bottom-5 left-0 w-max">
+                                                                                <FormMessage className="text-[10px]" />
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                />
+                                                                %
+                                                                {!hasQuiz && <span className="text-xs text-muted-foreground ml-2">(Course has no quizzes)</span>}
+                                                            </FormLabel>
+                                                        </FormItem>
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+
+                                </CardContent>
+                                <CardFooter className="flex gap-2 border-t p-6">
+
+                                    <Button type="submit" disabled={isExporting}>
+                                        {isExporting ? (
+                                            <>
+                                                <Download className="mr-2 h-4 w-4 animate-bounce" /> Exporting...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Download className="mr-2 h-4 w-4" /> Start Export
+                                            </>
+                                        )}
+                                    </Button>
+                                    <Button type="button" variant="outline" onClick={() => router.back()}>
+                                        Cancel
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        </div>
+                    </div>
+
+                </form>
+            </Form>
+        </div>
+    );
+}
