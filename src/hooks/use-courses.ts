@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs } from "@/store/feature/api/courses";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, getCourseDetails, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs } from "@/store/feature/api/courses";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -16,6 +16,14 @@ export function useCourseById(id: string | undefined) {
   return useQuery({
     queryKey: [...COURSES_KEY, 'byId', id],
     queryFn: () => id ? getCourseById(id) : Promise.resolve(null),
+    enabled: Boolean(id),
+  });
+}
+
+export function useCourseDetails(id: string | undefined) {
+  return useQuery({
+    queryKey: [...COURSES_KEY, 'details', id],
+    queryFn: () => id ? getCourseDetails(id) : Promise.resolve(null),
     enabled: Boolean(id),
   });
 }
