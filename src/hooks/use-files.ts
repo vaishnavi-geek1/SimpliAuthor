@@ -33,10 +33,10 @@ export function useFilesInfinite(size: number = 10, contentType?: string, filter
     getNextPageParam: (lastPage, allPages) => {
       const currentPage = lastPage.page;
       const totalPages = lastPage.totalPages;
-      
+
       // If we've loaded all pages (0-indexed), return undefined
       if (currentPage >= totalPages - 1) return undefined;
-      
+
       // Otherwise, load the next page
       return currentPage + 1;
     },
@@ -49,7 +49,7 @@ export function useFileInfinite(size: number = 10, contentType?: string, filters
     queryKey: ["files", "infinite", { size, contentType, filters }],
     queryFn: async ({ pageParam = 0 }) => {
       const page = Number(pageParam) || 0;
-      const response = await getFiles(page, size, contentType, filters);
+      const response = await getFiles(page + 1, size, contentType, filters);
 
       const data = response?.data;
       const totalPages = data?.totalPages ?? 0;
@@ -75,7 +75,7 @@ export function useFileInfinite(size: number = 10, contentType?: string, filters
 
 export function useDeleteFile(): UseMutationResult<void, Error, string> {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: (fileId: string) => deleteFile(fileId),
     onSuccess: () => {

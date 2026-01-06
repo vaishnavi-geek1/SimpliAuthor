@@ -62,7 +62,8 @@ export default function ImagesPage() {
         type: fileTypeFilter || 'all',
         uploader: uploaderFilter || 'all',
         tag: debouncedTagFilter || '',
-    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
+        tab: activeTab
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter, activeTab]);
 
     // Active users for uploader dropdown and mapping
     const activeUsersQuery = useActiveUsers();
@@ -78,12 +79,18 @@ export default function ImagesPage() {
         return map;
     }, [activeUsersQuery.data]);
 
-    // Use API-side filtering for all filters
+    const generatedByAI = useMemo(() => {
+        if (activeTab === 'uploaded') return false;
+        if (activeTab === 'ai') return true;
+        return undefined;
+    }, [activeTab]);
+
     const infinite = useFilesInfinite(10, 'image', {
         contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
         uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
         name: debouncedSearchQuery || undefined,
-        tag: debouncedTagFilter.trim() || undefined
+        tag: debouncedTagFilter.trim() || undefined,
+        generatedByAI: generatedByAI
     });
 
     // allImages should be all images from current API page(s), already filtered by the server
@@ -191,8 +198,6 @@ export default function ImagesPage() {
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
-        // In a real implementation, you would call an API to save the new asset
-        // For now, we'll just refetch the data
         refetch();
     };
 
@@ -227,8 +232,9 @@ export default function ImagesPage() {
         }
     }, [view]);
 
-    const uploadedImages = filteredAssets.filter(a => a.source === 'upload' && !a.isAiGenerated);
-    const aiImages = filteredAssets.filter(a => a.isAiGenerated);
+
+    const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
+    const aiImages = filteredAssets;
     const stockImages = filteredAssets.filter(a => a.source === 'stock');
 
     const AssetActions = ({ asset }: { asset: Asset }) => (

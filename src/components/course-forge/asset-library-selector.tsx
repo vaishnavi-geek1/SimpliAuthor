@@ -268,11 +268,13 @@ export function AssetLibrarySelector({
   const [tagFilter, setTagFilter] = useState("");
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
   const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("uploaded");
 
-  // Reset and refetch when filters change
-  useEffect(() => {
-    infinite.refetch();
-  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
+  const generatedByAI = useMemo(() => {
+    if (activeTab === 'uploaded') return false;
+    if (activeTab === 'ai') return true;
+    return undefined;
+  }, [activeTab]);
 
   const contentTypesQuery = useContentTypes(type);
   const uniqueTypes = contentTypesQuery.data?.data || [];
@@ -301,25 +303,33 @@ export function AssetLibrarySelector({
     return Array.from(set);
   }, [activeUsersQuery.data]);
 
-  const infinite = useFileInfinite(10, type, {
+  // Debounce search query
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const filters = useMemo(() => ({
     contentTypeDetail: typeFilter !== "all" ? typeFilter : undefined,
     uploader:
       uploaderFilter !== "all"
         ? uploaderNameToIdMap[uploaderFilter]
         : undefined,
-    name: searchQuery.trim() || undefined,
+    name: debouncedSearchQuery.trim() || undefined,
     tag: tagFilter.trim() || undefined,
-  });
+    generatedByAI: generatedByAI,
+  }), [typeFilter, uploaderFilter, uploaderNameToIdMap, debouncedSearchQuery, tagFilter, generatedByAI]);
+
+  const infinite = useFileInfinite(10, type, filters);
 
   const loading = infinite.isLoading;
 
   const handleSaveGeneratedAsset = (asset: Asset) => {
     infinite.refetch();
   };
-
-  useEffect(() => {
-    infinite.refetch();
-  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
 
   // notify parent when selected asset changes
   useEffect(() => {
@@ -399,8 +409,9 @@ export function AssetLibrarySelector({
     }
   }, [infinite.data, type]);
 
-  const uploadedAssets = useMemo(() => assetsList.filter((a: any) => !a.isAiGenerated), [assetsList]);
-  const aiAssets = useMemo(() => assetsList.filter((a: any) => a.isAiGenerated), [assetsList]);
+  // Filter based on source to be safe, but API already handles the bulk of it
+  const uploadedAssets = useMemo(() => assetsList.filter((a: any) => a.source === 'upload'), [assetsList]);
+  const aiAssets = useMemo(() => assetsList, [assetsList]); // For AI tab, all returned assets are AI
 
   return (
     <div className="flex flex-col h-full min-h-0 pt-2">
@@ -410,7 +421,8 @@ export function AssetLibrarySelector({
       >
         <div className="md:col-span-2 flex flex-col h-full">
           <Tabs
-            defaultValue="uploaded"
+            value={activeTab}
+            onValueChange={setActiveTab}
             className="flex-1 flex flex-col overflow-hidden"
           >
             <div className="flex-shrink-0 mb-4 pr-4 border-b pb-4">
