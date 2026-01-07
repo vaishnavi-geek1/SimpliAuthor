@@ -49,7 +49,7 @@ export default function LoginPage() {
         ? document.cookie.match(/(?:^|; )authToken=([^;]*)/)
         : null;
     const tokenCookie = cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
-    
+
     if (tokenCookie) {
       const params = new URLSearchParams(window.location.search);
       const redirectTo = params.get("redirectTo");
@@ -65,7 +65,7 @@ export default function LoginPage() {
 
       // Use the new comprehensive cookie update function
       updateCookiesFromApiResponse(res, 7);
-      
+
       // Navigate directly to the correct landing page to avoid relying on refresh
       const role = res?.data?.workspaces?.[0]?.role as UserRole;
       const workspaceType = String(res?.data?.workspaces?.[0]?.workspaceType || '').toUpperCase();
@@ -185,7 +185,7 @@ export default function LoginPage() {
         <div className="text-center mt-6 text-white">
           {/* <p className="mb-1">Empowering People to Succeed through Learning</p> */}
           <p className="text-sm">
-            © Copyright 2025 SimpliAuthor |{" "}
+            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}
