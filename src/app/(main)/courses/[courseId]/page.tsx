@@ -51,6 +51,7 @@ import {
   MoreHorizontal,
   Globe,
   Library,
+  CheckCircle2,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -1108,7 +1109,7 @@ export default function CourseDetailPage() {
                           {generatedImages.map((url, idx) => (
                             <div
                               key={idx}
-                              className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url ? 'border-primary' : 'border-transparent'}`}
+                              className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent hover:border-muted-foreground/50'}`}
                               onClick={() => {
                                 setSelectedAiImage(url);
                                 setNewItemProfileImage(url);
@@ -1119,7 +1120,13 @@ export default function CourseDetailPage() {
                                 alt={`Generated ${idx}`}
                                 fill
                                 className="object-cover"
+                                unoptimized
                               />
+                              {selectedAiImage === url && (
+                                <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>

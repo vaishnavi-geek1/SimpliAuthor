@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Trash2,
   Library,
+  CheckCircle2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
@@ -28,7 +29,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { uploadFile } from "@/store/feature/api/files";
+import { uploadFile, generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
+import { Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -98,6 +100,15 @@ export default function BlockEditor({
   >(null);
   const [newAssetVideo, setNewAssetVideo] = useState<string>("");
   const [newAssetVideoId, setNewAssetVideoId] = useState<string>("");
+
+
+  // AI Image Generation State
+  const [aiImagePrompt, setAiImagePrompt] = useState("");
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
+  const [isSavingAiImage, setIsSavingAiImage] = useState(false);
+
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
   useEffect(() => {
@@ -243,7 +254,7 @@ export default function BlockEditor({
       toast({
         title: "AI Preview Ready",
         description: `Your text has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
-          }. Review and accept the changes.`,
+          }. Review and accept the changes.`
       });
     } catch (error) {
       console.error("AI text enhancement failed:", error);
@@ -772,6 +783,115 @@ export default function BlockEditor({
     }
   };
 
+  const handleGenerateAiImage = async () => {
+    if (!aiImagePrompt.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Prompt Required",
+        description: "Please enter a prompt to generate an image.",
+      });
+      return;
+    }
+
+    setIsGeneratingImage(true);
+    setGeneratedImages([]);
+    setSelectedAiImage(null);
+
+    try {
+      const urls = await generateImage({
+        prompt: aiImagePrompt,
+        n: 4,
+        size: "512x512",
+      });
+      setGeneratedImages(urls);
+    } catch (error) {
+      console.error("AI Generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: "Could not generate images. Please try again.",
+      });
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
+  const handleSaveAiImage = async (field: "image" | number | undefined) => {
+    if (!selectedAiImage) return;
+
+    setIsSavingAiImage(true);
+    onUploadingChange?.(true);
+
+    try {
+      const uploaded = await saveAiGeneratedImage(
+        selectedAiImage,
+        aiImagePrompt,
+        {
+          altText: aiImagePrompt,
+          description: `AI generated image: ${aiImagePrompt}`,
+          tag: 'AI'
+        }
+      );
+
+      // Update block with the new persistent file
+      const latest = latestBlockRef.current;
+      let newContent = JSON.parse(JSON.stringify(latest.content || {}));
+
+      // Ensure standard URL format if needed, similar to GenerateImageSheet logic
+      let fullUrl = uploaded.fileUrl;
+      if (uploaded.fileUrl && uploaded.fileUrl.startsWith('/api/')) {
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+        fullUrl = `${baseUrl}${uploaded.fileUrl}`;
+      }
+
+      // Fallback if fullUrl is missing but we have the original imageUrl
+      // But optimally we use the one from server
+      const finalUrl = fullUrl || selectedAiImage;
+
+      if (field === "image") {
+        newContent.image = {
+          ...(newContent.image || {}),
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+      } else if (typeof field === "number") {
+        const images = Array.isArray(newContent.images)
+          ? [...newContent.images]
+          : [];
+        images[field] = {
+          ...(images[field] || {}),
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+        newContent.images = images;
+      } else {
+        // Root level image (e.g. basic image block)
+        newContent = {
+          ...newContent,
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+      }
+
+      onBlockUpdate({ ...latest, content: newContent });
+      toast({
+        title: "Image Saved",
+        description: "AI image saved to library and applied.",
+      });
+
+    } catch (error) {
+      console.error("Failed to save AI image:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the AI image.",
+      });
+    } finally {
+      setIsSavingAiImage(false);
+      onUploadingChange?.(false);
+    }
+  };
+
   const renderImageEditor = (opts: {
     field?: "image" | number;
     alt: string;
@@ -779,7 +899,11 @@ export default function BlockEditor({
   }) => {
     return (
       <div className="space-y-4">
-        <Tabs defaultValue="upload">
+        <Tabs defaultValue="upload" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload">Library</TabsTrigger>
+            <TabsTrigger value="generate">Generate Image</TabsTrigger>
+          </TabsList>
           <TabsContent value="upload" className="pt-2">
             <Button
               type="button"
@@ -800,6 +924,52 @@ export default function BlockEditor({
               Choose from Library
             </Button>
           </TabsContent>
+          <TabsContent value="generate" className="space-y-3 pt-2">
+            <div className="space-y-2">
+              <Label>Prompt</Label>
+              <Textarea
+                placeholder="Describe the image..."
+                value={aiImagePrompt}
+                onChange={(e) => setAiImagePrompt(e.target.value)}
+                rows={2}
+              />
+            </div>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={handleGenerateAiImage}
+              disabled={isGeneratingImage || !aiImagePrompt.trim()}
+            >
+              {isGeneratingImage ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />{generatedImages?.length > 0 ? "Regenerate" : "Generate"} with AI
+                </>
+              )}
+            </Button>
+
+            {generatedImages.length > 0 && (
+              <div className="grid grid-cols-4 gap-2 mt-2">
+                {generatedImages.map((url, idx) => (
+                  <div
+                    key={idx}
+                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${selectedAiImage === url ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent hover:border-muted-foreground/50'}`}
+                    onClick={() => setSelectedAiImage(url)}
+                  >
+                    <img src={url} alt="Generated" className="object-cover w-full h-full" />
+                    {selectedAiImage === url && (
+                      <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
         <div className="space-y-2 pt-4">
           <Label>Alt Text</Label>
@@ -809,6 +979,20 @@ export default function BlockEditor({
             placeholder="Descriptive text for the image"
           />
         </div>
+        {selectedAiImage && <Button
+          className="w-full"
+          onClick={() => handleSaveAiImage(opts.field)}
+          disabled={!selectedAiImage || isSavingAiImage}
+        >
+          {isSavingAiImage ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+            </>
+          ) : (
+            "Save Image"
+          )}
+        </Button>
+        }
       </div>
     );
   };

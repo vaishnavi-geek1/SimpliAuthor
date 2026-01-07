@@ -158,7 +158,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     <div className="space-y-2">
                         <Label>Preview</Label>
                         {generatedImages.length > 0 ? (
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-2 gap-2 p-1">
                                 {generatedImages.map((imgUrl, index) => (
                                     <div
                                         key={index}
@@ -184,7 +184,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                 ))}
                             </div>
                         ) : (
-                            <div className="aspect-video w-full rounded-md border bg-muted flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
+                            <div className="h-64 w-full rounded-md border bg-muted flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
                                 <ImageIcon className="h-10 w-10 mb-2 opacity-50" />
                                 <p className="text-sm">Generated images will appear here</p>
                             </div>
