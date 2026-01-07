@@ -192,6 +192,7 @@ export default function GenerateCourseAiPage() {
 
     const [courseTone, setCourseTone] = useState('');
     const [courseType, setCourseType] = useState('');
+    const [customCourseType, setCustomCourseType] = useState('');
     const [numberOfLessons, setNumberOfLessons] = useState<number | undefined>(undefined);
     const [numberOfQuestions, setNumberOfQuestions] = useState<number | undefined>(undefined);
 
@@ -466,7 +467,7 @@ export default function GenerateCourseAiPage() {
                     ...(numberOfLessons ? { desiredLessons: numberOfLessons } : {}),
                     ...(courseTone ? { tone: courseTone } : {}),
                     ...(courseLanguage ? { language: courseLanguage } : {}),
-                    ...(courseType ? { courseType: courseType } : {}),
+                    ...(courseType ? { courseType: courseType === 'Other' ? customCourseType : courseType } : {}),
                 },
             };
 
@@ -683,7 +684,7 @@ export default function GenerateCourseAiPage() {
                                             placeholder="https://example.com/article"
                                             onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
                                         />
-                                        <Button type="button" variant="outline" onClick={handleAddUrl}>Add URL</Button>
+                                        <Button type="button" variant="outline" onClick={handleAddUrl}><span className='text-label'>Add URL</span></Button>
                                     </div>
                                 </div>
 
@@ -709,7 +710,7 @@ export default function GenerateCourseAiPage() {
                                     </TabsContent>
                                     <TabsContent value="generate">
                                         <div className="space-y-2">
-                                            <Label htmlFor="ai-prompt-input">AI Prompt</Label>
+                                            <Label htmlFor="ai-prompt-input" className='text-label'>AI Prompt</Label>
                                             <Textarea
                                                 id="ai-prompt-input"
                                                 value={aiPrompt}
@@ -776,7 +777,7 @@ export default function GenerateCourseAiPage() {
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="space-y-2">
-                                <Label htmlFor="course-title">Course Title</Label>
+                                <Label htmlFor="course-title" className='text-label'>Course Title</Label>
                                 <Input
                                     id="course-title"
                                     value={courseTitle}
@@ -785,7 +786,7 @@ export default function GenerateCourseAiPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-description">Describe your course</Label>
+                                <Label htmlFor="course-description" className='text-label'>Describe your course</Label>
                                 <Textarea
                                     id="course-description"
                                     value={courseDescription}
@@ -795,7 +796,7 @@ export default function GenerateCourseAiPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-audience">Course Audience</Label>
+                                <Label htmlFor="course-audience" className='text-label'>Course Audience</Label>
                                 <Textarea
                                     id="course-audience"
                                     value={courseAudience}
@@ -805,7 +806,7 @@ export default function GenerateCourseAiPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-goal">Course Goal</Label>
+                                <Label htmlFor="course-goal" className='text-label'>Course Goal</Label>
                                 <Textarea
                                     id="course-goal"
                                     value={courseGoal}
@@ -815,7 +816,7 @@ export default function GenerateCourseAiPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-language">Course Language</Label>
+                                <Label htmlFor="course-language" className='text-label'>Course Language</Label>
                                 <Select value={courseLanguage} onValueChange={setCourseLanguage}>
                                     <SelectTrigger id="course-language">
                                         <SelectValue placeholder="Select course language" />
@@ -832,7 +833,7 @@ export default function GenerateCourseAiPage() {
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-type">Course Type</Label>
+                                <Label htmlFor="course-type" className='text-label'>Course Type</Label>
                                 <Select value={courseType} onValueChange={setCourseType}>
                                     <SelectTrigger id="course-type">
                                         <SelectValue placeholder="Select a type (optional)" />
@@ -843,11 +844,23 @@ export default function GenerateCourseAiPage() {
                                         <SelectItem value="Onboarding">Onboarding</SelectItem>
                                         <SelectItem value="Sales Enablement">Sales Enablement</SelectItem>
                                         <SelectItem value="Customer Education">Customer Education</SelectItem>
+                                        <SelectItem value="Other">Other</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
+                            {courseType === 'Other' && (
+                                <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <Label htmlFor="custom-course-type" className='text-label'>Specify Course Type</Label>
+                                    <Input
+                                        id="custom-course-type"
+                                        value={customCourseType}
+                                        onChange={(e) => setCustomCourseType(e.target.value)}
+                                        placeholder="e.g., Software Engineering Fundamentals"
+                                    />
+                                </div>
+                            )}
                             <div className="space-y-2">
-                                <Label htmlFor="course-tone">Tone &amp; Style Preference</Label>
+                                <Label htmlFor="course-tone" className='text-label'>Tone &amp; Style Preference</Label>
                                 <Select value={courseTone} onValueChange={setCourseTone}>
                                     <SelectTrigger id="course-tone">
                                         <SelectValue placeholder="Select a tone (optional)" />
@@ -863,7 +876,7 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="number-of-lessons">Desired Number of Lessons</Label>
+                                    <Label htmlFor="number-of-lessons" className='text-label'>Desired Number of Lessons</Label>
                                     <Input
                                         id="number-of-lessons"
                                         type="number"
@@ -900,7 +913,7 @@ export default function GenerateCourseAiPage() {
                                     <p className="text-xs text-muted-foreground">Maximum 12 lessons</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="number-of-questions">Questions per Lesson</Label>
+                                    <Label htmlFor="number-of-questions" className='text-label'>Questions per Lesson</Label>
                                     <Input
                                         id="number-of-questions"
                                         type="number"
@@ -935,15 +948,15 @@ export default function GenerateCourseAiPage() {
                             {generatedOutline ? (
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-title">Course Title</Label>
+                                        <Label htmlFor="outline-title" className='text-label'>Course Title</Label>
                                         <Input id="outline-title" value={generatedOutline.title} onChange={(e) => setGeneratedOutline({ ...generatedOutline, title: e.target.value })} className="text-lg font-bold h-auto py-2" />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-description">Course Overview</Label>
+                                        <Label htmlFor="outline-description" className='text-label'>Course Overview</Label>
                                         <Textarea id="outline-description" value={generatedOutline.description} onChange={(e) => setGeneratedOutline({ ...generatedOutline, description: e.target.value })} rows={3} />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-goal">Goals</Label>
+                                        <Label htmlFor="outline-goal" className='text-label'>Goals</Label>
                                         <Textarea id="outline-goal" value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} rows={2} />
                                     </div>
 
@@ -998,14 +1011,14 @@ export default function GenerateCourseAiPage() {
                         <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
                             <CheckCircle className="h-8 w-8 text-green-600" />
                         </div>
-                        <CardTitle>Course Generation Complete!</CardTitle>
-                        <CardDescription>Your new course is ready. You can now edit it or export it.</CardDescription>
+                        <CardTitle>Course Generation Started!</CardTitle>
+                        <CardDescription>Your will receive an email notification when it&apos;s ready.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex justify-center gap-4">
-                        <Button onClick={handleEditCourse} variant="secondary">
+                        {/* <Button onClick={handleEditCourse} variant="secondary">
                             <Edit className="mr-2 h-4 w-4" />
                             View/Edit Course
-                        </Button>
+                        </Button> */}
                         <Button onClick={() => router.push('/courses')}>
                             Go to Courses
                         </Button>
