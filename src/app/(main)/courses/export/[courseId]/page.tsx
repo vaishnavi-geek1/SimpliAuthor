@@ -141,9 +141,9 @@ export default function CourseExportPage({
             const payload = {
                 courseId,
                 exportType: data.version as ScormVersion,
-                scorm2004Edition: data.edition?.replace(" Edition", ""),
+                ...(data.version !== "SCORM_1.2" && { scorm2004Edition: data.edition?.replace(" Edition", "") }),
                 reporting: data.reporting.replace("-", "_"),
-                trackingType: data.tracking === "completion" ? "COURSE_COMPLETION" : "QUIZ",
+                trackingType: data.tracking === "completion" ? "COURSE_COMPLETION" : "QUIZ_RESULT",
                 packageName: data.packageName,
                 ...(data.tracking === "completion"
                     ? { completionThreshold: Number(data.completionScore) }
@@ -196,7 +196,7 @@ export default function CourseExportPage({
                 </Button>
                 <div>
                     <h1 className="text-3xl font-bold">Export Course</h1>
-                    <p style={{ color: "#64748b" }}>
+                    <p className="text-sm" style={{ color: "#64748b" }}>
                         Export {courseDetails?.title} into your desired format.
                     </p>
                 </div>
@@ -237,7 +237,7 @@ export default function CourseExportPage({
                                                                 </FormControl>
                                                                 <Box className="w-8 h-8" />
                                                                 <div>
-                                                                    <h3 className="font-semibold text-lg">
+                                                                    <h3 className="font-semibold text-lg text-black">
                                                                         SCORM 1.2
                                                                     </h3>
                                                                     <p className="text-sm text-muted-foreground mt-1">
@@ -267,7 +267,7 @@ export default function CourseExportPage({
                                                                 </FormControl>
                                                                 <Package className="w-8 h-8" />
                                                                 <div>
-                                                                    <h3 className="font-semibold text-lg">
+                                                                    <h3 className="font-semibold text-lg text-black">
                                                                         SCORM 2004
                                                                     </h3>
                                                                     <p className="text-sm text-muted-foreground mt-1">
@@ -299,7 +299,7 @@ export default function CourseExportPage({
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <FormLabel className="required">SCORM Version</FormLabel>
+                                            <FormLabel className="required text-black">SCORM Version</FormLabel>
                                             <Input
                                                 disabled
                                                 value={
@@ -313,7 +313,7 @@ export default function CourseExportPage({
                                             name="packageName"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="required">Package Name</FormLabel>
+                                                    <FormLabel className="required text-black">Package Name</FormLabel>
                                                     <FormControl>
                                                         <Input placeholder="Enter Package Name" {...field} />
                                                     </FormControl>
@@ -330,7 +330,7 @@ export default function CourseExportPage({
                                             name="edition"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="required">Edition</FormLabel>
+                                                    <FormLabel className="required text-black">Edition</FormLabel>
                                                     <Select
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
@@ -357,7 +357,7 @@ export default function CourseExportPage({
                                         name="reporting"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="required">Reporting</FormLabel>
+                                                <FormLabel className="required text-black">Reporting</FormLabel>
                                                 <Select
                                                     onValueChange={field.onChange}
                                                     defaultValue={field.value}
@@ -369,9 +369,9 @@ export default function CourseExportPage({
                                                     </FormControl>
                                                     <SelectContent>
                                                         <SelectItem value="passed-incomplete">Passed/Incomplete</SelectItem>
-                                                        <SelectItem value="passes-failed">Passed/Failed</SelectItem>
+                                                        {/* <SelectItem value="passes-failed">Passed/Failed</SelectItem> */}
                                                         <SelectItem value="completed-incomplete">Completed/Incomplete</SelectItem>
-                                                        <SelectItem value="completed-failed">Completed/Failed</SelectItem>
+                                                        {/* <SelectItem value="completed-failed">Completed/Failed</SelectItem> */}
                                                     </SelectContent>
                                                 </Select>
                                                 <FormMessage />
@@ -385,7 +385,7 @@ export default function CourseExportPage({
                                         name="tracking"
                                         render={({ field }) => (
                                             <FormItem className="space-y-3">
-                                                <FormLabel>Tracking</FormLabel>
+                                                <FormLabel className="text-black">Tracking</FormLabel>
                                                 <FormControl>
                                                     <RadioGroup
                                                         onValueChange={field.onChange}
@@ -396,7 +396,7 @@ export default function CourseExportPage({
                                                             <FormControl>
                                                                 <RadioGroupItem value="completion" />
                                                             </FormControl>
-                                                            <FormLabel className="font-normal flex-1 flex items-center gap-2">
+                                                            <FormLabel className="font-normal flex-1 flex items-center gap-2 text-black">
                                                                 Track using course completion
                                                                 <FormField
                                                                     control={form.control}
@@ -404,23 +404,30 @@ export default function CourseExportPage({
                                                                     render={({ field: scoreField }) => (
                                                                         <Input
                                                                             {...scoreField}
-                                                                            className="w-16 h-8 text-center"
+                                                                            className="w-16 h-8 text-start"
                                                                             disabled={field.value !== 'completion'}
                                                                             onInput={(e) => {
                                                                                 const input = e.target as HTMLInputElement;
-                                                                                input.value = input.value.replace(/\D/g, "");
+                                                                                let val = input.value.replace(/\D/g, "");
+                                                                                if (Number(val) > 100) val = "100";
+                                                                                input.value = val;
                                                                             }}
                                                                         />
                                                                     )}
                                                                 />
                                                                 %
+                                                                {form.formState.errors.completionScore && (
+                                                                    <span className="text-sm font-medium text-destructive ml-2">
+                                                                        {form.formState.errors.completionScore.message}
+                                                                    </span>
+                                                                )}
                                                             </FormLabel>
                                                         </FormItem>
                                                         <FormItem className="flex items-center space-x-3 space-y-0">
                                                             <FormControl>
                                                                 <RadioGroupItem value="quiz" disabled={!hasQuiz} />
                                                             </FormControl>
-                                                            <FormLabel className={cn("font-normal flex-1 flex items-center gap-2", !hasQuiz && "text-muted-foreground")}>
+                                                            <FormLabel className={cn("font-normal flex-1 flex items-center gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
                                                                 Track using quiz result
                                                                 <FormField
                                                                     control={form.control}
@@ -429,7 +436,7 @@ export default function CourseExportPage({
                                                                         <div className="flex flex-col relative">
                                                                             <Input
                                                                                 {...scoreField}
-                                                                                className="w-16 h-8 text-center"
+                                                                                className="w-16 h-8 text-start"
                                                                                 disabled={field.value !== 'quiz'}
                                                                                 maxLength={3}
                                                                                 onInput={(e) => {
@@ -439,13 +446,15 @@ export default function CourseExportPage({
                                                                                     input.value = val;
                                                                                 }}
                                                                             />
-                                                                            <div className="absolute -bottom-5 left-0 w-max">
-                                                                                <FormMessage className="text-[10px]" />
-                                                                            </div>
                                                                         </div>
                                                                     )}
                                                                 />
                                                                 %
+                                                                {form.formState.errors.passingScore && (
+                                                                    <span className="text-sm font-medium text-destructive ml-2">
+                                                                        {form.formState.errors.passingScore.message}
+                                                                    </span>
+                                                                )}
                                                                 {!hasQuiz && <span className="text-xs text-muted-foreground ml-2">(Course has no quizzes)</span>}
                                                             </FormLabel>
                                                         </FormItem>
