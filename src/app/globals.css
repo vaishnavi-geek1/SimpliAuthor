@@ -226,3 +226,7 @@ body{
 .video_controls_custom::-webkit-media-controls-overflow-button {
   display: none !important;
 }
+
+.text-label{
+  color: var(--txt-black)!important;
+}
