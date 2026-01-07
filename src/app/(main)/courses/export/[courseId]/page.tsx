@@ -316,7 +316,7 @@ export default function CourseExportPage({
                                                 <FormItem>
                                                     <FormLabel className="required text-black">Package Name</FormLabel>
                                                     <FormControl>
-                                                        <Input placeholder="Enter Package Name" {...field} />
+                                                        <Input className="text-black" placeholder="Enter Package Name" {...field} />
                                                     </FormControl>
                                                     <FormMessage />
                                                 </FormItem>
@@ -337,7 +337,7 @@ export default function CourseExportPage({
                                                         defaultValue={field.value}
                                                     >
                                                         <FormControl>
-                                                            <SelectTrigger>
+                                                            <SelectTrigger className="text-black">
                                                                 <SelectValue placeholder="Select edition" />
                                                             </SelectTrigger>
                                                         </FormControl>
@@ -364,7 +364,7 @@ export default function CourseExportPage({
                                                     defaultValue={field.value}
                                                 >
                                                     <FormControl>
-                                                        <SelectTrigger>
+                                                        <SelectTrigger className="text-black">
                                                             <SelectValue placeholder="Select reporting status" />
                                                         </SelectTrigger>
                                                     </FormControl>
