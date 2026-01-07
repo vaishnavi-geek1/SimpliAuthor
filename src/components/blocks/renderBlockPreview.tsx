@@ -149,14 +149,14 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </div>
           )}
           {(block as any)?.content?.url ? (
-            <video src={(block as any).content.url}  
-             controls
+            <video src={(block as any).content.url}
+              controls
               playsInline
               disablePictureInPicture
               controlsList="nodownload nofullscreen noremoteplayback"
               className="w-full h-full object-cover video_controls_custom" />
           ) : (
-            <video src={defaultVideoAsset}  controls
+            <video src={defaultVideoAsset} controls
               playsInline
               disablePictureInPicture
               controlsList="nodownload nofullscreen noremoteplayback"
@@ -195,23 +195,35 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "summary": {
-      const summaryText =
+      const textContent =
         typeof block.content === "string"
           ? block.content
           : block.content?.summary || "";
+      const safeHtml = DOMPurify.sanitize(textContent);
       return (
-        <p
-          className="text-sm text-muted-foreground italic break-words overflow-hidden"
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: "vertical",
-          }}
-        >
-          {summaryText}
-        </p>
+        <div
+          className="prose prose-sm max-w-none italic text-muted-foreground break-words overflow-hidden"
+          dangerouslySetInnerHTML={{ __html: safeHtml }}
+        />
       );
     }
+    //   const summaryText =
+    //     typeof block.content === "string"
+    //       ? block.content
+    //       : block.content?.summary || "";
+    //   return (
+    //     <p
+    //       className="text-sm text-muted-foreground italic break-words overflow-hidden"
+    //       style={{
+    //         display: "-webkit-box",
+    //         WebkitLineClamp: 3,
+    //         WebkitBoxOrient: "vertical",
+    //       }}
+    //     >
+    //       {summaryText}
+    //     </p>
+    //   );
+    // }
 
     // Generic layouts
     case "two-column-text": {
