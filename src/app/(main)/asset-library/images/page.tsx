@@ -14,7 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 
 // Import the shared components and types
-import { ImageDetailsSlider, UploadImageSheet } from '../components';
+import { ImageDetailsSlider, UploadImageSheet, GenerateImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
 import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/hooks/use-files';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,6 +28,7 @@ export default function ImagesPage() {
     const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+    const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
     const [view, setView] = useState<ViewType>(() => {
         if (typeof window !== 'undefined') {
             const saved = window.localStorage.getItem('asset_images_view');
@@ -61,7 +62,8 @@ export default function ImagesPage() {
         type: fileTypeFilter || 'all',
         uploader: uploaderFilter || 'all',
         tag: debouncedTagFilter || '',
-    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
+        tab: activeTab
+    }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter, activeTab]);
 
     // Active users for uploader dropdown and mapping
     const activeUsersQuery = useActiveUsers();
@@ -77,14 +79,20 @@ export default function ImagesPage() {
         return map;
     }, [activeUsersQuery.data]);
 
-    // Use API-side filtering for all filters
+    const generatedByAI = useMemo(() => {
+        if (activeTab === 'uploaded') return false;
+        if (activeTab === 'ai') return true;
+        return undefined;
+    }, [activeTab]);
+
     const infinite = useFilesInfinite(10, 'image', {
         contentTypeDetail: fileTypeFilter !== 'all' ? fileTypeFilter : undefined,
         uploader: uploaderFilter !== 'all' ? (uploaderNameToIdMap[uploaderFilter] || uploaderFilter) : undefined,
         name: debouncedSearchQuery || undefined,
-        tag: debouncedTagFilter.trim() || undefined
+        tag: debouncedTagFilter.trim() || undefined,
+        generatedByAI: generatedByAI
     });
-    
+
     // allImages should be all images from current API page(s), already filtered by the server
     const allImages = useMemo(() => {
         const allFiles = infinite.data?.pages.flatMap(page => page.items) || [];
@@ -112,7 +120,7 @@ export default function ImagesPage() {
         const name = (asset.name || '').toLowerCase();
         return type.includes('svg') || name.endsWith('.svg');
     };
-    
+
     // Extract unique uploaders from active users for dropdown
     const uniqueUploaders = useMemo(() => {
         const users = activeUsersQuery.data?.data || [];
@@ -129,7 +137,7 @@ export default function ImagesPage() {
     // Proactively refetch when filters/search change to clear old pages from cache view
     useEffect(() => {
         infinite.refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [listResetKey]);
 
     // Loader (infinite.isLoading) only shows for page API fetches, not for filters/search.
@@ -146,7 +154,7 @@ export default function ImagesPage() {
         // Ensure absolute URL when API returns a relative fileUrl
         let url = d.fileUrl || asset.url;
         if (url && url.startsWith('/')) {
-            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
             url = `${baseUrl}${url}`;
         }
         return {
@@ -190,14 +198,12 @@ export default function ImagesPage() {
     };
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
-        // In a real implementation, you would call an API to save the new asset
-        // For now, we'll just refetch the data
         refetch();
     };
 
     const handleDeleteAsset = async () => {
         if (!assetToDelete) return;
-        
+
         try {
             await deleteFileMutation.mutateAsync(assetToDelete.id);
             toast({
@@ -226,7 +232,9 @@ export default function ImagesPage() {
         }
     }, [view]);
 
+
     const uploadedImages = filteredAssets.filter(a => a.source === 'upload');
+    const aiImages = filteredAssets;
     const stockImages = filteredAssets.filter(a => a.source === 'stock');
 
     const AssetActions = ({ asset }: { asset: Asset }) => (
@@ -240,7 +248,7 @@ export default function ImagesPage() {
                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleAssetClick(asset); }}>
                     View Details
                 </DropdownMenuItem>
-                <DropdownMenuItem 
+                <DropdownMenuItem
                     className="text-destructive focus:text-destructive"
                     onClick={(e) => {
                         e.stopPropagation();
@@ -269,9 +277,9 @@ export default function ImagesPage() {
                                 <Database className="h-4 w-4 mr-2" />
                                 Stock Images (Coming soon)
                             </TabsTrigger>
-                            <TabsTrigger value="ai" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                            <TabsTrigger value="ai" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Wand2 className="h-4 w-4 mr-2" />
-                                AI Generated (Coming soon)
+                                AI Generated
                             </TabsTrigger>
                         </TabsList>
                     </div>
@@ -287,7 +295,7 @@ export default function ImagesPage() {
                                         <UploadCloud className="mr-2 h-4 w-4" />
                                         Upload Image
                                     </Button>
-                                    
+
                                     <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                                         <Button
                                             variant={view === 'grid' ? 'secondary' : 'ghost'}
@@ -308,13 +316,13 @@ export default function ImagesPage() {
                                     </div>
                                 </div>
                             </div>
-                           
-                            
+
+
                             {/* Filters */}
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                                 <div className="w-full relative">
-                                    <Input 
-                                        placeholder="Search by name..." 
+                                    <Input
+                                        placeholder="Search by name..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -344,8 +352,8 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <div className="w-full relative">
-                                    <Input 
-                                        placeholder="Filter by tag..." 
+                                    <Input
+                                        placeholder="Filter by tag..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -354,7 +362,7 @@ export default function ImagesPage() {
                                 </div>
                             </div>
                         </div>
-                        
+
                         {view === 'table' ? (
                             <div className="px-8 pb-8">
                                 <div className="overflow-x-auto min-h-[200px]">
@@ -370,8 +378,8 @@ export default function ImagesPage() {
                                         </TableHeader>
                                         <TableBody>
                                             {infinite.isLoading || infinite.isFetching ? (
-                                                Array.from({length: 10}).map((_, i) => (
-                                                    <TableRow key={`skel-img-${i}`}>  
+                                                Array.from({ length: 10 }).map((_, i) => (
+                                                    <TableRow key={`skel-img-${i}`}>
                                                         <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
                                                         <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
@@ -415,12 +423,12 @@ export default function ImagesPage() {
                         ) : (
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
                                 {(infinite.isLoading || infinite.isFetching)
-                                    ? Array.from({length: 10}).map((_, i) => (
+                                    ? Array.from({ length: 10 }).map((_, i) => (
                                         <div key={`skel-card-${i}`} className="flex flex-col items-center">
                                             <Skeleton className="w-full aspect-video rounded-lg mb-2" />
                                             <Skeleton className="h-4 w-32 rounded" />
                                         </div>
-                                      ))
+                                    ))
                                     : uploadedImages.length === 0 && !infinite.hasNextPage ? (
                                         <div className="col-span-full text-center text-muted-foreground py-8">
                                             <p>No uploaded images found matching your search.</p>
@@ -431,7 +439,7 @@ export default function ImagesPage() {
                                                 {isSvgAsset(asset) ? (
                                                     <img src={asset.url} alt={asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" />
                                                 ) : (
-                                                    <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill"  />
+                                                    <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill" />
                                                 )}
                                                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
@@ -439,11 +447,11 @@ export default function ImagesPage() {
                                             </div>
                                             <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
                                         </div>
-                                      ))
+                                    ))
                                 }
                             </div>
                         )}
-                        
+
                         {/* Show Load more only when the server indicates more pages exist */}
                         {infinite.hasNextPage && uploadedImages.length > 0 && (
                             <div className="flex justify-center  mb-2">
@@ -457,17 +465,17 @@ export default function ImagesPage() {
                             </div>
                         )}
                     </TabsContent>
-                    
+
                     <TabsContent value="stock" className="mt-0">
                         <div className="px-8 pb-6">
                             <h2 className="text-xl font-semibold mb-2">Stock Images</h2>
                             <p className="text-sm text-muted-foreground mb-4">High-quality images from our stock library.</p>
-                            
+
                             {/* Filters */}
                             <div className="flex items-center gap-2">
                                 <div className="w-full max-w-xs relative">
-                                    <Input 
-                                        placeholder="Search by name..." 
+                                    <Input
+                                        placeholder="Search by name..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -497,8 +505,8 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <div className="w-full max-w-xs relative">
-                                    <Input 
-                                        placeholder="Filter by tag..." 
+                                    <Input
+                                        placeholder="Filter by tag..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -507,7 +515,7 @@ export default function ImagesPage() {
                                 </div>
                             </div>
                         </div>
-                        
+
                         {view === 'table' ? (
                             <Table>
                                 <TableHeader>
@@ -556,7 +564,7 @@ export default function ImagesPage() {
                             </div>
                         )}
                     </TabsContent>
-                    
+
                     <TabsContent value="ai" className="mt-0">
                         <div className="px-8 pb-6">
                             <div className="flex justify-between items-center mb-6">
@@ -565,11 +573,11 @@ export default function ImagesPage() {
                                     <p className="text-sm text-muted-foreground">Images created using AI generation tools.</p>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <Button disabled>
+                                    <Button onClick={() => setIsGenerateSheetOpen(true)}>
                                         <Wand2 className="mr-2 h-4 w-4" />
-                                        Generate Image (Coming Soon)
+                                        Generate Image
                                     </Button>
-                                    
+
                                     <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                                         <Button
                                             variant={view === 'grid' ? 'secondary' : 'ghost'}
@@ -590,12 +598,12 @@ export default function ImagesPage() {
                                     </div>
                                 </div>
                             </div>
-                            
+
                             {/* Filters */}
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-full max-w-sm relative">
-                                    <Input 
-                                        placeholder="Search by name..." 
+                                    <Input
+                                        placeholder="Search by name..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -625,8 +633,8 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <div className="w-full max-w-sm relative">
-                                    <Input 
-                                        placeholder="Filter by tag..." 
+                                    <Input
+                                        placeholder="Filter by tag..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -635,30 +643,127 @@ export default function ImagesPage() {
                                 </div>
                             </div>
                         </div>
-                        
-                        <div className="text-center py-12 text-muted-foreground">
-                            <Wand2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                            <h3 className="text-lg font-medium mb-2">AI Generation Coming Soon</h3>
-                            <p className="text-sm">AI-powered image generation will be available in a future update.</p>
-                        </div>
+
+                        {view === 'table' ? (
+                            <div className="px-8 pb-8">
+                                <div className="overflow-x-auto min-h-[200px]">
+                                    <Table key="ai-table" className="w-full">
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead className="w-20">Thumbnail</TableHead>
+                                                <TableHead className="flex-1">File Name</TableHead>
+                                                <TableHead className="w-32">Upload Date</TableHead>
+                                                <TableHead className="w-32">Uploaded By</TableHead>
+                                                <TableHead className="text-right w-16">Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {infinite.isLoading || infinite.isFetching ? (
+                                                Array.from({ length: 10 }).map((_, i) => (
+                                                    <TableRow key={`skel-ai-${i}`}>
+                                                        <TableCell><Skeleton className="w-12 h-12 rounded-md" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-32 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-24 rounded" /></TableCell>
+                                                        <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                                    </TableRow>
+                                                ))
+                                            ) : (
+                                                aiImages.length === 0 && !infinite.hasNextPage ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={5}>
+                                                            <div className="flex justify-center text-center text-muted-foreground py-8">
+                                                                <p>No AI generated images found matching your search.</p>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ) : aiImages.map(asset => (
+                                                    <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
+                                                        <TableCell>
+                                                            <div className="relative w-12 h-12 rounded-md overflow-hidden">
+                                                                <Image src={asset.url} alt={asset.name} fill className="object-cover" />
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell className="font-medium">
+                                                            <div className="truncate max-w-[300px]" title={asset.name}>{asset.name}</div>
+                                                            {asset.promptText && <div className="text-xs text-muted-foreground truncate max-w-[300px]" title={asset.promptText}>{asset.promptText}</div>}
+                                                        </TableCell>
+                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="text-right">
+                                                            <AssetActions asset={asset} />
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))
+                                            )}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 px-8 pb-8">
+                                {(infinite.isLoading || infinite.isFetching)
+                                    ? Array.from({ length: 10 }).map((_, i) => (
+                                        <div key={`skel-card-ai-${i}`} className="flex flex-col items-center">
+                                            <Skeleton className="w-full aspect-video rounded-lg mb-2" />
+                                            <Skeleton className="h-4 w-32 rounded" />
+                                        </div>
+                                    ))
+                                    : aiImages.length === 0 && !infinite.hasNextPage ? (
+                                        <div className="col-span-full text-center text-muted-foreground py-8">
+                                            <p>No AI generated images found matching your search.</p>
+                                        </div>
+                                    ) : aiImages.map(asset => (
+                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                            <div className="relative aspect-video rounded-lg overflow-hidden border">
+                                                <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
+                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <AssetActions asset={asset} />
+                                                </div>
+                                            </div>
+                                            <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
+                                            {asset.promptText && <p className="text-xs text-muted-foreground truncate" title={asset.promptText}>{asset.promptText}</p>}
+                                        </div>
+                                    ))
+                                }
+                            </div>
+                        )}
+
+                        {/* Show Load more only when the server indicates more pages exist */}
+                        {infinite.hasNextPage && aiImages.length > 0 && (
+                            <div className="flex justify-center mb-8">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => infinite.fetchNextPage()}
+                                    disabled={infinite.isFetchingNextPage}
+                                >
+                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                </Button>
+                            </div>
+                        )}
                     </TabsContent>
-                    
+
                 </Tabs>
             </div>
-            
+
             {/* Modals */}
-            <ImageDetailsSlider 
-                asset={selectedAsset} 
-                open={isImageSliderOpen} 
-                onOpenChange={setIsImageSliderOpen} 
+            <ImageDetailsSlider
+                asset={selectedAsset}
+                open={isImageSliderOpen}
+                onOpenChange={setIsImageSliderOpen}
                 onSave={handleSaveAsset}
             />
-            <UploadImageSheet 
+            <UploadImageSheet
                 open={isUploadImageSheetOpen}
                 onOpenChange={setIsUploadImageSheetOpen}
                 onSave={handleSaveGeneratedAsset}
             />
-            
+            <GenerateImageSheet
+                open={isGenerateSheetOpen}
+                onOpenChange={setIsGenerateSheetOpen}
+                onSave={handleSaveGeneratedAsset}
+            />
+
             {/* Delete Confirmation Dialog */}
             <AlertDialog open={!!assetToDelete} onOpenChange={() => {
                 setAssetToDelete(null);

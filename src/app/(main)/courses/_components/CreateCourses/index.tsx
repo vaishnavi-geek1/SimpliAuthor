@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 
 const MAX_TITLE_LENGTH = 255;
 const MAX_DESC_LENGTH = 2000;
@@ -61,7 +62,7 @@ const createCourseSchema = z.object({
       `Description cannot exceed ${MAX_DESC_LENGTH} characters.`
     ),
   templateId: z.string().optional(),
-  
+
 });
 
 type CreateCourseForm = z.infer<typeof createCourseSchema>;
@@ -86,6 +87,9 @@ export default function CreateCourses({
   >(undefined);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("upload");
   const { toast } = useToast();
   const createCourseMultipartMutation = useCreateCourseMultipart();
   const createCourseFromTemplateMutation =
@@ -143,21 +147,83 @@ export default function CreateCourses({
   // };
 
   // Placeholder for AI image generation
+  // AI image generation
   const handleGenerateImage = async () => {
-    toast({
-      variant: "destructive",
-      title: "Coming soon",
-      description: "AI image generation is not yet implemented.",
-    });
+    if (!aiImagePrompt.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Prompt Required",
+        description: "Please enter a prompt to generate an image.",
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    setGeneratedImages([]);
+    setSelectedAiImage(null);
+
+    try {
+      const urls = await generateImage({
+        prompt: aiImagePrompt,
+        n: 4,
+        size: "512x512",
+      });
+      setGeneratedImages(urls);
+      // Select the first one by default
+      if (urls.length > 0) {
+        setSelectedAiImage(urls[0]);
+        setNewCourseProfileImage(urls[0]); // Show in preview
+      }
+    } catch (error) {
+      console.error("AI Generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: "Could not generate images. Please try again.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const onSubmit = async (data: CreateCourseForm) => {
     try {
+      let finalProfileImageId = newCourseAssetId || " ";
+
+      // If on Generate tab and has selected AI image, upload it first
+      if (activeTab === "generate" && selectedAiImage) {
+        try {
+          const uploadedFile = await saveAiGeneratedImage(
+            selectedAiImage,
+            aiImagePrompt,
+            {
+              altText: aiImagePrompt,
+              description: `AI generated image for course: ${data.title}`,
+              tag: 'AI'
+            }
+          );
+          if (uploadedFile?.fileId) {
+            finalProfileImageId = uploadedFile.fileId;
+          } else if ((uploadedFile as any)?.id) {
+            finalProfileImageId = (uploadedFile as any).id;
+          }
+
+        } catch (uploadError) {
+          console.error("Failed to save AI image:", uploadError);
+          toast({
+            variant: "destructive",
+            title: "Image Save Failed",
+            description: "Failed to save the AI generated image. Proceeding without it.",
+          });
+          return;
+        }
+      }
+
       const basePayload = {
         title: data.title,
         description: data.description,
         language: "en",
-        profileImageFile: newCourseAssetId || " ",
+        profileImageFile: finalProfileImageId,
         // ...(profileImageFileRef.current ? { profileImageFile: profileImageFileRef.current } : {}),
       };
 
@@ -188,6 +254,9 @@ export default function CreateCourses({
       onOpenChange(false);
       reset();
       setNewCourseProfileImage(undefined);
+      setGeneratedImages([]);
+      setSelectedAiImage(null);
+      setAiImagePrompt("");
     } catch (err: any) {
       // Try to parse error message from API error
       let errorMsg = "Unable to create course.";
@@ -219,6 +288,10 @@ export default function CreateCourses({
   useEffect(() => {
     if (newCourseAssetURL) {
       setNewCourseProfileImage(newCourseAssetURL);
+      if (activeTab === 'generate') {
+        // If we were generating but user picked from library, switch back
+        setActiveTab('upload');
+      }
     }
   }, [newCourseAssetURL, newCourseAssetId]);
 
@@ -242,11 +315,10 @@ export default function CreateCourses({
             <Label htmlFor="course-title" className="required">
               Title
               <span
-                className={`float-right text-sm ${
-                  title?.length > MAX_TITLE_LENGTH
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-                }`}
+                className={`float-right text-sm ${title?.length > MAX_TITLE_LENGTH
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+                  }`}
               >
                 {title?.length || 0} / {MAX_TITLE_LENGTH}
               </span>
@@ -267,11 +339,10 @@ export default function CreateCourses({
             <Label htmlFor="course-description" className="required">
               Description
               <span
-                className={`float-right text-sm ${
-                  description?.length > MAX_DESC_LENGTH
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-                }`}
+                className={`float-right text-sm ${description?.length > MAX_DESC_LENGTH
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+                  }`}
               >
                 {description?.length || 0} / {MAX_DESC_LENGTH}
               </span>
@@ -329,53 +400,68 @@ export default function CreateCourses({
                   <ImageIcon className="w-8 h-8 text-muted-foreground" />
                 )}
               </div>
-              <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TooltipProvider>
+              <div className="flex-1">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="upload">Library</TabsTrigger>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="cursor-not-allowed w-full block">
-                          <TabsTrigger disabled value="generate">
-                            Generate (Coming soon)
-                          </TabsTrigger>
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Coming soon</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </TabsList>
-                <TabsContent value="upload" className="pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => setIsAssetLibraryOpen?.(true)}
-                  >
-                    <Library className="mr-2 h-4 w-4" />
-                    Choose from Library
-                  </Button>
-                </TabsContent>
-                <TabsContent value="generate" className="pt-2 space-y-2">
-                  <Input
-                    value={aiImagePrompt}
-                    onChange={(e) => setAiImagePrompt(e.target.value)}
-                    placeholder="e.g., a simple logo for a marketing course"
-                    disabled
-                  />
-                  <Button
-                    type="button"
-                    onClick={handleGenerateImage}
-                    disabled
-                    className="w-full"
-                  >
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    {isGenerating ? "Generating..." : "Generate with AI"}
-                  </Button>
-                </TabsContent>
-              </Tabs>
+                    <TabsTrigger value="generate">
+                      Generate Image
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="upload" className="pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setIsAssetLibraryOpen?.(true)}
+                    >
+                      <Library className="mr-2 h-4 w-4" />
+                      Choose from Library
+                    </Button>
+                  </TabsContent>
+                  <TabsContent value="generate" className="pt-2 space-y-2">
+                    <div className="flex gap-2">
+                      <Input
+                        value={aiImagePrompt}
+                        onChange={(e) => setAiImagePrompt(e.target.value)}
+                        placeholder="e.g., a simple logo for a marketing course"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={handleGenerateImage}
+                      disabled={isGenerating || !aiImagePrompt.trim()}
+                      className="w-full"
+                    >
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      {isGenerating ? "Generating..." : selectedAiImage ? "Regenerate with AI" : "Generate with AI"}
+                    </Button>
+                  </TabsContent>
+                </Tabs>
+
+                {/* Generated Images Grid */}
+                {activeTab === 'generate' && generatedImages.length > 0 && (
+                  <div className="grid grid-cols-4 gap-2 mt-2">
+                    {generatedImages.map((url, idx) => (
+                      <div
+                        key={idx}
+                        className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url ? 'border-primary' : 'border-transparent'}`}
+                        onClick={() => {
+                          setSelectedAiImage(url);
+                          setNewCourseProfileImage(url);
+                        }}
+                      >
+                        <Image
+                          src={url}
+                          alt={`Generated ${idx}`}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div className="flex justify-end space-x-2 pt-4">
@@ -398,8 +484,8 @@ export default function CreateCourses({
               }
             >
               {createCourseMultipartMutation.isPending ||
-              createCourseFromTemplateMutation.isPending ||
-              isSubmitting ? (
+                createCourseFromTemplateMutation.isPending ||
+                isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin h-4 w-4 mr-2" />
                   Creating...

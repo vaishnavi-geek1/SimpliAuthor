@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { convertToScorm, type ScormVersion, exportCourse, type ExportType } from "@/store/feature/api/scorm";
+import { convertToScorm, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
 
 export function useScormConvert() {
   return useMutation({
@@ -15,8 +15,8 @@ export function useScormConvert() {
 export function useExportCourse() {
   return useMutation({
     mutationKey: ["scorm", "exportCourse"],
-    mutationFn: async ({ courseId, exportType }: { courseId: string; exportType: ExportType }) => {
-      return await exportCourse(courseId, exportType);
+    mutationFn: async ({ courseId, options }: { courseId: string; options: ExportOptions }) => {
+      return await exportCourse(courseId, options);
     },
   });
 }

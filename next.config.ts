@@ -22,12 +22,16 @@ const nextConfig: NextConfig = {
         hostname: "simplicourseapi.ourdemoapps.com",
       },
       {
+        protocol: "https",
+        hostname: "oaidalleapiprodscus.blob.core.windows.net",
+      },
+      {
         protocol: 'https',
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
       },
-       {
+      {
         protocol: 'https',
         hostname: 'images.unsplash.com',
         port: '',
