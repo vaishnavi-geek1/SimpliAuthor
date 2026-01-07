@@ -487,10 +487,6 @@ export default function CoursesPage() {
             <CardHeader className="p-0 border-r-10 border-l-10 border-t-10 border-b-0 border-transparent rounded-t-lg overflow-hidden">
               <div className="relative aspect-[16/9] w-full bg-muted">
                 {course.generatedByAI && (
-                  // <Badge className="absolute top-2 left-2 z-10 bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 gap-1 hover:from-purple-600 hover:to-pink-600">
-                  //   <Sparkles className="w-3 h-3" />
-                  //   AI Generated
-                  // </Badge>
                   <div className="absolute top-2 left-2 z-10">
                     <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-none">
                       <Wand2 className="mr-1.5 h-3.5 w-3.5" />
@@ -593,7 +589,15 @@ export default function CoursesPage() {
               className="font-medium cursor-pointer"
               onClick={() => navigateToCourse(course.id)}
             >
-              {course.title}
+              <div className="flex items-center gap-2">
+                <span>{course.title}</span>
+                {course.generatedByAI && (
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-none text-[10px] py-0 px-2 h-5 flex items-center gap-1 shrink-0">
+                    <Wand2 className="h-3 w-3" />
+                    AI Generated
+                  </Badge>
+                )}
+              </div>
             </TableCell>
             <TableCell
               className="hidden lg:table-cell max-w-sm truncate cursor-pointer"

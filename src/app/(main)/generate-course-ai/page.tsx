@@ -37,6 +37,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 
 
 type ContentSource =
@@ -845,12 +846,23 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-goal" className='text-label'>Course Goal</Label>
-                                <Textarea
-                                    id="course-goal"
+                                <TinyMCEEditor
+                                    tinymceScriptSrc="/tinymce/tinymce.min.js"
                                     value={courseGoal}
-                                    onChange={(e) => setCourseGoal(e.target.value)}
-                                    placeholder="e.g., By the end of this course, learners should be able to create a project plan."
-                                    rows={2}
+                                    onEditorChange={(content) => setCourseGoal(content)}
+                                    init={{
+                                        license_key: "gpl",
+                                        height: 300,
+                                        max_height: 300,
+                                        menubar: false,
+                                        statusbar: false,
+                                        branding: false,
+                                        plugins: ["lists"],
+                                        toolbar: "bullist numlist",
+                                        placeholder: "New text block. Edit this content.",
+                                        content_style:
+                                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                    }}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -995,7 +1007,21 @@ export default function GenerateCourseAiPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="outline-goal" className='text-label'>Goals</Label>
-                                        <Textarea id="outline-goal" value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} rows={2} />
+                                        <TinyMCEEditor
+                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                            value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} init={{
+                                                license_key: "gpl",
+                                                height: 300,
+                                                max_height: 300,
+                                                menubar: false,
+                                                statusbar: false,
+                                                branding: false,
+                                                plugins: ["lists"],
+                                                toolbar: "bullist numlist",
+                                                placeholder: "New text block. Edit this content.",
+                                                content_style:
+                                                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                            }} />
                                     </div>
 
                                     <h4 className="font-semibold pt-4">Lessons</h4>
