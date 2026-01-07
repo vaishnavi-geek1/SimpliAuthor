@@ -158,7 +158,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     <div className="space-y-2">
                         <Label>Preview</Label>
                         {generatedImages.length > 0 ? (
-                            <div className="grid grid-cols-2 gap-2 p-1">
+                            <div className="grid grid-cols-4 gap-2 p-1">
                                 {generatedImages.map((imgUrl, index) => (
                                     <div
                                         key={index}
