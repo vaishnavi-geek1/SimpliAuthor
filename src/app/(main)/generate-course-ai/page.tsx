@@ -202,6 +202,7 @@ export default function GenerateCourseAiPage() {
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
 
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
+    const [isDraggingFile, setIsDraggingFile] = useState(false);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -217,8 +218,7 @@ export default function GenerateCourseAiPage() {
     const router = useRouter();
 
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files || []);
+    const addFiles = (files: File[]) => {
         if (files.length === 0) return;
 
         // Validate counts
@@ -261,6 +261,37 @@ export default function GenerateCourseAiPage() {
         if (files.length > 0 && !courseTitle) {
             setCourseTitle(files[0].name.replace(/\.[^/.]+$/, ""));
         }
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        addFiles(files);
+    };
+
+    const handleDragOver = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingFile(true);
+    };
+
+    const handleDragEnter = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingFile(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingFile(false);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingFile(false);
+        const files = Array.from(e.dataTransfer.files);
+        addFiles(files);
     };
 
     const handleRemoveSource = (index: number) => {
@@ -657,10 +688,17 @@ export default function GenerateCourseAiPage() {
                             </CardHeader>
                             <CardContent className="space-y-6">
                                 <div
-                                    className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                                    className={cn(
+                                        "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
+                                        isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
+                                    )}
                                     onClick={() => fileInputRef.current?.click()}
+                                    onDragOver={handleDragOver}
+                                    onDragEnter={handleDragEnter}
+                                    onDragLeave={handleDragLeave}
+                                    onDrop={handleDrop}
                                 >
-                                    <UploadCloud className="h-10 w-10 text-muted-foreground" />
+                                    <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                     <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                     <p className="text-xs text-muted-foreground">PDF, DOCX, or PPTX files</p>
                                     <Input
