@@ -105,7 +105,7 @@ export default function CourseExportPage({
         resolver: zodResolver(formSchema),
         defaultValues: {
             version: "SCORM_2004",
-            packageName: "New Package",
+            packageName: "",
             edition: "3rd Edition",
             reporting: "completed-incomplete",
             tracking: "completion",
@@ -299,7 +299,7 @@ export default function CourseExportPage({
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <FormLabel>SCORM Version</FormLabel>
+                                            <FormLabel className="required">SCORM Version</FormLabel>
                                             <Input
                                                 disabled
                                                 value={
@@ -313,9 +313,9 @@ export default function CourseExportPage({
                                             name="packageName"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Package Name</FormLabel>
+                                                    <FormLabel className="required">Package Name</FormLabel>
                                                     <FormControl>
-                                                        <Input placeholder="Course Title" {...field} />
+                                                        <Input placeholder="Enter Package Name" {...field} />
                                                     </FormControl>
                                                     <FormMessage />
                                                 </FormItem>
@@ -330,7 +330,7 @@ export default function CourseExportPage({
                                             name="edition"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel>Edition</FormLabel>
+                                                    <FormLabel className="required">Edition</FormLabel>
                                                     <Select
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
@@ -357,7 +357,7 @@ export default function CourseExportPage({
                                         name="reporting"
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel>Reporting</FormLabel>
+                                                <FormLabel className="required">Reporting</FormLabel>
                                                 <Select
                                                     onValueChange={field.onChange}
                                                     defaultValue={field.value}
