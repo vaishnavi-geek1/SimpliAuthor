@@ -24,6 +24,7 @@ import {
   ImageIcon,
   Loader2,
   Library,
+  CheckCircle2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -434,7 +435,7 @@ export default function CreateCourses({
                       className="w-full"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating ? "Generating..." : selectedAiImage ? "Regenerate with AI" : "Generate with AI"}
+                      {isGenerating ? "Generating..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
                     </Button>
                   </TabsContent>
                 </Tabs>
@@ -445,7 +446,10 @@ export default function CreateCourses({
                     {generatedImages.map((url, idx) => (
                       <div
                         key={idx}
-                        className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url ? 'border-primary' : 'border-transparent'}`}
+                        className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all ${selectedAiImage === url
+                          ? "border-primary ring-2 ring-primary ring-offset-2"
+                          : "border-transparent hover:border-muted-foreground/50"
+                          }`}
                         onClick={() => {
                           setSelectedAiImage(url);
                           setNewCourseProfileImage(url);
@@ -456,10 +460,15 @@ export default function CreateCourses({
                           alt={`Generated ${idx}`}
                           fill
                           className="object-cover"
+                          unoptimized
                         />
+                        {selectedAiImage === url && (
+                          <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                            <CheckCircle2 className="h-3 w-3" />
+                          </div>
+                        )}
                       </div>
-                    ))}
-                  </div>
+                    ))}</div>
                 )}
               </div>
             </div>
