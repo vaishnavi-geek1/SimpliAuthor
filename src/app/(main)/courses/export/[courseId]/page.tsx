@@ -186,13 +186,6 @@ export default function CourseExportPage({
     return (
         <div className="container mx-auto p-6 max-w-5xl">
             <div className="flex flex-col items-start gap-4 mb-8">
-
-                <div>
-                    <h1 className="text-3xl font-bold">Export Course</h1>
-                    <p className="text-sm mt-2">
-                        Export {courseDetails?.title} into your desired format.
-                    </p>
-                </div>
                 <Button
                     variant="outline"
                     size="sm"
@@ -201,6 +194,13 @@ export default function CourseExportPage({
                 >
                     <ArrowLeft className="h-6 w-6" /> Back to Courses
                 </Button>
+                <div>
+                    <h1 className="text-3xl font-bold">Export Course</h1>
+                    <p className="text-md mt-2">
+                        Export "{courseDetails?.title}" into your desired format.
+                    </p>
+                </div>
+
             </div>
 
             <Form {...form}>
@@ -208,92 +208,83 @@ export default function CourseExportPage({
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
                         {/* Left Column: Export Type Selection */}
                         <div className="md:col-span-4 space-y-6">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Export Type</CardTitle>
-                                    <CardDescription>
-                                        Choose the format for your course export.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    <FormField
-                                        control={form.control}
-                                        name="version"
-                                        render={({ field }) => (
-                                            <FormItem className="space-y-3">
-                                                <FormControl>
-                                                    <RadioGroup
-                                                        onValueChange={field.onChange}
-                                                        defaultValue={field.value}
-                                                        className="flex flex-col gap-4"
-                                                    >
-                                                        <FormItem>
-                                                            <FormLabel className="cursor-pointer font-normal block relative">
-                                                                <Card
-                                                                    className={cn(
-                                                                        "cursor-pointer transition-all hover:border-primary border",
-                                                                        field.value === "SCORM_1.2"
-                                                                            ? "border-2 border-primary ring-2 ring-primary/20"
-                                                                            : "border-border"
-                                                                    )}
-                                                                >
-                                                                    <CardContent className="flex items-center gap-4 p-2">
-                                                                        <FormControl>
-                                                                            <RadioGroupItem
-                                                                                value="SCORM_1.2"
-                                                                            />
-                                                                        </FormControl>
-                                                                        <Box className={cn("w-8 h-8", field.value === "SCORM_1.2" ? "text-primary" : "text-black")} />
-                                                                        <div>
-                                                                            <h3 className="font-semibold text-lg text-black">
-                                                                                SCORM 1.2
-                                                                            </h3>
-                                                                            <p className="text-sm text-muted-foreground mt-1">
-                                                                                Package for older Learning Management Systems.
-                                                                            </p>
-                                                                        </div>
-                                                                    </CardContent>
-                                                                </Card>
-                                                            </FormLabel>
-                                                        </FormItem>
+                            <h2 className="text-xl font-semibold mb-4">Export Type</h2>
+                            <FormField
+                                control={form.control}
+                                name="version"
+                                render={({ field }) => (
+                                    <FormItem className="space-y-3">
+                                        <FormControl>
+                                            <RadioGroup
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                                className="flex flex-col gap-4"
+                                            >
+                                                <FormItem>
+                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                        <Card
+                                                            className={cn(
+                                                                "cursor-pointer transition-all hover:border-primary border",
+                                                                field.value === "SCORM_1.2"
+                                                                    ? "border-2 border-primary ring-2 ring-primary/20"
+                                                                    : "border-border"
+                                                            )}
+                                                        >
+                                                            <CardContent className="flex items-center gap-4 p-2">
+                                                                <FormControl>
+                                                                    <RadioGroupItem
+                                                                        value="SCORM_1.2"
+                                                                    />
+                                                                </FormControl>
+                                                                <Box className={cn("w-8 h-8", field.value === "SCORM_1.2" ? "text-primary" : "text-black")} />
+                                                                <div>
+                                                                    <h3 className="font-semibold text-lg text-black">
+                                                                        SCORM 1.2
+                                                                    </h3>
+                                                                    <p className="text-sm text-muted-foreground mt-1">
+                                                                        Package for older Learning Management Systems.
+                                                                    </p>
+                                                                </div>
+                                                            </CardContent>
+                                                        </Card>
+                                                    </FormLabel>
+                                                </FormItem>
 
-                                                        <FormItem>
-                                                            <FormLabel className="cursor-pointer font-normal block relative">
-                                                                <Card
-                                                                    className={cn(
-                                                                        "cursor-pointer transition-all hover:border-primary border",
-                                                                        field.value === "SCORM_2004"
-                                                                            ? "border-2 border-primary ring-2 ring-primary/20"
-                                                                            : "border-border"
-                                                                    )}
-                                                                >
-                                                                    <CardContent className="flex items-center gap-4 p-2 ">
-                                                                        <FormControl>
-                                                                            <RadioGroupItem
-                                                                                value="SCORM_2004"
-                                                                            />
-                                                                        </FormControl>
-                                                                        <Package className={cn("w-8 h-8", field.value === "SCORM_2004" ? "text-primary" : "text-black")} />
-                                                                        <div>
-                                                                            <h3 className="font-semibold text-lg text-black">
-                                                                                SCORM 2004
-                                                                            </h3>
-                                                                            <p className="text-sm text-muted-foreground mt-1">
-                                                                                The latest standard for most modern LMS.
-                                                                            </p>
-                                                                        </div>
-                                                                    </CardContent>
-                                                                </Card>
-                                                            </FormLabel>
-                                                        </FormItem>
-                                                    </RadioGroup>
-                                                </FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                </CardContent>
-                            </Card>
+                                                <FormItem>
+                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                        <Card
+                                                            className={cn(
+                                                                "cursor-pointer transition-all hover:border-primary border",
+                                                                field.value === "SCORM_2004"
+                                                                    ? "border-2 border-primary ring-2 ring-primary/20"
+                                                                    : "border-border"
+                                                            )}
+                                                        >
+                                                            <CardContent className="flex items-center gap-4 p-2 ">
+                                                                <FormControl>
+                                                                    <RadioGroupItem
+                                                                        value="SCORM_2004"
+                                                                    />
+                                                                </FormControl>
+                                                                <Package className={cn("w-8 h-8", field.value === "SCORM_2004" ? "text-primary" : "text-black")} />
+                                                                <div>
+                                                                    <h3 className="font-semibold text-lg text-black">
+                                                                        SCORM 2004
+                                                                    </h3>
+                                                                    <p className="text-sm text-muted-foreground mt-1">
+                                                                        The latest standard for most modern LMS.
+                                                                    </p>
+                                                                </div>
+                                                            </CardContent>
+                                                        </Card>
+                                                    </FormLabel>
+                                                </FormItem>
+                                            </RadioGroup>
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                         </div>
 
                         {/* Right Column: Configuration Options */}
