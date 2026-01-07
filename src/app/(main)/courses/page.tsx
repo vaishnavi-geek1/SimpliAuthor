@@ -61,6 +61,7 @@ import {
   Globe,
   Search,
   Loader2,
+  Wand2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -189,6 +190,7 @@ export default function CoursesPage() {
       updatedBy: dto.updatedBy ?? dto.createdBy,
       updatedByName: dto.updatedByName,
       profileImage: dto.profileImage ?? undefined,
+      generatedByAI: dto.generatedByAI || false,
     } as unknown as Course;
   };
 
@@ -303,9 +305,8 @@ export default function CoursesPage() {
         try {
           toast({
             title: "SCORM generating...",
-            description: `Preparing SCORM ${
-              version === "SCORM_1.2" ? "1.2" : "2004"
-            }. Please wait.`,
+            description: `Preparing SCORM ${version === "SCORM_1.2" ? "1.2" : "2004"
+              }. Please wait.`,
           });
           const blob = await exportCourseMutation.mutateAsync({
             courseId: courseId as string,
@@ -615,6 +616,18 @@ export default function CoursesPage() {
           >
             <CardHeader className="p-0 border-r-10 border-l-10 border-t-10 border-b-0 border-transparent rounded-t-lg overflow-hidden">
               <div className="relative aspect-[16/9] w-full bg-muted">
+                {course.generatedByAI && (
+                  // <Badge className="absolute top-2 left-2 z-10 bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 gap-1 hover:from-purple-600 hover:to-pink-600">
+                  //   <Sparkles className="w-3 h-3" />
+                  //   AI Generated
+                  // </Badge>
+                  <div className="absolute top-2 left-2 z-10">
+                    <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-none">
+                      <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+                      AI Generated
+                    </Badge>
+                  </div>
+                )}
                 {course.profileImage ? (
                   // <Image src={course.profileImage} alt={course.title} fill className="object-cover" />
                   <Image
@@ -721,8 +734,8 @@ export default function CoursesPage() {
             <TableCell className="hidden md:table-cell text-muted-foreground">
               {course.updatedByName
                 ? `${formatDistanceToNow(parseISO(course.updatedAt), {
-                    addSuffix: true,
-                  })} by ${course.updatedByName || "N/A"}`
+                  addSuffix: true,
+                })} by ${course.updatedByName || "N/A"}`
                 : "N/A"}
             </TableCell>
             <TableCell className="hidden md:table-cell">
@@ -872,15 +885,15 @@ export default function CoursesPage() {
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <h2 className="text-xl font-semibold">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "No Matching Courses"
               : "No Courses Yet"}
           </h2>
           <p className="text-muted-foreground mt-2">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "Try adjusting your search or filters."
               : "Get started by creating your first course."}
           </p>
