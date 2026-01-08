@@ -12,7 +12,7 @@ import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
@@ -34,6 +34,7 @@ export default function CoursePreviewPage() {
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
+    const [isExporting, setIsExporting] = useState(false)
 
 
     const fetchCourseData = useCallback(async () => {
@@ -423,9 +424,17 @@ export default function CoursePreviewPage() {
                     </Button>
                     <Button
                         size="sm"
-                        onClick={() => router.push(`/courses/export/${courseId}`)}
+                        disabled={isExporting}
+                        onClick={() => {
+                            setIsExporting(true);
+                            router.push(`/courses/export/${courseInfo.course.id}`);
+                        }}
                     >
-                        <Download className="mr-2 h-4 w-4" />
+                        {isExporting ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Download className="mr-2 h-4 w-4" />
+                        )}
                         Export
                     </Button>
                 </div>
