@@ -142,7 +142,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Size</Label>
+                        <Label>Dimension</Label>
                         <RadioGroup
                             value={imageSize}
                             onValueChange={(val) => setImageSize(val as any)}
