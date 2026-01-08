@@ -32,6 +32,7 @@ import {
   Database,
   Trash2,
   AlertTriangle,
+  Eye,
 } from "lucide-react";
 import { format } from "date-fns";
 import {
@@ -466,6 +467,7 @@ export default function VideosPage() {
             handleAssetClick(asset);
           }}
         >
+          <Eye className="mr-2 h-4 w-4" />
           View Details
         </DropdownMenuItem>
         <DropdownMenuItem
