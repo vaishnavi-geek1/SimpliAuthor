@@ -52,6 +52,7 @@ import {
   Globe,
   Library,
   CheckCircle2,
+  Wand2,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -202,6 +203,8 @@ export default function CourseDetailPage() {
   const { data: apiCourse, isLoading: apiLoading } = useCourseById(
     typeof courseIdParam === "string" ? courseIdParam : undefined
   );
+
+  console.log(apiCourse)
   const updateCourseMutation = useUpdateCourse();
   const updateCourseMultipartMutation = useUpdateCourseMultipart();
   const updateCourseWithQueryMutation = useUpdateCourseWithQuery();
@@ -423,7 +426,7 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch {}
+              } catch { }
               closeSheet();
             } else if (lessonMode === "template") {
               if (!selectedTemplateId || selectedTemplateId === "none") {
@@ -748,12 +751,21 @@ export default function CourseDetailPage() {
                 {(apiCourse as any)?.title}
               </CardTitle>
               <CardDescription className="flex flex-col items-left gap-4">
-                <div>
+                <div className="flex">
                   {languageDisplayName && (
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Globe className="h-4 w-4" />
                       {languageDisplayName}
                     </div>
+                  )}
+                  {(apiCourse as any)?.generatedByAI && (
+                    <>
+                      <span className="mx-2">|</span>
+                      <span className="inline-flex items-center align-baseline rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2 text-[10px] text-white">
+                        <Wand2 className="mr-1 h-3 w-3" />
+                        AI Generated
+                      </span>
+                    </>
                   )}
                 </div>
                 <span>{(apiCourse as any)?.description}</span>
@@ -1001,11 +1013,10 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${
-                      newItemTitle.length > MAX_TITLE_LENGTH
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                      }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -1028,11 +1039,10 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${
-                      newItemDescription.length > 2000
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`float-right text-sm ${newItemDescription.length > 2000
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                      }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1110,8 +1120,8 @@ export default function CourseDetailPage() {
                         {isGenerating
                           ? "Generating..."
                           : generatedImages?.length > 0
-                          ? "Regenerate with AI"
-                          : "Generate with AI"}
+                            ? "Regenerate with AI"
+                            : "Generate with AI"}
                       </Button>
 
                       {/* Generated Images Grid */}
@@ -1121,11 +1131,10 @@ export default function CourseDetailPage() {
                             {generatedImages.map((url, idx) => (
                               <div
                                 key={idx}
-                                className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${
-                                  selectedAiImage === url
-                                    ? "border-primary ring-2 ring-primary ring-offset-2"
-                                    : "border-transparent hover:border-muted-foreground/50"
-                                }`}
+                                className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url
+                                  ? "border-primary ring-2 ring-primary ring-offset-2"
+                                  : "border-transparent hover:border-muted-foreground/50"
+                                  }`}
                                 onClick={() => {
                                   setSelectedAiImage(url);
                                   setNewItemProfileImage(url);
@@ -1195,11 +1204,10 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${
-                          newItemTitle.length > MAX_TITLE_LENGTH
-                            ? "text-destructive"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                          }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1312,12 +1320,12 @@ export default function CourseDetailPage() {
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                  ? "Saving..."
-                  : sheetState.type?.startsWith("add")
-                  ? sheetState.type === "add-lesson"
-                    ? "Add Lesson"
-                    : "Add"
-                  : "Save Changes"}
+                    ? "Saving..."
+                    : sheetState.type?.startsWith("add")
+                      ? sheetState.type === "add-lesson"
+                        ? "Add Lesson"
+                        : "Add"
+                      : "Save Changes"}
               </Button>
             </div>
           </form>
