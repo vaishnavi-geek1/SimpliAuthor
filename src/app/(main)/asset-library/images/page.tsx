@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Search, MoreHorizontal, UploadCloud, Database, Wand2, LayoutGrid, List, Loader2, Trash2, AlertTriangle } from 'lucide-react';
+import { Search, MoreHorizontal, UploadCloud, Database, Wand2, LayoutGrid, List, Loader2, Trash2, AlertTriangle, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -247,6 +247,7 @@ export default function ImagesPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleAssetClick(asset); }}>
+                    <Eye className="mr-2 h-4 w-4" />
                     View Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
