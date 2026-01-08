@@ -182,6 +182,7 @@ export default function ImagesPage() {
     const handleSaveAsset = async (updatedAsset: Asset) => {
         try {
             await updateFileMutation.mutateAsync({
+                fileName: updatedAsset.name,
                 fileId: updatedAsset.id,
                 altText: updatedAsset.alt || undefined,
                 description: updatedAsset.description || undefined,
@@ -652,8 +653,8 @@ export default function ImagesPage() {
                                             <TableRow>
                                                 <TableHead className="w-20">Thumbnail</TableHead>
                                                 <TableHead className="flex-1">File Name</TableHead>
-                                                <TableHead className="w-32">Upload Date</TableHead>
-                                                <TableHead className="w-32">Uploaded By</TableHead>
+                                                <TableHead className="w-32">Created Date</TableHead>
+                                                <TableHead className="w-32">Created By</TableHead>
                                                 <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -686,7 +687,7 @@ export default function ImagesPage() {
                                                         </TableCell>
                                                         <TableCell className="font-medium">
                                                             <div className="truncate max-w-[300px]" title={asset.name}>{asset.name}</div>
-                                                            {asset.promptText && <div className="text-xs text-muted-foreground truncate max-w-[300px]" title={asset.promptText}>{asset.promptText}</div>}
+                                                            {asset.promptText && <div className="text-xs text-muted-foreground truncate max-w-[300px]" title={asset.promptText}>Prompt: {asset.promptText}</div>}
                                                         </TableCell>
                                                         <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
                                                         <TableCell>{asset.uploadedBy}</TableCell>
@@ -722,7 +723,7 @@ export default function ImagesPage() {
                                                 </div>
                                             </div>
                                             <p className="text-sm font-medium truncate mt-2" title={asset.name}>{asset.name}</p>
-                                            {asset.promptText && <p className="text-xs text-muted-foreground truncate" title={asset.promptText}>{asset.promptText}</p>}
+                                            {asset.promptText && <p className="text-xs text-muted-foreground truncate" title={asset.promptText}>Prompt: {asset.promptText}</p>}
                                         </div>
                                     ))
                                 }
