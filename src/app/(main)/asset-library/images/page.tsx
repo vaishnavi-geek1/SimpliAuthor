@@ -250,7 +250,7 @@ export default function ImagesPage() {
                     View Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                    className="text-destructive focus:text-destructive"
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10"
                     onClick={(e) => {
                         e.stopPropagation();
                         setAssetToDelete(asset);

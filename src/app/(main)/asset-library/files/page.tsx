@@ -99,7 +99,7 @@ export default function FilesPage() {
     );
     const deleteFileMutation = useDeleteFile();
     const downloadFileMutation = useDownloadFile();
-    
+
     // allFiles contains all files (docs/pdfs/etc) filtered by API, excluding images and MP4 videos
     const allFiles = useMemo(() => {
         const files = infinite.data?.pages.flatMap(p => p.items) || [];
@@ -137,7 +137,7 @@ export default function FilesPage() {
         allFiles.forEach(a => set.add(a.type));
         return Array.from(set);
     }, [contentTypesQuery.data, allFiles]);
-    
+
     // Uploader list from active users API
     const uniqueUploaders = useMemo(() => {
         const users = activeUsersQuery.data?.data || [];
@@ -155,7 +155,7 @@ export default function FilesPage() {
     useEffect(() => {
         // react-query will refetch due to changed queryKey; explicit refetch ensures prompt UI
         infinite.refetch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [listResetKey]);
 
     const handleSaveGeneratedAsset = (newAsset: Asset) => {
@@ -168,7 +168,7 @@ export default function FilesPage() {
 
     const handleDeleteAsset = async () => {
         if (!assetToDelete) return;
-        
+
         try {
             await deleteFileMutation.mutateAsync(assetToDelete.id);
             toast({
@@ -221,7 +221,7 @@ export default function FilesPage() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuItem 
+                <DropdownMenuItem
                     onClick={(e) => {
                         e.stopPropagation();
                         handleDownloadAsset(asset);
@@ -231,8 +231,8 @@ export default function FilesPage() {
                     <Download className="mr-2 h-4 w-4" />
                     {downloadFileMutation.isPending ? 'Downloading...' : 'Download'}
                 </DropdownMenuItem>
-                <DropdownMenuItem 
-                    className="text-destructive focus:text-destructive"
+                <DropdownMenuItem
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10"
                     onClick={(e) => {
                         e.stopPropagation();
                         setAssetToDelete(asset);
@@ -264,133 +264,133 @@ export default function FilesPage() {
             <div className="flex-1 overflow-auto">
                 <div className="border rounded-lg">
                     <div className="px-4 md:px-6 pt-6">
-                            {/* Header and Upload Button */}
-                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-                                <div>
-                                    <h2 className="text-xl font-semibold">Uploaded Files</h2>
-                                    <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsUploadFileSheetOpen(true)} className="w-full sm:w-auto">
-                                        <UploadCloud className="mr-2 h-4 w-4" /> Upload File
-                                    </Button>
-                                </div>
+                        {/* Header and Upload Button */}
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
+                            <div>
+                                <h2 className="text-xl font-semibold">Uploaded Files</h2>
+                                <p className="text-sm text-muted-foreground">Documents and other files in your library.</p>
                             </div>
-                {/* Filters */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
-                    <div className="w-full relative">
-                        <Input
-                            placeholder="Search by name..."
-                            className="pl-8"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
-                        </SelectTrigger>
-                        <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
-                            <SelectItem value="all">All File Types</SelectItem>
-                            {uniqueTypes.map(type => (
-                                <SelectItem key={type} value={type}>{type}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
-                        </SelectTrigger>
-                        <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
-                            <SelectItem value="all">All Uploaders</SelectItem>
-                            {uniqueUploaders.map(uploader => (
-                                <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                    <div className="w-full relative">
-                        <Input
-                            placeholder="Filter by tag..."
-                            className="pl-8"
-                            value={tagFilter}
-                            onChange={(e) => setTagFilter(e.target.value)}
-                        />
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    </div>
-                </div>
-                
-                {filteredFiles.length === 0 && !(infinite.isLoading || infinite.isFetching) ? (
-                    <div className="text-center py-12 text-muted-foreground">
-                        <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                        <p className="text-lg font-medium mb-2">No document files found</p>
-                        <p className="text-sm">No files found matching your criteria.</p>
-                    </div>
-                ) : (
-                    <div className="overflow-x-auto">
-                        <Table key={listResetKey}>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-20">Type</TableHead>
-                                    <TableHead className="flex-1">File Name</TableHead>
-                                    <TableHead className="w-28 hidden sm:table-cell">Size</TableHead>
-                                    <TableHead className="w-36 hidden md:table-cell">Upload Date</TableHead>
-                                    <TableHead className="w-36 hidden lg:table-cell">Uploaded By</TableHead>
-                                    <TableHead className="text-right w-16">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {(infinite.isLoading || infinite.isFetching) ? (
-                                    Array.from({length: 10}).map((_, i) => (
-                                        <TableRow key={`skel-file-${i}`}>  
-                                            <TableCell><Skeleton className="w-8 h-8 rounded" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-40 rounded" /></TableCell>
-                                            <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
-                                            <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
-                                            <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : (
-                                    filteredFiles.map(asset => (
-                                        <TableRow key={asset.id}>
-                                            <TableCell>{getFileIcon(asset.type)}</TableCell>
-                                            <TableCell className="font-medium break-words max-w-[320px]">{asset.name}</TableCell>
-                                            <TableCell className="hidden sm:table-cell">{formatBytes(asset.size)}</TableCell>
-                                            <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
-                                            <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
-                                            <TableCell className="text-right">
-                                                <AssetActions asset={asset} />
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
-                                )}
-                            </TableBody>
-                        </Table>
-                        {infinite.hasNextPage && filteredFiles.length > 0 && (
-                            <div className="flex justify-center mb-2 mt-4">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => infinite.fetchNextPage()}
-                                    disabled={infinite.isFetchingNextPage}
-                                >
-                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                            <div className="flex items-center gap-3">
+                                <Button onClick={() => setIsUploadFileSheetOpen(true)} className="w-full sm:w-auto">
+                                    <UploadCloud className="mr-2 h-4 w-4" /> Upload File
                                 </Button>
+                            </div>
+                        </div>
+                        {/* Filters */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                            <div className="w-full relative">
+                                <Input
+                                    placeholder="Search by name..."
+                                    className="pl-8"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            </div>
+                            <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
+                                </SelectTrigger>
+                                <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
+                                    <SelectItem value="all">All File Types</SelectItem>
+                                    {uniqueTypes.map(type => (
+                                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                </SelectTrigger>
+                                <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
+                                    <SelectItem value="all">All Uploaders</SelectItem>
+                                    {uniqueUploaders.map(uploader => (
+                                        <SelectItem key={uploader} value={uploader}>{uploader}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <div className="w-full relative">
+                                <Input
+                                    placeholder="Filter by tag..."
+                                    className="pl-8"
+                                    value={tagFilter}
+                                    onChange={(e) => setTagFilter(e.target.value)}
+                                />
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            </div>
+                        </div>
+
+                        {filteredFiles.length === 0 && !(infinite.isLoading || infinite.isFetching) ? (
+                            <div className="text-center py-12 text-muted-foreground">
+                                <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                                <p className="text-lg font-medium mb-2">No document files found</p>
+                                <p className="text-sm">No files found matching your criteria.</p>
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <Table key={listResetKey}>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="w-20">Type</TableHead>
+                                            <TableHead className="flex-1">File Name</TableHead>
+                                            <TableHead className="w-28 hidden sm:table-cell">Size</TableHead>
+                                            <TableHead className="w-36 hidden md:table-cell">Upload Date</TableHead>
+                                            <TableHead className="w-36 hidden lg:table-cell">Uploaded By</TableHead>
+                                            <TableHead className="text-right w-16">Actions</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {(infinite.isLoading || infinite.isFetching) ? (
+                                            Array.from({ length: 10 }).map((_, i) => (
+                                                <TableRow key={`skel-file-${i}`}>
+                                                    <TableCell><Skeleton className="w-8 h-8 rounded" /></TableCell>
+                                                    <TableCell><Skeleton className="h-4 w-40 rounded" /></TableCell>
+                                                    <TableCell className="hidden sm:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                    <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16 rounded" /></TableCell>
+                                                    <TableCell><Skeleton className="h-4 w-12 rounded" /></TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            filteredFiles.map(asset => (
+                                                <TableRow key={asset.id}>
+                                                    <TableCell>{getFileIcon(asset.type)}</TableCell>
+                                                    <TableCell className="font-medium break-words max-w-[320px]">{asset.name}</TableCell>
+                                                    <TableCell className="hidden sm:table-cell">{formatBytes(asset.size)}</TableCell>
+                                                    <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                    <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
+                                                    <TableCell className="text-right">
+                                                        <AssetActions asset={asset} />
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        )}
+                                    </TableBody>
+                                </Table>
+                                {infinite.hasNextPage && filteredFiles.length > 0 && (
+                                    <div className="flex justify-center mb-2 mt-4">
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => infinite.fetchNextPage()}
+                                            disabled={infinite.isFetchingNextPage}
+                                        >
+                                            {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                        </Button>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
-                )}
-                    </div>
                 </div>
             </div>
-            
+
             {/* Modal */}
-            <UploadFileSheet 
+            <UploadFileSheet
                 open={isUploadFileSheetOpen}
                 onOpenChange={setIsUploadFileSheetOpen}
                 onSave={handleSaveFile}
             />
-            
+
             {/* Delete Confirmation Dialog */}
             <AlertDialog open={!!assetToDelete} onOpenChange={() => {
                 setAssetToDelete(null);
