@@ -828,7 +828,7 @@ export default function BlockEditor({
         aiImagePrompt,
         {
           altText: aiImagePrompt,
-          description: `AI generated image: ${aiImagePrompt}`,
+          description: `AI generated image for blocks: ${aiImagePrompt}`,
           tag: 'AI'
         }
       );

@@ -302,6 +302,10 @@ export default function CreateCourses({
       onOpenChange={() => {
         onOpenChange(false);
         reset();
+        setNewCourseProfileImage(undefined);
+        setGeneratedImages([]);
+        setSelectedAiImage(null);
+        setAiImagePrompt("");
       }}
     >
       <SheetContent className="sm:max-w-lg overflow-y-auto">
@@ -480,6 +484,10 @@ export default function CreateCourses({
               onClick={() => {
                 onOpenChange(false);
                 reset();
+                setNewCourseProfileImage(undefined);
+                setGeneratedImages([]);
+                setSelectedAiImage(null);
+                setAiImagePrompt("");
               }}
             >
               Cancel
