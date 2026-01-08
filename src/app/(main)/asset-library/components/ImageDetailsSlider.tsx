@@ -16,10 +16,10 @@ import { Save, Camera, Wand2 } from 'lucide-react';
 import { Asset } from '../types';
 
 interface ImageDetailsSliderProps {
-  asset: Asset | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSave: (updatedAsset: Asset) => void;
+    asset: Asset | null;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSave: (updatedAsset: Asset) => void;
 }
 
 export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageDetailsSliderProps) => {
@@ -36,8 +36,9 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
 
     useEffect(() => {
         if (asset) {
+            const nameWithoutExt = asset.name.includes('.') ? asset.name.substring(0, asset.name.lastIndexOf('.')) : asset.name;
             setFormData({
-                name: asset.name,
+                name: nameWithoutExt,
                 description: asset.description,
                 alt: asset.alt,
                 tags: asset.tags,
@@ -66,34 +67,20 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
         const tags = e.target.value.split(',').map(tag => tag.trim());
         handleFormChange('tags', tags);
     }
-    
+
     const handleSaveChanges = () => {
         if (!asset) return;
-        // Prevent file extension change or removal
+        let finalName = asset.name;
         if (formData.name && typeof formData.name === 'string') {
             const originalExt = (asset.name.includes('.') ? asset.name.substring(asset.name.lastIndexOf('.')) : '').toLowerCase();
-            const hasNewExt = formData.name.includes('.');
-            const newExt = hasNewExt ? formData.name.substring(formData.name.lastIndexOf('.')).toLowerCase() : '';
-            if (!hasNewExt) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Invalid File Name',
-                    description: 'File extension is required and cannot be removed for images.',
-                });
-                return;
-            }
-            if (originalExt && newExt && originalExt !== newExt) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Invalid File Name',
-                    description: 'Changing the file extension is not allowed for images.',
-                });
-                return;
-            }
+            finalName = formData.name + originalExt;
         }
+
         const updatedAsset: Asset = {
             ...asset,
+
             ...formData,
+            name: finalName,
             tags: formData.tags || [],
         };
         onSave(updatedAsset);
@@ -109,7 +96,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
             <SheetContent className="sm:max-w-lg overflow-y-auto">
                 <SheetHeader>
                     <SheetTitle>Image Details</SheetTitle>
-                     <SheetDescription>
+                    <SheetDescription>
                         {asset.type} - {formatBytes(asset.size)}
                     </SheetDescription>
                 </SheetHeader>
@@ -121,7 +108,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                             <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
                         )}
                     </div>
-                    
+
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="asset-name">File Name</Label>
@@ -131,31 +118,43 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                             <Label htmlFor="asset-description">Description</Label>
                             <Textarea id="asset-description" value={formData.description || ''} onChange={(e) => handleFormChange('description', e.target.value)} placeholder="A brief description of the image." />
                         </div>
-                         <div className="space-y-2">
+                        <div className="space-y-2">
                             <Label htmlFor="asset-alt">Alt Text</Label>
-                            <Input id="asset-alt" value={formData.alt || ''} onChange={(e) => handleFormChange('alt', e.target.value)} placeholder="Descriptive text for screen readers."/>
+                            <Input id="asset-alt" value={formData.alt || ''} onChange={(e) => handleFormChange('alt', e.target.value)} placeholder="Descriptive text for screen readers." />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="asset-tags">Tags</Label>
-                            <Input id="asset-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., product, marketing, banner"/>
+                            <Input id="asset-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., product, marketing, banner" />
                             <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                         </div>
+                        {asset.isAiGenerated && asset.promptText && (
+                            <div className="space-y-2">
+                                <Label htmlFor="asset-prompt">Prompt</Label>
+                                <Textarea
+                                    id="asset-prompt"
+                                    value={asset.promptText}
+                                    disabled
+                                    className="bg-muted text-muted-foreground resize-none"
+                                />
+                            </div>
+                        )}
+
                     </div>
-                    
+
                     <Separator />
-                    
+
                     <div className="space-y-4 text-sm">
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Dimensions</span>
                             <span className="font-medium">
                                 {(asset.dimensions?.width || computedDimensions?.width || '?')} x {(asset.dimensions?.height || computedDimensions?.height || '?')} px
                             </span>
                         </div>
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Uploaded By</span>
                             <span className="font-medium">{asset.uploadedBy}</span>
                         </div>
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Upload Date</span>
                             <span className="font-medium">{format(asset.uploadedAt, "PP")}</span>
                         </div>
@@ -184,7 +183,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                                     <span className="text-muted-foreground">ISO</span>
                                     <span className="font-mono text-xs">{asset.exif.iso}</span>
                                 </div>
-                                 <div className="flex justify-between">
+                                <div className="flex justify-between">
                                     <span className="text-muted-foreground">Focal Length</span>
                                     <span className="font-mono text-xs">{asset.exif.focalLength}</span>
                                 </div>
@@ -192,7 +191,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                         </div>
                     )}
                 </div>
-                 <SheetFooter>
+                <SheetFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
                     <Button onClick={handleSaveChanges}><Save className="mr-2 h-4 w-4" /> Save Changes</Button>
                 </SheetFooter>

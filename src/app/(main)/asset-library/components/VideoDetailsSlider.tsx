@@ -15,10 +15,10 @@ import { Save, Wand2 } from 'lucide-react';
 import { Asset } from '../types';
 
 interface VideoDetailsSliderProps {
-  asset: Asset | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSave: (updatedAsset: Asset) => void;
+    asset: Asset | null;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSave: (updatedAsset: Asset) => void;
 }
 
 const formatDuration = (seconds: number | null) => {
@@ -36,8 +36,9 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
 
     useEffect(() => {
         if (asset) {
+            const nameWithoutExt = asset.name.includes('.') ? asset.name.substring(0, asset.name.lastIndexOf('.')) : asset.name;
             setFormData({
-                name: asset.name,
+                name: nameWithoutExt,
                 description: asset.description,
                 tags: asset.tags,
             });
@@ -67,34 +68,19 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
         const tags = e.target.value.split(',').map(tag => tag.trim());
         handleFormChange('tags', tags);
     }
-    
+
     const handleSaveChanges = () => {
         if (!asset) return;
         // Prevent file extension change or removal
+        let finalName = asset.name;
         if (formData.name && typeof formData.name === 'string') {
             const originalExt = (asset.name.includes('.') ? asset.name.substring(asset.name.lastIndexOf('.')) : '').toLowerCase();
-            const hasNewExt = formData.name.includes('.');
-            const newExt = hasNewExt ? formData.name.substring(formData.name.lastIndexOf('.')).toLowerCase() : '';
-            if (!hasNewExt) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Invalid File Name',
-                    description: 'File extension is required and cannot be removed for videos.',
-                });
-                return;
-            }
-            if (originalExt && newExt && originalExt !== newExt) {
-                toast({
-                    variant: 'destructive',
-                    title: 'Invalid File Name',
-                    description: 'Changing the file extension is not allowed for videos.',
-                });
-                return;
-            }
+            finalName = formData.name + originalExt;
         }
         const updatedAsset: Asset = {
             ...asset,
             ...formData,
+            name: finalName,
             tags: formData.tags || [],
         };
         onSave(updatedAsset);
@@ -110,15 +96,15 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
             <SheetContent className="sm:max-w-lg overflow-y-auto">
                 <SheetHeader>
                     <SheetTitle>Video Details</SheetTitle>
-                     <SheetDescription>
+                    <SheetDescription>
                         {asset.type} - {formatBytes(asset.size)}
                     </SheetDescription>
                 </SheetHeader>
                 <div className="py-6 space-y-6">
                     <div className="relative aspect-video rounded-lg overflow-hidden border">
-                       <video src={asset.url} controls className="w-full h-full" />
+                        <video src={asset.url} controls className="w-full h-full" />
                     </div>
-                    
+
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="video-name">File Name</Label>
@@ -130,13 +116,13 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="video-tags">Tags</Label>
-                            <Input id="video-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., tutorial, marketing, demo"/>
+                            <Input id="video-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., tutorial, marketing, demo" />
                             <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                         </div>
                     </div>
-                    
+
                     <Separator />
-                    
+
                     <div className="space-y-4 text-sm">
                         <div className="flex justify-between items-center">
                             <span className="text-muted-foreground">Video URL</span>
@@ -148,15 +134,15 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                             <span className="text-muted-foreground">Dimensions</span>
                             <span className="font-medium">{(asset.dimensions?.width || computedDimensions?.width || '?')} x {(asset.dimensions?.height || computedDimensions?.height || '?')} px</span>
                         </div>
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Duration</span>
                             <span className="font-medium">{formatDuration(asset.duration ?? computedDuration)}</span>
                         </div>
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Uploaded By</span>
                             <span className="font-medium">{asset.uploadedBy}</span>
                         </div>
-                         <div className="flex justify-between">
+                        <div className="flex justify-between">
                             <span className="text-muted-foreground">Upload Date</span>
                             <span className="font-medium">{format(asset.uploadedAt, 'PPp')}</span>
                         </div>
@@ -169,7 +155,7 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                         </div>
                     </div>
                 </div>
-                 <SheetFooter>
+                <SheetFooter>
                     <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
                     <Button onClick={handleSaveChanges}><Save className="mr-2 h-4 w-4" /> Save Changes</Button>
                 </SheetFooter>
