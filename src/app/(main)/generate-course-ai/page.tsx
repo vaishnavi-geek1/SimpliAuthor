@@ -347,11 +347,11 @@ export default function GenerateCourseAiPage() {
     };
 
     const handleGenerateText = async () => {
-        if (!aiPrompt.trim()) return;
+        if (!aiPrompt.trim() && !currentText.trim()) return;
         setIsGeneratingText(true);
         setGeneratedText('');
         try {
-            const result = await generateAiText({ prompt: aiPrompt });
+            const result = await generateAiText({ prompt: aiPrompt, userText: currentText });
             const parser = new DOMParser();
             const doc = parser.parseFromString(result.text, 'text/html');
             const cleanText = doc.body.textContent || "";
@@ -758,7 +758,7 @@ export default function GenerateCourseAiPage() {
                                                 rows={3}
                                             />
                                             <div className="flex justify-end">
-                                                <Button type="button" onClick={handleGenerateText} disabled={isGeneratingText || !aiPrompt.trim()}>
+                                                <Button type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
                                                     {isGeneratingText ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                                                     {isGeneratingText ? 'Generating...' : 'Generate Text'}
                                                 </Button>
