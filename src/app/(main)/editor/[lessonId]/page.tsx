@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
-   Save,
+  Save,
   Image as ImageIcon,
   ArrowLeft,
   AlertTriangle,
@@ -60,6 +60,13 @@ export default function EditorPage() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [courseId, setCourseId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    if (selectedBlockId) {
+      setIsSettingsOpen(true);
+    }
+  }, [selectedBlockId]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   const [isDirty, setIsDirty] = useState(false);
@@ -604,7 +611,7 @@ export default function EditorPage() {
       //             changed = true;
       //           } catch { /* ignore */ } finally { clearLoading(); }
       //         }
-             
+
       //         // Single video
       //         if (blk.type === 'video' && !blk?.content?.fileId) {
       //           try { addLoading();
@@ -805,12 +812,12 @@ export default function EditorPage() {
   const handleSave = async () => {
     if (isBusy) return; // prevent re-entry while saving or uploading
     if (!lesson) return;
-    
+
     // Validate heading blocks before saving
     const headingBlocks = lesson.blocks.filter(
       (b) => b.type === "heading-only" || b.type === "heading-text"
     );
-    
+
     // Helper function to strip HTML tags and check for actual content
     const htmlToPlainText = (html: string) => {
       if (typeof window !== "undefined") {
@@ -820,17 +827,17 @@ export default function EditorPage() {
       }
       return html.replace(/<[^>]*>/g, "").trim();
     };
-    
+
     for (const block of headingBlocks) {
       const headingContent = (block.content as any)?.heading || "";
       const plainHeading = htmlToPlainText(String(headingContent));
-      
+
       if (!plainHeading) {
         // Select the problematic block so user can see which one needs fixing
         setSelectedBlockId(block.id);
-        
-        const blockType = block.type === "heading-only" 
-          ? "Heading Only" 
+
+        const blockType = block.type === "heading-only"
+          ? "Heading Only"
           : "Heading with Text";
         toast({
           variant: "destructive",
@@ -840,7 +847,7 @@ export default function EditorPage() {
         return;
       }
     }
-    
+
     try {
       // Map editor blocks to server payload schema
       const makeBlockPayload = (b: any, orderIndex: number) => {
@@ -1249,15 +1256,15 @@ export default function EditorPage() {
             content: "This is text block. Edit your lesson content here",
           };
           break;
-          case "heading-only":
-            newBlock = {
-              id: newId,
-              type: "heading-only",
-              content: {
-                heading: "New Heading",
-              },
-            };
-            break;
+        case "heading-only":
+          newBlock = {
+            id: newId,
+            type: "heading-only",
+            content: {
+              heading: "New Heading",
+            },
+          };
+          break;
         case "heading-text":
           newBlock = {
             id: newId,
@@ -1650,12 +1657,15 @@ export default function EditorPage() {
           </div>
         </div>
       </header>
-      <main className="flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
+      <main className="container flex flex-1 flex-col lg:flex-row overflow-hidden p-4 md:p-6 gap-6">
         <div className="flex-1 flex flex-col">
           <EditorCanvas
             lesson={lesson}
             selectedBlockId={selectedBlockId}
-            onSelectBlock={setSelectedBlockId}
+            onSelectBlock={(id) => {
+              setSelectedBlockId(id);
+              setIsSettingsOpen(true);
+            }}
             onRemoveBlock={handleRemoveBlock}
             onAddBlock={handleAddBlock}
             onBlockUpdate={handleBlockUpdate}
@@ -1666,6 +1676,8 @@ export default function EditorPage() {
         <BlockSettings
           lesson={lesson}
           block={selectedBlock}
+          isOpen={isSettingsOpen}
+          onOpenChange={setIsSettingsOpen}
           onBlockUpdate={handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
           onUploadingChange={setIsUploading}
