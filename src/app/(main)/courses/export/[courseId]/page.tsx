@@ -192,7 +192,7 @@ export default function CourseExportPage({
                     onClick={() => router.back()}
 
                 >
-                    <ArrowLeft className="h-6 w-6" /> Back to Courses
+                    <ArrowLeft className="h-6 w-6" /> Back to Course
                 </Button>
                 <div>
                     <h1 className="text-3xl font-bold">Export Course</h1>
