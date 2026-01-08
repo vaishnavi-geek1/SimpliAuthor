@@ -113,16 +113,16 @@ export default function SortableBlockItem({
           isDragging && "opacity-50"
         )}
       >
-        {block.type !== "title" && (
-          <div
-            {...attributes}
-            {...listeners}
-            className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab"
-          >
-            <GripVertical className="h-5 w-5" />
-          </div>
-        )}
-        {block.type === "title" && <div className="w-7"></div>}
+        <div
+          {...attributes}
+          {...listeners}
+          className={cn(
+            "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground",
+            block.type === "title" ? "invisible w-0" : "cursor-grab w-7"
+          )}
+        >
+          {block.type !== "title" && <GripVertical className="h-5 w-5" />}
+        </div>
 
         <div className="flex-1">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
@@ -169,19 +169,19 @@ export default function SortableBlockItem({
           </div>
         </div>
 
-        {block.type !== "title" && (
-          <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-primary"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectBlock(block.id);
-              }}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground hover:text-primary"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectBlock(block.id);
+            }}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          {block.type !== "title" && (
             <Button
               variant="ghost"
               size="icon"
@@ -193,8 +193,8 @@ export default function SortableBlockItem({
             >
               <Trash2 className="h-4 w-4" />
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
         <AddBlockMenu
