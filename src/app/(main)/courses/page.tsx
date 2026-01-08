@@ -589,13 +589,16 @@ export default function CoursesPage() {
               className="font-medium cursor-pointer"
               onClick={() => navigateToCourse(course.id)}
             >
-              <div className="flex items-center gap-2">
-                <span>{course.title}</span>
+              <div className="text-sm leading-5">
+                <span className="whitespace-normal break-words">
+                  {course.title}
+                </span>
+
                 {course.generatedByAI && (
-                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-none text-[10px] py-0 px-2 h-5 flex items-center gap-1 shrink-0">
-                    <Wand2 className="h-3 w-3" />
+                  <span className="inline-flex items-center ml-2 align-baseline rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2 text-[10px] text-white">
+                    <Wand2 className="mr-1 h-3 w-3" />
                     AI Generated
-                  </Badge>
+                  </span>
                 )}
               </div>
             </TableCell>
@@ -608,8 +611,8 @@ export default function CoursesPage() {
             <TableCell className="hidden md:table-cell text-muted-foreground">
               {course.updatedByName
                 ? `${formatDistanceToNow(parseISO(course.updatedAt), {
-                  addSuffix: true,
-                })} by ${course.updatedByName || "N/A"}`
+                    addSuffix: true,
+                  })} by ${course.updatedByName || "N/A"}`
                 : "N/A"}
             </TableCell>
             <TableCell className="hidden md:table-cell">
@@ -759,15 +762,15 @@ export default function CoursesPage() {
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <h2 className="text-xl font-semibold">
             {searchQuery ||
-              selectedLanguage !== "all" ||
-              selectedCreator !== "all"
+            selectedLanguage !== "all" ||
+            selectedCreator !== "all"
               ? "No Matching Courses"
               : "No Courses Yet"}
           </h2>
           <p className="text-muted-foreground mt-2">
             {searchQuery ||
-              selectedLanguage !== "all" ||
-              selectedCreator !== "all"
+            selectedLanguage !== "all" ||
+            selectedCreator !== "all"
               ? "Try adjusting your search or filters."
               : "Get started by creating your first course."}
           </p>

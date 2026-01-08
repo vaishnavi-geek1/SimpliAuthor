@@ -423,7 +423,7 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch { }
+              } catch {}
               closeSheet();
             } else if (lessonMode === "template") {
               if (!selectedTemplateId || selectedTemplateId === "none") {
@@ -508,7 +508,7 @@ export default function CourseDetailPage() {
                     {
                       altText: aiImagePrompt,
                       description: `AI generated image for course: ${newItemTitle}`,
-                      tag: 'AI'
+                      tag: "AI",
                     }
                   );
                   if (uploadedFile?.fileId) {
@@ -516,13 +516,13 @@ export default function CourseDetailPage() {
                   } else if ((uploadedFile as any)?.id) {
                     finalProfileImageId = (uploadedFile as any).id;
                   }
-
                 } catch (uploadError) {
                   console.error("Failed to save AI image:", uploadError);
                   toast({
                     variant: "destructive",
                     title: "Image Save Failed",
-                    description: "Failed to save the AI generated image. Proceeding without it.",
+                    description:
+                      "Failed to save the AI generated image. Proceeding without it.",
                   });
                   return;
                 }
@@ -747,20 +747,21 @@ export default function CourseDetailPage() {
               <CardTitle className="text-3xl">
                 {(apiCourse as any)?.title}
               </CardTitle>
-              <CardDescription className="flex items-center gap-4">
+              <CardDescription className="flex flex-col items-left gap-4">
+                <div>
+                  {languageDisplayName && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Globe className="h-4 w-4" />
+                      {languageDisplayName}
+                    </div>
+                  )}
+                </div>
                 <span>{(apiCourse as any)?.description}</span>
-                {languageDisplayName && (
-                  // Use languageDisplayName here
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground border-l pl-4">
-                    <Globe className="h-4 w-4" />
-                    {languageDisplayName}
-                  </div>
-                )}
               </CardDescription>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" asChild>
+            <Button variant="secondary" asChild>
               <Link
                 href={`/preview/course/${(apiCourse as any)?.id}`}
                 target="_blank"
@@ -771,7 +772,7 @@ export default function CourseDetailPage() {
               </Link>
             </Button>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() =>
                 openSheet("edit-course", {
@@ -1000,10 +1001,11 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
-                      ? "text-destructive"
-                      : "text-muted-foreground"
-                      }`}
+                    className={`float-right text-sm ${
+                      newItemTitle.length > MAX_TITLE_LENGTH
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                    }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -1026,10 +1028,11 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${newItemDescription.length > 2000
-                      ? "text-destructive"
-                      : "text-muted-foreground"
-                      }`}
+                    className={`float-right text-sm ${
+                      newItemDescription.length > 2000
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                    }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1065,7 +1068,11 @@ export default function CourseDetailPage() {
                       <ImageIcon className="w-8 h-8 text-muted-foreground" />
                     )}
                   </div>
-                  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-[calc(100%-7rem)]">
+                  <Tabs
+                    value={activeTab}
+                    onValueChange={setActiveTab}
+                    className="w-[calc(100%-7rem)]"
+                  >
                     <TabsList className="grid w-full grid-cols-2">
                       <TooltipProvider>
                         <TabsTrigger value="upload">Library</TabsTrigger>
@@ -1100,37 +1107,46 @@ export default function CourseDetailPage() {
                         className="w-full"
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
-                        {isGenerating ? "Generating..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                        {isGenerating
+                          ? "Generating..."
+                          : generatedImages?.length > 0
+                          ? "Regenerate with AI"
+                          : "Generate with AI"}
                       </Button>
 
                       {/* Generated Images Grid */}
-                      {activeTab === 'generate' && generatedImages.length > 0 && (
-                        <div className="grid grid-cols-4 gap-2 mt-2">
-                          {generatedImages.map((url, idx) => (
-                            <div
-                              key={idx}
-                              className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent hover:border-muted-foreground/50'}`}
-                              onClick={() => {
-                                setSelectedAiImage(url);
-                                setNewItemProfileImage(url);
-                              }}
-                            >
-                              <Image
-                                src={url}
-                                alt={`Generated ${idx}`}
-                                fill
-                                className="object-cover"
-                                unoptimized
-                              />
-                              {selectedAiImage === url && (
-                                <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
-                                  <CheckCircle2 className="h-3 w-3" />
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      {activeTab === "generate" &&
+                        generatedImages.length > 0 && (
+                          <div className="grid grid-cols-4 gap-2 mt-2">
+                            {generatedImages.map((url, idx) => (
+                              <div
+                                key={idx}
+                                className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${
+                                  selectedAiImage === url
+                                    ? "border-primary ring-2 ring-primary ring-offset-2"
+                                    : "border-transparent hover:border-muted-foreground/50"
+                                }`}
+                                onClick={() => {
+                                  setSelectedAiImage(url);
+                                  setNewItemProfileImage(url);
+                                }}
+                              >
+                                <Image
+                                  src={url}
+                                  alt={`Generated ${idx}`}
+                                  fill
+                                  className="object-cover"
+                                  unoptimized
+                                />
+                                {selectedAiImage === url && (
+                                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                     </TabsContent>
                   </Tabs>
                 </div>
@@ -1179,10 +1195,11 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
-                          ? "text-destructive"
-                          : "text-muted-foreground"
-                          }`}
+                        className={`float-right text-sm ${
+                          newItemTitle.length > MAX_TITLE_LENGTH
+                            ? "text-destructive"
+                            : "text-muted-foreground"
+                        }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1295,12 +1312,12 @@ export default function CourseDetailPage() {
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                    ? "Saving..."
-                    : sheetState.type?.startsWith("add")
-                      ? sheetState.type === "add-lesson"
-                        ? "Add Lesson"
-                        : "Add"
-                      : "Save Changes"}
+                  ? "Saving..."
+                  : sheetState.type?.startsWith("add")
+                  ? sheetState.type === "add-lesson"
+                    ? "Add Lesson"
+                    : "Add"
+                  : "Save Changes"}
               </Button>
             </div>
           </form>
