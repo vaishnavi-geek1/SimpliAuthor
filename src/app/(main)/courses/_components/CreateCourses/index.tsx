@@ -42,7 +42,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const MAX_TITLE_LENGTH = 255;
 const MAX_DESC_LENGTH = 2000;
@@ -88,6 +90,7 @@ export default function CreateCourses({
   >(undefined);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
@@ -167,7 +170,7 @@ export default function CreateCourses({
       const urls = await generateImage({
         prompt: aiImagePrompt,
         n: 4,
-        size: "512x512",
+        size: aiImageSize,
       });
       setGeneratedImages(urls);
       // Select the first one by default
@@ -431,6 +434,27 @@ export default function CreateCourses({
                         onChange={(e) => setAiImagePrompt(e.target.value)}
                         placeholder="e.g., a simple logo for a marketing course"
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Size</Label>
+                      <RadioGroup
+                        value={aiImageSize}
+                        onValueChange={(val) => setAiImageSize(val as any)}
+                        className="flex gap-4"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="256x256" id="r1" />
+                          <Label htmlFor="r1">256x256</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="512x512" id="r2" />
+                          <Label htmlFor="r2">512x512</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="1024x1024" id="r3" />
+                          <Label htmlFor="r3">1024x1024</Label>
+                        </div>
+                      </RadioGroup>
                     </div>
                     <Button
                       type="button"
