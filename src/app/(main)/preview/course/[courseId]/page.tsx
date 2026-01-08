@@ -34,7 +34,7 @@ export default function CoursePreviewPage() {
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
-    const [isExporting, setIsExporting] = useState(false)
+    const [isExporting, setIsExporting] = useState(false);
 
 
     const fetchCourseData = useCallback(async () => {
@@ -435,7 +435,7 @@ export default function CoursePreviewPage() {
                         ) : (
                             <Download className="mr-2 h-4 w-4" />
                         )}
-                        Export
+                        {isExporting ? 'Exporting...' : 'Export'}
                     </Button>
                 </div>
             </header>
@@ -509,10 +509,10 @@ export default function CoursePreviewPage() {
                     </div>
 
                     {courseInfo.modules.map((module, moduleIndex) => (
-                        <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-24">
+                        <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-32">
                             <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
                             {module.lessons.map((lesson, lessonIndex) => (
-                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-24">
+                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
                                         block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
