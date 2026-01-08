@@ -508,7 +508,7 @@ export default function CourseDetailPage() {
                     {
                       altText: aiImagePrompt,
                       description: `AI generated image for course: ${newItemTitle}`,
-                      tag: 'AI updating'
+                      tag: 'AI'
                     }
                   );
                   if (uploadedFile?.fileId) {
