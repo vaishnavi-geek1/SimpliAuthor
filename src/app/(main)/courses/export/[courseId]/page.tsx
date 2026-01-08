@@ -102,6 +102,7 @@ export default function CourseExportPage({
 
     // Default values
     const form = useForm<FormValues>({
+        mode: "onChange",
         resolver: zodResolver(formSchema),
         defaultValues: {
             version: "SCORM_2004",
@@ -127,6 +128,12 @@ export default function CourseExportPage({
             l.blocks?.some((b: any) => b.type === 'QUIZ')
         )
     ) ?? false;
+
+    // Trigger validation for scores when tracking changes to clear irrelevant errors
+    const tracking = form.watch("tracking");
+    useEffect(() => {
+        form.trigger(["completionScore", "passingScore"]);
+    }, [tracking, form]);
 
     const onSubmit = async (data: FormValues) => {
         setIsExporting(true);
@@ -195,8 +202,8 @@ export default function CourseExportPage({
                     <ArrowLeft className="h-6 w-6" /> Back to Course
                 </Button>
                 <div>
-                    <h1 className="text-3xl font-bold">Export Course</h1>
-                    <p className="text-md mt-2">
+                    <h1 className="text-2xl font-bold">Export Course</h1>
+                    <p className="text-md mt-1">
                         Export "{courseDetails?.title}" into your desired format.
                     </p>
                 </div>
@@ -230,7 +237,7 @@ export default function CourseExportPage({
                                                                     : "border-border"
                                                             )}
                                                         >
-                                                            <CardContent className="flex items-center gap-4 p-2">
+                                                            <CardContent className="flex items-center gap-4 p-4">
                                                                 <FormControl>
                                                                     <RadioGroupItem
                                                                         value="SCORM_1.2"
@@ -238,9 +245,9 @@ export default function CourseExportPage({
                                                                 </FormControl>
                                                                 <Box className={cn("w-8 h-8", field.value === "SCORM_1.2" ? "text-primary" : "text-black")} />
                                                                 <div>
-                                                                    <h3 className="font-semibold text-lg text-black">
+                                                                    <span className="font-semibold  text-black" style={{ fontSize: "16px" }}>
                                                                         SCORM 1.2
-                                                                    </h3>
+                                                                    </span>
                                                                     <p className="text-sm text-muted-foreground mt-1">
                                                                         Package for older Learning Management Systems.
                                                                     </p>
@@ -260,7 +267,7 @@ export default function CourseExportPage({
                                                                     : "border-border"
                                                             )}
                                                         >
-                                                            <CardContent className="flex items-center gap-4 p-2 ">
+                                                            <CardContent className="flex items-center gap-4 p-4 ">
                                                                 <FormControl>
                                                                     <RadioGroupItem
                                                                         value="SCORM_2004"
@@ -268,9 +275,9 @@ export default function CourseExportPage({
                                                                 </FormControl>
                                                                 <Package className={cn("w-8 h-8", field.value === "SCORM_2004" ? "text-primary" : "text-black")} />
                                                                 <div>
-                                                                    <h3 className="font-semibold text-lg text-black">
+                                                                    <span className="font-semibold text-black" style={{ fontSize: "16px" }}>
                                                                         SCORM 2004
-                                                                    </h3>
+                                                                    </span>
                                                                     <p className="text-sm text-muted-foreground mt-1">
                                                                         The latest standard for most modern LMS.
                                                                     </p>
@@ -393,70 +400,76 @@ export default function CourseExportPage({
                                                         defaultValue={field.value}
                                                         className="flex flex-col space-y-1"
                                                     >
-                                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                                        <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem value="completion" />
+                                                                <RadioGroupItem value="completion" className="mt-2" />
                                                             </FormControl>
-                                                            <FormLabel className="font-normal flex-1 flex items-center gap-2 text-black">
-                                                                Track using course completion
-                                                                <FormField
-                                                                    control={form.control}
-                                                                    name="completionScore"
-                                                                    render={({ field: scoreField }) => (
-                                                                        <Input
-                                                                            {...scoreField}
-                                                                            className="w-16 h-8 text-start"
-                                                                            disabled={field.value !== 'completion'}
-                                                                            onInput={(e) => {
-                                                                                const input = e.target as HTMLInputElement;
-                                                                                let val = input.value.replace(/\D/g, "");
-                                                                                if (Number(val) > 100) val = "100";
-                                                                                input.value = val;
-                                                                            }}
+                                                            <FormLabel className="font-normal flex-1 flex items-start gap-2 text-black">
+                                                                <span className="mt-1.5">Track using course completion</span>
+                                                                <div className="flex flex-col">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <FormField
+                                                                            control={form.control}
+                                                                            name="completionScore"
+                                                                            render={({ field: scoreField }) => (
+                                                                                <Input
+                                                                                    {...scoreField}
+                                                                                    className="w-16 h-8 text-start"
+                                                                                    disabled={field.value !== 'completion'}
+                                                                                    onInput={(e) => {
+                                                                                        const input = e.target as HTMLInputElement;
+                                                                                        let val = input.value.replace(/\D/g, "");
+                                                                                        if (Number(val) > 100) val = "100";
+                                                                                        input.value = val;
+                                                                                    }}
+                                                                                />
+                                                                            )}
                                                                         />
+                                                                        %
+                                                                    </div>
+                                                                    {form.formState.errors.completionScore && (
+                                                                        <span className="text-sm font-medium text-destructive">
+                                                                            {form.formState.errors.completionScore.message}
+                                                                        </span>
                                                                     )}
-                                                                />
-                                                                %
-                                                                {form.formState.errors.completionScore && (
-                                                                    <span className="text-sm font-medium text-destructive ml-2">
-                                                                        {form.formState.errors.completionScore.message}
-                                                                    </span>
-                                                                )}
+                                                                </div>
                                                             </FormLabel>
                                                         </FormItem>
-                                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                                        <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem value="quiz" disabled={!hasQuiz} />
+                                                                <RadioGroupItem value="quiz" disabled={!hasQuiz} className="mt-2" />
                                                             </FormControl>
-                                                            <FormLabel className={cn("font-normal flex-1 flex items-center gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
-                                                                Track using quiz result
-                                                                <FormField
-                                                                    control={form.control}
-                                                                    name="passingScore"
-                                                                    render={({ field: scoreField }) => (
-                                                                        <div className="flex flex-col relative">
-                                                                            <Input
-                                                                                {...scoreField}
-                                                                                className="w-16 h-8 text-start"
-                                                                                disabled={field.value !== 'quiz'}
-                                                                                maxLength={3}
-                                                                                onInput={(e) => {
-                                                                                    const input = e.target as HTMLInputElement;
-                                                                                    let val = input.value.replace(/\D/g, "");
-                                                                                    if (Number(val) > 100) val = "100";
-                                                                                    input.value = val;
-                                                                                }}
-                                                                            />
-                                                                        </div>
+                                                            <FormLabel className={cn("font-normal flex-1 flex items-start gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
+                                                                <span className="mt-1.5">Track using quiz result</span>
+                                                                <div className="flex flex-col">
+                                                                    <div className="flex items-center gap-2">
+                                                                        <FormField
+                                                                            control={form.control}
+                                                                            name="passingScore"
+                                                                            render={({ field: scoreField }) => (
+                                                                                <Input
+                                                                                    {...scoreField}
+                                                                                    className="w-16 h-8 text-start"
+                                                                                    disabled={field.value !== 'quiz'}
+                                                                                    maxLength={3}
+                                                                                    onInput={(e) => {
+                                                                                        const input = e.target as HTMLInputElement;
+                                                                                        let val = input.value.replace(/\D/g, "");
+                                                                                        if (Number(val) > 100) val = "100";
+                                                                                        input.value = val;
+                                                                                    }}
+                                                                                />
+                                                                            )}
+                                                                        />
+                                                                        %
+                                                                        {!hasQuiz && <span className="text-xs text-muted-foreground ml-2">(Course has no quizzes)</span>}
+                                                                    </div>
+                                                                    {form.formState.errors.passingScore && (
+                                                                        <span className="text-sm font-medium text-destructive">
+                                                                            {form.formState.errors.passingScore.message}
+                                                                        </span>
                                                                     )}
-                                                                />
-                                                                %
-                                                                {form.formState.errors.passingScore && (
-                                                                    <span className="text-sm font-medium text-destructive ml-2">
-                                                                        {form.formState.errors.passingScore.message}
-                                                                    </span>
-                                                                )}
-                                                                {!hasQuiz && <span className="text-xs text-muted-foreground ml-2">(Course has no quizzes)</span>}
+                                                                </div>
                                                             </FormLabel>
                                                         </FormItem>
                                                     </RadioGroup>
