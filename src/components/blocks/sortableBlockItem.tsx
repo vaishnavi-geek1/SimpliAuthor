@@ -173,7 +173,7 @@ export default function SortableBlockItem({
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground hover:text-primary"
+            className="h-6 w-6 text-muted-foreground"
             onClick={(e) => {
               e.stopPropagation();
               onSelectBlock(block.id);
