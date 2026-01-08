@@ -436,7 +436,7 @@ export default function CreateCourses({
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Size</Label>
+                      <Label>Dimension</Label>
                       <RadioGroup
                         value={aiImageSize}
                         onValueChange={(val) => setAiImageSize(val as any)}
