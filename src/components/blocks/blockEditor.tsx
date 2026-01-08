@@ -104,10 +104,11 @@ export default function BlockEditor({
 
   // AI Image Generation State
   const [aiImagePrompt, setAiImagePrompt] = useState("");
-  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [isSavingAiImage, setIsSavingAiImage] = useState(false);
+  const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
 
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
@@ -801,7 +802,7 @@ export default function BlockEditor({
       const urls = await generateImage({
         prompt: aiImagePrompt,
         n: 4,
-        size: "512x512",
+        size: aiImageSize,
       });
       setGeneratedImages(urls);
     } catch (error) {
@@ -933,6 +934,27 @@ export default function BlockEditor({
                 onChange={(e) => setAiImagePrompt(e.target.value)}
                 rows={2}
               />
+            </div>
+            <div className="space-y-2">
+              <Label>Size</Label>
+              <RadioGroup
+                value={aiImageSize}
+                onValueChange={(val) => setAiImageSize(val as any)}
+                className="flex gap-4"
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="256x256" id="r1" />
+                  <Label htmlFor="r1">256x256</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="512x512" id="r2" />
+                  <Label htmlFor="r2">512x512</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="1024x1024" id="r3" />
+                  <Label htmlFor="r3">1024x1024</Label>
+                </div>
+              </RadioGroup>
             </div>
             <Button
               type="button"

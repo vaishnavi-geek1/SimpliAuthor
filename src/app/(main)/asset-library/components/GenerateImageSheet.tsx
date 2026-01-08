@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +25,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [isSaving, setIsSaving] = useState(false);
     const [generatedImages, setGeneratedImages] = useState<string[]>([]);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
     const { toast } = useToast();
 
     const handleGenerate = async () => {
@@ -37,7 +39,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
             const urls = await generateImage({
                 prompt,
                 n: 4,
-                size: "512x512"
+                size: imageSize
             });
 
             setGeneratedImages(urls);
@@ -137,6 +139,28 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                             onChange={(e) => setPrompt(e.target.value)}
                             className="h-24 resize-none"
                         />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label>Size</Label>
+                        <RadioGroup
+                            value={imageSize}
+                            onValueChange={(val) => setImageSize(val as any)}
+                            className="flex gap-4"
+                        >
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="256x256" id="r1" />
+                                <Label htmlFor="r1">256x256</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="512x512" id="r2" />
+                                <Label htmlFor="r2">512x512</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="1024x1024" id="r3" />
+                                <Label htmlFor="r3">1024x1024</Label>
+                            </div>
+                        </RadioGroup>
                     </div>
 
                     <Button
