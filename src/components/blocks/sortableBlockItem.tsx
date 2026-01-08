@@ -24,6 +24,8 @@ import {
   GalleryHorizontal,
   ChevronsUpDown,
   ChevronsDownUp,
+  ChevronsDownUp as ChevronsDownUpIcon,
+  Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -168,17 +170,30 @@ export default function SortableBlockItem({
         </div>
 
         {block.type !== "title" && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemoveBlock(block.id);
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-primary"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectBlock(block.id);
+              }}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemoveBlock(block.id);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
         )}
       </div>
       <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
