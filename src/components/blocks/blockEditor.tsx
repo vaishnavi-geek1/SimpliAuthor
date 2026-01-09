@@ -573,85 +573,13 @@ export default function BlockEditor({
     }
   };
 
-  // const handleGenerateImage = async (field?: "image" | number) => {
-  //   if (!aiPrompt) {
-  //     toast({
-  //       variant: "destructive",
-  //       title: "Prompt Required",
-  //       description: "Please enter a prompt to generate an image.",
-  //     });
-  //     return;
-  //   }
-  //   setIsLoading(true);
-  //   try {
-  //     const result = await generateImage({ prompt: aiPrompt });
-  //     let newContent = { ...block.content };
-  //     if (field === "image") {
-  //       newContent.image = { ...newContent.image, url: result.imageUrl };
-  //     } else if (typeof field === "number") {
-  //       newContent.images[field] = {
-  //         ...newContent.images[field],
-  //         url: result.imageUrl,
-  //       };
-  //     } else {
-  //       newContent = { ...newContent, url: result.imageUrl };
-  //     }
-  //     onBlockUpdate({ ...block, content: newContent });
-  //     toast({
-  //       title: "Image Generated!",
-  //       description: "The AI has generated a new image for you.",
-  //     });
-  //   } catch (error) {
-  //     console.error("AI image generation failed:", error);
-  //     toast({
-  //       variant: "destructive",
-  //       title: "AI Error",
-  //       description: "Failed to generate the image. Please try again.",
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
+  const handleGenerateVideo = async () => {
+    toast({
+      title: "Coming Soon",
+      description: "AI Video Generation is currently being integrated.",
+    });
+  };
 
-  // const handleGenerateVideo = async (field?: "video" | number) => {
-  //   if (!aiPrompt) {
-  //     toast({
-  //       variant: "destructive",
-  //       title: "Prompt Required",
-  //       description: "Please enter a prompt to generate a video.",
-  //     });
-  //     return;
-  //   }
-  //   setIsLoading(true);
-  //   try {
-  //     const result = await generateVideoFlow({ prompt: aiPrompt });
-  //     let newContent = { ...block.content };
-  //     if (field === "video") {
-  //       newContent.video = { ...newContent.video, url: result.videoUrl };
-  //     } else if (typeof field === "number") {
-  //       newContent.videos[field] = {
-  //         ...newContent.videos[field],
-  //         url: result.videoUrl,
-  //       };
-  //     } else {
-  //       newContent = { ...newContent, url: result.videoUrl };
-  //     }
-  //     onBlockUpdate({ ...block, content: newContent });
-  //     toast({
-  //       title: "Video Generated!",
-  //       description: "The AI has generated a new video for you.",
-  //     });
-  //   } catch (error) {
-  //     console.error("AI video generation failed:", error);
-  //     toast({
-  //       variant: "destructive",
-  //       title: "AI Error",
-  //       description: "Failed to generate the video. Please try again.",
-  //     });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -1018,6 +946,10 @@ export default function BlockEditor({
     return (
       <div className="space-y-4">
         <Tabs defaultValue="upload">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload">Library</TabsTrigger>
+            <TabsTrigger value="generate">Generate Video</TabsTrigger>
+          </TabsList>
           <TabsContent value="upload" className="pt-2">
             <Button
               type="button"
@@ -1037,24 +969,26 @@ export default function BlockEditor({
               <Library className="mr-2 h-4 w-4" />
               Choose from Library
             </Button>
-            {/* <div className="space-y-2">
-              <Label>Upload from Desktop</Label>
-              <Input
-                key={`video-upload-${(block as any)?.id}-${String(opts.field ?? 'single')}`}
-                type="file"
-                accept="video/mp4"
-                onChange={(e) => handleVideoUpload(e, opts.field)}
-                disabled={isUploadingVideo}
-                className="cursor-pointer"
+          </TabsContent>
+          <TabsContent value="generate" className="space-y-3 pt-2">
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea
+                placeholder="Describe the video you want to generate..."
+                rows={3}
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
               />
-              <div className="space-y-1">
-                {isUploadingVideo && (
-                  <p className="text-sm text-muted-foreground italic">Uploading...</p>
-                )}
-                <p className="text-xs italic text-muted-foreground">Supported format: .mp4</p>
-                <p className="text-xs italic text-muted-foreground">File size: Upto 50 mb</p>
-              </div>
-            </div> */}
+            </div>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={handleGenerateVideo}
+              disabled={isLoading || !aiPrompt.trim()}
+            >
+              <Sparkles className="mr-2 h-4 w-4" />
+              Generate with AI
+            </Button>
           </TabsContent>
         </Tabs>
       </div>

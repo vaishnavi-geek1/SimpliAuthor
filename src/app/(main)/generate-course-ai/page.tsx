@@ -198,6 +198,7 @@ export default function GenerateCourseAiPage() {
     const [numberOfQuestions, setNumberOfQuestions] = useState<number | undefined>(undefined);
 
     const [isGenerating, setIsGenerating] = useState(false);
+    const [errors, setErrors] = useState<{ [key: string]: string }>({});
     const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
     const [generatedOutline, setGeneratedOutline] = useState<any | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
@@ -464,11 +465,18 @@ export default function GenerateCourseAiPage() {
     }
 
     const handleGenerateOutline = async () => {
-        if (!courseTitle.trim()) {
+        const newErrors: { [key: string]: string } = {};
+        if (!courseTitle.trim()) newErrors.title = 'Course title is required';
+        if (!courseDescription.trim()) newErrors.description = 'Course description is required';
+        if (!courseAudience.trim()) newErrors.audience = 'Course audience is required';
+        if (!courseGoal.trim() || courseGoal === '<p><br></p>') newErrors.goal = 'Course goal is required';
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
             toast({
                 variant: 'destructive',
                 title: 'Missing Information',
-                description: 'Please provide a course title.',
+                description: 'Please fill in all required fields.',
             });
             return;
         }
@@ -525,16 +533,31 @@ export default function GenerateCourseAiPage() {
 
 
     const handleGenerateCourse = async () => {
+        if (!generatedOutline) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Outline is missing. Please generate an outline first.' });
+            return;
+        }
+
+        const newErrors: { [key: string]: string } = {};
+        if (!generatedOutline.title?.trim()) newErrors.outlineTitle = 'Course title is required';
+        if (!generatedOutline.description?.trim()) newErrors.outlineDescription = 'Course overview is required';
+        if (!courseGoal?.trim() || courseGoal === '<p><br></p>') newErrors.outlineGoal = 'Course goal is required';
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            toast({
+                variant: 'destructive',
+                title: 'Missing Information',
+                description: 'Please fill in all required fields in the outline.',
+            });
+            return;
+        }
+
         console.log(user)
         // if (!user) {
         //     toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to generate a course.' });
         //     return;
         // }
-
-        if (!generatedOutline) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Outline is missing. Please generate an outline first.' });
-            return;
-        }
 
         setIsGenerating(true);
         setGeneratedCourseId(null);
@@ -644,8 +667,14 @@ export default function GenerateCourseAiPage() {
         router.push(`/courses/${generatedCourseId}`);
     };
 
-    const nextStep = () => setStep(s => Math.min(s + 1, 4));
-    const prevStep = () => setStep(s => Math.max(s - 1, 1));
+    const nextStep = () => {
+        setErrors({});
+        setStep(s => Math.min(s + 1, 4));
+    };
+    const prevStep = () => {
+        setErrors({});
+        setStep(s => Math.max(s - 1, 1));
+    };
 
     const Stepper = () => {
         const steps = ["Add Content", "Course Info", "Outline", "Generate"];
@@ -723,7 +752,7 @@ export default function GenerateCourseAiPage() {
                                             placeholder="https://example.com/article"
                                             onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
                                         />
-                                        <Button type="button" variant="outline" onClick={handleAddUrl}><span className='text-label'>Add URL</span></Button>
+                                        <Button type="button" variant="secondary" onClick={handleAddUrl}><span>Add URL</span></Button>
                                     </div>
                                 </div>
 
@@ -743,7 +772,7 @@ export default function GenerateCourseAiPage() {
                                                 rows={5}
                                             />
                                             <div className="flex justify-end">
-                                                <Button type="button" variant="outline" onClick={handleAddText}>Add Text</Button>
+                                                <Button type="button" variant="secondary" onClick={handleAddText}>Add Text</Button>
                                             </div>
                                         </div>
                                     </TabsContent>
@@ -758,7 +787,7 @@ export default function GenerateCourseAiPage() {
                                                 rows={3}
                                             />
                                             <div className="flex justify-end">
-                                                <Button type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
+                                                <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
                                                     {isGeneratingText ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                                                     {isGeneratingText ? 'Generating...' : 'Generate Text'}
                                                 </Button>
@@ -773,7 +802,7 @@ export default function GenerateCourseAiPage() {
                                                         className="bg-muted"
                                                     />
                                                     <div className="flex justify-end">
-                                                        <Button type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
+                                                        <Button variant={"secondary"} type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
                                                             <PlusCircle className="mr-2 h-4 w-4" />
                                                             Add as Source
                                                         </Button>
@@ -791,7 +820,7 @@ export default function GenerateCourseAiPage() {
                         <ContentSourceList sources={contentSources} onRemove={handleRemoveSource} onSelect={setSelectedSource} />
                     </div>
                     <div className="lg:col-span-3 flex justify-end mt-8">
-                        <Button onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
+                        <Button variant={"secondary"} onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
                             {isLoadingMetadata ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -816,54 +845,75 @@ export default function GenerateCourseAiPage() {
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="space-y-2">
-                                <Label htmlFor="course-title" className='text-label'>Course Title</Label>
+                                <Label htmlFor="course-title" className='text-label'>Course Title <span className="text-destructive">*</span></Label>
                                 <Input
                                     id="course-title"
                                     value={courseTitle}
-                                    onChange={(e) => setCourseTitle(e.target.value)}
+                                    onChange={(e) => {
+                                        setCourseTitle(e.target.value);
+                                        if (e.target.value.trim()) setErrors(prev => ({ ...prev, title: "" }));
+                                    }}
                                     placeholder="e.g., Introduction to Project Management"
+                                    className={errors.title ? "border-destructive" : ""}
                                 />
+                                {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-description" className='text-label'>Describe your course</Label>
+                                <Label htmlFor="course-description" className='text-label'>Describe your course <span className="text-destructive">*</span></Label>
                                 <Textarea
                                     id="course-description"
                                     value={courseDescription}
-                                    onChange={(e) => setCourseDescription(e.target.value)}
+                                    onChange={(e) => {
+                                        setCourseDescription(e.target.value);
+                                        if (e.target.value.trim()) setErrors(prev => ({ ...prev, description: "" }));
+                                    }}
                                     placeholder="e.g., A comprehensive guide for beginners to learn the fundamentals of project management."
                                     rows={3}
+                                    className={errors.description ? "border-destructive" : ""}
                                 />
+                                {errors.description && <p className="text-xs text-destructive">{errors.description}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-audience" className='text-label'>Course Audience</Label>
+                                <Label htmlFor="course-audience" className='text-label'>Course Audience <span className="text-destructive">*</span></Label>
                                 <Textarea
                                     id="course-audience"
                                     value={courseAudience}
-                                    onChange={(e) => setCourseAudience(e.target.value)}
+                                    onChange={(e) => {
+                                        setCourseAudience(e.target.value);
+                                        if (e.target.value.trim()) setErrors(prev => ({ ...prev, audience: "" }));
+                                    }}
                                     placeholder="e.g., Beginners with no prior experience, senior marketing managers"
                                     rows={2}
+                                    className={errors.audience ? "border-destructive" : ""}
                                 />
+                                {errors.audience && <p className="text-xs text-destructive">{errors.audience}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="course-goal" className='text-label'>Course Goal</Label>
-                                <TinyMCEEditor
-                                    tinymceScriptSrc="/tinymce/tinymce.min.js"
-                                    value={courseGoal}
-                                    onEditorChange={(content) => setCourseGoal(content)}
-                                    init={{
-                                        license_key: "gpl",
-                                        height: 300,
-                                        max_height: 300,
-                                        menubar: false,
-                                        statusbar: false,
-                                        branding: false,
-                                        plugins: ["lists"],
-                                        toolbar: "bullist numlist",
-                                        placeholder: "New text block. Edit this content.",
-                                        content_style:
-                                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                                    }}
-                                />
+                                <Label htmlFor="course-goal" className='text-label'>Course Goal <span className="text-destructive">*</span></Label>
+                                <div className={errors.goal ? "border rounded-md border-destructive" : ""}>
+                                    <TinyMCEEditor
+                                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                        value={courseGoal}
+                                        onEditorChange={(content) => {
+                                            setCourseGoal(content);
+                                            if (content.trim()) setErrors(prev => ({ ...prev, goal: "" }));
+                                        }}
+                                        init={{
+                                            license_key: "gpl",
+                                            height: 300,
+                                            max_height: 300,
+                                            menubar: false,
+                                            statusbar: false,
+                                            branding: false,
+                                            plugins: ["lists"],
+                                            toolbar: "bullist numlist",
+                                            placeholder: "New text block. Edit this content.",
+                                            content_style:
+                                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                        }}
+                                    />
+                                </div>
+                                {errors.goal && <p className="text-xs text-destructive">{errors.goal}</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-language" className='text-label'>Course Language</Label>
@@ -979,7 +1029,7 @@ export default function GenerateCourseAiPage() {
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
-                        <Button onClick={handleGenerateOutline} disabled={isGenerating}>
+                        <Button variant={"secondary"} onClick={handleGenerateOutline} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
                             {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
                         </Button>
@@ -998,30 +1048,58 @@ export default function GenerateCourseAiPage() {
                             {generatedOutline ? (
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-title" className='text-label'>Course Title</Label>
-                                        <Input id="outline-title" value={generatedOutline.title} onChange={(e) => setGeneratedOutline({ ...generatedOutline, title: e.target.value })} className="text-lg font-bold h-auto py-2" />
+                                        <Label htmlFor="outline-title" className='text-label'>Course Title <span className="text-destructive">*</span></Label>
+                                        <Input
+                                            id="outline-title"
+                                            value={generatedOutline.title}
+                                            onChange={(e) => {
+                                                setGeneratedOutline({ ...generatedOutline, title: e.target.value });
+                                                if (e.target.value.trim()) setErrors(prev => ({ ...prev, outlineTitle: "" }));
+                                            }}
+                                            className={cn("text-lg font-bold h-auto py-2", errors.outlineTitle ? "border-destructive" : "")}
+                                        />
+                                        {errors.outlineTitle && <p className="text-xs text-destructive">{errors.outlineTitle}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-description" className='text-label'>Course Overview</Label>
-                                        <Textarea id="outline-description" value={generatedOutline.description} onChange={(e) => setGeneratedOutline({ ...generatedOutline, description: e.target.value })} rows={3} />
+                                        <Label htmlFor="outline-description" className='text-label'>Course Overview <span className="text-destructive">*</span></Label>
+                                        <Textarea
+                                            id="outline-description"
+                                            value={generatedOutline.description}
+                                            onChange={(e) => {
+                                                setGeneratedOutline({ ...generatedOutline, description: e.target.value });
+                                                if (e.target.value.trim()) setErrors(prev => ({ ...prev, outlineDescription: "" }));
+                                            }}
+                                            rows={3}
+                                            className={errors.outlineDescription ? "border-destructive" : ""}
+                                        />
+                                        {errors.outlineDescription && <p className="text-xs text-destructive">{errors.outlineDescription}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="outline-goal" className='text-label'>Goals</Label>
-                                        <TinyMCEEditor
-                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
-                                            value={courseGoal} onChange={(e) => setCourseGoal(e.target.value)} init={{
-                                                license_key: "gpl",
-                                                height: 300,
-                                                max_height: 300,
-                                                menubar: false,
-                                                statusbar: false,
-                                                branding: false,
-                                                plugins: ["lists"],
-                                                toolbar: "bullist numlist",
-                                                placeholder: "New text block. Edit this content.",
-                                                content_style:
-                                                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                                            }} />
+                                        <Label htmlFor="outline-goal" className='text-label'>Goals <span className="text-destructive">*</span></Label>
+                                        <div className={errors.outlineGoal ? "border rounded-md border-destructive" : ""}>
+                                            <TinyMCEEditor
+                                                tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                                value={courseGoal}
+                                                onEditorChange={(content) => {
+                                                    setCourseGoal(content);
+                                                    if (content.trim()) setErrors(prev => ({ ...prev, outlineGoal: "" }));
+                                                }}
+                                                init={{
+                                                    license_key: "gpl",
+                                                    height: 300,
+                                                    max_height: 300,
+                                                    menubar: false,
+                                                    statusbar: false,
+                                                    branding: false,
+                                                    plugins: ["lists"],
+                                                    toolbar: "bullist numlist",
+                                                    placeholder: "New text block. Edit this content.",
+                                                    content_style:
+                                                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                                }}
+                                            />
+                                        </div>
+                                        {errors.outlineGoal && <p className="text-xs text-destructive">{errors.outlineGoal}</p>}
                                     </div>
 
                                     <h4 className="font-semibold pt-4">Lessons</h4>
@@ -1041,7 +1119,7 @@ export default function GenerateCourseAiPage() {
                                         </SortableContext>
                                     </DndContext>
 
-                                    <Button variant="outline" size="sm" onClick={handleAddLesson}>
+                                    <Button variant="secondary" size="sm" onClick={handleAddLesson}>
                                         <PlusCircle className="mr-2 h-4 w-4" /> Add Lesson
                                     </Button>
                                 </div>
@@ -1058,6 +1136,7 @@ export default function GenerateCourseAiPage() {
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
                         <Button
+                            variant={"secondary"}
                             size="lg"
                             onClick={handleGenerateCourse}
                             disabled={isGenerating || !generatedOutline}
@@ -1083,7 +1162,7 @@ export default function GenerateCourseAiPage() {
                             <Edit className="mr-2 h-4 w-4" />
                             View/Edit Course
                         </Button> */}
-                        <Button onClick={() => router.push('/courses')}>
+                        <Button variant={"secondary"} onClick={() => router.push('/courses')}>
                             Go to Courses
                         </Button>
                     </CardContent>

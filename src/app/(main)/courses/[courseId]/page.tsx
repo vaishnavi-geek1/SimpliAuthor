@@ -931,7 +931,7 @@ export default function CourseDetailPage() {
                 </p>
               )}
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="mt-4"
                 onClick={() => openSheet("add-lesson", { moduleId: module.id })}
