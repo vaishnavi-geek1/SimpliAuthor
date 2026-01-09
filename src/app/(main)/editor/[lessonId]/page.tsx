@@ -1650,7 +1650,7 @@ export default function EditorPage() {
             {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button> */}
-            <Button size="sm" onClick={handleSave} disabled={isBusy}>
+            <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="mr-2 h-4 w-4" />{" "}
               {isSaving ? "Saving..." : "Save & Preview"}
             </Button>
