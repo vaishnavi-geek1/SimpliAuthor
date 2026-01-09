@@ -208,15 +208,29 @@ export default function BlockEditor({
     modeOverride?: "enhanceText" | "generateTextAI"
   ) => {
     const editingBlock = latestBlockRef.current;
-    if (!["text", "heading-text", "summary"].includes(editingBlock.type))
+    if (
+      ![
+        "text",
+        "heading-text",
+        "summary",
+        "image-text-bottom",
+        "text-image-bottom",
+        "image-text-right",
+        "text-image-left",
+        "video-text-bottom",
+        "text-video-bottom",
+        "video-text-right",
+        "text-video-left",
+      ].includes(editingBlock.type)
+    )
       return;
 
     const currentText =
       editingBlock.type === "text"
         ? editingBlock.content
         : editingBlock.type === "summary"
-        ? editingBlock.content.summary
-        : editingBlock.content.text;
+          ? editingBlock.content.summary
+          : editingBlock.content.text;
     const isTextEmpty = !currentText?.trim();
     const isPromptEmpty = !aiPrompt.trim();
 
@@ -260,9 +274,8 @@ export default function BlockEditor({
 
       toast({
         title: "AI Preview Ready",
-        description: `Your text has been ${
-          effectiveMode === "generateTextAI" ? "generated" : "improved"
-        }. Review and accept the changes.`,
+        description: `Your text has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
+          }. Review and accept the changes.`,
       });
     } catch (error) {
       console.error("AI text enhancement failed:", error);
@@ -431,9 +444,8 @@ export default function BlockEditor({
     const col1Text = latest.content.column1 || "";
     const col2Text = latest.content.column2 || "";
     const col3Text = numColumns === 3 ? latest.content.column3 || "" : "";
-    const existingContent = `Column 1: ${col1Text}\nColumn 2: ${col2Text}${
-      numColumns === 3 ? `\nColumn 3: ${col3Text}` : ""
-    }`;
+    const existingContent = `Column 1: ${col1Text}\nColumn 2: ${col2Text}${numColumns === 3 ? `\nColumn 3: ${col3Text}` : ""
+      }`;
 
     const isTextEmpty =
       !col1Text?.trim() &&
@@ -462,13 +474,11 @@ export default function BlockEditor({
       const header =
         effectiveMode === "generateTextAI"
           ? `Generate content for ${numColumns} columns based on: ${base}.`
-          : `Enhance the following ${numColumns}-column content: ${existingContent}. ${
-              aiPrompt ? `Follow these extra instructions: ${aiPrompt}` : ""
-            }`;
+          : `Enhance the following ${numColumns}-column content: ${existingContent}. ${aiPrompt ? `Follow these extra instructions: ${aiPrompt}` : ""
+          }`;
 
-      const format = `Respond ONLY with these markers and no extra text:\\n[[[COLUMN1]]]\\n[text for column 1]\\n[[[COLUMN2]]]\\n[text for column 2]${
-        numColumns === 3 ? "\\n[[[COLUMN3]]]\\n[text for column 3]" : ""
-      }`;
+      const format = `Respond ONLY with these markers and no extra text:\\n[[[COLUMN1]]]\\n[text for column 1]\\n[[[COLUMN2]]]\\n[text for column 2]${numColumns === 3 ? "\\n[[[COLUMN3]]]\\n[text for column 3]" : ""
+        }`;
 
       const payload = {
         prompt: `${header}\n${format}`,
@@ -508,9 +518,8 @@ export default function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
-            }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
+              }`;
           return "";
         })
         .join("\n\n");
@@ -573,8 +582,7 @@ export default function BlockEditor({
         if (b.content?.text) return htmlToPlainText(String(b.content.text));
         if (b.content?.column1) {
           return htmlToPlainText(
-            `${b.content.column1}\n${b.content.column2 || ""}\n${
-              b.content.column3 || ""
+            `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
             }`
           );
         }
@@ -608,9 +616,8 @@ export default function BlockEditor({
 
       toast({
         title: "AI Preview Ready",
-        description: `Your summary has been ${
-          effectiveMode === "generateTextAI" ? "generated" : "improved"
-        }. Review and apply.`,
+        description: `Your summary has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
+          }. Review and apply.`,
       });
     } catch (error) {
       console.error("AI summary generation failed:", error);
@@ -891,8 +898,32 @@ export default function BlockEditor({
     alt: string;
     onAltChange: (val: string) => void;
   }) => {
+    // Get the current image URL based on the field type
+    let currentImageUrl = "";
+    if (opts.field === "image") {
+      currentImageUrl = block.content.image?.url || "";
+    } else if (typeof opts.field === "number") {
+      currentImageUrl = block.content.images?.[opts.field]?.url || "";
+    } else {
+      currentImageUrl = block.content?.url || "";
+    }
+
     return (
       <div className="space-y-4">
+        {/* Image Preview */}
+        {currentImageUrl && (
+          <div className="space-y-2">
+            <Label>Current Image</Label>
+            <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
+              <img
+                src={currentImageUrl}
+                alt={opts.alt || "Preview"}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </div>
+        )}
+
         <Tabs defaultValue="upload" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">Library</TabsTrigger>
@@ -972,11 +1003,10 @@ export default function BlockEditor({
                 {generatedImages.map((url, idx) => (
                   <div
                     key={idx}
-                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${
-                      selectedAiImage === url
-                        ? "border-primary ring-2 ring-primary ring-offset-2"
-                        : "border-transparent hover:border-muted-foreground/50"
-                    }`}
+                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${selectedAiImage === url
+                      ? "border-primary ring-2 ring-primary ring-offset-2"
+                      : "border-transparent hover:border-muted-foreground/50"
+                      }`}
                     onClick={() => setSelectedAiImage(url)}
                   >
                     <img
@@ -1024,8 +1054,34 @@ export default function BlockEditor({
   };
 
   const renderVideoEditor = (opts: { field?: "video" | number }) => {
+    // Get the current video URL based on the field type
+    let currentVideoUrl = "";
+    if (opts.field === "video") {
+      currentVideoUrl = block.content.video?.url || "";
+    } else if (typeof opts.field === "number") {
+      currentVideoUrl = block.content.videos?.[opts.field]?.url || "";
+    } else {
+      currentVideoUrl = block.content?.url || "";
+    }
+
     return (
       <div className="space-y-4">
+        {/* Video Preview */}
+        {currentVideoUrl && (
+          <div className="space-y-2">
+            <Label>Current Video</Label>
+            <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
+              <video
+                src={currentVideoUrl}
+                controls
+                className="w-full h-full object-contain"
+              >
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        )}
+
         <Tabs defaultValue="upload">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">Library</TabsTrigger>
@@ -1234,8 +1290,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                  ? "Generate Text with AI"
-                  : "Enhance My Text with AI"}
+                    ? "Generate Text with AI"
+                    : "Enhance My Text with AI"}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
                 Please provide content or a prompt to enable AI.
@@ -1251,26 +1307,26 @@ export default function BlockEditor({
                       __html:
                         typeof DOMPurify !== "undefined"
                           ? DOMPurify.sanitize(aiPreviewText, {
-                              ALLOWED_TAGS: [
-                                "p",
-                                "br",
-                                "strong",
-                                "b",
-                                "em",
-                                "i",
-                                "u",
-                                "ul",
-                                "ol",
-                                "li",
-                                "h1",
-                                "h2",
-                                "h3",
-                                "h4",
-                                "h5",
-                                "h6",
-                              ],
-                              ALLOWED_ATTR: [],
-                            })
+                            ALLOWED_TAGS: [
+                              "p",
+                              "br",
+                              "strong",
+                              "b",
+                              "em",
+                              "i",
+                              "u",
+                              "ul",
+                              "ol",
+                              "li",
+                              "h1",
+                              "h2",
+                              "h3",
+                              "h4",
+                              "h5",
+                              "h6",
+                            ],
+                            ALLOWED_ATTR: [],
+                          })
                           : aiPreviewText,
                     }}
                   />
@@ -1688,8 +1744,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                  ? "Generate with AI"
-                  : "Enhance with AI"}
+                    ? "Generate with AI"
+                    : "Enhance with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -1702,26 +1758,26 @@ export default function BlockEditor({
                       __html:
                         typeof DOMPurify !== "undefined"
                           ? DOMPurify.sanitize(aiPreviewText, {
-                              ALLOWED_TAGS: [
-                                "p",
-                                "br",
-                                "strong",
-                                "b",
-                                "em",
-                                "i",
-                                "u",
-                                "ul",
-                                "ol",
-                                "li",
-                                "h1",
-                                "h2",
-                                "h3",
-                                "h4",
-                                "h5",
-                                "h6",
-                              ],
-                              ALLOWED_ATTR: [],
-                            })
+                            ALLOWED_TAGS: [
+                              "p",
+                              "br",
+                              "strong",
+                              "b",
+                              "em",
+                              "i",
+                              "u",
+                              "ul",
+                              "ol",
+                              "li",
+                              "h1",
+                              "h2",
+                              "h3",
+                              "h4",
+                              "h5",
+                              "h6",
+                            ],
+                            ALLOWED_ATTR: [],
+                          })
                           : aiPreviewText,
                     }}
                   />
@@ -2025,9 +2081,9 @@ export default function BlockEditor({
                   isLoading ||
                   (aiUsageMode === "enhanceText"
                     ? !(
-                        block.content.column1?.trim() ||
-                        block.content.column2?.trim()
-                      )
+                      block.content.column1?.trim() ||
+                      block.content.column2?.trim()
+                    )
                     : !aiPrompt.trim())
                 }
                 className="w-full"
@@ -2036,8 +2092,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                  ? "Generate columns with AI"
-                  : "Enhance columns with AI"}
+                    ? "Generate columns with AI"
+                    : "Enhance columns with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -2272,10 +2328,10 @@ export default function BlockEditor({
                   isLoading ||
                   (aiUsageMode === "enhanceText"
                     ? !(
-                        block.content.column1?.trim() ||
-                        block.content.column2?.trim() ||
-                        block.content.column3?.trim()
-                      )
+                      block.content.column1?.trim() ||
+                      block.content.column2?.trim() ||
+                      block.content.column3?.trim()
+                    )
                     : !aiPrompt.trim())
                 }
                 className="w-full"
@@ -2284,8 +2340,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                  ? "Generate columns with AI"
-                  : "Enhance columns with AI"}
+                    ? "Generate columns with AI"
+                    : "Enhance columns with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -2475,8 +2531,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                  ? "Generate with AI"
-                  : "Enhance with AI"}
+                    ? "Generate with AI"
+                    : "Enhance with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -2594,22 +2650,231 @@ export default function BlockEditor({
                 }}
               />
             </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="h-4 w-4" />
+                AI Text Tools
+              </h4>
+              <RadioGroup
+                value={aiUsageMode}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="enhanceText" id="enhance-mode-img-text" />
+                  <Label htmlFor="enhance-mode-img-text">Enhance existing text</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="generateTextAI" id="generate-mode-img-text" />
+                  <Label htmlFor="generate-mode-img-text">
+                    Generate new text using AI
+                  </Label>
+                </div>
+              </RadioGroup>
+
+              {aiUsageMode === "generateTextAI" && (
+                <div className="space-y-2">
+                  <Label htmlFor="ai-prompt-img-text">AI Prompt</Label>
+                  <Textarea
+                    id="ai-prompt-img-text"
+                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="tone-select-img-text">Tone</Label>
+                  <Select value={tone} onValueChange={setTone}>
+                    <SelectTrigger id="tone-select-img-text">
+                      <SelectValue placeholder="Professional" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Professional">Professional</SelectItem>
+                      <SelectItem value="Casual">Casual</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
+                      <SelectItem value="Friendly">Friendly</SelectItem>
+                      <SelectItem value="Formal">Formal</SelectItem>
+                      <SelectItem value="Conversational">
+                        Conversational
+                      </SelectItem>
+                      <SelectItem value="Authoritative">
+                        Authoritative
+                      </SelectItem>
+                      <SelectItem value="Empathetic">Empathetic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="audience-select-img-text">Target Audience</Label>
+                  <Select value={audience} onValueChange={setAudience}>
+                    <SelectTrigger id="audience-select-img-text">
+                      <SelectValue placeholder="General Audience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="General Audience">
+                        General Audience
+                      </SelectItem>
+                      <SelectItem value="Beginners">Beginners</SelectItem>
+                      <SelectItem value="Senior Marketing Manager">
+                        Senior Marketing Manager
+                      </SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical Audience
+                      </SelectItem>
+                      <SelectItem value="C-Level Executive">
+                        C-Level Executive
+                      </SelectItem>
+                      <SelectItem value="Students">Students</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-instructions-img-text">
+                  Additional Instructions (optional)
+                </Label>
+                <Textarea
+                  id="ai-instructions-img-text"
+                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <Button
+                variant={"secondary"}
+                onClick={() => handleTextEnhancement()}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !block.content.text?.trim()
+                    : !aiPrompt.trim())
+                }
+                className="w-full"
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                    ? "Generate Text with AI"
+                    : "Enhance My Text with AI"}
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Please provide content or a prompt to enable AI.
+              </p>
+
+              {aiPreviewText !== null && (
+                <div className="space-y-4 pt-4">
+                  <Separator />
+                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <div
+                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
+                    dangerouslySetInnerHTML={{
+                      __html:
+                        typeof DOMPurify !== "undefined"
+                          ? DOMPurify.sanitize(aiPreviewText, {
+                            ALLOWED_TAGS: [
+                              "p",
+                              "br",
+                              "strong",
+                              "b",
+                              "em",
+                              "i",
+                              "u",
+                              "ul",
+                              "ol",
+                              "li",
+                              "h1",
+                              "h2",
+                              "h3",
+                              "h4",
+                              "h5",
+                              "h6",
+                            ],
+                            ALLOWED_ATTR: [],
+                          })
+                          : aiPreviewText,
+                    }}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAiPreviewText(null)}
+                    >
+                      Discard
+                    </Button>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
+                      Accept & Apply
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <AlertDialog
+                open={showConflictDialog}
+                onOpenChange={setShowConflictDialog}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      How would you like to use AI?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      You have provided both existing text and an AI prompt.
+                      Please choose which action you'd like to perform.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("enhanceText");
+                      }}
+                    >
+                      Enhance Existing Text
+                    </Button>
+                    <Button
+                      variant={"secondary"}
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("generateTextAI");
+                      }}
+                    >
+                      Generate New Text
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         );
       case "quiz":
         const quizContent: QuizQuestion[] = Array.isArray(block.content)
           ? block.content.map((q: any) => ({
-              id: q.id || `q${Date.now() + Math.random()}`,
-              quizType: q.quizType || "single-choice",
-              question: q.question || "",
-              options: q.options || [
-                "Option 1",
-                "Option 2",
-                "Option 3",
-                "Option 4",
-              ],
-              answer: q.answer ?? q.correctAnswer ?? "Option 1",
-            }))
+            id: q.id || `q${Date.now() + Math.random()}`,
+            quizType: q.quizType || "single-choice",
+            question: q.question || "",
+            options: q.options || [
+              "Option 1",
+              "Option 2",
+              "Option 3",
+              "Option 4",
+            ],
+            answer: q.answer ?? q.correctAnswer ?? "Option 1",
+          }))
           : [];
         const handleQuestionChange = (
           qIndex: number,
@@ -2945,6 +3210,215 @@ export default function BlockEditor({
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                 }}
               />
+            </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="h-4 w-4" />
+                AI Text Tools
+              </h4>
+              <RadioGroup
+                value={aiUsageMode}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="enhanceText" id="enhance-mode-vid-text" />
+                  <Label htmlFor="enhance-mode-vid-text">Enhance existing text</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="generateTextAI" id="generate-mode-vid-text" />
+                  <Label htmlFor="generate-mode-vid-text">
+                    Generate new text using AI
+                  </Label>
+                </div>
+              </RadioGroup>
+
+              {aiUsageMode === "generateTextAI" && (
+                <div className="space-y-2">
+                  <Label htmlFor="ai-prompt-vid-text">AI Prompt</Label>
+                  <Textarea
+                    id="ai-prompt-vid-text"
+                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="tone-select-vid-text">Tone</Label>
+                  <Select value={tone} onValueChange={setTone}>
+                    <SelectTrigger id="tone-select-vid-text">
+                      <SelectValue placeholder="Professional" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Professional">Professional</SelectItem>
+                      <SelectItem value="Casual">Casual</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
+                      <SelectItem value="Friendly">Friendly</SelectItem>
+                      <SelectItem value="Formal">Formal</SelectItem>
+                      <SelectItem value="Conversational">
+                        Conversational
+                      </SelectItem>
+                      <SelectItem value="Authoritative">
+                        Authoritative
+                      </SelectItem>
+                      <SelectItem value="Empathetic">Empathetic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="audience-select-vid-text">Target Audience</Label>
+                  <Select value={audience} onValueChange={setAudience}>
+                    <SelectTrigger id="audience-select-vid-text">
+                      <SelectValue placeholder="General Audience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="General Audience">
+                        General Audience
+                      </SelectItem>
+                      <SelectItem value="Beginners">Beginners</SelectItem>
+                      <SelectItem value="Senior Marketing Manager">
+                        Senior Marketing Manager
+                      </SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical Audience
+                      </SelectItem>
+                      <SelectItem value="C-Level Executive">
+                        C-Level Executive
+                      </SelectItem>
+                      <SelectItem value="Students">Students</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-instructions-vid-text">
+                  Additional Instructions (optional)
+                </Label>
+                <Textarea
+                  id="ai-instructions-vid-text"
+                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <Button
+                variant={"secondary"}
+                onClick={() => handleTextEnhancement()}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !block.content.text?.trim()
+                    : !aiPrompt.trim())
+                }
+                className="w-full"
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                    ? "Generate Text with AI"
+                    : "Enhance My Text with AI"}
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Please provide content or a prompt to enable AI.
+              </p>
+
+              {aiPreviewText !== null && (
+                <div className="space-y-4 pt-4">
+                  <Separator />
+                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <div
+                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
+                    dangerouslySetInnerHTML={{
+                      __html:
+                        typeof DOMPurify !== "undefined"
+                          ? DOMPurify.sanitize(aiPreviewText, {
+                            ALLOWED_TAGS: [
+                              "p",
+                              "br",
+                              "strong",
+                              "b",
+                              "em",
+                              "i",
+                              "u",
+                              "ul",
+                              "ol",
+                              "li",
+                              "h1",
+                              "h2",
+                              "h3",
+                              "h4",
+                              "h5",
+                              "h6",
+                            ],
+                            ALLOWED_ATTR: [],
+                          })
+                          : aiPreviewText,
+                    }}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAiPreviewText(null)}
+                    >
+                      Discard
+                    </Button>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
+                      Accept & Apply
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <AlertDialog
+                open={showConflictDialog}
+                onOpenChange={setShowConflictDialog}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      How would you like to use AI?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      You have provided both existing text and an AI prompt.
+                      Please choose which action you'd like to perform.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("enhanceText");
+                      }}
+                    >
+                      Enhance Existing Text
+                    </Button>
+                    <Button
+                      variant={"secondary"}
+                      onClick={() => {
+                        setShowConflictDialog(false);
+                        handleTextEnhancement("generateTextAI");
+                      }}
+                    >
+                      Generate New Text
+                    </Button>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           </div>
         );
