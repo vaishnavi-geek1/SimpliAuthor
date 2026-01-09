@@ -1,4 +1,4 @@
-import type {Config} from 'tailwindcss';
+import type { Config } from 'tailwindcss';
 
 export default {
   darkMode: ['class'],
@@ -12,7 +12,13 @@ export default {
       center: true,
       padding: '2rem',
       screens: {
-        '2xl': '1400px',
+        '2xl': '1400px',   // existing
+        '3xl': '1920px',   // Full HD / common large desktops
+        '4xl': '2560px',   // QHD / 1440p+
+        '5xl': '3840px',   // 4K
+        '6xl': '5120px',   // 5K
+        '7xl': '6016px',   // Apple Pro Display XDR
+        '8xl': '7680px',   // 8K
       },
     },
     extend: {
