@@ -67,7 +67,7 @@ export default function BlockSettings({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={handleApply}>Update</Button>
+          <Button variant={"secondary"} onClick={handleApply}>Update</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>
