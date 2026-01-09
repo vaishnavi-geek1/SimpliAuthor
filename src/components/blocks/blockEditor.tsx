@@ -894,7 +894,6 @@ export default function BlockEditor({
               </Select>
             </div>
             <Button variant={"secondary"}
-            <Button variant={"secondary"}
               type="button"
               className="w-full"
               onClick={handleGenerateAiImage}
@@ -2085,6 +2084,7 @@ export default function BlockEditor({
 
               <Button
               variant={"secondary"}
+              variant={"secondary"}
                 onClick={() => handleGenerateColumns(3)}
                 disabled={
                   isLoading ||
@@ -2250,6 +2250,7 @@ export default function BlockEditor({
               </div>
 
               <Button
+              variant={"secondary"}
               variant={"secondary"}
                 onClick={() => handleGenerateSummary()}
                 disabled={
