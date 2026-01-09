@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useForgotPassword } from '@/hooks/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
 
 
 
@@ -145,13 +146,14 @@ const ForgotPassword = () => {
             )}
           />
 
-          <button
+          <Button
+            variant={"secondary"}
             type="submit"
-            className="fp-send-button mt-4"
+            className="mt-4"
             disabled={forgotPasswordMutation.isPending}
           >
             {forgotPasswordMutation.isPending ? 'Sending...' : 'Send Instructions'}
-          </button>
+          </Button>
         </form>
       </Form>
 
