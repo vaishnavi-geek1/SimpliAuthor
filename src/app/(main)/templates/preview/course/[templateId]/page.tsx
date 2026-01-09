@@ -571,10 +571,10 @@ export default function CoursePreviewPage() {
                         return (
                             <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
                                 <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
-                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
+                                    <Button variant={"outline"} onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
                                         Previous Lesson
                                     </Button>
-                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
+                                    <Button variant={"secondary"} onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
                                         {next ? 'Next Lesson' : 'Course Complete!'}
                                     </Button>
                                 </div>

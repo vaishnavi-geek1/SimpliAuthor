@@ -169,7 +169,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                     </div>
                 ))}
                 <div className="flex gap-2 mt-6">
-                    <Button onClick={handleSubmit} disabled={!allAnswered || submitted}>Check Answers</Button>
+                    <Button variant={"secondary"} onClick={handleSubmit} disabled={!allAnswered || submitted}>Check Answers</Button>
                     {submitted && <Button variant="outline" onClick={handleReset}>Try Again</Button>}
                 </div>
             </div>
