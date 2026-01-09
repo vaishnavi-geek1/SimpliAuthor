@@ -179,11 +179,21 @@ export default function FilesPage() {
             setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to delete file. Please try again.';
+            let description =
+                'Failed to delete file. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
             toast({
-                title: "Error",
-                description: errorMessage,
-                variant: "destructive",
+                variant: 'destructive',
+                title: 'Delete Failed',
+                description: description
             });
         }
     };
@@ -197,11 +207,21 @@ export default function FilesPage() {
             });
         } catch (error) {
             console.error('Failed to download asset:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to download file. Please try again.';
+            let description =
+                'Failed to download file. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
             toast({
-                title: "Error",
-                description: errorMessage,
-                variant: "destructive",
+                variant: 'destructive',
+                title: 'Download Failed',
+                description: description
             });
         }
     };

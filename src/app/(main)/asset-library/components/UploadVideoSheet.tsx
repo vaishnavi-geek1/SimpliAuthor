@@ -12,9 +12,9 @@ import { Asset } from '../types';
 import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadVideoSheetProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSave: (asset: Asset) => void;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSave: (asset: Asset) => void;
 }
 
 export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoSheetProps) => {
@@ -72,17 +72,17 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                         return;
                     }
                 }
-            } catch {}
+            } catch { }
 
             const uploadedFile = await uploadFile(file);
-            
+
             // Construct full URL if fileUrl is relative
             let fullUrl = uploadedFile.fileUrl || previewUrl || '';
             if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
                 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
-            
+
             // Persist metadata (description, tags) on the uploaded file
             try {
                 const uploadedId = uploadedFile.id || uploadedFile.fileId;
@@ -97,7 +97,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                 // Non-fatal: continue, but inform user
                 console.warn('Failed to persist video metadata after upload:', metaErr);
             }
-            
+
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || file.name,
@@ -121,11 +121,21 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
             toast({ title: 'Video Uploaded', description: `${file.name} has been added to the library.` });
         } catch (error) {
             console.error('Upload failed:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to upload video. Please try again.';
-            toast({ 
-                variant: 'destructive', 
-                title: 'Upload Failed', 
-                description: errorMessage 
+            let description =
+                'Failed to upload video. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Upload Failed',
+                description: description
             });
         } finally {
             setIsUploading(false);
@@ -157,7 +167,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                         onClick={() => fileInputRef.current?.click()}
                     >
                         {previewUrl ? (
-                             <video src={previewUrl} controls className="w-full h-full rounded-md" />
+                            <video src={previewUrl} controls className="w-full h-full rounded-md" />
                         ) : (
                             <>
                                 <UploadCloud className="h-8 w-8 text-muted-foreground" />
@@ -173,13 +183,13 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                         />
                     </div>
                     <p className="text-xs text-muted-foreground">Only .mp4 files are allowed.</p>
-                     <div className="space-y-2">
+                    <div className="space-y-2">
                         <Label htmlFor="video-upload-description">Description</Label>
                         <Textarea id="video-upload-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the video." />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="video-upload-tags">Tags</Label>
-                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., tutorial, demo, marketing"/>
+                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., tutorial, demo, marketing" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
