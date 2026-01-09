@@ -17,7 +17,7 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
       icon: ImageIcon,
     },
     {
-      name: 'Videos', 
+      name: 'Videos',
       href: '/asset-library/videos',
       icon: VideoIcon,
     },
@@ -46,7 +46,7 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
                 {navigationItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href;
-                  
+
                   return (
                     <Link
                       key={item.name}
@@ -54,8 +54,8 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
                       className={cn(
                         'flex items-center gap-3 px-3 py-2.5 rounded-md text-md font-medium transition-colors',
                         isActive
-                          ? 'bg-accent text-accent-foreground shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+                          ? 'bg-secondary text-card shadow-sm hover:bg-secondary/80'
+                          : 'text-card-foreground hover:text-card hover:bg-secondary/80'
                       )}
                     >
                       <Icon className="h-5 w-5" />
@@ -83,7 +83,9 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
                       href={item.href}
                       className={cn(
                         'inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all',
-                        isActive ? 'bg-background text-foreground shadow-sm' : 'hover:text-foreground'
+                        isActive
+                          ? 'bg-secondary text-card shadow-sm hover:bg-secondary/80'
+                          : 'text-card-foreground hover:text-card hover:bg-secondary/80'
                       )}
                     >
                       <Icon className="h-4 w-4 mr-2" />
