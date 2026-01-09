@@ -547,7 +547,7 @@ function PasswordUpdateForm() {
             </div>
 
             <div className="pt-2 flex justify-end">
-              <Button type="submit" disabled={resetPassword.isPending}>
+              <Button variant={"secondary"} type="submit" disabled={resetPassword.isPending}>
                 {resetPassword.isPending ? "Updating…" : "Update Password"}
               </Button>
             </div>

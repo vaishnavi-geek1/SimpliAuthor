@@ -574,12 +574,11 @@ export default function CoursesPage() {
         <TableRow>
           <TableHead>Title</TableHead>
           <TableHead className="hidden lg:table-cell">Description</TableHead>
-          <TableHead className="hidden md:table-cell">Last Modified</TableHead>
+          <TableHead className="hidden md:table-cell">Modified Date</TableHead>
+          <TableHead className="hidden md:table-cell">Modified By</TableHead>
           <TableHead className="hidden md:table-cell">Language</TableHead>
           <TableHead>Modules</TableHead>
-          <TableHead>
-            <span className="sr-only">Actions</span>
-          </TableHead>
+          <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -609,11 +608,14 @@ export default function CoursesPage() {
               {course.description}
             </TableCell>
             <TableCell className="hidden md:table-cell text-muted-foreground">
-              {course.updatedByName
-                ? `${formatDistanceToNow(parseISO(course.updatedAt), {
-                    addSuffix: true,
-                  })} by ${course.updatedByName || "N/A"}`
-                : "N/A"}
+              {new Date(course.updatedAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </TableCell>
+            <TableCell className="hidden md:table-cell text-muted-foreground">
+              {course.updatedByName}
             </TableCell>
             <TableCell className="hidden md:table-cell">
               {course.language && (
