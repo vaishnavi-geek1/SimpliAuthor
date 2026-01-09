@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -143,24 +143,19 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
 
                     <div className="space-y-2">
                         <Label>Dimension</Label>
-                        <RadioGroup
+                        <Select
                             value={imageSize}
-                            onValueChange={(val) => setImageSize(val as any)}
-                            className="flex gap-4"
+                            onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setImageSize(val)}
                         >
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="256x256" id="r1" />
-                                <Label htmlFor="r1">256x256</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="512x512" id="r2" />
-                                <Label htmlFor="r2">512x512</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="1024x1024" id="r3" />
-                                <Label htmlFor="r3">1024x1024</Label>
-                            </div>
-                        </RadioGroup>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select size" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="256x256">256x256</SelectItem>
+                                <SelectItem value="512x512">512x512</SelectItem>
+                                <SelectItem value="1024x1024">1024x1024</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <Button

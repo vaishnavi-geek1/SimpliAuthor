@@ -182,7 +182,7 @@ export default function ImagesPage() {
     const handleSaveAsset = async (updatedAsset: Asset) => {
         try {
             await updateFileMutation.mutateAsync({
-                fileName: updatedAsset.name,
+                filename: updatedAsset.name,
                 fileId: updatedAsset.id,
                 altText: updatedAsset.alt || undefined,
                 description: updatedAsset.description || undefined,

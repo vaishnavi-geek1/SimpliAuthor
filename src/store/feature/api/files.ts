@@ -54,7 +54,7 @@ export type FilesListResponse = {
 };
 
 export type UpdateFileRequest = {
-  fileName?: string;
+  filename?: string;
   fileId: string;
   altText?: string;
   description?: string;
