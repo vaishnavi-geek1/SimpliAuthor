@@ -685,7 +685,7 @@ export default function CoursesPage() {
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
-              variant={view === "grid" ? "secondary" : "ghost"}
+              variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
               className="h-8 px-3"
@@ -693,7 +693,7 @@ export default function CoursesPage() {
               <LayoutGrid />
             </Button>
             <Button
-              variant={view === "table" ? "secondary" : "ghost"}
+              variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
               className="h-8 px-3"
@@ -764,15 +764,15 @@ export default function CoursesPage() {
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
           <h2 className="text-xl font-semibold">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "No Matching Courses"
               : "No Courses Yet"}
           </h2>
           <p className="text-muted-foreground mt-2">
             {searchQuery ||
-            selectedLanguage !== "all" ||
-            selectedCreator !== "all"
+              selectedLanguage !== "all" ||
+              selectedCreator !== "all"
               ? "Try adjusting your search or filters."
               : "Get started by creating your first course."}
           </p>

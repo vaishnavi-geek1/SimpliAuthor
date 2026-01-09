@@ -336,7 +336,7 @@ export function UserManagement({
         setUsers([]);
       }
     }
-    
+
     setLoading(false);
     setIsFetchingNextPage(false);
   }, [tenantId, searchQuery, selectedRole, selectedStatus]);
@@ -627,14 +627,14 @@ export function UserManagement({
           prev.map((u) =>
             u.id === userFormData.id
               ? {
-                  ...u,
-                  firstName: userFormData.firstName,
-                  lastName: userFormData.lastName,
-                  email: userFormData.email,
-                  phone: userFormData.phone || "",
-                  role: userFormData.role,
-                  status: userFormData.status,
-                }
+                ...u,
+                firstName: userFormData.firstName,
+                lastName: userFormData.lastName,
+                email: userFormData.email,
+                phone: userFormData.phone || "",
+                role: userFormData.role,
+                status: userFormData.status,
+              }
               : u
           )
         );
@@ -710,8 +710,8 @@ export function UserManagement({
   const UserActions = ({ user }: { user: User }) => {
     const isSelf = Boolean(
       currentUser &&
-        (currentUser.id === (user as any).id ||
-          currentUser.email === user.email)
+      (currentUser.id === (user as any).id ||
+        currentUser.email === user.email)
     );
     return (
       <DropdownMenu>
@@ -901,7 +901,7 @@ export function UserManagement({
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
-              variant={view === "grid" ? "secondary" : "ghost"}
+              variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
               className="h-8 px-3"
@@ -909,7 +909,7 @@ export function UserManagement({
               <LayoutGrid />
             </Button>
             <Button
-              variant={view === "table" ? "secondary" : "ghost"}
+              variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
               className="h-8 px-3"
@@ -983,7 +983,7 @@ export function UserManagement({
       ) : (
         <div className="space-y-6">
           {view === "grid" ? renderGrid() : renderTable()}
-          
+
           {/* Load More Button */}
           {hasNextPage && users.length > 0 && (
             <div className="flex justify-center py-4">
@@ -1014,37 +1014,37 @@ export function UserManagement({
               onSubmit={
                 userSheetState.mode === "add"
                   ? addForm.handleSubmit(async (values) => {
-                      try {
-                        await registerUser({
-                          email: values.email,
-                          password: values.password,
-                          firstName: values.firstName,
-                          lastName: values.lastName,
-                          phoneNumber: values.phone,
-                          role: values.role === "Admin" ? "TENANT" : "AUTHOR",
-                          status: values.status,
-                          workspaceId: tenantId,
-                        });
-                        toast({
-                          title: "User Added",
-                          description: `${values.firstName} has been added.`,
-                        });
-                        closeUserSheet();
-                        fetchUsers();
-                      } catch (e: any) {
-                        const status = e?.status;
-                        const message =
-                          e?.message || "Failed to create user via API";
-                        console.error("Register user failed:", e);
-                        toast({
-                          variant: "destructive",
-                          title: "Request Failed",
-                          description: status
-                            ? `${message} (HTTP ${status}).`
-                            : message,
-                        });
-                      }
-                    })
+                    try {
+                      await registerUser({
+                        email: values.email,
+                        password: values.password,
+                        firstName: values.firstName,
+                        lastName: values.lastName,
+                        phoneNumber: values.phone,
+                        role: values.role === "Admin" ? "TENANT" : "AUTHOR",
+                        status: values.status,
+                        workspaceId: tenantId,
+                      });
+                      toast({
+                        title: "User Added",
+                        description: `${values.firstName} has been added.`,
+                      });
+                      closeUserSheet();
+                      fetchUsers();
+                    } catch (e: any) {
+                      const status = e?.status;
+                      const message =
+                        e?.message || "Failed to create user via API";
+                      console.error("Register user failed:", e);
+                      toast({
+                        variant: "destructive",
+                        title: "Request Failed",
+                        description: status
+                          ? `${message} (HTTP ${status}).`
+                          : message,
+                      });
+                    }
+                  })
                   : handleUserSheetSubmit
               }
               noValidate

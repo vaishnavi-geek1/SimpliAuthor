@@ -162,7 +162,7 @@ export default function TemplatesPage() {
     e.preventDefault();
     if (!templateToEdit) return;
     try {
-     const res = await updateTemplateMutation.mutateAsync({ id: templateToEdit.id, name: templateToEdit.name, description: templateToEdit.description });
+      const res = await updateTemplateMutation.mutateAsync({ id: templateToEdit.id, name: templateToEdit.name, description: templateToEdit.description });
       toast({ title: "Template Updated", description: (res as any)?.message || "Your changes have been saved." });
       fetchTemplates();
       closeSheet();
@@ -203,7 +203,7 @@ export default function TemplatesPage() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem
-        className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
+          className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -321,7 +321,7 @@ export default function TemplatesPage() {
           <h1 className="text-3xl font-bold">Course Templates ({templates.length})</h1>
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
-              variant={view === "grid" ? "secondary" : "ghost"}
+              variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
               className="h-8 px-3"
@@ -329,7 +329,7 @@ export default function TemplatesPage() {
               <LayoutGrid className="h-4 w-4" />
             </Button>
             <Button
-              variant={view === "table" ? "secondary" : "ghost"}
+              variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
               className="h-8 px-3"
