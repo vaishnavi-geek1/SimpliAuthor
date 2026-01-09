@@ -884,7 +884,7 @@ export default function BlockEditor({
                 </div>
               </RadioGroup>
             </div>
-            <Button
+            <Button variant={"secondary"}
               type="button"
               className="w-full"
               onClick={handleGenerateAiImage}
@@ -929,7 +929,7 @@ export default function BlockEditor({
             placeholder="Descriptive text for the image"
           />
         </div>
-        {selectedAiImage && <Button
+        {selectedAiImage && <Button variant={"secondary"}
           className="w-full"
           onClick={() => handleSaveAiImage(opts.field)}
           disabled={!selectedAiImage || isSavingAiImage}
@@ -985,7 +985,7 @@ export default function BlockEditor({
                 onChange={(e) => setAiPrompt(e.target.value)}
               />
             </div>
-            <Button
+            <Button variant={"secondary"}
               type="button"
               className="w-full"
               onClick={handleGenerateVideo}
@@ -1140,7 +1140,7 @@ export default function BlockEditor({
                   rows={2}
                 />
               </div>
-              <Button
+              <Button variant={"secondary"}
                 onClick={() => handleTextEnhancement()}
                 disabled={
                   isLoading ||
@@ -1184,7 +1184,7 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
                       Accept & Apply
                     </Button>
                   </div>
@@ -1215,7 +1215,7 @@ export default function BlockEditor({
                     >
                       Enhance Existing Text
                     </Button>
-                    <Button
+                    <Button variant={"secondary"}
                       onClick={() => {
                         setShowConflictDialog(false);
                         handleTextEnhancement("generateTextAI");
@@ -1557,7 +1557,7 @@ export default function BlockEditor({
                   rows={2}
                 />
               </div>
-              <Button
+              <Button variant={"secondary"}
                 onClick={() => handleTextEnhancement()}
                 disabled={
                   isLoading ||
@@ -1598,7 +1598,7 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
                       Accept & Apply
                     </Button>
                   </div>
@@ -1854,7 +1854,7 @@ export default function BlockEditor({
                 />
               </div>
 
-              <Button
+              <Button variant={"secondary"}
                 onClick={() => handleGenerateColumns(2)}
                 disabled={
                   isLoading ||
@@ -1885,7 +1885,7 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
                       Accept & Apply
                     </Button>
                   </div>
@@ -2065,6 +2065,7 @@ export default function BlockEditor({
               </div>
 
               <Button
+              variant={"secondary"}
                 onClick={() => handleGenerateColumns(3)}
                 disabled={
                   isLoading ||
@@ -2095,7 +2096,7 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
                       Accept & Apply
                     </Button>
                   </div>
@@ -2229,6 +2230,7 @@ export default function BlockEditor({
               </div>
 
               <Button
+              variant={"secondary"}
                 onClick={() => handleGenerateSummary()}
                 disabled={
                   isLoading ||
@@ -2262,7 +2264,7 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button size="sm" onClick={handleAcceptAiPreview}>
+                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
                       Accept & Apply
                     </Button>
                   </div>
