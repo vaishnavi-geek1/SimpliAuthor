@@ -438,8 +438,11 @@ export function AssetLibrarySelector({
                         soon)
                       </TabsTrigger>
                     )}
-                    <TabsTrigger value="ai">
-                      <Wand2 className="mr-2 h-4 w-4" /> AI Generated
+                    <TabsTrigger value="ai" disabled={type !== "image"}>
+                      <Wand2 className="mr-2 h-4 w-4" />
+                      {type === "image"
+                        ? "AI Generated"
+                        : "AI Generated (Coming soon)"}
                     </TabsTrigger>
                   </TabsList>
                 </div>
