@@ -520,11 +520,21 @@ export default function GenerateCourseAiPage() {
             setGeneratedOutline({ ...outlineData, title: courseTitle, description: courseDescription });
             nextStep();
         } catch (error) {
-            console.error('Outline generation failed:', error);
+            let description =
+                'The AI failed to generate an outline. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
             toast({
                 variant: 'destructive',
                 title: 'Outline Failed',
-                description: error instanceof Error ? error.message : 'The AI failed to generate an outline. Please try again.'
+                description: description
             });
         } finally {
             setIsGenerating(false);
@@ -606,11 +616,21 @@ export default function GenerateCourseAiPage() {
             nextStep();
 
         } catch (error) {
-            console.error('Course generation failed:', error);
+            let description =
+                'The AI failed to generate the course. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
             toast({
                 variant: 'destructive',
                 title: 'Generation Failed',
-                description: error instanceof Error ? error.message : 'The AI failed to generate the course. Please try again.'
+                description: description
             });
         } finally {
             setIsGenerating(false);

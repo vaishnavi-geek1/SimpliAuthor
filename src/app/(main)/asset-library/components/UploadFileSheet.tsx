@@ -12,9 +12,9 @@ import { Asset } from '../types';
 import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
 
 interface UploadFileSheetProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSave: (asset: Asset) => void;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSave: (asset: Asset) => void;
 }
 
 export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetProps) => {
@@ -38,7 +38,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                 toast({ variant: 'destructive', title: 'File Too Large', description: 'Please select a file smaller than 10MB.' });
                 return;
             }
-            
+
             setFile(selectedFile);
         }
     };
@@ -68,17 +68,17 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                         return;
                     }
                 }
-            } catch {}
+            } catch { }
 
             const uploadedFile = await uploadFile(file);
-            
+
             // Construct full URL if fileUrl is relative
             let fullUrl = uploadedFile.fileUrl || '';
             if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
                 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
-            
+
             // Persist metadata (description, tags) on the uploaded file
             try {
                 const uploadedId = uploadedFile.id || uploadedFile.fileId;
@@ -93,7 +93,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                 // Non-fatal: continue, but inform user
                 console.warn('Failed to persist file metadata after upload:', metaErr);
             }
-            
+
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || file.name,
@@ -117,11 +117,21 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
             toast({ title: 'File Uploaded', description: `${file.name} has been added to the library.` });
         } catch (error) {
             console.error('Upload failed:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Failed to upload file. Please try again.';
-            toast({ 
-                variant: 'destructive', 
-                title: 'Upload Failed', 
-                description: errorMessage 
+            let description =
+                'Failed to upload file. Please try again.';
+
+            if (error instanceof Error && error.message) {
+                try {
+                    const parsed = JSON.parse(error.message);
+                    description = parsed?.message ?? error.message;
+                } catch {
+                    description = error.message;
+                }
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Upload Failed',
+                description: description
             });
         } finally {
             setIsUploading(false);
@@ -172,7 +182,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="file-tags">Tags</Label>
-                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., guide, internal, hr"/>
+                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., guide, internal, hr" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
