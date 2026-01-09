@@ -29,7 +29,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { uploadFile, generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
+import {
+  uploadFile,
+  generateImage,
+  saveAiGeneratedImage,
+} from "@/store/feature/api/files";
 import { Loader2 } from "lucide-react";
 import {
   AlertDialog,
@@ -76,9 +80,9 @@ export default function BlockEditor({
   const [showAiConfirm3Col, setShowAiConfirm3Col] = useState(false);
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [aiPreviewText, setAiPreviewText] = useState<string | null>(null);
-  const [aiUsageMode, setAiUsageMode] = useState<"enhanceText" | "generateTextAI">(
-    "enhanceText"
-  );
+  const [aiUsageMode, setAiUsageMode] = useState<
+    "enhanceText" | "generateTextAI"
+  >("enhanceText");
   const [tone, setTone] = useState("");
   const [showConflictDialog, setShowConflictDialog] = useState(false);
   const [audience, setAudience] = useState("");
@@ -101,14 +105,15 @@ export default function BlockEditor({
   const [newAssetVideo, setNewAssetVideo] = useState<string>("");
   const [newAssetVideoId, setNewAssetVideoId] = useState<string>("");
 
-
   // AI Image Generation State
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [isSavingAiImage, setIsSavingAiImage] = useState(false);
-  const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
+  const [aiImageSize, setAiImageSize] = useState<
+    "256x256" | "512x512" | "1024x1024"
+  >("512x512");
 
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
@@ -203,14 +208,15 @@ export default function BlockEditor({
     modeOverride?: "enhanceText" | "generateTextAI"
   ) => {
     const editingBlock = latestBlockRef.current;
-    if (!["text", "heading-text", "summary"].includes(editingBlock.type)) return;
+    if (!["text", "heading-text", "summary"].includes(editingBlock.type))
+      return;
 
     const currentText =
       editingBlock.type === "text"
         ? editingBlock.content
         : editingBlock.type === "summary"
-          ? editingBlock.content.summary
-          : editingBlock.content.text;
+        ? editingBlock.content.summary
+        : editingBlock.content.text;
     const isTextEmpty = !currentText?.trim();
     const isPromptEmpty = !aiPrompt.trim();
 
@@ -254,8 +260,9 @@ export default function BlockEditor({
 
       toast({
         title: "AI Preview Ready",
-        description: `Your text has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
-          }. Review and accept the changes.`
+        description: `Your text has been ${
+          effectiveMode === "generateTextAI" ? "generated" : "improved"
+        }. Review and accept the changes.`,
       });
     } catch (error) {
       console.error("AI text enhancement failed:", error);
@@ -273,17 +280,29 @@ export default function BlockEditor({
 
     const latest = latestBlockRef.current;
     // Sanitize HTML coming from the AI before inserting into editors
-    const safeHtml = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(aiPreviewText) : aiPreviewText;
+    const safeHtml =
+      typeof DOMPurify !== "undefined"
+        ? DOMPurify.sanitize(aiPreviewText)
+        : aiPreviewText;
 
     let updatedBlock: Block;
-    if (latest.type === 'text') {
+    if (latest.type === "text") {
       updatedBlock = { ...latest, content: safeHtml } as Block;
-    } else if (latest.type === 'heading-text') {
-      updatedBlock = { ...latest, content: { ...(latest.content || {}), text: safeHtml } } as Block;
-    } else if (latest.type === 'summary') {
-      updatedBlock = { ...latest, content: { ...(latest.content || {}), summary: safeHtml } } as Block;
-    } else if (latest.type === 'two-column-text' || latest.type === 'three-column-text') {
-      const numColumns = latest.type === 'two-column-text' ? 2 : 3;
+    } else if (latest.type === "heading-text") {
+      updatedBlock = {
+        ...latest,
+        content: { ...(latest.content || {}), text: safeHtml },
+      } as Block;
+    } else if (latest.type === "summary") {
+      updatedBlock = {
+        ...latest,
+        content: { ...(latest.content || {}), summary: safeHtml },
+      } as Block;
+    } else if (
+      latest.type === "two-column-text" ||
+      latest.type === "three-column-text"
+    ) {
+      const numColumns = latest.type === "two-column-text" ? 2 : 3;
 
       const decodeEntities = (s: string) =>
         s.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
@@ -301,7 +320,11 @@ export default function BlockEditor({
       };
 
       const seg1 = extract(decoded, 1, 2);
-      const seg2 = extract(decoded, 2, numColumns === 3 ? 3 : (undefined as any));
+      const seg2 = extract(
+        decoded,
+        2,
+        numColumns === 3 ? 3 : (undefined as any)
+      );
       const seg3 = numColumns === 3 ? extract(decoded, 3) : "";
 
       const col1 = htmlToPlainText(seg1 || decoded);
@@ -314,13 +337,16 @@ export default function BlockEditor({
           ...latest.content,
           column1: col1,
           column2: col2,
-          ...(numColumns === 3 ? { column3: col3 } : {})
-        }
+          ...(numColumns === 3 ? { column3: col3 } : {}),
+        },
       } as Block;
     } else {
       // Fallback: try to set a `text` field if content is an object, otherwise replace content
-      if (typeof latest.content === 'object' && latest.content !== null) {
-        updatedBlock = { ...latest, content: { ...(latest.content as any), text: safeHtml } } as Block;
+      if (typeof latest.content === "object" && latest.content !== null) {
+        updatedBlock = {
+          ...latest,
+          content: { ...(latest.content as any), text: safeHtml },
+        } as Block;
       } else {
         updatedBlock = { ...latest, content: safeHtml } as Block;
       }
@@ -328,7 +354,7 @@ export default function BlockEditor({
 
     onBlockUpdate(updatedBlock);
     setAiPreviewText(null);
-    setAiPrompt('');
+    setAiPrompt("");
   };
 
   // Strip HTML tags to plain text for non-rich-text blocks
@@ -364,7 +390,8 @@ export default function BlockEditor({
         prompt: aiPrompt,
         wordCount: clampedWordCount,
         context: aiPrompt,
-        aiTextMode: aiUsageMode === "generateTextAI" ? "generateTextAI" : "enhanceText",
+        aiTextMode:
+          aiUsageMode === "generateTextAI" ? "generateTextAI" : "enhanceText",
         tone: tone || undefined,
         audience: audience || undefined,
         instructions: instructions || undefined,
@@ -403,10 +430,15 @@ export default function BlockEditor({
 
     const col1Text = latest.content.column1 || "";
     const col2Text = latest.content.column2 || "";
-    const col3Text = numColumns === 3 ? (latest.content.column3 || "") : "";
-    const existingContent = `Column 1: ${col1Text}\nColumn 2: ${col2Text}${numColumns === 3 ? `\nColumn 3: ${col3Text}` : ""}`;
+    const col3Text = numColumns === 3 ? latest.content.column3 || "" : "";
+    const existingContent = `Column 1: ${col1Text}\nColumn 2: ${col2Text}${
+      numColumns === 3 ? `\nColumn 3: ${col3Text}` : ""
+    }`;
 
-    const isTextEmpty = !col1Text?.trim() && !col2Text?.trim() && (numColumns !== 3 || !col3Text?.trim());
+    const isTextEmpty =
+      !col1Text?.trim() &&
+      !col2Text?.trim() &&
+      (numColumns !== 3 || !col3Text?.trim());
     const isPromptEmpty = !aiPrompt.trim();
 
     if (isTextEmpty && isPromptEmpty) {
@@ -430,10 +462,13 @@ export default function BlockEditor({
       const header =
         effectiveMode === "generateTextAI"
           ? `Generate content for ${numColumns} columns based on: ${base}.`
-          : `Enhance the following ${numColumns}-column content: ${existingContent}. ${aiPrompt ? `Follow these extra instructions: ${aiPrompt}` : ""}`;
+          : `Enhance the following ${numColumns}-column content: ${existingContent}. ${
+              aiPrompt ? `Follow these extra instructions: ${aiPrompt}` : ""
+            }`;
 
-      const format = `Respond ONLY with these markers and no extra text:\\n[[[COLUMN1]]]\\n[text for column 1]\\n[[[COLUMN2]]]\\n[text for column 2]${numColumns === 3 ? "\\n[[[COLUMN3]]]\\n[text for column 3]" : ""
-        }`;
+      const format = `Respond ONLY with these markers and no extra text:\\n[[[COLUMN1]]]\\n[text for column 1]\\n[[[COLUMN2]]]\\n[text for column 2]${
+        numColumns === 3 ? "\\n[[[COLUMN3]]]\\n[text for column 3]" : ""
+      }`;
 
       const payload = {
         prompt: `${header}\n${format}`,
@@ -473,8 +508,9 @@ export default function BlockEditor({
           if (typeof b.content === "string") return b.content;
           if (b.content.text) return b.content.text;
           if (b.content.column1)
-            return `${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""
-              }`;
+            return `${b.content.column1}\n${b.content.column2 || ""}\n${
+              b.content.column3 || ""
+            }`;
           return "";
         })
         .join("\n\n");
@@ -491,7 +527,7 @@ export default function BlockEditor({
       // const result = await suggestQuizQuestions({
       //   lessonContent: textContent as string,
       // });
-      const result: any = {}
+      const result: any = {};
       if (result.questions && result.questions.length > 0) {
         onBlockUpdate({
           ...block,
@@ -524,12 +560,23 @@ export default function BlockEditor({
 
     // Collect lesson text for context
     const textContext = lesson.blocks
-      .filter((b) => ["text", "heading-text", "two-column-text", "three-column-text"].includes(b.type))
+      .filter((b) =>
+        [
+          "text",
+          "heading-text",
+          "two-column-text",
+          "three-column-text",
+        ].includes(b.type)
+      )
       .map((b: any) => {
         if (typeof b.content === "string") return htmlToPlainText(b.content);
         if (b.content?.text) return htmlToPlainText(String(b.content.text));
         if (b.content?.column1) {
-          return htmlToPlainText(`${b.content.column1}\n${b.content.column2 || ""}\n${b.content.column3 || ""}`);
+          return htmlToPlainText(
+            `${b.content.column1}\n${b.content.column2 || ""}\n${
+              b.content.column3 || ""
+            }`
+          );
         }
         return "";
       })
@@ -545,7 +592,9 @@ export default function BlockEditor({
 
     try {
       const payload = {
-        prompt: aiPrompt || `Summarize the following lesson content:\n\n${textContext}`,
+        prompt:
+          aiPrompt ||
+          `Summarize the following lesson content:\n\n${textContext}`,
         userText: effectiveMode === "enhanceText" ? currentSummary : undefined,
         context: textContext || currentSummary || "",
         tone: tone || undefined,
@@ -559,7 +608,9 @@ export default function BlockEditor({
 
       toast({
         title: "AI Preview Ready",
-        description: `Your summary has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"}. Review and apply.`,
+        description: `Your summary has been ${
+          effectiveMode === "generateTextAI" ? "generated" : "improved"
+        }. Review and apply.`,
       });
     } catch (error) {
       console.error("AI summary generation failed:", error);
@@ -579,7 +630,6 @@ export default function BlockEditor({
       description: "AI Video Generation is currently being integrated.",
     });
   };
-
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -734,7 +784,7 @@ export default function BlockEditor({
       });
       setGeneratedImages(urls);
     } catch (error) {
-      let errorMessage = 'Failed to generate images. Please try again.';
+      let errorMessage = "Failed to generate images. Please try again.";
 
       if (error instanceof Error) {
         try {
@@ -742,7 +792,9 @@ export default function BlockEditor({
           errorMessage = errorData.message || error.message;
 
           if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
-            const details = errorData.errors.map((e: any) => e.error).join(', ');
+            const details = errorData.errors
+              .map((e: any) => e.error)
+              .join(", ");
             errorMessage = `${errorMessage}: ${details}`;
           }
         } catch {
@@ -772,7 +824,7 @@ export default function BlockEditor({
         {
           altText: aiImagePrompt,
           description: `AI generated image for blocks: ${aiImagePrompt}`,
-          tag: 'AI'
+          tag: "AI",
         }
       );
 
@@ -782,7 +834,7 @@ export default function BlockEditor({
 
       // Ensure standard URL format if needed, similar to GenerateImageSheet logic
       let fullUrl = uploaded.fileUrl;
-      if (uploaded.fileUrl && uploaded.fileUrl.startsWith('/api/')) {
+      if (uploaded.fileUrl && uploaded.fileUrl.startsWith("/api/")) {
         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
         fullUrl = `${baseUrl}${uploaded.fileUrl}`;
       }
@@ -821,7 +873,6 @@ export default function BlockEditor({
         title: "Image Saved",
         description: "AI image saved to library and applied.",
       });
-
     } catch (error) {
       console.error("Failed to save AI image:", error);
       toast({
@@ -881,7 +932,9 @@ export default function BlockEditor({
               <Label>Dimension</Label>
               <Select
                 value={aiImageSize}
-                onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}
+                onValueChange={(val: "256x256" | "512x512" | "1024x1024") =>
+                  setAiImageSize(val)
+                }
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select size" />
@@ -893,7 +946,8 @@ export default function BlockEditor({
                 </SelectContent>
               </Select>
             </div>
-            <Button variant={"secondary"}
+            <Button
+              variant={"secondary"}
               type="button"
               className="w-full"
               onClick={handleGenerateAiImage}
@@ -901,11 +955,14 @@ export default function BlockEditor({
             >
               {isGeneratingImage ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                  Generating...
                 </>
               ) : (
                 <>
-                  <Sparkles className="mr-2 h-4 w-4" />{generatedImages?.length > 0 ? "Regenerate" : "Generate"} with AI
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  {generatedImages?.length > 0 ? "Regenerate" : "Generate"} with
+                  AI
                 </>
               )}
             </Button>
@@ -915,10 +972,18 @@ export default function BlockEditor({
                 {generatedImages.map((url, idx) => (
                   <div
                     key={idx}
-                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${selectedAiImage === url ? 'border-primary ring-2 ring-primary ring-offset-2' : 'border-transparent hover:border-muted-foreground/50'}`}
+                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${
+                      selectedAiImage === url
+                        ? "border-primary ring-2 ring-primary ring-offset-2"
+                        : "border-transparent hover:border-muted-foreground/50"
+                    }`}
                     onClick={() => setSelectedAiImage(url)}
                   >
-                    <img src={url} alt="Generated" className="object-cover w-full h-full" />
+                    <img
+                      src={url}
+                      alt="Generated"
+                      className="object-cover w-full h-full"
+                    />
                     {selectedAiImage === url && (
                       <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
                         <CheckCircle2 className="h-3 w-3" />
@@ -938,21 +1003,22 @@ export default function BlockEditor({
             placeholder="Descriptive text for the image"
           />
         </div>
-        {selectedAiImage && <Button variant={"secondary"}
-        {selectedAiImage && <Button variant={"secondary"}
-          className="w-full"
-          onClick={() => handleSaveAiImage(opts.field)}
-          disabled={!selectedAiImage || isSavingAiImage}
-        >
-          {isSavingAiImage ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
-            </>
-          ) : (
-            "Insert Image"
-          )}
-        </Button>
-        }
+        {selectedAiImage && (
+          <Button
+            variant={"secondary"}
+            className="w-full"
+            onClick={() => handleSaveAiImage(opts.field)}
+            disabled={!selectedAiImage || isSavingAiImage}
+          >
+            {isSavingAiImage ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+              </>
+            ) : (
+              "Insert Image"
+            )}
+          </Button>
+        )}
       </div>
     );
   };
@@ -995,8 +1061,8 @@ export default function BlockEditor({
                 onChange={(e) => setAiPrompt(e.target.value)}
               />
             </div>
-            <Button variant={"secondary"}
-            <Button variant={"secondary"}
+            <Button
+              variant={"secondary"}
               type="button"
               className="w-full"
               onClick={handleGenerateVideo}
@@ -1062,7 +1128,9 @@ export default function BlockEditor({
               </h4>
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="enhanceText" id="enhance-mode" />
@@ -1151,8 +1219,8 @@ export default function BlockEditor({
                   rows={2}
                 />
               </div>
-              <Button variant={"secondary"}
-              <Button variant={"secondary"}
+              <Button
+                variant={"secondary"}
                 onClick={() => handleTextEnhancement()}
                 disabled={
                   isLoading ||
@@ -1166,8 +1234,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                    ? "Generate Text with AI"
-                    : "Enhance My Text with AI"}
+                  ? "Generate Text with AI"
+                  : "Enhance My Text with AI"}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
                 Please provide content or a prompt to enable AI.
@@ -1180,12 +1248,30 @@ export default function BlockEditor({
                   <div
                     className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{
-                      __html: typeof DOMPurify !== 'undefined'
-                        ? DOMPurify.sanitize(aiPreviewText, {
-                          ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
-                          ALLOWED_ATTR: []
-                        })
-                        : aiPreviewText
+                      __html:
+                        typeof DOMPurify !== "undefined"
+                          ? DOMPurify.sanitize(aiPreviewText, {
+                              ALLOWED_TAGS: [
+                                "p",
+                                "br",
+                                "strong",
+                                "b",
+                                "em",
+                                "i",
+                                "u",
+                                "ul",
+                                "ol",
+                                "li",
+                                "h1",
+                                "h2",
+                                "h3",
+                                "h4",
+                                "h5",
+                                "h6",
+                              ],
+                              ALLOWED_ATTR: [],
+                            })
+                          : aiPreviewText,
                     }}
                   />
                   <div className="flex justify-end gap-2">
@@ -1196,8 +1282,11 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
                       Accept & Apply
                     </Button>
                   </div>
@@ -1228,8 +1317,8 @@ export default function BlockEditor({
                     >
                       Enhance Existing Text
                     </Button>
-                    <Button variant={"secondary"}
-                    <Button variant={"secondary"}
+                    <Button
+                      variant={"secondary"}
                       onClick={() => {
                         setShowConflictDialog(false);
                         handleTextEnhancement("generateTextAI");
@@ -1478,14 +1567,21 @@ export default function BlockEditor({
               </h4>
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="enhanceText" id="enhance-mode-ht" />
-                  <Label htmlFor="enhance-mode-ht" className="text-label">Enhance existing text</Label>
+                  <Label htmlFor="enhance-mode-ht" className="text-label">
+                    Enhance existing text
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-ht" />
+                  <RadioGroupItem
+                    value="generateTextAI"
+                    id="generate-mode-ht"
+                  />
                   <Label htmlFor="generate-mode-ht" className="text-label">
                     Generate new text using AI
                   </Label>
@@ -1494,7 +1590,9 @@ export default function BlockEditor({
 
               {aiUsageMode === "generateTextAI" && (
                 <div className="space-y-2">
-                  <Label htmlFor="ai-prompt-ht" className="text-label">AI Prompt</Label>
+                  <Label htmlFor="ai-prompt-ht" className="text-label">
+                    AI Prompt
+                  </Label>
                   <span className="text-xs text-muted-foreground float-right">
                     {aiPrompt?.length || 0}/200
                   </span>
@@ -1511,7 +1609,9 @@ export default function BlockEditor({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tone-select-ht" className="text-label">Tone</Label>
+                  <Label htmlFor="tone-select-ht" className="text-label">
+                    Tone
+                  </Label>
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select-ht">
                       <SelectValue placeholder="Professional" />
@@ -1535,7 +1635,9 @@ export default function BlockEditor({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="audience-select-ht" className="text-label">Target Audience</Label>
+                  <Label htmlFor="audience-select-ht" className="text-label">
+                    Target Audience
+                  </Label>
                   <Select value={audience} onValueChange={setAudience}>
                     <SelectTrigger id="audience-select-ht">
                       <SelectValue placeholder="General Audience" />
@@ -1571,8 +1673,8 @@ export default function BlockEditor({
                   rows={2}
                 />
               </div>
-              <Button variant={"secondary"}
-              <Button variant={"secondary"}
+              <Button
+                variant={"secondary"}
                 onClick={() => handleTextEnhancement()}
                 disabled={
                   isLoading ||
@@ -1586,8 +1688,8 @@ export default function BlockEditor({
                 {isLoading
                   ? "Processing..."
                   : aiUsageMode === "generateTextAI"
-                    ? "Generate with AI"
-                    : "Enhance with AI"}
+                  ? "Generate with AI"
+                  : "Enhance with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -1597,12 +1699,30 @@ export default function BlockEditor({
                   <div
                     className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{
-                      __html: typeof DOMPurify !== 'undefined'
-                        ? DOMPurify.sanitize(aiPreviewText, {
-                          ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
-                          ALLOWED_ATTR: []
-                        })
-                        : aiPreviewText
+                      __html:
+                        typeof DOMPurify !== "undefined"
+                          ? DOMPurify.sanitize(aiPreviewText, {
+                              ALLOWED_TAGS: [
+                                "p",
+                                "br",
+                                "strong",
+                                "b",
+                                "em",
+                                "i",
+                                "u",
+                                "ul",
+                                "ol",
+                                "li",
+                                "h1",
+                                "h2",
+                                "h3",
+                                "h4",
+                                "h5",
+                                "h6",
+                              ],
+                              ALLOWED_ATTR: [],
+                            })
+                          : aiPreviewText,
                     }}
                   />
                   <div className="flex justify-end gap-2">
@@ -1613,8 +1733,11 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
                       Accept & Apply
                     </Button>
                   </div>
@@ -1732,7 +1855,9 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="col1-text" className="text-label">Column 1 Text</Label>
+              <Label htmlFor="col1-text" className="text-label">
+                Column 1 Text
+              </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1760,7 +1885,9 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col2-text" className="text-label">Column 2 Text</Label>
+              <Label htmlFor="col2-text" className="text-label">
+                Column 2 Text
+              </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1795,14 +1922,21 @@ export default function BlockEditor({
 
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="enhanceText" id="enhance-mode-2col" />
-                  <Label htmlFor="enhance-mode-2col" className="text-label">Enhance existing text</Label>
+                  <Label htmlFor="enhance-mode-2col" className="text-label">
+                    Enhance existing text
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-2col" />
+                  <RadioGroupItem
+                    value="generateTextAI"
+                    id="generate-mode-2col"
+                  />
                   <Label htmlFor="generate-mode-2col" className="text-label">
                     Generate new content
                   </Label>
@@ -1811,14 +1945,20 @@ export default function BlockEditor({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="ai-2col-prompt" className="text-label">AI Prompt</Label>
+                  <Label htmlFor="ai-2col-prompt" className="text-label">
+                    AI Prompt
+                  </Label>
                   <span className="text-xs text-muted-foreground float-right">
                     {aiPrompt?.length || 0}/200
                   </span>
                 </div>
                 <Textarea
                   id="ai-2col-prompt"
-                  placeholder={aiUsageMode === "generateTextAI" ? 'e.g., "Compare TCP and UDP for networking"' : 'e.g., "Make the tone more professional and add examples"'}
+                  placeholder={
+                    aiUsageMode === "generateTextAI"
+                      ? 'e.g., "Compare TCP and UDP for networking"'
+                      : 'e.g., "Make the tone more professional and add examples"'
+                  }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={2}
@@ -1828,7 +1968,9 @@ export default function BlockEditor({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tone-select-2col" className="text-label">Tone</Label>
+                  <Label htmlFor="tone-select-2col" className="text-label">
+                    Tone
+                  </Label>
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select-2col">
                       <SelectValue placeholder="Professional" />
@@ -1836,14 +1978,18 @@ export default function BlockEditor({
                     <SelectContent>
                       <SelectItem value="Professional">Professional</SelectItem>
                       <SelectItem value="Casual">Casual</SelectItem>
-                      <SelectItem value="Straightforward">Straightforward</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
                       <SelectItem value="Friendly">Friendly</SelectItem>
                       <SelectItem value="Formal">Formal</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="audience-select-2col" className="text-label">Audience</Label>
+                  <Label htmlFor="audience-select-2col" className="text-label">
+                    Audience
+                  </Label>
                   <Select value={audience} onValueChange={setAudience}>
                     <SelectTrigger id="audience-select-2col">
                       <SelectValue placeholder="General" />
@@ -1851,7 +1997,9 @@ export default function BlockEditor({
                     <SelectContent>
                       <SelectItem value="General Audience">General</SelectItem>
                       <SelectItem value="Beginners">Beginners</SelectItem>
-                      <SelectItem value="Technical Audience">Technical</SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1870,28 +2018,33 @@ export default function BlockEditor({
                 />
               </div>
 
-              <Button variant={"secondary"}
-              <Button variant={"secondary"}
+              <Button
+                variant={"secondary"}
                 onClick={() => handleGenerateColumns(2)}
                 disabled={
                   isLoading ||
                   (aiUsageMode === "enhanceText"
-                    ? !(block.content.column1?.trim() || block.content.column2?.trim())
+                    ? !(
+                        block.content.column1?.trim() ||
+                        block.content.column2?.trim()
+                      )
                     : !aiPrompt.trim())
                 }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
-                {isLoading ? "Processing..." : aiUsageMode === "generateTextAI" ? "Generate columns with AI" : "Enhance columns with AI"}
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                  ? "Generate columns with AI"
+                  : "Enhance columns with AI"}
               </Button>
 
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground"
-                  >
+                  <div className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground">
                     {aiPreviewText}
                   </div>
                   <div className="flex justify-end gap-2">
@@ -1902,8 +2055,11 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
                       Accept & Apply
                     </Button>
                   </div>
@@ -1916,7 +2072,9 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="col1-text-3" className="text-label">Column 1 Text</Label>
+              <Label htmlFor="col1-text-3" className="text-label">
+                Column 1 Text
+              </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1944,7 +2102,9 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col2-text-3" className="text-label">Column 2 Text</Label>
+              <Label htmlFor="col2-text-3" className="text-label">
+                Column 2 Text
+              </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1972,7 +2132,9 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col3-text-3" className="text-label">Column 3 Text</Label>
+              <Label htmlFor="col3-text-3" className="text-label">
+                Column 3 Text
+              </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2007,14 +2169,21 @@ export default function BlockEditor({
 
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="enhanceText" id="enhance-mode-3col" />
-                  <Label htmlFor="enhance-mode-3col" className="text-label">Enhance existing text</Label>
+                  <Label htmlFor="enhance-mode-3col" className="text-label">
+                    Enhance existing text
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-3col" />
+                  <RadioGroupItem
+                    value="generateTextAI"
+                    id="generate-mode-3col"
+                  />
                   <Label htmlFor="generate-mode-3col" className="text-label">
                     Generate new content
                   </Label>
@@ -2023,14 +2192,20 @@ export default function BlockEditor({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="ai-3col-prompt" className="text-label">AI Prompt</Label>
+                  <Label htmlFor="ai-3col-prompt" className="text-label">
+                    AI Prompt
+                  </Label>
                   <span className="text-xs text-muted-foreground float-right">
                     {aiPrompt?.length || 0}/200
                   </span>
                 </div>
                 <Textarea
                   id="ai-3col-prompt"
-                  placeholder={aiUsageMode === "generateTextAI" ? 'e.g., "Outline intro, body, conclusion for cloud security"' : 'e.g., "Make all columns more concise"'}
+                  placeholder={
+                    aiUsageMode === "generateTextAI"
+                      ? 'e.g., "Outline intro, body, conclusion for cloud security"'
+                      : 'e.g., "Make all columns more concise"'
+                  }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={2}
@@ -2040,7 +2215,9 @@ export default function BlockEditor({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tone-select-3col" className="text-label">Tone</Label>
+                  <Label htmlFor="tone-select-3col" className="text-label">
+                    Tone
+                  </Label>
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select-3col">
                       <SelectValue placeholder="Professional" />
@@ -2048,14 +2225,18 @@ export default function BlockEditor({
                     <SelectContent>
                       <SelectItem value="Professional">Professional</SelectItem>
                       <SelectItem value="Casual">Casual</SelectItem>
-                      <SelectItem value="Straightforward">Straightforward</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
                       <SelectItem value="Friendly">Friendly</SelectItem>
                       <SelectItem value="Formal">Formal</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="audience-select-3col" className="text-label">Audience</Label>
+                  <Label htmlFor="audience-select-3col" className="text-label">
+                    Audience
+                  </Label>
                   <Select value={audience} onValueChange={setAudience}>
                     <SelectTrigger id="audience-select-3col">
                       <SelectValue placeholder="General" />
@@ -2063,7 +2244,9 @@ export default function BlockEditor({
                     <SelectContent>
                       <SelectItem value="General Audience">General</SelectItem>
                       <SelectItem value="Beginners">Beginners</SelectItem>
-                      <SelectItem value="Technical Audience">Technical</SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -2083,28 +2266,33 @@ export default function BlockEditor({
               </div>
 
               <Button
-              variant={"secondary"}
-              variant={"secondary"}
+                variant={"secondary"}
                 onClick={() => handleGenerateColumns(3)}
                 disabled={
                   isLoading ||
                   (aiUsageMode === "enhanceText"
-                    ? !(block.content.column1?.trim() || block.content.column2?.trim() || block.content.column3?.trim())
+                    ? !(
+                        block.content.column1?.trim() ||
+                        block.content.column2?.trim() ||
+                        block.content.column3?.trim()
+                      )
                     : !aiPrompt.trim())
                 }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
-                {isLoading ? "Processing..." : aiUsageMode === "generateTextAI" ? "Generate columns with AI" : "Enhance columns with AI"}
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                  ? "Generate columns with AI"
+                  : "Enhance columns with AI"}
               </Button>
 
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground"
-                  >
+                  <div className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground">
                     {aiPreviewText}
                   </div>
                   <div className="flex justify-end gap-2">
@@ -2115,8 +2303,11 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
                       Accept & Apply
                     </Button>
                   </div>
@@ -2130,7 +2321,10 @@ export default function BlockEditor({
           <div className="space-y-4">
             <div>
               <div className="flex items-center  mb-2">
-                <Label htmlFor="summary-content" className="text-label">Summary</Label>&nbsp;
+                <Label htmlFor="summary-content" className="text-label">
+                  Summary
+                </Label>
+                &nbsp;
                 <span className="text-xs text-muted-foreground">(Max 500)</span>
               </div>
               <div className="prose max-w-none">
@@ -2167,14 +2361,21 @@ export default function BlockEditor({
 
               <RadioGroup
                 value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") => setAiUsageMode(v)}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="enhanceText" id="enhance-mode-sum" />
-                  <Label htmlFor="enhance-mode-sum" className="text-label">Enhance existing text</Label>
+                  <Label htmlFor="enhance-mode-sum" className="text-label">
+                    Enhance existing text
+                  </Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-sum" />
+                  <RadioGroupItem
+                    value="generateTextAI"
+                    id="generate-mode-sum"
+                  />
                   <Label htmlFor="generate-mode-sum" className="text-label">
                     Generate new text/summary
                   </Label>
@@ -2183,7 +2384,9 @@ export default function BlockEditor({
 
               {aiUsageMode === "generateTextAI" && (
                 <div className="space-y-2">
-                  <Label htmlFor="ai-prompt-sum" className="text-label">AI Prompt</Label>
+                  <Label htmlFor="ai-prompt-sum" className="text-label">
+                    AI Prompt
+                  </Label>
                   <span className="text-xs text-muted-foreground float-right">
                     {aiPrompt?.length || 0}/200
                   </span>
@@ -2203,7 +2406,9 @@ export default function BlockEditor({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="tone-select-sum" className="text-label">Tone</Label>
+                  <Label htmlFor="tone-select-sum" className="text-label">
+                    Tone
+                  </Label>
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select-sum">
                       <SelectValue placeholder="Professional" />
@@ -2216,12 +2421,16 @@ export default function BlockEditor({
                       </SelectItem>
                       <SelectItem value="Friendly">Friendly</SelectItem>
                       <SelectItem value="Formal">Formal</SelectItem>
-                      <SelectItem value="Conversational">Conversational</SelectItem>
+                      <SelectItem value="Conversational">
+                        Conversational
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="audience-select-sum" className="text-label">Audience</Label>
+                  <Label htmlFor="audience-select-sum" className="text-label">
+                    Audience
+                  </Label>
                   <Select value={audience} onValueChange={setAudience}>
                     <SelectTrigger id="audience-select-sum">
                       <SelectValue placeholder="General" />
@@ -2229,7 +2438,9 @@ export default function BlockEditor({
                     <SelectContent>
                       <SelectItem value="General Audience">General</SelectItem>
                       <SelectItem value="Beginners">Beginners</SelectItem>
-                      <SelectItem value="Technical Audience">Technical</SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical
+                      </SelectItem>
                       <SelectItem value="Students">Students</SelectItem>
                     </SelectContent>
                   </Select>
@@ -2250,8 +2461,7 @@ export default function BlockEditor({
               </div>
 
               <Button
-              variant={"secondary"}
-              variant={"secondary"}
+                variant={"secondary"}
                 onClick={() => handleGenerateSummary()}
                 disabled={
                   isLoading ||
@@ -2262,7 +2472,11 @@ export default function BlockEditor({
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
-                {isLoading ? "Processing..." : aiUsageMode === "generateTextAI" ? "Generate with AI" : "Enhance with AI"}
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                  ? "Generate with AI"
+                  : "Enhance with AI"}
               </Button>
 
               {aiPreviewText !== null && (
@@ -2272,9 +2486,10 @@ export default function BlockEditor({
                   <div
                     className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{
-                      __html: typeof DOMPurify !== 'undefined'
-                        ? DOMPurify.sanitize(aiPreviewText)
-                        : aiPreviewText
+                      __html:
+                        typeof DOMPurify !== "undefined"
+                          ? DOMPurify.sanitize(aiPreviewText)
+                          : aiPreviewText,
                     }}
                   />
                   <div className="flex justify-end gap-2">
@@ -2285,8 +2500,11 @@ export default function BlockEditor({
                     >
                       Discard
                     </Button>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
-                    <Button variant={"secondary"} size="sm" onClick={handleAcceptAiPreview}>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
                       Accept & Apply
                     </Button>
                   </div>
@@ -2381,17 +2599,17 @@ export default function BlockEditor({
       case "quiz":
         const quizContent: QuizQuestion[] = Array.isArray(block.content)
           ? block.content.map((q: any) => ({
-            id: q.id || `q${Date.now() + Math.random()}`,
-            quizType: q.quizType || "single-choice",
-            question: q.question || "",
-            options: q.options || [
-              "Option 1",
-              "Option 2",
-              "Option 3",
-              "Option 4",
-            ],
-            answer: q.answer ?? q.correctAnswer ?? "Option 1",
-          }))
+              id: q.id || `q${Date.now() + Math.random()}`,
+              quizType: q.quizType || "single-choice",
+              question: q.question || "",
+              options: q.options || [
+                "Option 1",
+                "Option 2",
+                "Option 3",
+                "Option 4",
+              ],
+              answer: q.answer ?? q.correctAnswer ?? "Option 1",
+            }))
           : [];
         const handleQuestionChange = (
           qIndex: number,
