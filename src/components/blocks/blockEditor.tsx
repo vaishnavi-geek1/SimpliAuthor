@@ -1208,7 +1208,12 @@ export default function BlockEditor({
               </div>
               <Button
                 onClick={() => handleTextEnhancement()}
-                disabled={isLoading}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !String(block.content || "").trim()
+                    : !aiPrompt.trim())
+                }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
@@ -1620,7 +1625,12 @@ export default function BlockEditor({
               </div>
               <Button
                 onClick={() => handleTextEnhancement()}
-                disabled={isLoading}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !block.content?.text?.trim()
+                    : !aiPrompt.trim())
+                }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
@@ -1912,7 +1922,12 @@ export default function BlockEditor({
 
               <Button
                 onClick={() => handleGenerateColumns(2)}
-                disabled={isLoading}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !(block.content.column1?.trim() || block.content.column2?.trim())
+                    : !aiPrompt.trim())
+                }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
@@ -2117,7 +2132,12 @@ export default function BlockEditor({
 
               <Button
                 onClick={() => handleGenerateColumns(3)}
-                disabled={isLoading}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !(block.content.column1?.trim() || block.content.column2?.trim() || block.content.column3?.trim())
+                    : !aiPrompt.trim())
+                }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
@@ -2276,7 +2296,12 @@ export default function BlockEditor({
 
               <Button
                 onClick={() => handleGenerateSummary()}
-                disabled={isLoading}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !block.content.summary?.trim()
+                    : !aiPrompt.trim())
+                }
                 className="w-full"
               >
                 <Sparkles className="mr-2 h-4 w-4" />
