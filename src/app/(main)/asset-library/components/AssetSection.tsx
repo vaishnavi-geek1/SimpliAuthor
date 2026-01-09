@@ -23,13 +23,13 @@ const formatDuration = (seconds: number | null) => {
 };
 
 interface AssetSectionProps {
-  title: string;
-  description: string;
-  assets: Asset[];
-  type: 'image' | 'video' | 'file';
-  onAssetClick: (asset: Asset) => void;
-  onGenerateClick?: () => void;
-  onUploadClick?: () => void;
+    title: string;
+    description: string;
+    assets: Asset[];
+    type: 'image' | 'video' | 'file';
+    onAssetClick: (asset: Asset) => void;
+    onGenerateClick?: () => void;
+    onUploadClick?: () => void;
 }
 
 export const AssetSection = ({ title, description, assets, type, onAssetClick, onGenerateClick, onUploadClick }: AssetSectionProps) => {
@@ -38,7 +38,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
     const [tagFilter, setTagFilter] = useState('');
-    
+
     const { filteredAssets, uniqueTypes, uniqueUploaders } = useMemo(() => {
         const types = new Set<string>();
         const uploaders = new Set<string>();
@@ -54,7 +54,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
             const tagMatch = tagFilter.trim() === '' || asset.tags.some(tag => tag.toLowerCase().includes(tagFilter.toLowerCase().trim()));
             return searchMatch && typeMatch && uploaderMatch && tagMatch;
         });
-        
+
         return {
             filteredAssets: filtered,
             uniqueTypes: Array.from(types),
@@ -68,7 +68,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
         if (fileType.includes('presentation') || fileType.includes('powerpoint')) return <FileText className="h-6 w-6 text-orange-500" />;
         return <FileText className="h-6 w-6 text-muted-foreground" />;
     }
-    
+
     const handleRowClick = (asset: Asset) => {
         if (type === 'image' || type === 'video') {
             onAssetClick(asset);
@@ -81,7 +81,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
         { key: 'uploadedAt', label: 'Upload Date' },
         { key: 'uploadedBy', label: 'Uploaded By' },
     ];
-     const videoColumns = [
+    const videoColumns = [
         { key: 'preview', label: 'Preview' },
         { key: 'name', label: 'File Name' },
         { key: 'duration', label: 'Duration' },
@@ -115,7 +115,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
     );
 
     return (
-         <Card>
+        <Card>
             <CardHeader>
                 <div className="flex justify-between items-center">
                     <div>
@@ -136,9 +136,9 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             </Button>
                         )}
                         {(type === 'image' || type === 'video') && (
-                             <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                            <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                                 <Button
-                                    variant={view === 'grid' ? 'secondary' : 'ghost'}
+                                    variant={view === 'grid' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('grid')}
                                     className="h-8 px-3"
@@ -146,7 +146,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     <LayoutGrid className="h-4 w-4" />
                                 </Button>
                                 <Button
-                                    variant={view === 'table' ? 'secondary' : 'ghost'}
+                                    variant={view === 'table' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('table')}
                                     className="h-8 px-3"
@@ -157,17 +157,17 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                         )}
                     </div>
                 </div>
-                 <div className="flex items-center gap-2 pt-4">
+                <div className="flex items-center gap-2 pt-4">
                     <div className="w-full max-w-xs relative">
-                        <Input 
-                            placeholder="Search by name..." 
+                        <Input
+                            placeholder="Search by name..."
                             className="pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     </div>
-                     <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
+                    <Select value={fileTypeFilter} onValueChange={setFileTypeFilter}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Filter by type" />
                         </SelectTrigger>
@@ -178,7 +178,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             ))}
                         </SelectContent>
                     </Select>
-                     <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                    <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Filter by uploader" />
                         </SelectTrigger>
@@ -190,8 +190,8 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                         </SelectContent>
                     </Select>
                     <div className="w-full max-w-xs relative">
-                        <Input 
-                            placeholder="Filter by tag..." 
+                        <Input
+                            placeholder="Filter by tag..."
                             className="pl-8"
                             value={tagFilter}
                             onChange={(e) => setTagFilter(e.target.value)}
@@ -202,7 +202,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
             </CardHeader>
             <CardContent>
                 {view === 'table' || type === 'file' ? (
-                     <Table>
+                    <Table>
                         <TableHeader>
                             <TableRow>
                                 {columns.map(col => <TableHead key={col.key}>{col.label}</TableHead>)}
@@ -216,16 +216,16 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                         <TableCell key={`${asset.id}-${col.key}`}>
                                             {
                                                 col.key === 'thumbnail' && asset.type.startsWith('image') ? <Image src={asset.url} alt={asset.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" /> :
-                                                col.key === 'preview' && asset.type.startsWith('video') ? <div className="w-24 h-16 bg-slate-800 rounded-md flex items-center justify-center"><Play className="h-6 w-6 text-white"/></div> :
-                                                col.key === 'icon' ? getFileIcon(asset.type) :
-                                                col.key === 'size' ? formatBytes(asset.size) :
-                                                col.key === 'duration' ? formatDuration(asset.duration) :
-                                                col.key === 'uploadedAt' ? format(asset.uploadedAt, 'PP') :
-                                                (asset as any)[col.key]
+                                                    col.key === 'preview' && asset.type.startsWith('video') ? <div className="w-24 h-16 bg-slate-800 rounded-md flex items-center justify-center"><Play className="h-6 w-6 text-white" /></div> :
+                                                        col.key === 'icon' ? getFileIcon(asset.type) :
+                                                            col.key === 'size' ? formatBytes(asset.size) :
+                                                                col.key === 'duration' ? formatDuration(asset.duration) :
+                                                                    col.key === 'uploadedAt' ? format(asset.uploadedAt, 'PP') :
+                                                                        (asset as any)[col.key]
                                             }
                                         </TableCell>
                                     ))}
-                                     <TableCell className="text-right">
+                                    <TableCell className="text-right">
                                         <AssetActions asset={asset} />
                                     </TableCell>
                                 </TableRow>
@@ -240,7 +240,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     {type === 'image' ? (
                                         <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover rounded-t-lg" />
                                     ) : (
-                                        <div className="w-full h-full bg-slate-800 rounded-t-lg flex items-center justify-center"><Play className="h-8 w-8 text-white"/></div>
+                                        <div className="w-full h-full bg-slate-800 rounded-t-lg flex items-center justify-center"><Play className="h-8 w-8 text-white" /></div>
                                     )}
                                     <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                         <AssetActions asset={asset} />
@@ -253,7 +253,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                         ))}
                     </div>
                 )}
-                 {filteredAssets.length === 0 && (
+                {filteredAssets.length === 0 && (
                     <div className="text-center py-12 text-muted-foreground">
                         No assets found matching your search.
                     </div>

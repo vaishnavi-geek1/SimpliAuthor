@@ -703,7 +703,7 @@ export default function VideosPage() {
 
                   <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                     <Button
-                      variant={view === "grid" ? "secondary" : "ghost"}
+                      variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
                       className="h-8 px-3"
@@ -711,7 +711,7 @@ export default function VideosPage() {
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant={view === "table" ? "secondary" : "ghost"}
+                      variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
                       className="h-8 px-3"
@@ -999,7 +999,7 @@ export default function VideosPage() {
 
                   <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                     <Button
-                      variant={view === "grid" ? "secondary" : "ghost"}
+                      variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
                       className="h-8 px-3"
@@ -1007,7 +1007,7 @@ export default function VideosPage() {
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant={view === "table" ? "secondary" : "ghost"}
+                      variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
                       className="h-8 px-3"

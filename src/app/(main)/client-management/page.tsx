@@ -207,10 +207,10 @@ export default function ClientManagementPage() {
             </TableHeader>
             <TableBody>
                 {filteredClients.map(client => (
-                        <TableRow key={client.id}>
+                    <TableRow key={client.id}>
                         <TableCell className="font-medium cursor-pointer hover:underline" onClick={() => goToClient(client)}>{client.name}</TableCell>
                         <TableCell>
-                            <Badge variant={client.status === 'Active'as any ? 'secondary' : 'destructive'} className="capitalize">
+                            <Badge variant={client.status === 'Active' as any ? 'secondary' : 'destructive'} className="capitalize">
                                 {client.status}
                             </Badge>
                         </TableCell>
@@ -277,7 +277,7 @@ export default function ClientManagementPage() {
                 <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
                     <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                         <Button
-                            variant={view === 'grid' ? 'secondary' : 'ghost'}
+                            variant={view === 'grid' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('grid')}
                             className="h-8 px-3"
@@ -285,7 +285,7 @@ export default function ClientManagementPage() {
                             <LayoutGrid />
                         </Button>
                         <Button
-                            variant={view === 'table' ? 'secondary' : 'ghost'}
+                            variant={view === 'table' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('table')}
                             className="h-8 px-3"
@@ -343,7 +343,7 @@ export default function ClientManagementPage() {
             ) : (
                 <>
                     {view === 'grid' ? renderGrid() : renderTable()}
-                    
+
                     {clientsInfinite.hasNextPage && (
                         <div className="flex justify-center mt-8">
                             <Button
