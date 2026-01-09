@@ -615,11 +615,25 @@ export default function CourseDetailPage() {
       });
       setGeneratedImages(urls);
     } catch (error) {
-      console.error("AI Generation failed:", error);
+      let errorMessage = 'Failed to generate images. Please try again.';
+
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message);
+          errorMessage = errorData.message || error.message;
+
+          if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
+            const details = errorData.errors.map((e: any) => e.error).join(', ');
+            errorMessage = `${errorMessage}: ${details}`;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
       toast({
         variant: "destructive",
         title: "Generation Failed",
-        description: "Could not generate images. Please try again.",
+        description: errorMessage,
       });
     } finally {
       setIsGenerating(false);
