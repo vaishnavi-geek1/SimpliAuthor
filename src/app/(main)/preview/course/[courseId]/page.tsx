@@ -400,7 +400,7 @@ export default function CoursePreviewPage() {
     return (
         <div className="bg-background min-h-screen">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="flex-1 container mx-auto p-4 flex items-center">
+                <div className="flex-1 p-4 flex items-center">
                     <nav className="text-sm text-muted-foreground flex items-center gap-2">
                         <Link href={`/courses/${courseInfo.course.id}`} className="hover:underline text-foreground">Course</Link>
                         <span>›</span>
@@ -415,7 +415,7 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -439,7 +439,7 @@ export default function CoursePreviewPage() {
                     </Button>
                 </div>
             </header>
-            <div className="container px-4 mx-auto flex gap-8">
+            <div className="px-4 flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
                     <div className="sticky top-24 space-y-4">
                         <div className='px-2'>

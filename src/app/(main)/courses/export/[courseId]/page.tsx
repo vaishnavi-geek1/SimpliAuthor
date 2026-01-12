@@ -191,7 +191,7 @@ export default function CourseExportPage({
     const selectedVersion = form.watch("version");
 
     return (
-        <div className="container mx-auto p-6 max-w-5xl">
+        <div className="p-6">
             <div className="flex flex-col items-start gap-4 mb-8">
                 <Button
                     variant="outline"
