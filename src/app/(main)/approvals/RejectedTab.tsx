@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckSquare } from "lucide-react";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO, format } from "date-fns";
 import { useRejectedSubscriptionRequests } from "@/hooks/use-subscriptions";
 
 type Item = {
@@ -63,7 +63,7 @@ export default function RejectedTab() {
             <TableHead>Client</TableHead>
             <TableHead>Current Plan</TableHead>
             <TableHead>Requested Plan</TableHead>
-            <TableHead>Date</TableHead>
+            <TableHead>Rejected Date</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -73,7 +73,7 @@ export default function RejectedTab() {
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
               <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
               <TableCell><Badge>{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
-              <TableCell>{item.rejectedAt ? formatDistanceToNow(parseISO(item.rejectedAt), { addSuffix: true }) : '—'}</TableCell>
+              <TableCell>{item.rejectedAt ? format(parseISO(item.rejectedAt), "MMMM d, yyyy") : '—'}</TableCell>
               <TableCell><Badge variant="destructive">Rejected</Badge></TableCell>
             </TableRow>
           ))}

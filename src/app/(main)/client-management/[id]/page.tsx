@@ -17,6 +17,7 @@ import { useAdminClient, useDeleteAdminClient } from '@/hooks/use-clients';
 import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';
+import { parseISO, format } from 'date-fns';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string };
 
@@ -114,10 +115,10 @@ export default function ClientDetailPage() {
                         </h1>
                         <div className="flex items-center gap-5 mt-2 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2"><CreditCard className="h-4 w-4" /><span className="capitalize">{client.billingPlan}</span></div>
-                  
+
                             <div className="flex items-center gap-2"><span className="rounded-full border px-3 py-0.5 text-xs capitalize">{String(client.status)}</span></div>
-        
-                            <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>{client?.createdAt}</span></div>
+
+                            <div className="flex items-center gap-2"><Calendar className="h-4 w-4" /><span>{client?.createdAt ? format(client.createdAt, "MMMM d, yyyy") : '—'}</span></div>
                         </div>
                         {client.website && (
                             <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
@@ -155,7 +156,7 @@ export default function ClientDetailPage() {
                                         <CardTitle>User Management</CardTitle>
                                         <CardDescription>Add, edit, or remove users for this client.</CardDescription>
                                     </div>
-                                    <Button variant="default"  onClick={() => setUsersSheetOpen(true)}><Users className="mr-2 h-4 w-4" /> New User</Button>
+                                    <Button variant="default" onClick={() => setUsersSheetOpen(true)}><Users className="mr-2 h-4 w-4" /> New User</Button>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="flex flex-wrap items-center gap-3 mb-6">
@@ -190,7 +191,7 @@ export default function ClientDetailPage() {
                                                     <option value="All">All...</option>
                                                     <option value="ACTIVE">Active</option>
                                                     <option value="SUSPENDED">Suspended</option>
-                                                    
+
                                                 </select>
                                             </div>
                                         </div>
@@ -313,8 +314,8 @@ export default function ClientDetailPage() {
                             <AlertDialogHeader>
                                 <AlertDialogTitle className="flex items-center gap-2">Delete user?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the user "<b>{userToDelete?.firstName} {userToDelete?.lastName}</b>" from this client.
-                                <br /><br />
+                                    This action cannot be undone. This will permanently delete the user "<b>{userToDelete?.firstName} {userToDelete?.lastName}</b>" from this client.
+                                    <br /><br />
                                     To confirm, please type <b>DELETE</b> in the box below.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
