@@ -17,48 +17,32 @@ const PasswordSchema = z.object({
   confirmPassword: z.string(),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Passwords do not match.",
-  path: ["confirmPassword"], 
+  path: ["confirmPassword"],
 });
 
 type PasswordFormInputs = z.infer<typeof PasswordSchema>;
 
 
 
-const LockIcon = () => (
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    width="24" 
-    height="24" 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2" 
-    strokeLinecap="round" 
-    strokeLinejoin="round" 
-    className="text-gray-600 dark:text-gray-400"
-  >
-    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-);
+import { Eye, EyeIcon, EyeOff, EyeOffIcon, Lock } from "lucide-react";
 
 
-const EyeIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
+// const EyeIcon = (props: React.SVGProps<SVGSVGElement>) => (
+//   <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+//     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+//     <circle cx="12" cy="12" r="3" />
+//   </svg>
+// );
 
 
-const EyeOffIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7c.72 0 1.43-.09 2.12-.22" />
-    <line x1="2" x2="22" y1="2" y2="22" />
-  </svg>
-);
+// const EyeOffIcon = (props: React.SVGProps<SVGSVGElement>) => (
+//   <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+//     <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+//     <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+//     <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7c.72 0 1.43-.09 2.12-.22" />
+//     <line x1="2" x2="22" y1="2" y2="22" />
+//   </svg>
+// );
 
 
 export default function ResetPassword() {
@@ -89,7 +73,7 @@ export default function ResetPassword() {
     { label: "At least one number", test: (v: string) => /[0-9]/.test(v) },
     { label: "At least one special character", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
   ];
-  
+
   function hexToRgba(hex: string, alpha: number) {
     const h = hex.replace('#', '');
     const bigint = parseInt(h, 16);
@@ -129,7 +113,7 @@ export default function ResetPassword() {
         newPassword: data.newPassword,
         confirmPassword: data.confirmPassword,
       });
-    setSubmissionStatus('success');
+      setSubmissionStatus('success');
       // Clear inputs after successful submission
       reset({ newPassword: '', confirmPassword: '' });
     } catch (err: any) {
@@ -142,10 +126,10 @@ export default function ResetPassword() {
   return (
     <div className=" bg-gray-50 dark:bg-gray-900  p-4 font-inter">
       <div className=" bg-white dark:bg-gray-800 shadow-xl rounded-xl p-6 sm:p-8 space-y-8">
-        
+
         {/* Header Section */}
         <div className="flex items-center space-x-3 border-b border-gray-200 dark:border-gray-700 pb-6">
-          <LockIcon />
+          <Lock className="h-6 w-6 text-gray-600 dark:text-gray-400" />
           <h1 className="text-lg sm:text-md font-semibold text-gray-900 dark:text-white">
             Change Your Password
           </h1>
@@ -164,19 +148,20 @@ export default function ResetPassword() {
                 >
                   Enter New Password <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center space-x-2">
+                <div className="relative">
+                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
                   <input
                     id="newPassword"
                     type={showNewPassword ? "text" : "password"}
                     {...register("newPassword")}
                     disabled={changePassword.isPending}
-                    className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                    className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                       ${errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(v => !v)}
-                    className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                     aria-label={showNewPassword ? "Hide password" : "Show password"}
                   >
                     {showNewPassword ? (
@@ -199,21 +184,22 @@ export default function ResetPassword() {
                   htmlFor="confirmPassword"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Reenter New Password <span className="text-red-500">*</span>
+                  Confirm New Password <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center space-x-2">
+                <div className="relative">
+                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
                   <input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     {...register("confirmPassword")}
                     disabled={changePassword.isPending}
-                    className={`flex-grow px-3 py-2 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                    className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                       ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(v => !v)}
-                    className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                     aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
                   >
                     {showConfirmPassword ? (
@@ -248,8 +234,8 @@ export default function ResetPassword() {
                 </div>
               </div>
             </div>
-                
-            
+
+
             {/* Requirements card with dynamic checks */}
             <div className="p-4 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
               <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-2">Password must meet the following requirements:</h3>
@@ -283,7 +269,7 @@ export default function ResetPassword() {
               type="submit"
               disabled={changePassword.isPending}
               className={`px-6 py-2 rounded-md font-semibold transition-all duration-200 shadow-md
-                ${changePassword.isPending 
+                ${changePassword.isPending
                   ? 'bg-blue-300 dark:bg-blue-600 text-white cursor-not-allowed'
                   : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white transform active:scale-95'
                 }`}
@@ -306,7 +292,7 @@ export default function ResetPassword() {
             {submissionError}
           </div>
         )}
-        
+
         {submissionStatus === 'success' && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-2xl max-w-sm w-full text-center">

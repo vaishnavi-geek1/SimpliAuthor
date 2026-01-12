@@ -57,6 +57,8 @@ import {
   Eye,
   EyeOff,
   Search,
+  Mail,
+  Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -1151,12 +1153,16 @@ export function UserManagement({
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
-                          <Input
-                            {...field}
-                            id="user-email"
-                            type="email"
-                            maxLength={255}
-                          />
+                          <div className="relative">
+                            <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              {...field}
+                              id="user-email"
+                              type="email"
+                              maxLength={255}
+                              className="pl-9"
+                            />
+                          </div>
                         </FormControl>
                         <FormMessage className="errorMsg" />
                       </FormItem>
@@ -1362,20 +1368,23 @@ export function UserManagement({
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <div className="flex gap-2">
+                          <div className="relative">
                             <FormControl>
-                              <Input
-                                {...field}
-                                id="user-password"
-                                type={showPassword ? "text" : "password"}
-                                maxLength={20}
-                                placeholder="Enter a password"
-                              />
+                              <>
+                                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
+                                <Input
+                                  {...field}
+                                  id="user-password"
+                                  type={showPassword ? "text" : "password"}
+                                  maxLength={20}
+                                  placeholder="Enter a password"
+                                  className="pl-9 pr-10"
+                                />
+                              </>
                             </FormControl>
-                            <Button
+                            <button
                               type="button"
-                              variant="outline"
-                              size="icon"
+                              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
                               aria-label={
                                 showPassword ? "Hide password" : "Show password"
                               }
@@ -1386,7 +1395,7 @@ export function UserManagement({
                               ) : (
                                 <Eye className="h-4 w-4" />
                               )}
-                            </Button>
+                            </button>
                           </div>
                           <FormMessage className="errorMsg" />
                           {/* Password rules UI, aligned with register page */}
