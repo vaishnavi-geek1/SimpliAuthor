@@ -332,60 +332,62 @@ export default function CourseExportPage({
                                     </div>
 
 
-                                    {selectedVersion === "SCORM_2004" && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {selectedVersion === "SCORM_2004" && (
+                                            <FormField
+                                                control={form.control}
+                                                name="edition"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel className="required text-black">Edition</FormLabel>
+                                                        <Select
+                                                            onValueChange={field.onChange}
+                                                            defaultValue={field.value}
+                                                        >
+                                                            <FormControl>
+                                                                <SelectTrigger className="text-black">
+                                                                    <SelectValue placeholder="Select edition" />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent>
+                                                                <SelectItem value="3rd Edition">3rd Edition</SelectItem>
+                                                                <SelectItem value="4th Edition">4th Edition</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        )}
+
+
                                         <FormField
                                             control={form.control}
-                                            name="edition"
+                                            name="reporting"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="required text-black">Edition</FormLabel>
+                                                    <FormLabel className="required text-black">Reporting</FormLabel>
                                                     <Select
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
                                                     >
                                                         <FormControl>
                                                             <SelectTrigger className="text-black">
-                                                                <SelectValue placeholder="Select edition" />
+                                                                <SelectValue placeholder="Select reporting status" />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent>
-                                                            <SelectItem value="3rd Edition">3rd Edition</SelectItem>
-                                                            <SelectItem value="4th Edition">4th Edition</SelectItem>
+                                                            <SelectItem value="passed-incomplete">Passed/Incomplete</SelectItem>
+                                                            {/* <SelectItem value="passes-failed">Passed/Failed</SelectItem> */}
+                                                            <SelectItem value="completed-incomplete">Completed/Incomplete</SelectItem>
+                                                            {/* <SelectItem value="completed-failed">Completed/Failed</SelectItem> */}
                                                         </SelectContent>
                                                     </Select>
                                                     <FormMessage />
                                                 </FormItem>
                                             )}
                                         />
-                                    )}
-
-
-                                    <FormField
-                                        control={form.control}
-                                        name="reporting"
-                                        render={({ field }) => (
-                                            <FormItem>
-                                                <FormLabel className="required text-black">Reporting</FormLabel>
-                                                <Select
-                                                    onValueChange={field.onChange}
-                                                    defaultValue={field.value}
-                                                >
-                                                    <FormControl>
-                                                        <SelectTrigger className="text-black">
-                                                            <SelectValue placeholder="Select reporting status" />
-                                                        </SelectTrigger>
-                                                    </FormControl>
-                                                    <SelectContent>
-                                                        <SelectItem value="passed-incomplete">Passed/Incomplete</SelectItem>
-                                                        {/* <SelectItem value="passes-failed">Passed/Failed</SelectItem> */}
-                                                        <SelectItem value="completed-incomplete">Completed/Incomplete</SelectItem>
-                                                        {/* <SelectItem value="completed-failed">Completed/Failed</SelectItem> */}
-                                                    </SelectContent>
-                                                </Select>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
+                                    </div>
 
 
                                     <FormField
