@@ -38,6 +38,11 @@ export default function PendingTab() {
     }));
   }, [data]);
 
+  const formatPlanName = (name: string | undefined) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -73,8 +78,8 @@ export default function PendingTab() {
           {items.map((item) => (
             <TableRow key={`${item.id}-${item.createdAt}`}>
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
-              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
-              <TableCell><Badge>{item.requestedWorkspaceType}</Badge></TableCell>
+              <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
+              <TableCell><Badge>{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
               <TableCell>{item.createdAt ? formatDistanceToNow(parseISO(item.createdAt), { addSuffix: true }) : '—'}</TableCell>
               <TableCell className="text-right">
                 <AlertDialog>
