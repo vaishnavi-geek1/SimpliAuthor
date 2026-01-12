@@ -106,14 +106,53 @@ export default function BlockEditor({
   const [newAssetVideoId, setNewAssetVideoId] = useState<string>("");
 
   // AI Image Generation State
-  const [aiImagePrompt, setAiImagePrompt] = useState("");
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
-  const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
-  const [isSavingAiImage, setIsSavingAiImage] = useState(false);
-  const [aiImageSize, setAiImageSize] = useState<
-    "256x256" | "512x512" | "1024x1024"
-  >("512x512");
+  type AiColumnState = {
+    prompt: string;
+    isGenerating: boolean;
+    generatedImages: string[];
+    selectedImage: string | null;
+    isSaving: boolean;
+    size: "256x256" | "512x512" | "1024x1024";
+  };
+
+  const [aiColumnStates, setAiColumnStates] = useState<
+    Record<string, AiColumnState>
+  >({});
+
+  const updateAiState = (
+    field: string | number | undefined,
+    updates: Partial<AiColumnState>
+  ) => {
+    const key = String(field ?? "default");
+    setAiColumnStates((prev) => {
+      const current = prev[key] || {
+        prompt: "",
+        isGenerating: false,
+        generatedImages: [],
+        selectedImage: null,
+        isSaving: false,
+        size: "512x512",
+      };
+      return {
+        ...prev,
+        [key]: { ...current, ...updates },
+      };
+    });
+  };
+
+  const getAiState = (field: string | number | undefined): AiColumnState => {
+    const key = String(field ?? "default");
+    return (
+      aiColumnStates[key] || {
+        prompt: "",
+        isGenerating: false,
+        generatedImages: [],
+        selectedImage: null,
+        isSaving: false,
+        size: "512x512",
+      }
+    );
+  };
 
   // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
   const latestBlockRef = useRef<Block>(block);
@@ -769,8 +808,11 @@ export default function BlockEditor({
     }
   };
 
-  const handleGenerateAiImage = async () => {
-    if (!aiImagePrompt.trim()) {
+  const handleGenerateAiImage = async (
+    field: "image" | number | undefined
+  ) => {
+    const state = getAiState(field);
+    if (!state.prompt.trim()) {
       toast({
         variant: "destructive",
         title: "Prompt Required",
@@ -779,17 +821,19 @@ export default function BlockEditor({
       return;
     }
 
-    setIsGeneratingImage(true);
-    setGeneratedImages([]);
-    setSelectedAiImage(null);
+    updateAiState(field, {
+      isGenerating: true,
+      generatedImages: [],
+      selectedImage: null,
+    });
 
     try {
       const urls = await generateImage({
-        prompt: aiImagePrompt,
+        prompt: state.prompt,
         n: 4,
-        size: aiImageSize,
+        size: state.size,
       });
-      setGeneratedImages(urls);
+      updateAiState(field, { generatedImages: urls });
     } catch (error) {
       let errorMessage = "Failed to generate images. Please try again.";
 
@@ -814,23 +858,24 @@ export default function BlockEditor({
         description: errorMessage,
       });
     } finally {
-      setIsGeneratingImage(false);
+      updateAiState(field, { isGenerating: false });
     }
   };
 
   const handleSaveAiImage = async (field: "image" | number | undefined) => {
-    if (!selectedAiImage) return;
+    const state = getAiState(field);
+    if (!state.selectedImage) return;
 
-    setIsSavingAiImage(true);
+    updateAiState(field, { isSaving: true });
     onUploadingChange?.(true);
 
     try {
       const uploaded = await saveAiGeneratedImage(
-        selectedAiImage,
-        aiImagePrompt,
+        state.selectedImage,
+        state.prompt,
         {
-          altText: aiImagePrompt,
-          description: `AI generated image for blocks: ${aiImagePrompt}`,
+          altText: state.prompt,
+          description: `AI generated image for blocks: ${state.prompt}`,
           tag: "AI",
         }
       );
@@ -848,7 +893,7 @@ export default function BlockEditor({
 
       // Fallback if fullUrl is missing but we have the original imageUrl
       // But optimally we use the one from server
-      const finalUrl = fullUrl || selectedAiImage;
+      const finalUrl = fullUrl || state.selectedImage;
 
       if (field === "image") {
         newContent.image = {
@@ -888,7 +933,7 @@ export default function BlockEditor({
         description: "Could not save the AI image.",
       });
     } finally {
-      setIsSavingAiImage(false);
+      updateAiState(field, { isSaving: false });
       onUploadingChange?.(false);
     }
   };
@@ -907,6 +952,8 @@ export default function BlockEditor({
     } else {
       currentImageUrl = block.content?.url || "";
     }
+
+    const state = getAiState(opts.field);
 
     return (
       <div className="space-y-4">
@@ -954,17 +1001,19 @@ export default function BlockEditor({
               <Label>Prompt</Label>
               <Textarea
                 placeholder="Describe the image..."
-                value={aiImagePrompt}
-                onChange={(e) => setAiImagePrompt(e.target.value)}
+                value={state.prompt}
+                onChange={(e) =>
+                  updateAiState(opts.field, { prompt: e.target.value })
+                }
                 rows={2}
               />
             </div>
             <div className="space-y-2">
               <Label>Dimension</Label>
               <Select
-                value={aiImageSize}
+                value={state.size}
                 onValueChange={(val: "256x256" | "512x512" | "1024x1024") =>
-                  setAiImageSize(val)
+                  updateAiState(opts.field, { size: val })
                 }
               >
                 <SelectTrigger className="w-full">
@@ -981,10 +1030,10 @@ export default function BlockEditor({
               variant={"secondary"}
               type="button"
               className="w-full"
-              onClick={handleGenerateAiImage}
-              disabled={isGeneratingImage || !aiImagePrompt.trim()}
+              onClick={() => handleGenerateAiImage(opts.field)}
+              disabled={state.isGenerating || !state.prompt.trim()}
             >
-              {isGeneratingImage ? (
+              {state.isGenerating ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
                   Generating...
@@ -992,29 +1041,33 @@ export default function BlockEditor({
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  {generatedImages?.length > 0 ? "Regenerate" : "Generate"} with
-                  AI
+                  {state.generatedImages?.length > 0
+                    ? "Regenerate"
+                    : "Generate"}{" "}
+                  with AI
                 </>
               )}
             </Button>
 
-            {generatedImages.length > 0 && (
+            {state.generatedImages.length > 0 && (
               <div className="grid grid-cols-4 gap-2 mt-2">
-                {generatedImages.map((url, idx) => (
+                {state.generatedImages.map((url, idx) => (
                   <div
                     key={idx}
-                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${selectedAiImage === url
+                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${state.selectedImage === url
                       ? "border-primary ring-2 ring-primary ring-offset-2"
                       : "border-transparent hover:border-muted-foreground/50"
                       }`}
-                    onClick={() => setSelectedAiImage(url)}
+                    onClick={() =>
+                      updateAiState(opts.field, { selectedImage: url })
+                    }
                   >
                     <img
                       src={url}
                       alt="Generated"
                       className="object-cover w-full h-full"
                     />
-                    {selectedAiImage === url && (
+                    {state.selectedImage === url && (
                       <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
                         <CheckCircle2 className="h-3 w-3" />
                       </div>
@@ -1033,14 +1086,14 @@ export default function BlockEditor({
             placeholder="Descriptive text for the image"
           />
         </div>
-        {selectedAiImage && (
+        {state.selectedImage && (
           <Button
             variant={"secondary"}
             className="w-full"
             onClick={() => handleSaveAiImage(opts.field)}
-            disabled={!selectedAiImage || isSavingAiImage}
+            disabled={!state.selectedImage || state.isSaving}
           >
-            {isSavingAiImage ? (
+            {state.isSaving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
               </>
