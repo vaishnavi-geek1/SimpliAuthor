@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tenant, User, UserRole } from '@/types/course';
 import { useCookie } from '@/hooks/use-cookie';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { apiPost } from '@/lib/api-client';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -68,7 +68,7 @@ export default function RegisterPage() {
     setIsLoading(true);
     setErrors({});
     try {
-     const response:any = await registerMutation.mutateAsync({
+      const response: any = await registerMutation.mutateAsync({
         ...values,
         organizationName: values.organizationName,
       });
@@ -76,9 +76,9 @@ export default function RegisterPage() {
       setTimeout(() => {
         router.push('/login');
       }, 2000);
-    } catch (error:any) {
+    } catch (error: any) {
       // console.log(error,"error");
-      toast({ title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
+      toast({ variant: "destructive", title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
     }
     finally {
       setIsLoading(false);
@@ -167,7 +167,10 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Email Address</FormLabel>
                       <FormControl>
-                        <Input {...field} id="email" type="email" maxLength={255} />
+                        <div className="relative">
+                          <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input {...field} id="email" type="email" maxLength={255} className="pl-9" />
+                        </div>
                       </FormControl>
                       <FormMessage className='errorMsg' />
                     </FormItem>
@@ -180,17 +183,17 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel className='required'>Password</FormLabel>
                       <FormControl>
-                        <div className="flex gap-2">
-                          <Input {...field} id="password" type={showPassword ? "text" : "password"} maxLength={20} />
-                          <Button
+                        <div className="relative">
+                          <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input {...field} id="password" type={showPassword ? "text" : "password"} maxLength={20} className="pl-9 pr-10" />
+                          <button
                             type="button"
-                            variant="outline"
-                            size="icon"
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                             onClick={() => setShowPassword((v) => !v)}
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                          </Button>
+                          </button>
                         </div>
                       </FormControl>
                       <div className="mt-2 space-y-1">
@@ -241,13 +244,13 @@ export default function RegisterPage() {
                     control={form.control}
                     name="address"
                     render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl>
-                      <Textarea {...field} id="address" maxLength={500} rows={3} />
-                    </FormControl>
-                    <FormMessage className='errorMsg' />
-                  </FormItem>
+                      <FormItem>
+                        <FormLabel>Address</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} id="address" maxLength={500} rows={3} />
+                        </FormControl>
+                        <FormMessage className='errorMsg' />
+                      </FormItem>
                     )}
                   />
                   <FormField
@@ -280,7 +283,7 @@ export default function RegisterPage() {
             </p>
           </CardFooter>
         </Card>
-        
+
       </div>
       <AppFooter />
     </>

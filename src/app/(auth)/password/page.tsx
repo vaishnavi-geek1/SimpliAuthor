@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useForgotPassword } from '@/hooks/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { Mail } from 'lucide-react';
 
 
 
@@ -113,7 +114,7 @@ const ForgotPassword = () => {
 
       {/* Login Link */}
       <div className='text-center'>
-        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
+        <Link href="/login" className="font-semibold text-secondary hover:underline text-center">
           Click here
         </Link> to Login
       </div>
@@ -139,7 +140,10 @@ const ForgotPassword = () => {
               <FormItem>
                 <FormLabel className='required'>Primary Email</FormLabel>
                 <FormControl>
-                  <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} />
+                  <div className="relative">
+                    <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} className="!pl-9" />
+                  </div>
                 </FormControl>
                 <FormMessage className='errorMsg' />
               </FormItem>
@@ -158,7 +162,7 @@ const ForgotPassword = () => {
       </Form>
 
       <div className='text-center'>
-        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
+        <Link href="/login" className="font-semibold text-secondary hover:underline text-center">
           Click here
         </Link> to Login
       </div>
