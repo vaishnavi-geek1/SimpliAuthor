@@ -46,37 +46,99 @@ type ContentSource =
     | { type: 'text', data: string, name: string };
 
 
-const ContentSourceList = ({ sources, onRemove, onSelect }: { sources: ContentSource[], onRemove: (index: number) => void, onSelect: (source: ContentSource) => void }) => (
-    <Card>
-        <CardHeader>
-            <CardTitle>Content Sources</CardTitle>
-            <CardDescription>
-                {sources.length} source(s) added.
-            </CardDescription>
-        </CardHeader>
-        <CardContent>
-            {sources.length > 0 ? (
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                    {sources.map((source, i) => (
-                        <li key={`source-${i}`} className="flex items-center justify-between bg-muted/50 p-2 rounded-md group">
-                            <button onClick={() => onSelect(source)} className="flex items-center gap-2 truncate text-left flex-1 hover:text-primary">
-                                {source.type === 'file' && <UploadCloud className="h-4 w-4 flex-shrink-0" />}
-                                {source.type === 'url' && <LinkIcon className="h-4 w-4 flex-shrink-0" />}
-                                {source.type === 'text' && <FileText className="h-4 w-4 flex-shrink-0" />}
-                                <span className="truncate" title={source.name}>{source.name}</span>
-                            </button>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 flex-shrink-0 opacity-50 group-hover:opacity-100" onClick={() => onRemove(i)}>
-                                <X className="h-4 w-4" />
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p className="text-sm text-muted-foreground text-center py-4">No content sources added yet.</p>
-            )}
-        </CardContent>
-    </Card>
-);
+const ContentSourceList = ({
+    sources,
+    onRemove,
+    onSelect,
+    extractedChars,
+    maxExtractedChars,
+    combinedChars,
+    maxCombinedChars,
+    totalUserTextChars
+}: {
+    sources: ContentSource[],
+    onRemove: (index: number) => void,
+    onSelect: (source: ContentSource) => void,
+    extractedChars: number,
+    maxExtractedChars: number,
+    combinedChars: number,
+    maxCombinedChars: number,
+    totalUserTextChars: number
+}) => {
+    const isExtractedOverLimit = extractedChars > maxExtractedChars;
+    const isCombinedOverLimit = combinedChars > maxCombinedChars;
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Content Sources</CardTitle>
+                <CardDescription>
+                    {sources.length} source(s) added.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {sources.length > 0 ? (
+                    <ul className="space-y-2 text-sm text-muted-foreground">
+                        {sources.map((source, i) => (
+                            <li key={`source-${i}`} className="flex items-center justify-between bg-muted/50 p-2 rounded-md group">
+                                <button onClick={() => onSelect(source)} className="flex items-center gap-2 truncate text-left flex-1 hover:text-primary">
+                                    {source.type === 'file' && <UploadCloud className="h-4 w-4 flex-shrink-0" />}
+                                    {source.type === 'url' && <LinkIcon className="h-4 w-4 flex-shrink-0" />}
+                                    {source.type === 'text' && <FileText className="h-4 w-4 flex-shrink-0" />}
+                                    <span className="truncate" title={source.name}>{source.name}</span>
+                                </button>
+                                <Button variant="ghost" size="icon" className="h-6 w-6 flex-shrink-0 opacity-50 group-hover:opacity-100" onClick={() => onRemove(i)}>
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">No content sources added yet.</p>
+                )}
+
+                {/* Extracted Text Limit Banner */}
+                {extractedChars > 0 && (
+                    <div className={cn("mt-4 p-3 rounded-md text-sm", isExtractedOverLimit ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-muted/50 text-muted-foreground border border-border")}>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="font-medium">Extracted Text Size</span>
+                            <span>{extractedChars.toLocaleString()} / {maxExtractedChars.toLocaleString()} characters</span>
+                        </div>
+                        {isExtractedOverLimit && (
+                            <p className="font-medium">Extracted content exceeds the allowed limit of {maxExtractedChars.toLocaleString()} characters. Please remove some files or upload smaller documents.</p>
+                        )}
+                        <div className="w-full bg-secondary h-1.5 rounded-full mt-2 overflow-hidden">
+                            <div
+                                className={cn("h-full rounded-full transition-all", isExtractedOverLimit ? "bg-destructive" : "bg-primary")}
+                                style={{ width: `${Math.min((extractedChars / maxExtractedChars) * 100, 100)}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {/* Combined Text Limit Banner */}
+                {(extractedChars > 0 || totalUserTextChars > 0) && (
+                    <div className={cn("mt-2 p-3 rounded-md text-sm", isCombinedOverLimit ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-muted/50 text-muted-foreground border border-border")}>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="font-medium">Total Text Used</span>
+                            <span>{combinedChars.toLocaleString()} / {maxCombinedChars.toLocaleString()} characters</span>
+                        </div>
+                        {isCombinedOverLimit && (
+                            <p className="font-medium">Combined text from files and pasted content exceeds the maximum allowed limit of {maxCombinedChars.toLocaleString()} characters.</p>
+                        )}
+                        <div className="w-full bg-secondary h-1.5 rounded-full mt-2 overflow-hidden">
+                            <div
+                                className={cn("h-full rounded-full transition-all", isCombinedOverLimit ? "bg-destructive" : "bg-primary")}
+                                style={{ width: `${Math.min((combinedChars / maxCombinedChars) * 100, 100)}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
+
+            </CardContent>
+        </Card>
+    );
+};
 
 const ContentSourceDetail = ({ source }: { source: ContentSource | null }) => {
 
@@ -169,9 +231,9 @@ export default function GenerateCourseAiPage() {
 
     const estimateExtractedCharsFromFile = (file: File) => {
         const name = file.name.toLowerCase();
-        if (name.endsWith('.docx') || name.endsWith('.pptx')) {
-            // rough estimate: 1 byte ~= 1 char, cap per-file contribution to the global extracted cap
-            return Math.min(file.size, MAX_EXTRACTED_FILE_CHARS);
+        if (name.endsWith('.docx') || name.endsWith('.pptx') || name.endsWith('.pdf') || name.endsWith('.txt')) {
+            // rough estimate: 1 byte ~= 1 char, use file size as proxy + buffer
+            return Math.min(file.size, MAX_EXTRACTED_FILE_CHARS + 50000);
         }
         return 0;
     };
@@ -206,6 +268,17 @@ export default function GenerateCourseAiPage() {
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
     const [isDraggingFile, setIsDraggingFile] = useState(false);
 
+    // Dynamic Calculations
+    const totalExtractedChars = contentSources
+        .filter(s => s.type === 'file')
+        .reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
+
+    const totalUserTextChars = contentSources
+        .filter(s => s.type === 'text')
+        .reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
+
+    const totalCombinedChars = totalExtractedChars + totalUserTextChars;
+
     const sensors = useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, {
@@ -238,20 +311,6 @@ export default function GenerateCourseAiPage() {
         }
         if (existingFileSize + newFilesTotalSize > MAX_TOTAL_UPLOAD_SIZE) {
             toast({ variant: 'destructive', title: 'Total Upload Too Large', description: `Total upload size cannot exceed ${formatBytes(MAX_TOTAL_UPLOAD_SIZE)}.` });
-            return;
-        }
-
-        // Validate extracted text caps (estimates)
-        const existingExtracted = contentSources.filter(s => s.type === 'file').reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
-        const newExtracted = files.reduce((sum, f) => sum + estimateExtractedCharsFromFile(f), 0);
-        if (existingExtracted + newExtracted > MAX_EXTRACTED_FILE_CHARS) {
-            toast({ variant: 'destructive', title: 'File Text Limit Exceeded', description: `Text extracted from files may not exceed ${MAX_EXTRACTED_FILE_CHARS.toLocaleString()} characters.` });
-            return;
-        }
-
-        const userTextChars = contentSources.filter(s => s.type === 'text').reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
-        if (userTextChars + existingExtracted + newExtracted > MAX_COMBINED_TEXT_CHARS) {
-            toast({ variant: 'destructive', title: 'Combined Text Limit Exceeded', description: `Combined user and extracted text cannot exceed ${MAX_COMBINED_TEXT_CHARS.toLocaleString()} characters.` });
             return;
         }
 
@@ -328,19 +387,6 @@ export default function GenerateCourseAiPage() {
         const text = currentText.trim();
         if (!text) return;
 
-        const existingUserText = contentSources.filter(s => s.type === 'text').reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
-        if (existingUserText + text.length > MAX_USER_TEXT_CHARS) {
-            toast({ variant: 'destructive', title: 'Text Too Long', description: `User-entered text cannot exceed ${MAX_USER_TEXT_CHARS.toLocaleString()} characters in total.` });
-            return;
-        }
-
-        // Also ensure combined user + extracted doesn't exceed combined cap
-        const existingExtracted = contentSources.filter(s => s.type === 'file').reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
-        if (existingUserText + text.length + existingExtracted > MAX_COMBINED_TEXT_CHARS) {
-            toast({ variant: 'destructive', title: 'Combined Text Limit Exceeded', description: `Adding this text would exceed the combined limit of ${MAX_COMBINED_TEXT_CHARS.toLocaleString()} characters.` });
-            return;
-        }
-
         const newSource: ContentSource = { type: 'text', data: text, name: `Text block (${text.substring(0, 20)}...)` };
         setContentSources(prev => [...prev, newSource]);
         setCurrentText('');
@@ -381,6 +427,23 @@ export default function GenerateCourseAiPage() {
                 variant: 'destructive',
                 title: 'Missing Content',
                 description: 'Please add at least one file, URL, or text content to continue.',
+            });
+            return;
+        }
+
+        if (totalExtractedChars > MAX_EXTRACTED_FILE_CHARS) {
+            toast({
+                variant: 'destructive',
+                title: 'Extracted Text Limit Exceeded',
+                description: 'Please remove some files or upload smaller documents to proceed.',
+            });
+            return;
+        }
+        if (totalCombinedChars > MAX_COMBINED_TEXT_CHARS) {
+            toast({
+                variant: 'destructive',
+                title: 'Total Text Limit Exceeded',
+                description: 'Combined text exceeds the allowed limit. Please reduce content to proceed.',
             });
             return;
         }
@@ -752,7 +815,7 @@ export default function GenerateCourseAiPage() {
                                 >
                                     <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                     <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
-                                    <p className="text-xs text-muted-foreground">PDF, DOCX, or PPTX files</p>
+                                    <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
                                     <Input
                                         ref={fileInputRef}
                                         id="file-upload"
@@ -776,7 +839,7 @@ export default function GenerateCourseAiPage() {
                                         />
                                         <Button type="button" variant="secondary" onClick={handleAddUrl}><span>Add URL</span></Button>
                                     </div>
-                                    <p className="text-xs text-muted-foreground">Maximum 5 URL</p>
+                                    <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
                                 </div>
 
                                 <Tabs defaultValue="paste" className="w-full">
@@ -785,15 +848,21 @@ export default function GenerateCourseAiPage() {
                                         <TabsTrigger value="generate">Generate with AI</TabsTrigger>
                                     </TabsList>
                                     <TabsContent value="paste">
-                                        <div className="space-y-2">
+                                        <div className="space-y-2 relative">
                                             <Label htmlFor="text-input" className="sr-only">Paste Text</Label>
-                                            <Textarea
-                                                id="text-input"
-                                                value={currentText}
-                                                onChange={(e) => setCurrentText(e.target.value)}
-                                                placeholder="Paste your text content here..."
-                                                rows={5}
-                                            />
+                                            <div className="relative">
+                                                <Textarea
+                                                    id="text-input"
+                                                    value={currentText}
+                                                    onChange={(e) => setCurrentText(e.target.value)}
+                                                    placeholder="Paste your text content here..."
+                                                    rows={5}
+                                                    className="pb-6"
+                                                />
+                                                <div className="absolute bottom-2 right-2 text-xs text-muted-foreground bg-background/80 px-1 rounded pointer-events-none">
+                                                    {currentText.length} characters
+                                                </div>
+                                            </div>
                                             <div className="flex justify-end">
                                                 <Button type="button" variant="secondary" onClick={handleAddText}>Add Text</Button>
                                             </div>
@@ -818,12 +887,64 @@ export default function GenerateCourseAiPage() {
                                             {generatedText && (
                                                 <div className="space-y-2 pt-4">
                                                     <Label>Generated Text</Label>
-                                                    <Textarea
-                                                        value={generatedText}
-                                                        readOnly
-                                                        rows={8}
-                                                        className="bg-muted"
-                                                    />
+                                                    <div className="border rounded-md">
+                                                        <TinyMCEEditor
+                                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                                            value={generatedText}
+                                                            disabled={true}
+                                                            init={{
+                                                                license_key: "gpl",
+                                                                height: 400,
+                                                                max_height: 600,
+                                                                menubar: false,
+                                                                statusbar: false,
+                                                                branding: false,
+                                                                plugins: ["lists", "link", "code"],
+                                                                toolbar: false,
+                                                                placeholder: "AI generated text will appear here...",
+                                                                content_style: `
+                                                                    body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }
+                                                                `,
+                                                                setup: (editor) => {
+                                                                    editor.on('Init', () => {
+                                                                        const doc = editor.getDoc();
+                                                                        const head = doc.head;
+
+                                                                        // Config script
+                                                                        const configScript = doc.createElement('script');
+                                                                        configScript.type = 'text/javascript';
+                                                                        configScript.text = `
+                                                                            window.MathJax = {
+                                                                                tex: {
+                                                                                    inlineMath: [['\\\\(', '\\\\)']],
+                                                                                    displayMath: [['\\\\[', '\\\\]']]
+                                                                                },
+                                                                                options: {
+                                                                                    ignoreHtmlClass: 'novtypeset',
+                                                                                    processHtmlClass: 'math-tex'
+                                                                                }
+                                                                            };
+                                                                        `;
+                                                                        head.appendChild(configScript);
+
+                                                                        // Loader script
+                                                                        const loaderScript = doc.createElement('script');
+                                                                        loaderScript.id = 'mathjax-script';
+                                                                        loaderScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+                                                                        loaderScript.async = true;
+                                                                        head.appendChild(loaderScript);
+                                                                    });
+
+                                                                    editor.on('SetContent', () => {
+                                                                        const win: any = editor.getWin();
+                                                                        if (win && win.MathJax && win.MathJax.typesetPromise) {
+                                                                            win.MathJax.typesetPromise().catch((err: any) => console.log('MathJax typeset error:', err));
+                                                                        }
+                                                                    });
+                                                                }
+                                                            }}
+                                                        />
+                                                    </div>
                                                     <div className="flex justify-end">
                                                         <Button variant={"secondary"} type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
                                                             <PlusCircle className="mr-2 h-4 w-4" />
@@ -840,7 +961,16 @@ export default function GenerateCourseAiPage() {
                     </div>
 
                     <div className="lg:col-span-1 sticky top-24">
-                        <ContentSourceList sources={contentSources} onRemove={handleRemoveSource} onSelect={setSelectedSource} />
+                        <ContentSourceList
+                            sources={contentSources}
+                            onRemove={handleRemoveSource}
+                            onSelect={setSelectedSource}
+                            extractedChars={totalExtractedChars}
+                            maxExtractedChars={MAX_EXTRACTED_FILE_CHARS}
+                            combinedChars={totalCombinedChars}
+                            maxCombinedChars={MAX_COMBINED_TEXT_CHARS}
+                            totalUserTextChars={totalUserTextChars}
+                        />
                     </div>
                     <div className="lg:col-span-3 flex justify-end mt-8">
                         <Button variant={"secondary"} onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>

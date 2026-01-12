@@ -469,7 +469,7 @@ export default function CoursePreviewPage() {
                     </TooltipProvider> */}
                 </div>
             </header>
-            <div className="container px-4 mx-auto flex gap-8">
+            <div className="px-4 flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
                     <div className="sticky top-24 space-y-4">
                         <div className='px-2'>

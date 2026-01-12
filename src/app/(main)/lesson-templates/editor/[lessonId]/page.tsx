@@ -1465,7 +1465,7 @@ export default function EditorPage() {
             )}
           </nav>
         </div>
-        <div className="container mx-auto p-4 flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center justify-between gap-4">
+        <div className="p-4 flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center justify-between gap-4">
           <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-4">
             <Button
               asChild
