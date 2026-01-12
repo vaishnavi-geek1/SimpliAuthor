@@ -9,7 +9,7 @@ import Link from 'next/link';
 export default function UserManagementPage() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <div className="px-4 py-8">
         {/* Header */}
         <div className="mb-8">
           <Button asChild variant="outline" size="sm" className="mb-4">
@@ -220,8 +220,8 @@ export default function UserManagementPage() {
               <div>
                 <h3 className="text-xl font-semibold mb-2">User Management Coming Soon</h3>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  We're working hard to bring you comprehensive user management features including 
-                  role management, bulk operations, activity monitoring, and advanced security controls. 
+                  We're working hard to bring you comprehensive user management features including
+                  role management, bulk operations, activity monitoring, and advanced security controls.
                   Stay tuned for updates!
                 </p>
               </div>

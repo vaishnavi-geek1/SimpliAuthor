@@ -45,7 +45,7 @@ export default function CoursePreviewPage() {
             settemplateInfo(null);
             return;
         }
-        
+
         const template: Template = { id: templateData.template.id, name: String((templateData.template as any).name || ''), description: String((templateData.template as any).description || '') } as any;
         const modules: TemplateModule[] = (templateData.modules || []).map((m: any) => ({
             id: String(m.id),
@@ -168,10 +168,10 @@ export default function CoursePreviewPage() {
                     : [],
             }))
         }));
-        
+
         setLoading(false);
         settemplateInfo({ template, modules });
-        
+
         // Hydrate media previews in separate async block after setting initial state
         // (async () => {
         //     try {
@@ -398,7 +398,7 @@ export default function CoursePreviewPage() {
     return (
         <div className="bg-background min-h-screen">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="flex-1 container mx-auto p-4 flex items-center">
+                <div className="flex-1 p-4 flex items-center">
                     <nav className="text-sm text-muted-foreground flex items-center gap-2">
                         <Link href={`/templates/${templateInfo.template.id}`} className="hover:underline text-foreground">Template</Link>
                         <span>›</span>
@@ -413,7 +413,7 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/templates/${templateInfo.template.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
