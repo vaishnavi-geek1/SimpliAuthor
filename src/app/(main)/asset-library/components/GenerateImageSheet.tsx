@@ -12,6 +12,7 @@ import { Wand2, Save, Loader2, Image as ImageIcon, CheckCircle2 } from 'lucide-r
 import { Asset } from '../types';
 import { generateImage, saveAiGeneratedImage } from '@/store/feature/api/files';
 import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
+import generateImageMetadata from '@/components/blocks/generateImageMetaData';
 
 interface GenerateImageSheetProps {
     open: boolean;
@@ -77,11 +78,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         if (!selectedImage) return;
 
         setIsSaving(true);
+        const metadata = await generateImageMetadata(prompt);
         try {
             const uploadedFile = await saveAiGeneratedImage(selectedImage, prompt, {
-                altText: prompt,
-                description: `AI generated image. Prompt: ${prompt}`,
-                tag: 'AI',
+                altText: metadata.altText,
+                description: metadata.description,
+                tag: metadata.tags,
             });
 
             let fullUrl = uploadedFile.fileUrl || selectedImage;

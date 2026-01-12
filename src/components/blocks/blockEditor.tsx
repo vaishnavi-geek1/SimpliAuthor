@@ -43,6 +43,7 @@ import { blockIcons } from "./sortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import generateImageMetadata from "./generateImageMetaData";
 
 export default function BlockEditor({
   lesson,
@@ -760,6 +761,140 @@ export default function BlockEditor({
       setIsUploadingVideo(false);
       // If image upload isn't in progress, release busy state
       if (!isUploadingImage) onUploadingChange?.(false);
+    }
+  };
+
+  const handleGenerateAiImage = async (
+    field: "image" | number | undefined
+  ) => {
+    const state = getAiState(field);
+    if (!state.prompt.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Prompt Required",
+        description: "Please enter a prompt to generate an image.",
+      });
+      return;
+    }
+
+    updateAiState(field, {
+      isGenerating: true,
+      generatedImages: [],
+      selectedImage: null,
+    });
+
+    try {
+      const urls = await generateImage({
+        prompt: state.prompt,
+        n: 4,
+        size: state.size,
+      });
+      updateAiState(field, { generatedImages: urls });
+    } catch (error) {
+      let errorMessage = "Failed to generate images. Please try again.";
+
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message);
+          errorMessage = errorData.message || error.message;
+
+          if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
+            const details = errorData.errors
+              .map((e: any) => e.error)
+              .join(", ");
+            errorMessage = `${errorMessage}: ${details}`;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: errorMessage,
+      });
+    } finally {
+      updateAiState(field, { isGenerating: false });
+    }
+  };
+
+
+
+  const handleSaveAiImage = async (field: "image" | number | undefined) => {
+    const state = getAiState(field);
+    if (!state.selectedImage) return;
+
+    updateAiState(field, { isSaving: true });
+    onUploadingChange?.(true);
+
+    try {
+      const metadata = await generateImageMetadata(state.prompt);
+
+      const uploaded = await saveAiGeneratedImage(
+        state.selectedImage,
+        state.prompt,
+        {
+          altText: metadata.altText,
+          description: metadata.description,
+          tag: metadata.tags,
+        }
+      );
+
+      // Update block with the new persistent file
+      const latest = latestBlockRef.current;
+      let newContent = JSON.parse(JSON.stringify(latest.content || {}));
+
+      // Ensure standard URL format if needed, similar to GenerateImageSheet logic
+      let fullUrl = uploaded.fileUrl;
+      if (uploaded.fileUrl && uploaded.fileUrl.startsWith("/api/")) {
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+        fullUrl = `${baseUrl}${uploaded.fileUrl}`;
+      }
+
+      // Fallback if fullUrl is missing but we have the original imageUrl
+      // But optimally we use the one from server
+      const finalUrl = fullUrl || state.selectedImage;
+
+      if (field === "image") {
+        newContent.image = {
+          ...(newContent.image || {}),
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+      } else if (typeof field === "number") {
+        const images = Array.isArray(newContent.images)
+          ? [...newContent.images]
+          : [];
+        images[field] = {
+          ...(images[field] || {}),
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+        newContent.images = images;
+      } else {
+        // Root level image (e.g. basic image block)
+        newContent = {
+          ...newContent,
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
+      }
+
+      onBlockUpdate({ ...latest, content: newContent });
+      toast({
+        title: "Image Saved",
+        description: "AI image saved to library and applied.",
+      });
+    } catch (error) {
+      console.error("Failed to save AI image:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the AI image.",
+      });
+    } finally {
+      updateAiState(field, { isSaving: false });
+      onUploadingChange?.(false);
     }
   };
 

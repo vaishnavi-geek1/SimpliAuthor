@@ -115,6 +115,7 @@ import {
 } from "@/components/ui/tooltip";
 import ImageLibrary from "../_components/ImageLibrary";
 import { AnyARecord } from "dns";
+import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -505,14 +506,15 @@ export default function CourseDetailPage() {
 
               // If on Generate tab and has selected AI image, upload it first
               if (activeTab === "generate" && selectedAiImage) {
+                const metadata = await generateImageMetadata(aiImagePrompt);
                 try {
                   const uploadedFile = await saveAiGeneratedImage(
                     selectedAiImage,
                     aiImagePrompt,
                     {
-                      altText: aiImagePrompt,
-                      description: `AI generated image for course: ${newItemTitle}`,
-                      tag: "AI",
+                      altText: metadata.altText,
+                      description: metadata.description,
+                      tag: metadata.tags,
                     }
                   );
                   if (uploadedFile?.fileId) {
