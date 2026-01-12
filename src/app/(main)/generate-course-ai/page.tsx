@@ -470,6 +470,8 @@ export default function GenerateCourseAiPage() {
         if (!courseDescription.trim()) newErrors.description = 'Course description is required';
         if (!courseAudience.trim()) newErrors.audience = 'Course audience is required';
         if (!courseGoal.trim() || courseGoal === '<p><br></p>') newErrors.goal = 'Course goal is required';
+        if (!numberOfLessons || numberOfLessons <= 0) newErrors.numberOfLessons = 'Desired number of lessons is required';
+        if (!numberOfQuestions || numberOfQuestions <= 0) newErrors.numberOfQuestions = 'Questions per lesson is required';
 
         if (Object.keys(newErrors).length > 0) {
             setErrors(newErrors);
@@ -716,7 +718,7 @@ export default function GenerateCourseAiPage() {
     };
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="p-4 md:p-8">
             <div className="text-center mb-8">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     Generate Course with AI
@@ -774,6 +776,7 @@ export default function GenerateCourseAiPage() {
                                         />
                                         <Button type="button" variant="secondary" onClick={handleAddUrl}><span>Add URL</span></Button>
                                     </div>
+                                    <p className="text-xs text-muted-foreground">Maximum 5 URL</p>
                                 </div>
 
                                 <Tabs defaultValue="paste" className="w-full">
@@ -858,7 +861,7 @@ export default function GenerateCourseAiPage() {
 
             {step === 2 && (
                 <div>
-                    <Card className="max-w-3xl mx-auto">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Course Information</CardTitle>
                             <CardDescription>Provide the basic details for your course.</CardDescription>
@@ -996,21 +999,24 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="number-of-lessons" className='text-label'>Desired Number of Lessons</Label>
+                                    <Label htmlFor="number-of-lessons" className='text-label'>Desired Number of Lessons <span className="text-destructive">*</span></Label>
                                     <Input
                                         id="number-of-lessons"
                                         type="number"
                                         min={1}
                                         max={12}
+                                        step={1}
                                         value={numberOfLessons || ''}
                                         onChange={(e) => {
                                             const value = e.target.value;
                                             if (!value) {
                                                 setNumberOfLessons(undefined);
+                                                setErrors(prev => ({ ...prev, numberOfLessons: "" }));
                                                 return;
                                             }
                                             const numValue = parseInt(value, 10);
-                                            if (isNaN(numValue)) {
+                                            if (isNaN(numValue) || numValue <= 0) {
+                                                setErrors(prev => ({ ...prev, numberOfLessons: "Please enter a positive number" }));
                                                 return;
                                             }
                                             if (numValue > 12) {
@@ -1020,32 +1026,62 @@ export default function GenerateCourseAiPage() {
                                                     description: 'Maximum number of lessons is 12.',
                                                 });
                                                 setNumberOfLessons(12);
-                                                return;
-                                            }
-                                            if (numValue < 1) {
-                                                setNumberOfLessons(undefined);
+                                                setErrors(prev => ({ ...prev, numberOfLessons: "" }));
                                                 return;
                                             }
                                             setNumberOfLessons(numValue);
+                                            setErrors(prev => ({ ...prev, numberOfLessons: "" }));
+                                        }}
+                                        onKeyDown={(e) => {
+                                            // Prevent negative sign, decimal point, and 'e' (scientific notation)
+                                            if (e.key === '-' || e.key === '.' || e.key === 'e' || e.key === 'E') {
+                                                e.preventDefault();
+                                            }
                                         }}
                                         placeholder="e.g., 5"
+                                        className={errors.numberOfLessons ? "border-destructive" : ""}
                                     />
+                                    {errors.numberOfLessons && <p className="text-xs text-destructive">{errors.numberOfLessons}</p>}
                                     <p className="text-xs text-muted-foreground">Maximum 12 lessons</p>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="number-of-questions" className='text-label'>Questions per Lesson</Label>
+                                    <Label htmlFor="number-of-questions" className='text-label'>Questions per Lesson <span className="text-destructive">*</span></Label>
                                     <Input
                                         id="number-of-questions"
                                         type="number"
+                                        min={1}
+                                        step={1}
                                         value={numberOfQuestions || ''}
-                                        onChange={(e) => setNumberOfQuestions(e.target.value ? parseInt(e.target.value, 10) : undefined)}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            if (!value) {
+                                                setNumberOfQuestions(undefined);
+                                                setErrors(prev => ({ ...prev, numberOfQuestions: "" }));
+                                                return;
+                                            }
+                                            const numValue = parseInt(value, 10);
+                                            if (isNaN(numValue) || numValue <= 0) {
+                                                setErrors(prev => ({ ...prev, numberOfQuestions: "Please enter a positive number" }));
+                                                return;
+                                            }
+                                            setNumberOfQuestions(numValue);
+                                            setErrors(prev => ({ ...prev, numberOfQuestions: "" }));
+                                        }}
+                                        onKeyDown={(e) => {
+                                            // Prevent negative sign, decimal point, and 'e' (scientific notation)
+                                            if (e.key === '-' || e.key === '.' || e.key === 'e' || e.key === 'E') {
+                                                e.preventDefault();
+                                            }
+                                        }}
                                         placeholder="e.g., 3"
+                                        className={errors.numberOfQuestions ? "border-destructive" : ""}
                                     />
+                                    {errors.numberOfQuestions && <p className="text-xs text-destructive">{errors.numberOfQuestions}</p>}
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
-                    <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                    <div className="flex justify-between mt-8">
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
@@ -1059,7 +1095,7 @@ export default function GenerateCourseAiPage() {
 
             {step === 3 && (
                 <div>
-                    <Card className="max-w-3xl mx-auto">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Generated Course Outline</CardTitle>
                             <CardDescription>Review and edit the generated outline. You can go back to make changes or proceed to generate the full course.</CardDescription>
@@ -1151,7 +1187,7 @@ export default function GenerateCourseAiPage() {
                             )}
                         </CardContent>
                     </Card>
-                    <div className="flex justify-between mt-8 max-w-3xl mx-auto">
+                    <div className="flex justify-between mt-8">
                         <Button variant="outline" onClick={prevStep} disabled={isGenerating}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
@@ -1169,7 +1205,7 @@ export default function GenerateCourseAiPage() {
             )}
 
             {step === 4 && (
-                <Card className="max-w-2xl mx-auto mt-8 border-primary">
+                <Card className="mt-8 border-primary">
                     <CardHeader className="text-center">
                         <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
                             <CheckCircle className="h-8 w-8 text-green-600" />
