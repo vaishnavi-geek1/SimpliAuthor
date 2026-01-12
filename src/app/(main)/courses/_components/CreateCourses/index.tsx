@@ -45,6 +45,7 @@ import {
 
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 
 const MAX_TITLE_LENGTH = 255;
 const MAX_DESC_LENGTH = 2000;
@@ -210,14 +211,15 @@ export default function CreateCourses({
 
       // If on Generate tab and has selected AI image, upload it first
       if (activeTab === "generate" && selectedAiImage) {
+        const metadata = await generateImageMetadata(aiImagePrompt);
         try {
           const uploadedFile = await saveAiGeneratedImage(
             selectedAiImage,
             aiImagePrompt,
             {
-              altText: aiImagePrompt,
-              description: `AI generated image for course: ${data.title}`,
-              tag: 'AI'
+              altText: metadata.altText,
+              description: metadata.description,
+              tag: metadata.tags,
             }
           );
           if (uploadedFile?.fileId) {

@@ -49,6 +49,7 @@ import { blockIcons } from "./sortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import generateImageMetadata from "./generateImageMetaData";
 
 export default function BlockEditor({
   lesson,
@@ -862,6 +863,8 @@ export default function BlockEditor({
     }
   };
 
+
+
   const handleSaveAiImage = async (field: "image" | number | undefined) => {
     const state = getAiState(field);
     if (!state.selectedImage) return;
@@ -870,13 +873,15 @@ export default function BlockEditor({
     onUploadingChange?.(true);
 
     try {
+      const metadata = await generateImageMetadata(state.prompt);
+
       const uploaded = await saveAiGeneratedImage(
         state.selectedImage,
         state.prompt,
         {
-          altText: state.prompt,
-          description: `AI generated image for blocks: ${state.prompt}`,
-          tag: "AI",
+          altText: metadata.altText,
+          description: metadata.description,
+          tag: metadata.tags,
         }
       );
 
