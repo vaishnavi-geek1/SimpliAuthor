@@ -40,6 +40,11 @@ export default function RejectedTab() {
     );
   }
 
+  const formatPlanName = (name: string | undefined) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
+
   const renderTable = () => {
     if (!items.length) {
       return (
@@ -66,10 +71,10 @@ export default function RejectedTab() {
           {items.map((item) => (
             <TableRow key={`${item.id}-${item.rejectedAt}`}>
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
-              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
-              <TableCell><Badge>{item.requestedWorkspaceType}</Badge></TableCell>
+              <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
+              <TableCell><Badge>{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
               <TableCell>{item.rejectedAt ? formatDistanceToNow(parseISO(item.rejectedAt), { addSuffix: true }) : '—'}</TableCell>
-              <TableCell><Badge variant="destructive">rejected</Badge></TableCell>
+              <TableCell><Badge variant="destructive">Rejected</Badge></TableCell>
             </TableRow>
           ))}
         </TableBody>

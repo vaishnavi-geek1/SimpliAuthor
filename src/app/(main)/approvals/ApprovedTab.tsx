@@ -40,6 +40,11 @@ export default function ApprovedTab() {
     );
   }
 
+  const formatPlanName = (name: string | undefined) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
+
   const renderTable = () => {
     if (!items.length) {
       return (
@@ -66,10 +71,10 @@ export default function ApprovedTab() {
           {items.map((item) => (
             <TableRow key={`${item.id}-${item.approvedAt}`}>
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
-              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
-              <TableCell><Badge variant="secondary">{item.requestedWorkspaceType}</Badge></TableCell>
+              <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
+              <TableCell><Badge variant="secondary">{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
               <TableCell>{item.approvedAt ? formatDistanceToNow(parseISO(item.approvedAt), { addSuffix: true }) : '—'}</TableCell>
-              <TableCell><Badge variant="secondary">approved</Badge></TableCell>
+              <TableCell><Badge variant="success">Approved</Badge></TableCell>
             </TableRow>
           ))}
         </TableBody>
