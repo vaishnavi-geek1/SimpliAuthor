@@ -23,49 +23,50 @@ function VerificationForm() {
   };
   React.useEffect(() => {
     const qpOtp = searchParams.get('otp');
-
-    // If no OTP is present in URL, show generic failure
     if (!qpOtp) {
       setStatus('failure');
       setMessage('Verification failed. Missing verification token.');
-      return;
     }
+  }, [searchParams]);
 
-    let isActive = true;
-    (async () => {
-      try {
-        setStatus('loading');
-        handleLogout();
-        const res = await activateTenant(qpOtp);
-        if (!isActive) return;
-        const desc = typeof res === 'object' && res && 'message' in (res as any)
-          ? String((res as any).message)
-          : 'Your account has been verified.';
-        setMessage(desc);
-        setStatus('success');
-      } catch (err: any) {
-        if (!isActive) return;
-        const desc = err?.message || 'Verification failed';
-        setMessage(desc);
-        setStatus('failure');
-      }
-    })();
+  const handleVerify = async () => {
+    const qpOtp = searchParams.get('otp');
+    if (!qpOtp) return;
 
-    return () => {
-      isActive = false;
-    };
-  }, [searchParams, activateTenant]);
+    try {
+      setStatus('loading');
+      handleLogout();
+      const res = await activateTenant(qpOtp);
+      const desc = typeof res === 'object' && res && 'message' in (res as any)
+        ? String((res as any).message)
+        : 'Your account has been verified.';
+      setMessage(desc);
+      setStatus('success');
+    } catch (err: any) {
+      const desc = err?.message || 'Verification failed';
+      setMessage(desc);
+      setStatus('failure');
+    }
+  };
 
   function onContinue() {
     router.push('/login');
   }
 
-  
+
 
   return (
     <div className="verification-status-container">
       <div className="status-card">
         <div className="status-content" style={{ textAlign: 'center' }}>
+          {status === 'idle' && (
+            <>
+              <h2 className="status-title">Verify your account</h2>
+              <p className="status-message">Click the button below to complete your account verification.</p>
+              <Button className="mt-4 w-full" onClick={handleVerify}>Verify Me</Button>
+            </>
+          )}
+
           {status === 'loading' && (
             <>
               <h2 className="status-title">Verifying your account…</h2>
@@ -81,7 +82,7 @@ function VerificationForm() {
               <h2 className="status-title success-title">Verification successful</h2>
               <p className="status-message">{message}</p>
               <button className="continue-button" onClick={onContinue}>Continue to Log in</button>
-              
+
             </>
           )}
 
