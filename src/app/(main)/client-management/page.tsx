@@ -107,9 +107,9 @@ export default function ClientManagementPage() {
         const list = pages.flatMap(p => p.items || []) as any[];
         return list.map((c: any) => ({
             id: c.id || c.workspaceId || c.clientId,
-            name: c.name || c.clientName || 'Unknown',
-            status: (c.status || 'Active'),
-            billingPlan: (c.plan || c.subscription || 'Free'),
+            name: c.name || c.clientName || '-',
+            status: (c.status || '-'),
+            billingPlan: (c.billingPlan || c.subscription || '-'),
             subdomain: c.subdomain || c.domain || '',
             website: c.website || '',
             primaryContact: c.primaryContact || { name: '', email: '', phone: '' },
@@ -129,7 +129,8 @@ export default function ClientManagementPage() {
             const searchMatch =
                 searchQuery.trim() === '' ||
                 client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (client.subdomain || '').toLowerCase().includes(searchQuery.toLowerCase());
+                (client.billingPlan)?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (client.status)?.toLowerCase().includes(searchQuery.toLowerCase());
 
             const planMatch = selectedPlan === 'all' || client.billingPlan === selectedPlan;
 
@@ -305,7 +306,7 @@ export default function ClientManagementPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search by name or subdomain..."
+                        placeholder="Search by name, status or subscription type..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-10"
