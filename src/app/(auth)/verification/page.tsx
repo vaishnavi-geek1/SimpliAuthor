@@ -5,12 +5,12 @@ import Link from "next/link";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useActivateTenant } from "@/hooks/use-activate-tenant";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { clearAllAuthCookies } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, AlertCircle } from "lucide-react";
 
-export default function Page() {
+function VerificationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { mutateAsync: activateTenant } = useActivateTenant();
@@ -160,5 +160,13 @@ export default function Page() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <VerificationContent />
+    </Suspense>
   );
 }
