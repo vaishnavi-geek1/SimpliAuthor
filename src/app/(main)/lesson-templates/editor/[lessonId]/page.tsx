@@ -1295,7 +1295,7 @@ export default function EditorPage() {
             },
           };
           break;
-        case "quiz":
+        case "quiz-single-choice":
           newBlock = {
             id: newId,
             type: "quiz",
@@ -1306,6 +1306,51 @@ export default function EditorPage() {
                 question: "Your new question here",
                 options: ["Option 1", "Option 2", "Option 3", "Option 4"],
                 answer: "Option 1",
+              },
+            ],
+          };
+          break;
+        case "quiz-multiple-choice":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "multiple-choice",
+                question: "Your new question here",
+                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+                answer: ["Option 1"],
+              },
+            ],
+          };
+          break;
+        case "quiz-true-false":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "true-false",
+                question: "Your new question here",
+                options: ["True", "False"],
+                answer: "True",
+              },
+            ],
+          };
+          break;
+        case "quiz-fill-in-the-blanks":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "fill-in-the-blanks",
+                question: "Your new question here",
+                options: [],
+                answer: "",
               },
             ],
           };
