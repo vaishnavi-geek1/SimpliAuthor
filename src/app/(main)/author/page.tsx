@@ -7,7 +7,7 @@ export default function AuthorDashboard() {
   return (
     <div className="container-fluid mx-auto p-4 md:p-8">
       <div className="flex flex-col items-center text-center">
-        <div className="relative w-full max-w-4xl aspect-[2/1] mb-8">
+        <div className="relative w-full aspect-[2/1] mb-8">
           <Image
             src="https://picsum.photos/seed/welcome/1200/600"
             alt="An inspiring image about learning and creation"
