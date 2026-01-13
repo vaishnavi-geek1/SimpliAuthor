@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto, getLessonById, type LessonMetaDto } from "@/store/feature/api/lessons";
+import { cloneLessonApi, createLesson, createLessonFromTemplateApi, deleteLesson, getLessonsByModuleId, saveLessonAsTemplateApi, type LessonDto, getLessonById, type LessonMetaDto, reorderLessonsApi } from "@/store/feature/api/lessons";
 import { listLessonTemplates, updateLessonTemplate, deleteLessonTemplate, type LessonTemplateDto, type LessonTemplatesQuery } from "@/store/feature/api/lesson-templates";
 
 const LESSONS_KEY = ["lessons"] as const;
@@ -119,6 +119,46 @@ export function useDeleteLessonTemplate() {
     mutationFn: (lessonId: string) => deleteLessonTemplate(lessonId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: LESSON_TEMPLATES_KEY });
+    },
+  });
+}
+
+export function useReorderLessons() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationKey: ["lessons", "reorder"],
+    mutationFn: (payload: { lessonOrder: Record<string, number>; moduleId: string }) =>
+      reorderLessonsApi({ lessonOrder: payload.lessonOrder }),
+    onMutate: async (newOrder) => {
+      // Cancel any outgoing refetches (so they don't overwrite our optimistic update)
+      await qc.cancelQueries({ queryKey: [...LESSONS_KEY, "byModule", newOrder.moduleId] });
+
+      // Snapshot the previous value
+      const previousLessons = qc.getQueryData<LessonDto[]>([...LESSONS_KEY, "byModule", newOrder.moduleId]);
+
+      // Optimistically update to the new value
+      if (previousLessons) {
+        const reordered = [...previousLessons].sort((a, b) => {
+          const indexA = newOrder.lessonOrder[a.id!] ?? Number.MAX_VALUE;
+          const indexB = newOrder.lessonOrder[b.id!] ?? Number.MAX_VALUE;
+          return indexA - indexB;
+        });
+        qc.setQueryData([...LESSONS_KEY, "byModule", newOrder.moduleId], reordered);
+      }
+
+      // Return a context object with the snapshotted value
+      return { previousLessons };
+    },
+    onError: (_err, newOrder, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      if (context?.previousLessons) {
+        qc.setQueryData([...LESSONS_KEY, "byModule", newOrder.moduleId], context.previousLessons);
+      }
+
+    },
+    onSettled: (_data, _error, variables) => {
+      // Always refetch after error or success:
+      qc.invalidateQueries({ queryKey: [...LESSONS_KEY, "byModule", variables.moduleId] });
     },
   });
 }
