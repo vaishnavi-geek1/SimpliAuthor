@@ -6,8 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Check, X, CheckSquare } from "lucide-react";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { Check, X, CheckSquare, Loader2 } from "lucide-react";
+import { formatDistanceToNow, parseISO, format } from "date-fns";
 import { usePendingSubscriptionRequests, useApproveSubscriptionRequest, useRejectSubscriptionRequest } from "@/hooks/use-subscriptions";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useState } from "react";
@@ -38,6 +38,11 @@ export default function PendingTab() {
     }));
   }, [data]);
 
+  const formatPlanName = (name: string | undefined) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -65,7 +70,7 @@ export default function PendingTab() {
             <TableHead>Client</TableHead>
             <TableHead>Current Plan</TableHead>
             <TableHead>Requested Plan</TableHead>
-            <TableHead>Date</TableHead>
+            <TableHead>Requested Date</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -73,63 +78,71 @@ export default function PendingTab() {
           {items.map((item) => (
             <TableRow key={`${item.id}-${item.createdAt}`}>
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
-              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
-              <TableCell><Badge>{item.requestedWorkspaceType}</Badge></TableCell>
-              <TableCell>{item.createdAt ? formatDistanceToNow(parseISO(item.createdAt), { addSuffix: true }) : '—'}</TableCell>
+              <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
+              <TableCell><Badge>{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
+              <TableCell>{item.createdAt ? format(parseISO(item.createdAt), "MMMM d, yyyy") : '—'}</TableCell>
               <TableCell className="text-right">
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-green-600 hover:text-green-700 hover:bg-green-100"
-                      onClick={() => { setSelectedId(String(item.id || "")); setAction("approve"); }}
-                    >
-                      <Check className="h-5 w-5" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Approve request?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will switch the client's subscription. You can’t undo this action.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={async () => { if (selectedId) await approve.mutateAsync(selectedId); }}>
-                        Confirm
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                {((approve.isPending || reject.isPending) && selectedId === item.id) ? (
+                  <div className="flex justify-end pr-2">
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                  </div>
+                ) : (
+                  <>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-green-600 hover:text-green-700 hover:bg-green-100"
+                          onClick={() => { setSelectedId(String(item.id || "")); setAction("approve"); }}
+                        >
+                          <Check className="h-5 w-5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Approve request?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will switch the client's subscription. You can’t undo this action.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={async () => { if (selectedId) await approve.mutateAsync(selectedId); }}>
+                            Confirm
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
 
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-red-600 hover:text-red-700 hover:bg-red-100"
-                      onClick={() => { setSelectedId(String(item.id || "")); setAction("reject"); }}
-                    >
-                      <X className="h-5 w-5" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Reject request?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        The client’s plan will remain unchanged.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction onClick={async () => { if (selectedId) await reject.mutateAsync(selectedId); }}>
-                        Confirm
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-red-600 hover:text-red-700 hover:bg-red-100"
+                          onClick={() => { setSelectedId(String(item.id || "")); setAction("reject"); }}
+                        >
+                          <X className="h-5 w-5" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Reject request?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            The client’s plan will remain unchanged.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={async () => { if (selectedId) await reject.mutateAsync(selectedId); }}>
+                            Confirm
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                )}
               </TableCell>
             </TableRow>
           ))}

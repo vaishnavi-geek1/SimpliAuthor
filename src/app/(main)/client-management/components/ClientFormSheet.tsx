@@ -84,7 +84,9 @@ const clientSchema = z.object({
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),
-    phone: phoneSchema.optional(),
+    phone: z.string()
+      .min(1, 'Phone number is required')
+      .regex(/^\d{10,15}$/, 'Enter a valid phone number (10 digits).'),
   }),
   secondaryContact: z.object({
     name: z.string().trim().optional(),
@@ -456,7 +458,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                   name="primaryContact.phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number (Optional)</FormLabel>
+                      <FormLabel className="required">Phone Number</FormLabel>
                       <FormControl>
                         <Input
                           {...field}

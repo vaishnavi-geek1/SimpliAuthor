@@ -15,7 +15,7 @@ export default function DashboardHome() {
       router.replace('/login');
       return;
     }
-    if (user?.subscriptionPlan === 'FREEMIUM') {
+    if (user?.subscriptionPlan === 'FREEMIUM' && userRole != "SUPER_ADMIN") {
       router.replace('/scorm-creator');
       return;
     }

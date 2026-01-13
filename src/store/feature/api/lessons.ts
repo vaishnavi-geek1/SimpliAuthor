@@ -118,3 +118,9 @@ export async function saveLessonAsTemplateApi(payload: { lessonId: string; name:
   const templateId = (res as any)?.templateId || (res as any)?.data?.templateId;
   return templateId ? { templateId } : undefined;
 }
+export async function reorderLessonsApi(payload: { lessonOrder: Record<string, number> }): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  await apiPost<void>('/lessons/reorder', payload, { method: 'PUT' });
+}
