@@ -106,6 +106,7 @@ import {
   useCloneLesson,
   useSaveLessonAsTemplate,
   useLessonTemplates,
+  useReorderLessons,
 } from "@/hooks/use-lessons";
 import {
   Tooltip,
@@ -113,6 +114,24 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical } from "lucide-react";
 import ImageLibrary from "../_components/ImageLibrary";
 import { AnyARecord } from "dns";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
@@ -165,6 +184,175 @@ const isImageFile = (file: File): boolean => {
 };
 // -----------------------------------------------
 
+// --- Sortable Item Component ---
+function SortableLessonItem({
+  lesson,
+  handleEditLesson,
+  handleCloneLesson,
+  handleSaveLessonAsTemplate,
+  confirmDeleteLesson,
+  module
+}: {
+  lesson: any;
+  handleEditLesson: (id: string) => void;
+  handleCloneLesson: (id: string) => void;
+  handleSaveLessonAsTemplate: (id: string, title: string) => void;
+  confirmDeleteLesson: (lesson: Lesson) => void;
+  module: any;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: lesson.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 10 : 1,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center justify-between rounded-md p-3 hover:bg-muted/50 ${isDragging ? "bg-muted shadow-lg" : ""}`}
+    >
+      <div className="flex items-center gap-3">
+        <div {...attributes} {...listeners} className="cursor-grab hover:text-foreground touch-none">
+          <GripVertical className="h-5 w-5 text-muted-foreground/50 hover:text-foreground transition-colors" />
+        </div>
+        <FileText className="h-5 w-5 text-muted-foreground" />
+        <Link href={`/editor/${lesson.id}`}>
+          <span className="font-medium cursor-pointer">
+            {lesson.title}
+          </span>
+        </Link>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => handleEditLesson(lesson.id)}
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              className="text-black focus:text-black focus:bg-black/10"
+              onClick={() => handleCloneLesson(lesson.id)}
+            >
+              <Copy className="mr-2 h-4 w-4" /> Clone
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-black focus:text-black focus:bg-black/10"
+              onClick={() =>
+                handleSaveLessonAsTemplate(
+                  lesson.id,
+                  lesson.title
+                )
+              }
+            >
+              <Save className="mr-2 h-4 w-4" /> Save as Template
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive focus:bg-destructive/10"
+              onClick={() =>
+                confirmDeleteLesson({
+                  ...lesson,
+                  moduleId: module.id,
+                  blocks: [],
+                } as Lesson)
+              }
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
+}
+
+// --- Sortable List Component ---
+function LessonSortableList({
+  lessons,
+  module,
+  onReorder,
+  handleEditLesson,
+  handleCloneLesson,
+  handleSaveLessonAsTemplate,
+  confirmDeleteLesson,
+}: {
+  lessons: any[];
+  module: any;
+  onReorder: (newOrder: any[]) => void;
+  handleEditLesson: (id: string) => void;
+  handleCloneLesson: (id: string) => void;
+  handleSaveLessonAsTemplate: (id: string, title: string) => void;
+  confirmDeleteLesson: (lesson: Lesson) => void;
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = lessons.findIndex((item) => item.id === active.id);
+      const newIndex = lessons.findIndex((item) => item.id === over?.id);
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newItems = arrayMove(lessons, oldIndex, newIndex);
+        onReorder(newItems);
+      }
+    }
+  };
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext
+        items={lessons.map((l) => l.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <ul className="space-y-2">
+          {lessons.map((lesson) => (
+            <SortableLessonItem
+              key={lesson.id}
+              lesson={lesson}
+              module={module}
+              handleEditLesson={handleEditLesson}
+              handleCloneLesson={handleCloneLesson}
+              handleSaveLessonAsTemplate={handleSaveLessonAsTemplate}
+              confirmDeleteLesson={confirmDeleteLesson}
+            />
+          ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+
 export default function CourseDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -206,7 +394,6 @@ export default function CourseDetailPage() {
     typeof courseIdParam === "string" ? courseIdParam : undefined
   );
 
-  console.log(apiCourse)
   const updateCourseMutation = useUpdateCourse();
   const updateCourseMultipartMutation = useUpdateCourseMultipart();
   const updateCourseWithQueryMutation = useUpdateCourseWithQuery();
@@ -223,6 +410,7 @@ export default function CourseDetailPage() {
   const deleteModuleMutation = useDeleteModule();
   const cloneLessonMutation = useCloneLesson();
   const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
+  const reorderLessonsMutation = useReorderLessons();
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [NewCourseProfileImageId, setNewCourseProfileImageId] =
     useState<string>("");
@@ -257,6 +445,30 @@ export default function CourseDetailPage() {
   };
   const confirmDeleteModule = (module: any) => {
     setModuleToDelete(module);
+  };
+
+  const handleReorderLessons = async (newLessons: any[], moduleId: string) => {
+    const lessonOrder: Record<string, number> = {};
+    newLessons.forEach((lesson, index) => {
+      lessonOrder[lesson.id] = index;
+    });
+
+    try {
+      await reorderLessonsMutation.mutateAsync({
+        lessonOrder,
+        moduleId,
+      });
+      toast({
+        title: "Order Updated",
+        description: "Lessons reordered successfully.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Reorder Failed",
+        description: "Could not save the new lesson order.",
+      });
+    }
   };
 
   const handleDeleteLesson = async () => {
@@ -875,72 +1087,15 @@ export default function CourseDetailPage() {
             </div>
             <AccordionContent className="p-6 pt-0">
               {module.lessons.length > 0 ? (
-                <ul className="space-y-2">
-                  {module.lessons.map((lesson) => (
-                    <li
-                      key={lesson.id}
-                      className="flex items-center justify-between rounded-md p-3 hover:bg-muted/50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-5 w-5 text-muted-foreground" />
-                        <Link href={`/editor/${lesson.id}`}>
-                          <span className="font-medium cursor-pointer">
-                            {lesson.title}
-                          </span>
-                        </Link>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditLesson(lesson.id)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              className="text-black focus:text-black focus:bg-black/10"
-                              onClick={() => handleCloneLesson(lesson.id)}
-                            >
-                              <Copy className="mr-2 h-4 w-4" /> Clone
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="text-black focus:text-black focus:bg-black/10"
-                              title="Coming soon"
-                              onClick={() =>
-                                handleSaveLessonAsTemplate(
-                                  lesson.id,
-                                  lesson.title
-                                )
-                              }
-                            >
-                              <Save className="mr-2 h-4 w-4" /> Save as Template
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                              onClick={() =>
-                                confirmDeleteLesson({
-                                  ...lesson,
-                                  moduleId: module.id,
-                                  blocks: [],
-                                } as Lesson)
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <LessonSortableList
+                  lessons={module.lessons}
+                  module={module}
+                  onReorder={(newItems) => handleReorderLessons(newItems, module.id)}
+                  handleEditLesson={handleEditLesson}
+                  handleCloneLesson={handleCloneLesson}
+                  handleSaveLessonAsTemplate={handleSaveLessonAsTemplate}
+                  confirmDeleteLesson={confirmDeleteLesson}
+                />
               ) : (
                 <p className="text-muted-foreground text-center p-4">
                   No lessons in this module yet.
