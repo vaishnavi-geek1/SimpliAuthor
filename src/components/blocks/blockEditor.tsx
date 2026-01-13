@@ -2953,18 +2953,18 @@ export default function BlockEditor({
                   oldQuestion.options && oldQuestion.options.length > 0
                     ? oldQuestion.options
                     : ["Option 1", "Option 2", "Option 3", "Option 4"];
-                newQuestion.answer = Array.isArray(oldQuestion.answer)
-                  ? oldQuestion.answer[0] || ""
-                  : (oldQuestion.answer as string);
+                // Default to first option to avoid invalid answers from other types
+                newQuestion.options && newQuestion.options.length > 0
+                  ? newQuestion.answer = newQuestion.options[0]
+                  : newQuestion.answer = "";
                 break;
               case "multiple-choice":
                 newQuestion.options =
                   oldQuestion.options && oldQuestion.options.length > 0
                     ? oldQuestion.options
                     : ["Option 1", "Option 2", "Option 3", "Option 4"];
-                newQuestion.answer = Array.isArray(oldQuestion.answer)
-                  ? oldQuestion.answer
-                  : [oldQuestion.answer as string];
+                // Reset to empty for multiple choice
+                newQuestion.answer = [];
                 break;
               case "true-false":
                 newQuestion.options = ["True", "False"];
@@ -3004,13 +3004,18 @@ export default function BlockEditor({
           option: string,
           isChecked: boolean
         ) => {
+          const currentOptions = quizContent[qIndex].options || [];
           const oldAnswers =
             (quizContent[qIndex].answer as string[] | undefined) || [];
+
+          // Filter out any answers that are no longer valid options
+          const validOldAnswers = oldAnswers.filter(a => currentOptions.includes(a));
+
           let newAnswers: string[];
           if (isChecked) {
-            newAnswers = [...oldAnswers, option];
+            newAnswers = [...validOldAnswers, option];
           } else {
-            newAnswers = oldAnswers.filter((a) => a !== option);
+            newAnswers = validOldAnswers.filter((a) => a !== option);
           }
           handleAnswerChange(qIndex, newAnswers);
         };
