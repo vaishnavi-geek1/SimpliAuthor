@@ -80,6 +80,7 @@ export default function ClientManagementPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPlan, setSelectedPlan] = useState('all');
 
+    const [availablePlans, setAvailablePlans] = useState<string[]>([]);
     // validation error states not needed on list page
 
     // client form handled inside ClientFormSheet
@@ -119,18 +120,24 @@ export default function ClientManagementPage() {
         }));
     }, [clientsInfinite.data]);
 
-    const { filteredClients, uniquePlans } = useMemo(() => {
-        const allPlans = new Set<string>();
-        clients.forEach(client => {
-            if (client.billingPlan) allPlans.add(client.billingPlan);
-        });
 
+    useEffect(() => {
+        if (clients.length > 0) {
+            setAvailablePlans(prev => {
+                const next = new Set(prev);
+                clients.forEach(c => {
+                    if (c.billingPlan && (c.billingPlan as string) !== '-') next.add(c.billingPlan);
+                });
+                return Array.from(next);
+            });
+        }
+    }, [clients]);
+
+    const { filteredClients } = useMemo(() => {
         const filtered = clients.filter(client => {
             const searchMatch =
                 searchQuery.trim() === '' ||
-                client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (client.billingPlan)?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (client.status)?.toLowerCase().includes(searchQuery.toLowerCase());
+                client.name.toLowerCase().includes(searchQuery.toLowerCase())
 
             const planMatch = selectedPlan === 'all' || client.billingPlan === selectedPlan;
 
@@ -139,9 +146,7 @@ export default function ClientManagementPage() {
 
         return {
             filteredClients: filtered,
-            uniquePlans: Array.from(allPlans),
         }
-
     }, [clients, searchQuery, selectedPlan]);
 
     const openClientSheet = () => setClientSheetState({ open: true, mode: 'add' });
@@ -306,7 +311,7 @@ export default function ClientManagementPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search by name, status or subscription type..."
+                        placeholder="Search by name"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-10"
@@ -318,7 +323,7 @@ export default function ClientManagementPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">All Plans</SelectItem>
-                        {uniquePlans.map(plan => (
+                        {availablePlans.map(plan => (
                             <SelectItem key={plan} value={plan} className="capitalize">{plan}</SelectItem>
                         ))}
                     </SelectContent>
