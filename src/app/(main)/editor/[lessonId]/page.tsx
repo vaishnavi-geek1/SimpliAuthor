@@ -584,208 +584,6 @@ export default function EditorPage() {
 
       // Recheck before applying
       if (!isDirty) setLesson(model);
-      // If this is a brand new lesson (seeded defaults), upload the default media
-      // and bind fileId so subsequent saves persist files properly
-      // if ((blocks || []).length === 0) {
-      //   (async () => {
-      //     try {
-      //       const makeFileFromUrl = async (url: string, name: string) => {
-      //         const res = await fetch(url);
-      //         const blob = await res.blob();
-      //         const inferred = blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg');
-      //         return new File([blob], name, { type: inferred });
-      //       };
-      //       const updated: Lesson = JSON.parse(JSON.stringify(model));
-      //       let changed = false;
-      //       for (let i = 0; i < updated.blocks.length; i++) {
-      //         const blk: any = updated.blocks[i];
-      //         const addLoading = () => setLoadingBlocks(prev => new Set(prev).add(blk.id));
-      //         const clearLoading = () => setLoadingBlocks(prev => { const next = new Set(prev); next.delete(blk.id); return next; });
-      //         // Single image
-      //         if (blk.type === 'image' && !blk?.content?.fileId) {
-      //           try { addLoading();
-      //             const file = await makeFileFromUrl(defaultImageAsset, `default-image-${blk.id}.jpg`);
-      //             const uploaded = await uploadFile(file);
-      //             const previewUrl = URL.createObjectURL(file);
-      //             blk.content = { ...(blk.content||{}), url: previewUrl, fileId: uploaded.fileId };
-      //             changed = true;
-      //           } catch { /* ignore */ } finally { clearLoading(); }
-      //         }
-
-      //         // Single video
-      //         if (blk.type === 'video' && !blk?.content?.fileId) {
-      //           try { addLoading();
-      //             const file = await makeFileFromUrl(defaultVideoAsset, `default-video-${blk.id}.mp4`);
-      //             const uploaded = await uploadFile(file);
-      //             const previewUrl = URL.createObjectURL(file);
-      //             blk.content = { ...(blk.content||{}), url: previewUrl, fileId: uploaded.fileId };
-      //             changed = true;
-      //           } catch { /* ignore */ } finally { clearLoading(); }
-      //         }
-      //       }
-      //       if (changed) setLesson({ ...(updated as any) });
-      //     } catch { /* ignore */ }
-      //   })();
-      // }
-      // After setting, hydrate previews for image/video and composite image blocks that have fileId but no url
-      // (async () => {
-      //   try {
-      //     const updated = { ...model } as Lesson;
-      //     let changed = false;
-      //     for (let i = 0; i < updated.blocks.length; i++) {
-      //       const blk: any = updated.blocks[i];
-      //       const addLoading = () => setLoadingBlocks(prev => new Set(prev).add(blk.id));
-      //       const clearLoading = () => setLoadingBlocks(prev => { const next = new Set(prev); next.delete(blk.id); return next; });
-      //       // Single image/video
-      //       if (blk.type === "image" || blk.type === "video") {
-      //         const fileId = blk?.content?.fileId;
-      //         const hasUrl = Boolean(blk?.content?.url);
-      //         if (fileId && !hasUrl) {
-      //           try {
-      //             addLoading();
-      //             const objUrl = await getFileObjectUrl(String(fileId));
-      //             blk.content = { ...(blk.content || {}), url: objUrl };
-      //             changed = true;
-      //           } catch { /* ignore */ } finally { clearLoading(); }
-      //         }
-      //       }
-      //       // Two/Three column image blocks
-      //       if (blk.type === "two-column-image" || blk.type === "three-column-image") {
-      //         const imgs = Array.isArray(blk?.content?.images) ? blk.content.images : [];
-      //         let mutated = false;
-      //         for (let j = 0; j < imgs.length; j++) {
-      //           const it = imgs[j];
-      //           if (it?.fileId && !it?.url) {
-      //             try {
-      //               addLoading();
-      //               const objUrl = await getFileObjectUrl(String(it.fileId));
-      //               imgs[j] = { ...(it || {}), url: objUrl };
-      //               mutated = true;
-      //             } catch { /* ignore */ } finally { clearLoading(); }
-      //           }
-      //         }
-      //         if (mutated) {
-      //           blk.content = { ...(blk.content || {}), images: imgs };
-      //           changed = true;
-      //         }
-      //       }
-      //       // Two/Three column video blocks
-      //       if (blk.type === "two-column-video" || blk.type === "three-column-video") {
-      //         const vids = Array.isArray(blk?.content?.videos) ? blk.content.videos : [];
-      //         let mutated = false;
-      //         for (let j = 0; j < vids.length; j++) {
-      //           const it = vids[j];
-      //           if (it?.fileId && !it?.url) {
-      //             try {
-      //               addLoading();
-      //               const objUrl = await getFileObjectUrl(String(it.fileId));
-      //               vids[j] = { ...(it || {}), url: objUrl };
-      //               mutated = true;
-      //             } catch { /* ignore */ } finally { clearLoading(); }
-      //           }
-      //         }
-      //         if (mutated) {
-      //           blk.content = { ...(blk.content || {}), videos: vids };
-      //           changed = true;
-      //         }
-      //       }
-      //       // Image + Text combinations
-      //       if (
-      //         blk.type === "image-text-bottom" ||
-      //         blk.type === "text-image-bottom" ||
-      //         blk.type === "image-text-right" ||
-      //         blk.type === "text-image-left"
-      //       ) {
-      //         const img = blk?.content?.image;
-      //         if (img?.fileId && !img?.url) {
-      //           try {
-      //             addLoading();
-      //             const objUrl = await getFileObjectUrl(String(img.fileId));
-      //             blk.content = { ...(blk.content || {}), image: { ...(img || {}), url: objUrl } };
-      //             changed = true;
-      //           } catch { /* ignore */ } finally { clearLoading(); }
-      //         }
-      //       }
-      //       // Video + Text combinations
-      //       if (
-      //         blk.type === "video-text-bottom" ||
-      //         blk.type === "text-video-bottom" ||
-      //         blk.type === "video-text-right" ||
-      //         blk.type === "text-video-left"
-      //       ) {
-      //         const vid = blk?.content?.video;
-      //         if (vid?.fileId && !vid?.url) {
-      //           try {
-      //             addLoading();
-      //             const objUrl = await getFileObjectUrl(String(vid.fileId));
-      //             blk.content = { ...(blk.content || {}), video: { ...(vid || {}), url: objUrl } };
-      //             changed = true;
-      //           } catch { /* ignore */ } finally { clearLoading(); }
-      //         }
-      //       }
-      //     }
-      //     if (changed) {
-      //       if (isDirty) return; // do not hydrate over local edits
-      //       setLesson((prev) => {
-      //         if (!prev) return { ...updated } as Lesson;
-      //         const mergedBlocks = prev.blocks.map((prevBlock: any) => {
-      //           const updBlock: any = (updated.blocks as any).find((b: any) => b.id === prevBlock.id);
-      //           if (!updBlock) return prevBlock;
-      //           switch (prevBlock.type) {
-      //             case "image": {
-      //               const url = updBlock?.content?.url ?? prevBlock?.content?.url;
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), url } };
-      //             }
-      //             case "video": {
-      //               const url = updBlock?.content?.url ?? prevBlock?.content?.url;
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), url } };
-      //             }
-      //             case "two-column-image":
-      //             case "three-column-image": {
-      //               const prevImages = Array.isArray(prevBlock?.content?.images) ? prevBlock.content.images : [];
-      //               const updImages = Array.isArray(updBlock?.content?.images) ? updBlock.content.images : [];
-      //               const images = prevImages.map((img: any, i: number) => ({ ...(img || {}), url: updImages[i]?.url ?? img?.url }));
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), images } };
-      //             }
-      //             case "two-column-video":
-      //             case "three-column-video": {
-      //               const prevVideos = Array.isArray(prevBlock?.content?.videos) ? prevBlock.content.videos : [];
-      //               const updVideos = Array.isArray(updBlock?.content?.videos) ? updBlock.content.videos : [];
-      //               const videos = prevVideos.map((vid: any, i: number) => ({ ...(vid || {}), url: updVideos[i]?.url ?? vid?.url }));
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), videos } };
-      //             }
-      //             case "image-text-bottom":
-      //             case "text-image-bottom":
-      //             case "image-text-right":
-      //             case "text-image-left": {
-      //               const prevImage = (prevBlock?.content?.image) || {};
-      //               const updImage = (updBlock?.content?.image) || {};
-      //               const image = { ...(prevImage || {}), url: updImage?.url ?? prevImage?.url };
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), image } };
-      //             }
-      //             case "video-text-bottom":
-      //             case "text-video-bottom":
-      //             case "video-text-right":
-      //             case "text-video-left": {
-      //               const prevVideo = (prevBlock?.content?.video) || {};
-      //               const updVideo = (updBlock?.content?.video) || {};
-      //               const video = { ...(prevVideo || {}), url: updVideo?.url ?? prevVideo?.url };
-      //               return { ...prevBlock, content: { ...(prevBlock.content || {}), video } };
-      //             }
-      //             default:
-      //               return prevBlock;
-      //           }
-      //         });
-      //         return { ...prev, blocks: mergedBlocks } as Lesson;
-      //       });
-      //     }
-      //   } catch {
-      //     /* ignore */
-      //   }
-      // })();
-      // if (model.blocks.length > 0 && !selectedBlockId) {
-      //   setSelectedBlockId(model.blocks[0].id);
-      // }
       initializedRef.initialized = true;
       initializedRef.hash = hash;
       setLoading(false);
@@ -1183,7 +981,6 @@ export default function EditorPage() {
       const createPayload = allPayload
         .filter((p) => !p.id)
         .map(({ id, ...rest }) => rest) as any[];
-
       if (updatePayload.length > 0) {
         await updateBlocksMutation.mutateAsync({
           lessonId: String(lessonId),
@@ -1238,12 +1035,6 @@ export default function EditorPage() {
 
       const newId = generatedId;
       let newBlock: Block;
-
-      const defaultImage = {
-        url: `https://picsum.photos/seed/${newId}/600/400`,
-        alt: "Alt text for the image",
-      };
-      const defaultVideo = { url: "" };
 
       switch (type) {
         case "title":
@@ -1443,7 +1234,7 @@ export default function EditorPage() {
             },
           };
           break;
-        case "quiz":
+        case "quiz-single-choice":
           newBlock = {
             id: newId,
             type: "quiz",
@@ -1454,6 +1245,51 @@ export default function EditorPage() {
                 question: "Your new question here",
                 options: ["Option 1", "Option 2", "Option 3", "Option 4"],
                 answer: "Option 1",
+              },
+            ],
+          };
+          break;
+        case "quiz-multiple-choice":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "multiple-choice",
+                question: "Your new question here",
+                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+                answer: ["Option 1"],
+              },
+            ],
+          };
+          break;
+        case "quiz-true-false":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "true-false",
+                question: "Your new question here",
+                options: ["True", "False"],
+                answer: "True",
+              },
+            ],
+          };
+          break;
+        case "quiz-fill-in-the-blanks":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "fill-in-the-blanks",
+                question: "Your new question here",
+                options: [],
+                answer: "",
               },
             ],
           };
@@ -1522,15 +1358,7 @@ export default function EditorPage() {
         );
 
         if (selectedBlockId === blockToDelete.id) {
-          const currentIndex = prev.blocks.findIndex(
-            (b) => b.id === blockToDelete.id
-          );
-          const newSelectedIndex = Math.max(0, currentIndex - 1);
-          if (updatedBlocks.length > 0) {
-            setSelectedBlockId(updatedBlocks[newSelectedIndex].id);
-          } else {
-            setSelectedBlockId(null);
-          }
+          setSelectedBlockId(null);
         }
 
         setIsDirty(true);

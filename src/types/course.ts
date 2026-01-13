@@ -25,7 +25,11 @@ export type BlockType =
   | 'video-text-bottom'
   | 'text-video-bottom'
   | 'video-text-right'
-  | 'text-video-left';
+  | 'text-video-left'
+  | 'quiz-single-choice'
+  | 'quiz-multiple-choice'
+  | 'quiz-true-false'
+  | 'quiz-fill-in-the-blanks';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks';
 
@@ -38,7 +42,7 @@ export interface QuizQuestion {
 }
 
 export interface Block {
-  id:string;
+  id: string;
   type: BlockType;
   content: any;
   moduleId?: string;
@@ -75,16 +79,16 @@ export interface Course {
 }
 
 export interface FileAsset {
-    id: string;
-    name: string;
-    type: string;
-    size: number;
-    url: string; // data URL for the file content
-    uploadedAt: string;
-    tenantId?: string;
-    tags?: string[];
-    updatedAt?: string;
-    createdAt?: string;
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  url: string; // data URL for the file content
+  uploadedAt: string;
+  tenantId?: string;
+  tags?: string[];
+  updatedAt?: string;
+  createdAt?: string;
 }
 
 
@@ -111,8 +115,8 @@ export interface Template {
 export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR';
 
 export interface GeneratedLesson {
-    title: string;
-    blocks: Omit<Block, 'id' | 'moduleId'>[];
+  title: string;
+  blocks: Omit<Block, 'id' | 'moduleId'>[];
 }
 
 export interface Contact {
@@ -148,4 +152,3 @@ export interface User {
   subscriptionPlan?: string;
 }
 
-    

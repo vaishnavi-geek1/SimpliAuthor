@@ -248,8 +248,8 @@ export default function ClientManagementPage() {
                         <TableHead>Status</TableHead>
                         <TableHead>Subscription Type</TableHead>
                         <TableHead>Users</TableHead>
-                        <TableHead>Courses</TableHead>
-                        <TableHead><span className="sr-only">Actions</span></TableHead>
+                        {/* <TableHead>Courses</TableHead>
+                        <TableHead><span className="sr-only">Actions</span></TableHead> */}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -259,8 +259,8 @@ export default function ClientManagementPage() {
                             <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
                             <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-8" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-8" /></TableCell>
-                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                            {/* <TableCell><Skeleton className="h-5 w-8" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell> */}
                         </TableRow>
                     ))}
                 </TableBody>

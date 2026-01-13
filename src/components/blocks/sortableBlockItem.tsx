@@ -60,6 +60,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "video-text-right": PictureInPicture,
   "text-video-left": PictureInPicture2,
   quiz: HelpCircle,
+  "quiz-true-false": HelpCircle,
+  "quiz-single-choice": HelpCircle,
+  "quiz-multiple-choice": HelpCircle,
+  "quiz-fill-in-the-blanks": HelpCircle,
   summary: FileText,
 };
 

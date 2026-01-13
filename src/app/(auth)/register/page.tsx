@@ -168,7 +168,7 @@ export default function RegisterPage() {
                       <FormLabel className='required'>Email Address</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                           <Input {...field} id="email" type="email" maxLength={255} className="pl-9" />
                         </div>
                       </FormControl>
@@ -184,7 +184,7 @@ export default function RegisterPage() {
                       <FormLabel className='required'>Password</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Lock className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                           <Input {...field} id="password" type={showPassword ? "text" : "password"} maxLength={20} className="pl-9 pr-10" />
                           <button
                             type="button"
