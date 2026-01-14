@@ -552,11 +552,17 @@ export default function GenerateCourseAiPage() {
             let description =
                 'The AI failed to generate an outline. Please try again.';
 
-            if (error instanceof Error && error.message) {
+            if (error instanceof Error) {
                 try {
-                    const parsed = JSON.parse(error.message);
-                    description = parsed?.message ?? error.message;
+                    // If err.message is a JSON string, parse it
+                    const parsed = JSON.parse(error?.message) || error?.message;
+                    if (parsed?.error || parsed?.message) {
+                        description = parsed?.error || parsed.message;
+                    } else if (typeof parsed === "string") {
+                        description = parsed;
+                    }
                 } catch {
+                    // If not JSON, use as is
                     description = error.message;
                 }
             }
@@ -648,11 +654,17 @@ export default function GenerateCourseAiPage() {
             let description =
                 'The AI failed to generate the course. Please try again.';
 
-            if (error instanceof Error && error.message) {
+            if (error instanceof Error) {
                 try {
-                    const parsed = JSON.parse(error.message);
-                    description = parsed?.message ?? error.message;
+                    // If err.message is a JSON string, parse it
+                    const parsed = JSON.parse(error?.message) || error?.message;
+                    if (parsed?.error || parsed?.message) {
+                        description = parsed?.error || parsed.message;
+                    } else if (typeof parsed === "string") {
+                        description = parsed;
+                    }
                 } catch {
+                    // If not JSON, use as is
                     description = error.message;
                 }
             }
