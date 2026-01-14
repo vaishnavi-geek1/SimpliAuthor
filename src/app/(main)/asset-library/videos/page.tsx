@@ -244,9 +244,7 @@ export default function VideosPage() {
       : asset.uploadedBy;
     let url = d.fileUrl || asset.url;
     if (url && url.startsWith("/")) {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        "https://simplicourseapi.ourdemoapps.com";
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
       url = `${baseUrl}${url}`;
     }
     return {

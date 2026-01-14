@@ -84,14 +84,12 @@ const clientSchema = z.object({
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),
-    phone: z.string()
-      .min(1, 'Phone number is required')
-      .regex(/^\d{10,15}$/, 'Enter a valid phone number (10 digits).'),
+    phone: z.string().min(1, "Phone Number is required"),
   }),
   secondaryContact: z.object({
     name: z.string().trim().optional(),
     email: z.string().trim().optional(),
-    phone: phoneSchema.optional(),
+    phone: z.string().optional(),
   }),
 });
 

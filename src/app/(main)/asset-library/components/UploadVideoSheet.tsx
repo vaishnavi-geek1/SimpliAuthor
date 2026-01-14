@@ -79,7 +79,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
             // Construct full URL if fileUrl is relative
             let fullUrl = uploadedFile.fileUrl || previewUrl || '';
             if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
-                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://simplicourseapi.ourdemoapps.com';
+                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
                 fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
             }
 
