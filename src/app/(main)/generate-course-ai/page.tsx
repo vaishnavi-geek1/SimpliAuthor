@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, FileText, Sparkles, PlusCircle, ArrowLeft, ArrowRight, BookOpen, ListOrdered, Trash2, Pencil } from 'lucide-react';
+import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, FileText, Sparkles, PlusCircle, ArrowLeft, ArrowRight, BookOpen, ListOrdered, Trash2, Pencil, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatBytes, cn } from '@/lib/utils';
 import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import {
     DndContext,
     closestCenter,
@@ -203,6 +204,7 @@ export default function GenerateCourseAiPage() {
     const [contentData, setContentData] = useState<any | null>(null);
     const [contentSources, setContentSources] = useState<ContentSource[]>([]);
     const [selectedSource, setSelectedSource] = useState<ContentSource | null>(null);
+    const [isInfoOpen, setIsInfoOpen] = useState(false);
     const [currentUrl, setCurrentUrl] = useState('');
     const [currentText, setCurrentText] = useState('');
     const [aiPrompt, setAiPrompt] = useState('');
@@ -778,29 +780,81 @@ export default function GenerateCourseAiPage() {
                                 <CardDescription>Select files, add URLs, or paste text to be combined into a single course.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6">
-                                <div
-                                    className={cn(
-                                        "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
-                                        isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
-                                    )}
-                                    onClick={() => fileInputRef.current?.click()}
-                                    onDragOver={handleDragOver}
-                                    onDragEnter={handleDragEnter}
-                                    onDragLeave={handleDragLeave}
-                                    onDrop={handleDrop}
-                                >
-                                    <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
-                                    <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
-                                    <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
-                                    <input
-                                        ref={fileInputRef}
-                                        id="file-upload"
-                                        type="file"
-                                        accept=".pdf,.docx,.pptx,.doc,.ppt"
-                                        multiple
-                                        className="hidden"
-                                        onChange={handleFileChange}
-                                    />
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <Label className="text-base font-medium">Upload documents</Label>
+                                            <Popover open={isInfoOpen} onOpenChange={setIsInfoOpen}>
+                                                <PopoverTrigger asChild>
+                                                    <button
+                                                        className="text-muted-foreground hover:text-foreground transition-colors"
+                                                        type="button"
+                                                        onMouseEnter={() => setIsInfoOpen(true)}
+                                                        onMouseLeave={() => setIsInfoOpen(false)}
+                                                    >
+                                                        <Info className="h-4 w-4" />
+                                                    </button>
+                                                </PopoverTrigger>
+                                                <PopoverContent
+                                                    className="w-80 p-0"
+                                                    align="start"
+                                                    onMouseEnter={() => setIsInfoOpen(true)}
+                                                    onMouseLeave={() => setIsInfoOpen(false)}
+                                                >
+                                                    <div className="flex items-center justify-between p-4 pb-2">
+                                                        <h4 className="font-semibold leading-none">Upload documents</h4>
+                                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsInfoOpen(false)}>
+                                                            <X className="h-4 w-4" />
+                                                        </Button>
+                                                    </div>
+                                                    <div className="p-4 pt-2 space-y-3 text-sm">
+                                                        <p className="text-muted-foreground">
+                                                            Course Builder will create your course based on the content in your documents or supported links.
+                                                        </p>
+
+                                                        <div className="space-y-2">
+                                                            <p className="font-medium text-foreground">Doc requirements:</p>
+                                                            <ul className="list-disc pl-4 space-y-1.5 text-muted-foreground">
+                                                                <li>Supported formats: PDF, DOCX, PPTX</li>
+                                                                <li>Maximum file size: {formatBytes(MAX_FILE_SIZE)}</li>
+                                                                <li>Maximum total file size: 200 MB</li>
+                                                                <li>Maximum uploads: {MAX_FILES} documents</li>
+                                                                <li>Maximum Characters: 200000 characters</li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                        <span className={`text-xs px-2 py-1 rounded-md bg-muted font-medium ${contentSources.filter(s => s.type === 'file').length >= MAX_FILES ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                            Files: {contentSources.filter(s => s.type === 'file').length}/{MAX_FILES}
+                                        </span>
+                                    </div>
+
+                                    <div
+                                        className={cn(
+                                            "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
+                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
+                                        )}
+                                        onClick={() => fileInputRef.current?.click()}
+                                        onDragOver={handleDragOver}
+                                        onDragEnter={handleDragEnter}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                    >
+                                        <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
+                                        <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
+                                        <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
+                                        <input
+                                            ref={fileInputRef}
+                                            id="file-upload"
+                                            type="file"
+                                            accept=".pdf,.docx,.pptx,.doc,.ppt"
+                                            multiple
+                                            className="hidden"
+                                            onChange={handleFileChange}
+                                        />
+                                    </div>
                                 </div>
 
                                 <div className="space-y-2">

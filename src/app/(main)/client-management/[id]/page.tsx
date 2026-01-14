@@ -19,7 +19,7 @@ import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';
 import { parseISO, format } from 'date-fns';
 
-type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string; expiryAt?: string };
+type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string | null; expiryAt?: string | null };
 
 export default function ClientDetailPage() {
     const params = useParams();
@@ -61,8 +61,8 @@ export default function ClientDetailPage() {
             secondaryContact: d.secondaryContact || { name: '', email: '', phone: '' },
             users: Array.from({ length: Number(d.users || d.usersCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
             courses: Array.from({ length: Number(d.courses || d.coursesCount || 0) }).map((_, i) => ({ id: String(i) } as any)),
-            createdAt: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : 'N/A',
-            expiryAt: d.expiryAt ? new Date(d.expiryAt).toLocaleDateString() : 'N/A'
+            createdAt: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : null,
+            expiryAt: d.expiryAt ? new Date(d.expiryAt).toLocaleDateString() : null
         };
     }, [data]);
 
