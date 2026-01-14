@@ -49,6 +49,8 @@ const secondaryContactSchema = z.object({
 const organizationSchema = z.object({
   organizationName: z.string().min(1, "Organization Name is required"),
   website: z.string().min(1, "Website is required"), // Enforced as per requirements
+  address: z.string().optional(),
+  zipCode: z.string().optional(),
   primaryContact: contactSchema,
   secondaryContact: secondaryContactSchema,
 });
@@ -66,6 +68,8 @@ export default function OrganizationDetailsPage() {
     defaultValues: {
       organizationName: "",
       website: "",
+      address: "",
+      zipCode: "",
       primaryContact: {
         fullName: "",
         email: "",
@@ -86,7 +90,7 @@ export default function OrganizationDetailsPage() {
         setLoading(true);
         // Assuming GET returns a similar structure or we map it
         // The endpoint might be /workspaces/organization-profile based on PUT
-        const data: any = await apiGet("/workspaces/organization-profile");
+        const data: any = await apiGet("/organization-admin/organization");
 
         // Map API response to form values
         // Assuming response structure matches DTO or needs mapping
@@ -96,17 +100,19 @@ export default function OrganizationDetailsPage() {
 
         if (data) {
           form.reset({
-            organizationName: data.organizationName || data.name || "",
-            website: data.website || "",
+            organizationName: data.data?.name || "",
+            website: data.data?.website || "",
+            address: data.data?.address || "",
+            zipCode: data.data?.zipCode || "",
             primaryContact: {
-              fullName: data.primaryContact?.fullName || data.primaryContact?.name || "",
-              email: data.primaryContact?.email || "",
-              phoneNumber: data.primaryContact?.phoneNumber || data.primaryContact?.phone || "",
+              fullName: data.data?.primaryContact?.name || "",
+              email: data.data?.primaryContact?.email || "",
+              phoneNumber: data.data?.primaryContact?.phone || "",
             },
             secondaryContact: {
-              fullName: data.secondaryContact?.fullName || data.secondaryContact?.name || "",
-              email: data.secondaryContact?.email || "",
-              phoneNumber: data.secondaryContact?.phoneNumber || data.secondaryContact?.phone || "",
+              fullName: data.data?.secondaryContact?.name || "",
+              email: data.data?.secondaryContact?.email || "",
+              phoneNumber: data.data?.secondaryContact?.phone || "",
             },
           });
         }
@@ -221,6 +227,38 @@ export default function OrganizationDetailsPage() {
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Enter website URL" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          Address
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter address" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          Zip Code
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter zip code" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

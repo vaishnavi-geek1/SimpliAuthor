@@ -1,7 +1,7 @@
 import { API_BASE_URL } from '@/lib/api-client';
 import { getAuthTokenCookie } from '@/lib/auth';
 
-const ORG_DETAIL_UPDATE_URL = `${API_BASE_URL}/api/workspaces/organization-profile`;
+const ORG_DETAIL_UPDATE_URL = `${API_BASE_URL}/api/organization-admin/organization`;
 
 export type ContactDto = {
     fullName?: string;
