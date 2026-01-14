@@ -58,9 +58,7 @@ const userFormSchema = z.object({
     firstName: z.string().min(1, 'First name is required').max(100, 'First name must be at most 100 characters.'),
     lastName: z.string().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters.'),
     email: z.string().min(1, 'Email is required').max(255, 'Email must be at most 255 characters.').email('Enter a valid email address.'),
-    phone: z.string()
-        .min(1, 'Phone number is required')
-        .regex(/^\d{10,15}$/, 'Enter a valid phone number (10 digits).'),
+    phone: z.string().min(1, "Phone Number is required"),
     role: z.enum(['Author', 'Admin']),
     status: z.enum(['Active', 'Suspended']),
     isEdit: z.boolean(),

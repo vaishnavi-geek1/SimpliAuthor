@@ -949,7 +949,6 @@ export default function CourseDetailPage() {
   const languageDisplayName = getLanguageDisplayName(
     (apiCourse as any)?.language
   );
-  // const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
   return (
