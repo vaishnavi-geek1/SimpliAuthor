@@ -50,7 +50,7 @@ const organizationSchema = z.object({
   organizationName: z.string().min(1, "Organization Name is required"),
   website: z.string().min(1, "Website is required"), // Enforced as per requirements
   address: z.string().optional(),
-  zipCode: z.string().optional(),
+  zipCode: z.string().min(1, "Zip Code is required"),
   primaryContact: contactSchema,
   secondaryContact: secondaryContactSchema,
 });
@@ -142,10 +142,24 @@ export default function OrganizationDetailsPage() {
       });
     } catch (error: any) {
       console.error("Failed to update organization:", error);
+      let errorMessage = 'There was an error updating your organizations details.';
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message);
+          errorMessage = errorData?.error || errorData.message || error.message;
+
+          if (Array.isArray(errorData.details) && errorData.details.length > 0) {
+            const details = errorData?.details?.map((e: any) => e.message).join(', ');
+            errorMessage = `${errorMessage}: ${details}`;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
       toast({
         variant: "destructive",
         title: "Update Failed",
-        description: error.message || "There was an error updating your organization's details.",
+        description: errorMessage,
       });
     }
   };
@@ -255,7 +269,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Zip Code
+                          Zip Code <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Enter zip code" {...field} />
