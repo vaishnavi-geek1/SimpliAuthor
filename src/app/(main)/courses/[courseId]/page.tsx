@@ -963,68 +963,75 @@ export default function CourseDetailPage() {
       </div>
 
       <Card className="mb-8">
-        <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
-          <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
-            {(apiCourse as any)?.profileImage && (
-              <Image
-                src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
-                alt={(apiCourse as any)?.title}
-                width={100}
-                height={100}
-                className="rounded-md object-cover"
-              />
-            )}
-            <div>
-              <CardTitle className="text-3xl">
-                {(apiCourse as any)?.title}
-              </CardTitle>
-              <CardDescription className="flex flex-col items-left gap-4">
-                <div className="flex">
-                  {languageDisplayName && (
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Globe className="h-4 w-4" />
-                      {languageDisplayName}
-                    </div>
-                  )}
-                  {(apiCourse as any)?.generatedByAI && (
-                    <>
-                      <span className="mx-2">|</span>
-                      <span className="inline-flex items-center align-baseline rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2 text-[10px] text-white">
-                        <Wand2 className="mr-1 h-3 w-3" />
-                        AI Generated
-                      </span>
-                    </>
-                  )}
+        <CardHeader>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between gap-4">
+              <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap items-start gap-4">
+                {(apiCourse as any)?.profileImage && (
+                  <div className="relative h-24 w-24 flex-shrink-0">
+                    <Image
+                      src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
+                      alt={(apiCourse as any)?.title}
+                      fill
+                      className="rounded-md object-cover"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <CardTitle className="text-3xl leading-none">
+                    {(apiCourse as any)?.title}
+                  </CardTitle>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    {languageDisplayName && (
+                      <div className="flex items-center gap-1">
+                        <Globe className="h-4 w-4" />
+                        {languageDisplayName}
+                      </div>
+                    )}
+                    {(apiCourse as any)?.generatedByAI && (
+                      <>
+                        <span>|</span>
+                        <span className="inline-flex items-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2 py-0.5 text-[10px] text-white font-medium">
+                          <Wand2 className="mr-1 h-3 w-3" />
+                          AI Generated
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <span>{(apiCourse as any)?.description}</span>
-              </CardDescription>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="secondary" asChild>
+                  <Link
+                    href={`/preview/course/${(apiCourse as any)?.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Eye className="mr-2 h-4 w-4" />
+                    Preview Course
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() =>
+                    openSheet("edit-course", {
+                      title: (apiCourse as any)?.title,
+                      description: (apiCourse as any)?.description || "",
+                      profileImage: (apiCourse as any)?.profileImage,
+                      language: (apiCourse as any)?.language,
+                    })
+                  }
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="secondary" asChild>
-              <Link
-                href={`/preview/course/${(apiCourse as any)?.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Eye className="mr-2 h-4 w-4" />
-                Preview Course
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() =>
-                openSheet("edit-course", {
-                  title: (apiCourse as any)?.title,
-                  description: (apiCourse as any)?.description || "",
-                  profileImage: (apiCourse as any)?.profileImage,
-                  language: (apiCourse as any)?.language,
-                })
-              }
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
+            {(apiCourse as any)?.description && (
+              <CardDescription className="text-black leading-relaxed">
+                {(apiCourse as any)?.description}
+              </CardDescription>
+            )}
           </div>
         </CardHeader>
       </Card>
