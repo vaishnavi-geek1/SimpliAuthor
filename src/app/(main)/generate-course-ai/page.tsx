@@ -50,23 +50,16 @@ const ContentSourceList = ({
     sources,
     onRemove,
     onSelect,
-    extractedChars,
-    maxExtractedChars,
-    combinedChars,
-    maxCombinedChars,
-    totalUserTextChars
+    totalUserTextChars,
+    maxUserTextChars
 }: {
     sources: ContentSource[],
     onRemove: (index: number) => void,
     onSelect: (source: ContentSource) => void,
-    extractedChars: number,
-    maxExtractedChars: number,
-    combinedChars: number,
-    maxCombinedChars: number,
     totalUserTextChars: number
+    maxUserTextChars: number
 }) => {
-    const isExtractedOverLimit = extractedChars > maxExtractedChars;
-    const isCombinedOverLimit = combinedChars > maxCombinedChars;
+    const isTextOverLimit = totalUserTextChars > maxUserTextChars;
 
     return (
         <Card>
@@ -97,39 +90,20 @@ const ContentSourceList = ({
                     <p className="text-sm text-muted-foreground text-center py-4">No content sources added yet.</p>
                 )}
 
-                {/* Extracted Text Limit Banner */}
-                {extractedChars > 0 && (
-                    <div className={cn("mt-4 p-3 rounded-md text-sm", isExtractedOverLimit ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-muted/50 text-muted-foreground border border-border")}>
+                {/* Text Limit Banner */}
+                {totalUserTextChars > 0 && (
+                    <div className={cn("mt-2 p-3 rounded-md text-sm", isTextOverLimit ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-muted/50 text-muted-foreground border border-border")}>
                         <div className="flex justify-between items-center mb-1">
-                            <span className="font-medium">Extracted Text Size</span>
-                            <span>{extractedChars.toLocaleString()} / {maxExtractedChars.toLocaleString()} characters</span>
+                            <span className="font-medium">Total Text Content</span>
+                            <span>{totalUserTextChars.toLocaleString()} / {maxUserTextChars.toLocaleString()} characters</span>
                         </div>
-                        {isExtractedOverLimit && (
-                            <p className="font-medium">Extracted content exceeds the allowed limit of {maxExtractedChars.toLocaleString()} characters. Please remove some files or upload smaller documents.</p>
+                        {isTextOverLimit && (
+                            <p className="font-medium">Text content exceeds the maximum allowed limit of {maxUserTextChars.toLocaleString()} characters.</p>
                         )}
                         <div className="w-full bg-secondary h-1.5 rounded-full mt-2 overflow-hidden">
                             <div
-                                className={cn("h-full rounded-full transition-all", isExtractedOverLimit ? "bg-destructive" : "bg-primary")}
-                                style={{ width: `${Math.min((extractedChars / maxExtractedChars) * 100, 100)}%` }}
-                            />
-                        </div>
-                    </div>
-                )}
-
-                {/* Combined Text Limit Banner */}
-                {(extractedChars > 0 || totalUserTextChars > 0) && (
-                    <div className={cn("mt-2 p-3 rounded-md text-sm", isCombinedOverLimit ? "bg-destructive/10 text-destructive border border-destructive/20" : "bg-muted/50 text-muted-foreground border border-border")}>
-                        <div className="flex justify-between items-center mb-1">
-                            <span className="font-medium">Total Text Used</span>
-                            <span>{combinedChars.toLocaleString()} / {maxCombinedChars.toLocaleString()} characters</span>
-                        </div>
-                        {isCombinedOverLimit && (
-                            <p className="font-medium">Combined text from files and pasted content exceeds the maximum allowed limit of {maxCombinedChars.toLocaleString()} characters.</p>
-                        )}
-                        <div className="w-full bg-secondary h-1.5 rounded-full mt-2 overflow-hidden">
-                            <div
-                                className={cn("h-full rounded-full transition-all", isCombinedOverLimit ? "bg-destructive" : "bg-primary")}
-                                style={{ width: `${Math.min((combinedChars / maxCombinedChars) * 100, 100)}%` }}
+                                className={cn("h-full rounded-full transition-all", isTextOverLimit ? "bg-destructive" : "bg-primary")}
+                                style={{ width: `${Math.min((totalUserTextChars / maxUserTextChars) * 100, 100)}%` }}
                             />
                         </div>
                     </div>
@@ -224,19 +198,7 @@ export default function GenerateCourseAiPage() {
     const MAX_TOTAL_UPLOAD_SIZE = 200 * 1024 * 1024; // 200 MB
 
     const MAX_USER_TEXT_CHARS = 50000; // 50k
-    const MAX_EXTRACTED_FILE_CHARS = 200000; // 200k (total extracted from files)
-    const MAX_COMBINED_TEXT_CHARS = 250000; // 250k (user + extracted)
-
     const MAX_URLS = 5;
-
-    const estimateExtractedCharsFromFile = (file: File) => {
-        const name = file.name.toLowerCase();
-        if (name.endsWith('.docx') || name.endsWith('.pptx') || name.endsWith('.pdf') || name.endsWith('.txt')) {
-            // rough estimate: 1 byte ~= 1 char, use file size as proxy + buffer
-            return Math.min(file.size, MAX_EXTRACTED_FILE_CHARS + 50000);
-        }
-        return 0;
-    };
     const [step, setStep] = useState(1);
     const [contentData, setContentData] = useState<any | null>(null);
     const [contentSources, setContentSources] = useState<ContentSource[]>([]);
@@ -269,15 +231,9 @@ export default function GenerateCourseAiPage() {
     const [isDraggingFile, setIsDraggingFile] = useState(false);
 
     // Dynamic Calculations
-    const totalExtractedChars = contentSources
-        .filter(s => s.type === 'file')
-        .reduce((sum, s) => sum + (s.type === 'file' ? estimateExtractedCharsFromFile(s.data) : 0), 0);
-
     const totalUserTextChars = contentSources
         .filter(s => s.type === 'text')
         .reduce((sum, s) => sum + (s.type === 'text' ? s.data.length : 0), 0);
-
-    const totalCombinedChars = totalExtractedChars + totalUserTextChars;
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -295,6 +251,17 @@ export default function GenerateCourseAiPage() {
 
     const addFiles = (files: File[]) => {
         if (files.length === 0) return;
+
+        // Validate file types
+        const invalidFiles = files.filter(f => {
+            const name = f.name.toLowerCase();
+            return !(name.endsWith('.pdf') || name.endsWith('.docx') || name.endsWith('.pptx'));
+        });
+
+        if (invalidFiles.length > 0) {
+            toast({ variant: 'destructive', title: 'Invalid File Type', description: 'Only .pdf, .docx, and .pptx file extensions are supported.' });
+            return;
+        }
 
         // Validate counts
         if (contentSources.filter(s => s.type === 'file').length + files.length > MAX_FILES) {
@@ -431,19 +398,11 @@ export default function GenerateCourseAiPage() {
             return;
         }
 
-        if (totalExtractedChars > MAX_EXTRACTED_FILE_CHARS) {
+        if (totalUserTextChars > MAX_USER_TEXT_CHARS) {
             toast({
                 variant: 'destructive',
-                title: 'Extracted Text Limit Exceeded',
-                description: 'Please remove some files or upload smaller documents to proceed.',
-            });
-            return;
-        }
-        if (totalCombinedChars > MAX_COMBINED_TEXT_CHARS) {
-            toast({
-                variant: 'destructive',
-                title: 'Total Text Limit Exceeded',
-                description: 'Combined text exceeds the allowed limit. Please reduce content to proceed.',
+                title: 'Text Limit Exceeded',
+                description: 'Text content exceeds the allowed limit. Please reduce text content to proceed.',
             });
             return;
         }
@@ -478,16 +437,21 @@ export default function GenerateCourseAiPage() {
             // Proceed to next step
             nextStep();
         } catch (error: any) {
-            console.error('Metadata generation failed:', error, error?.response?.data?.message);
+            console.error('Metadata generation failed:', error.message);
 
             let description =
                 'An error occurred while generating course metadata. Please try again.';
-
-            if (error instanceof Error && error.message) {
+            if (error instanceof Error) {
                 try {
-                    const parsed = JSON.parse(error.message);
-                    description = parsed?.message ?? error.message;
+                    // If err.message is a JSON string, parse it
+                    const parsed = JSON.parse(error?.message) || error?.message;
+                    if (parsed?.error || parsed?.message) {
+                        description = parsed?.error || parsed.message;
+                    } else if (typeof parsed === "string") {
+                        description = parsed;
+                    }
                 } catch {
+                    // If not JSON, use as is
                     description = error.message;
                 }
             }
@@ -816,11 +780,11 @@ export default function GenerateCourseAiPage() {
                                     <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                     <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                     <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
-                                    <Input
+                                    <input
                                         ref={fileInputRef}
                                         id="file-upload"
                                         type="file"
-                                        accept=".pdf,.doc,.docx,.ppt,.pptx"
+                                        accept=".pdf,.docx,.pptx,.doc,.ppt"
                                         multiple
                                         className="hidden"
                                         onChange={handleFileChange}
@@ -965,11 +929,8 @@ export default function GenerateCourseAiPage() {
                             sources={contentSources}
                             onRemove={handleRemoveSource}
                             onSelect={setSelectedSource}
-                            extractedChars={totalExtractedChars}
-                            maxExtractedChars={MAX_EXTRACTED_FILE_CHARS}
-                            combinedChars={totalCombinedChars}
-                            maxCombinedChars={MAX_COMBINED_TEXT_CHARS}
                             totalUserTextChars={totalUserTextChars}
+                            maxUserTextChars={MAX_USER_TEXT_CHARS}
                         />
                     </div>
                     <div className="lg:col-span-3 flex justify-end mt-8">

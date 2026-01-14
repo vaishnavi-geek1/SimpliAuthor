@@ -183,7 +183,7 @@ export default function OrganizationDetailsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
+          <CardTitle style={{ marginBottom: 0 }}>Profile</CardTitle>
           <CardDescription>
             Update your organization's public details here.
           </CardDescription>
@@ -192,7 +192,7 @@ export default function OrganizationDetailsPage() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-8">
               <div className="space-y-4">
-                <h3 className="text-lg font-medium text-foreground">
+                <h3 className="text-lg font-medium text-black">
                   Organization Details
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
@@ -233,7 +233,7 @@ export default function OrganizationDetailsPage() {
 
               <div className="grid md:grid-cols-2 gap-8">
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium text-foreground">
+                  <h3 className="text-lg font-medium text-black">
                     Primary Contact
                   </h3>
                   <FormField
@@ -284,7 +284,7 @@ export default function OrganizationDetailsPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium text-foreground">
+                  <h3 className="text-lg font-medium text-black">
                     Secondary Contact
                   </h3>
                   <FormField
