@@ -12,7 +12,10 @@ import {
   Trash2,
   Library,
   CheckCircle2,
+  HelpCircle,
+  GripVertical
 } from "lucide-react";
+
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -50,6 +53,7 @@ import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import generateImageMetadata from "./generateImageMetaData";
+import DragAndDropPairsEditor from "./dragAndDropQuiz";
 
 export default function BlockEditor({
   lesson,
@@ -2932,6 +2936,9 @@ export default function BlockEditor({
               "Option 4",
             ],
             answer: q.answer ?? q.correctAnswer ?? "Option 1",
+            targetItems: q.targetItems || [],
+            draggableItems: q.draggableItems || [],
+            answerMappings: q.answerMappings || [],
           }))
           : [];
         const handleQuestionChange = (
@@ -2973,6 +2980,11 @@ export default function BlockEditor({
               case "fill-in-the-blanks":
                 delete newQuestion.options;
                 newQuestion.answer = "";
+                break;
+              case "drag-and-drop":
+                newQuestion.targetItems = [];
+                newQuestion.draggableItems = [];
+                newQuestion.answerMappings = [];
                 break;
             }
           }
@@ -3089,6 +3101,7 @@ export default function BlockEditor({
                         <SelectItem value="fill-in-the-blanks">
                           Fill in the Blanks
                         </SelectItem>
+                        <SelectItem value="drag-and-drop">Drag and Drop</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -3113,7 +3126,40 @@ export default function BlockEditor({
                       ))}
                     </div>
                   )}
+                {question.quizType === "drag-and-drop" && (
+                  <div className="space-y-4">
+                    <Label>Choices and Matches</Label>
+                    <div className="space-y-3">
+                      {(() => {
+                        const targets = question.targetItems || [];
+                        const draggables = question.draggableItems || [];
 
+                        return (
+                          <DragAndDropPairsEditor
+                            targets={targets}
+                            draggables={draggables}
+                            onChange={(newTargets, newDraggables) => {
+                              const updatedQuestions = [...quizContent];
+                              const currentTargetIds = new Set(newTargets.map(t => t.id));
+                              const currentDraggableIds = new Set(newDraggables.map(d => d.id));
+                              const currentMappings = question.answerMappings || [];
+                              const cleanMappings = currentMappings.filter(
+                                m => currentTargetIds.has(m.targetId) && currentDraggableIds.has(m.itemId)
+                              );
+
+                              updatedQuestions[qIndex] = {
+                                ...updatedQuestions[qIndex],
+                                targetItems: newTargets,
+                                draggableItems: newDraggables,
+                                answerMappings: cleanMappings
+                              };
+                              onBlockUpdate({ ...block, content: updatedQuestions });
+                            }}
+                          />
+                        );
+                      })()}
+                    </div>
+                  </div>)}
                 <div className="space-y-2">
                   <Label>Correct Answer</Label>
                   {question.quizType === "single-choice" &&
@@ -3198,6 +3244,49 @@ export default function BlockEditor({
                       placeholder="Enter the correct word or phrase"
                       rows={1}
                     />
+                  )}
+                  {question.quizType === "drag-and-drop" && (
+                    <div className="space-y-6 border-t">
+                      <p className="text-sm text-muted-foreground">Map each Choice (Left) to its correct Target (Right).</p>
+                      <div className="space-y-3">
+                        {question.draggableItems?.map((draggable) => (
+                          <div key={draggable.id} className="flex gap-4 items-center">
+                            <div className="w-1/3 flex items-center justify-end">
+                              <span className="font-medium text-sm truncate" title={draggable.label}>{draggable.label || "Empty Choice"}</span>
+                              <span className="mx-2">→</span>
+                            </div>
+                            <div className="flex-1">
+                              <Select
+                                value={question.answerMappings?.find(m => m.itemId === draggable.id)?.targetId || ""}
+                                onValueChange={(val) => {
+                                  const currentMappings = question.answerMappings || [];
+                                  const otherMappings = currentMappings.filter(m => m.itemId !== draggable.id);
+                                  const newMappings = [...otherMappings, { targetId: val, itemId: draggable.id }];
+
+                                  const updatedQuestions = [...quizContent];
+                                  updatedQuestions[qIndex] = {
+                                    ...updatedQuestions[qIndex],
+                                    answerMappings: newMappings
+                                  };
+                                  onBlockUpdate({ ...block, content: updatedQuestions });
+                                }}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select correct match" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {question.targetItems?.map(t => (
+                                    <SelectItem key={t.id} value={t.id}>
+                                      {t.label || "Empty Target"}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
@@ -3526,3 +3615,5 @@ export default function BlockEditor({
     </div>
   );
 }
+
+
