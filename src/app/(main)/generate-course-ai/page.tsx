@@ -809,7 +809,7 @@ export default function GenerateCourseAiPage() {
                                                     </div>
                                                     <div className="p-4 pt-2 space-y-3 text-sm">
                                                         <p className="text-muted-foreground">
-                                                            Course Builder will create your course based on the content in your documents or supported links.
+                                                            AI Course Builder creates your course using content from your documents, supported links, or text input.
                                                         </p>
 
                                                         <div className="space-y-2">
