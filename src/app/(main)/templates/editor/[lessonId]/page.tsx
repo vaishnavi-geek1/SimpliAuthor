@@ -515,6 +515,9 @@ export default function EditorPage() {
                         (Array.isArray(parsed.options)
                           ? parsed.options[0]
                           : ""),
+                      targetItems: parsed.targetItems || [],
+                      draggableItems: parsed.draggableItems || [],
+                      answerMappings: parsed.answerMappings || [],
                     },
                   ];
                 }
@@ -729,7 +732,46 @@ export default function EditorPage() {
         return;
       }
     }
+    // Validate Quiz Blocks
+    const quizBlocks = lesson.blocks.filter((b) => b.type === "quiz");
+    for (const block of quizBlocks) {
+      const questions = Array.isArray(block.content) ? block.content : [];
+      let qIndex = 0;
+      for (const q of questions) {
+        qIndex++;
+        if (q.quizType === 'drag-and-drop') {
+          // Check empty inputs
+          const hasEmptyTarget = q.targetItems?.some((t: any) => !t.label?.trim());
+          const hasEmptyDraggable = q.draggableItems?.some((d: any) => !d.label?.trim());
 
+          if (hasEmptyTarget || hasEmptyDraggable) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Drag and drop choices/matches cannot be empty.`,
+            });
+            return;
+          }
+
+          // Check mappings
+          const draggableIds = Array.from(new Set(q.draggableItems?.map((d: any) => d.id) || []));
+          const mappedItemIds = new Set(q.answerMappings?.map((m: any) => m.itemId) || []);
+
+          // Every draggable item must be mapped
+          const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
+          if (unmapped) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Please map all choices to their correct targets in Drag and drop Quiz block.`,
+            });
+            return;
+          }
+        }
+      }
+    }
     try {
       // Map editor blocks to server payload schema
       const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
@@ -978,12 +1020,23 @@ export default function EditorPage() {
             };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
-            const payloadArray = questions.map((q: any) => ({
-              question: q?.question || "",
-              options: Array.isArray(q?.options) ? q.options : [],
-              correctAnswer: q?.answer || q?.correctAnswer || "",
-              quizType: q?.quizType || 'single-choice',
-            }));
+            const payloadArray = questions.map((q: any) => {
+              if (q?.quizType === 'drag-and-drop') {
+                return {
+                  question: q?.question || "",
+                  quizType: 'drag-and-drop',
+                  targetItems: q?.targetItems || [],
+                  draggableItems: q?.draggableItems || [],
+                  answerMappings: q?.answerMappings || [],
+                };
+              }
+              return {
+                question: q?.question || "",
+                options: Array.isArray(q?.options) ? q.options : [],
+                correctAnswer: q?.answer || q?.correctAnswer || "",
+                quizType: q?.quizType || 'single-choice',
+              };
+            });
             return {
               ...basePayload,
               type: "QUIZ",
@@ -1361,6 +1414,22 @@ export default function EditorPage() {
                 question: "Your new question here",
                 options: [],
                 answer: "",
+              },
+            ],
+          };
+          break;
+        case "quiz-drag-and-drop":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "drag-and-drop",
+                question: "Match the following items",
+                targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Item 2" }],
+                draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
+                answerMappings: [],
               },
             ],
           };

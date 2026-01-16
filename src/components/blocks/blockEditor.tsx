@@ -2982,13 +2982,12 @@ export default function BlockEditor({
                 newQuestion.answer = "";
                 break;
               case "drag-and-drop":
-                newQuestion.targetItems = [];
-                newQuestion.draggableItems = [];
+                newQuestion.targetItems = [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Item 2" }];
+                newQuestion.draggableItems = [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }];
                 newQuestion.answerMappings = [];
                 break;
             }
           }
-
           updatedContent[qIndex] = newQuestion;
           onBlockUpdate({ ...block, content: updatedContent });
         };
@@ -3251,7 +3250,7 @@ export default function BlockEditor({
                       <div className="space-y-3">
                         {question.draggableItems?.map((draggable) => (
                           <div key={draggable.id} className="flex gap-4 items-center">
-                            <div className="w-1/3 flex items-center justify-end">
+                            <div className="w-1/3 flex items-center justify-start">
                               <span className="font-medium text-sm truncate" title={draggable.label}>{draggable.label || "Empty Choice"}</span>
                               <span className="mx-2">→</span>
                             </div>
