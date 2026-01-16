@@ -553,6 +553,31 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "FLASH_CARDS": {
+                // Handle various potential backend structures (Array or Object)
+                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                const block = {
+                  // id: b.id,
+                  type: "flashcard",
+                  content: { cards },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "ACCORDION": {
+                // Handle various potential backend structures
+                const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const iconStyle = parsed?.iconStyle || "arrow-up-down";
+                const iconPosition = parsed?.iconPosition || "left";
+
+                const block = {
+                  // id: b.id,
+                  type: "accordion",
+                  content: { items, iconStyle, iconPosition },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               default:
                 return {
                   id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1020,6 +1045,23 @@ export default function EditorPage() {
               },
               orderIndex,
             };
+          case "flashcard": {
+            const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+            return {
+              id: b.serverId,
+              type: "FLASH_CARDS",
+              content: cards,
+              orderIndex,
+            } as any;
+          }
+          case "accordion": {
+            return {
+              id: b.serverId,
+              type: "ACCORDION",
+              content: b.content,
+              orderIndex,
+            } as any;
+          }
           default:
             return {
               id: b.serverId,
@@ -1372,6 +1414,34 @@ export default function EditorPage() {
             content: {
               summary: "This is a summary block. Summarize the key takeaways.",
             },
+          };
+          break;
+        case "flashcard":
+          newBlock = {
+            id: newId,
+            type: "flashcard",
+            content: [
+              {
+                back: "",
+                front: "",
+                orderIndex: 0,
+              }
+            ],
+          };
+          break;
+        case "accordion":
+          newBlock = {
+            id: newId,
+            type: "accordion",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Accordion item content",
+                title: "Accordion item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
           };
           break;
         default:

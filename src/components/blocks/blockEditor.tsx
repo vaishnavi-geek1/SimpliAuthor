@@ -54,6 +54,8 @@ import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import generateImageMetadata from "./generateImageMetaData";
 import DragAndDropPairsEditor from "./dragAndDropQuiz";
+import FlashcardEditor from "./FlashcardEditor";
+import AccordionEditor from "./AccordionEditor";
 
 export default function BlockEditor({
   lesson,
@@ -3573,6 +3575,10 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "flashcard":
+        return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "accordion":
+        return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} />;
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

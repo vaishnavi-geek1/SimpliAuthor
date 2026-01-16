@@ -26,6 +26,8 @@ import {
   ChevronsDownUp,
   ChevronsDownUp as ChevronsDownUpIcon,
   Pencil,
+  CreditCard,
+  List,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -64,7 +66,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "quiz-single-choice": HelpCircle,
   "quiz-multiple-choice": HelpCircle,
   "quiz-fill-in-the-blanks": HelpCircle,
+  "quiz-drag-and-drop": HelpCircle,
   summary: FileText,
+  flashcard: CreditCard,
+  accordion: List,
 };
 
 export default function SortableBlockItem({

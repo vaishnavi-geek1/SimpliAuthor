@@ -1,0 +1,78 @@
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+export default function FlashcardPreview({ cards }: { cards: any[] }) {
+    const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
+
+    const toggleCard = (index: number) => {
+        setFlippedCards((prev) => {
+            const newSet = new Set(prev);
+            if (newSet.has(index)) {
+                newSet.delete(index);
+            } else {
+                newSet.add(index);
+            }
+            return newSet;
+        });
+    };
+
+    if (!cards || cards.length === 0) {
+        return (
+            <div className="text-center text-muted-foreground py-8">
+                No flashcards to display
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {cards.map((card: any, index: number) => {
+                const isFlipped = flippedCards.has(index);
+                return (
+                    <div
+                        key={card.id || index}
+                        className="perspective-1000 cursor-pointer h-48"
+                        onClick={() => toggleCard(index)}
+                    >
+                        <div
+                            className={cn(
+                                "relative w-full h-full transition-transform duration-500 transform-style-3d",
+                                isFlipped && "rotate-y-180"
+                            )}
+                        >
+                            {/* Front */}
+                            <div
+                                className={cn(
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center",
+                                    isFlipped
+                                        ? "bg-white text-foreground border-border"
+                                        : "bg-blue-500 text-white border-blue-600"
+                                )}
+                            >
+                                <p className="text-lg font-medium">
+                                    {card.front || "Front side"}
+                                </p>
+                            </div>
+
+                            {/* Back */}
+                            <div
+                                className={cn(
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center rotate-y-180",
+                                    !isFlipped
+                                        ? "bg-white text-foreground border-border"
+                                        : "bg-white text-foreground border-border"
+                                )}
+                            >
+                                <p className="text-base">
+                                    {card.back || "Back side"}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+}

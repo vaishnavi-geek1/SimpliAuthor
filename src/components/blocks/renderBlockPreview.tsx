@@ -609,6 +609,24 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "flashcard": {
+      const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {cards.length > 0 ? `${cards.length} flashcard(s)` : "No flashcards"}
+        </div>
+      );
+    }
+
+    case "accordion": {
+      const items = Array.isArray(block.content?.items) ? block.content.items : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {items.length > 0 ? `${items.length} accordion item(s)` : "No accordion items"}
+        </div>
+      );
+    }
+
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }
