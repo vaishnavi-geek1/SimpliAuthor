@@ -649,6 +649,47 @@ export default function EditorPage() {
       }
     }
 
+    // Validate Quiz Blocks
+    const quizBlocks = lesson.blocks.filter((b) => b.type === "quiz");
+    for (const block of quizBlocks) {
+      const questions = Array.isArray(block.content) ? block.content : [];
+      let qIndex = 0;
+      for (const q of questions) {
+        qIndex++;
+        if (q.quizType === 'drag-and-drop') {
+          // Check empty inputs
+          const hasEmptyTarget = q.targetItems?.some((t: any) => !t.label?.trim());
+          const hasEmptyDraggable = q.draggableItems?.some((d: any) => !d.label?.trim());
+
+          if (hasEmptyTarget || hasEmptyDraggable) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Drag and drop choices/matches cannot be empty.`,
+            });
+            return;
+          }
+
+          // Check mappings
+          const draggableIds = Array.from(new Set(q.draggableItems?.map((d: any) => d.id) || []));
+          const mappedItemIds = new Set(q.answerMappings?.map((m: any) => m.itemId) || []);
+
+          // Every draggable item must be mapped
+          const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
+          if (unmapped) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Please map all choices to their correct targets in Drag and drop Quiz block.`,
+            });
+            return;
+          }
+        }
+      }
+    }
+
     try {
       // Map editor blocks to server payload schema
       const makeBlockPayload = (b: any, orderIndex: number) => {
@@ -991,13 +1032,10 @@ export default function EditorPage() {
       const allPayload = lesson.blocks.map((b: any, idx) =>
         makeBlockPayload(b, idx + 1)
       );
-      console.log(allPayload, "paylaod")
       const updatePayload = allPayload.filter((p) => Boolean(p.id));
       const createPayload = allPayload
         .filter((p) => !p.id)
         .map(({ id, ...rest }) => rest) as any[];
-      console.log(createPayload, "createPayload")
-      console.log(updatePayload, "updatePayload")
       if (updatePayload.length > 0) {
         await updateBlocksMutation.mutateAsync({
           lessonId: String(lessonId),

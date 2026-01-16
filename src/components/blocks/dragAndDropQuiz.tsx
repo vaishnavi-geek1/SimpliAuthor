@@ -182,16 +182,16 @@ export default function DragAndDropPairsEditor({
                     ))}
                 </div>
             </SortableContext>
-            {targets.length < 4 && (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={addRow}
-                    className="w-full mt-2"
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" /> Add Pair
-                </Button>
-            )}
+
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={addRow}
+                className="mt-2"
+                disabled={targets.length >= 4}
+            >
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Pair
+            </Button>
         </DndContext>
     );
 };
