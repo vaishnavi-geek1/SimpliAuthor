@@ -21,6 +21,9 @@ import {
   GalleryHorizontal,
   ChevronsUpDown,
   ChevronsDownUp,
+  CreditCard,
+  List,
+  Settings,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -443,6 +446,52 @@ export default function AddBlockMenu({
                   <div className="font-medium">Drag And Drop</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Quiz</span>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+
+        {/* Interactive Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <Settings className="h-4 w-4" />
+              </div>
+              Interactive
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuItem onClick={() => onAddBlock("flashcard")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <CreditCard className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Flashcard</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                    <div className="bg-blue-500 text-white h-8 flex-1 rounded text-center flex items-center justify-center text-xs">Veggie</div>
+                    <div className="bg-white border h-8 flex-1 rounded text-center flex items-center justify-center text-xs">Apple</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("accordion")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <List className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Accordion</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 space-y-1">
+                    <div className="flex items-center gap-1">
+                      <ChevronRight className="h-3 w-3" />
+                      <span>Item 1</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <ChevronRight className="h-3 w-3" />
+                      <span>Item 2</span>
+                    </div>
                   </div>
                 </div>
               </DropdownMenuItem>
