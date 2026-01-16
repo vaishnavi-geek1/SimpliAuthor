@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -61,7 +62,9 @@ import { updateOrganizationDetails } from "@/store/feature/api/org_detail";
 
 export default function OrganizationDetailsPage() {
   const [loading, setLoading] = useState(true);
+  const [initialData, setInitialData] = useState<OrganizationFormValues | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<OrganizationFormValues>({
     resolver: zodResolver(organizationSchema),
@@ -99,7 +102,7 @@ export default function OrganizationDetailsPage() {
         // If GET returns "phone" instead of "phoneNumber", we map it.
 
         if (data) {
-          form.reset({
+          const mappedData = {
             organizationName: data.data?.name || "",
             website: data.data?.website || "",
             address: data.data?.address || "",
@@ -114,7 +117,10 @@ export default function OrganizationDetailsPage() {
               email: data.data?.secondaryContact?.email || "",
               phoneNumber: data.data?.secondaryContact?.phone || "",
             },
-          });
+          };
+
+          setInitialData(mappedData);
+          form.reset(mappedData);
         }
       } catch (error) {
         console.error("Failed to fetch organization details:", error);
@@ -135,6 +141,7 @@ export default function OrganizationDetailsPage() {
     try {
       // Direct mapping since our form structure matches the required DTO
       await updateOrganizationDetails(data);
+      setInitialData(data);
 
       toast({
         title: "Organization Updated",
@@ -381,7 +388,19 @@ export default function OrganizationDetailsPage() {
                 </div>
               </div>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  if (initialData) {
+                    form.reset(initialData);
+                  }
+                }}
+                disabled={form.formState.isSubmitting}
+              >
+                Cancel
+              </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
