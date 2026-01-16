@@ -1359,35 +1359,25 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        typeof DOMPurify !== "undefined"
-                          ? DOMPurify.sanitize(aiPreviewText, {
-                            ALLOWED_TAGS: [
-                              "p",
-                              "br",
-                              "strong",
-                              "b",
-                              "em",
-                              "i",
-                              "u",
-                              "ul",
-                              "ol",
-                              "li",
-                              "h1",
-                              "h2",
-                              "h3",
-                              "h4",
-                              "h5",
-                              "h6",
-                            ],
-                            ALLOWED_ATTR: [],
-                          })
-                          : aiPreviewText,
-                    }}
-                  />
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 300,
+                        max_height: 400,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
@@ -1810,35 +1800,25 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        typeof DOMPurify !== "undefined"
-                          ? DOMPurify.sanitize(aiPreviewText, {
-                            ALLOWED_TAGS: [
-                              "p",
-                              "br",
-                              "strong",
-                              "b",
-                              "em",
-                              "i",
-                              "u",
-                              "ul",
-                              "ol",
-                              "li",
-                              "h1",
-                              "h2",
-                              "h3",
-                              "h4",
-                              "h5",
-                              "h6",
-                            ],
-                            ALLOWED_ATTR: [],
-                          })
-                          : aiPreviewText,
-                    }}
-                  />
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 300,
+                        max_height: 400,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
@@ -2158,8 +2138,24 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground">
-                    {aiPreviewText}
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 200,
+                        max_height: 300,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button
@@ -2406,8 +2402,24 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto whitespace-pre-wrap text-sm italic text-muted-foreground">
-                    {aiPreviewText}
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 200,
+                        max_height: 300,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button
@@ -2597,15 +2609,25 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[100px] max-h-[300px] overflow-auto prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        typeof DOMPurify !== "undefined"
-                          ? DOMPurify.sanitize(aiPreviewText)
-                          : aiPreviewText,
-                    }}
-                  />
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 200,
+                        max_height: 300,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
@@ -2832,35 +2854,25 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        typeof DOMPurify !== "undefined"
-                          ? DOMPurify.sanitize(aiPreviewText, {
-                            ALLOWED_TAGS: [
-                              "p",
-                              "br",
-                              "strong",
-                              "b",
-                              "em",
-                              "i",
-                              "u",
-                              "ul",
-                              "ol",
-                              "li",
-                              "h1",
-                              "h2",
-                              "h3",
-                              "h4",
-                              "h5",
-                              "h6",
-                            ],
-                            ALLOWED_ATTR: [],
-                          })
-                          : aiPreviewText,
-                    }}
-                  />
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 300,
+                        max_height: 400,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
@@ -3398,35 +3410,25 @@ export default function BlockEditor({
                 <div className="space-y-4 pt-4">
                   <Separator />
                   <h4 className="text-sm font-semibold">AI Preview</h4>
-                  <div
-                    className="rounded-md border bg-background p-4 min-h-[200px] max-h-[400px] overflow-auto prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        typeof DOMPurify !== "undefined"
-                          ? DOMPurify.sanitize(aiPreviewText, {
-                            ALLOWED_TAGS: [
-                              "p",
-                              "br",
-                              "strong",
-                              "b",
-                              "em",
-                              "i",
-                              "u",
-                              "ul",
-                              "ol",
-                              "li",
-                              "h1",
-                              "h2",
-                              "h3",
-                              "h4",
-                              "h5",
-                              "h6",
-                            ],
-                            ALLOWED_ATTR: [],
-                          })
-                          : aiPreviewText,
-                    }}
-                  />
+                  <div className="rounded-md border bg-background overflow-hidden">
+                    <TinyMCEEditor
+                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                      value={aiPreviewText}
+                      disabled={true}
+                      init={{
+                        license_key: "gpl",
+                        height: 300,
+                        max_height: 400,
+                        menubar: false,
+                        toolbar: false,
+                        statusbar: false,
+                        branding: false,
+                        readonly: true,
+                        content_style:
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
+                      }}
+                    />
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
