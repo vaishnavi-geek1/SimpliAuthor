@@ -812,7 +812,7 @@ export default function EditorPage() {
             return {
               ...basePayload,
               type: "FLASH_CARDS",
-              content: cards,
+              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
             } as any;
           }
           case "accordion": {

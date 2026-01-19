@@ -159,6 +159,10 @@ export default function PreviewPage() {
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
+                        case 'FLASH_CARDS': {
+                            const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                            return { id: b.id, type: 'flashcard', content: { cards } } as Block;
+                        }
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
                     }
