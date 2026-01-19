@@ -12,13 +12,10 @@ import { getFileObjectUrl } from '@/store/feature/api/files';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Download, FileDown, FileJson2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useExportCourse } from '@/hooks/use-scorm';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
@@ -33,12 +30,12 @@ export default function CoursePreviewPage() {
     const params = useParams();
     const { courseId } = params;
     const { toast } = useToast();
-    const exportCourseMutation = useExportCourse();
+    const router = useRouter();
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
-    const isExporting = Boolean(exportCourseMutation?.isPending);
-    
+    const [isExporting, setIsExporting] = useState(false);
+
 
     const fetchCourseData = useCallback(async () => {
         if (typeof courseId === 'string') {
@@ -326,41 +323,9 @@ export default function CoursePreviewPage() {
         fetchCourseData();
     }, [fetchCourseData]);
 
-    
 
-    const handleDownloadScorm = async (version: '1.2' | '2004') => {
-        try {
 
-            const exportType = version === '1.2' ? 'SCORM_1.2' : 'SCORM_2004';
-            const blob = await exportCourseMutation.mutateAsync({ courseId: courseId as string, exportType });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const filename = `course-${courseId}-scorm-${version}.zip`;
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
-            toast({ title: 'SCORM export ready', description: `Downloaded SCORM ${version}` });
-        } catch (e: any) {
-            toast({ variant: 'destructive', title: 'SCORM export failed', description: e?.message || 'Unable to export SCORM' });
-        }
-    };
 
-    const handleDownloadXapi = async () => {
-        if (!courseInfo) return;
-        try {
-            toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
-        } catch (error) {
-            console.error("xAPI export failed:", error);
-            toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
-        }
-    };
-
-    const handleDownloadPdf = () => {
-        window.print();
-    };
 
     // Track active lesson by URL hash for sidepanel highlighting
     const [activeHash, setActiveHash] = useState<string>('');
@@ -402,7 +367,7 @@ export default function CoursePreviewPage() {
 
     if (loading) {
         return (
-            <div className="max-w-4xl mx-auto p-8 space-y-8">
+            <div className="p-8 space-y-8">
                 <Skeleton className="h-12 w-2/3" />
                 <Skeleton className="h-8 w-1/3 mt-8" />
                 <Skeleton className="h-10 w-3/4" />
@@ -435,7 +400,7 @@ export default function CoursePreviewPage() {
     return (
         <div className="bg-background min-h-screen">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="flex-1 container mx-auto p-4 flex items-center">
+                <div className="flex-1 p-4 flex items-center">
                     <nav className="text-sm text-muted-foreground flex items-center gap-2">
                         <Link href={`/courses/${courseInfo.course.id}`} className="hover:underline text-foreground">Course</Link>
                         <span>›</span>
@@ -450,63 +415,31 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
                         </Link>
                     </Button>
-                    <TooltipProvider>
-                        <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-3">
-                            <div className="flex items-center">
-                                <Select onValueChange={(v) => handleDownloadScorm(v as '1.2' | '2004')} disabled={isExporting}>
-                                    <SelectTrigger className="w-[160px] h-10 text-sm" disabled={isExporting}>
-                                        {isExporting ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Exporting...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Download className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="SCORM" />
-                                            </>
-                                        )}
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="1.2">SCORM 1.2</SelectItem>
-                                        <SelectItem value="2004">SCORM 2004</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
-                                            <FileDown className="mr-2 h-4 w-4" />
-                                            PDF (Coming soon)
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
-                                            <FileJson2 className="mr-2 h-4 w-4" />
-                                            xAPI (Coming soon)
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                        </div>
-                    </TooltipProvider>
+                    <Button
+                        size="sm"
+                        disabled={isExporting}
+                        onClick={() => {
+                            setIsExporting(true);
+                            router.push(`/courses/export/${courseInfo.course.id}`);
+                        }}
+                    >
+                        {isExporting ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Download className="mr-2 h-4 w-4" />
+                        )}
+                        {isExporting ? 'Exporting...' : 'Export'}
+                    </Button>
                 </div>
             </header>
-            <div className="container px-4 mx-auto flex gap-8">
+            <div className="px-4 flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
                     <div className="sticky top-24 space-y-4">
                         <div className='px-2'>
@@ -576,10 +509,10 @@ export default function CoursePreviewPage() {
                     </div>
 
                     {courseInfo.modules.map((module, moduleIndex) => (
-                        <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-24">
+                        <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-32">
                             <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
                             {module.lessons.map((lesson, lessonIndex) => (
-                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-24">
+                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
                                         block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />

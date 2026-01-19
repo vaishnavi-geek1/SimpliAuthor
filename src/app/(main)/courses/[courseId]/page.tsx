@@ -10,6 +10,7 @@ import {
   useUpdateCourseMultipart,
   useUpdateCourseWithQuery,
 } from "@/hooks/use-courses";
+import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 import {
   Course,
   Module,
@@ -50,6 +51,8 @@ import {
   MoreHorizontal,
   Globe,
   Library,
+  CheckCircle2,
+  Wand2,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -73,8 +76,6 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { generateLessonFromDocument } from "@/ai/flows/generate-lesson-from-document";
-import { generateImage } from "@/ai/flows/generate-image";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select,
@@ -105,6 +106,7 @@ import {
   useCloneLesson,
   useSaveLessonAsTemplate,
   useLessonTemplates,
+  useReorderLessons,
 } from "@/hooks/use-lessons";
 import {
   Tooltip,
@@ -112,7 +114,27 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical } from "lucide-react";
 import ImageLibrary from "../_components/ImageLibrary";
+import { AnyARecord } from "dns";
+import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -162,6 +184,175 @@ const isImageFile = (file: File): boolean => {
 };
 // -----------------------------------------------
 
+// --- Sortable Item Component ---
+function SortableLessonItem({
+  lesson,
+  handleEditLesson,
+  handleCloneLesson,
+  handleSaveLessonAsTemplate,
+  confirmDeleteLesson,
+  module
+}: {
+  lesson: any;
+  handleEditLesson: (id: string) => void;
+  handleCloneLesson: (id: string) => void;
+  handleSaveLessonAsTemplate: (id: string, title: string) => void;
+  confirmDeleteLesson: (lesson: Lesson) => void;
+  module: any;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: lesson.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 10 : 1,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center justify-between rounded-md p-3 hover:bg-muted/50 ${isDragging ? "bg-muted shadow-lg" : ""}`}
+    >
+      <div className="flex items-center gap-3">
+        <div {...attributes} {...listeners} className="cursor-grab hover:text-foreground touch-none">
+          <GripVertical className="h-5 w-5 text-muted-foreground/50 hover:text-foreground transition-colors" />
+        </div>
+        <FileText className="h-5 w-5 text-muted-foreground" />
+        <Link href={`/editor/${lesson.id}`}>
+          <span className="font-medium cursor-pointer">
+            {lesson.title}
+          </span>
+        </Link>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => handleEditLesson(lesson.id)}
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              className="text-black focus:text-black focus:bg-black/10"
+              onClick={() => handleCloneLesson(lesson.id)}
+            >
+              <Copy className="mr-2 h-4 w-4" /> Clone
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-black focus:text-black focus:bg-black/10"
+              onClick={() =>
+                handleSaveLessonAsTemplate(
+                  lesson.id,
+                  lesson.title
+                )
+              }
+            >
+              <Save className="mr-2 h-4 w-4" /> Save as Template
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive focus:bg-destructive/10"
+              onClick={() =>
+                confirmDeleteLesson({
+                  ...lesson,
+                  moduleId: module.id,
+                  blocks: [],
+                } as Lesson)
+              }
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
+}
+
+// --- Sortable List Component ---
+function LessonSortableList({
+  lessons,
+  module,
+  onReorder,
+  handleEditLesson,
+  handleCloneLesson,
+  handleSaveLessonAsTemplate,
+  confirmDeleteLesson,
+}: {
+  lessons: any[];
+  module: any;
+  onReorder: (newOrder: any[]) => void;
+  handleEditLesson: (id: string) => void;
+  handleCloneLesson: (id: string) => void;
+  handleSaveLessonAsTemplate: (id: string, title: string) => void;
+  confirmDeleteLesson: (lesson: Lesson) => void;
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = lessons.findIndex((item) => item.id === active.id);
+      const newIndex = lessons.findIndex((item) => item.id === over?.id);
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newItems = arrayMove(lessons, oldIndex, newIndex);
+        onReorder(newItems);
+      }
+    }
+  };
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext
+        items={lessons.map((l) => l.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <ul className="space-y-2">
+          {lessons.map((lesson) => (
+            <SortableLessonItem
+              key={lesson.id}
+              lesson={lesson}
+              module={module}
+              handleEditLesson={handleEditLesson}
+              handleCloneLesson={handleCloneLesson}
+              handleSaveLessonAsTemplate={handleSaveLessonAsTemplate}
+              confirmDeleteLesson={confirmDeleteLesson}
+            />
+          ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+
 export default function CourseDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -192,12 +383,17 @@ export default function CourseDetailPage() {
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImagePrompt, setAiImagePrompt] = useState("");
+  const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("upload");
   const [isDeleting, setIsDeleting] = useState(false);
 
   const { data: apiCourse, isLoading: apiLoading } = useCourseById(
     typeof courseIdParam === "string" ? courseIdParam : undefined
   );
+
   const updateCourseMutation = useUpdateCourse();
   const updateCourseMultipartMutation = useUpdateCourseMultipart();
   const updateCourseWithQueryMutation = useUpdateCourseWithQuery();
@@ -214,6 +410,7 @@ export default function CourseDetailPage() {
   const deleteModuleMutation = useDeleteModule();
   const cloneLessonMutation = useCloneLesson();
   const saveLessonAsTemplateMutation = useSaveLessonAsTemplate();
+  const reorderLessonsMutation = useReorderLessons();
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
   const [NewCourseProfileImageId, setNewCourseProfileImageId] =
     useState<string>("");
@@ -248,6 +445,30 @@ export default function CourseDetailPage() {
   };
   const confirmDeleteModule = (module: any) => {
     setModuleToDelete(module);
+  };
+
+  const handleReorderLessons = async (newLessons: any[], moduleId: string) => {
+    const lessonOrder: Record<string, number> = {};
+    newLessons.forEach((lesson, index) => {
+      lessonOrder[lesson.id] = index;
+    });
+
+    try {
+      await reorderLessonsMutation.mutateAsync({
+        lessonOrder,
+        moduleId,
+      });
+      toast({
+        title: "Order Updated",
+        description: "Lessons reordered successfully.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Reorder Failed",
+        description: "Could not save the new lesson order.",
+      });
+    }
   };
 
   const handleDeleteLesson = async () => {
@@ -419,7 +640,7 @@ export default function CourseDetailPage() {
               try {
                 if ((created as any)?.id)
                   router.push(`/editor/${(created as any).id}?new=1`);
-              } catch {}
+              } catch { }
               closeSheet();
             } else if (lessonMode === "template") {
               if (!selectedTemplateId || selectedTemplateId === "none") {
@@ -461,12 +682,11 @@ export default function CourseDetailPage() {
                   description:
                     "The AI is creating your lesson. This may take a moment.",
                 });
-                const generatedLesson: GeneratedLesson =
-                  await generateLessonFromDocument({ fileDataUris });
+                const generatedLesson: any = {};
                 await createLessonMutation.mutateAsync({
                   moduleId: sheetState.moduleId,
                   title: generatedLesson.title,
-                  blocks: generatedLesson.blocks.map((b) => ({ ...b })),
+                  blocks: generatedLesson.blocks.map((b: any) => ({ ...b })),
                 } as any);
                 toast({
                   title: "Lesson Generated!",
@@ -494,7 +714,39 @@ export default function CourseDetailPage() {
             newItemTitle.trim()
           ) {
             try {
-              const hasImageFile = Boolean(NewCourseProfileImageId);
+              let finalProfileImageId = NewCourseProfileImageId;
+
+              // If on Generate tab and has selected AI image, upload it first
+              if (activeTab === "generate" && selectedAiImage) {
+                const metadata = await generateImageMetadata(aiImagePrompt);
+                try {
+                  const uploadedFile = await saveAiGeneratedImage(
+                    selectedAiImage,
+                    aiImagePrompt,
+                    {
+                      altText: metadata.altText,
+                      description: metadata.description,
+                      tag: metadata.tags,
+                    }
+                  );
+                  if (uploadedFile?.fileId) {
+                    finalProfileImageId = uploadedFile.fileId;
+                  } else if ((uploadedFile as any)?.id) {
+                    finalProfileImageId = (uploadedFile as any).id;
+                  }
+                } catch (uploadError) {
+                  console.error("Failed to save AI image:", uploadError);
+                  toast({
+                    variant: "destructive",
+                    title: "Image Save Failed",
+                    description:
+                      "Failed to save the AI generated image. Proceeding without it.",
+                  });
+                  return;
+                }
+              }
+
+              const hasImageFile = Boolean(finalProfileImageId);
 
               await updateCourseMultipartMutation.mutateAsync({
                 id: courseIdParam,
@@ -502,7 +754,7 @@ export default function CourseDetailPage() {
                 description: newItemDescription,
                 language: (apiCourse as any)?.language,
                 status: (apiCourse as any)?.status,
-                profileImageFile: hasImageFile ? NewCourseProfileImageId : null,
+                profileImageFile: hasImageFile ? finalProfileImageId : null,
                 // profileImageFile: hasImageFile ? newItemProfileImageFile : null,
               });
               toast({
@@ -555,38 +807,52 @@ export default function CourseDetailPage() {
   };
   // ---------------------------------------------------
 
-  // const handleGenerateCourseImage = async () => {
-  //   if (!aiImagePrompt) {
-  //     toast({
-  //       variant: "destructive",
-  //       title: "Prompt Required",
-  //       description: "Please enter a prompt to generate an image.",
-  //     });
-  //     return;
-  //   }
-  //   setIsGenerating(true);
-  //   try {
-  //     const result = await generateImage({
-  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
-  //     });
-  //     setNewItemProfileImage(result.imageUrl);
-  //     // Since AI generates the image, we assume it's good, we clear the file object reference
-  //     setNewItemProfileImageFile(null);
-  //     toast({
-  //       title: "Image Generated!",
-  //       description: "The AI has generated a new image for you.",
-  //     });
-  //   } catch (error) {
-  //     console.error("AI image generation failed:", error);
-  //     toast({
-  //       variant: "destructive",
-  //       title: "AI Error",
-  //       description: "Failed to generate the image. Please try again.",
-  //     });
-  //   } finally {
-  //     setIsGenerating(false);
-  //   }
-  // };
+  const handleGenerateCourseImage = async () => {
+    if (!aiImagePrompt.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Prompt Required",
+        description: "Please enter a prompt to generate an image.",
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    setGeneratedImages([]);
+    setSelectedAiImage(null);
+
+    try {
+      const urls = await generateImage({
+        prompt: aiImagePrompt,
+        n: 2,
+        size: aiImageSize,
+      });
+      setGeneratedImages(urls);
+    } catch (error) {
+      let errorMessage = 'Failed to generate images. Please try again.';
+
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message);
+          errorMessage = errorData.message || error.message;
+
+          if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
+            const details = errorData.errors.map((e: any) => e.error).join(', ');
+            errorMessage = `${errorMessage}: ${details}`;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: errorMessage,
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const openSheet = (
     type: SheetType,
@@ -618,6 +884,9 @@ export default function CourseDetailPage() {
     setUploadedFiles([]);
     setLessonMode("scratch");
     setAiImagePrompt("");
+    setGeneratedImages([]);
+    setSelectedAiImage(null);
+    setActiveTab("upload");
     setSelectedTemplateId("none");
   };
 
@@ -680,7 +949,6 @@ export default function CourseDetailPage() {
   const languageDisplayName = getLanguageDisplayName(
     (apiCourse as any)?.language
   );
-  // const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
   return (
@@ -695,58 +963,75 @@ export default function CourseDetailPage() {
       </div>
 
       <Card className="mb-8">
-        <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
-          <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
-            {(apiCourse as any)?.profileImage && (
-              <Image
-                src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
-                alt={(apiCourse as any)?.title}
-                width={100}
-                height={100}
-                className="rounded-md object-cover"
-              />
-            )}
-            <div>
-              <CardTitle className="text-3xl">
-                {(apiCourse as any)?.title}
-              </CardTitle>
-              <CardDescription className="flex items-center gap-4">
-                <span>{(apiCourse as any)?.description}</span>
-                {languageDisplayName && (
-                  // Use languageDisplayName here
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground border-l pl-4">
-                    <Globe className="h-4 w-4" />
-                    {languageDisplayName}
+        <CardHeader>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between gap-4">
+              <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap items-start gap-4">
+                {(apiCourse as any)?.profileImage && (
+                  <div className="relative h-24 w-24 flex-shrink-0">
+                    <Image
+                      src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
+                      alt={(apiCourse as any)?.title}
+                      fill
+                      className="rounded-md object-cover"
+                    />
                   </div>
                 )}
-              </CardDescription>
+                <div className="space-y-2">
+                  <CardTitle className="text-3xl leading-none">
+                    {(apiCourse as any)?.title}
+                  </CardTitle>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    {languageDisplayName && (
+                      <div className="flex items-center gap-1">
+                        <Globe className="h-4 w-4" />
+                        {languageDisplayName}
+                      </div>
+                    )}
+                    {(apiCourse as any)?.generatedByAI && (
+                      <>
+                        <span>|</span>
+                        <span className="inline-flex items-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 px-2 py-0.5 text-[10px] text-white font-medium">
+                          <Wand2 className="mr-1 h-3 w-3" />
+                          AI Generated
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="secondary" asChild>
+                  <Link
+                    href={`/preview/course/${(apiCourse as any)?.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Eye className="mr-2 h-4 w-4" />
+                    Preview Course
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() =>
+                    openSheet("edit-course", {
+                      title: (apiCourse as any)?.title,
+                      description: (apiCourse as any)?.description || "",
+                      profileImage: (apiCourse as any)?.profileImage,
+                      language: (apiCourse as any)?.language,
+                    })
+                  }
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" asChild>
-              <Link
-                href={`/preview/course/${(apiCourse as any)?.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Eye className="mr-2 h-4 w-4" />
-                Preview Course
-              </Link>
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() =>
-                openSheet("edit-course", {
-                  title: (apiCourse as any)?.title,
-                  description: (apiCourse as any)?.description || "",
-                  profileImage: (apiCourse as any)?.profileImage,
-                  language: (apiCourse as any)?.language,
-                })
-              }
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
+            {(apiCourse as any)?.description && (
+              <CardDescription className="text-black leading-relaxed">
+                {(apiCourse as any)?.description}
+              </CardDescription>
+            )}
           </div>
         </CardHeader>
       </Card>
@@ -808,79 +1093,22 @@ export default function CourseDetailPage() {
             </div>
             <AccordionContent className="p-6 pt-0">
               {module.lessons.length > 0 ? (
-                <ul className="space-y-2">
-                  {module.lessons.map((lesson) => (
-                    <li
-                      key={lesson.id}
-                      className="flex items-center justify-between rounded-md p-3 hover:bg-muted/50"
-                    >
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-5 w-5 text-muted-foreground" />
-                        <Link href={`/editor/${lesson.id}`}>
-                          <span className="font-medium cursor-pointer">
-                            {lesson.title}
-                          </span>
-                        </Link>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditLesson(lesson.id)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              className="text-black focus:text-black focus:bg-black/10"
-                              onClick={() => handleCloneLesson(lesson.id)}
-                            >
-                              <Copy className="mr-2 h-4 w-4" /> Clone
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              className="text-black focus:text-black focus:bg-black/10"
-                              title="Coming soon"
-                              onClick={() =>
-                                handleSaveLessonAsTemplate(
-                                  lesson.id,
-                                  lesson.title
-                                )
-                              }
-                            >
-                              <Save className="mr-2 h-4 w-4" /> Save as Template
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                              onClick={() =>
-                                confirmDeleteLesson({
-                                  ...lesson,
-                                  moduleId: module.id,
-                                  blocks: [],
-                                } as Lesson)
-                              }
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <LessonSortableList
+                  lessons={module.lessons}
+                  module={module}
+                  onReorder={(newItems) => handleReorderLessons(newItems, module.id)}
+                  handleEditLesson={handleEditLesson}
+                  handleCloneLesson={handleCloneLesson}
+                  handleSaveLessonAsTemplate={handleSaveLessonAsTemplate}
+                  confirmDeleteLesson={confirmDeleteLesson}
+                />
               ) : (
                 <p className="text-muted-foreground text-center p-4">
                   No lessons in this module yet.
                 </p>
               )}
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="mt-4"
                 onClick={() => openSheet("add-lesson", { moduleId: module.id })}
@@ -963,11 +1191,10 @@ export default function CourseDetailPage() {
                   <span className="required">Title</span>
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
-                    className={`float-right text-sm ${
-                      newItemTitle.length > MAX_TITLE_LENGTH
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                      }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
                   </span>
@@ -990,11 +1217,10 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${
-                      newItemDescription.length > 2000
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}
+                    className={`float-right text-sm ${newItemDescription.length > 2000
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                      }`}
                   >
                     {newItemDescription.length} / 2000
                   </span>
@@ -1012,7 +1238,7 @@ export default function CourseDetailPage() {
             {sheetState.type === "edit-course" && (
               <div className="space-y-4">
                 <Label>Course Image</Label>
-                <div className="flex items-center gap-4">
+                <div className="flex gap-4">
                   <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                     {newItemProfileImage ? (
                       <Image
@@ -1030,22 +1256,17 @@ export default function CourseDetailPage() {
                       <ImageIcon className="w-8 h-8 text-muted-foreground" />
                     )}
                   </div>
-                  <Tabs defaultValue="upload" className="w-[calc(100%-7rem)]">
+                  <Tabs
+                    value={activeTab}
+                    onValueChange={setActiveTab}
+                    className="w-[calc(100%-7rem)]"
+                  >
                     <TabsList className="grid w-full grid-cols-2">
                       <TooltipProvider>
                         <TabsTrigger value="upload">Library</TabsTrigger>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="cursor-not-allowed w-full block">
-                              <TabsTrigger disabled value="generate">
-                                Generate (Coming soon)
-                              </TabsTrigger>
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Coming soon</p>
-                          </TooltipContent>
-                        </Tooltip>
+                        <TabsTrigger value="generate">
+                          Generate Image
+                        </TabsTrigger>
                       </TooltipProvider>
                     </TabsList>
                     <TabsContent value="upload" className="pt-2">
@@ -1060,44 +1281,75 @@ export default function CourseDetailPage() {
                       </Button>
                     </TabsContent>
                     <TabsContent value="generate" className="pt-2 space-y-2">
-                      <Input
-                        value={aiImagePrompt}
-                        onChange={(e) => setAiImagePrompt(e.target.value)}
-                        placeholder="e.g., a simple logo for a marketing course"
-                        disabled
-                      />
+                      <div className="flex gap-2">
+                        <Input
+                          value={aiImagePrompt}
+                          onChange={(e) => setAiImagePrompt(e.target.value)}
+                          placeholder="e.g., a simple logo for a marketing course"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Dimension</Label>
+                        <Select
+                          value={aiImageSize}
+                          onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select size" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="256x256">256x256</SelectItem>
+                            <SelectItem value="512x512">512x512</SelectItem>
+                            <SelectItem value="1024x1024">1024x1024</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                       <Button
                         type="button"
-                        // onClick={handleGenerateCourseImage}
-                        disabled
+                        onClick={handleGenerateCourseImage}
+                        disabled={isGenerating || !aiImagePrompt.trim()}
                         className="w-full"
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
-                        {isGenerating ? "Generating..." : "Generate with AI"}
+                        {isGenerating
+                          ? "Generating..."
+                          : generatedImages?.length > 0
+                            ? "Regenerate with AI"
+                            : "Generate with AI"}
                       </Button>
-                      <TooltipProvider>
-                        <Tooltip delayDuration={300}>
-                          <TooltipTrigger asChild>
-                            {/* The span wrapper is required to capture hover events over the disabled button */}
-                            <span className="cursor-not-allowed w-full block">
-                              <Button
-                                type="button"
-                                // onClick={handleGenerateCourseImage}
-                                disabled // Keep disabled for styling and click prevention
-                                className="w-full"
+
+                      {/* Generated Images Grid */}
+                      {activeTab === "generate" &&
+                        generatedImages.length > 0 && (
+                          <div className="grid grid-cols-2 gap-2 mt-2">
+                            {generatedImages.map((url, idx) => (
+                              <div
+                                key={idx}
+                                className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 ${selectedAiImage === url
+                                  ? "border-primary ring-2 ring-primary ring-offset-2"
+                                  : "border-transparent hover:border-muted-foreground/50"
+                                  }`}
+                                onClick={() => {
+                                  setSelectedAiImage(url);
+                                  setNewItemProfileImage(url);
+                                }}
                               >
-                                <Sparkles className="mr-2 h-4 w-4" />
-                                {isGenerating
-                                  ? "Generating..."
-                                  : "Generate with AI"}
-                              </Button>
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Coming soon</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                                <Image
+                                  src={url}
+                                  alt={`Generated ${idx}`}
+                                  fill
+                                  className="object-cover"
+                                  unoptimized
+                                />
+                                {selectedAiImage === url && (
+                                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                     </TabsContent>
                   </Tabs>
                 </div>
@@ -1146,11 +1398,10 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       {/* Add Lesson (Scratch) Title Counter */}
                       <span
-                        className={`float-right text-sm ${
-                          newItemTitle.length > MAX_TITLE_LENGTH
-                            ? "text-destructive"
-                            : "text-muted-foreground"
-                        }`}
+                        className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                          }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}
                       </span>
@@ -1263,12 +1514,12 @@ export default function CourseDetailPage() {
                 {isGenerating
                   ? "Generating..."
                   : isSubmitting
-                  ? "Saving..."
-                  : sheetState.type?.startsWith("add")
-                  ? sheetState.type === "add-lesson"
-                    ? "Add Lesson"
-                    : "Add"
-                  : "Save Changes"}
+                    ? "Saving..."
+                    : sheetState.type?.startsWith("add")
+                      ? sheetState.type === "add-lesson"
+                        ? "Add Lesson"
+                        : "Add"
+                      : "Save Changes"}
               </Button>
             </div>
           </form>

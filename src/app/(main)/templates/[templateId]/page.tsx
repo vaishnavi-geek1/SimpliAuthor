@@ -66,8 +66,6 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { generateLessonFromDocument } from "@/ai/flows/generate-lesson-from-document";
-import { generateImage } from "@/ai/flows/generate-image";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select,
@@ -85,8 +83,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCookie } from "@/hooks/use-cookie";
 import {
-  useTemplateModulesByTemplate ,
-  useCreateTemplateModule ,
+  useTemplateModulesByTemplate,
+  useCreateTemplateModule,
   useUpdateTemplateModule,
   useDeleteTemplateModule,
 } from "@/hooks/use-template-modules";
@@ -113,7 +111,7 @@ const MAX_TITLE_LENGTH = 255;
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
-type SheetType =  | "add-module" | "edit-module" | "add-lesson";
+type SheetType = | "add-module" | "edit-module" | "add-lesson";
 
 type LessonCreationMode = "scratch" | "generate" | "template";
 
@@ -563,7 +561,6 @@ export default function CourseDetailPage() {
   const languageDisplayName = getLanguageDisplayName(
     (apiTemplate as any)?.language
   );
-  // const API_BASE_URL = 'https://simplicourseapi.ourdemoapps.com';
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
   return (
@@ -580,7 +577,7 @@ export default function CourseDetailPage() {
       <Card className="mb-8">
         <CardHeader className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between">
           <div className="flex flex-wrap pb-3 lg:flex-nowrap xl:flex-nowrap items-start gap-4">
-          <div>
+            <div>
               <CardTitle className="text-3xl">
                 {(apiTemplate as any)?.name}
               </CardTitle>
@@ -596,14 +593,14 @@ export default function CourseDetailPage() {
               </CardDescription>
             </div>
           </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" asChild>
-                <Link href={`/templates/preview/course/${(apiTemplate as any)?.id}`} target="_blank" rel="noopener noreferrer">
-                  <Eye className="mr-2 h-4 w-4" />
-                  Preview Template
-                </Link>
-              </Button>
-            </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <Link href={`/templates/preview/course/${(apiTemplate as any)?.id}`} target="_blank" rel="noopener noreferrer">
+                <Eye className="mr-2 h-4 w-4" />
+                Preview Template
+              </Link>
+            </Button>
+          </div>
         </CardHeader>
       </Card>
 
@@ -716,7 +713,7 @@ export default function CourseDetailPage() {
                 </p>
               )}
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="mt-4"
                 onClick={() => openSheet("add-lesson", { moduleId: module.id })}
@@ -800,8 +797,8 @@ export default function CourseDetailPage() {
                   {/* Edit Course / Add Module / Edit Module Title Counter */}
                   <span
                     className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
-                        ? "text-destructive"
-                        : "text-muted-foreground"
+                      ? "text-destructive"
+                      : "text-muted-foreground"
                       }`}
                   >
                     {newItemTitle.length} / {MAX_TITLE_LENGTH}
@@ -851,8 +848,8 @@ export default function CourseDetailPage() {
                       Lesson Title <span className="text-destructive">*</span>
                       <span
                         className={`float-right text-sm ${newItemTitle.length > MAX_TITLE_LENGTH
-                            ? "text-destructive"
-                            : "text-muted-foreground"
+                          ? "text-destructive"
+                          : "text-muted-foreground"
                           }`}
                       >
                         {newItemTitle.length} / {MAX_TITLE_LENGTH}

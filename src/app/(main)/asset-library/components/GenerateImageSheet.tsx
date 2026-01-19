@@ -1,0 +1,247 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { Wand2, Save, Loader2, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
+import { Asset } from '../types';
+import { generateImage, saveAiGeneratedImage } from '@/store/feature/api/files';
+import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
+import generateImageMetadata from '@/components/blocks/generateImageMetaData';
+
+interface GenerateImageSheetProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSave: (asset: Asset) => void;
+}
+
+export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImageSheetProps) => {
+    const [prompt, setPrompt] = useState('');
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
+    const { toast } = useToast();
+
+    const handleGenerate = async () => {
+        if (!prompt.trim()) return;
+
+        setIsGenerating(true);
+        setGeneratedImages([]);
+        setSelectedImage(null);
+
+        try {
+            const urls = await generateImage({
+                prompt,
+                n: 2,
+                size: imageSize
+            });
+
+            setGeneratedImages(urls);
+            if (urls.length > 0) {
+                setSelectedImage(urls[0]);
+            }
+            toast({ title: 'Success', description: 'Images generated successfully!' });
+        } catch (error) {
+            let errorMessage = 'Failed to generate images. Please try again.';
+
+            if (error instanceof Error) {
+                try {
+                    const errorData = JSON.parse(error.message);
+                    errorMessage = errorData.message || error.message;
+
+                    if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
+                        const details = errorData.errors.map((e: any) => e.error).join(', ');
+                        errorMessage = `${errorMessage}: ${details}`;
+                    }
+                } catch {
+                    errorMessage = error.message;
+                }
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Generation Failed',
+                description: errorMessage,
+            });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const handleSaveToLibrary = async () => {
+        if (!selectedImage) return;
+
+        setIsSaving(true);
+        const metadata = await generateImageMetadata(prompt);
+        try {
+            const uploadedFile = await saveAiGeneratedImage(selectedImage, prompt, {
+                altText: metadata.altText,
+                description: metadata.description,
+                tag: metadata.tags,
+            });
+
+            let fullUrl = uploadedFile.fileUrl || selectedImage;
+            if (uploadedFile.fileUrl && uploadedFile.fileUrl.startsWith('/api/')) {
+                const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+                fullUrl = `${baseUrl}${uploadedFile.fileUrl}`;
+            }
+
+            const newAsset: Asset = {
+                id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
+                name: uploadedFile.originalFilename || `AI Generated - ${new Date().getTime()}.png`,
+                description: prompt,
+                alt: prompt,
+                type: uploadedFile.contentType || 'image/png',
+                source: 'ai',
+                size: uploadedFile.fileSize || 0,
+                uploadedBy: 'AI Generator',
+                uploadedAt: new Date(),
+                url: fullUrl,
+                duration: null,
+                dimensions: null,
+                tags: ['ai-generated'],
+                isAiGenerated: true,
+                promptText: prompt,
+                exif: null,
+            };
+
+            onSave(newAsset);
+            handleClose();
+            toast({ title: 'Saved', description: 'Image saved to library.' });
+        } catch (error) {
+            console.error('Save failed:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Save Failed',
+                description: 'Failed to save image to library.'
+            });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleClose = () => {
+        setPrompt('');
+        setGeneratedImages([]);
+        setSelectedImage(null);
+        setIsGenerating(false);
+        setIsSaving(false);
+        onOpenChange(false);
+    };
+
+    return (
+        <Sheet open={open} onOpenChange={handleClose}>
+            <SheetContent className="sm:max-w-xl flex flex-col h-full w-full sm:w-[600px]">
+                <SheetHeader>
+                    <SheetTitle>Generate Image with AI</SheetTitle>
+                    <SheetDescription>
+                        Describe the image you want to create. The more detailed your prompt, the better the result.
+                    </SheetDescription>
+                </SheetHeader>
+
+                <div className="flex-1 py-6 space-y-6 overflow-y-auto">
+                    <div className="space-y-2">
+                        <Label htmlFor="prompt">Prompt</Label>
+                        <Textarea
+                            id="prompt"
+                            placeholder="e.g., A photorealistic cat wearing a wizard hat"
+                            value={prompt}
+                            onChange={(e) => setPrompt(e.target.value)}
+                            className="h-24 resize-none"
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label>Dimension</Label>
+                        <Select
+                            value={imageSize}
+                            onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setImageSize(val)}
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select size" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="256x256">256x256</SelectItem>
+                                <SelectItem value="512x512">512x512</SelectItem>
+                                <SelectItem value="1024x1024">1024x1024</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Button
+                        onClick={handleGenerate}
+                        disabled={!prompt.trim() || isGenerating}
+                        className="w-full"
+                    >
+                        {isGenerating ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...
+                            </>
+                        ) : (
+                            <>
+                                <Wand2 className="mr-2 h-4 w-4" />{generatedImages?.length > 0 ? "Regenerate" : "Generate"} Image
+                            </>
+                        )}
+                    </Button>
+
+                    <div className="space-y-2">
+                        <Label>Preview</Label>
+                        {generatedImages.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-2 p-1">
+                                {generatedImages.map((imgUrl, index) => (
+                                    <div
+                                        key={index}
+                                        className={cn(
+                                            "relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all",
+                                            selectedImage === imgUrl ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent hover:border-muted-foreground/50"
+                                        )}
+                                        onClick={() => setSelectedImage(imgUrl)}
+                                    >
+                                        <Image
+                                            src={imgUrl}
+                                            alt={`Generated ${index + 1}`}
+                                            fill
+                                            className="object-cover"
+                                            unoptimized
+                                        />
+                                        {selectedImage === imgUrl && (
+                                            <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
+                                                <CheckCircle2 className="h-4 w-4" />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="h-64 w-full rounded-md border bg-muted flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
+                                <ImageIcon className="h-10 w-10 mb-2 opacity-50" />
+                                <p className="text-sm">Generated images will appear here</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <SheetFooter className="mt-auto pt-4 border-t">
+                    <Button variant="outline" onClick={handleClose} disabled={isSaving}>Cancel</Button>
+                    <Button onClick={handleSaveToLibrary} disabled={!selectedImage || isSaving}>
+                        {isSaving ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+                            </>
+                        ) : (
+                            <>
+                                <Save className="mr-2 h-4 w-4" /> Save to Library
+                            </>
+                        )}
+                    </Button>
+                </SheetFooter>
+            </SheetContent>
+        </Sheet>
+    );
+};

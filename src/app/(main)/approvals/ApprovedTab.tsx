@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckSquare } from "lucide-react";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO, format } from "date-fns";
 import { useApprovedSubscriptionRequests } from "@/hooks/use-subscriptions";
 
 type Item = {
@@ -40,6 +40,11 @@ export default function ApprovedTab() {
     );
   }
 
+  const formatPlanName = (name: string | undefined) => {
+    if (!name) return "";
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  };
+
   const renderTable = () => {
     if (!items.length) {
       return (
@@ -58,7 +63,7 @@ export default function ApprovedTab() {
             <TableHead>Client</TableHead>
             <TableHead>Current Plan</TableHead>
             <TableHead>Approved Plan</TableHead>
-            <TableHead>Date</TableHead>
+            <TableHead>Approved Date</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -66,10 +71,10 @@ export default function ApprovedTab() {
           {items.map((item) => (
             <TableRow key={`${item.id}-${item.approvedAt}`}>
               <TableCell className="font-medium">{item.workspaceName}</TableCell>
-              <TableCell><Badge variant="outline">{item.currentWorkspaceType || '—'}</Badge></TableCell>
-              <TableCell><Badge variant="secondary">{item.requestedWorkspaceType}</Badge></TableCell>
-              <TableCell>{item.approvedAt ? formatDistanceToNow(parseISO(item.approvedAt), { addSuffix: true }) : '—'}</TableCell>
-              <TableCell><Badge variant="secondary">approved</Badge></TableCell>
+              <TableCell><Badge variant="outline">{formatPlanName(item.currentWorkspaceType) || '—'}</Badge></TableCell>
+              <TableCell><Badge variant="secondary">{formatPlanName(item.requestedWorkspaceType)}</Badge></TableCell>
+              <TableCell>{item.approvedAt ? format(parseISO(item.approvedAt), "MMMM d, yyyy") : '—'}</TableCell>
+              <TableCell><Badge variant="success">Approved</Badge></TableCell>
             </TableRow>
           ))}
         </TableBody>

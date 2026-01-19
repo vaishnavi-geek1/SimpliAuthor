@@ -31,7 +31,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Loader2 } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   useAdminClient,
@@ -84,12 +84,12 @@ const clientSchema = z.object({
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),
-    phone: phoneSchema.optional(),
+    phone: z.string().min(1, "Phone Number is required"),
   }),
   secondaryContact: z.object({
     name: z.string().trim().optional(),
     email: z.string().trim().optional(),
-    phone: phoneSchema.optional(),
+    phone: z.string().optional(),
   }),
 });
 
@@ -436,12 +436,16 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     <FormItem>
                       <FormLabel className="required">Email Address</FormLabel>
                       <FormControl>
-                        <Input
-                          {...field}
-                          id="primary-contact-email"
-                          type="email"
-                          placeholder="jane.doe@acme.com"
-                        />
+                        <div className="relative">
+                          <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            id="primary-contact-email"
+                            type="email"
+                            placeholder="jane.doe@acme.com"
+                            className="pl-9"
+                          />
+                        </div>
                       </FormControl>
                       <FormMessage className="errorMsg" />
                     </FormItem>
@@ -452,7 +456,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                   name="primaryContact.phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number (Optional)</FormLabel>
+                      <FormLabel className="required">Phone Number</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -494,12 +498,16 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     <FormItem>
                       <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Input
-                          {...field}
-                          id="secondary-contact-email"
-                          type="email"
-                          placeholder="john.smith@acme.com"
-                        />
+                        <div className="relative">
+                          <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            {...field}
+                            id="secondary-contact-email"
+                            type="email"
+                            placeholder="john.smith@acme.com"
+                            className="pl-9"
+                          />
+                        </div>
                       </FormControl>
                       <FormMessage className="errorMsg" />
                     </FormItem>
@@ -532,17 +540,17 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                 >
                   Cancel
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={createClient.isPending || updateClient.isPending}
                 >
                   {(createClient.isPending || updateClient.isPending) ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {mode === "add" ? "Creating..." : "Saving..."}
-                  </>
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {mode === "add" ? "Creating..." : "Saving..."}
+                    </>
                   ) : (
-                  mode === "add" ? "Create Client" : "Save Changes"
+                    mode === "add" ? "Create Client" : "Save Changes"
                   )}
                 </Button>
               </SheetFooter>

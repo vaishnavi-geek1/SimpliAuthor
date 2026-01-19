@@ -24,6 +24,8 @@ import {
   GalleryHorizontal,
   ChevronsUpDown,
   ChevronsDownUp,
+  ChevronsDownUp as ChevronsDownUpIcon,
+  Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -58,6 +60,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "video-text-right": PictureInPicture,
   "text-video-left": PictureInPicture2,
   quiz: HelpCircle,
+  "quiz-true-false": HelpCircle,
+  "quiz-single-choice": HelpCircle,
+  "quiz-multiple-choice": HelpCircle,
+  "quiz-fill-in-the-blanks": HelpCircle,
   summary: FileText,
 };
 
@@ -111,16 +117,16 @@ export default function SortableBlockItem({
           isDragging && "opacity-50"
         )}
       >
-        {block.type !== "title" && (
-          <div
-            {...attributes}
-            {...listeners}
-            className="touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground cursor-grab"
-          >
-            <GripVertical className="h-5 w-5" />
-          </div>
-        )}
-        {block.type === "title" && <div className="w-7"></div>}
+        <div
+          {...attributes}
+          {...listeners}
+          className={cn(
+            "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground",
+            block.type === "title" ? "invisible w-0" : "cursor-grab w-7"
+          )}
+        >
+          {block.type !== "title" && <GripVertical className="h-5 w-5" />}
+        </div>
 
         <div className="flex-1">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
@@ -167,19 +173,32 @@ export default function SortableBlockItem({
           </div>
         </div>
 
-        {block.type !== "title" && (
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/block:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+            className="h-6 w-6 text-muted-foreground"
             onClick={(e) => {
               e.stopPropagation();
-              onRemoveBlock(block.id);
+              onSelectBlock(block.id);
             }}
           >
-            <Trash2 className="h-4 w-4" />
+            <Pencil className="h-4 w-4" />
           </Button>
-        )}
+          {block.type !== "title" && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemoveBlock(block.id);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
       <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
         <AddBlockMenu

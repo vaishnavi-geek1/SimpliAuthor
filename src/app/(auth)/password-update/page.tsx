@@ -225,7 +225,7 @@ import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/course-forge/header";
 import { AppFooter } from "@/components/course-forge/footer";
 import { useResetPassword } from "@/hooks/use-reset-password";
-import { Eye, EyeIcon, EyeOff, EyeOffIcon } from "lucide-react";
+import { Eye, EyeIcon, EyeOff, EyeOffIcon, Lock } from "lucide-react";
 
 const Schema = z
   .object({
@@ -359,30 +359,32 @@ function PasswordUpdateForm() {
                         <span className="text-red-500">*</span>
                       </FormLabel>
                       <FormControl>
-                         <div className="flex items-center space-x-2">
-                            <Input
+                        <div className="relative">
+                          <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
+                          <Input
                             {...field}
                             type={showNewPassword ? "text" : "password"}
                             placeholder="Enter New Password"
                             maxLength={255}
+                            className="pl-9 pr-10"
                           />
-                            <button
-                              type="button"
-                             onClick={() => setShowNewPassword((prev) => !prev)}
-                              className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-                              aria-label={
-                                showConfirmPassword
-                                  ? "Hide confirmation password"
-                                  : "Show confirmation password"
-                              }
-                            >
-                              {showNewPassword ? (
-                                <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                              ) : (
-                                <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
-                              )}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowNewPassword((prev) => !prev)}
+                            className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                            aria-label={
+                              showConfirmPassword
+                                ? "Hide confirmation password"
+                                : "Show confirmation password"
+                            }
+                          >
+                            {showNewPassword ? (
+                              <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                            ) : (
+                              <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                            )}
+                          </button>
+                        </div>
                         {/* <div className="relative">
                           <Input
                             {...field}
@@ -416,21 +418,23 @@ function PasswordUpdateForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                          Reenter New Password{" "}
+                          Confirm New Password{" "}
                           <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
-                          <div className="flex items-center space-x-2">
+                          <div className="relative">
+                            <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
                             <Input
                               {...field}
                               type={showConfirmPassword ? "text" : "password"}
-                              placeholder="Reenter New Password"
+                              placeholder="Confirm New Password"
                               maxLength={255}
+                              className="pl-9 pr-10"
                             />
                             <button
                               type="button"
                               onClick={() => setShowConfirmPassword((v) => !v)}
-                              className="p-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+                              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
                               aria-label={
                                 showConfirmPassword
                                   ? "Hide confirmation password"
@@ -547,7 +551,7 @@ function PasswordUpdateForm() {
             </div>
 
             <div className="pt-2 flex justify-end">
-              <Button type="submit" disabled={resetPassword.isPending}>
+              <Button variant={"secondary"} type="submit" disabled={resetPassword.isPending}>
                 {resetPassword.isPending ? "Updating…" : "Update Password"}
               </Button>
             </div>

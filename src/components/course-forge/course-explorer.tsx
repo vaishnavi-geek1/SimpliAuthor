@@ -26,6 +26,7 @@ import {
   Tags,
   CheckSquare,
   CreditCard,
+  Wand2,
 } from "lucide-react";
 import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
@@ -101,7 +102,7 @@ export function CourseExplorer() {
     <>
       {!isFreeUser && !isCollapsedDesktop && (
         <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-          Author
+          Course Studio
         </h3>
       )}
       {isPresent("scorm-generator") &&
@@ -110,11 +111,14 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/scorm-creator")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="SCORM Creator"
             >
               <FileArchive className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">SCORM Creator</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">SCORM Creator</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -122,9 +126,8 @@ export function CourseExplorer() {
             variant={getVariant("/scorm-creator")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="SCORM Creator (Coming soon)"
           >
@@ -145,7 +148,8 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/courses")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Courses"
             >
               <Book className="h-5 w-5" />
@@ -157,9 +161,8 @@ export function CourseExplorer() {
             variant={getVariant("/courses")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="Courses (Coming soon)"
           >
@@ -174,19 +177,69 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("course-templates") &&
-        // (isVisible("course-templates") ? (
+      {isPresent("ai-course-generator") &&
+        (isVisible("ai-course-generator") ? (
+          <Link href="/generate-course-ai" title="AI Course Generator">
+            <Button
+              variant={getVariant("/generate-course-ai")}
+              size="sm"
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+              title="AI Course Generator"
+            >
+              <Wand2 className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">AI Course Generator</span>}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/generate-course-ai")}
+            size="sm"
+            // className="w-full justify-center"
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="AI Course Generator (Coming soon)"
+          >
+            <Wand2 className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>AI Course Generator</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
+      {/* <Link href="/generate-course-ai">
+        <Button
+          variant={getVariant("/generate-course-ai")}
+          size="sm"
+          className="w-full justify-start"
+        >
+          <Wand2 className="mr-2 h-4 w-4" />
+          AI Course Generator
+        </Button>
+      </Link> */}
+      {
+        isPresent("course-templates") && (
+          // (isVisible("course-templates") ? (
           <Link href="/templates" title="Course Templates">
             <Button
               variant={getVariant("/templates")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Course Templates"
             >
               <Library className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Course Templates</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Course Templates</span>
+              )}
             </Button>
           </Link>
+        )
         // ) : (
         //   <Button
         //     variant={getVariant("/templates")}
@@ -208,31 +261,37 @@ export function CourseExplorer() {
         //       </span>
         //     )}
         //   </Button>
-        }
+      }
       {isPresent("lesson-templates") && (
         <Link href="/lesson-templates" title="Lesson Templates">
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             title="Lesson Templates"
           >
             <FilePlus className="h-5 w-5" />
-            {!isCollapsedDesktop && <span className="ml-2">Lesson Templates</span>}
+            {!isCollapsedDesktop && (
+              <span className="ml-2">Lesson Templates</span>
+            )}
           </Button>
         </Link>
       )}
-       {isPresent("assets-library") &&
+      {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Link href="/asset-library" title="Asset Library">
             <Button
               variant={getVariant("/asset-library")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Asset Library"
             >
               <Folder className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Asset Library</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Asset Library</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -240,9 +299,8 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/asset-library")}
               size="sm"
-              className={`w-full ${
-                isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Asset Library"
             >
               <Folder className="h-5 w-5" />
@@ -261,7 +319,7 @@ export function CourseExplorer() {
     <>
       {!isFreeUser && !isCollapsedDesktop && (
         <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-          Admin
+          Administration
         </h3>
       )}
       {isPresent("dashboard") &&
@@ -270,7 +328,8 @@ export function CourseExplorer() {
             <Button
               variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Dashboard"
             >
               <LayoutDashboard className="h-5 w-5" />
@@ -282,9 +341,8 @@ export function CourseExplorer() {
             variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="Dashboard (Coming soon)"
           >
@@ -305,11 +363,14 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/user-management")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="User Management"
             >
               <Users className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">User Management</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">User Management</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -317,9 +378,8 @@ export function CourseExplorer() {
             variant={getVariant("/user-management")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="User Management (Coming soon)"
           >
@@ -340,11 +400,14 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/organization-details")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Organization Details"
             >
               <Building className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Organization Details</span>}
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Organization Details</span>
+              )}
             </Button>
           </Link>
         ) : (
@@ -352,9 +415,8 @@ export function CourseExplorer() {
             variant={getVariant("/organization-details")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="Organization Details (Coming soon)"
           >
@@ -375,7 +437,8 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/billings")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Billing"
             >
               <CreditCard className="h-5 w-5" />
@@ -387,9 +450,8 @@ export function CourseExplorer() {
             variant={getVariant("/billings")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="Billing (Coming soon)"
           >
@@ -410,7 +472,8 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/branding")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"}`}
+              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
               title="Branding"
             >
               <Palette className="h-5 w-5" />
@@ -422,9 +485,8 @@ export function CourseExplorer() {
             variant={getVariant("/branding")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
             disabled
             title="Branding (Coming soon)"
           >
@@ -658,9 +720,9 @@ export function CourseExplorer() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        // onClick={() =>
-                        //   handleCourseStatusChange(course, "active")
-                        // }
+                      // onClick={() =>
+                      //   handleCourseStatusChange(course, "active")
+                      // }
                       >
                         <ArchiveRestore className="h-4 w-4" />
                       </Button>
@@ -705,11 +767,11 @@ export function CourseExplorer() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
-              // onClick={() =>
-              //   itemToDelete &&
-              //   itemToDelete.type === "course" &&
-              //   handleDeleteCourse(itemToDelete.id)
-              // }
+            // onClick={() =>
+            //   itemToDelete &&
+            //   itemToDelete.type === "course" &&
+            //   handleDeleteCourse(itemToDelete.id)
+            // }
             >
               Delete Forever
             </AlertDialogAction>

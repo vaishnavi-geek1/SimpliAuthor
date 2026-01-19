@@ -45,7 +45,7 @@ export default function CoursePreviewPage() {
             settemplateInfo(null);
             return;
         }
-        
+
         const template: Template = { id: templateData.template.id, name: String((templateData.template as any).name || ''), description: String((templateData.template as any).description || '') } as any;
         const modules: TemplateModule[] = (templateData.modules || []).map((m: any) => ({
             id: String(m.id),
@@ -168,10 +168,10 @@ export default function CoursePreviewPage() {
                     : [],
             }))
         }));
-        
+
         setLoading(false);
         settemplateInfo({ template, modules });
-        
+
         // Hydrate media previews in separate async block after setting initial state
         // (async () => {
         //     try {
@@ -365,7 +365,7 @@ export default function CoursePreviewPage() {
 
     if (loading) {
         return (
-            <div className="max-w-4xl mx-auto p-8 space-y-8">
+            <div className="p-8 space-y-8">
                 <Skeleton className="h-12 w-2/3" />
                 <Skeleton className="h-8 w-1/3 mt-8" />
                 <Skeleton className="h-10 w-3/4" />
@@ -398,7 +398,7 @@ export default function CoursePreviewPage() {
     return (
         <div className="bg-background min-h-screen">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="flex-1 container mx-auto p-4 flex items-center">
+                <div className="flex-1 p-4 flex items-center">
                     <nav className="text-sm text-muted-foreground flex items-center gap-2">
                         <Link href={`/templates/${templateInfo.template.id}`} className="hover:underline text-foreground">Template</Link>
                         <span>›</span>
@@ -413,7 +413,7 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="container mx-auto p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/templates/${templateInfo.template.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -469,7 +469,7 @@ export default function CoursePreviewPage() {
                     </TooltipProvider> */}
                 </div>
             </header>
-            <div className="container px-4 mx-auto flex gap-8">
+            <div className="px-4 flex gap-8">
                 <aside className="hidden md:block w-80 py-8 print:hidden">
                     <div className="sticky top-24 space-y-4">
                         <div className='px-2'>
@@ -571,10 +571,10 @@ export default function CoursePreviewPage() {
                         return (
                             <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
                                 <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
-                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
+                                    <Button variant={"outline"} onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
                                         Previous Lesson
                                     </Button>
-                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
+                                    <Button variant={"secondary"} onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
                                         {next ? 'Next Lesson' : 'Course Complete!'}
                                     </Button>
                                 </div>

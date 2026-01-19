@@ -32,6 +32,7 @@ import {
   Database,
   Trash2,
   AlertTriangle,
+  Eye,
 } from "lucide-react";
 import { format } from "date-fns";
 import {
@@ -238,14 +239,12 @@ export default function VideosPage() {
     const d = details.data;
     const createdBy = d.createdByUser
       ? [d.createdByUser.firstName, d.createdByUser.lastName]
-          .filter(Boolean)
-          .join(" ") || d.createdByUser.email
+        .filter(Boolean)
+        .join(" ") || d.createdByUser.email
       : asset.uploadedBy;
     let url = d.fileUrl || asset.url;
     if (url && url.startsWith("/")) {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_API_BASE_URL ||
-        "https://simplicourseapi.ourdemoapps.com";
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
       url = `${baseUrl}${url}`;
     }
     return {
@@ -279,6 +278,7 @@ export default function VideosPage() {
   const handleSaveAsset = async (updatedAsset: Asset) => {
     try {
       await updateFileMutation.mutateAsync({
+        filename: updatedAsset.name,
         fileId: updatedAsset.id,
         altText: updatedAsset.alt || undefined,
         description: updatedAsset.description || undefined,
@@ -365,7 +365,7 @@ export default function VideosPage() {
         // ensure the request is kicked off
         try {
           video.load();
-        } catch {}
+        } catch { }
         disposers.push(() => {
           video.removeEventListener("loadedmetadata", onLoaded);
           video.removeEventListener("error", onError);
@@ -395,13 +395,13 @@ export default function VideosPage() {
               const dataUrl = canvas.toDataURL("image/jpeg");
               setThumbnailById((prev) => ({ ...prev, [a.id]: dataUrl }));
             }
-          } catch {}
+          } catch { }
         };
         const onLoaded = () => {
           // Seek a tiny bit to ensure frame available
           try {
             video.currentTime = Math.min(0.1, (video.duration || 1) - 0.1);
-          } catch {}
+          } catch { }
         };
         const onSeeked = () => {
           capture();
@@ -420,7 +420,7 @@ export default function VideosPage() {
         video.addEventListener("error", onError);
         try {
           video.load();
-        } catch {}
+        } catch { }
         disposers.push(cleanup);
       }
     });
@@ -465,10 +465,11 @@ export default function VideosPage() {
             handleAssetClick(asset);
           }}
         >
+          <Eye className="mr-2 h-4 w-4" />
           View Details
         </DropdownMenuItem>
         <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
+          className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={(e) => {
             e.stopPropagation();
             setAssetToDelete(asset);
@@ -700,7 +701,7 @@ export default function VideosPage() {
 
                   <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                     <Button
-                      variant={view === "grid" ? "secondary" : "ghost"}
+                      variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
                       className="h-8 px-3"
@@ -708,7 +709,7 @@ export default function VideosPage() {
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant={view === "table" ? "secondary" : "ghost"}
+                      variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
                       className="h-8 px-3"
@@ -837,77 +838,77 @@ export default function VideosPage() {
                     <TableBody>
                       {infinite.isLoading || infinite.isFetching
                         ? Array.from({ length: 10 }).map((_, i) => (
-                            <TableRow key={`skel-${i}`}>
-                              <TableCell>
-                                <Skeleton className="w-10 sm:w-12 h-10 sm:h-12 rounded-md" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-28 sm:w-32 rounded" />
-                              </TableCell>
-                              <TableCell className="hidden sm:table-cell">
-                                <Skeleton className="h-4 w-16 rounded" />
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                <Skeleton className="h-4 w-24 rounded" />
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                <Skeleton className="h-4 w-24 rounded" />
-                              </TableCell>
-                              <TableCell>
-                                <Skeleton className="h-4 w-10 sm:w-12 rounded" />
-                              </TableCell>
-                            </TableRow>
-                          ))
-                        :  uploadedVideos.length === 0 && !infinite.hasNextPage ? (
-                            <TableRow>
-                                <TableCell colSpan={6}>
-                                    <div className="flex justify-center text-center text-muted-foreground py-8">
-                                        <p>No uploaded videos found matching your search.</p>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
+                          <TableRow key={`skel-${i}`}>
+                            <TableCell>
+                              <Skeleton className="w-10 sm:w-12 h-10 sm:h-12 rounded-md" />
+                            </TableCell>
+                            <TableCell>
+                              <Skeleton className="h-4 w-28 sm:w-32 rounded" />
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell">
+                              <Skeleton className="h-4 w-16 rounded" />
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <Skeleton className="h-4 w-24 rounded" />
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <Skeleton className="h-4 w-24 rounded" />
+                            </TableCell>
+                            <TableCell>
+                              <Skeleton className="h-4 w-10 sm:w-12 rounded" />
+                            </TableCell>
+                          </TableRow>
+                        ))
+                        : uploadedVideos.length === 0 && !infinite.hasNextPage ? (
+                          <TableRow>
+                            <TableCell colSpan={6}>
+                              <div className="flex justify-center text-center text-muted-foreground py-8">
+                                <p>No uploaded videos found matching your search.</p>
+                              </div>
+                            </TableCell>
+                          </TableRow>
                         ) : uploadedVideos.map(asset => (
-                            <TableRow
-                              key={asset.id}
-                              className="cursor-pointer hover:bg-muted/50 transition-colors"
-                              onClick={() => handleAssetClick(asset)}
+                          <TableRow
+                            key={asset.id}
+                            className="cursor-pointer hover:bg-muted/50 transition-colors"
+                            onClick={() => handleAssetClick(asset)}
+                          >
+                            <TableCell>
+                              <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-md overflow-hidden bg-slate-800">
+                                {thumbnailById[asset.id] ? (
+                                  <Image
+                                    src={thumbnailById[asset.id]}
+                                    alt={asset.name}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full flex items-center justify-center">
+                                    <Play className="h-5 w-5 text-white" />
+                                  </div>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell
+                              className="font-medium truncate max-w-[160px]"
+                              title={asset.name}
                             >
-                              <TableCell>
-                                <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-md overflow-hidden bg-slate-800">
-                                  {thumbnailById[asset.id] ? (
-                                    <Image
-                                      src={thumbnailById[asset.id]}
-                                      alt={asset.name}
-                                      fill
-                                      className="object-cover"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center">
-                                      <Play className="h-5 w-5 text-white" />
-                                    </div>
-                                  )}
-                                </div>
-                              </TableCell>
-                              <TableCell
-                                className="font-medium truncate max-w-[160px]"
-                                title={asset.name}
-                              >
-                                {asset.name}
-                              </TableCell>
-                              <TableCell className="hidden sm:table-cell">
-                                {renderDuration(asset)}
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                {format(asset.uploadedAt, "PP")}
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                {asset.uploadedBy}
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <AssetActions asset={asset} />
-                              </TableCell>
-                            </TableRow>
-                          ))}
+                              {asset.name}
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell">
+                              {renderDuration(asset)}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              {format(asset.uploadedAt, "PP")}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              {asset.uploadedBy}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <AssetActions asset={asset} />
+                            </TableCell>
+                          </TableRow>
+                        ))}
                     </TableBody>
                   </Table>
                 </div>
@@ -916,49 +917,49 @@ export default function VideosPage() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8 pb-8">
                 {infinite.isLoading || infinite.isFetching
                   ? Array.from({ length: 10 }).map((_, i) => (
-                      <div
-                        key={`skel-card-${i}`}
-                        className="flex flex-col items-center"
-                      >
-                        <Skeleton className="w-full aspect-video rounded-lg mb-2" />
-                        <Skeleton className="h-4 w-28 sm:w-32 rounded" />
-                      </div>
-                    ))
+                    <div
+                      key={`skel-card-${i}`}
+                      className="flex flex-col items-center"
+                    >
+                      <Skeleton className="w-full aspect-video rounded-lg mb-2" />
+                      <Skeleton className="h-4 w-28 sm:w-32 rounded" />
+                    </div>
+                  ))
                   : (uploadedVideos.length === 0 && !infinite.hasNextPage ? (
                     <div className="col-span-full text-center text-muted-foreground py-8">
-                        <p>No uploaded videos found matching your search.</p>
+                      <p>No uploaded videos found matching your search.</p>
                     </div>
-                ) : uploadedVideos.map(asset => (
-                      <div
-                        key={asset.id}
-                        className="group cursor-pointer"
-                        onClick={() => handleAssetClick(asset)}
-                      >
-                        <div className="relative aspect-video rounded-lg overflow-hidden border bg-slate-800">
-                          {thumbnailById[asset.id] ? (
-                            <Image
-                              src={thumbnailById[asset.id]}
-                              alt={asset.name}
-                              fill
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <Play className="h-8 w-8 text-white" />
-                            </div>
-                          )}
-                          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <AssetActions asset={asset} />
+                  ) : uploadedVideos.map(asset => (
+                    <div
+                      key={asset.id}
+                      className="group cursor-pointer"
+                      onClick={() => handleAssetClick(asset)}
+                    >
+                      <div className="relative aspect-video rounded-lg overflow-hidden border bg-slate-800">
+                        {thumbnailById[asset.id] ? (
+                          <Image
+                            src={thumbnailById[asset.id]}
+                            alt={asset.name}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <Play className="h-8 w-8 text-white" />
                           </div>
+                        )}
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <AssetActions asset={asset} />
                         </div>
-                        <p
-                          className="text-xs sm:text-sm font-medium truncate mt-2 text-center sm:text-left"
-                          title={asset.name}
-                        >
-                          {asset.name}
-                        </p>
                       </div>
-                    )))}
+                      <p
+                        className="text-xs sm:text-sm font-medium truncate mt-2 text-center sm:text-left"
+                        title={asset.name}
+                      >
+                        {asset.name}
+                      </p>
+                    </div>
+                  )))}
               </div>
             )}
 
@@ -996,7 +997,7 @@ export default function VideosPage() {
 
                   <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                     <Button
-                      variant={view === "grid" ? "secondary" : "ghost"}
+                      variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
                       className="h-8 px-3"
@@ -1004,7 +1005,7 @@ export default function VideosPage() {
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant={view === "table" ? "secondary" : "ghost"}
+                      variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
                       className="h-8 px-3"

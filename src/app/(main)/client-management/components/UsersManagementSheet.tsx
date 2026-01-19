@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff, Info } from 'lucide-react';
+import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff, Info, Mail, Lock } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,9 +58,7 @@ const userFormSchema = z.object({
     firstName: z.string().min(1, 'First name is required').max(100, 'First name must be at most 100 characters.'),
     lastName: z.string().min(1, 'Last name is required').max(100, 'Last name must be at most 100 characters.'),
     email: z.string().min(1, 'Email is required').max(255, 'Email must be at most 255 characters.').email('Enter a valid email address.'),
-    phone: z.string()
-        .min(1, 'Phone number is required')
-        .regex(/^\d{10,15}$/,'Enter a valid phone number (10 digits).'),
+    phone: z.string().min(1, "Phone Number is required"),
     role: z.enum(['Author', 'Admin']),
     status: z.enum(['Active', 'Suspended']),
     isEdit: z.boolean(),
@@ -263,56 +261,59 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                         </div>
                     </div>
                 ) : (
-                <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
-                    <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="user-firstname" className="required">First Name</Label>
-                            <Input id="user-firstname" placeholder="First Name" {...form.register('firstName')} />
-                            {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{form.formState.errors.firstName.message as any}</p>}
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="user-lastname" className="required">Last Name</Label>
-                            <Input id="user-lastname" placeholder="Last Name" {...form.register('lastName')} />
-                            {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{form.formState.errors.lastName.message as any}</p>}
-                                </div>
+                    <form onSubmit={handleUserSheetSubmit} className="py-6 grid gap-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="user-firstname" className="required">First Name</Label>
+                                <Input id="user-firstname" placeholder="First Name" {...form.register('firstName')} />
+                                {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{form.formState.errors.firstName.message as any}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-email" className="required">Email</Label>
-                        <Input id="user-email" type="email" disabled={mode === 'edit'} placeholder="Email" {...form.register('email')} />
-                        {form.formState.errors.email && <p className="text-sm errorMsg mt-1">{form.formState.errors.email.message as any}</p>}
+                                <Label htmlFor="user-lastname" className="required">Last Name</Label>
+                                <Input id="user-lastname" placeholder="Last Name" {...form.register('lastName')} />
+                                {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{form.formState.errors.lastName.message as any}</p>}
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="user-email" className="required">Email</Label>
+                            <div className="relative">
+                                <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input id="user-email" type="email" disabled={mode === 'edit'} placeholder="Email" {...form.register('email')} className="pl-9" />
+                            </div>
+                            {form.formState.errors.email && <p className="text-sm errorMsg mt-1">{form.formState.errors.email.message as any}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="user-phone" className="required">Phone Number</Label>
+                            <Input id="user-phone" placeholder="Phone Number" {...form.register('phone')} />
+                            {form.formState.errors.phone && <p className="text-sm errorMsg mt-1">{form.formState.errors.phone.message as any}</p>}
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label>Role</Label>
+                                <Select value={form.watch('role')} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Author">Author</SelectItem>
+                                        <SelectItem value="Admin">Admin</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="user-phone" className="required">Phone Number</Label>
-                        <Input id="user-phone" placeholder="Phone Number" {...form.register('phone')} />
-                        {form.formState.errors.phone && <p className="text-sm errorMsg mt-1">{form.formState.errors.phone.message as any}</p>}
+                                <Label>Status</Label>
+                                <Select value={form.watch('status')} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
+                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Active">Active</SelectItem>
+                                        <SelectItem value="Suspended">Suspended</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label>Role</Label>
-                            <Select value={form.watch('role')} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
-                                        <SelectTrigger><SelectValue /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Author">Author</SelectItem>
-                                            <SelectItem value="Admin">Admin</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Status</Label>
-                            <Select value={form.watch('status')} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
-                                        <SelectTrigger><SelectValue /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Active">Active</SelectItem>
-                                            <SelectItem value="Suspended">Suspended</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
+                        </div>
 
-                            <Separator />
+                        <Separator />
 
-                            <div className="space-y-4">
-                                <h3 className="text-md font-medium flex items-center gap-2">
+                        <div className="space-y-4">
+                            <h3 className="text-md font-medium flex items-center gap-2">
                                 <KeyRound className='required' /> {mode === 'add' ? 'Set Password' : 'Reset Password'}
                                 <TooltipProvider>
                                     <Tooltip>
@@ -327,43 +328,44 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                     </Tooltip>
                                 </TooltipProvider>
                             </h3>
-                                <div className="space-y-2">
-                                    <Label htmlFor="user-password" className={mode === 'add' ? 'required' : undefined}>New Password</Label>
-                                    <div className="flex gap-2">
-                                        <Input id="user-password" type={showPassword ? 'text' : 'password'} maxLength={20} placeholder={mode === 'edit' ? 'Leave blank to keep current password' : 'Enter password'} {...form.register('password')} />
-                                        <Button type="button" variant="outline" size="icon" onClick={() => setShowPassword(p => !p)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                        </Button>
-                                    </div>
-                                    {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
-                                   {mode==="add" && (
-                                    <div className="mt-2 space-y-1">
-                                                {[
-                                                    { label: '8-20 characters', test: (v: string) => v.length >= 8 && v.length <= 20 },
-                                                    { label: 'At least one uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
-                                                    { label: 'At least one lowercase letter', test: (v: string) => /[a-z]/.test(v) },
-                                                    { label: 'At least one number', test: (v: string) => /\d/.test(v) },
-                                                    { label: 'At least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
-                                                ].map((rule) => {
-                                                    const val = form.watch('password') || '';
-                                                    const passed = rule.test(val);
-                                                    return (
-                                                        <div key={rule.label} className={cn('flex items-center gap-2 text-xs', passed ? 'text-green-600' : 'text-red-600')}>
-                                                            <span className={cn('inline-block w-3 h-3 rounded-full border', passed ? 'bg-green-500 border-green-600' : 'bg-red-500 border-red-600')}></span>
-                                                            <span>{rule.label}</span>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                   )} 
+                            <div className="space-y-2">
+                                <Label htmlFor="user-password" className={mode === 'add' ? 'required' : undefined}>New Password</Label>
+                                <div className="relative">
+                                    <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                    <Input id="user-password" type={showPassword ? 'text' : 'password'} maxLength={20} placeholder={mode === 'edit' ? 'Leave blank to keep current password' : 'Enter password'} {...form.register('password')} className="pl-9 pr-10" />
+                                    <button type="button" className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(p => !p)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
                                 </div>
+                                {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
+                                {mode === "add" && (
+                                    <div className="mt-2 space-y-1">
+                                        {[
+                                            { label: '8-20 characters', test: (v: string) => v.length >= 8 && v.length <= 20 },
+                                            { label: 'At least one uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
+                                            { label: 'At least one lowercase letter', test: (v: string) => /[a-z]/.test(v) },
+                                            { label: 'At least one number', test: (v: string) => /\d/.test(v) },
+                                            { label: 'At least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+                                        ].map((rule) => {
+                                            const val = form.watch('password') || '';
+                                            const passed = rule.test(val);
+                                            return (
+                                                <div key={rule.label} className={cn('flex items-center gap-2 text-xs', passed ? 'text-green-600' : 'text-red-600')}>
+                                                    <span className={cn('inline-block w-3 h-3 rounded-full border', passed ? 'bg-green-500 border-green-600' : 'bg-red-500 border-red-600')}></span>
+                                                    <span>{rule.label}</span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
+                        </div>
 
                         <div className="pt-6 flex gap-2 justify-end">
                             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
                             <Button type="submit">Save</Button>
                         </div>
-                </form>
+                    </form>
                 )}
 
                 <AlertDialog open={!!itemToDelete} onOpenChange={() => setItemToDelete(null)}>

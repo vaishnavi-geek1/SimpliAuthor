@@ -80,6 +80,7 @@ export default function ClientManagementPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPlan, setSelectedPlan] = useState('all');
 
+    const [availablePlans, setAvailablePlans] = useState<string[]>([]);
     // validation error states not needed on list page
 
     // client form handled inside ClientFormSheet
@@ -107,9 +108,9 @@ export default function ClientManagementPage() {
         const list = pages.flatMap(p => p.items || []) as any[];
         return list.map((c: any) => ({
             id: c.id || c.workspaceId || c.clientId,
-            name: c.name || c.clientName || 'Unknown',
-            status: (c.status || 'Active'),
-            billingPlan: (c.plan || c.subscription || 'Free'),
+            name: c.name || c.clientName || '-',
+            status: (c.status || '-'),
+            billingPlan: (c.billingPlan || c.subscription || '-'),
             subdomain: c.subdomain || c.domain || '',
             website: c.website || '',
             primaryContact: c.primaryContact || { name: '', email: '', phone: '' },
@@ -119,17 +120,24 @@ export default function ClientManagementPage() {
         }));
     }, [clientsInfinite.data]);
 
-    const { filteredClients, uniquePlans } = useMemo(() => {
-        const allPlans = new Set<string>();
-        clients.forEach(client => {
-            if (client.billingPlan) allPlans.add(client.billingPlan);
-        });
 
+    useEffect(() => {
+        if (clients.length > 0) {
+            setAvailablePlans(prev => {
+                const next = new Set(prev);
+                clients.forEach(c => {
+                    if (c.billingPlan && (c.billingPlan as string) !== '-') next.add(c.billingPlan);
+                });
+                return Array.from(next);
+            });
+        }
+    }, [clients]);
+
+    const { filteredClients } = useMemo(() => {
         const filtered = clients.filter(client => {
             const searchMatch =
                 searchQuery.trim() === '' ||
-                client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                (client.subdomain || '').toLowerCase().includes(searchQuery.toLowerCase());
+                client.name.toLowerCase().includes(searchQuery.toLowerCase())
 
             const planMatch = selectedPlan === 'all' || client.billingPlan === selectedPlan;
 
@@ -138,9 +146,7 @@ export default function ClientManagementPage() {
 
         return {
             filteredClients: filtered,
-            uniquePlans: Array.from(allPlans),
         }
-
     }, [clients, searchQuery, selectedPlan]);
 
     const openClientSheet = () => setClientSheetState({ open: true, mode: 'add' });
@@ -207,10 +213,10 @@ export default function ClientManagementPage() {
             </TableHeader>
             <TableBody>
                 {filteredClients.map(client => (
-                        <TableRow key={client.id}>
+                    <TableRow key={client.id}>
                         <TableCell className="font-medium cursor-pointer hover:underline" onClick={() => goToClient(client)}>{client.name}</TableCell>
                         <TableCell>
-                            <Badge variant={client.status === 'Active'as any ? 'secondary' : 'destructive'} className="capitalize">
+                            <Badge variant={client.status === 'Active' as any ? 'secondary' : 'destructive'} className="capitalize">
                                 {client.status}
                             </Badge>
                         </TableCell>
@@ -247,8 +253,8 @@ export default function ClientManagementPage() {
                         <TableHead>Status</TableHead>
                         <TableHead>Subscription Type</TableHead>
                         <TableHead>Users</TableHead>
-                        <TableHead>Courses</TableHead>
-                        <TableHead><span className="sr-only">Actions</span></TableHead>
+                        {/* <TableHead>Courses</TableHead>
+                        <TableHead><span className="sr-only">Actions</span></TableHead> */}
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -258,8 +264,8 @@ export default function ClientManagementPage() {
                             <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
                             <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                             <TableCell><Skeleton className="h-5 w-8" /></TableCell>
-                            <TableCell><Skeleton className="h-5 w-8" /></TableCell>
-                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                            {/* <TableCell><Skeleton className="h-5 w-8" /></TableCell>
+                            <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell> */}
                         </TableRow>
                     ))}
                 </TableBody>
@@ -277,7 +283,7 @@ export default function ClientManagementPage() {
                 <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
                     <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                         <Button
-                            variant={view === 'grid' ? 'secondary' : 'ghost'}
+                            variant={view === 'grid' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('grid')}
                             className="h-8 px-3"
@@ -285,7 +291,7 @@ export default function ClientManagementPage() {
                             <LayoutGrid />
                         </Button>
                         <Button
-                            variant={view === 'table' ? 'secondary' : 'ghost'}
+                            variant={view === 'table' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('table')}
                             className="h-8 px-3"
@@ -305,7 +311,7 @@ export default function ClientManagementPage() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search by name or subdomain..."
+                        placeholder="Search by name"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-10"
@@ -317,7 +323,7 @@ export default function ClientManagementPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">All Plans</SelectItem>
-                        {uniquePlans.map(plan => (
+                        {availablePlans.map(plan => (
                             <SelectItem key={plan} value={plan} className="capitalize">{plan}</SelectItem>
                         ))}
                     </SelectContent>
@@ -343,7 +349,7 @@ export default function ClientManagementPage() {
             ) : (
                 <>
                     {view === 'grid' ? renderGrid() : renderTable()}
-                    
+
                     {clientsInfinite.hasNextPage && (
                         <div className="flex justify-center mt-8">
                             <Button

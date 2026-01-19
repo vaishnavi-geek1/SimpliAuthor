@@ -1,6 +1,6 @@
- 'use client';
+'use client';
 import { useState } from 'react';
-import { z } from 'zod'; 
+import { z } from 'zod';
 import './ForgotPassword.css';
 import Image from "next/image";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
@@ -12,6 +12,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useForgotPassword } from '@/hooks/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Mail } from 'lucide-react';
 
 
 
@@ -23,11 +25,11 @@ const EmailSchema = z.object({
 type FormData = z.infer<typeof EmailSchema>;
 
 const ForgotPassword = () => {
-  const [isSubmitted, setIsSubmitted] = useState(false); 
-  const [submittedEmail, setSubmittedEmail] = useState(''); 
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState('');
   const { toast } = useToast();
   const forgotPasswordMutation = useForgotPassword();
-  
+
   const form = useForm<FormData>({
     resolver: zodResolver(EmailSchema),
     defaultValues: { email: '' },
@@ -38,7 +40,7 @@ const ForgotPassword = () => {
   const handleSubmit = async (values: FormData) => {
     try {
       const response = await forgotPasswordMutation.mutateAsync({ email: values.email });
-      
+
       // Additional check for business logic errors (in case API client doesn't catch them)
       if (response && typeof response === 'object') {
         const rawMsg = (response as any).message || (response as any).data || "";
@@ -51,7 +53,7 @@ const ForgotPassword = () => {
           });
           return;
         }
-        
+
         // Check for error indicators in the response
         if (('message' in response && typeof response.message === 'string') || ('data' in response && typeof (response as any).data === 'string')) {
           const raw = (response as any).message || (response as any).data;
@@ -75,7 +77,7 @@ const ForgotPassword = () => {
           }
         }
       }
-      
+
       setSubmittedEmail(values.email);
       setIsSubmitted(true);
       toast({
@@ -98,7 +100,7 @@ const ForgotPassword = () => {
     <div className="fp-form-container fp-success-view">
       <h2 className='text-center'>Login Assistance</h2>
       <p className="fp-forgot-password text-center">Forgot your password?</p>
-      
+
       {/* Instruction Box */}
       <div className="fp-instruction-box">
         Password reset instructions will be sent to your email address.
@@ -112,8 +114,8 @@ const ForgotPassword = () => {
 
       {/* Login Link */}
       <div className='text-center'>
-        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
-          Click here 
+        <Link href="/login" className="font-semibold text-secondary hover:underline text-center">
+          Click here
         </Link> to Login
       </div>
     </div>
@@ -138,29 +140,33 @@ const ForgotPassword = () => {
               <FormItem>
                 <FormLabel className='required'>Primary Email</FormLabel>
                 <FormControl>
-                  <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} />
+                  <div className="relative">
+                    <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} className="!pl-9" />
+                  </div>
                 </FormControl>
                 <FormMessage className='errorMsg' />
               </FormItem>
             )}
           />
 
-          <button 
-            type="submit" 
-            className="fp-send-button mt-4"
+          <Button
+            variant={"secondary"}
+            type="submit"
+            className="mt-4"
             disabled={forgotPasswordMutation.isPending}
           >
             {forgotPasswordMutation.isPending ? 'Sending...' : 'Send Instructions'}
-          </button>
+          </Button>
         </form>
       </Form>
-      
+
       <div className='text-center'>
-        <Link href="/login" className="font-semibold text-primary hover:underline text-center">
-          Click here 
+        <Link href="/login" className="font-semibold text-secondary hover:underline text-center">
+          Click here
         </Link> to Login
       </div>
-      
+
       {/* Additional Help */}
       <div className="fp-additional-help">
         <p className="fp-help-text">
@@ -192,10 +198,10 @@ const ForgotPassword = () => {
         </main>
 
         <footer className="fp-footer">
-         
+
 
           <p className="fp-copyright text-sm">
-            © Copyright 2025 SimpliAuthor |{" "}
+            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy
             </Link>{" "}

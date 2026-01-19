@@ -79,6 +79,7 @@ export default function EditorPage() {
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
   );
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -678,47 +679,47 @@ export default function EditorPage() {
         // React Query will refetch on mount due to hook settings; this ensures on client nav too
         (window as any).___rqForceRefetch?.(key);
       }
-    } catch {/* noop */}
+    } catch {/* noop */ }
   }, [lessonId]);
 
   const handleSave = async () => {
     if (isBusy) return; // prevent re-entry while saving or uploading
     if (!lesson) return;
-       // Validate heading blocks before saving
-       const headingBlocks = lesson.blocks.filter(
-        (b) => b.type === "heading-only" || b.type === "heading-text"
-      );
-      
-      // Helper function to strip HTML tags and check for actual content
-      const htmlToPlainText = (html: string) => {
-        if (typeof window !== "undefined") {
-          const div = document.createElement("div");
-          div.innerHTML = html;
-          return (div.textContent || div.innerText || "").trim();
-        }
-        return html.replace(/<[^>]*>/g, "").trim();
-      };
-      
-      for (const block of headingBlocks) {
-        const headingContent = (block.content as any)?.heading || "";
-        const plainHeading = htmlToPlainText(String(headingContent));
-        
-        if (!plainHeading) {
-          // Select the problematic block so user can see which one needs fixing
-          setSelectedBlockId(block.id);
-          
-          const blockType = block.type === "heading-only" 
-            ? "Heading Only" 
-            : "Heading with Text";
-          toast({
-            variant: "destructive",
-            title: "Validation Error",
-            description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
-          });
-          return;
-        }
+    // Validate heading blocks before saving
+    const headingBlocks = lesson.blocks.filter(
+      (b) => b.type === "heading-only" || b.type === "heading-text"
+    );
+
+    // Helper function to strip HTML tags and check for actual content
+    const htmlToPlainText = (html: string) => {
+      if (typeof window !== "undefined") {
+        const div = document.createElement("div");
+        div.innerHTML = html;
+        return (div.textContent || div.innerText || "").trim();
       }
-      
+      return html.replace(/<[^>]*>/g, "").trim();
+    };
+
+    for (const block of headingBlocks) {
+      const headingContent = (block.content as any)?.heading || "";
+      const plainHeading = htmlToPlainText(String(headingContent));
+
+      if (!plainHeading) {
+        // Select the problematic block so user can see which one needs fixing
+        setSelectedBlockId(block.id);
+
+        const blockType = block.type === "heading-only"
+          ? "Heading Only"
+          : "Heading with Text";
+        toast({
+          variant: "destructive",
+          title: "Validation Error",
+          description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
+        });
+        return;
+      }
+    }
+
     try {
       // Map editor blocks to server payload schema
       const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
@@ -938,33 +939,33 @@ export default function EditorPage() {
                 },
               },
             } as any;
-            case "quote":
-              return {
-                ...basePayload,
-                type: "QUOTE",
-                content: {
-                  text: b.content?.text || "",
-                  author: b.content?.author || "",
-                },
-              };
-            case "quote-large-text":
-              return {
-                ...basePayload,
-                type: "QUOTE_LARGE_TEXT",
-                content: {
-                  text: b.content?.text || "",
-                  author: b.content?.author || "",
-                },
-              };
-            case "quote-boxed":
-              return {
-                ...basePayload,
-                type: "QUOTE_BOXED",
-                content: {
-                  text: b.content?.text || "",
-                  author: b.content?.author || "",
-                },
-              };
+          case "quote":
+            return {
+              ...basePayload,
+              type: "QUOTE",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+            };
+          case "quote-large-text":
+            return {
+              ...basePayload,
+              type: "QUOTE_LARGE_TEXT",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+            };
+          case "quote-boxed":
+            return {
+              ...basePayload,
+              type: "QUOTE_BOXED",
+              content: {
+                text: b.content?.text || "",
+                author: b.content?.author || "",
+              },
+            };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => ({
@@ -1031,7 +1032,7 @@ export default function EditorPage() {
       const updatePayload = lesson.blocks
         .filter((b: any) => Boolean(b.serverId))
         .map((b: any, idx) => makeBlockPayload(b, idx + 1, true));
-      
+
       const createPayload = lesson.blocks
         .filter((b: any) => !b.serverId)
         .map((b: any, idx) => makeBlockPayload(b, idx + 1, false))
@@ -1133,20 +1134,20 @@ export default function EditorPage() {
             content: { text: "This is a new quote.", author: "Author" },
           };
           break;
-          case "quote-large-text":
-            newBlock = {
-              id: newId,
-              type: "quote-large-text",
-              content: { text: "This is a large quote.", author: "Author" },
-            };
-            break;
-          case "quote-boxed":
-            newBlock = {
-              id: newId,
-              type: "quote-boxed",
-              content: { text: "This is a boxed quote.", author: "Author" },
-            };
-            break;
+        case "quote-large-text":
+          newBlock = {
+            id: newId,
+            type: "quote-large-text",
+            content: { text: "This is a large quote.", author: "Author" },
+          };
+          break;
+        case "quote-boxed":
+          newBlock = {
+            id: newId,
+            type: "quote-boxed",
+            content: { text: "This is a boxed quote.", author: "Author" },
+          };
+          break;
         case "two-column-text":
           newBlock = {
             id: newId,
@@ -1294,7 +1295,7 @@ export default function EditorPage() {
             },
           };
           break;
-        case "quiz":
+        case "quiz-single-choice":
           newBlock = {
             id: newId,
             type: "quiz",
@@ -1305,6 +1306,51 @@ export default function EditorPage() {
                 question: "Your new question here",
                 options: ["Option 1", "Option 2", "Option 3", "Option 4"],
                 answer: "Option 1",
+              },
+            ],
+          };
+          break;
+        case "quiz-multiple-choice":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "multiple-choice",
+                question: "Your new question here",
+                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+                answer: ["Option 1"],
+              },
+            ],
+          };
+          break;
+        case "quiz-true-false":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "true-false",
+                question: "Your new question here",
+                options: ["True", "False"],
+                answer: "True",
+              },
+            ],
+          };
+          break;
+        case "quiz-fill-in-the-blanks":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "fill-in-the-blanks",
+                question: "Your new question here",
+                options: [],
+                answer: "",
               },
             ],
           };
@@ -1450,13 +1496,13 @@ export default function EditorPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-        <div className="flex-1 container mx-auto p-4 flex items-center">
+      <header className="sticky top-0 z-20 bg-[#e0ebed] print:hidden">
+        <div className="flex-1 p-4 flex items-center">
           <nav className="text-sm text-muted-foreground flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
             <Link href="/lesson-templates" className="hover:underline text-foreground">
               Lesson Templates
             </Link>
-            {lessonMeta  && (
+            {lessonMeta && (
               <>
                 <span>›</span>
                 <span>{lessonMeta?.title || "Loading..."}</span>
@@ -1464,7 +1510,7 @@ export default function EditorPage() {
             )}
           </nav>
         </div>
-        <div className="container mx-auto p-4 flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center justify-between gap-4">
+        <div className="p-4 flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center justify-between gap-4">
           <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-4">
             <Button
               asChild
@@ -1486,7 +1532,7 @@ export default function EditorPage() {
             {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button> */}
-            <Button size="sm" onClick={handleSave} disabled={isBusy}>
+            <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="h-4 w-4" />{" "}
               {isSaving ? "Saving..." : "Save & Preview"}
             </Button>
@@ -1498,7 +1544,10 @@ export default function EditorPage() {
           <EditorCanvas
             lesson={lesson}
             selectedBlockId={selectedBlockId}
-            onSelectBlock={setSelectedBlockId}
+            onSelectBlock={(id) => {
+              setSelectedBlockId(id);
+              setIsSheetOpen(true);
+            }}
             onRemoveBlock={handleRemoveBlock}
             onAddBlock={handleAddBlock}
             onBlockUpdate={handleBlockUpdate}
@@ -1509,6 +1558,8 @@ export default function EditorPage() {
         <BlockSettings
           lesson={lesson}
           block={selectedBlock}
+          isOpen={isSheetOpen}
+          onOpenChange={setIsSheetOpen}
           onBlockUpdate={handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
           onUploadingChange={setIsUploading}

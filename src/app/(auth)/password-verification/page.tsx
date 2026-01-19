@@ -8,6 +8,7 @@ import { AppFooter } from "@/components/course-forge/footer";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useValidateResetKey } from "@/hooks/use-validate-reset-key";
+import { Button } from "@/components/ui/button";
 
 function PasswordVerificationForm() {
   const searchParams = useSearchParams();
@@ -102,9 +103,9 @@ function PasswordVerificationForm() {
                 Token verified successfully
               </h2>
               {/* Success message intentionally hidden per requirements */}
-              <button className="continue-button" onClick={onContinue}>
+              <Button variant={"secondary"} className="continue-button" onClick={onContinue}>
                 Continue to Reset Password
-              </button>
+              </Button>
             </>
           )}
 

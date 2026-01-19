@@ -57,6 +57,8 @@ import {
   Eye,
   EyeOff,
   Search,
+  Mail,
+  Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -336,7 +338,7 @@ export function UserManagement({
         setUsers([]);
       }
     }
-    
+
     setLoading(false);
     setIsFetchingNextPage(false);
   }, [tenantId, searchQuery, selectedRole, selectedStatus]);
@@ -627,14 +629,14 @@ export function UserManagement({
           prev.map((u) =>
             u.id === userFormData.id
               ? {
-                  ...u,
-                  firstName: userFormData.firstName,
-                  lastName: userFormData.lastName,
-                  email: userFormData.email,
-                  phone: userFormData.phone || "",
-                  role: userFormData.role,
-                  status: userFormData.status,
-                }
+                ...u,
+                firstName: userFormData.firstName,
+                lastName: userFormData.lastName,
+                email: userFormData.email,
+                phone: userFormData.phone || "",
+                role: userFormData.role,
+                status: userFormData.status,
+              }
               : u
           )
         );
@@ -710,8 +712,8 @@ export function UserManagement({
   const UserActions = ({ user }: { user: User }) => {
     const isSelf = Boolean(
       currentUser &&
-        (currentUser.id === (user as any).id ||
-          currentUser.email === user.email)
+      (currentUser.id === (user as any).id ||
+        currentUser.email === user.email)
     );
     return (
       <DropdownMenu>
@@ -901,7 +903,7 @@ export function UserManagement({
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-md bg-muted p-1">
             <Button
-              variant={view === "grid" ? "secondary" : "ghost"}
+              variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
               className="h-8 px-3"
@@ -909,7 +911,7 @@ export function UserManagement({
               <LayoutGrid />
             </Button>
             <Button
-              variant={view === "table" ? "secondary" : "ghost"}
+              variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
               className="h-8 px-3"
@@ -983,7 +985,7 @@ export function UserManagement({
       ) : (
         <div className="space-y-6">
           {view === "grid" ? renderGrid() : renderTable()}
-          
+
           {/* Load More Button */}
           {hasNextPage && users.length > 0 && (
             <div className="flex justify-center py-4">
@@ -1014,37 +1016,37 @@ export function UserManagement({
               onSubmit={
                 userSheetState.mode === "add"
                   ? addForm.handleSubmit(async (values) => {
-                      try {
-                        await registerUser({
-                          email: values.email,
-                          password: values.password,
-                          firstName: values.firstName,
-                          lastName: values.lastName,
-                          phoneNumber: values.phone,
-                          role: values.role === "Admin" ? "TENANT" : "AUTHOR",
-                          status: values.status,
-                          workspaceId: tenantId,
-                        });
-                        toast({
-                          title: "User Added",
-                          description: `${values.firstName} has been added.`,
-                        });
-                        closeUserSheet();
-                        fetchUsers();
-                      } catch (e: any) {
-                        const status = e?.status;
-                        const message =
-                          e?.message || "Failed to create user via API";
-                        console.error("Register user failed:", e);
-                        toast({
-                          variant: "destructive",
-                          title: "Request Failed",
-                          description: status
-                            ? `${message} (HTTP ${status}).`
-                            : message,
-                        });
-                      }
-                    })
+                    try {
+                      await registerUser({
+                        email: values.email,
+                        password: values.password,
+                        firstName: values.firstName,
+                        lastName: values.lastName,
+                        phoneNumber: values.phone,
+                        role: values.role === "Admin" ? "TENANT" : "AUTHOR",
+                        status: values.status,
+                        workspaceId: tenantId,
+                      });
+                      toast({
+                        title: "User Added",
+                        description: `${values.firstName} has been added.`,
+                      });
+                      closeUserSheet();
+                      fetchUsers();
+                    } catch (e: any) {
+                      const status = e?.status;
+                      const message =
+                        e?.message || "Failed to create user via API";
+                      console.error("Register user failed:", e);
+                      toast({
+                        variant: "destructive",
+                        title: "Request Failed",
+                        description: status
+                          ? `${message} (HTTP ${status}).`
+                          : message,
+                      });
+                    }
+                  })
                   : handleUserSheetSubmit
               }
               noValidate
@@ -1151,12 +1153,16 @@ export function UserManagement({
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
-                          <Input
-                            {...field}
-                            id="user-email"
-                            type="email"
-                            maxLength={255}
-                          />
+                          <div className="relative">
+                            <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                              {...field}
+                              id="user-email"
+                              type="email"
+                              maxLength={255}
+                              className="pl-9"
+                            />
+                          </div>
                         </FormControl>
                         <FormMessage className="errorMsg" />
                       </FormItem>
@@ -1362,20 +1368,23 @@ export function UserManagement({
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <div className="flex gap-2">
+                          <div className="relative">
                             <FormControl>
-                              <Input
-                                {...field}
-                                id="user-password"
-                                type={showPassword ? "text" : "password"}
-                                maxLength={20}
-                                placeholder="Enter a password"
-                              />
+                              <>
+                                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
+                                <Input
+                                  {...field}
+                                  id="user-password"
+                                  type={showPassword ? "text" : "password"}
+                                  maxLength={20}
+                                  placeholder="Enter a password"
+                                  className="pl-9 pr-10"
+                                />
+                              </>
                             </FormControl>
-                            <Button
+                            <button
                               type="button"
-                              variant="outline"
-                              size="icon"
+                              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
                               aria-label={
                                 showPassword ? "Hide password" : "Show password"
                               }
@@ -1386,7 +1395,7 @@ export function UserManagement({
                               ) : (
                                 <Eye className="h-4 w-4" />
                               )}
-                            </Button>
+                            </button>
                           </div>
                           <FormMessage className="errorMsg" />
                           {/* Password rules UI, aligned with register page */}
@@ -1488,7 +1497,7 @@ export function UserManagement({
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={addForm.formState.isSubmitting}>
+                <Button variant={"secondary"} type="submit" disabled={addForm.formState.isSubmitting}>
                   {addForm.formState.isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>

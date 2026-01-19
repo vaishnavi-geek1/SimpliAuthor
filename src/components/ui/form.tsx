@@ -95,7 +95,7 @@ const FormLabel = React.forwardRef<
   return (
     <Label
       ref={ref}
-      className={className}
+      className={cn("text-black", className)}
       htmlFor={formItemId}
       {...props}
     />

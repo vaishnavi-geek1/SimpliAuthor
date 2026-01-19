@@ -38,7 +38,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { generateImage } from "@/ai/flows/generate-image";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "../ui/textarea";
 import {
@@ -56,7 +55,7 @@ import {
   useFilesInfinite,
 } from "@/hooks/use-files";
 import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
-import { UploadImageSheet } from "@/app/(main)/asset-library/components";
+import { UploadImageSheet, GenerateImageSheet } from "@/app/(main)/asset-library/components";
 
 interface AssetLibrarySelectorProps {
   onSelectImage: (image: FileAsset) => void;
@@ -220,8 +219,8 @@ const AssetSection = ({
               {asset?.updatedAt
                 ? format(new Date(asset.updatedAt), "PP")
                 : asset?.createdAt
-                ? format(new Date(asset.createdAt), "PP")
-                : "N/A"}
+                  ? format(new Date(asset.createdAt), "PP")
+                  : "N/A"}
             </TableCell>
           </TableRow>
         ))}
@@ -268,11 +267,14 @@ export function AssetLibrarySelector({
   const [uploaderFilter, setUploaderFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("");
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+  const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("uploaded");
 
-  // Reset and refetch when filters change
-  useEffect(() => {
-    infinite.refetch();
-  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
+  const generatedByAI = useMemo(() => {
+    if (activeTab === 'uploaded') return false;
+    if (activeTab === 'ai') return true;
+    return undefined;
+  }, [activeTab]);
 
   const contentTypesQuery = useContentTypes(type);
   const uniqueTypes = contentTypesQuery.data?.data || [];
@@ -301,25 +303,33 @@ export function AssetLibrarySelector({
     return Array.from(set);
   }, [activeUsersQuery.data]);
 
-  const infinite = useFileInfinite(10, type, {
+  // Debounce search query
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const filters = useMemo(() => ({
     contentTypeDetail: typeFilter !== "all" ? typeFilter : undefined,
     uploader:
       uploaderFilter !== "all"
         ? uploaderNameToIdMap[uploaderFilter]
         : undefined,
-    name: searchQuery.trim() || undefined,
+    name: debouncedSearchQuery.trim() || undefined,
     tag: tagFilter.trim() || undefined,
-  });
+    generatedByAI: generatedByAI,
+  }), [typeFilter, uploaderFilter, uploaderNameToIdMap, debouncedSearchQuery, tagFilter, generatedByAI]);
+
+  const infinite = useFileInfinite(10, type, filters);
 
   const loading = infinite.isLoading;
 
   const handleSaveGeneratedAsset = (asset: Asset) => {
     infinite.refetch();
   };
-
-  useEffect(() => {
-    infinite.refetch();
-  }, [typeFilter, uploaderFilter, tagFilter, searchQuery]);
 
   // notify parent when selected asset changes
   useEffect(() => {
@@ -399,16 +409,20 @@ export function AssetLibrarySelector({
     }
   }, [infinite.data, type]);
 
+  // Filter based on source to be safe, but API already handles the bulk of it
+  const uploadedAssets = useMemo(() => assetsList.filter((a: any) => a.source === 'upload'), [assetsList]);
+  const aiAssets = useMemo(() => assetsList, [assetsList]); // For AI tab, all returned assets are AI
+
   return (
     <div className="flex flex-col h-full min-h-0 pt-2">
       <div
-        className={` ${
-          type === "image" ? "grid grid-cols-1 md:grid-cols-3" : ""
-        } " gap-6 h-[calc(100vh-200px)] overflow-hidden"`}
+        className={` ${type === "image" ? "grid grid-cols-1 md:grid-cols-3" : ""
+          } " gap-6 h-[calc(100vh-200px)] overflow-hidden"`}
       >
         <div className="md:col-span-2 flex flex-col h-full">
           <Tabs
-            defaultValue="uploaded"
+            value={activeTab}
+            onValueChange={setActiveTab}
             className="flex-1 flex flex-col overflow-hidden"
           >
             <div className="flex-shrink-0 mb-4 pr-4 border-b pb-4">
@@ -424,15 +438,17 @@ export function AssetLibrarySelector({
                         soon)
                       </TabsTrigger>
                     )}
-                    <TabsTrigger disabled value="ai">
-                      <Wand2 className="mr-2 h-4 w-4" /> AI Generated (Coming
-                      soon)
+                    <TabsTrigger value="ai" disabled={type !== "image"}>
+                      <Wand2 className="mr-2 h-4 w-4" />
+                      {type === "image"
+                        ? "AI Generated"
+                        : "AI Generated (Coming soon)"}
                     </TabsTrigger>
                   </TabsList>
                 </div>
                 <div className="flex items-center gap-1 rounded-md bg-muted p-1">
                   <Button
-                    variant={view === "grid" ? "secondary" : "ghost"}
+                    variant={view === "grid" ? "secondary" : "outline"}
                     size="sm"
                     onClick={() => setView("grid")}
                     className="h-8 px-3"
@@ -440,7 +456,7 @@ export function AssetLibrarySelector({
                     <LayoutGrid className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant={view === "table" ? "secondary" : "ghost"}
+                    variant={view === "table" ? "secondary" : "outline"}
                     size="sm"
                     onClick={() => setView("table")}
                     className="h-8 px-3"
@@ -546,7 +562,7 @@ export function AssetLibrarySelector({
                       )}
                       <div>
                         <AssetSection
-                          assets={assetsList}
+                          assets={uploadedAssets}
                           onAssetClick={setSelectedAsset}
                           selectedAssetId={selectedAsset?.id || null}
                           view={view}
@@ -566,6 +582,42 @@ export function AssetLibrarySelector({
                       {/* Load More Button Pagination */}
                       <div className="flex justify-center py-6">
                         {infinite.hasNextPage ? (
+                          <Button
+                            variant="outline"
+                            disabled={infinite.isFetchingNextPage}
+                            onClick={() => infinite.fetchNextPage()}
+                          >
+                            {infinite.isFetchingNextPage ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                                Loading...
+                              </>
+                            ) : (
+                              "Load More"
+                            )}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="ai">
+                      <div className="flex justify-end mb-4">
+                        <Button onClick={() => setIsGenerateSheetOpen(true)}>
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          Generate Image
+                        </Button>
+                      </div>
+                      <div>
+                        <AssetSection
+                          assets={aiAssets}
+                          onAssetClick={setSelectedAsset}
+                          selectedAssetId={selectedAsset?.id || null}
+                          view={view}
+                        />
+                      </div>
+                      {/* Load More for AI as well - simplified for now sharing same pagination */}
+                      <div className="flex justify-center py-6">
+                        {infinite.hasNextPage && aiAssets.length > 0 ? (
                           <Button
                             variant="outline"
                             disabled={infinite.isFetchingNextPage}
@@ -633,8 +685,8 @@ export function AssetLibrarySelector({
                       {selectedAsset.updatedAt
                         ? format(new Date(selectedAsset.updatedAt), "PP")
                         : selectedAsset.createdAt
-                        ? format(new Date(selectedAsset.createdAt), "PP")
-                        : "N/A"}
+                          ? format(new Date(selectedAsset.createdAt), "PP")
+                          : "N/A"}
                     </span>
                   </div>
                 </div>
@@ -670,6 +722,11 @@ export function AssetLibrarySelector({
       <UploadImageSheet
         open={isUploadImageSheetOpen}
         onOpenChange={setIsUploadImageSheetOpen}
+        onSave={handleSaveGeneratedAsset}
+      />
+      <GenerateImageSheet
+        open={isGenerateSheetOpen}
+        onOpenChange={setIsGenerateSheetOpen}
         onSave={handleSaveGeneratedAsset}
       />
     </div>
