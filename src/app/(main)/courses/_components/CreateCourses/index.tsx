@@ -170,7 +170,7 @@ export default function CreateCourses({
     try {
       const urls = await generateImage({
         prompt: aiImagePrompt,
-        n: 4,
+        n: 2,
         size: aiImageSize,
       });
       setGeneratedImages(urls);
@@ -410,7 +410,7 @@ export default function CreateCourses({
           </div>
           <div className="space-y-2">
             <Label>Course Image</Label>
-            <div className="flex items-center gap-4">
+            <div className="flex gap-4">
               <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                 {newCourseProfileImage ? (
                   <Image
@@ -481,7 +481,7 @@ export default function CreateCourses({
 
                 {/* Generated Images Grid */}
                 {activeTab === 'generate' && generatedImages.length > 0 && (
-                  <div className="grid grid-cols-4 gap-2 mt-2">
+                  <div className="grid grid-cols-2 gap-2 mt-2">
                     {generatedImages.map((url, idx) => (
                       <div
                         key={idx}

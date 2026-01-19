@@ -824,7 +824,7 @@ export default function CourseDetailPage() {
     try {
       const urls = await generateImage({
         prompt: aiImagePrompt,
-        n: 4,
+        n: 2,
         size: aiImageSize,
       });
       setGeneratedImages(urls);
@@ -1238,7 +1238,7 @@ export default function CourseDetailPage() {
             {sheetState.type === "edit-course" && (
               <div className="space-y-4">
                 <Label>Course Image</Label>
-                <div className="flex items-center gap-4">
+                <div className="flex gap-4">
                   <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                     {newItemProfileImage ? (
                       <Image
@@ -1321,7 +1321,7 @@ export default function CourseDetailPage() {
                       {/* Generated Images Grid */}
                       {activeTab === "generate" &&
                         generatedImages.length > 0 && (
-                          <div className="grid grid-cols-4 gap-2 mt-2">
+                          <div className="grid grid-cols-2 gap-2 mt-2">
                             {generatedImages.map((url, idx) => (
                               <div
                                 key={idx}

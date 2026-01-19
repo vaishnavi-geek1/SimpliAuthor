@@ -831,7 +831,7 @@ export default function BlockEditor({
     try {
       const urls = await generateImage({
         prompt: state.prompt,
-        n: 4,
+        n: 2,
         size: state.size,
       });
       updateAiState(field, { generatedImages: urls });
@@ -1055,7 +1055,7 @@ export default function BlockEditor({
             </Button>
 
             {state.generatedImages.length > 0 && (
-              <div className="grid grid-cols-4 gap-2 mt-2">
+              <div className="grid grid-cols-2 gap-2 mt-2">
                 {state.generatedImages.map((url, idx) => (
                   <div
                     key={idx}
