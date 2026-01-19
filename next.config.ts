@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "app.simpliauthor.com",
+      },
+      {
+        protocol: "https",
         hostname: "oaidalleapiprodscus.blob.core.windows.net",
       },
       {
