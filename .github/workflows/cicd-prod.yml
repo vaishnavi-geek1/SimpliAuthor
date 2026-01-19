@@ -1,0 +1,57 @@
+name: Deploy React App to Prod Linux Server
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: [self-hosted,simplicourse-prod-server]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy files to target folder
+        run: |
+          SRC="${{ github.workspace }}"
+          DEST="/home/azureuser/course-forge-frontend"
+
+          echo "📂 Cleaning old source files..."
+          rm -rf "$DEST/src" "$DEST/build" "$DEST/node_modules"
+
+          echo "📂 Copying new files..."
+          cp -r "$SRC/"* "$DEST/"
+          echo "✅ Files copied to $DEST"
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+
+      - name: Install dependencies
+        run: |
+          cd /home/azureuser/course-forge-frontend
+          npm install --legacy-peer-deps
+        env:
+          CI: false
+
+      - name: Build application
+        run: |
+          cd /home/azureuser/course-forge-frontend
+          npm run build
+        env:
+          CI: false
+
+      - name: Restart application service
+        run: |
+          echo "🔁 Restarting CourseForgeFrontend service..."
+          sudo systemctl restart courseforge-frontend.service
+          echo "✅ Service restarted successfully."
+
+      
