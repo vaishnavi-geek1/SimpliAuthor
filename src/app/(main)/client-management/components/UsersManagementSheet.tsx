@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff, Info, Mail, Lock } from 'lucide-react';
+import { Edit, MoreHorizontal, Trash2, KeyRound, Eye, EyeOff, Info, Mail, Lock, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -109,6 +109,8 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
     const [editingUserId, setEditingUserId] = useState<string | null>(null);
     const [showPassword, setShowPassword] = useState<boolean>(false);
 
+    const [isSubmittingUser, setIsSubmittingUser] = useState(false);
+
     useEffect(() => {
         async function loadForEdit(userId: string) {
             try {
@@ -186,6 +188,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
         const valid = await form.trigger();
         if (!valid) return;
         const values = form.getValues();
+        setIsSubmittingUser(true);
         try {
             if (mode === 'add') {
                 await registerUser({
@@ -218,6 +221,8 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
             if (onSaved) onSaved();
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Request failed', description: error?.data?.error || 'Unable to save user' });
+        } finally {
+            setIsSubmittingUser(false);
         }
     }
 
@@ -363,7 +368,14 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
 
                         <div className="pt-6 flex gap-2 justify-end">
                             <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
-                            <Button type="submit">Save</Button>
+                            <Button type="submit" disabled={isSubmittingUser}>
+                                {isSubmittingUser ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Saving...
+                                    </>
+                                ) : "Save"}
+                            </Button>
                         </div>
                     </form>
                 )}
