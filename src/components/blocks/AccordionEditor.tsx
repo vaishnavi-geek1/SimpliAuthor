@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,7 +12,23 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { GripVertical, Trash2, PlusCircle } from "lucide-react";
+import { Trash2, PlusCircle } from "lucide-react";
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from "@dnd-kit/core";
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { SortableItem } from "@/components/ui/sortable-item";
 
 export default function AccordionEditor({
     block,
@@ -25,6 +40,30 @@ export default function AccordionEditor({
     const iconStyle = block.content?.iconStyle || "arrow-up-down";
     const iconPosition = block.content?.iconPosition || "left";
     const items = Array.isArray(block.content?.items) ? block.content.items : [];
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (over && active.id !== over.id) {
+            const oldIndex = items.findIndex((item: any) => item.id === active.id);
+            const newIndex = items.findIndex((item: any) => item.id === over.id);
+            const newItems = arrayMove(items, oldIndex, newIndex);
+
+            onBlockUpdate({
+                ...block,
+                content: {
+                    ...block.content,
+                    items: newItems,
+                },
+            });
+        }
+    };
 
     const handleAddItem = () => {
         const newItem = {
@@ -159,58 +198,67 @@ export default function AccordionEditor({
                 </div>
             )}
 
-            <div className="space-y-4">
-                {items.map((item: any, index: number) => (
-                    <div
-                        key={item.id || index}
-                        className="border rounded-lg p-4 space-y-3 bg-muted/30"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
-                                <h3 className="font-semibold text-sm">Item {index + 1}</h3>
-                            </div>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleDeleteItem(index)}
-                                className="h-7 w-7 text-destructive hover:text-destructive"
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </div>
+            <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+            >
+                <SortableContext
+                    items={items.map((i: any) => i.id)}
+                    strategy={verticalListSortingStrategy}
+                >
+                    <div className="space-y-2">
+                        {items.map((item: any, index: number) => (
+                            <SortableItem key={item.id || index} id={item.id}>
+                                <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="font-semibold text-sm">Item {index + 1}</h3>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleDeleteItem(index)}
+                                            className="h-7 w-7 text-destructive hover:text-destructive"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor={`title-${index}`} className="text-sm">
-                                Title
-                            </Label>
-                            <Input
-                                id={`title-${index}`}
-                                placeholder="Item title"
-                                value={item.title || ""}
-                                onChange={(e) => handleUpdateItem(index, "title", e.target.value)}
-                            />
-                        </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`title-${index}`} className="text-sm">
+                                            Title
+                                        </Label>
+                                        <Input
+                                            id={`title-${index}`}
+                                            placeholder="Item title"
+                                            value={item.title || ""}
+                                            onChange={(e) => handleUpdateItem(index, "title", e.target.value)}
+                                        />
+                                    </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor={`description-${index}`} className="text-sm">
-                                Description
-                            </Label>
-                            <Textarea
-                                id={`description-${index}`}
-                                placeholder="Item description"
-                                value={item.description || ""}
-                                onChange={(e) =>
-                                    handleUpdateItem(index, "description", e.target.value)
-                                }
-                                rows={4}
-                                className="resize-none"
-                            />
-                        </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`description-${index}`} className="text-sm">
+                                            Description
+                                        </Label>
+                                        <Textarea
+                                            id={`description-${index}`}
+                                            placeholder="Item description"
+                                            value={item.description || ""}
+                                            onChange={(e) =>
+                                                handleUpdateItem(index, "description", e.target.value)
+                                            }
+                                            rows={4}
+                                            className="resize-none"
+                                        />
+                                    </div>
+                                </div>
+                            </SortableItem>
+                        ))}
                     </div>
-                ))}
-            </div>
+                </SortableContext>
+            </DndContext>
         </div>
     );
 }

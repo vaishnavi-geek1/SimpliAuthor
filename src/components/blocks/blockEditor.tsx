@@ -56,6 +56,7 @@ import generateImageMetadata from "./generateImageMetaData";
 import DragAndDropPairsEditor from "./dragAndDropQuiz";
 import FlashcardEditor from "./FlashcardEditor";
 import AccordionEditor from "./AccordionEditor";
+import TabEditor from "./TabEditor";
 
 export default function BlockEditor({
   lesson,
@@ -91,7 +92,7 @@ export default function BlockEditor({
     "enhanceText" | "generateTextAI"
   >("enhanceText");
   const [tone, setTone] = useState("");
-  const [showConflictDialog, setShowConflictDialog] = useState(false);
+
   const [audience, setAudience] = useState("");
   const [instructions, setInstructions] = useState("");
   const [imageLibraryTarget, setImageLibraryTarget] = useState<
@@ -291,10 +292,7 @@ export default function BlockEditor({
 
     const resolvedMode = modeOverride || aiUsageMode;
 
-    if (!isTextEmpty && !isPromptEmpty && !modeOverride) {
-      setShowConflictDialog(true);
-      return;
-    }
+
 
     let effectiveMode: "enhanceText" | "generateTextAI" = resolvedMode;
     if (isTextEmpty) effectiveMode = "generateTextAI";
@@ -1413,42 +1411,7 @@ export default function BlockEditor({
                 </div>
               )}
 
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+
             </div>
             {/* <div className="space-y-4 rounded-md border bg-muted/50 p-4">
               <div className="space-y-1">
@@ -3579,6 +3542,8 @@ export default function BlockEditor({
         return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "accordion":
         return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "tab":
+        return <TabEditor block={block} onBlockUpdate={onBlockUpdate} />;
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

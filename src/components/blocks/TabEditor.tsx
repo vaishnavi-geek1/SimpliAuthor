@@ -1,0 +1,182 @@
+"use client";
+
+import { Block } from "@/types/course";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Trash2, PlusCircle } from "lucide-react";
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from "@dnd-kit/core";
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { SortableItem } from "@/components/ui/sortable-item";
+
+export default function TabEditor({
+    block,
+    onBlockUpdate,
+}: {
+    block: Block;
+    onBlockUpdate: (updatedBlock: Block) => void;
+}) {
+    const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (over && active.id !== over.id) {
+            const oldIndex = tabs.findIndex((item: any) => item.id === active.id);
+            const newIndex = tabs.findIndex((item: any) => item.id === over.id);
+            const newTabs = arrayMove(tabs, oldIndex, newIndex);
+
+            onBlockUpdate({
+                ...block,
+                content: {
+                    ...block.content,
+                    tabs: newTabs,
+                },
+            });
+        }
+    };
+
+    const handleAddTab = () => {
+        const newTab = {
+            id: `tab-${Date.now()}`,
+            title: `Tab ${tabs.length + 1}`,
+            content: "",
+        };
+        onBlockUpdate({
+            ...block,
+            content: {
+                ...block.content,
+                tabs: [...tabs, newTab],
+            },
+        });
+    };
+
+    const handleUpdateTab = (index: number, field: "title" | "content", value: string) => {
+        const updatedTabs = [...tabs];
+        updatedTabs[index] = { ...updatedTabs[index], [field]: value };
+        onBlockUpdate({
+            ...block,
+            content: {
+                ...block.content,
+                tabs: updatedTabs,
+            },
+        });
+    };
+
+    const handleDeleteTab = (index: number) => {
+        const updatedTabs = tabs.filter((_: any, i: number) => i !== index);
+        onBlockUpdate({
+            ...block,
+            content: {
+                ...block.content,
+                tabs: updatedTabs,
+            },
+        });
+    };
+
+    return (
+        <div className="space-y-4">
+            <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium uppercase text-muted-foreground">
+                    Tabs
+                </Label>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddTab}
+                    className="h-8"
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Tab
+                </Button>
+            </div>
+
+            {tabs.length === 0 && (
+                <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
+                    No tabs created yet. Click "Add Tab" to create one.
+                </div>
+            )}
+
+            <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+            >
+                <SortableContext
+                    items={tabs.map((t: any) => t.id)}
+                    strategy={verticalListSortingStrategy}
+                >
+                    <div className="space-y-4">
+                        {tabs.map((tab: any, index: number) => (
+                            <SortableItem key={tab.id || index} id={tab.id}>
+                                <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="font-semibold text-sm">Tab {index + 1}</h3>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleDeleteTab(index)}
+                                            className="h-7 w-7 text-destructive hover:text-destructive"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`tab-title-${index}`} className="text-sm">
+                                            Title
+                                        </Label>
+                                        <Input
+                                            id={`tab-title-${index}`}
+                                            placeholder="Tab Title"
+                                            value={tab.title || ""}
+                                            onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`tab-content-${index}`} className="text-sm">
+                                            Content
+                                        </Label>
+                                        <Textarea
+                                            id={`tab-content-${index}`}
+                                            placeholder="Content for this tab..."
+                                            value={tab.content || ""}
+                                            onChange={(e) => handleUpdateTab(index, "content", e.target.value)}
+                                            rows={4}
+                                            className="resize-none"
+                                        />
+                                    </div>
+                                </div>
+                            </SortableItem>
+                        ))}
+                    </div>
+                </SortableContext>
+            </DndContext>
+        </div>
+    );
+}

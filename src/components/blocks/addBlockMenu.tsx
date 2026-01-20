@@ -495,8 +495,24 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("tab")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <GalleryHorizontal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Tab</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
+                    <div className="flex gap-1 border-b pb-1">
+                      <div className="bg-white border text-[8px] px-1 rounded-t">Tab 1</div>
+                      <div className="text-[8px] px-1 text-gray-400">Tab 2</div>
+                    </div>
+                    <div className="h-4 bg-white rounded border"></div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
+
         </DropdownMenuSub>
 
         {/* Summary Category */}
@@ -511,8 +527,8 @@ export default function AddBlockMenu({
             Summary
           </div>
         </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenuContent >
+    </DropdownMenu >
     //   <DropdownMenu>
     //   <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
     //   <DropdownMenuContent className="w-60 p-1 rounded-md shadow-lg">

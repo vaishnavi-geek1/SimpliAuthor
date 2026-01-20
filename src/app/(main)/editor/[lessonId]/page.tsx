@@ -553,6 +553,15 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               case "FLASH_CARDS": {
                 // Handle various potential backend structures (Array or Object)
                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
@@ -574,6 +583,15 @@ export default function EditorPage() {
                   // id: b.id,
                   type: "accordion",
                   content: { items, iconStyle, iconPosition },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -1062,6 +1080,14 @@ export default function EditorPage() {
               orderIndex,
             } as any;
           }
+          case "tab": {
+            return {
+              id: b.serverId,
+              type: "TAB",
+              content: b.content,
+              orderIndex,
+            } as any;
+          }
           default:
             return {
               id: b.serverId,
@@ -1438,6 +1464,21 @@ export default function EditorPage() {
                 orderIndex: 1,
                 content: "Accordion item content",
                 title: "Accordion item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
+          };
+          break;
+        case "tab":
+          newBlock = {
+            id: newId,
+            type: "tab",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Tab item content",
+                title: "Tab item title",
                 iconPosition: "Left",
                 iconStyle: "Arrow",
               }

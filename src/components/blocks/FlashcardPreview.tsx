@@ -45,13 +45,14 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                             {/* Front */}
                             <div
                                 className={cn(
-                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center",
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center shadow-sm",
                                     isFlipped
                                         ? "bg-white text-foreground border-border"
-                                        : "bg-blue-500 text-white border-blue-600"
+                                        : "bg-blue-500 text-white border-blue-600",
+                                    "[backface-visibility:hidden] [transform:rotateY(0deg)]"
                                 )}
                             >
-                                <p className="text-lg font-medium">
+                                <p className="text-lg font-medium antialiased">
                                     {card.front || "Front side"}
                                 </p>
                             </div>
@@ -59,13 +60,14 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                             {/* Back */}
                             <div
                                 className={cn(
-                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center rotate-y-180",
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center rotate-y-180 shadow-sm",
                                     !isFlipped
                                         ? "bg-white text-foreground border-border"
-                                        : "bg-white text-foreground border-border"
+                                        : "bg-white text-foreground border-border",
+                                    "[backface-visibility:hidden] [transform:rotateY(180deg)]"
                                 )}
                             >
-                                <p className="text-base">
+                                <p className="text-base antialiased">
                                     {card.back || "Back side"}
                                 </p>
                             </div>
