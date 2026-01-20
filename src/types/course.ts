@@ -32,7 +32,8 @@ export type BlockType =
   | 'quiz-fill-in-the-blanks'
   | 'quiz-drag-and-drop'
   | 'flashcard'
-  | 'accordion';
+  | 'accordion'
+  | 'tab';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

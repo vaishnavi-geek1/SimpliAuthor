@@ -28,6 +28,7 @@ import {
   Pencil,
   CreditCard,
   List,
+  Folder,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -70,6 +71,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   summary: FileText,
   flashcard: CreditCard,
   accordion: List,
+  tab: Folder,
 };
 
 export default function SortableBlockItem({
@@ -118,8 +120,8 @@ export default function SortableBlockItem({
           "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4",
           selectedBlockId === block.id
             ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-            : "hover:bg-muted/50",
-          isDragging && "opacity-50"
+            : "hover:border-primary/50",
+          isDragging
         )}
       >
         <div

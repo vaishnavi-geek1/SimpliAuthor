@@ -7,6 +7,8 @@ import { Block } from '@/types/course';
 import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
 import DOMPurify from "dompurify";
 import QuizRenderer from './quizRenderer';
+import FlashcardPreview from '../FlashcardPreview';
+import TabPreview from '../TabPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
@@ -152,39 +154,39 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         }
         case 'two-column-image': {
             const isLoading = loadingIds.has(block.id);
-          
+
             return (
-              <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
-                {block.content.images.map((img: { url: string; alt: string }, i: number) => (
-                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                    {isLoading ? (
-                      // Loader while images are being fetched
-                      <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                        Loading image...
-                      </div>
-                    ) : img.url ? (
-                      // Main image when URL exists
-                      <Image
-                        src={img.url}
-                        alt={img.alt || 'Image'}
-                        fill
-                        className="object-contain"
-                      />
-                    ) : (
-                      // Fallback default image
-                      <Image
-                        src={defaultImageAsset}
-                        alt="Default image"
-                        fill
-                        className="object-contain"
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
+                <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string; alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoading ? (
+                                // Loader while images are being fetched
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image...
+                                </div>
+                            ) : img.url ? (
+                                // Main image when URL exists
+                                <Image
+                                    src={img.url}
+                                    alt={img.alt || 'Image'}
+                                    fill
+                                    className="object-contain"
+                                />
+                            ) : (
+                                // Fallback default image
+                                <Image
+                                    src={defaultImageAsset}
+                                    alt="Default image"
+                                    fill
+                                    className="object-contain"
+                                />
+                            )}
+                        </div>
+                    ))}
+                </div>
             );
-          }
-          
+        }
+
         case 'three-column-image':
             const isLoading = loadingIds.has(block.id);
             return (
@@ -445,6 +447,10 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         case 'quiz':
             return <QuizRenderer questions={block.content} />;
+        case 'flashcard':
+            return <FlashcardPreview cards={block.content?.cards || []} />;
+        case 'tab':
+            return <TabPreview tabs={block.content?.tabs || []} />;
         default:
             return null;
     }

@@ -565,6 +565,15 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               default:
                 return {
                   id: b.id || `blk-${crypto.randomUUID()}`,
@@ -812,13 +821,20 @@ export default function EditorPage() {
             return {
               ...basePayload,
               type: "FLASH_CARDS",
-              content: cards,
+              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
             } as any;
           }
           case "accordion": {
             return {
               ...basePayload,
               type: "ACCORDION",
+              content: b.content,
+            } as any;
+          }
+          case "tab": {
+            return {
+              ...basePayload,
+              type: "TAB",
               content: b.content,
             } as any;
           }
