@@ -216,8 +216,8 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
             setNestedOpen(false);
             onOpenChange(false);
             if (onSaved) onSaved();
-        } catch (err: any) {
-            toast({ variant: 'destructive', title: 'Request failed', description: err?.message || 'Unable to save user' });
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Request failed', description: error?.data?.error || 'Unable to save user' });
         }
     }
 
