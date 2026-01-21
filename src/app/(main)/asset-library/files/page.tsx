@@ -94,7 +94,7 @@ export default function FilesPage() {
     // which fetches all file types from the API, then client-side filters exclude images and MP4 videos
     const infinite = useFilesInfinite(
         10, // page size
-        undefined, // contentType is undefined to fetch all file types when "All Types" is selected
+        'files',
         apiFilters
     );
     const deleteFileMutation = useDeleteFile();
