@@ -421,7 +421,14 @@ export default function CreateCourses({
                     className="object-cover"
                   />
                 ) : (
-                  <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                  // <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                  <Image
+                    src="/courseImage.jpg"
+                    alt="Placeholder image"
+                    width={96}
+                    height={96}
+                    className="object-contain"
+                  />
                 )}
               </div>
               <div className="flex-1">

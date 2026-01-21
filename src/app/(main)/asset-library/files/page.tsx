@@ -279,11 +279,11 @@ export default function FilesPage() {
     }
 
     return (
-        <div className="container-fluid mx-auto p-4 md:p-6 lg:p-8 flex flex-col h-full">
+        <div className="container-fluid  mx-auto p-4  flex flex-col h-full">
             {/* Content */}
             <div className="flex-1 overflow-auto">
-                <div className="border rounded-lg">
-                    <div className="px-4 md:px-6 pt-6">
+                <div className="border bg-white rounded-lg">
+                    <div className="px-6 pt-4">
                         {/* Header and Upload Button */}
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                             <div>

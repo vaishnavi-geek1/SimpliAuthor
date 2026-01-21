@@ -104,7 +104,6 @@ import {
 } from "@/components/ui/tooltip";
 import CreateCourses from "./_components/CreateCourses";
 import ImageLibrary from "./_components/ImageLibrary";
-
 type ViewType = "grid" | "table";
 
 // Define the maximum length constant
@@ -506,7 +505,12 @@ export default function CoursesPage() {
                   />
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <ImageIcon className="w-10 h-10 text-muted-foreground" />
+                    <Image
+                      src="/courseImage.jpg"
+                      alt="Placeholder image"
+                      fill
+                      className="object-cover"
+                    />
                   </div>
                 )}
               </div>

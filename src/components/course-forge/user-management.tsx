@@ -772,17 +772,18 @@ export function UserManagement({
                 </CardTitle>
                 <CardDescription>{user.email}</CardDescription>
               </div>
-              <UserActions user={user} />
+
             </div>
           </CardHeader>
           <CardContent className="flex-grow">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 justify-between">
               <Badge variant="outline">{user.role}</Badge>
               <Badge
                 variant={user.status === "Active" ? "secondary" : "destructive"}
               >
                 {user.status}
               </Badge>
+              <UserActions user={user} />
             </div>
             {showTenantColumn &&
               user.tenantId &&

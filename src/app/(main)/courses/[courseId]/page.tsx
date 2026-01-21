@@ -977,10 +977,19 @@ export default function CourseDetailPage() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between gap-4">
               <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap items-start gap-4">
-                {(apiCourse as any)?.profileImage && (
+                {(apiCourse as any)?.profileImage ? (
                   <div className="relative h-24 w-24 flex-shrink-0">
                     <Image
                       src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
+                      alt={(apiCourse as any)?.title}
+                      fill
+                      className="rounded-md object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative h-24 w-24 flex-shrink-0">
+                    <Image
+                      src="/courseImage.jpg"
                       alt={(apiCourse as any)?.title}
                       fill
                       className="rounded-md object-cover"
@@ -1263,7 +1272,15 @@ export default function CourseDetailPage() {
                         className="object-cover"
                       />
                     ) : (
-                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                      <div className="flex items-center justify-center h-full">
+                        <Image
+                          src="/courseImage.jpg"
+                          alt="Placeholder image"
+                          width={96}
+                          height={96}
+                          className="object-cover"
+                        />
+                      </div>
                     )}
                   </div>
                   <Tabs
