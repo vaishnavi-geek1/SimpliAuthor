@@ -432,12 +432,12 @@ export function AssetLibrarySelector({
                     <TabsTrigger value="uploaded">
                       <UploadCloud className="mr-2 h-4 w-4" /> Uploaded
                     </TabsTrigger>
-                    {type === "image" && (
+                    {/* {type === "image" && (
                       <TabsTrigger disabled value="stock">
                         <Database className="mr-2 h-4 w-4" /> Stock (Coming
                         soon)
                       </TabsTrigger>
-                    )}
+                    )} */}
                     <TabsTrigger value="ai" disabled={type !== "image"}>
                       <Wand2 className="mr-2 h-4 w-4" />
                       {type === "image"
@@ -446,7 +446,7 @@ export function AssetLibrarySelector({
                     </TabsTrigger>
                   </TabsList>
                 </div>
-                <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                <div className="flex items-center gap-1 rounded-md p-1">
                   <Button
                     variant={view === "grid" ? "secondary" : "outline"}
                     size="sm"

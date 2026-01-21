@@ -319,7 +319,7 @@ export default function TemplatesPage() {
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">Course Templates ({templates.length})</h1>
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
