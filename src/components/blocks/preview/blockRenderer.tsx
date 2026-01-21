@@ -142,7 +142,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
                     {isLoading ? (
                         <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading image...
+                            Loading image ...
                         </div>
                     ) : imageUrl ? (
                         <Image src={imageUrl} alt={block.content.alt} fill className="object-contain" />
@@ -162,7 +162,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                             {isLoading ? (
                                 // Loader while images are being fetched
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading image...
+                                    Loading image ...
                                 </div>
                             ) : img.url ? (
                                 // Main image when URL exists
@@ -195,7 +195,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {isLoading ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading image...
+                                    Loading image ...
                                 </div>
                             ) : img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
@@ -215,7 +215,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30 ">
                         {isLoading1 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -242,7 +242,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                         {isLoading2 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -261,7 +261,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
                         {isLoading3 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -288,7 +288,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
                         {isLoading4 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -304,7 +304,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
                         <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading video...
+                            Loading video ...
                         </div>
                     )}
                     {block.content.url ? (
@@ -323,7 +323,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             {isLoading5 ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading video...
+                                    Loading video ...
                                 </div>
                             ) : vid.url ? (
                                 <video src={vid.url} controls className="w-full h-full object-cover" />
@@ -342,7 +342,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             {isLoading6 ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading video...
+                                    Loading video ...
                                 </div>
                             ) : vid.url ? (
                                 <video src={vid.url} controls className="w-full h-full object-cover" />
@@ -362,7 +362,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden">
                         {isLoading7 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -389,7 +389,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden">
                         {isLoading8 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -408,7 +408,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden">
                         {isLoading9 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -435,7 +435,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden">
                         {isLoading10 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />

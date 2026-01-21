@@ -333,7 +333,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -344,7 +344,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -462,7 +462,7 @@ export default function ImagesPage() {
                                     onClick={() => infinite.fetchNextPage()}
                                     disabled={infinite.isFetchingNextPage}
                                 >
-                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                    {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                 </Button>
                             </div>
                         )}
@@ -486,7 +486,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -497,7 +497,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -614,7 +614,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -625,7 +625,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[150px]">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -739,7 +739,7 @@ export default function ImagesPage() {
                                     onClick={() => infinite.fetchNextPage()}
                                     disabled={infinite.isFetchingNextPage}
                                 >
-                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                    {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                 </Button>
                             </div>
                         )}
@@ -800,7 +800,7 @@ export default function ImagesPage() {
                             onClick={handleDeleteAsset}
                             disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
                         >
-                            {deleteFileMutation.isPending ? 'Deleting...' : 'Delete Forever'}
+                            {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

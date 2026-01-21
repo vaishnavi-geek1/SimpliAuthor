@@ -295,7 +295,7 @@ export default function CoursesPage() {
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({
-        title: "Cloning Course...",
+        title: "Cloning Course ...",
         description: "This may take a moment.",
       });
       await cloneCourseMutation.mutateAsync(courseId);
@@ -458,9 +458,6 @@ export default function CoursesPage() {
             <Save className="mr-2 h-4 w-4" />
             Save as Template
           </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={() => confirmDeleteCourse(course)}
@@ -468,6 +465,9 @@ export default function CoursesPage() {
             <Trash2 className="mr-2 h-4 w-4" />
             Delete
           </DropdownMenuItem>
+
+
+
         </DropdownMenuContent>
       </DropdownMenu>
     </TooltipProvider>
@@ -792,7 +792,7 @@ export default function CoursesPage() {
                 onClick={() => infinite.fetchNextPage()}
                 disabled={infinite.isFetchingNextPage}
               >
-                {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}

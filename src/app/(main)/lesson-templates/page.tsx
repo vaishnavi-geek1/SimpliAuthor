@@ -259,7 +259,6 @@ export default function LessonTemplatesPage() {
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={(e) => {
@@ -272,6 +271,7 @@ export default function LessonTemplatesPage() {
           <Trash2 className="mr-2 h-4 w-4" />
           Delete
         </DropdownMenuItem>
+
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -486,7 +486,7 @@ export default function LessonTemplatesPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={updateLessonTemplate.isPending}>
-                {updateLessonTemplate.isPending ? 'Saving...' : 'Save Changes'}
+                {updateLessonTemplate.isPending ? 'Saving ...' : 'Save Changes'}
               </Button>
             </div>
           </form>
@@ -521,7 +521,7 @@ export default function LessonTemplatesPage() {
               onClick={handleDeleteTemplate}
               disabled={deleteConfirmationInput !== 'DELETE' || deleteLessonTemplate.isPending}
             >
-              {deleteLessonTemplate.isPending ? 'Deleting...' : 'Delete Forever'}
+              {deleteLessonTemplate.isPending ? 'Deleting ...' : 'Delete Forever'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

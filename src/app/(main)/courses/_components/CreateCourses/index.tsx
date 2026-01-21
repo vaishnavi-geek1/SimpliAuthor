@@ -404,7 +404,7 @@ export default function CreateCourses({
             </Select>
             {templatesLoading && (
               <p className="text-sm text-muted-foreground">
-                Loading templates...
+                Loading templates ...
               </p>
             )}
           </div>
@@ -474,7 +474,7 @@ export default function CreateCourses({
                       className="w-full"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating ? "Generating..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                      {isGenerating ? "Generating ..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
                     </Button>
                   </TabsContent>
                 </Tabs>
@@ -540,7 +540,7 @@ export default function CreateCourses({
                 isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin h-4 w-4 mr-2" />
-                  Creating...
+                  Creating ...
                 </>
               ) : (
                 <>Create Course</>

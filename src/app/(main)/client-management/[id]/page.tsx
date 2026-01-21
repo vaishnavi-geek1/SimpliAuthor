@@ -97,7 +97,7 @@ export default function ClientDetailPage() {
             </div>
 
             {isLoading ? (
-                <div className="py-12 text-center">Loading client...</div>
+                <div className="py-12 text-center">Loading client ...</div>
             ) : isError ? (
                 <div className="py-12">
                     <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-destructive">
@@ -167,7 +167,7 @@ export default function ClientDetailPage() {
                                                 type="search"
                                                 value={userSearch}
                                                 onChange={(e) => setUserSearch(e.target.value)}
-                                                placeholder="Search by name or email..."
+                                                placeholder="Search by name or email ..."
                                                 className="pl-10 w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
                                             />
                                         </div>
@@ -189,7 +189,7 @@ export default function ClientDetailPage() {
                                                     value={statusFilter}
                                                     onChange={(e) => setStatusFilter(e.target.value as any)}
                                                 >
-                                                    <option value="All">All...</option>
+                                                    <option value="All">All</option>
                                                     <option value="ACTIVE">Active</option>
                                                     <option value="SUSPENDED">Suspended</option>
 
@@ -217,7 +217,7 @@ export default function ClientDetailPage() {
                                                     <div>Actions</div>
                                                 </div>
                                                 {isUsersLoading ? (
-                                                    <div className="py-8 text-center text-muted-foreground text-sm">Loading users...</div>
+                                                    <div className="py-8 text-center text-muted-foreground text-sm">Loading users ...</div>
                                                 ) : filtered.length === 0 ? (
                                                     <div className="py-8 text-center text-muted-foreground text-sm">No users match your criteria.</div>
                                                 ) : (
