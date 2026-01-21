@@ -3236,7 +3236,7 @@ export default function BlockEditor({
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Question
               </Button>
-              <Button
+              {/* <Button
                 size="sm"
                 variant="outline"
                 onClick={handleSuggestQuiz}
@@ -3244,7 +3244,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading ? "Suggesting..." : "Suggest a Quiz with AI"}
-              </Button>
+              </Button> */}
             </div>
           </div>
         );
