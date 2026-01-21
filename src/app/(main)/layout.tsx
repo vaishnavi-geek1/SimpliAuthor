@@ -21,6 +21,19 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Redirect AUTHOR or TENANT on free plans to SCORM Creator (allow specific pages)
+  useEffect(() => {
+    if (!user || !userRole) return;
+    const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
+    const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
+    const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
+    const allowList = ["/subscriptions", "/profile", "/change-password"]; // pages allowed on free plans
+    const isAllowed = allowList.some((p) => pathname.startsWith(p));
+    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
+      router.replace("/scorm-creator");
+    }
+  }, [user, userRole, pathname, router]);
+
   if (!userRole || !user) {
     return (
       <div className="flex h-screen w-full flex-col">
@@ -41,19 +54,6 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-
-  // Redirect AUTHOR or TENANT on free plans to SCORM Creator (allow specific pages)
-  useEffect(() => {
-    if (!user || !userRole) return;
-    const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
-    const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
-    const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
-    const allowList = ["/subscriptions", "/profile", "/change-password"]; // pages allowed on free plans
-    const isAllowed = allowList.some((p) => pathname.startsWith(p));
-    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
-      router.replace("/scorm-creator");
-    }
-  }, [user, userRole, pathname, router]);
 
   return (
     <SidebarProvider>

@@ -872,7 +872,7 @@ export default function GenerateCourseAiPage() {
                                     <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
                                 </div>
 
-                                <Tabs defaultValue="paste" className="w-full">
+                                <Tabs defaultValue="paste" className="w-full min-h-[250px]">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="paste">Paste Text</TabsTrigger>
                                         <TabsTrigger value="generate">Generate with AI</TabsTrigger>
