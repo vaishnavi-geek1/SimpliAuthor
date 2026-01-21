@@ -3,7 +3,7 @@ import { getAuthTokenCookie } from '@/lib/auth';
 
 export type ScormVersion = 'SCORM_1.2' | 'SCORM_2004';
 
-export async function convertToScorm(file: File, version: ScormVersion): Promise<Blob> {
+export async function convertToScorm(file: File, version: ScormVersion, edition?: string): Promise<Blob> {
   const token = getAuthTokenCookie();
   if (!token) {
     throw new Error('Not authenticated');
@@ -12,6 +12,9 @@ export async function convertToScorm(file: File, version: ScormVersion): Promise
   const form = new FormData();
   form.append('file', file);
   form.append('version', version);
+  if (edition) {
+    form.append('edition', edition);
+  }
 
   const res = await fetch(`${API_BASE_URL}/api/scorm/convert`, {
     method: 'POST',

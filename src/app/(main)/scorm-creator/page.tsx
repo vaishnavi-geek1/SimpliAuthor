@@ -28,7 +28,7 @@ export default function ScormCreatorPage() {
     const [courseTitle, setCourseTitle] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
-    const [selectedVersion, setSelectedVersion] = useState<'SCORM_1.2' | 'SCORM_2004'>('SCORM_1.2');
+    const [selectedVersion, setSelectedVersion] = useState<'SCORM_1.2' | 'SCORM_2004_3rd' | 'SCORM_2004_4th'>('SCORM_1.2');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
     const [user] = useCookie<User | null>('userData', null);
@@ -99,7 +99,16 @@ export default function ScormCreatorPage() {
 
         try {
             setIsGenerating(true);
-            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: selectedVersion });
+            let version: any = selectedVersion;
+            let edition: string | undefined = undefined;
+
+            if (selectedVersion.startsWith('SCORM_2004')) {
+                version = 'SCORM_2004';
+                if (selectedVersion === 'SCORM_2004_3rd') edition = '3rd';
+                if (selectedVersion === 'SCORM_2004_4th') edition = '4th';
+            }
+
+            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version, edition });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -127,7 +136,17 @@ export default function ScormCreatorPage() {
         if (uploadedFiles.length > 0) {
             try {
                 setIsGenerating(true);
-                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version: selectedVersion });
+                setIsGenerating(true);
+                let version: any = selectedVersion;
+                let edition: string | undefined = undefined;
+
+                if (selectedVersion.startsWith('SCORM_2004')) {
+                    version = 'SCORM_2004';
+                    if (selectedVersion === 'SCORM_2004_3rd') edition = '3rd';
+                    if (selectedVersion === 'SCORM_2004_4th') edition = '4th';
+                }
+
+                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version, edition });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -222,14 +241,15 @@ export default function ScormCreatorPage() {
                     <div className="space-y-2">
                         <Select
                             value={selectedVersion}
-                            onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004')}
+                            onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004_3rd' | 'SCORM_2004_4th')}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select SCORM Version" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="SCORM_1.2">SCORM 1.2</SelectItem>
-                                <SelectItem value="SCORM_2004">SCORM 2004</SelectItem>
+                                <SelectItem value="SCORM_2004_3rd">SCORM 2004 3rd Edition</SelectItem>
+                                <SelectItem value="SCORM_2004_4th">SCORM 2004 4th Edition</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
