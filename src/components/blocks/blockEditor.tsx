@@ -2860,43 +2860,6 @@ export default function BlockEditor({
                   </div>
                 </div>
               )}
-
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </div>
           </div>
         );
@@ -3500,43 +3463,6 @@ export default function BlockEditor({
                   </div>
                 </div>
               )}
-
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </div>
           </div>
         );
