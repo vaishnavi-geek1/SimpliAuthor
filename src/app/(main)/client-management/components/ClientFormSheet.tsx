@@ -241,7 +241,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       toast({
         variant: "destructive",
         title: "Save failed",
-        description: err?.message || "Unable to save client",
+        description: err?.data?.error || "Unable to save client",
       });
     }
   });
