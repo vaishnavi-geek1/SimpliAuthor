@@ -16,25 +16,33 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
         case 'text':
+            const textHtmlText = block?.content || "";
+            const safeHtmlText = DOMPurify.sanitize(textHtmlText);
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <TinyMCEEditor
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={String(block.content || '')}
-                        disabled
-                        init={{
-                            license_key: 'gpl',
-                            menubar: false,
-                            statusbar: false,
-                            branding: false,
-                            readonly: false,
-                            plugins: ['autolink', 'lists'],
-                            toolbar: false,
-                            content_style:
-                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
-                        }}
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHtmlText }}
                     />
                 </div>
+                // <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                //     <TinyMCEEditor
+                //         tinymceScriptSrc="/tinymce/tinymce.min.js"
+                //         value={String(block.content || '')}
+                //         disabled
+                //         init={{
+                //             license_key: 'gpl',
+                //             menubar: false,
+                //             statusbar: false,
+                //             branding: false,
+                //             readonly: false,
+                //             plugins: ['autolink', 'lists'],
+                //             toolbar: false,
+                //             content_style:
+                //                 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
+                //         }}
+                //     />
+                // </div>
             );
         case 'heading-text':
             const heading = block?.content?.heading || "";
@@ -44,7 +52,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <div
-                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        className="prose prose-sm max-w-none text-muted-foreground font-bold break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
                         dangerouslySetInnerHTML={{ __html: safeHeading }}
                     />
                     <div
