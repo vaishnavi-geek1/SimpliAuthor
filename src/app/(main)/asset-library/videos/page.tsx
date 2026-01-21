@@ -699,7 +699,7 @@ export default function VideosPage() {
                     Upload Video
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
@@ -995,7 +995,7 @@ export default function VideosPage() {
                     Generate Video (Coming soon)
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"

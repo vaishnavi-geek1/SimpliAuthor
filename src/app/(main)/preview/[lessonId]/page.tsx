@@ -379,7 +379,7 @@ export default function PreviewPage() {
                             Back to Editor
                         </Link>
                     </Button>
-                    <TooltipProvider>
+                    {/* <TooltipProvider>
                         <div className="flex items-center gap-2">
                             <Tooltip >
                                 <TooltipTrigger asChild>
@@ -415,7 +415,7 @@ export default function PreviewPage() {
                                 <TooltipContent side="bottom">Coming soon</TooltipContent>
                             </Tooltip>
                         </div>
-                    </TooltipProvider>
+                    </TooltipProvider> */}
                 </div>
             </header>
             <main className="p-4 sm:p-6 md:p-8">

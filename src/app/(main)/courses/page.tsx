@@ -683,7 +683,7 @@ export default function CoursesPage() {
           Your Courses {coursesCount ? `(${coursesCount})` : ""}
         </h1>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"

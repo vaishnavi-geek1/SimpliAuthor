@@ -136,7 +136,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             </Button>
                         )}
                         {(type === 'image' || type === 'video') && (
-                            <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                            <div className="flex items-center gap-1 rounded-md p-1">
                                 <Button
                                     variant={view === 'grid' ? 'secondary' : 'outline'}
                                     size="sm"
