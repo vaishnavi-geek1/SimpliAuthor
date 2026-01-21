@@ -139,7 +139,7 @@ export default function CourseExportPage({
         setIsExporting(true);
         try {
             toast({
-                title: "SCORM generating...",
+                title: "SCORM generating ...",
                 description: `Preparing ${data.version === "SCORM_1.2" ? "SCORM 1.2" : "SCORM 2004"
                     } package.`,
             });
@@ -487,7 +487,7 @@ export default function CourseExportPage({
                                     <Button type="submit" disabled={isExporting}>
                                         {isExporting ? (
                                             <>
-                                                <Download className="mr-2 h-4 w-4 animate-bounce" /> Exporting...
+                                                <Download className="mr-2 h-4 w-4 animate-bounce" /> Exporting ...
                                             </>
                                         ) : (
                                             <>

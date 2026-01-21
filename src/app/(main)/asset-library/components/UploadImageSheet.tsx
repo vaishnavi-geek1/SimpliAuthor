@@ -216,7 +216,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     <Button onClick={handleSaveFile} disabled={!file || isUploading}>
                         {isUploading ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading...
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading ...
                             </>
                         ) : (
                             <>

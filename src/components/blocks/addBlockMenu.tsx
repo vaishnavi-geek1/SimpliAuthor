@@ -98,7 +98,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Heading with Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     <div className="font-bold">Heading</div>
-                    <div className="text-gray-400">Paragraph...</div>
+                    <div className="text-gray-400">Paragraph ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -109,8 +109,8 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Two Column Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-2 gap-1">
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph ...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -121,9 +121,9 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Three Column Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-3 gap-1">
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>

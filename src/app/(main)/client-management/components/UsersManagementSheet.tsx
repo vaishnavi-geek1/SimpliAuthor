@@ -372,7 +372,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 {isSubmittingUser ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Saving...
+                                        Saving ...
                                     </>
                                 ) : "Save"}
                             </Button>

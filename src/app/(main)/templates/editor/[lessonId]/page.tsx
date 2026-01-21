@@ -1666,14 +1666,14 @@ export default function EditorPage() {
                     href={`/templates/${course?.id}`}
                     className="hover:underline inline-block max-w-[150px] truncate align-middle"
                   >
-                    {(course as any)?.name || "Loading..."}
+                    {(course as any)?.name || "Loading ..."}
                   </a>
                 </>
               )}
             {course && typeof course === "object" && "id" in course && (
               <>
                 <span>›</span>
-                <span>{lessonMeta?.title || "Loading..."}</span>
+                <span>{lessonMeta?.title || "Loading ..."}</span>
               </>
             )}
           </nav>
@@ -1702,7 +1702,7 @@ export default function EditorPage() {
           </Button> */}
             <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="mr-2 h-4 w-4" />{" "}
-              {isSaving ? "Saving..." : "Save & Preview"}
+              {isSaving ? "Saving ..." : "Save & Preview"}
             </Button>
           </div>
         </div>

@@ -33,8 +33,8 @@ export default function ScormCreatorPage() {
 
     const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
     // Only allow PDF, PPTX, DOCX, and MP4
-    const ALLOWED_EXTENSIONS = ['pdf', 'pptx', 'mp4', 'docx']; 
-    
+    const ALLOWED_EXTENSIONS = ['pdf', 'pptx', 'mp4', 'docx'];
+
     const isAllowedFile = (file: File) => {
         // FIX: Corrected syntax error here from previous version
         const ext = file.name.split('.').pop()?.toLowerCase() || '';
@@ -68,7 +68,7 @@ export default function ScormCreatorPage() {
         if (files.length === 0) return;
         processSelectedFiles(files);
         if (e.target) {
-            try { e.target.value = ''; } catch {}
+            try { e.target.value = ''; } catch { }
         }
     };
 
@@ -108,7 +108,7 @@ export default function ScormCreatorPage() {
             // Clear selected files after successful generation
             setUploadedFiles([]);
             if (fileInputRef.current) {
-                try { fileInputRef.current.value = ''; } catch {}
+                try { fileInputRef.current.value = ''; } catch { }
             }
         } catch (error: any) {
             toast({ variant: 'destructive', title: 'Conversion failed', description: error?.message || 'Please try again.' });
@@ -116,7 +116,7 @@ export default function ScormCreatorPage() {
             setIsGenerating(false);
         }
     };
-    
+
     const handleDownloadScorm = async () => {
         // New behavior: if a file is selected, call real API; fallback to legacy local export
         if (uploadedFiles.length > 0) {
@@ -155,7 +155,7 @@ export default function ScormCreatorPage() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
                     <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm text-muted-foreground">Generating SCORM package...</p>
+                        <p className="text-sm text-muted-foreground">Generating SCORM package ...</p>
                     </div>
                 </div>
             )}
@@ -175,13 +175,13 @@ export default function ScormCreatorPage() {
                     {/* <CardDescription>Select one or more files to be combined into a single lesson.</CardDescription> */}
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div 
+                    <div
                         className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                         onClick={() => fileInputRef.current?.click()}
                         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
                         onDrop={handleDrop}
                     >
-                        <UploadCloud className="h-10 w-10 text-muted-foreground"/>
+                        <UploadCloud className="h-10 w-10 text-muted-foreground" />
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                         {/* 2. UPDATED: Visible text reflects new allowed list */}
                         <p className="text-xs text-muted-foreground">PDF, PPTX, DOCX, and MP4. Max size 100MB.</p>
@@ -191,7 +191,7 @@ export default function ScormCreatorPage() {
                             type="file"
                             // 2. UPDATED: HTML accept attribute reflects new allowed list
                             // This is the best you can do to influence the native dialog's "Customised Files" option.
-                            accept=".pdf,.pptx,.docx,.mp4" 
+                            accept=".pdf,.pptx,.docx,.mp4"
                             multiple
                             className="hidden"
                             onChange={handleFileChange}
@@ -227,25 +227,25 @@ export default function ScormCreatorPage() {
                     </div>
                 </CardContent>
             </Card>
-            
+
             {/* The rest of the component remains the same */}
 
             <div className="max-w-2xl mx-auto mt-8 flex justify-center">
-                 <Button 
-                    size="lg" 
-                    onClick={handleGenerateCourse} 
+                <Button
+                    size="lg"
+                    onClick={handleGenerateCourse}
                     disabled={isGenerating || uploadedFiles.length === 0}
                 >
                     {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileArchive className="mr-2 h-5 w-5" />}
-                    {isGenerating ? 'Generating Course...' : 'Generate SCORM Course'}
+                    {isGenerating ? 'Generating Course ...' : 'Generate SCORM Course'}
                 </Button>
             </div>
 
             {generatedCourseId && (
-                 <Card className="max-w-2xl mx-auto mt-8 border-primary">
+                <Card className="max-w-2xl mx-auto mt-8 border-primary">
                     <CardHeader className="text-center">
                         <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
-                          <CheckCircle className="h-8 w-8 text-green-600" />
+                            <CheckCircle className="h-8 w-8 text-green-600" />
                         </div>
                         <CardTitle>Course Generation Complete!</CardTitle>
                         <CardDescription>Your SCORM package is ready for download.</CardDescription>
@@ -262,9 +262,9 @@ export default function ScormCreatorPage() {
                                     </div>
                                 </TooltipTrigger>
                                 {isFreeUser && (
-                                <TooltipContent>
-                                    <p className="flex items-center gap-2"><Info className="h-4 w-4" /> Upgrade to a paid plan to edit courses.</p>
-                                </TooltipContent>
+                                    <TooltipContent>
+                                        <p className="flex items-center gap-2"><Info className="h-4 w-4" /> Upgrade to a paid plan to edit courses.</p>
+                                    </TooltipContent>
                                 )}
                             </Tooltip>
                         </TooltipProvider>
