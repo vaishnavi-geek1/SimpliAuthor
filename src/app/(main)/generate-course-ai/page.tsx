@@ -833,8 +833,8 @@ export default function GenerateCourseAiPage() {
 
                                     <div
                                         className={cn(
-                                            "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
-                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
+                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02]",
+                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
                                         )}
                                         onClick={() => fileInputRef.current?.click()}
                                         onDragOver={handleDragOver}
@@ -842,7 +842,7 @@ export default function GenerateCourseAiPage() {
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
                                     >
-                                        <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
+                                        <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                         <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
                                         <input

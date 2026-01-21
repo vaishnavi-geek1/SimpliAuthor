@@ -10,8 +10,13 @@ import { useToast } from '@/hooks/use-toast';
 import { useCookie } from '@/hooks/use-cookie';
 import { useRouter } from 'next/navigation';
 import { useScormConvert } from '@/hooks/use-scorm';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     Tooltip,
     TooltipContent,
@@ -161,7 +166,7 @@ export default function ScormCreatorPage() {
             )}
             <div className="text-center mb-12">
                 <h1 className="text-3xl font-bold">
-                    SCORM Creator
+                    SCORM Converter
                 </h1>
                 {/* 3. UPDATED: Heading description reflects new allowed list */}
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
@@ -176,15 +181,16 @@ export default function ScormCreatorPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div
-                        className="flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                        className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02]"
                         onClick={() => fileInputRef.current?.click()}
                         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
                         onDrop={handleDrop}
                     >
-                        <UploadCloud className="h-10 w-10 text-muted-foreground" />
+                        <UploadCloud className="h-10 w-10 text-muted-foreground transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                         {/* 2. UPDATED: Visible text reflects new allowed list */}
-                        <p className="text-xs text-muted-foreground">PDF, PPTX, DOCX, and MP4. Max size 100MB.</p>
+                        <p className="text-xs text-muted-foreground text-center mt-2">
+                            🔒 100% Secure. Files are automatically deleted after processing. Supports .PDF, .PPTX, .DOCX, and .MP4 up to 100 MB.</p>
                         <Input
                             ref={fileInputRef}
                             id="file-upload"
@@ -214,16 +220,18 @@ export default function ScormCreatorPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-2">
-                        <RadioGroup value={selectedVersion} onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004')}>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem id="v12" value="SCORM_1.2" />
-                                <Label htmlFor="v12">SCORM 1.2</Label>
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <RadioGroupItem id="v2004" value="SCORM_2004" />
-                                <Label htmlFor="v2004">SCORM 2004</Label>
-                            </div>
-                        </RadioGroup>
+                        <Select
+                            value={selectedVersion}
+                            onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004')}
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select SCORM Version" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="SCORM_1.2">SCORM 1.2</SelectItem>
+                                <SelectItem value="SCORM_2004">SCORM 2004</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </CardContent>
             </Card>
@@ -237,7 +245,7 @@ export default function ScormCreatorPage() {
                     disabled={isGenerating || uploadedFiles.length === 0}
                 >
                     {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileArchive className="mr-2 h-5 w-5" />}
-                    {isGenerating ? 'Generating Course ...' : 'Generate SCORM Course'}
+                    {isGenerating ? 'Converting to SCORM ...' : 'Convert to SCORM'}
                 </Button>
             </div>
 

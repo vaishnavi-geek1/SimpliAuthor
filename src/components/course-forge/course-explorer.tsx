@@ -268,17 +268,17 @@ export function CourseExplorer() {
         ))}
       {isPresent("scorm-generator") &&
         (isVisible("scorm-generator") ? (
-          <Link href="/scorm-creator" title="SCORM Creator">
+          <Link href="/scorm-creator" title="SCORM Converter">
             <Button
               variant={getVariant("/scorm-creator")}
               size="sm"
               className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
-              title="SCORM Creator"
+              title="SCORM Converter"
             >
               <FileArchive className="h-5 w-5" />
               {!isCollapsedDesktop && (
-                <span className="ml-2">SCORM Creator</span>
+                <span className="ml-2">SCORM Converter</span>
               )}
             </Button>
           </Link>
@@ -290,12 +290,12 @@ export function CourseExplorer() {
             className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
-            title="SCORM Creator (Coming soon)"
+            title="SCORM Converter (Coming soon)"
           >
             <FileArchive className="h-5 w-5" />
             {!isCollapsedDesktop && (
               <span className="ml-2 flex flex-col items-start">
-                <span>SCORM Creator</span>
+                <span>SCORM Converter</span>
                 <span className="text-[10px] italic text-muted-foreground">
                   Coming soon
                 </span>
@@ -530,7 +530,7 @@ export function CourseExplorer() {
   );
 
   const getDashboardPath = () => {
-    // For free workspaces, always point Dashboard to SCORM Creator
+    // For free workspaces, always point Dashboard to SCORM Converter
     if (isFreeUser) {
       return "/scorm-creator";
     }

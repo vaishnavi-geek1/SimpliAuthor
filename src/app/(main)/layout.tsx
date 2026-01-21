@@ -21,7 +21,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Redirect AUTHOR or TENANT on free plans to SCORM Creator (allow specific pages)
+  // Redirect AUTHOR or TENANT on free plans to SCORM Converter (allow specific pages)
   useEffect(() => {
     if (!user || !userRole) return;
     const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
