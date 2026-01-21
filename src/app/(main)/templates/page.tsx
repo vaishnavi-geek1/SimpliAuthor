@@ -247,16 +247,16 @@ export default function TemplatesPage() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <CardTitle className="truncate">{template.name}</CardTitle>
-                <TemplateActions template={template} />
               </div>
               <CardDescription className="line-clamp-2 mt-1">
                 {template.description}
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="flex items-start justify-between flex-grow">
               <Badge variant="secondary" className="capitalize">
                 {template.type}
               </Badge>
+              <TemplateActions template={template} />
             </CardContent>
           </div>
         </Card>
