@@ -136,7 +136,8 @@ import ImageLibrary from "../_components/ImageLibrary";
 import { AnyARecord } from "dns";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
-const MAX_TITLE_LENGTH = 255;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -575,6 +576,15 @@ export default function CourseDetailPage() {
         variant: "destructive",
         title: "Title is too long",
         description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`,
+      });
+      return;
+    }
+
+    if (newItemDescription.length > MAX_DESC_LENGTH) {
+      toast({
+        variant: "destructive",
+        title: "Description is too long",
+        description: `Description cannot exceed ${MAX_DESC_LENGTH} characters.`,
       });
       return;
     }
@@ -1217,12 +1227,12 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${newItemDescription.length > 2000
+                    className={`float-right text-sm ${newItemDescription.length > MAX_DESC_LENGTH
                       ? "text-destructive"
                       : "text-muted-foreground"
                       }`}
                   >
-                    {newItemDescription.length} / 2000
+                    {newItemDescription.length} / {MAX_DESC_LENGTH}
                   </span>
                 </Label>
                 <Textarea
@@ -1230,8 +1240,8 @@ export default function CourseDetailPage() {
                   value={newItemDescription}
                   onChange={(e) => setNewItemDescription(e.target.value)}
                   placeholder="A brief summary of your course."
-                  rows={3}
-                  maxLength={2000}
+                  rows={10}
+                  maxLength={MAX_DESC_LENGTH}
                 />
               </div>
             )}
