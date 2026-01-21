@@ -340,7 +340,7 @@ export default function TemplatesPage() {
         </div>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
           <div className="relative flex-1 min-w-[220px] max-w-[420px]">
-            <Input placeholder="Search by name or description..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            <Input placeholder="Search by name or description ..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
           <Select value={authorFilter} onValueChange={setAuthorFilter}>
