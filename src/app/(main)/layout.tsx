@@ -59,7 +59,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
       <div className="flex h-screen w-full flex-col bg-background">
         <AppHeader />
         <div className="flex flex-1 overflow-hidden">
-          <Sidebar collapsible={true}>
+          <Sidebar collapsible={true} className="border-0">
             <SidebarContent>
               <CourseExplorer />
             </SidebarContent>
