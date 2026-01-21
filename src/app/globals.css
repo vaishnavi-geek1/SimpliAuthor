@@ -18,9 +18,11 @@ body{
     --card-foreground: 224 71.4% 4.1%;
     --popover:  0 0% 100%;
     --popover-foreground: 0 0% 50%;
-    --primary: 204.71 100% 50%;
+    /*--primary: 204.71 100% 50%;*/
+    --primary: 274 100% 42%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 256 97.66% 44.69%;
+    /*--secondary: 256 97.66% 44.69%;*/
+    --secondary:205 100% 50%;
     --secondary-foreground:  0 0% 100%;
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
@@ -40,7 +42,8 @@ body{
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
 
-    --sidebar-background: 217, 33%, 17%;
+    /*--sidebar-background: 217, 33%, 17%;*/
+    --sidebar-background: 223, 95%, 15%;
     --sidebar-foreground:  0 0% 100%;
     --sidebar-primary: 205 90% 45%;
     --sidebar-primary-foreground: 0 0% 98%;
@@ -59,7 +62,8 @@ body{
   --color-border-subtle: rgba(0, 0, 0, 0.05);
   --gray: #64748b;
 
-  --dark-blue: #1e293b;
+  /*--dark-blue: #1e293b;*/
+  --dark-blue: #02164b;
 
   --font-size-title: 2em;
   --font-size-value: 1.1em;
@@ -106,6 +110,7 @@ body{
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
+    --primary-dark: 271 100% 33%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -192,7 +197,7 @@ body{
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
   transition: transform 0.3s, box-shadow 0.3s;
-  color: var(--gray);
+  color: var(--color-text-primary);
 }
 
 .course-description {
