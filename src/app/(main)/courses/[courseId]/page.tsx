@@ -136,7 +136,8 @@ import ImageLibrary from "../_components/ImageLibrary";
 import { AnyARecord } from "dns";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
-const MAX_TITLE_LENGTH = 255;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -265,7 +266,6 @@ function SortableLessonItem({
             >
               <Save className="mr-2 h-4 w-4" /> Save as Template
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive focus:text-destructive focus:bg-destructive/10"
               onClick={() =>
@@ -278,6 +278,7 @@ function SortableLessonItem({
             >
               <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
+
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -579,6 +580,15 @@ export default function CourseDetailPage() {
       return;
     }
 
+    if (newItemDescription.length > MAX_DESC_LENGTH) {
+      toast({
+        variant: "destructive",
+        title: "Description is too long",
+        description: `Description cannot exceed ${MAX_DESC_LENGTH} characters.`,
+      });
+      return;
+    }
+
     try {
       switch (sheetState.type) {
         case "add-module":
@@ -678,7 +688,7 @@ export default function CourseDetailPage() {
                   uploadedFiles.map(readFileAsDataURL)
                 );
                 toast({
-                  title: "Generating Lesson...",
+                  title: "Generating Lesson ...",
                   description:
                     "The AI is creating your lesson. This may take a moment.",
                 });
@@ -1142,7 +1152,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteLesson}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1169,7 +1179,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteModule}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1217,12 +1227,12 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${newItemDescription.length > 2000
+                    className={`float-right text-sm ${newItemDescription.length > MAX_DESC_LENGTH
                       ? "text-destructive"
                       : "text-muted-foreground"
                       }`}
                   >
-                    {newItemDescription.length} / 2000
+                    {newItemDescription.length} / {MAX_DESC_LENGTH}
                   </span>
                 </Label>
                 <Textarea
@@ -1230,8 +1240,8 @@ export default function CourseDetailPage() {
                   value={newItemDescription}
                   onChange={(e) => setNewItemDescription(e.target.value)}
                   placeholder="A brief summary of your course."
-                  rows={3}
-                  maxLength={2000}
+                  rows={10}
+                  maxLength={MAX_DESC_LENGTH}
                 />
               </div>
             )}
@@ -1298,9 +1308,9 @@ export default function CourseDetailPage() {
                             <SelectValue placeholder="Select size" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="256x256">256x256</SelectItem>
-                            <SelectItem value="512x512">512x512</SelectItem>
-                            <SelectItem value="1024x1024">1024x1024</SelectItem>
+                            <SelectItem value="256x256">256px X 256px</SelectItem>
+                            <SelectItem value="512x512">512px X 512px</SelectItem>
+                            <SelectItem value="1024x1024">1024px X 1024px</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1312,7 +1322,7 @@ export default function CourseDetailPage() {
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
                         {isGenerating
-                          ? "Generating..."
+                          ? "Generating ..."
                           : generatedImages?.length > 0
                             ? "Regenerate with AI"
                             : "Generate with AI"}
@@ -1512,9 +1522,9 @@ export default function CourseDetailPage() {
                 variant={"secondary"}
               >
                 {isGenerating
-                  ? "Generating..."
+                  ? "Generating ..."
                   : isSubmitting
-                    ? "Saving..."
+                    ? "Saving ..."
                     : sheetState.type?.startsWith("add")
                       ? sheetState.type === "add-lesson"
                         ? "Add Lesson"

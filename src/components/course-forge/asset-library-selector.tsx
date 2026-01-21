@@ -432,12 +432,12 @@ export function AssetLibrarySelector({
                     <TabsTrigger value="uploaded">
                       <UploadCloud className="mr-2 h-4 w-4" /> Uploaded
                     </TabsTrigger>
-                    {type === "image" && (
+                    {/* {type === "image" && (
                       <TabsTrigger disabled value="stock">
                         <Database className="mr-2 h-4 w-4" /> Stock (Coming
                         soon)
                       </TabsTrigger>
-                    )}
+                    )} */}
                     <TabsTrigger value="ai" disabled={type !== "image"}>
                       <Wand2 className="mr-2 h-4 w-4" />
                       {type === "image"
@@ -446,7 +446,7 @@ export function AssetLibrarySelector({
                     </TabsTrigger>
                   </TabsList>
                 </div>
-                <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                <div className="flex items-center gap-1 rounded-md p-1">
                   <Button
                     variant={view === "grid" ? "secondary" : "outline"}
                     size="sm"
@@ -470,7 +470,7 @@ export function AssetLibrarySelector({
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search by name..."
+                    placeholder="Search by name ..."
                     className="pl-10"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -527,7 +527,7 @@ export function AssetLibrarySelector({
                 )}
                 <div className="w-[150px] relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -590,7 +590,7 @@ export function AssetLibrarySelector({
                             {infinite.isFetchingNextPage ? (
                               <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                                Loading...
+                                Loading ...
                               </>
                             ) : (
                               "Load More"
@@ -626,7 +626,7 @@ export function AssetLibrarySelector({
                             {infinite.isFetchingNextPage ? (
                               <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
-                                Loading...
+                                Loading ...
                               </>
                             ) : (
                               "Load More"

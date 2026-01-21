@@ -163,14 +163,14 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                 </SheetHeader>
                 <div className="py-6 space-y-4">
                     <div
-                        className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 aspect-video"
+                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video"
                         onClick={() => fileInputRef.current?.click()}
                     >
                         {previewUrl ? (
                             <video src={previewUrl} controls className="w-full h-full rounded-md" />
                         ) : (
                             <>
-                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <UploadCloud className="h-8 w-8 text-muted-foreground transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
                                 <p className="mt-2 text-sm text-muted-foreground">Click to select an MP4 video</p>
                             </>
                         )}
@@ -198,7 +198,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                     <Button onClick={handleSaveFile} disabled={!file || isUploading}>
                         {isUploading ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading...
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading ...
                             </>
                         ) : (
                             <>

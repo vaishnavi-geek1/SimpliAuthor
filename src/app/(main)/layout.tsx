@@ -21,6 +21,19 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Redirect AUTHOR or TENANT on free plans to SCORM Converter (allow specific pages)
+  useEffect(() => {
+    if (!user || !userRole) return;
+    const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
+    const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
+    const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
+    const allowList = ["/subscriptions", "/profile", "/change-password"]; // pages allowed on free plans
+    const isAllowed = allowList.some((p) => pathname.startsWith(p));
+    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
+      router.replace("/scorm-creator");
+    }
+  }, [user, userRole, pathname, router]);
+
   if (!userRole || !user) {
     return (
       <div className="flex h-screen w-full flex-col">
@@ -34,26 +47,12 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
               <div className="p-8">
                 <Skeleton className="h-[600px] w-full rounded-lg" />
               </div>
-              <AppFooter />
             </div>
           </div>
         </div>
       </div>
     );
   }
-
-  // Redirect AUTHOR or TENANT on free plans to SCORM Creator (allow specific pages)
-  useEffect(() => {
-    if (!user || !userRole) return;
-    const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
-    const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
-    const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
-    const allowList = ["/subscriptions", "/profile"]; // pages allowed on free plans
-    const isAllowed = allowList.some((p) => pathname.startsWith(p));
-    if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
-      router.replace("/scorm-creator");
-    }
-  }, [user, userRole, pathname, router]);
 
   return (
     <SidebarProvider>
@@ -68,10 +67,11 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           <SidebarInset className="flex min-h-0 flex-col">
             <div className="flex flex-col flex-1 min-h-0 overflow-auto">
               <main className="flex-1">{children}</main>
-              <AppFooter />
+              {/* <AppFooter /> */}
             </div>
           </SidebarInset>
         </div>
+        <AppFooter />
       </div>
     </SidebarProvider>
   );

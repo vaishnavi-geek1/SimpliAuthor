@@ -1574,7 +1574,7 @@ export default function EditorPage() {
             {lessonMeta && (
               <>
                 <span>›</span>
-                <span>{lessonMeta?.title || "Loading..."}</span>
+                <span>{lessonMeta?.title || "Loading ..."}</span>
               </>
             )}
           </nav>
@@ -1603,7 +1603,7 @@ export default function EditorPage() {
           </Button> */}
             <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="h-4 w-4" />{" "}
-              {isSaving ? "Saving..." : "Save & Preview"}
+              {isSaving ? "Saving ..." : "Save & Preview"}
             </Button>
           </div>
         </div>

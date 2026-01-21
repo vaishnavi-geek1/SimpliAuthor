@@ -47,8 +47,8 @@ import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 
-const MAX_TITLE_LENGTH = 255;
-const MAX_DESC_LENGTH = 2000;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 const createCourseSchema = z.object({
   title: z
@@ -375,7 +375,7 @@ export default function CreateCourses({
               id="course-description"
               {...register("description")}
               placeholder="A brief summary of what this course is about."
-              rows={3}
+              rows={10}
               maxLength={MAX_DESC_LENGTH}
             />
             {errors.description && (
@@ -404,7 +404,7 @@ export default function CreateCourses({
             </Select>
             {templatesLoading && (
               <p className="text-sm text-muted-foreground">
-                Loading templates...
+                Loading templates ...
               </p>
             )}
           </div>
@@ -461,9 +461,9 @@ export default function CreateCourses({
                           <SelectValue placeholder="Select size" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="256x256">256x256</SelectItem>
-                          <SelectItem value="512x512">512x512</SelectItem>
-                          <SelectItem value="1024x1024">1024x1024</SelectItem>
+                          <SelectItem value="256x256">256px X 256px</SelectItem>
+                          <SelectItem value="512x512">512px X 512px</SelectItem>
+                          <SelectItem value="1024x1024">1024px X 1024px</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -474,7 +474,7 @@ export default function CreateCourses({
                       className="w-full"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating ? "Generating..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                      {isGenerating ? "Generating ..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
                     </Button>
                   </TabsContent>
                 </Tabs>
@@ -540,7 +540,7 @@ export default function CreateCourses({
                 isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin h-4 w-4 mr-2" />
-                  Creating...
+                  Creating ...
                 </>
               ) : (
                 <>Create Course</>

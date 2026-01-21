@@ -603,7 +603,7 @@ export default function VideosPage() {
             {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                 <div className="w-full relative">
                   <Input
-                    placeholder="Search by name..."
+                    placeholder="Search by name ..."
                     className="pl-8"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -668,7 +668,7 @@ export default function VideosPage() {
                 </Select>
                 <div className="w-full relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -699,7 +699,7 @@ export default function VideosPage() {
                     Upload Video
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
@@ -725,7 +725,7 @@ export default function VideosPage() {
                 {/* Search Input */}
                 <div className="w-full relative">
                   <Input
-                    placeholder="Search by name..."
+                    placeholder="Search by name ..."
                     className="pl-8 text-sm sm:text-base"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -742,7 +742,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-full text-sm sm:text-base">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -772,7 +772,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />
@@ -796,7 +796,7 @@ export default function VideosPage() {
                 {/* Tag Filter */}
                 <div className="w-full relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    placeholder="Filter by tag ..."
                     className="pl-8 text-sm sm:text-base"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -971,7 +971,7 @@ export default function VideosPage() {
                   disabled={infinite.isFetchingNextPage}
                 >
                   {infinite.isFetchingNextPage
-                    ? "Loading more..."
+                    ? "Loading more ..."
                     : "Load more"}
                 </Button>
               </div>
@@ -995,7 +995,7 @@ export default function VideosPage() {
                     Generate Video (Coming soon)
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
@@ -1020,7 +1020,7 @@ export default function VideosPage() {
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-80 relative">
                   <Input
-                    placeholder="Search by name..."
+                    placeholder="Search by name ..."
                     className="pl-8"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -1035,7 +1035,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-[140px]">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -1063,7 +1063,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />
@@ -1085,7 +1085,7 @@ export default function VideosPage() {
                 </Select>
                 <div className="w-80 relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}

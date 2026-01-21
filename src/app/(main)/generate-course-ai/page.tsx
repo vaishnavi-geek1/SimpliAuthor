@@ -382,7 +382,7 @@ export default function GenerateCourseAiPage() {
 
     const handleAddGeneratedTextAsSource = () => {
         if (!generatedText) return;
-        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)}...` };
+        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)} ...` };
         setContentSources(prev => [...prev, newSource]);
         setGeneratedText('');
         setAiPrompt('');
@@ -610,7 +610,7 @@ export default function GenerateCourseAiPage() {
         setGeneratedCourseId(null);
 
         try {
-            toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
+            toast({ title: 'Generating Full Course ...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
 
             // Extract text and URLs from contentSources
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
@@ -649,7 +649,7 @@ export default function GenerateCourseAiPage() {
                 setGeneratedCourseId(courseId);
             }
 
-            toast({ title: 'Assembling Your Course...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
+            toast({ title: 'Assembling Your Course ...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
             nextStep();
 
         } catch (error) {
@@ -833,8 +833,8 @@ export default function GenerateCourseAiPage() {
 
                                     <div
                                         className={cn(
-                                            "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
-                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
+                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02]",
+                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
                                         )}
                                         onClick={() => fileInputRef.current?.click()}
                                         onDragOver={handleDragOver}
@@ -842,7 +842,7 @@ export default function GenerateCourseAiPage() {
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
                                     >
-                                        <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
+                                        <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                         <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
                                         <input
@@ -872,7 +872,7 @@ export default function GenerateCourseAiPage() {
                                     <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
                                 </div>
 
-                                <Tabs defaultValue="paste" className="w-full">
+                                <Tabs defaultValue="paste" className="w-full min-h-[250px]">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="paste">Paste Text</TabsTrigger>
                                         <TabsTrigger value="generate">Generate with AI</TabsTrigger>
@@ -906,7 +906,7 @@ export default function GenerateCourseAiPage() {
                                                 value={aiPrompt}
                                                 onChange={(e) => setAiPrompt(e.target.value)}
                                                 placeholder="e.g., 'Write a short introduction to quantum physics'"
-                                                rows={3}
+                                                rows={5}
                                             />
                                             <div className="flex justify-end">
                                                 <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
@@ -1244,7 +1244,7 @@ export default function GenerateCourseAiPage() {
                         </Button>
                         <Button variant={"secondary"} onClick={handleGenerateOutline} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
-                            {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
+                            {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>
                     </div>
                 </div>
@@ -1339,7 +1339,7 @@ export default function GenerateCourseAiPage() {
                             ) : (
                                 <div className="text-center p-8 text-muted-foreground">
                                     <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-                                    <p>Generating outline...</p>
+                                    <p>Generating outline ...</p>
                                 </div>
                             )}
                         </CardContent>
@@ -1355,7 +1355,7 @@ export default function GenerateCourseAiPage() {
                             disabled={isGenerating || !generatedOutline}
                         >
                             {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
-                            {isGenerating ? 'Generating Course...' : 'Generate Full Course'}
+                            {isGenerating ? 'Generating Course ...' : 'Generate Full Course'}
                         </Button>
                     </div>
                 </div>

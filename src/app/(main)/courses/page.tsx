@@ -295,7 +295,7 @@ export default function CoursesPage() {
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({
-        title: "Cloning Course...",
+        title: "Cloning Course ...",
         description: "This may take a moment.",
       });
       await cloneCourseMutation.mutateAsync(courseId);
@@ -458,9 +458,6 @@ export default function CoursesPage() {
             <Save className="mr-2 h-4 w-4" />
             Save as Template
           </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={() => confirmDeleteCourse(course)}
@@ -468,6 +465,9 @@ export default function CoursesPage() {
             <Trash2 className="mr-2 h-4 w-4" />
             Delete
           </DropdownMenuItem>
+
+
+
         </DropdownMenuContent>
       </DropdownMenu>
     </TooltipProvider>
@@ -683,7 +683,7 @@ export default function CoursesPage() {
           Your Courses {coursesCount ? `(${coursesCount})` : ""}
         </h1>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
@@ -724,7 +724,7 @@ export default function CoursesPage() {
           <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white" />
           <Input
             type="search"
-            placeholder="Search by title or description..."
+            placeholder="Search by title or description ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10  bg-white"
@@ -792,7 +792,7 @@ export default function CoursesPage() {
                 onClick={() => infinite.fetchNextPage()}
                 disabled={infinite.isFetchingNextPage}
               >
-                {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}

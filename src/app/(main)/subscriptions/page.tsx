@@ -232,7 +232,7 @@ export default function SubscriptionsPage() {
           )}
         >
           Yearly
-         
+
         </Label>
       </div>
 
@@ -249,9 +249,9 @@ export default function SubscriptionsPage() {
               className={cn(
                 "flex flex-col",
                 plan.isFeatured &&
-                  !isCurrent &&
-                  !isDisabled &&
-                  "border-primary ring-2 ring-primary",
+                !isCurrent &&
+                !isDisabled &&
+                "border-primary ring-2 ring-primary",
                 isHighlighted && "border-primary ring-2 ring-primary",
                 (isCurrent || isDisabled) && "bg-muted",
                 isDisabled && "opacity-60 cursor-not-allowed"
@@ -308,8 +308,8 @@ export default function SubscriptionsPage() {
                     isCurrent
                       ? "outline"
                       : plan.isFeatured && !isDisabled
-                      ? "default"
-                      : "secondary"
+                        ? "default"
+                        : "secondary"
                   }
                   disabled={isDisabled}
                   onClick={() => handleChoosePlan(plan)}
@@ -414,7 +414,7 @@ export default function SubscriptionsPage() {
               Cancel
             </Button>
             <Button onClick={handleRequestAccess} disabled={isSubmitting}>
-              {isSubmitting ? "Processing..." : "Confirm and Switch"}
+              {isSubmitting ? "Processing ..." : "Confirm and Switch"}
             </Button>
           </SheetFooter>
         </SheetContent>

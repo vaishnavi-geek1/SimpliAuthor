@@ -14,8 +14,8 @@ import { UploadFileSheet } from './UploadFileSheet';
 import { Asset } from '../types';
 
 interface FilesSectionProps {
-  assets: Asset[];
-  onSave: (asset: Asset) => void;
+    assets: Asset[];
+    onSave: (asset: Asset) => void;
 }
 
 export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
@@ -71,7 +71,7 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                     <div className="flex items-center gap-2 pt-4">
                         <div className="w-full max-w-xs relative">
                             <Input
-                                placeholder="Search by name..."
+                                placeholder="Search by name ..."
                                 className="pl-8"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -89,7 +89,7 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                                 ))}
                             </SelectContent>
                         </Select>
-                         <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
+                        <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Filter by uploader" />
                             </SelectTrigger>
@@ -100,9 +100,9 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                                 ))}
                             </SelectContent>
                         </Select>
-                         <div className="w-full max-w-xs relative">
+                        <div className="w-full max-w-xs relative">
                             <Input
-                                placeholder="Filter by tag..."
+                                placeholder="Filter by tag ..."
                                 className="pl-8"
                                 value={tagFilter}
                                 onChange={(e) => setTagFilter(e.target.value)}
@@ -146,7 +146,7 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                             ))}
                         </TableBody>
                     </Table>
-                     {filteredFiles.length === 0 && (
+                    {filteredFiles.length === 0 && (
                         <div className="text-center py-12 text-muted-foreground">
                             No files found matching your criteria.
                         </div>

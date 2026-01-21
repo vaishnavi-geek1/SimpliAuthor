@@ -139,31 +139,31 @@ export default function LessonTemplatesPage() {
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
-    
+
     // Debug: Log the template data to check ID
-  //  console.log('Template to edit:', templateToEdit);
-  //  console.log('Template ID:', templateToEdit.id);
-  //  console.log('Template ID type:', typeof templateToEdit.id);
-  //  console.log('Template ID length:', templateToEdit.id?.length);
-    
+    //  console.log('Template to edit:', templateToEdit);
+    //  console.log('Template ID:', templateToEdit.id);
+    //  console.log('Template ID type:', typeof templateToEdit.id);
+    //  console.log('Template ID length:', templateToEdit.id?.length);
+
     if (!templateToEdit.id) {
-      toast({ 
-        variant: 'destructive', 
-        title: 'Update Failed', 
-        description: 'Template ID is missing. Please refresh the page and try again.' 
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'Template ID is missing. Please refresh the page and try again.'
       });
       return;
     }
-    
+
     if (templateToEdit.id === 'undefined' || templateToEdit.id === 'null') {
-      toast({ 
-        variant: 'destructive', 
-        title: 'Update Failed', 
-        description: 'Template ID is invalid. Please refresh the page and try again.' 
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: 'Template ID is invalid. Please refresh the page and try again.'
       });
       return;
     }
-    
+
     try {
       await updateLessonTemplate.mutateAsync({
         lessonId: templateToEdit.id,
@@ -174,9 +174,9 @@ export default function LessonTemplatesPage() {
     } catch (error: any) {
       console.error('Update error:', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Failed to update template. Please try again.';
-      toast({ 
-        variant: 'destructive', 
-        title: 'Update Failed', 
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
         description: errorMessage
       });
     }
@@ -192,31 +192,31 @@ export default function LessonTemplatesPage() {
 
     // Prevent deletion of built-in templates
     if (['template-standard', 'template-video', 'template-quiz'].includes(templateToDelete.id)) {
-        toast({ variant: 'destructive', title: 'Deletion Failed', description: 'Built-in templates cannot be deleted.' });
-        setTemplateToDelete(null);
-        return;
+      toast({ variant: 'destructive', title: 'Deletion Failed', description: 'Built-in templates cannot be deleted.' });
+      setTemplateToDelete(null);
+      return;
     }
 
     // Debug: Log the template data to check ID
-   // console.log('Template to delete:', templateToDelete);
-  //  console.log('Template ID:', templateToDelete.id);
-  //  console.log('Template ID type:', typeof templateToDelete.id);
-  //  console.log('Template ID length:', templateToDelete.id?.length);
-    
+    // console.log('Template to delete:', templateToDelete);
+    //  console.log('Template ID:', templateToDelete.id);
+    //  console.log('Template ID type:', typeof templateToDelete.id);
+    //  console.log('Template ID length:', templateToDelete.id?.length);
+
     if (!templateToDelete.id) {
-      toast({ 
-        variant: 'destructive', 
-        title: 'Deletion Failed', 
-        description: 'Template ID is missing. Please refresh the page and try again.' 
+      toast({
+        variant: 'destructive',
+        title: 'Deletion Failed',
+        description: 'Template ID is missing. Please refresh the page and try again.'
       });
       return;
     }
-    
+
     if (templateToDelete.id === 'undefined' || templateToDelete.id === 'null') {
-      toast({ 
-        variant: 'destructive', 
-        title: 'Deletion Failed', 
-        description: 'Template ID is invalid. Please refresh the page and try again.' 
+      toast({
+        variant: 'destructive',
+        title: 'Deletion Failed',
+        description: 'Template ID is invalid. Please refresh the page and try again.'
       });
       return;
     }
@@ -232,9 +232,9 @@ export default function LessonTemplatesPage() {
     } catch (error: any) {
       console.error('Delete error:', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Failed to delete template. Please try again.';
-      toast({ 
-        variant: 'destructive', 
-        title: 'Deletion Failed', 
+      toast({
+        variant: 'destructive',
+        title: 'Deletion Failed',
         description: errorMessage
       });
     }
@@ -248,18 +248,17 @@ export default function LessonTemplatesPage() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem 
+        <DropdownMenuItem
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             openEditSheet(template);
-          }} 
+          }}
           className="text-black focus:text-black focus:bg-black/10"
         >
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={(e) => {
@@ -272,6 +271,7 @@ export default function LessonTemplatesPage() {
           <Trash2 className="mr-2 h-4 w-4" />
           Delete
         </DropdownMenuItem>
+
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -279,8 +279,8 @@ export default function LessonTemplatesPage() {
   const TemplatesGrid = () => (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {templates.map((template) => (
-        <Card 
-          key={template.id} 
+        <Card
+          key={template.id}
           className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
         >
           <div
@@ -294,12 +294,13 @@ export default function LessonTemplatesPage() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <CardTitle className="truncate">{template.name}</CardTitle>
-                <TemplateActions template={template} />
+
               </div>
               <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="flex items-start justify-between flex-grow">
               <Badge variant="secondary" className="capitalize">{template.blockCount || 0} Blocks</Badge>
+              <TemplateActions template={template} />
             </CardContent>
           </div>
         </Card>
@@ -321,7 +322,7 @@ export default function LessonTemplatesPage() {
       </TableHeader>
       <TableBody>
         {templates.map((template) => (
-          <TableRow 
+          <TableRow
             key={template.id}
             className="cursor-pointer hover:bg-muted/50"
             onClick={(e) => {
@@ -367,7 +368,7 @@ export default function LessonTemplatesPage() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
           {/* View toggle */}
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-8 px-3"><LayoutGrid /></Button>
             <Button variant={view === 'table' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('table')} className="h-8 px-3"><List /></Button>
           </div>
@@ -376,7 +377,7 @@ export default function LessonTemplatesPage() {
           {/* Search */}
           <div className="relative flex-1 min-w-[220px] max-w-[420px]">
             <Input
-              placeholder="Search by name or description..."
+              placeholder="Search by name or description ..."
               className="pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -419,7 +420,7 @@ export default function LessonTemplatesPage() {
               <SelectItem value="name_desc">Name Z → A</SelectItem>
             </SelectContent>
           </Select>
-          
+
         </div>
       </div>
 
@@ -427,20 +428,20 @@ export default function LessonTemplatesPage() {
         <LoadingSkeleton />
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
-            <FilePlus className="w-16 h-16 text-muted-foreground" />
-            {debouncedSearch?.trim() ? (
-              <>
-                <h2 className="text-xl font-semibold mt-4">No results for "{debouncedSearch}"</h2>
-                <p className="text-muted-foreground mt-2">Try a different keyword or clear filters.</p>
-              </>
-            ) : (
-              <>
-                <h2 className="text-xl font-semibold mt-4">No Lesson Templates Found</h2>
-                <p className="text-muted-foreground mt-2">
-                  You can save a lesson as a template from any course detail page.
-                </p>
-              </>
-            )}
+          <FilePlus className="w-16 h-16 text-muted-foreground" />
+          {debouncedSearch?.trim() ? (
+            <>
+              <h2 className="text-xl font-semibold mt-4">No results for "{debouncedSearch}"</h2>
+              <p className="text-muted-foreground mt-2">Try a different keyword or clear filters.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-xl font-semibold mt-4">No Lesson Templates Found</h2>
+              <p className="text-muted-foreground mt-2">
+                You can save a lesson as a template from any course detail page.
+              </p>
+            </>
+          )}
         </div>
       ) : view === 'grid' ? (
         <TemplatesGrid />
@@ -486,7 +487,7 @@ export default function LessonTemplatesPage() {
                 Cancel
               </Button>
               <Button type="submit" disabled={updateLessonTemplate.isPending}>
-                {updateLessonTemplate.isPending ? 'Saving...' : 'Save Changes'}
+                {updateLessonTemplate.isPending ? 'Saving ...' : 'Save Changes'}
               </Button>
             </div>
           </form>
@@ -521,7 +522,7 @@ export default function LessonTemplatesPage() {
               onClick={handleDeleteTemplate}
               disabled={deleteConfirmationInput !== 'DELETE' || deleteLessonTemplate.isPending}
             >
-              {deleteLessonTemplate.isPending ? 'Deleting...' : 'Delete Forever'}
+              {deleteLessonTemplate.isPending ? 'Deleting ...' : 'Delete Forever'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

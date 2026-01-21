@@ -281,7 +281,7 @@ export default function ClientManagementPage() {
                     <p className="text-muted-foreground">Onboard new organizations and manage existing ones.</p>
                 </div>
                 <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                    <div className="flex items-center gap-1 rounded-md p-1">
                         <Button
                             variant={view === 'grid' ? 'secondary' : 'outline'}
                             size="sm"
