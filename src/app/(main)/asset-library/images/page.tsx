@@ -269,8 +269,8 @@ export default function ImagesPage() {
             {/* Tabs and Content */}
             <div className="flex-1 overflow-auto px-4">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="pt-6 pb-2">
-                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
+                    <div className="pt-6">
+                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-2">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
                                 Uploaded
@@ -285,7 +285,7 @@ export default function ImagesPage() {
                             </TabsTrigger> */}
                         </TabsList>
                     </div>
-                    <TabsContent value="uploaded" className="mt-0 border rounded-lg">
+                    <TabsContent value="uploaded" className="mt-0 border bg-white rounded-lg">
                         <div className="px-6 pt-4">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
@@ -443,7 +443,7 @@ export default function ImagesPage() {
                                                 ) : (
                                                     <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill" />
                                                 )}
-                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
                                             </div>
@@ -551,7 +551,7 @@ export default function ImagesPage() {
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
                                             <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
-                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <AssetActions asset={asset} />
                                             </div>
                                         </div>
@@ -567,8 +567,8 @@ export default function ImagesPage() {
                         )}
                     </TabsContent>
 
-                    <TabsContent value="ai" className="mt-0">
-                        <div className="px-8 pb-6">
+                    <TabsContent value="ai" className="mt-0 border bg-white rounded-lg">
+                        <div className="px-6 pt-4">
                             <div className="flex justify-between items-center mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">AI Generated Images</h2>
@@ -719,7 +719,7 @@ export default function ImagesPage() {
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
-                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
                                             </div>
