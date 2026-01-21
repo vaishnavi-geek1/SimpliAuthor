@@ -1,0 +1,197 @@
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from "@dnd-kit/core";
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+    useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { PlusCircle, Trash2, GripVertical, HelpCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+interface DragAndDropPairsEditorProps {
+    targets: { id: string; label: string }[];
+    draggables: { id: string; label: string }[];
+    onChange: (
+        newTargets: { id: string; label: string; acceptsItemIds?: string[] }[],
+        newDraggables: { id: string; label: string; content?: string }[]
+    ) => void;
+}
+
+const SortablePairItem = ({
+    id,
+    index,
+    target,
+    draggable,
+    onTargetChange,
+    onDraggableChange,
+    onRemove,
+    canRemove,
+}: {
+    id: string;
+    index: number;
+    target: { label: string };
+    draggable: { label: string };
+    onTargetChange: (val: string) => void;
+    onDraggableChange: (val: string) => void;
+    onRemove: () => void;
+    canRemove: boolean;
+}) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : 1,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className={`flex gap-2 justify-between items-center bg-white p-1 rounded-md border border-transparent ${isDragging ? "shadow-lg bg-gray-50" : "hover:border-gray-100"}`}
+        >
+
+            <div className="flex-1">
+                <Input
+                    placeholder={`Item ${index + 1} (Left - Drag)`}
+                    value={draggable.label || ""}
+                    onChange={(e) => onDraggableChange(e.target.value)}
+                />
+            </div>
+            <div
+                className="h-8 w-8 flex cursor-grab items-center justify-center active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
+                {...attributes}
+                {...listeners}
+            >
+                <GripVertical className="h-4 w-4 self-center" />
+            </div>
+            <div className="flex-1">
+                <Input
+                    placeholder={`Item ${index + 1} (Right - Target)`}
+                    value={target.label || ""}
+                    onChange={(e) => onTargetChange(e.target.value)}
+                />
+            </div>
+            <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-destructive"
+                disabled={!canRemove}
+                onClick={onRemove}
+            >
+                <Trash2 className="h-4 w-4" />
+            </Button>
+        </div>
+    );
+};
+
+export default function DragAndDropPairsEditor({
+    targets,
+    draggables,
+    onChange,
+}: DragAndDropPairsEditorProps) {
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+    const items = targets.map((t) => t.id);
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+
+        if (over && active.id !== over.id) {
+            const oldIndex = items.indexOf(active.id as string);
+            const newIndex = items.indexOf(over.id as string);
+
+            if (oldIndex !== -1 && newIndex !== -1) {
+                const newTargets = arrayMove(targets, oldIndex, newIndex);
+                const newDraggables = arrayMove(draggables, oldIndex, newIndex);
+                onChange(newTargets, newDraggables);
+            }
+        }
+    };
+
+    const updateRow = (idx: number, type: 'target' | 'draggable', value: string) => {
+        const newTargets = [...targets];
+        const newDraggables = [...draggables];
+
+        if (!newTargets[idx]) newTargets[idx] = { id: `target-${Date.now()}-${idx}`, label: "" };
+        if (!newDraggables[idx]) newDraggables[idx] = { id: `item-${Date.now()}-${idx}`, label: "" };
+
+        if (type === 'target') newTargets[idx].label = value;
+        else newDraggables[idx].label = value;
+
+        onChange(newTargets, newDraggables);
+    };
+
+    const removeRow = (idx: number) => {
+        if (targets.length <= 2) return;
+        const newTargets = targets.filter((_, i) => i !== idx);
+        const newDraggables = draggables.filter((_, i) => i !== idx);
+        onChange(newTargets, newDraggables);
+    };
+
+    const addRow = () => {
+        if (targets.length >= 4) return;
+        const newTargets = [...targets, { id: `target-${Date.now()}-${Math.random()}`, label: "" }];
+        const newDraggables = [...draggables, { id: `item-${Date.now()}-${Math.random()}`, label: "" }];
+        onChange(newTargets, newDraggables);
+    };
+
+    return (
+        <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+        >
+            <SortableContext items={items} strategy={verticalListSortingStrategy}>
+                <div className="space-y-2">
+                    {targets.map((target, idx) => (
+                        <SortablePairItem
+                            key={target.id}
+                            id={target.id}
+                            index={idx}
+                            target={target}
+                            draggable={draggables[idx] || { id: `manual-${idx}`, label: '' }}
+                            onTargetChange={(val) => updateRow(idx, 'target', val)}
+                            onDraggableChange={(val) => updateRow(idx, 'draggable', val)}
+                            onRemove={() => removeRow(idx)}
+                            canRemove={targets.length > 2}
+                        />
+                    ))}
+                </div>
+            </SortableContext>
+
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={addRow}
+                className="mt-2"
+                disabled={targets.length >= 4}
+            >
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Pair
+            </Button>
+        </DndContext>
+    );
+};

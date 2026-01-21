@@ -29,9 +29,13 @@ export type BlockType =
   | 'quiz-single-choice'
   | 'quiz-multiple-choice'
   | 'quiz-true-false'
-  | 'quiz-fill-in-the-blanks';
+  | 'quiz-fill-in-the-blanks'
+  | 'quiz-drag-and-drop'
+  | 'flashcard'
+  | 'accordion'
+  | 'tab';
 
-export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks';
+export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 
 export interface QuizQuestion {
   id: string;
@@ -39,6 +43,11 @@ export interface QuizQuestion {
   question: string;
   options?: string[];
   answer: string | string[]; // string for single-choice, true-false, fill-in; array for multiple-choice
+
+  // Drag and drop specific fields
+  targetItems?: { id: string; label: string; acceptsItemIds?: string[] }[];
+  draggableItems?: { id: string; label: string; content?: string }[];
+  answerMappings?: { targetId: string; itemId: string }[];
 }
 
 export interface Block {

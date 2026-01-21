@@ -149,6 +149,9 @@ export default function CoursePreviewPage() {
                                                     options: q.options || [],
                                                     answer: q.correctAnswer ?? q.answer ?? '',
                                                     quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                                    targetItems: q.targetItems || [],
+                                                    draggableItems: q.draggableItems || [],
+                                                    answerMappings: q.answerMappings || [],
                                                 }));
                                             } else if (parsed && typeof parsed === 'object') {
                                                 questions = [{
@@ -157,6 +160,9 @@ export default function CoursePreviewPage() {
                                                     question: parsed.question || '',
                                                     options: parsed.options || [],
                                                     answer: parsed.correctAnswer || parsed.answer || '',
+                                                    targetItems: parsed.targetItems || [],
+                                                    draggableItems: parsed.draggableItems || [],
+                                                    answerMappings: parsed.answerMappings || [],
                                                 }];
                                             }
                                             return { id: b.id, type: 'quiz', content: questions } as Block;

@@ -528,6 +528,9 @@ export default function EditorPage() {
                         (Array.isArray(parsed.options)
                           ? parsed.options[0]
                           : ""),
+                      targetItems: parsed.targetItems || [],
+                      draggableItems: parsed.draggableItems || [],
+                      answerMappings: parsed.answerMappings || [],
                     },
                   ];
                 }
@@ -546,6 +549,49 @@ export default function EditorPage() {
                   id: b.id,
                   type: "summary",
                   content: { summary: text },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "FLASH_CARDS": {
+                // Handle various potential backend structures (Array or Object)
+                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                const block = {
+                  // id: b.id,
+                  type: "flashcard",
+                  content: { cards },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "ACCORDION": {
+                // Handle various potential backend structures
+                const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const iconStyle = parsed?.iconStyle || "arrow-up-down";
+                const iconPosition = parsed?.iconPosition || "left";
+
+                const block = {
+                  // id: b.id,
+                  type: "accordion",
+                  content: { items, iconStyle, iconPosition },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -643,6 +689,47 @@ export default function EditorPage() {
           description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
         });
         return;
+      }
+    }
+
+    // Validate Quiz Blocks
+    const quizBlocks = lesson.blocks.filter((b) => b.type === "quiz");
+    for (const block of quizBlocks) {
+      const questions = Array.isArray(block.content) ? block.content : [];
+      let qIndex = 0;
+      for (const q of questions) {
+        qIndex++;
+        if (q.quizType === 'drag-and-drop') {
+          // Check empty inputs
+          const hasEmptyTarget = q.targetItems?.some((t: any) => !t.label?.trim());
+          const hasEmptyDraggable = q.draggableItems?.some((d: any) => !d.label?.trim());
+
+          if (hasEmptyTarget || hasEmptyDraggable) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Drag and drop choices/matches cannot be empty.`,
+            });
+            return;
+          }
+
+          // Check mappings
+          const draggableIds = Array.from(new Set(q.draggableItems?.map((d: any) => d.id) || []));
+          const mappedItemIds = new Set(q.answerMappings?.map((m: any) => m.itemId) || []);
+
+          // Every draggable item must be mapped
+          const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
+          if (unmapped) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Please map all choices to their correct targets in Drag and drop Quiz block.`,
+            });
+            return;
+          }
+        }
       }
     }
 
@@ -906,12 +993,23 @@ export default function EditorPage() {
             };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
-            const payloadArray = questions.map((q: any) => ({
-              question: q?.question || "",
-              options: Array.isArray(q?.options) ? q.options : [],
-              correctAnswer: q?.answer || q?.correctAnswer || "",
-              quizType: q?.quizType || 'single-choice',
-            }));
+            const payloadArray = questions.map((q: any) => {
+              if (q?.quizType === 'drag-and-drop') {
+                return {
+                  question: q?.question || "",
+                  quizType: 'drag-and-drop',
+                  targetItems: q?.targetItems || [],
+                  draggableItems: q?.draggableItems || [],
+                  answerMappings: q?.answerMappings || [],
+                };
+              }
+              return {
+                question: q?.question || "",
+                options: Array.isArray(q?.options) ? q.options : [],
+                correctAnswer: q?.answer || q?.correctAnswer || "",
+                quizType: q?.quizType || 'single-choice',
+              };
+            });
             return {
               id: b.serverId,
               type: "QUIZ",
@@ -965,6 +1063,31 @@ export default function EditorPage() {
               },
               orderIndex,
             };
+          case "flashcard": {
+            const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+            return {
+              id: b.serverId,
+              type: "FLASH_CARDS",
+              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
+              orderIndex,
+            } as any;
+          }
+          case "accordion": {
+            return {
+              id: b.serverId,
+              type: "ACCORDION",
+              content: b.content,
+              orderIndex,
+            } as any;
+          }
+          case "tab": {
+            return {
+              id: b.serverId,
+              type: "TAB",
+              content: b.content,
+              orderIndex,
+            } as any;
+          }
           default:
             return {
               id: b.serverId,
@@ -1294,6 +1417,22 @@ export default function EditorPage() {
             ],
           };
           break;
+        case "quiz-drag-and-drop":
+          newBlock = {
+            id: newId,
+            type: "quiz",
+            content: [
+              {
+                id: `q-${Date.now()}`,
+                quizType: "drag-and-drop",
+                question: "Match the following items",
+                targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Item 2" }],
+                draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
+                answerMappings: [],
+              },
+            ],
+          };
+          break;
         case "summary":
           newBlock = {
             id: newId,
@@ -1301,6 +1440,49 @@ export default function EditorPage() {
             content: {
               summary: "This is a summary block. Summarize the key takeaways.",
             },
+          };
+          break;
+        case "flashcard":
+          newBlock = {
+            id: newId,
+            type: "flashcard",
+            content: [
+              {
+                back: "",
+                front: "",
+                orderIndex: 0,
+              }
+            ],
+          };
+          break;
+        case "accordion":
+          newBlock = {
+            id: newId,
+            type: "accordion",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Accordion item content",
+                title: "Accordion item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
+          };
+          break;
+        case "tab":
+          newBlock = {
+            id: newId,
+            type: "tab",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Tab item content",
+                title: "Tab item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
           };
           break;
         default:

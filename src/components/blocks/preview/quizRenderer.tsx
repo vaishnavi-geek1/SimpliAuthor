@@ -10,10 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { CheckCircle, XCircle } from 'lucide-react';
+import DragAndDropQuiz from '@/components/blocks/preview/dragAndDropQuiz';
 
-type AnswerState = Record<string, string | string[]>;
+
+type AnswerState = Record<string, string | string[] | Record<string, string>>;
 
 export default function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
+    console.log(questions, 'questions');
     const [answers, setAnswers] = useState<AnswerState>({});
     const [submitted, setSubmitted] = useState(false);
 
@@ -23,6 +26,8 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
         questions.forEach(q => {
             if (q.quizType === 'multiple-choice') {
                 initialAnswers[q.id] = [];
+            } else if (q.quizType === 'drag-and-drop') {
+                initialAnswers[q.id] = {};
             } else {
                 initialAnswers[q.id] = '';
             }
@@ -56,6 +61,8 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
         questions.forEach(q => {
             if (q.quizType === 'multiple-choice') {
                 initialAnswers[q.id] = [];
+            } else if (q.quizType === 'drag-and-drop') {
+                initialAnswers[q.id] = {};
             } else {
                 initialAnswers[q.id] = '';
             }
@@ -68,6 +75,11 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
         const answer = answers[q.id];
         if (q.quizType === 'multiple-choice') {
             return Array.isArray(answer) && answer.length > 0;
+        }
+        if (q.quizType === 'drag-and-drop') {
+            const targetCount = q.targetItems?.length || 0;
+            const currentMatches = answer as unknown as Record<string, string>;
+            return currentMatches && Object.keys(currentMatches).length === targetCount;
         }
         return !!answer;
     });
@@ -85,7 +97,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
         return [String(single ?? '')];
     };
 
-    const isCorrect = (q: QuizQuestion, answer: string | string[]): boolean => {
+    const isCorrect = (q: QuizQuestion, answer: string | string[] | Record<string, string>): boolean => {
         const correct = resolveCorrectAnswers(q);
         if (q.quizType === 'multiple-choice') {
             const selected = Array.isArray(answer) ? answer : [];
@@ -93,6 +105,14 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
         }
         if (q.quizType === 'fill-in-the-blanks') {
             return (String(answer)).trim().toLowerCase() === (correct[0] || '').trim().toLowerCase();
+        }
+        if (q.quizType === 'drag-and-drop') {
+            const userMatches = answer as Record<string, string>;
+            const correctMappings = q.answerMappings || [];
+            if (!userMatches || correctMappings.length === 0) return false;
+
+            return correctMappings.every(m => userMatches[m.targetId] === m.itemId) &&
+                Object.keys(userMatches).length === correctMappings.length;
         }
         return (String(answer)) === (correct[0] || '');
     };
@@ -163,8 +183,34 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                             <Input value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
+                        {q.quizType === 'drag-and-drop' &&
+                            <DragAndDropQuiz
+                                question={q}
+                                onAnswerChange={(matches) => setAnswers(prev => ({ ...prev, [q.id]: matches }))}
+                                submitted={submitted}
+                                userAnswers={answers[q.id] as unknown as Record<string, string>}
+                            />
+                        }
+
                         {submitted && !isCorrect(q, answers[q.id]) && (
-                            <p className="text-sm mt-2 text-primary">Correct Answer: {resolveCorrectAnswers(q).join(', ')}</p>
+                            <div className="mt-2 text-sm text-secondary">
+                                {q.quizType === 'drag-and-drop' ? (
+                                    <div className="mt-2">
+                                        <p className="font-semibold mb-1">Correct Answers:</p>
+                                        <ul className="list-disc list-inside space-y-1">
+                                            {q.answerMappings?.map((m, i) => {
+                                                const target = q.targetItems?.find(t => t.id === m.targetId)?.label;
+                                                const item = q.draggableItems?.find(it => it.id === m.itemId)?.label;
+                                                return (
+                                                    <li key={i}>{item} &rarr; {target}</li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                ) : (
+                                    <p>Correct Answer: {resolveCorrectAnswers(q).join(', ')}</p>
+                                )}
+                            </div>
                         )}
                     </div>
                 ))}
