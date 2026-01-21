@@ -393,7 +393,6 @@ export default function FileLibraryPage() {
           <Copy className="mr-2 h-4 w-4" />
           Copy URL
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={() => confirmDeleteFile(file)}

@@ -213,7 +213,6 @@ export default function TemplatesPage() {
           <Pencil className="mr-2 h-4 w-4" />
           Rename
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={(e) => {
