@@ -47,8 +47,8 @@ import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 
-const MAX_TITLE_LENGTH = 255;
-const MAX_DESC_LENGTH = 2000;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 const createCourseSchema = z.object({
   title: z
@@ -375,7 +375,7 @@ export default function CreateCourses({
               id="course-description"
               {...register("description")}
               placeholder="A brief summary of what this course is about."
-              rows={3}
+              rows={10}
               maxLength={MAX_DESC_LENGTH}
             />
             {errors.description && (
