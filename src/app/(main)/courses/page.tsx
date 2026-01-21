@@ -459,8 +459,6 @@ export default function CoursesPage() {
             Save as Template
           </DropdownMenuItem>
 
-          <DropdownMenuSeparator />
-
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={() => confirmDeleteCourse(course)}
@@ -503,6 +501,7 @@ export default function CoursesPage() {
                     alt={course.title}
                     fill
                     className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                   />
                 ) : (
                   <div className="flex items-center justify-center h-full">
