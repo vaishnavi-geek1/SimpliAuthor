@@ -47,7 +47,6 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
               <div className="p-8">
                 <Skeleton className="h-[600px] w-full rounded-lg" />
               </div>
-              <AppFooter />
             </div>
           </div>
         </div>
@@ -68,10 +67,11 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           <SidebarInset className="flex min-h-0 flex-col">
             <div className="flex flex-col flex-1 min-h-0 overflow-auto">
               <main className="flex-1">{children}</main>
-              <AppFooter />
+              {/* <AppFooter /> */}
             </div>
           </SidebarInset>
         </div>
+        <AppFooter />
       </div>
     </SidebarProvider>
   );
