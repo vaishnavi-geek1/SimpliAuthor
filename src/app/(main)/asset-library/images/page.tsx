@@ -324,7 +324,7 @@ export default function ImagesPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                                 <div className="w-full relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -355,7 +355,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -477,7 +477,7 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-2">
                                 <div className="w-full max-w-xs relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -508,7 +508,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full max-w-xs relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -605,7 +605,7 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-full max-w-sm relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -636,7 +636,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full max-w-sm relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}

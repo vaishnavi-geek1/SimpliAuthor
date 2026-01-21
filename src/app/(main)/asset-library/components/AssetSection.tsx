@@ -160,7 +160,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                 <div className="flex items-center gap-2 pt-4">
                     <div className="w-full max-w-xs relative">
                         <Input
-                            placeholder="Search by name..."
+                            placeholder="Search by name ..."
                             className="pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -191,7 +191,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                     </Select>
                     <div className="w-full max-w-xs relative">
                         <Input
-                            placeholder="Filter by tag..."
+                            placeholder="Filter by tag ..."
                             className="pl-8"
                             value={tagFilter}
                             onChange={(e) => setTagFilter(e.target.value)}
