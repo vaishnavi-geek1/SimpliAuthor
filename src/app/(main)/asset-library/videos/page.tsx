@@ -742,7 +742,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-full text-sm sm:text-base">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -772,7 +772,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />
@@ -971,7 +971,7 @@ export default function VideosPage() {
                   disabled={infinite.isFetchingNextPage}
                 >
                   {infinite.isFetchingNextPage
-                    ? "Loading more..."
+                    ? "Loading more ..."
                     : "Load more"}
                 </Button>
               </div>
@@ -1035,7 +1035,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-[140px]">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -1063,7 +1063,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />

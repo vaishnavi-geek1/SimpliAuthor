@@ -748,6 +748,7 @@ export function UserManagement({
           >
             <Trash2 className="mr-2 h-4 w-4" /> Delete
           </DropdownMenuItem>
+
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -929,7 +930,7 @@ export function UserManagement({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search by name or email..."
+            placeholder="Search by name or email ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -993,7 +994,7 @@ export function UserManagement({
                 onClick={() => fetchUsers(currentPage + 1, true)}
                 disabled={isFetchingNextPage}
               >
-                {isFetchingNextPage ? "Loading more..." : "Load more"}
+                {isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}
@@ -1500,7 +1501,7 @@ export function UserManagement({
                   {addForm.formState.isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                      Saving...
+                      Saving ...
                     </div>
                   ) : (
                     "Save"

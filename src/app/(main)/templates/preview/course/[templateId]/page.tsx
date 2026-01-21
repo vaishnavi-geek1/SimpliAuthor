@@ -320,7 +320,7 @@ export default function CoursePreviewPage() {
     const handleDownloadXapi = async () => {
         if (!templateInfo) return;
         try {
-            toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
+            toast({ title: "Generating xAPI Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });

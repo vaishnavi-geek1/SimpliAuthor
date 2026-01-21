@@ -249,7 +249,7 @@ export default function FilesPage() {
                     disabled={downloadFileMutation.isPending}
                 >
                     <Download className="mr-2 h-4 w-4" />
-                    {downloadFileMutation.isPending ? 'Downloading...' : 'Download'}
+                    {downloadFileMutation.isPending ? 'Downloading ...' : 'Download'}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     className="text-destructive focus:text-destructive focus:bg-destructive/10"
@@ -309,7 +309,7 @@ export default function FilesPage() {
                             </div>
                             <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
+                                    <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All File Types"} />
                                 </SelectTrigger>
                                 <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                     <SelectItem value="all">All File Types</SelectItem>
@@ -320,7 +320,7 @@ export default function FilesPage() {
                             </Select>
                             <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                    <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                 </SelectTrigger>
                                 <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                     <SelectItem value="all">All Uploaders</SelectItem>
@@ -394,7 +394,7 @@ export default function FilesPage() {
                                             onClick={() => infinite.fetchNextPage()}
                                             disabled={infinite.isFetchingNextPage}
                                         >
-                                            {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                            {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                         </Button>
                                     </div>
                                 )}
@@ -445,7 +445,7 @@ export default function FilesPage() {
                             onClick={handleDeleteAsset}
                             disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
                         >
-                            {deleteFileMutation.isPending ? 'Deleting...' : 'Delete Forever'}
+                            {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

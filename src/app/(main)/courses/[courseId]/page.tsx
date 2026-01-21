@@ -278,6 +278,7 @@ function SortableLessonItem({
             >
               <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
+
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -687,7 +688,7 @@ export default function CourseDetailPage() {
                   uploadedFiles.map(readFileAsDataURL)
                 );
                 toast({
-                  title: "Generating Lesson...",
+                  title: "Generating Lesson ...",
                   description:
                     "The AI is creating your lesson. This may take a moment.",
                 });
@@ -1151,7 +1152,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteLesson}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1178,7 +1179,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteModule}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1321,7 +1322,7 @@ export default function CourseDetailPage() {
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
                         {isGenerating
-                          ? "Generating..."
+                          ? "Generating ..."
                           : generatedImages?.length > 0
                             ? "Regenerate with AI"
                             : "Generate with AI"}
@@ -1521,9 +1522,9 @@ export default function CourseDetailPage() {
                 variant={"secondary"}
               >
                 {isGenerating
-                  ? "Generating..."
+                  ? "Generating ..."
                   : isSubmitting
-                    ? "Saving..."
+                    ? "Saving ..."
                     : sheetState.type?.startsWith("add")
                       ? sheetState.type === "add-lesson"
                         ? "Add Lesson"

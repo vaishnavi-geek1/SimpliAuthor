@@ -382,7 +382,7 @@ export default function GenerateCourseAiPage() {
 
     const handleAddGeneratedTextAsSource = () => {
         if (!generatedText) return;
-        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)}...` };
+        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)} ...` };
         setContentSources(prev => [...prev, newSource]);
         setGeneratedText('');
         setAiPrompt('');
@@ -610,7 +610,7 @@ export default function GenerateCourseAiPage() {
         setGeneratedCourseId(null);
 
         try {
-            toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
+            toast({ title: 'Generating Full Course ...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
 
             // Extract text and URLs from contentSources
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
@@ -649,7 +649,7 @@ export default function GenerateCourseAiPage() {
                 setGeneratedCourseId(courseId);
             }
 
-            toast({ title: 'Assembling Your Course...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
+            toast({ title: 'Assembling Your Course ...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
             nextStep();
 
         } catch (error) {
@@ -1244,7 +1244,7 @@ export default function GenerateCourseAiPage() {
                         </Button>
                         <Button variant={"secondary"} onClick={handleGenerateOutline} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
-                            {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
+                            {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>
                     </div>
                 </div>
@@ -1339,7 +1339,7 @@ export default function GenerateCourseAiPage() {
                             ) : (
                                 <div className="text-center p-8 text-muted-foreground">
                                     <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-                                    <p>Generating outline...</p>
+                                    <p>Generating outline ...</p>
                                 </div>
                             )}
                         </CardContent>
@@ -1355,7 +1355,7 @@ export default function GenerateCourseAiPage() {
                             disabled={isGenerating || !generatedOutline}
                         >
                             {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
-                            {isGenerating ? 'Generating Course...' : 'Generate Full Course'}
+                            {isGenerating ? 'Generating Course ...' : 'Generate Full Course'}
                         </Button>
                     </div>
                 </div>

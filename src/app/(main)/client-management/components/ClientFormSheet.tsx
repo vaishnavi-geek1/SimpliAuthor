@@ -547,7 +547,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                   {(createClient.isPending || updateClient.isPending) ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {mode === "add" ? "Creating..." : "Saving..."}
+                      {mode === "add" ? "Creating ..." : "Saving ..."}
                     </>
                   ) : (
                     mode === "add" ? "Create Client" : "Save Changes"
