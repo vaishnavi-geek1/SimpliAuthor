@@ -906,7 +906,7 @@ export default function GenerateCourseAiPage() {
                                                 value={aiPrompt}
                                                 onChange={(e) => setAiPrompt(e.target.value)}
                                                 placeholder="e.g., 'Write a short introduction to quantum physics'"
-                                                rows={3}
+                                                rows={5}
                                             />
                                             <div className="flex justify-end">
                                                 <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
