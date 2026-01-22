@@ -9,6 +9,7 @@ import DOMPurify from "dompurify";
 import QuizRenderer from './quizRenderer';
 import FlashcardPreview from '../FlashcardPreview';
 import TabPreview from '../TabPreview';
+import AccordionPreview from '../AccordionPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
@@ -457,7 +458,9 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             return <QuizRenderer questions={block.content} />;
         case 'flashcard':
             return <FlashcardPreview cards={block.content?.cards || []} />;
-        case 'tab':
+        case 'accordion':
+            return <AccordionPreview items={block.content?.items || []} />;
+        case 'tabs':
             return <TabPreview tabs={block.content?.tabs || []} />;
         default:
             return null;

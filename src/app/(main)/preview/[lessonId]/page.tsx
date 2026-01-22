@@ -163,6 +163,14 @@ export default function PreviewPage() {
                             const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
                             return { id: b.id, type: 'flashcard', content: { cards } } as Block;
                         }
+                        case 'ACCORDION': {
+                            const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                            return { id: b.id, type: 'accordion', content: { items } } as Block;
+                        }
+                        case 'TAB': {
+                            const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                            return { id: b.id, type: 'tabs', content: { tabs } } as Block;
+                        }
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
                     }

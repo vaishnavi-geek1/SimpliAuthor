@@ -1,10 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function TabPreview({ tabs }: { tabs: any[] }) {
     const [activeTab, setActiveTab] = useState(0);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [showLeftArrow, setShowLeftArrow] = useState(false);
+    const [showRightArrow, setShowRightArrow] = useState(false);
+
+    const checkOverflow = () => {
+        const container = scrollContainerRef.current;
+        if (container) {
+            const { scrollLeft, scrollWidth, clientWidth } = container;
+            setShowLeftArrow(scrollLeft > 0);
+            setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 1); // -1 for rounding tolerance
+        }
+    };
+
+    useEffect(() => {
+        checkOverflow();
+        window.addEventListener("resize", checkOverflow);
+        return () => window.removeEventListener("resize", checkOverflow);
+    }, [tabs]);
+
+    const scroll = (direction: "left" | "right") => {
+        const container = scrollContainerRef.current;
+        if (container) {
+            const scrollAmount = 200;
+            const newScrollLeft = direction === "left"
+                ? container.scrollLeft - scrollAmount
+                : container.scrollLeft + scrollAmount;
+
+            container.scrollTo({
+                left: newScrollLeft,
+                behavior: "smooth"
+            });
+            // checkOverflow will be called by onScroll event or we can call it after timeout, 
+            // but onScroll is better.
+        }
+    };
 
     if (!tabs || tabs.length === 0) {
         return (
@@ -16,22 +52,56 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
 
     return (
         <div className="w-full space-y-4 my-6">
-            {/* Tab Headers */}
-            <div className="flex flex-wrap items-center gap-2 border-b pb-1">
-                {tabs.map((tab: any, index: number) => (
+            {/* Tab Headers Container */}
+            <div className="relative flex items-center border-b">
+
+                {/* Left Arrow */}
+                {showLeftArrow && (
                     <button
-                        key={tab.id || index}
-                        onClick={() => setActiveTab(index)}
-                        className={cn(
-                            "px-4 py-2 text-sm font-medium rounded-t-lg transition-colors border-b-2 -mb-[5px]",
-                            activeTab === index
-                                ? "border-emerald-500 text-emerald-600 bg-emerald-50/50"
-                                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                        )}
+                        onClick={() => scroll("left")}
+                        className="absolute left-0 z-10 p-1 bg-background/80 backdrop-blur-sm border rounded-full shadow-sm hover:bg-muted focus:outline-none -ml-2"
+                        aria-label="Scroll left"
                     >
-                        {tab.title || `Tab ${index + 1}`}
+                        <ChevronLeft className="w-4 h-4" />
                     </button>
-                ))}
+                )}
+
+                {/* Scrollable Tabs */}
+                <div
+                    ref={scrollContainerRef}
+                    onScroll={checkOverflow}
+                    className="flex flex-1 overflow-x-auto scrollbar-hide gap-2 pb-1 scroll-smooth no-scrollbar"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                >
+                    {tabs.map((tab: any, index: number) => (
+                        <button
+                            key={tab.id || index}
+                            onClick={() => {
+                                setActiveTab(index);
+                                // Optional: Scroll to active tab
+                            }}
+                            className={cn(
+                                "whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors border-b-2 -mb-[5px] flex-shrink-0",
+                                activeTab === index
+                                    ? "border-emerald-500 text-emerald-600 bg-emerald-50/50"
+                                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            )}
+                        >
+                            {tab.title || `Tab ${index + 1}`}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Right Arrow */}
+                {showRightArrow && (
+                    <button
+                        onClick={() => scroll("right")}
+                        className="absolute right-0 z-10 p-1 bg-background/80 backdrop-blur-sm border rounded-full shadow-sm hover:bg-muted focus:outline-none -mr-2"
+                        aria-label="Scroll right"
+                    >
+                        <ChevronRight className="w-4 h-4" />
+                    </button>
+                )}
             </div>
 
             {/* Tab Content */}
