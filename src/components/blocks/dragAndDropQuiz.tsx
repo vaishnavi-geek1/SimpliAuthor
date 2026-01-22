@@ -67,14 +67,16 @@ const SortablePairItem = ({
         <div
             ref={setNodeRef}
             style={style}
-            className={`flex gap-2 justify-between items-center bg-white p-1 rounded-md border border-transparent ${isDragging ? "shadow-lg bg-gray-50" : "hover:border-gray-100"}`}
+            className={`flex gap-2 justify-between items-center p-1 rounded-md border border-transparent ${isDragging ? "shadow-lg bg-gray-50" : "hover:border-gray-100"}`}
         >
 
             <div className="flex-1">
                 <Input
-                    placeholder={`Item ${index + 1} (Left - Drag)`}
+                    placeholder={`Choice ${index + 1}`}
                     value={draggable.label || ""}
                     onChange={(e) => onDraggableChange(e.target.value)}
+                    minLength={1}
+                    maxLength={100}
                 />
             </div>
             <div
@@ -86,9 +88,11 @@ const SortablePairItem = ({
             </div>
             <div className="flex-1">
                 <Input
-                    placeholder={`Item ${index + 1} (Right - Target)`}
+                    placeholder={`Match ${index + 1}`}
                     value={target.label || ""}
                     onChange={(e) => onTargetChange(e.target.value)}
+                    minLength={1}
+                    maxLength={100}
                 />
             </div>
             <Button
