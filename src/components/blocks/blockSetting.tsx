@@ -100,6 +100,40 @@ export default function BlockSettings({
         }
       }
 
+      // Validation: tab block – each tab must have title and content
+      if (localBlock.type === "tab") {
+        const tabs = Array.isArray((localBlock as any)?.content?.tabs)
+          ? (localBlock as any).content.tabs
+          : [];
+
+        if (tabs.length === 0) {
+          toast({
+            variant: "destructive",
+            title: "At least one tab required",
+            description: "Tab block must have at least one tab.",
+          });
+          return;
+        }
+
+        const invalidIndexes: number[] = [];
+        tabs.forEach((t: any, idx: number) => {
+          const titleEmpty = !String(t?.title ?? "").trim();
+          const contentEmpty = !String(t?.content ?? "").trim();
+          if (titleEmpty || contentEmpty) invalidIndexes.push(idx);
+        });
+
+        if (invalidIndexes.length > 0) {
+          toast({
+            variant: "destructive",
+            title: "Please complete all tabs",
+            description: `Each tab must have a title and content. Check tab(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`,
+          });
+          return;
+        }
+      }
+
       onBlockUpdate(localBlock);
       onOpenChange(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,7 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
+import { useToast } from "@/hooks/use-toast";
 
 export default function TabEditor({
     block,
@@ -30,7 +32,28 @@ export default function TabEditor({
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
 }) {
+    const { toast } = useToast();
     const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
+
+    // Ensure we start with 3 default tabs when a tab block is first created
+    useEffect(() => {
+        if (!Array.isArray(block.content?.tabs) || block.content.tabs.length === 0) {
+            const defaultTabs = Array.from({ length: 3 }).map((_, idx) => ({
+                id: `tab-${Date.now()}-${idx}`,
+                title: `Tab ${idx + 1}`,
+                content: "",
+            }));
+
+            onBlockUpdate({
+                ...block,
+                content: {
+                    ...block.content,
+                    tabs: defaultTabs,
+                },
+            });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [block.id]);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -57,6 +80,15 @@ export default function TabEditor({
     };
 
     const handleAddTab = () => {
+        if (tabs.length >= 10) {
+            toast({
+                variant: "destructive",
+                title: "Maximum tabs reached",
+                description: "You can add up to 10 tabs.",
+            });
+            return;
+        }
+
         const newTab = {
             id: `tab-${Date.now()}`,
             title: `Tab ${tabs.length + 1}`,
@@ -84,6 +116,15 @@ export default function TabEditor({
     };
 
     const handleDeleteTab = (index: number) => {
+        if (tabs.length <= 1) {
+            toast({
+                variant: "destructive",
+                title: "At least one tab required",
+                description: "Tab block must have at least one tab.",
+            });
+            return;
+        }
+
         const updatedTabs = tabs.filter((_: any, i: number) => i !== index);
         onBlockUpdate({
             ...block,
@@ -118,52 +159,77 @@ export default function TabEditor({
                     strategy={verticalListSortingStrategy}
                 >
                     <div className="space-y-4">
-                        {tabs.map((tab: any, index: number) => (
-                            <SortableItem key={tab.id || index} id={tab.id}>
-                                <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="font-semibold text-sm">Tab {index + 1}</h3>
+                        {tabs.map((tab: any, index: number) => {
+                            const titleEmpty = !String(tab?.title ?? "").trim();
+                            const contentEmpty = !String(tab?.content ?? "").trim();
+
+                            return (
+                                <SortableItem key={tab.id || index} id={tab.id}>
+                                    <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="font-semibold text-sm">Tab {index + 1}</h3>
+                                            </div>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => handleDeleteTab(index)}
+                                                disabled={tabs.length <= 1}
+                                                className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
                                         </div>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => handleDeleteTab(index)}
-                                            className="h-7 w-7 text-destructive hover:text-destructive"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`tab-title-${index}`} className="text-sm">
-                                            Title
-                                        </Label>
-                                        <Input
-                                            id={`tab-title-${index}`}
-                                            placeholder="Tab Title"
-                                            value={tab.title || ""}
-                                            onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
-                                        />
-                                    </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`tab-title-${index}`} className="text-sm">
+                                                Title
+                                            </Label>
+                                            <Input
+                                                id={`tab-title-${index}`}
+                                                placeholder="Tab Title"
+                                                value={tab.title || ""}
+                                                onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
+                                                className={
+                                                    titleEmpty
+                                                        ? "border-destructive focus-visible:ring-destructive/30"
+                                                        : ""
+                                                }
+                                            />
+                                            {titleEmpty && (
+                                                <p className="text-xs text-destructive">
+                                                    Title is required.
+                                                </p>
+                                            )}
+                                        </div>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`tab-content-${index}`} className="text-sm">
-                                            Content
-                                        </Label>
-                                        <Textarea
-                                            id={`tab-content-${index}`}
-                                            placeholder="Content for this tab..."
-                                            value={tab.content || ""}
-                                            onChange={(e) => handleUpdateTab(index, "content", e.target.value)}
-                                            rows={4}
-                                            className="resize-none"
-                                        />
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`tab-content-${index}`} className="text-sm">
+                                                Content
+                                            </Label>
+                                            <Textarea
+                                                id={`tab-content-${index}`}
+                                                placeholder="Content for this tab..."
+                                                value={tab.content || ""}
+                                                onChange={(e) => handleUpdateTab(index, "content", e.target.value)}
+                                                rows={4}
+                                                className={
+                                                    contentEmpty
+                                                        ? "resize-none border-destructive focus-visible:ring-destructive/30"
+                                                        : "resize-none"
+                                                }
+                                            />
+                                            {contentEmpty && (
+                                                <p className="text-xs text-destructive">
+                                                    Content is required.
+                                                </p>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            </SortableItem>
-                        ))}
+                                </SortableItem>
+                            );
+                        })}
                     </div>
                 </SortableContext>
             </DndContext>

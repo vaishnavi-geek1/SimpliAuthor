@@ -572,10 +572,19 @@ export default function EditorPage() {
                 return block;
               }
               case "TAB": {
-                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const apiTabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                // Transform API format [{ title, content, orderIndex, id }] to internal format [{ id, title, content }]
+                // Sort by orderIndex first, then map to internal format
+                const sortedTabs = [...apiTabs]
+                  .sort((a: any, b: any) => (a.orderIndex || 0) - (b.orderIndex || 0))
+                  .map((tab: any) => ({
+                    id: tab.id || `tab-${Date.now()}-${tab.orderIndex || 0}`,
+                    title: tab.title || "",
+                    content: tab.content || "",
+                  }));
                 const block = {
                   type: "tab",
-                  content: { tabs },
+                  content: { tabs: sortedTabs },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -1158,10 +1167,18 @@ export default function EditorPage() {
             } as any;
           }
           case "tab": {
+            const tabs = Array.isArray(b.content?.tabs) ? b.content.tabs : [];
+            const transformedTabs = tabs.map((tab: any, idx: number) => ({
+              title: tab.title || "",
+              content: tab.content || "",
+              orderIndex: idx + 1,
+              id: tab.id || `tab-${Date.now()}-${idx}`,
+            }));
+
             return {
               id: b.serverId,
               type: "TAB",
-              content: b.content,
+              content: transformedTabs,
               orderIndex,
             } as any;
           }
@@ -1563,15 +1580,13 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "tab",
-            content: [
-              {
-                orderIndex: 1,
-                content: "Tab item content",
-                title: "Tab item title",
-                iconPosition: "Left",
-                iconStyle: "Arrow",
-              }
-            ],
+            content: {
+              tabs: Array.from({ length: 3 }).map((_, idx) => ({
+                id: `tab-${Date.now()}-${idx}`,
+                title: `Tab ${idx + 1}`,
+                content: "",
+              })),
+            },
           };
           break;
         default:
