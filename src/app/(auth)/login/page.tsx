@@ -98,7 +98,7 @@ export default function LoginPage() {
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
-        message: err?.message ?? "Login failed. Please try again.",
+        message: err?.data?.error ?? "Login failed. Please try again.",
       });
     }
   };
