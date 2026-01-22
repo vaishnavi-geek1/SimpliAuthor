@@ -109,7 +109,7 @@ export default function BlockSettings({
         }
       }
 
-      if (localBlock.type === "tab") {
+      if (localBlock.type === "tabs") {
         const tabs = Array.isArray((localBlock as any)?.content?.tabs)
           ? (localBlock as any).content.tabs
           : [];
