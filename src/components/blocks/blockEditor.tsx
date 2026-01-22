@@ -2999,7 +2999,7 @@ export default function BlockEditor({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive"
+                  className="absolute top-2 right-2 h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => handleRemoveQuestion(qIndex)}
                 >
                   <Trash2 className="h-4 w-4" />
