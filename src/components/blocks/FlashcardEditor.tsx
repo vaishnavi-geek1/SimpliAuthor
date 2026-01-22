@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
+import * as React from "react";
 import {
     DndContext,
     closestCenter,
@@ -32,6 +33,17 @@ export default function FlashcardEditor({
     const cards = Array.isArray(block.content?.cards)
         ? block.content.cards
         : (Array.isArray(block.content) ? block.content : []);
+
+    const emptyCardIndexes = React.useMemo(() => {
+        const indexes: number[] = [];
+        cards.forEach((c: any, idx: number) => {
+            const frontEmpty = !String(c?.front ?? "").trim();
+            const backEmpty = !String(c?.back ?? "").trim();
+            if (frontEmpty || backEmpty) indexes.push(idx);
+        });
+        return indexes;
+    }, [cards]);
+    const hasEmptyCards = emptyCardIndexes.length > 0;
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -101,6 +113,13 @@ export default function FlashcardEditor({
                 Flashcard
             </Label>
 
+            {hasEmptyCards && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    Please fill all flashcards. Empty card(s):{" "}
+                    {emptyCardIndexes.map((i) => i + 1).join(", ")}.
+                </div>
+            )}
+
             {cards.length === 0 && (
                 <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
                     No cards yet. Click &quot;Add Card&quot; to create one.
@@ -146,8 +165,11 @@ export default function FlashcardEditor({
                                             value={card.front || ""}
                                             onChange={(e) => handleUpdateCard(index, "front", e.target.value)}
                                             rows={2}
-                                            className="resize-none"
+                                            className={`resize-none ${!String(card.front ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
                                         />
+                                        {!String(card.front ?? "").trim() && (
+                                            <p className="text-xs text-destructive">Front is required.</p>
+                                        )}
                                     </div>
 
                                     <div className="space-y-2">
@@ -160,8 +182,11 @@ export default function FlashcardEditor({
                                             value={card.back || ""}
                                             onChange={(e) => handleUpdateCard(index, "back", e.target.value)}
                                             rows={3}
-                                            className="resize-none"
+                                            className={`resize-none ${!String(card.back ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
                                         />
+                                        {!String(card.back ?? "").trim() && (
+                                            <p className="text-xs text-destructive">Back is required.</p>
+                                        )}
                                     </div>
                                 </div>
                             </SortableItem>

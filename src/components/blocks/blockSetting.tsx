@@ -9,6 +9,7 @@ import {
   SheetFooter,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 export default function BlockSettings({
   lesson,
@@ -28,6 +29,7 @@ export default function BlockSettings({
   onUploadingChange?: (isUploading: boolean) => void;
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
@@ -37,6 +39,33 @@ export default function BlockSettings({
 
   const handleApply = () => {
     if (localBlock) {
+      // Validation: don't close the sheet if flashcards have empty fields
+      if (localBlock.type === "flashcard") {
+        const cards = Array.isArray((localBlock as any)?.content?.cards)
+          ? (localBlock as any).content.cards
+          : Array.isArray((localBlock as any)?.content)
+            ? (localBlock as any).content
+            : [];
+
+        const emptyIndexes: number[] = [];
+        cards.forEach((c: any, idx: number) => {
+          const frontEmpty = !String(c?.front ?? "").trim();
+          const backEmpty = !String(c?.back ?? "").trim();
+          if (frontEmpty || backEmpty) emptyIndexes.push(idx);
+        });
+
+        if (emptyIndexes.length > 0) {
+          toast({
+            variant: "destructive",
+            title: "Please fill all flashcards",
+            description: `Empty card(s): ${emptyIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`,
+          });
+          return; // keep offcanvas open
+        }
+      }
+
       onBlockUpdate(localBlock);
       onOpenChange(false);
     }
