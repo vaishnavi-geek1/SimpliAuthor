@@ -606,7 +606,8 @@ export default function EditorPage() {
                     content: tab.content || "",
                   }));
                 const block = {
-                  type: "tab",
+                  id: b.id,
+                  type: "tabs",
                   content: { tabs: sortedTabs },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
@@ -1517,10 +1518,10 @@ export default function EditorPage() {
             ],
           };
           break;
-        case "tab":
+        case "tabs":
           newBlock = {
             id: newId,
-            type: "tab",
+            type: "tabs",
             content: {
               tabs: Array.from({ length: 3 }).map((_, idx) => ({
                 id: `tab-${Date.now()}-${idx}`,

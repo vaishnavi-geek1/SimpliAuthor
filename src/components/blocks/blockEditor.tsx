@@ -3426,7 +3426,7 @@ export default function BlockEditor({
         return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "accordion":
         return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} />;
-      case "tab":
+      case "tabs":
         return <TabEditor block={block} onBlockUpdate={onBlockUpdate} />;
       default:
         return (
