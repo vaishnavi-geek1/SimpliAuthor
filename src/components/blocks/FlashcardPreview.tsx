@@ -27,13 +27,13 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-wrap gap-2 my-4 py-4">
             {cards.map((card: any, index: number) => {
                 const isFlipped = flippedCards.has(index);
                 return (
                     <div
                         key={card.id || index}
-                        className="perspective-1000 cursor-pointer h-48"
+                        className="perspective-1000 cursor-pointer h-64 w-64"
                         onClick={() => toggleCard(index)}
                     >
                         <div
@@ -45,7 +45,7 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                             {/* Front */}
                             <div
                                 className={cn(
-                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center shadow-sm",
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center h-64 w-64 shadow-sm",
                                     isFlipped
                                         ? "bg-white text-foreground border-border"
                                         : "bg-blue-500 text-white border-blue-600",
@@ -60,7 +60,7 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                             {/* Back */}
                             <div
                                 className={cn(
-                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center rotate-y-180 shadow-sm",
+                                    "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center rotate-y-180 h-64 w-64 shadow-sm",
                                     !isFlipped
                                         ? "bg-white text-foreground border-border"
                                         : "bg-white text-foreground border-border",

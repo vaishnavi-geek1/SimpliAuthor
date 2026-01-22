@@ -29,7 +29,9 @@ export default function FlashcardEditor({
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
 }) {
-    const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
+    const cards = Array.isArray(block.content?.cards)
+        ? block.content.cards
+        : (Array.isArray(block.content) ? block.content : []);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -95,21 +97,9 @@ export default function FlashcardEditor({
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium uppercase text-muted-foreground">
-                    Flashcard
-                </Label>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAddCard}
-                    className="h-8"
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Card
-                </Button>
-            </div>
+            <Label className="text-sm font-medium uppercase text-muted-foreground">
+                Flashcard
+            </Label>
 
             {cards.length === 0 && (
                 <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
@@ -129,7 +119,7 @@ export default function FlashcardEditor({
                     <div className="space-y-2">
                         {cards.map((card: any, index: number) => (
                             <SortableItem key={card.id || index} id={card.id}>
-                                <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
+                                <div className="border rounded-lg p-4 space-y-3 bg-background">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <h3 className="font-semibold text-sm">Card {index + 1}</h3>
@@ -139,7 +129,8 @@ export default function FlashcardEditor({
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => handleDeleteCard(index)}
-                                            className="h-7 w-7 text-destructive hover:text-destructive"
+                                            disabled={cards.length <= 2}
+                                            className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
@@ -178,6 +169,19 @@ export default function FlashcardEditor({
                     </div>
                 </SortableContext>
             </DndContext>
+
+            <div className="flex justify-start">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddCard}
+                    className="h-8"
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Card
+                </Button>
+            </div>
         </div>
     );
 }

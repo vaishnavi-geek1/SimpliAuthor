@@ -1446,13 +1446,20 @@ export default function EditorPage() {
           newBlock = {
             id: newId,
             type: "flashcard",
-            content: [
-              {
-                back: "",
-                front: "",
-                orderIndex: 0,
-              }
-            ],
+            content: {
+              cards: [
+                {
+                  back: "Definition 1",
+                  front: "Term 1",
+                  orderIndex: 0,
+                },
+                {
+                  back: "Definition 2",
+                  front: "Term 2",
+                  orderIndex: 1,
+                }
+              ]
+            },
           };
           break;
         case "accordion":
