@@ -56,6 +56,7 @@ import {
   Search,
   Mail,
   Lock,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -113,8 +114,7 @@ const passwordSchema = z
   .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
   .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
 
-// Base schema for user form (registration/edit)
-const userBaseSchema = z.object({
+const userFormSchema = z.object({
   firstName: z
     .string()
     .min(1, "First name is required")
@@ -130,14 +130,27 @@ const userBaseSchema = z.object({
     .email("Enter a valid email address."),
   phone: z
     .string()
-    .min(1, "Phone number is required")
-    .regex(/^\d{10,15}$/, "Enter a valid phone number (10–15 digits)."),
+    .min(1, "Phone number is required"),
   role: z.enum(["SUPER_ADMIN", "BILLING_ADMIN", "CO_ADMIN"]),
   status: z.enum(["ACTIVE", "SUSPENDED"]),
-});
-
-const userRegisterSchema = userBaseSchema.extend({
-  password: passwordSchema,
+  isEdit: z.boolean(),
+  password: z.string().optional().or(z.literal('')),
+}).superRefine((data, ctx) => {
+  // Password is mandatory while adding (isEdit === false)
+  if (!data.isEdit && (!data.password || data.password.trim() === '')) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: 'Password is required' });
+    return;
+  }
+  // If password provided (add or edit), enforce complexity rules
+  if (data.password && data.password.trim() !== '') {
+    try {
+      passwordSchema.parse(data.password);
+    } catch (e) {
+      if (e instanceof z.ZodError) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.errors.map(er => er.message).join('; ') });
+      }
+    }
+  }
 });
 
 type UserSheetMode = "add" | "edit";
@@ -155,6 +168,7 @@ const defaultUserFormData = {
   role: "SUPER_ADMIN" as SuperAdminRole,
   status: "ACTIVE" as "ACTIVE" | "SUSPENDED",
   password: "",
+  isEdit: false,
 };
 
 type ViewType = "grid" | "table";
@@ -169,7 +183,7 @@ export default function UserManagementPage() {
     open: false,
     mode: "add",
   });
-  const [userFormData, setUserFormData] = useState<typeof defaultUserFormData & { id?: string }>(defaultUserFormData);
+  // const [userFormData, setUserFormData] = useState... removed in favor of direct form usage because we are using react-hook-form properly now
   const [itemToDelete, setItemToDelete] = useState<SuperAdminUser | null>(null);
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [view, setView] = useState<ViewType>("table");
@@ -186,8 +200,8 @@ export default function UserManagementPage() {
   const updateMutation = useUpdateSuperAdminUser();
   const deleteMutation = useDeleteSuperAdminUser();
 
-  const addForm = useForm<z.infer<typeof userRegisterSchema>>({
-    resolver: zodResolver(userRegisterSchema),
+  const addForm = useForm<z.infer<typeof userFormSchema>>({
+    resolver: zodResolver(userFormSchema),
     defaultValues: defaultUserFormData,
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -249,101 +263,43 @@ export default function UserManagementPage() {
   const openUserSheet = (mode: UserSheetMode, user?: SuperAdminUser) => {
     setUserSheetState({ open: true, mode, user });
     if (mode === "edit" && user) {
-      setUserFormData({
-        id: user.id,
+      addForm.reset({
         firstName: user.firstName || "",
         lastName: user.lastName || "",
         email: user.email || "",
         phone: user.phoneNumber || "",
         role: user.role,
         status: user.status,
-        password: ""
+        password: "",
+        isEdit: true,
       });
     } else {
-      setUserFormData(defaultUserFormData);
       addForm.reset(defaultUserFormData);
     }
   };
 
   const closeUserSheet = () => {
     setUserSheetState({ open: false, mode: "add" });
-    setUserFormData(defaultUserFormData);
     addForm.reset(defaultUserFormData);
   };
 
-  const handleUserFormChange = (
-    field: keyof typeof userFormData,
-    value: any
-  ) => {
-    setUserFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  // Enforce digits-only input for phone number as user types
-  const handlePhoneInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, "");
-    handleUserFormChange("phone", digitsOnly);
-  };
-
-  const handleUserSheetSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Zod validation
-    try {
-      const digitsOnly = String(userFormData.phone || "").replace(/\D/g, "");
-      const common = {
-        firstName: userFormData.firstName,
-        lastName: userFormData.lastName,
-        email: userFormData.email,
-        phone: digitsOnly,
-        role: userFormData.role,
-        status: userFormData.status,
-      };
-
-      if (userSheetState.mode === "add") {
-        userRegisterSchema.parse({
-          ...common,
-          password: userFormData.password || "",
-        });
-      } else {
-        userBaseSchema.parse(common);
-      }
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        const first = err.errors[0];
-        toast({
-          variant: "destructive",
-          title: "Fix validation errors",
-          description:
-            (first?.message ? `${first.message}. ` : "") +
-            "Please review the form.",
-        });
-        return;
-      }
-    }
-
-    if (userSheetState.mode === "add" && !userFormData.password) {
-      toast({
-        variant: "destructive",
-        title: "Fix validation errors",
-        description:
-          "Password is required.",
-      });
-      return;
-    }
+  const handleUserSheetSubmit = async (values: z.infer<typeof userFormSchema>) => {
+    // Determine ID from userSheetState if in edit mode
+    const editingId = userSheetState.user?.id;
 
     if (userSheetState.mode === "add") {
       try {
         await createMutation.mutateAsync({
-          email: userFormData.email,
-          password: userFormData.password,
-          firstName: userFormData.firstName,
-          lastName: userFormData.lastName,
-          phoneNumber: userFormData.phone,
-          role: userFormData.role,
+          email: values.email,
+          password: values.password || "",
+          firstName: values.firstName,
+          lastName: values.lastName,
+          phoneNumber: values.phone,
+          role: values.role,
         });
         toast({
           title: "User Added",
-          description: `${userFormData.firstName} has been added.`,
+          description: `Admin user created successfully`,
         });
         closeUserSheet();
         fetchUsers(0, false);
@@ -351,24 +307,20 @@ export default function UserManagementPage() {
         toast({
           variant: "destructive",
           title: "Request Failed",
-          description: e.message || "Failed to create user",
+          description: e.data?.error || "Failed to create user",
         });
       }
-    } else if (userSheetState.mode === "edit" && userFormData.id) {
+    } else if (userSheetState.mode === "edit" && editingId) {
       try {
-        // Validate password complexity only if user provided a new one
-        if (userFormData.password) {
-          passwordSchema.parse(userFormData.password);
-        }
         await updateMutation.mutateAsync({
-          userId: userFormData.id,
-          firstName: userFormData.firstName,
-          lastName: userFormData.lastName,
-          email: userFormData.email,
-          phoneNumber: userFormData.phone,
-          role: userFormData.role,
-          status: userFormData.status,
-          password: userFormData.password || undefined,
+          userId: editingId,
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          phoneNumber: values.phone,
+          role: values.role,
+          status: values.status,
+          password: values.password || undefined,
         });
         toast({
           title: "User Updated",
@@ -380,7 +332,7 @@ export default function UserManagementPage() {
         toast({
           variant: "destructive",
           title: "Request Failed",
-          description: e.message || "Failed to update user",
+          description: e.data?.error || "Failed to update user",
         });
       }
     }
@@ -484,7 +436,10 @@ export default function UserManagementPage() {
           </CardHeader>
           <CardContent className="flex-grow">
             <div className="flex flex-wrap items-center gap-2 justify-between">
-              <Badge variant="outline">{user.role.replace('_', ' ')}</Badge>
+              <Badge variant="outline">{user.role
+                .replace(/_/g, " ")
+                .toLowerCase()
+                .replace(/\b\w/g, (c) => c.toUpperCase())}</Badge>
               <Badge
                 variant={user.status === "ACTIVE" ? "secondary" : "destructive"}
               >
@@ -523,7 +478,10 @@ export default function UserManagementPage() {
             </TableCell>
             <TableCell>{user.email}</TableCell>
             <TableCell>{user.phoneNumber || "-"}</TableCell>
-            <TableCell>{user.role.replace('_', ' ')}</TableCell>
+            <TableCell>{user.role
+              .replace(/_/g, " ")
+              .toLowerCase()
+              .replace(/\b\w/g, (c) => c.toUpperCase())}</TableCell>
             <TableCell>
               <Badge
                 variant={user.status === "ACTIVE" ? "secondary" : "destructive"}
@@ -657,18 +615,7 @@ export default function UserManagementPage() {
           </SheetHeader>
           <Form {...addForm}>
             <form
-              onSubmit={
-                userSheetState.mode === "add"
-                  ? addForm.handleSubmit(() => {
-                    // Logic handled in handleUserSheetSubmit, triggered by form submit event bubbling?
-                    // actually form onSubmit calls handleUserSheetSubmit directly in correct design,
-                    // but here we are using hook form, so let's just trigger submit manually or let button do it.
-                    // To avoid confusion, I'll pass handleUserSheetSubmit to onSubmit on the <form> tag below
-                    // and use addForm only for validation rules in the "add" case.
-                  })
-                  : undefined
-              }
-              onSubmitCapture={handleUserSheetSubmit}
+              onSubmit={addForm.handleSubmit(handleUserSheetSubmit)}
               noValidate
               className="py-6 grid gap-4"
             >
@@ -677,88 +624,103 @@ export default function UserManagementPage() {
                   <FormLabel className="required">First Name</FormLabel>
                   <Input
                     id="user-firstname"
-                    value={userFormData.firstName}
-                    onChange={(e) =>
-                      handleUserFormChange("firstName", e.target.value)
-                    }
+                    {...addForm.register("firstName")}
                     maxLength={100}
                   />
+                  {addForm.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.firstName.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <FormLabel className="required">Last Name</FormLabel>
                   <Input
                     id="user-lastname"
-                    value={userFormData.lastName}
-                    onChange={(e) =>
-                      handleUserFormChange("lastName", e.target.value)
-                    }
+                    {...addForm.register("lastName")}
                     maxLength={100}
                   />
+                  {addForm.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.lastName.message}</p>}
                 </div>
               </div>
               <div className="space-y-2">
                 <FormLabel className="required">Email</FormLabel>
-                <Input
-                  id="user-email"
-                  type="email"
-                  value={userFormData.email}
-                  onChange={(e) =>
-                    handleUserFormChange("email", e.target.value)
-                  }
-                  maxLength={255}
-                  disabled={userSheetState.mode === "edit"}
-                />
+                <div className="relative">
+                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="user-email"
+                    type="email"
+                    {...addForm.register("email")}
+                    maxLength={255}
+                    disabled={userSheetState.mode === "edit"}
+                    className="pl-9"
+                  />
+                </div>
+                {addForm.formState.errors.email && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.email.message}</p>}
               </div>
               <div className="space-y-2">
                 <FormLabel className="required">Phone Number</FormLabel>
                 <Input
                   id="user-phone"
                   type="tel"
-                  value={userFormData.phone}
-                  onChange={handlePhoneInputChange}
+                  {...addForm.register("phone", {
+                    onChange: (e) => {
+                      const val = e.target.value.replace(/\D/g, "");
+                      addForm.setValue("phone", val);
+                    }
+                  })}
                   maxLength={15}
                 />
+                {addForm.formState.errors.phone && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.phone.message}</p>}
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <FormLabel className="required">Role</FormLabel>
-                  <Select
-                    value={userFormData.role}
-                    onValueChange={(value: any) =>
-                      handleUserFormChange("role", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
-                      <SelectItem value="BILLING_ADMIN">Billing Admin</SelectItem>
-                      <SelectItem value="CO_ADMIN">Co-Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Controller
+                    name="role"
+                    control={addForm.control}
+                    render={({ field }) => (
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        value={field.value}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
+                          <SelectItem value="BILLING_ADMIN">Billing Admin</SelectItem>
+                          <SelectItem value="CO_ADMIN">Co-Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  {addForm.formState.errors.role && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.role.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <FormLabel className="required">Status</FormLabel>
-                  <Select
-                    value={userFormData.status}
-                    onValueChange={(value: any) =>
-                      handleUserFormChange("status", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ACTIVE">Active</SelectItem>
-                      <SelectItem value="SUSPENDED">Suspended</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Controller
+                    name="status"
+                    control={addForm.control}
+                    render={({ field }) => (
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        value={field.value}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ACTIVE">Active</SelectItem>
+                          <SelectItem value="SUSPENDED">Suspended</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  {addForm.formState.errors.status && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.status.message}</p>}
                 </div>
               </div>
               <div className="space-y-4">
                 <h3 className="text-md font-medium flex items-center gap-2">
-                  <KeyRound />{" "}
+                  <KeyRound className={userSheetState.mode === 'add' ? 'required' : undefined} />{" "}
                   {userSheetState.mode === "add"
                     ? "Set Password"
                     : "Reset Password"}
@@ -779,12 +741,12 @@ export default function UserManagementPage() {
                 </h3>
                 <div className="space-y-2">
                   <div className="relative">
+                    <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                       type={showPassword ? "text" : "password"}
-                      value={userFormData.password || ""}
-                      onChange={(e) => handleUserFormChange("password", e.target.value)}
-                      placeholder={userSheetState.mode === "edit" ? "Leave blank to keep" : "Enter password"}
-                      className="pr-10"
+                      {...addForm.register("password")}
+                      placeholder={userSheetState.mode === "edit" ? "Leave blank to keep current password" : "Enter password"}
+                      className="pl-9 pr-10"
                     />
                     <button
                       type="button"
@@ -798,28 +760,47 @@ export default function UserManagementPage() {
                       )}
                     </button>
                   </div>
+                  {addForm.formState.errors.password && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.password.message}</p>}
+                  {userSheetState.mode === "add" && (
+                    <div className="mt-2 space-y-1">
+                      {[
+                        { label: '8-20 characters', test: (v: string) => v.length >= 8 && v.length <= 20 },
+                        { label: 'At least one uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
+                        { label: 'At least one lowercase letter', test: (v: string) => /[a-z]/.test(v) },
+                        { label: 'At least one number', test: (v: string) => /\d/.test(v) },
+                        { label: 'At least one special character', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+                      ].map((rule) => {
+                        const val = addForm.watch('password') || '';
+                        const passed = rule.test(val);
+                        return (
+                          <div key={rule.label} className={cn('flex items-center gap-2 text-xs', passed ? 'text-green-600' : 'text-red-600')}>
+                            <span className={cn('inline-block w-3 h-3 rounded-full border', passed ? 'bg-green-500 border-green-600' : 'bg-red-500 border-red-600')}></span>
+                            <span>{rule.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
-              <SheetFooter className="pt-6">
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={closeUserSheet}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant={"secondary"}
-                  type="submit"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                >
-                  {(createMutation.isPending || updateMutation.isPending) ? "Saving ..." : "Save"}
+
+              <SheetFooter className="mt-4 gap-2">
+                <Button variant="outline" type="button" onClick={closeUserSheet}>Cancel</Button>
+                <Button type="submit" disabled={addForm.formState.isSubmitting}>
+                  {addForm.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <span>Saving ...</span>
+                    </>
+                  ) : (
+                    <span>Save</span>
+                  )}
                 </Button>
               </SheetFooter>
             </form>
           </Form>
         </SheetContent>
-      </Sheet>
+      </Sheet >
 
       <AlertDialog
         open={!!itemToDelete}
@@ -858,6 +839,6 @@ export default function UserManagementPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </div >
   );
 }
