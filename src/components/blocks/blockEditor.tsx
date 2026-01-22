@@ -2922,7 +2922,7 @@ export default function BlockEditor({
                 newQuestion.answer = "";
                 break;
               case "drag-and-drop":
-                newQuestion.targetItems = [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Item 2" }];
+                newQuestion.targetItems = [{ id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" }];
                 newQuestion.draggableItems = [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }];
                 newQuestion.answerMappings = [];
                 break;
@@ -3079,30 +3079,97 @@ export default function BlockEditor({
                             draggables={draggables}
                             onChange={(newTargets, newDraggables) => {
                               const updatedQuestions = [...quizContent];
-                              const currentTargetIds = new Set(newTargets.map(t => t.id));
-                              const currentDraggableIds = new Set(newDraggables.map(d => d.id));
-                              const currentMappings = question.answerMappings || [];
-                              const cleanMappings = currentMappings.filter(
-                                m => currentTargetIds.has(m.targetId) && currentDraggableIds.has(m.itemId)
-                              );
+
+                              const answerMappings = newTargets
+                                .map((target, index) => {
+                                  const draggable = newDraggables[index];
+                                  if (!draggable) return null;
+
+                                  return {
+                                    targetId: target.id,
+                                    itemId: draggable.id,
+                                  };
+                                })
+                                .filter(
+                                  (m): m is { targetId: string; itemId: string } => m !== null
+                                );
 
                               updatedQuestions[qIndex] = {
                                 ...updatedQuestions[qIndex],
                                 targetItems: newTargets,
                                 draggableItems: newDraggables,
-                                answerMappings: cleanMappings
+                                answerMappings,
                               };
+
                               onBlockUpdate({ ...block, content: updatedQuestions });
                             }}
+
                           />
                         );
                       })()}
                     </div>
                   </div>)}
-                <div className="space-y-2">
-                  <Label>Correct Answer</Label>
-                  {question.quizType === "single-choice" &&
-                    question?.options && (
+                {question?.quizType !== "drag-and-drop" && (
+                  <div className="space-y-2">
+                    <Label>Correct Answer</Label>
+                    {question.quizType === "single-choice" &&
+                      question?.options && (
+                        <Select
+                          value={question.answer as string}
+                          onValueChange={(value) =>
+                            handleAnswerChange(qIndex, value)
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select correct answer" />
+                          </SelectTrigger>
+                          {/* <SelectContent>
+                            {question?.options.map((option, index) => (
+                              <SelectItem key={index} value={option}>
+                                {option || `Option ${index + 1}`}
+                              </SelectItem>
+                            ))}
+                          </SelectContent> */}
+                          <SelectContent>
+                            {question.options
+                              .filter((option) => option.trim() !== "")
+                              .map((option, index) => (
+                                <SelectItem key={index} value={option}>
+                                  {option}
+                                </SelectItem>
+                              ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    {question.quizType === "multiple-choice" &&
+                      question.options && (
+                        <div className="space-y-2 rounded-md border p-4">
+                          {question.options.map((option, index) => (
+                            <div key={index} className="flex items-center gap-2">
+                              <Checkbox
+                                id={`q-${qIndex}-opt-${index}`}
+                                checked={(question.answer as string[])?.includes(
+                                  option
+                                )}
+                                onCheckedChange={(checked) =>
+                                  handleMultiChoiceAnswerChange(
+                                    qIndex,
+                                    option,
+                                    !!checked
+                                  )
+                                }
+                              />
+                              <Label
+                                htmlFor={`q-${qIndex}-opt-${index}`}
+                                className="font-normal"
+                              >
+                                {option}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    {question.quizType === "true-false" && (
                       <Select
                         value={question.answer as string}
                         onValueChange={(value) =>
@@ -3112,122 +3179,24 @@ export default function BlockEditor({
                         <SelectTrigger>
                           <SelectValue placeholder="Select correct answer" />
                         </SelectTrigger>
-                        {/* <SelectContent>
-                            {question?.options.map((option, index) => (
-                              <SelectItem key={index} value={option}>
-                                {option || `Option ${index + 1}`}
-                              </SelectItem>
-                            ))}
-                          </SelectContent> */}
                         <SelectContent>
-                          {question.options
-                            .filter((option) => option.trim() !== "")
-                            .map((option, index) => (
-                              <SelectItem key={index} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
+                          <SelectItem value="True">True</SelectItem>
+                          <SelectItem value="False">False</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
-                  {question.quizType === "multiple-choice" &&
-                    question.options && (
-                      <div className="space-y-2 rounded-md border p-4">
-                        {question.options.map((option, index) => (
-                          <div key={index} className="flex items-center gap-2">
-                            <Checkbox
-                              id={`q-${qIndex}-opt-${index}`}
-                              checked={(question.answer as string[])?.includes(
-                                option
-                              )}
-                              onCheckedChange={(checked) =>
-                                handleMultiChoiceAnswerChange(
-                                  qIndex,
-                                  option,
-                                  !!checked
-                                )
-                              }
-                            />
-                            <Label
-                              htmlFor={`q-${qIndex}-opt-${index}`}
-                              className="font-normal"
-                            >
-                              {option}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
+                    {question.quizType === "fill-in-the-blanks" && (
+                      <Textarea
+                        value={question.answer as string}
+                        onChange={(e) =>
+                          handleAnswerChange(qIndex, e.target.value)
+                        }
+                        placeholder="Enter the correct word or phrase"
+                        rows={1}
+                      />
                     )}
-                  {question.quizType === "true-false" && (
-                    <Select
-                      value={question.answer as string}
-                      onValueChange={(value) =>
-                        handleAnswerChange(qIndex, value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select correct answer" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="True">True</SelectItem>
-                        <SelectItem value="False">False</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {question.quizType === "fill-in-the-blanks" && (
-                    <Textarea
-                      value={question.answer as string}
-                      onChange={(e) =>
-                        handleAnswerChange(qIndex, e.target.value)
-                      }
-                      placeholder="Enter the correct word or phrase"
-                      rows={1}
-                    />
-                  )}
-                  {question.quizType === "drag-and-drop" && (
-                    <div className="space-y-6 border-t">
-                      <p className="text-sm text-muted-foreground">Map each Choice (Left) to its correct Target (Right).</p>
-                      <div className="space-y-3">
-                        {question.draggableItems?.map((draggable) => (
-                          <div key={draggable.id} className="flex gap-4 items-center">
-                            <div className="w-1/3 flex items-center justify-start">
-                              <span className="font-medium text-sm truncate" title={draggable.label}>{draggable.label || "Empty Choice"}</span>
-                              <span className="mx-2">→</span>
-                            </div>
-                            <div className="flex-1">
-                              <Select
-                                value={question.answerMappings?.find(m => m.itemId === draggable.id)?.targetId || ""}
-                                onValueChange={(val) => {
-                                  const currentMappings = question.answerMappings || [];
-                                  const otherMappings = currentMappings.filter(m => m.itemId !== draggable.id);
-                                  const newMappings = [...otherMappings, { targetId: val, itemId: draggable.id }];
-
-                                  const updatedQuestions = [...quizContent];
-                                  updatedQuestions[qIndex] = {
-                                    ...updatedQuestions[qIndex],
-                                    answerMappings: newMappings
-                                  };
-                                  onBlockUpdate({ ...block, content: updatedQuestions });
-                                }}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select correct match" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {question.targetItems?.map(t => (
-                                    <SelectItem key={t.id} value={t.id}>
-                                      {t.label || "Empty Target"}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             ))}
 

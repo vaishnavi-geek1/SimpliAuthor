@@ -185,6 +185,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
 
                         {q.quizType === 'drag-and-drop' &&
                             <DragAndDropQuiz
+                                key={q.id}
                                 question={q}
                                 onAnswerChange={(matches) => setAnswers(prev => ({ ...prev, [q.id]: matches }))}
                                 submitted={submitted}
