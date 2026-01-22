@@ -22,7 +22,7 @@ function DraggableItem({ id, label, isDragDisabled }: { id: string; label: strin
             {...listeners}
             {...attributes}
             className={cn(
-                "flex items-center gap-3 p-3 bg-white rounded-md border shadow-sm cursor-grab hover:border-gray-300 transition-colors w-full",
+                "flex items-center gap-3 p-4 bg-white rounded-md border shadow-sm cursor-grab hover:border-gray-300 transition-colors w-full",
                 "dark:bg-zinc-800 dark:border-zinc-700",
                 isDragDisabled && "cursor-default opacity-80"
             )}
@@ -103,6 +103,32 @@ export default function DragAndDropQuiz({
         }
     }, [userAnswers]);
 
+    function shuffleEnsureDifferent<T>(array: T[]): T[] {
+        if (array.length <= 1) return array;
+
+        let shuffled: T[];
+        let sameOrder = true;
+
+        while (sameOrder) {
+            shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            sameOrder = shuffled.every(
+                (item, index) => item === array[index]
+            );
+        }
+
+        return shuffled!;
+    }
+
+
+    const [shuffledTargets] = useState(() =>
+        shuffleEnsureDifferent(question.targetItems ?? [])
+    );
+
     const handleDragEnd = (event: DragEndEvent) => {
         if (submitted) return;
         const { active, over } = event;
@@ -172,9 +198,9 @@ export default function DragAndDropQuiz({
                 <div className="space-y-4">
                     <h4 className="font-semibold text-sm text-foreground">Matches</h4>
                     <div className="flex flex-col gap-4">
-                        {question.targetItems?.map(target => (
+                        {shuffledTargets?.map(target => (
                             <div key={target.id} className={cn(
-                                "p-4 rounded-lg transition-colors",
+                                "rounded-lg transition-colors",
                                 submitted && getStatus(target.id) === 'incorrect' && "bg-red-50 dark:bg-red-900/10",
                                 submitted && getStatus(target.id) === 'correct' && "bg-green-50 dark:bg-green-900/10",
                             )}>
