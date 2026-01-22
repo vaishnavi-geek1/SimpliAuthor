@@ -1,6 +1,6 @@
 import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api-client';
 
-export type SuperAdminRole = 'SUPER_ADMIN' | 'BILLING_ADMIN' | 'CO_ADMIN' | 'TENANT' | 'AUTHOR' | 'ADMIN';
+export type SuperAdminRole = 'SUPER_ADMIN' | 'BILLING_ADMIN' | 'CO_ADMIN';
 
 export type SuperAdminUserStatus = 'ACTIVE' | 'SUSPENDED';
 

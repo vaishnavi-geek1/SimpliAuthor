@@ -132,7 +132,7 @@ const userBaseSchema = z.object({
     .string()
     .min(1, "Phone number is required")
     .regex(/^\d{10,15}$/, "Enter a valid phone number (10–15 digits)."),
-  role: z.enum(["SUPER_ADMIN", "BILLING_ADMIN", "CO_ADMIN", "TENANT", "AUTHOR", "ADMIN"]),
+  role: z.enum(["SUPER_ADMIN", "BILLING_ADMIN", "CO_ADMIN"]),
   status: z.enum(["ACTIVE", "SUSPENDED"]),
 });
 
@@ -446,7 +446,6 @@ export default function UserManagementPage() {
           >
             <Edit className="mr-2 h-4 w-4" /> Edit
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={(e) => {
@@ -480,17 +479,18 @@ export default function UserManagementPage() {
                 </CardTitle>
                 <CardDescription className="break-all">{user.email}</CardDescription>
               </div>
-              <UserActions user={user} />
+
             </div>
           </CardHeader>
           <CardContent className="flex-grow">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 justify-between">
               <Badge variant="outline">{user.role.replace('_', ' ')}</Badge>
               <Badge
                 variant={user.status === "ACTIVE" ? "secondary" : "destructive"}
               >
                 {user.status}
               </Badge>
+              <UserActions user={user} />
             </div>
           </CardContent>
         </Card>
@@ -549,7 +549,7 @@ export default function UserManagementPage() {
           <p className="text-muted-foreground">Manage all admin and user accounts across the platform.</p>
         </div>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
@@ -578,7 +578,7 @@ export default function UserManagementPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search by name or email..."
+            placeholder="Search by name or email ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -596,9 +596,6 @@ export default function UserManagementPage() {
             <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
             <SelectItem value="BILLING_ADMIN">Billing Admin</SelectItem>
             <SelectItem value="CO_ADMIN">Co-Admin</SelectItem>
-            <SelectItem value="ADMIN">Admin</SelectItem>
-            <SelectItem value="TENANT">Tenant</SelectItem>
-            <SelectItem value="AUTHOR">Author</SelectItem>
           </SelectContent>
         </Select>
         <Select
@@ -641,7 +638,7 @@ export default function UserManagementPage() {
                 onClick={() => fetchUsers(currentPage + 1, true)}
                 disabled={isFetchingNextPage}
               >
-                {isFetchingNextPage ? "Loading more..." : "Load more"}
+                {isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}
@@ -738,8 +735,6 @@ export default function UserManagementPage() {
                       <SelectItem value="SUPER_ADMIN">Super Admin</SelectItem>
                       <SelectItem value="BILLING_ADMIN">Billing Admin</SelectItem>
                       <SelectItem value="CO_ADMIN">Co-Admin</SelectItem>
-                      <SelectItem value="TENANT">Tenant</SelectItem>
-                      <SelectItem value="AUTHOR">Author</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -818,7 +813,7 @@ export default function UserManagementPage() {
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
-                  {(createMutation.isPending || updateMutation.isPending) ? "Saving..." : "Save"}
+                  {(createMutation.isPending || updateMutation.isPending) ? "Saving ..." : "Save"}
                 </Button>
               </SheetFooter>
             </form>
@@ -858,7 +853,7 @@ export default function UserManagementPage() {
               onClick={handleDeleteItem}
               disabled={deleteConfirmationInput !== "DELETE" || deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete Forever"}
+              {deleteMutation.isPending ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
