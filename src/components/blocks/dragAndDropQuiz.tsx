@@ -75,7 +75,6 @@ const SortablePairItem = ({
                     placeholder={`Choice ${index + 1}`}
                     value={draggable.label || ""}
                     onChange={(e) => onDraggableChange(e.target.value)}
-                    minLength={1}
                     maxLength={100}
                 />
             </div>
@@ -91,7 +90,6 @@ const SortablePairItem = ({
                     placeholder={`Match ${index + 1}`}
                     value={target.label || ""}
                     onChange={(e) => onTargetChange(e.target.value)}
-                    minLength={1}
                     maxLength={100}
                 />
             </div>
