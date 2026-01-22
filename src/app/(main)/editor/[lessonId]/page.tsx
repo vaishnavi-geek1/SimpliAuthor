@@ -553,15 +553,6 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
-              case "TAB": {
-                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
-                const block = {
-                  type: "tab",
-                  content: { tabs },
-                } as Block & { serverId?: string };
-                (block as any).serverId = b.id;
-                return block;
-              }
               case "FLASH_CARDS": {
                 // Handle various potential backend structures (Array or Object)
                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);

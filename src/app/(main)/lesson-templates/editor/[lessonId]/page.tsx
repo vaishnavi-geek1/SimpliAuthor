@@ -530,6 +530,56 @@ export default function EditorPage() {
                 (block as any).serverId = b.id;
                 return block;
               }
+              case "FLASH_CARDS": {
+                // Handle various potential backend structures (Array or Object)
+                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                const block = {
+                  // id: b.id,
+                  type: "flashcard",
+                  content: { cards },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "ACCORDION": {
+                // Backend sends accordion as an array of items:
+                // [{ title, content, iconStyle, orderIndex, iconPosition }, ...]
+                const rawItems = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const sorted = [...rawItems].sort(
+                  (a: any, b: any) => (a?.orderIndex ?? 0) - (b?.orderIndex ?? 0)
+                );
+
+                const first = sorted[0] || {};
+                const iconStyleServer = String(first?.iconStyle ?? "Arrow");
+                const iconStyle =
+                  iconStyleServer === "PlusMinus" ? "plus-minus" : "arrow-up-down";
+                const iconPositionServer = String(first?.iconPosition ?? "Left");
+                const iconPosition =
+                  iconPositionServer === "Right" ? "right" : "left";
+
+                const items = sorted.map((i: any, idx: number) => ({
+                  id: i?.id || `item-${crypto.randomUUID()}-${idx}`,
+                  title: i?.title || "",
+                  description: i?.content || "",
+                }));
+
+                const block = {
+                  // id: b.id,
+                  type: "accordion",
+                  content: { items, iconStyle, iconPosition },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TAB": {
+                const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const block = {
+                  type: "tab",
+                  content: { tabs },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
               default:
                 return {
                   id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1074,6 +1124,47 @@ export default function EditorPage() {
                 column3: b.content?.column3 || "",
               },
             };
+          case "flashcard": {
+            const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+            return {
+              id: b.serverId,
+              type: "FLASH_CARDS",
+              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
+              orderIndex,
+            } as any;
+          }
+          case "accordion": {
+            const iconStyleRaw = b.content?.iconStyle || "arrow-up-down";
+            const iconStyle =
+              iconStyleRaw === "plus-minus"
+                ? "PlusMinus"
+                : "Arrow"; // arrow-up-down (and others) -> Arrow
+            const iconPositionRaw = b.content?.iconPosition || "left";
+            const iconPosition =
+              iconPositionRaw === "right" ? "Right" : "Left";
+
+            const items = Array.isArray(b.content?.items) ? b.content.items : [];
+            return {
+              id: b.serverId,
+              type: "ACCORDION",
+              content: items.map((it: any, idx: number) => ({
+                title: it.title || "",
+                content: it.description || "",
+                iconStyle,
+                orderIndex: idx + 1,
+                iconPosition,
+              })),
+              orderIndex,
+            } as any;
+          }
+          case "tab": {
+            return {
+              id: b.serverId,
+              type: "TAB",
+              content: b.content,
+              orderIndex,
+            } as any;
+          }
           default:
             return {
               ...basePayload,
@@ -1431,6 +1522,56 @@ export default function EditorPage() {
             content: {
               summary: "This is a summary block. Summarize the key takeaways.",
             },
+          };
+          break;
+        case "flashcard":
+          newBlock = {
+            id: newId,
+            type: "flashcard",
+            content: {
+              cards: [
+                {
+                  back: "Definition 1",
+                  front: "Term 1",
+                  orderIndex: 0,
+                },
+                {
+                  back: "Definition 2",
+                  front: "Term 2",
+                  orderIndex: 1,
+                }
+              ]
+            },
+          };
+          break;
+        case "accordion":
+          newBlock = {
+            id: newId,
+            type: "accordion",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Accordion item content",
+                title: "Accordion item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
+          };
+          break;
+        case "tab":
+          newBlock = {
+            id: newId,
+            type: "tab",
+            content: [
+              {
+                orderIndex: 1,
+                content: "Tab item content",
+                title: "Tab item title",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
           };
           break;
         default:
