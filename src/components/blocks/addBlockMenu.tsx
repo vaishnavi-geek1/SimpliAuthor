@@ -495,7 +495,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("tab")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("tabs")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
