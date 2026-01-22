@@ -43,24 +43,25 @@ export default function AccordionEditor({
 
   const iconStyle = block.content?.iconStyle || "arrow-up-down";
   const iconPosition = block.content?.iconPosition || "left";
-  const items = Array.isArray(block.content?.items) ? block.content.items : [];
+  const items =
+    Array.isArray(block.content?.items) && block.content.items.length > 0
+      ? block.content.items
+      : Array.from({ length: 3 }).map((_, idx) => ({
+        id: `item-${Date.now()}-${idx}`,
+        title: `Accordion Item ${idx + 1}`,
+        description: `Description for ${idx + 1}`,
+      }));
 
   // Ensure we start with 3 default items when an accordion is first created
   useEffect(() => {
     if (!Array.isArray(block.content?.items) || block.content.items.length === 0) {
-      const defaultItems = Array.from({ length: 3 }).map((_, idx) => ({
-        id: `item-${Date.now()}-${idx}`,
-        title: `Accordion Item ${idx + 1}`,
-        description: "",
-      }));
-
       onBlockUpdate({
         ...block,
         content: {
           ...block.content,
           iconStyle,
           iconPosition,
-          items: defaultItems,
+          items,
         },
       });
     }
@@ -105,8 +106,8 @@ export default function AccordionEditor({
 
     const newItem = {
       id: `item-${Date.now()}`,
-      title: "",
-      description: "",
+      title: `Accordion Item ${items.length + 1}`,
+      description: `Description for ${items.length + 1}`,
     };
     onBlockUpdate({
       ...block,

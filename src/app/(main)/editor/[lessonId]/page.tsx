@@ -1525,7 +1525,7 @@ export default function EditorPage() {
               tabs: Array.from({ length: 3 }).map((_, idx) => ({
                 id: `tab-${Date.now()}-${idx}`,
                 title: `Tab ${idx + 1}`,
-                content: "",
+                content: `Content for ${idx + 1}`,
               })),
             },
           };

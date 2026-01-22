@@ -33,22 +33,23 @@ export default function TabEditor({
     onBlockUpdate: (updatedBlock: Block) => void;
 }) {
     const { toast } = useToast();
-    const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
+    const tabs =
+        Array.isArray(block.content?.tabs) && block.content.tabs.length > 0
+            ? block.content.tabs
+            : Array.from({ length: 3 }).map((_, idx) => ({
+                id: `tab-${Date.now()}-${idx}`,
+                title: `Tab ${idx + 1}`,
+                content: `Content for ${idx + 1}`,
+            }));
 
     // Ensure we start with 3 default tabs when a tab block is first created
     useEffect(() => {
         if (!Array.isArray(block.content?.tabs) || block.content.tabs.length === 0) {
-            const defaultTabs = Array.from({ length: 3 }).map((_, idx) => ({
-                id: `tab-${Date.now()}-${idx}`,
-                title: `Tab ${idx + 1}`,
-                content: "",
-            }));
-
             onBlockUpdate({
                 ...block,
                 content: {
                     ...block.content,
-                    tabs: defaultTabs,
+                    tabs,
                 },
             });
         }
@@ -92,7 +93,7 @@ export default function TabEditor({
         const newTab = {
             id: `tab-${Date.now()}`,
             title: `Tab ${tabs.length + 1}`,
-            content: "",
+            content: `Content for ${tabs.length + 1}`,
         };
         onBlockUpdate({
             ...block,
