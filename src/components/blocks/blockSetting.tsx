@@ -66,6 +66,40 @@ export default function BlockSettings({
         }
       }
 
+      // Validation: accordion block – each item must have title and description
+      if (localBlock.type === "accordion") {
+        const items = Array.isArray((localBlock as any)?.content?.items)
+          ? (localBlock as any).content.items
+          : [];
+
+        if (items.length === 0) {
+          toast({
+            variant: "destructive",
+            title: "At least one item required",
+            description: "Accordion must have at least one item.",
+          });
+          return;
+        }
+
+        const invalidIndexes: number[] = [];
+        items.forEach((i: any, idx: number) => {
+          const titleEmpty = !String(i?.title ?? "").trim();
+          const descEmpty = !String(i?.description ?? "").trim();
+          if (titleEmpty || descEmpty) invalidIndexes.push(idx);
+        });
+
+        if (invalidIndexes.length > 0) {
+          toast({
+            variant: "destructive",
+            title: "Please complete all accordion items",
+            description: `Each item must have a title and description. Check item(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`,
+          });
+          return;
+        }
+      }
+
       onBlockUpdate(localBlock);
       onOpenChange(false);
     }

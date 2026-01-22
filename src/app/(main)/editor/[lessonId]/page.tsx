@@ -574,10 +574,26 @@ export default function EditorPage() {
                 return block;
               }
               case "ACCORDION": {
-                // Handle various potential backend structures
-                const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
-                const iconStyle = parsed?.iconStyle || "arrow-up-down";
-                const iconPosition = parsed?.iconPosition || "left";
+                // Backend sends accordion as an array of items:
+                // [{ title, content, iconStyle, orderIndex, iconPosition }, ...]
+                const rawItems = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const sorted = [...rawItems].sort(
+                  (a: any, b: any) => (a?.orderIndex ?? 0) - (b?.orderIndex ?? 0)
+                );
+
+                const first = sorted[0] || {};
+                const iconStyleServer = String(first?.iconStyle ?? "Arrow");
+                const iconStyle =
+                  iconStyleServer === "PlusMinus" ? "plus-minus" : "arrow-up-down";
+                const iconPositionServer = String(first?.iconPosition ?? "Left");
+                const iconPosition =
+                  iconPositionServer === "Right" ? "right" : "left";
+
+                const items = sorted.map((i: any, idx: number) => ({
+                  id: i?.id || `item-${crypto.randomUUID()}-${idx}`,
+                  title: i?.title || "",
+                  description: i?.content || "",
+                }));
 
                 const block = {
                   // id: b.id,
@@ -1073,10 +1089,26 @@ export default function EditorPage() {
             } as any;
           }
           case "accordion": {
+            const iconStyleRaw = b.content?.iconStyle || "arrow-up-down";
+            const iconStyle =
+              iconStyleRaw === "plus-minus"
+                ? "PlusMinus"
+                : "Arrow"; // arrow-up-down (and others) -> Arrow
+            const iconPositionRaw = b.content?.iconPosition || "left";
+            const iconPosition =
+              iconPositionRaw === "right" ? "Right" : "Left";
+
+            const items = Array.isArray(b.content?.items) ? b.content.items : [];
             return {
               id: b.serverId,
               type: "ACCORDION",
-              content: b.content,
+              content: items.map((it: any, idx: number) => ({
+                title: it.title || "",
+                content: it.description || "",
+                iconStyle,
+                orderIndex: idx + 1,
+                iconPosition,
+              })),
               orderIndex,
             } as any;
           }
