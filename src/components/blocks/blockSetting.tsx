@@ -37,9 +37,8 @@ export default function BlockSettings({
     }
   }, [block, isOpen]);
 
-  const handleApply = () => {
+  const saveBlock = (silent: boolean = false) => {
     if (localBlock) {
-      // Validation: don't close the sheet if flashcards have empty fields
       if (localBlock.type === "flashcard") {
         const cards = Array.isArray((localBlock as any)?.content?.cards)
           ? (localBlock as any).content.cards
@@ -55,30 +54,38 @@ export default function BlockSettings({
         });
 
         if (emptyIndexes.length > 0) {
-          toast({
-            variant: "destructive",
-            title: "Please fill all flashcards",
-            description: `Empty card(s): ${emptyIndexes
-              .map((i) => i + 1)
-              .join(", ")}.`,
-          });
-          return; // keep offcanvas open
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "Please fill all flashcards",
+              description: `Empty card(s): ${emptyIndexes
+                .map((i) => i + 1)
+                .join(", ")}.`,
+            });
+          }
+          // if silent (auto-save on close), we might still want to save valid parts or just abort?
+          // If invalid, we probably shouldn't save corrupted state over potential previous state.
+          // BUT, for "default items" case, they are valid.
+          return false;
         }
       }
 
-      // Validation: accordion block – each item must have title and description
       if (localBlock.type === "accordion") {
         const items = Array.isArray((localBlock as any)?.content?.items)
           ? (localBlock as any).content.items
           : [];
 
         if (items.length === 0) {
-          toast({
-            variant: "destructive",
-            title: "At least one item required",
-            description: "Accordion must have at least one item.",
-          });
-          return;
+          // Allow saving empty if it was already empty? No, we want defaults.
+          // If it sends defaults, length is > 0.
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "At least one item required",
+              description: "Accordion must have at least one item.",
+            });
+          }
+          return false;
         }
 
         const invalidIndexes: number[] = [];
@@ -89,30 +96,33 @@ export default function BlockSettings({
         });
 
         if (invalidIndexes.length > 0) {
-          toast({
-            variant: "destructive",
-            title: "Please complete all accordion items",
-            description: `Each item must have a title and description. Check item(s): ${invalidIndexes
-              .map((i) => i + 1)
-              .join(", ")}.`,
-          });
-          return;
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "Please complete all accordion items",
+              description: `Each item must have a title and description. Check item(s): ${invalidIndexes
+                .map((i) => i + 1)
+                .join(", ")}.`,
+            });
+          }
+          return false;
         }
       }
 
-      // Validation: tab block – each tab must have title and content
       if (localBlock.type === "tab") {
         const tabs = Array.isArray((localBlock as any)?.content?.tabs)
           ? (localBlock as any).content.tabs
           : [];
 
         if (tabs.length === 0) {
-          toast({
-            variant: "destructive",
-            title: "At least one tab required",
-            description: "Tab block must have at least one tab.",
-          });
-          return;
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "At least one tab required",
+              description: "Tab block must have at least one tab.",
+            });
+          }
+          return false;
         }
 
         const invalidIndexes: number[] = [];
@@ -123,24 +133,42 @@ export default function BlockSettings({
         });
 
         if (invalidIndexes.length > 0) {
-          toast({
-            variant: "destructive",
-            title: "Please complete all tabs",
-            description: `Each tab must have a title and content. Check tab(s): ${invalidIndexes
-              .map((i) => i + 1)
-              .join(", ")}.`,
-          });
-          return;
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "Please complete all tabs",
+              description: `Each tab must have a title and content. Check tab(s): ${invalidIndexes
+                .map((i) => i + 1)
+                .join(", ")}.`,
+            });
+          }
+          return false;
         }
       }
 
       onBlockUpdate(localBlock);
-      onOpenChange(false);
+      if (!silent) {
+        onOpenChange(false);
+      }
+      return true;
     }
+    return false;
+  };
+
+  const handleApply = () => {
+    saveBlock(false);
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          saveBlock(true);
+        }
+        onOpenChange(open);
+      }}
+    >
       <SheetContent className="w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col">
         <SheetHeader className="mb-4">
           <SheetTitle>Block Settings</SheetTitle>

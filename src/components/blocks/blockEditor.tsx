@@ -8,12 +8,9 @@ import {
   Wand2,
   PlusCircle,
   Type,
-  Image as ImageIcon,
   Trash2,
   Library,
   CheckCircle2,
-  HelpCircle,
-  GripVertical
 } from "lucide-react";
 
 import { useToast } from "@/hooks/use-toast";
@@ -38,16 +35,6 @@ import {
   saveAiGeneratedImage,
 } from "@/store/feature/api/files";
 import { Loader2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { blockIcons } from "./sortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
