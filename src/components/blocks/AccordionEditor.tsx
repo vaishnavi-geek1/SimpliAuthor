@@ -224,18 +224,7 @@ export default function AccordionEditor({
       </div>
 
       {/* Add Item Button */}
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleAddItem}
-          className="h-8"
-        >
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Item
-        </Button>
-      </div>
+
 
       {/* Accordion Items */}
       {items.length === 0 && (
@@ -341,6 +330,18 @@ export default function AccordionEditor({
           </div>
         </SortableContext>
       </DndContext>
+      <div className="flex justify-start">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleAddItem}
+          className="h-8"
+        >
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Item
+        </Button>
+      </div>
     </div>
   );
 }

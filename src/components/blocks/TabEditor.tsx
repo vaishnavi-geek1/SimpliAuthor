@@ -100,16 +100,6 @@ export default function TabEditor({
                 <Label className="text-sm font-medium uppercase text-muted-foreground">
                     Tabs
                 </Label>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAddTab}
-                    className="h-8"
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Tab
-                </Button>
             </div>
 
             {tabs.length === 0 && (
@@ -177,6 +167,19 @@ export default function TabEditor({
                     </div>
                 </SortableContext>
             </DndContext>
+
+            <div className="flex justify-start">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddTab}
+                    className="h-8"
+                >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Tab
+                </Button>
+            </div>
         </div>
     );
 }
