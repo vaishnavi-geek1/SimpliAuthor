@@ -1278,7 +1278,7 @@ export default function CourseDetailPage() {
                           alt="Placeholder image"
                           width={96}
                           height={96}
-                          className="object-cover"
+                          className="object-cover w-full h-full"
                         />
                       </div>
                     )}
@@ -1325,9 +1325,9 @@ export default function CourseDetailPage() {
                             <SelectValue placeholder="Select size" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="256x256">256px X 256px</SelectItem>
-                            <SelectItem value="512x512">512px X 512px</SelectItem>
-                            <SelectItem value="1024x1024">1024px X 1024px</SelectItem>
+                            <SelectItem value="256x256">256 x 256 px</SelectItem>
+                            <SelectItem value="512x512">512 x 512 px</SelectItem>
+                            <SelectItem value="1024x1024">1024 x 1024 px</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
