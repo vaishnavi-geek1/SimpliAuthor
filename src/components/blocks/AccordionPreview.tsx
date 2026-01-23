@@ -11,7 +11,6 @@ interface AccordionPreviewProps {
 export default function AccordionPreview({
     items,
 }: AccordionPreviewProps) {
-    console.log(items)
     const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set([0]));
 
     const toggleItem = (index: number) => {

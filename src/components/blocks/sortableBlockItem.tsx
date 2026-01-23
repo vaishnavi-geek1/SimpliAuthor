@@ -71,7 +71,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   summary: FileText,
   flashcard: CreditCard,
   accordion: List,
-  tab: Folder,
+  tabs: Folder,
 };
 
 export default function SortableBlockItem({

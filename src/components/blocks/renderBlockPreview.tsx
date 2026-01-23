@@ -626,6 +626,14 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "tabs": {
+      const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {tabs.length > 0 ? `${tabs.length} tab(s)` : "No tabs"}
+        </div>
+      );
+    }
 
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
