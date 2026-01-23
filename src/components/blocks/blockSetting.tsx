@@ -19,6 +19,7 @@ export default function BlockSettings({
   onBlockUpdate,
   onLessonUpdate,
   onUploadingChange,
+  isPending = false,
 }: {
   lesson: Lesson | null;
   block: Block | null;
@@ -27,6 +28,7 @@ export default function BlockSettings({
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
   onUploadingChange?: (isUploading: boolean) => void;
+  isPending?: boolean;
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
   const { toast } = useToast();
@@ -164,7 +166,9 @@ export default function BlockSettings({
       open={isOpen}
       onOpenChange={(open) => {
         if (!open) {
-          saveBlock(true);
+          if (!isPending) {
+            saveBlock(true);
+          }
         }
         onOpenChange(open);
       }}
@@ -192,7 +196,9 @@ export default function BlockSettings({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button variant={"secondary"} onClick={handleApply}>Update</Button>
+          <Button variant={"secondary"} onClick={handleApply}>
+            {isPending ? "Add Block" : "Update"}
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

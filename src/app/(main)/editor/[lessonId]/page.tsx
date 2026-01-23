@@ -61,10 +61,14 @@ export default function EditorPage() {
   const [courseId, setCourseId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
+  const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (selectedBlockId) {
       setIsSettingsOpen(true);
+      setPendingBlock(null);
+      setPendingBlockIndex(null);
     }
   }, [selectedBlockId]);
   const [loading, setLoading] = useState(true);
@@ -1194,355 +1198,376 @@ export default function EditorPage() {
 
   const handleAddBlock = (type: BlockType, index: number) => {
     const generatedId = `blk-${crypto.randomUUID()}`;
+
+    const newId = generatedId;
+    let newBlock: Block;
+
+    switch (type) {
+      case "title":
+        newBlock = { id: newId, type: "title", content: "Lesson Title" };
+        break;
+      case "text":
+        newBlock = {
+          id: newId,
+          type: "text",
+          content: "This is text block. Edit your lesson content here",
+        };
+        break;
+      case "heading-only":
+        newBlock = {
+          id: newId,
+          type: "heading-only",
+          content: {
+            heading: "New Heading",
+          },
+        };
+        break;
+      case "heading-text":
+        newBlock = {
+          id: newId,
+          type: "heading-text",
+          content: {
+            heading: "New Heading",
+            text: "This is the supporting text.",
+          },
+        };
+        break;
+      case "quote":
+        newBlock = {
+          id: newId,
+          type: "quote",
+          content: { text: "This is a new quote.", author: "Author" },
+        };
+        break;
+      case "quote-large-text":
+        newBlock = {
+          id: newId,
+          type: "quote-large-text",
+          content: { text: "This is a large quote.", author: "Author" },
+        };
+        break;
+      case "quote-boxed":
+        newBlock = {
+          id: newId,
+          type: "quote-boxed",
+          content: { text: "This is a boxed quote.", author: "Author" },
+        };
+        break;
+      case "two-column-text":
+        newBlock = {
+          id: newId,
+          type: "two-column-text",
+          content: { column1: "Column 1 text.", column2: "Column 2 text." },
+        };
+        break;
+      case "three-column-text":
+        newBlock = {
+          id: newId,
+          type: "three-column-text",
+          content: {
+            column1: "Column 1 text.",
+            column2: "Column 2 text.",
+            column3: "Column 3 text.",
+          },
+        };
+        break;
+      case "image":
+        newBlock = {
+          id: newId,
+          type: "image",
+          content: { url: "", alt: "Alt text for the image" },
+        };
+        break;
+      case "two-column-image":
+        newBlock = {
+          id: newId,
+          type: "two-column-image",
+          content: {
+            images: [
+              { url: "", alt: "Alt text for the image1" },
+              { url: "", alt: "Alt text for the image2" },
+            ],
+          },
+        };
+        break;
+      case "three-column-image":
+        newBlock = {
+          id: newId,
+          type: "three-column-image",
+          content: {
+            images: [
+              { url: "", alt: "Alt text for the image1" },
+              { url: "", alt: "Alt text for the image2" },
+              { url: "", alt: "Alt text for the image3" },
+            ],
+          },
+        };
+        break;
+      case "image-text-bottom":
+        newBlock = {
+          id: newId,
+          type: "image-text-bottom",
+          content: {
+            image: { url: "", alt: "Alt text for the image" },
+            text: "Supporting text for the image above.",
+          },
+        };
+        break;
+      case "text-image-bottom":
+        newBlock = {
+          id: newId,
+          type: "text-image-bottom",
+          content: {
+            text: "Introductory text for the image below.",
+            image: { url: "", alt: "Alt text for the image" },
+          },
+        };
+        break;
+      case "image-text-right":
+        newBlock = {
+          id: newId,
+          type: "image-text-right",
+          content: {
+            image: { url: "", alt: "Alt text for the image" },
+            text: "Text accompanying the image on the left.",
+          },
+        };
+        break;
+      case "text-image-left":
+        newBlock = {
+          id: newId,
+          type: "text-image-left",
+          content: {
+            text: "Text accompanying the image on the right.",
+            image: { url: "", alt: "Alt text for the image" },
+          },
+        };
+        break;
+      case "video":
+        newBlock = { id: newId, type: "video", content: { url: "" } };
+        break;
+      case "two-column-video":
+        newBlock = {
+          id: newId,
+          type: "two-column-video",
+          content: { videos: [{ url: "" }, { url: "" }] },
+        };
+        break;
+      case "three-column-video":
+        newBlock = {
+          id: newId,
+          type: "three-column-video",
+          content: { videos: [{ url: "" }, { url: "" }, { url: "" }] },
+        };
+        break;
+      case "video-text-bottom":
+        newBlock = {
+          id: newId,
+          type: "video-text-bottom",
+          content: {
+            video: { url: "" },
+            text: "Supporting text for the video above.",
+          },
+        };
+        break;
+      case "text-video-bottom":
+        newBlock = {
+          id: newId,
+          type: "text-video-bottom",
+          content: {
+            text: "Introductory text for the video below.",
+            video: { url: "" },
+          },
+        };
+        break;
+      case "video-text-right":
+        newBlock = {
+          id: newId,
+          type: "video-text-right",
+          content: {
+            video: { url: "" },
+            text: "Text accompanying the video on the left.",
+          },
+        };
+        break;
+      case "text-video-left":
+        newBlock = {
+          id: newId,
+          type: "text-video-left",
+          content: {
+            text: "Text accompanying the image on the right.",
+            video: { url: "" },
+          },
+        };
+        break;
+      case "quiz-single-choice":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "single-choice",
+              question: "Your new question here",
+              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              answer: "Option 1",
+            },
+          ],
+        };
+        break;
+      case "quiz-multiple-choice":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "multiple-choice",
+              question: "Your new question here",
+              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              answer: ["Option 1"],
+            },
+          ],
+        };
+        break;
+      case "quiz-true-false":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "true-false",
+              question: "Your new question here",
+              options: ["True", "False"],
+              answer: "True",
+            },
+          ],
+        };
+        break;
+      case "quiz-fill-in-the-blanks":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "fill-in-the-blanks",
+              question: "Your new question here",
+              options: [],
+              answer: "",
+            },
+          ],
+        };
+        break;
+      case "quiz-drag-and-drop":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "drag-and-drop",
+              question: "Match the following items",
+              targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" }],
+              draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
+              answerMappings: [],
+            },
+          ],
+        };
+        break;
+      case "summary":
+        newBlock = {
+          id: newId,
+          type: "summary",
+          content: {
+            summary: "This is a summary block. Summarize the key takeaways.",
+          },
+        };
+        break;
+      case "flashcard":
+        newBlock = {
+          id: newId,
+          type: "flashcard",
+          content: {
+            cards: [
+              {
+                back: "Definition 1",
+                front: "Term 1",
+                orderIndex: 0,
+              },
+              {
+                back: "Definition 2",
+                front: "Term 2",
+                orderIndex: 1,
+              }
+            ]
+          },
+        };
+        break;
+      case "accordion":
+        newBlock = {
+          id: newId,
+          type: "accordion",
+          content: [
+            {
+              orderIndex: 1,
+              content: "Accordion item content",
+              title: "Accordion item title",
+              iconPosition: "Left",
+              iconStyle: "Arrow",
+            }
+          ],
+        };
+        break;
+      case "tabs":
+        newBlock = {
+          id: newId,
+          type: "tabs",
+          content: {
+            tabs: Array.from({ length: 3 }).map((_, idx) => ({
+              id: `tab-${Date.now()}-${idx}`,
+              title: `Tab ${idx + 1}`,
+              content: `Content for ${idx + 1}`,
+            })),
+          },
+        };
+        break;
+      default:
+        return; // Do nothing if unknown type
+    }
+
+    setPendingBlock(newBlock);
+    setPendingBlockIndex(index);
+    setIsSettingsOpen(true);
+    // Ensure no existing block is selected
+    setSelectedBlockId(null);
+  };
+
+  const confirmAddBlock = (finalBlock: Block) => {
+    if (pendingBlockIndex === null || !lesson) return;
+
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
-
-      const newId = generatedId;
-      let newBlock: Block;
-
-      switch (type) {
-        case "title":
-          newBlock = { id: newId, type: "title", content: "Lesson Title" };
-          break;
-        case "text":
-          newBlock = {
-            id: newId,
-            type: "text",
-            content: "This is text block. Edit your lesson content here",
-          };
-          break;
-        case "heading-only":
-          newBlock = {
-            id: newId,
-            type: "heading-only",
-            content: {
-              heading: "New Heading",
-            },
-          };
-          break;
-        case "heading-text":
-          newBlock = {
-            id: newId,
-            type: "heading-text",
-            content: {
-              heading: "New Heading",
-              text: "This is the supporting text.",
-            },
-          };
-          break;
-        case "quote":
-          newBlock = {
-            id: newId,
-            type: "quote",
-            content: { text: "This is a new quote.", author: "Author" },
-          };
-          break;
-        case "quote-large-text":
-          newBlock = {
-            id: newId,
-            type: "quote-large-text",
-            content: { text: "This is a large quote.", author: "Author" },
-          };
-          break;
-        case "quote-boxed":
-          newBlock = {
-            id: newId,
-            type: "quote-boxed",
-            content: { text: "This is a boxed quote.", author: "Author" },
-          };
-          break;
-        case "two-column-text":
-          newBlock = {
-            id: newId,
-            type: "two-column-text",
-            content: { column1: "Column 1 text.", column2: "Column 2 text." },
-          };
-          break;
-        case "three-column-text":
-          newBlock = {
-            id: newId,
-            type: "three-column-text",
-            content: {
-              column1: "Column 1 text.",
-              column2: "Column 2 text.",
-              column3: "Column 3 text.",
-            },
-          };
-          break;
-        case "image":
-          newBlock = {
-            id: newId,
-            type: "image",
-            content: { url: "", alt: "Alt text for the image" },
-          };
-          break;
-        case "two-column-image":
-          newBlock = {
-            id: newId,
-            type: "two-column-image",
-            content: {
-              images: [
-                { url: "", alt: "Alt text for the image1" },
-                { url: "", alt: "Alt text for the image2" },
-              ],
-            },
-          };
-          break;
-        case "three-column-image":
-          newBlock = {
-            id: newId,
-            type: "three-column-image",
-            content: {
-              images: [
-                { url: "", alt: "Alt text for the image1" },
-                { url: "", alt: "Alt text for the image2" },
-                { url: "", alt: "Alt text for the image3" },
-              ],
-            },
-          };
-          break;
-        case "image-text-bottom":
-          newBlock = {
-            id: newId,
-            type: "image-text-bottom",
-            content: {
-              image: { url: "", alt: "Alt text for the image" },
-              text: "Supporting text for the image above.",
-            },
-          };
-          break;
-        case "text-image-bottom":
-          newBlock = {
-            id: newId,
-            type: "text-image-bottom",
-            content: {
-              text: "Introductory text for the image below.",
-              image: { url: "", alt: "Alt text for the image" },
-            },
-          };
-          break;
-        case "image-text-right":
-          newBlock = {
-            id: newId,
-            type: "image-text-right",
-            content: {
-              image: { url: "", alt: "Alt text for the image" },
-              text: "Text accompanying the image on the left.",
-            },
-          };
-          break;
-        case "text-image-left":
-          newBlock = {
-            id: newId,
-            type: "text-image-left",
-            content: {
-              text: "Text accompanying the image on the right.",
-              image: { url: "", alt: "Alt text for the image" },
-            },
-          };
-          break;
-        case "video":
-          newBlock = { id: newId, type: "video", content: { url: "" } };
-          break;
-        case "two-column-video":
-          newBlock = {
-            id: newId,
-            type: "two-column-video",
-            content: { videos: [{ url: "" }, { url: "" }] },
-          };
-          break;
-        case "three-column-video":
-          newBlock = {
-            id: newId,
-            type: "three-column-video",
-            content: { videos: [{ url: "" }, { url: "" }, { url: "" }] },
-          };
-          break;
-        case "video-text-bottom":
-          newBlock = {
-            id: newId,
-            type: "video-text-bottom",
-            content: {
-              video: { url: "" },
-              text: "Supporting text for the video above.",
-            },
-          };
-          break;
-        case "text-video-bottom":
-          newBlock = {
-            id: newId,
-            type: "text-video-bottom",
-            content: {
-              text: "Introductory text for the video below.",
-              video: { url: "" },
-            },
-          };
-          break;
-        case "video-text-right":
-          newBlock = {
-            id: newId,
-            type: "video-text-right",
-            content: {
-              video: { url: "" },
-              text: "Text accompanying the video on the left.",
-            },
-          };
-          break;
-        case "text-video-left":
-          newBlock = {
-            id: newId,
-            type: "text-video-left",
-            content: {
-              text: "Text accompanying the image on the right.",
-              video: { url: "" },
-            },
-          };
-          break;
-        case "quiz-single-choice":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "single-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: "Option 1",
-              },
-            ],
-          };
-          break;
-        case "quiz-multiple-choice":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "multiple-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: ["Option 1"],
-              },
-            ],
-          };
-          break;
-        case "quiz-true-false":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "true-false",
-                question: "Your new question here",
-                options: ["True", "False"],
-                answer: "True",
-              },
-            ],
-          };
-          break;
-        case "quiz-fill-in-the-blanks":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "fill-in-the-blanks",
-                question: "Your new question here",
-                options: [],
-                answer: "",
-              },
-            ],
-          };
-          break;
-        case "quiz-drag-and-drop":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "drag-and-drop",
-                question: "Match the following items",
-                targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" }],
-                draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
-                answerMappings: [],
-              },
-            ],
-          };
-          break;
-        case "summary":
-          newBlock = {
-            id: newId,
-            type: "summary",
-            content: {
-              summary: "This is a summary block. Summarize the key takeaways.",
-            },
-          };
-          break;
-        case "flashcard":
-          newBlock = {
-            id: newId,
-            type: "flashcard",
-            content: {
-              cards: [
-                {
-                  back: "Definition 1",
-                  front: "Term 1",
-                  orderIndex: 0,
-                },
-                {
-                  back: "Definition 2",
-                  front: "Term 2",
-                  orderIndex: 1,
-                }
-              ]
-            },
-          };
-          break;
-        case "accordion":
-          newBlock = {
-            id: newId,
-            type: "accordion",
-            content: [
-              {
-                orderIndex: 1,
-                content: "Accordion item content",
-                title: "Accordion item title",
-                iconPosition: "Left",
-                iconStyle: "Arrow",
-              }
-            ],
-          };
-          break;
-        case "tabs":
-          newBlock = {
-            id: newId,
-            type: "tabs",
-            content: {
-              tabs: Array.from({ length: 3 }).map((_, idx) => ({
-                id: `tab-${Date.now()}-${idx}`,
-                title: `Tab ${idx + 1}`,
-                content: `Content for ${idx + 1}`,
-              })),
-            },
-          };
-          break;
-        default:
-          return prevLesson;
-      }
-
       const updatedBlocks = [...prevLesson.blocks];
-      updatedBlocks.splice(index, 0, newBlock);
-
-      setSelectedBlockId(newId);
-      setIsDirty(true);
-
+      updatedBlocks.splice(pendingBlockIndex, 0, finalBlock);
       return { ...prevLesson, blocks: updatedBlocks };
     });
+
+    setIsDirty(true);
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSettingsOpen(false);
+    toast({
+      title: "Block Added",
+      description: "New block has been added to the lesson.",
+    });
+  };
+
+  const cancelAddBlock = () => {
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSettingsOpen(false);
   };
 
   const handleRemoveBlock = async (blockId: string) => {
@@ -1731,12 +1756,23 @@ export default function EditorPage() {
         </div>
         <BlockSettings
           lesson={lesson}
-          block={selectedBlock}
-          isOpen={isSettingsOpen}
-          onOpenChange={setIsSettingsOpen}
-          onBlockUpdate={handleBlockUpdate}
+          block={pendingBlock || selectedBlock}
+          isOpen={isSettingsOpen || !!pendingBlock}
+          onOpenChange={(open) => {
+            if (!open) {
+              if (pendingBlock) {
+                cancelAddBlock();
+              } else {
+                setIsSettingsOpen(false);
+              }
+            } else {
+              setIsSettingsOpen(true);
+            }
+          }}
+          onBlockUpdate={pendingBlock ? confirmAddBlock : handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
           onUploadingChange={setIsUploading}
+          isPending={!!pendingBlock}
         />
         <AlertDialog
           open={!!blockToDelete}

@@ -59,6 +59,18 @@ export default function EditorPage() {
   const [isDirty, setIsDirty] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
+  const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selectedBlockId) {
+      setIsSheetOpen(true);
+      // Ensure pending block is cleared if we select an existing block
+      setPendingBlock(null);
+      setPendingBlockIndex(null);
+    }
+  }, [selectedBlockId]);
+
   const [loadingBlocks, setLoadingBlocks] = useState<Set<string>>(new Set());
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(
     typeof lessonId === "string" ? lessonId : undefined
@@ -1581,16 +1593,37 @@ export default function EditorPage() {
         return;
     }
 
+    setPendingBlock(newBlock!);
+    setPendingBlockIndex(index);
+    setIsSheetOpen(true);
+    // Ensure no existing block is selected
+    setSelectedBlockId(null);
+  };
+
+  const confirmAddBlock = (finalBlock: Block) => {
+    if (pendingBlockIndex === null || !lesson) return;
+
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
       const updatedBlocks = [...prevLesson.blocks];
-      updatedBlocks.splice(index, 0, newBlock);
+      updatedBlocks.splice(pendingBlockIndex, 0, finalBlock);
       return { ...prevLesson, blocks: updatedBlocks };
     });
 
-    setSelectedBlockId(newId);
-    setIsSheetOpen(true);
     setIsDirty(true);
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSheetOpen(false);
+    toast({
+      title: "Block Added",
+      description: "New block has been added to the lesson.",
+    });
+  };
+
+  const cancelAddBlock = () => {
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSheetOpen(false);
   };
 
   const handleRemoveBlock = async (blockId: string) => {
@@ -1787,12 +1820,23 @@ export default function EditorPage() {
         </div>
         <BlockSettings
           lesson={lesson}
-          block={selectedBlock}
-          isOpen={isSheetOpen}
-          onOpenChange={setIsSheetOpen}
-          onBlockUpdate={handleBlockUpdate}
+          block={pendingBlock || (selectedBlock as any)}
+          isOpen={isSheetOpen || !!pendingBlock}
+          onOpenChange={(open: boolean) => {
+            if (!open) {
+              if (pendingBlock) {
+                cancelAddBlock();
+              } else {
+                setIsSheetOpen(false);
+              }
+            } else {
+              setIsSheetOpen(true);
+            }
+          }}
+          onBlockUpdate={pendingBlock ? confirmAddBlock : handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
           onUploadingChange={setIsUploading}
+          isPending={!!pendingBlock}
         />
         <AlertDialog
           open={!!blockToDelete}
