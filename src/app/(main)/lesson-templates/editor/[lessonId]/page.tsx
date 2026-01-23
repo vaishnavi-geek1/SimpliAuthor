@@ -1177,7 +1177,7 @@ export default function EditorPage() {
               orderIndex,
             } as any;
           }
-          case "tab": {
+          case "tabs": {
             const tabs = Array.isArray(b.content?.tabs) ? b.content.tabs : [];
             const transformedTabs = tabs.map((tab: any, idx: number) => ({
               title: tab.title || "",
