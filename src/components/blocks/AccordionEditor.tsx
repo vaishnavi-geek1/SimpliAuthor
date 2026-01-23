@@ -47,7 +47,7 @@ export default function AccordionEditor({
     Array.isArray(block.content?.items) && block.content.items.length > 0
       ? block.content.items
       : Array.from({ length: 3 }).map((_, idx) => ({
-        id: `item-${Date.now()}-${idx}`,
+        id: `item-${Math.random().toString(36).substr(2, 9)}-${idx}`,
         title: `Accordion Item ${idx + 1}`,
         description: `Description for ${idx + 1}`,
       }));
@@ -105,7 +105,7 @@ export default function AccordionEditor({
     }
 
     const newItem = {
-      id: `item-${Date.now()}`,
+      id: `item-${Math.random().toString(36).substr(2, 9)}`,
       title: `Accordion Item ${items.length + 1}`,
       description: `Description for ${items.length + 1}`,
     };
@@ -203,7 +203,7 @@ export default function AccordionEditor({
             <SelectContent>
               <SelectItem value="arrow-up-down">Arrow Up / Down</SelectItem>
               <SelectItem value="plus-minus">Plus / Minus</SelectItem>
-              <SelectItem value="chevron">Chevron</SelectItem>
+              {/* <SelectItem value="chevron">Chevron</SelectItem> */}
             </SelectContent>
           </Select>
         </div>

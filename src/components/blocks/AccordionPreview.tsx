@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ChevronRight, Plus, Minus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronRight, ChevronUp, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+interface AccordionPreviewProps {
+    items: any[]
+}
 
 export default function AccordionPreview({
     items,
-    iconStyle = "arrow-up-down",
-    iconPosition = "left",
-}: {
-    items: any[];
-    iconStyle?: string;
-    iconPosition?: string;
-}) {
+}: AccordionPreviewProps) {
+    console.log(items)
     const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set([0]));
 
     const toggleItem = (index: number) => {
@@ -28,29 +27,30 @@ export default function AccordionPreview({
     };
 
     const getIcon = (isExpanded: boolean) => {
-        if (iconStyle === "plus-minus") {
-            return isExpanded ? (
-                <Minus className="h-5 w-5" />
-            ) : (
-                <Plus className="h-5 w-5" />
-            );
-        } else if (iconStyle === "chevron") {
-            return isExpanded ? (
-                <ChevronDown className="h-5 w-5" />
-            ) : (
-                <ChevronRight className="h-5 w-5" />
-            );
-        } else {
-            // arrow-up-down (default)
-            return isExpanded ? (
-                <ChevronDown className="h-5 w-5" />
-            ) : (
-                <ChevronRight className="h-5 w-5" />
-            );
+        switch ((items as any).items[0].iconStyle) {
+            case "PlusMinus":
+                return isExpanded ? (
+                    <Minus className="h-5 w-5" />
+                ) : (
+                    <Plus className="h-5 w-5" />
+                );
+            case "Chevron":
+                return isExpanded ? (
+                    <ChevronDown className="h-5 w-5" />
+                ) : (
+                    <ChevronRight className="h-5 w-5" />
+                );
+            case "ArrowUpDown":
+            default:
+                return isExpanded ? (
+                    <ChevronUp className="h-5 w-5" />
+                ) : (
+                    <ChevronDown className="h-5 w-5" />
+                );
         }
     };
 
-    if (!items || items.length === 0) {
+    if (!(items as any).items || (items as any).items.length === 0) {
         return (
             <div className="text-center text-muted-foreground py-8">
                 No accordion items to display
@@ -60,27 +60,27 @@ export default function AccordionPreview({
 
     return (
         <div className="space-y-2">
-            {items.map((item: any, index: number) => {
+            {(items as any).items.map((item: any, index: number) => {
                 const isExpanded = expandedItems.has(index);
                 return (
                     <div
-                        key={item.id || index}
+                        key={item.orderIndex || index}
                         className="border rounded-lg overflow-hidden"
                     >
                         <button
                             onClick={() => toggleItem(index)}
                             className={cn(
                                 "w-full px-4 py-3 flex items-center gap-3 transition-colors hover:bg-muted",
-                                iconPosition === "right" && "justify-between"
+                                item?.iconPosition !== "Left" && "justify-between"
                             )}
                         >
-                            {iconPosition === "left" && (
+                            {item?.iconPosition === "Left" && (
                                 <div className="flex-shrink-0">{getIcon(isExpanded)}</div>
                             )}
                             <h3 className="font-semibold text-left flex-1">
                                 {item.title || `Item ${index + 1}`}
                             </h3>
-                            {iconPosition === "right" && (
+                            {item?.iconPosition === "Right" && (
                                 <div className="flex-shrink-0">{getIcon(isExpanded)}</div>
                             )}
                         </button>
@@ -93,7 +93,7 @@ export default function AccordionPreview({
                         >
                             <div className="px-4 py-3 bg-muted/30 border-t">
                                 <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                    {item.description || "No description"}
+                                    {item.content || "No description"}
                                 </p>
                             </div>
                         </div>

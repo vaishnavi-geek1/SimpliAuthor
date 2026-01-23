@@ -459,7 +459,12 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'flashcard':
             return <FlashcardPreview cards={block.content?.cards || []} />;
         case 'accordion':
-            return <AccordionPreview items={block.content?.items || []} />;
+            console.log(block.content)
+            return (
+                <AccordionPreview
+                    items={block.content || []}
+                />
+            );
         case 'tabs':
             return <TabPreview tabs={block.content?.tabs || []} />;
         default:

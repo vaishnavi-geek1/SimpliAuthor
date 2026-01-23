@@ -1098,7 +1098,7 @@ export default function EditorPage() {
             const iconStyle =
               iconStyleRaw === "plus-minus"
                 ? "PlusMinus"
-                : "Arrow"; // arrow-up-down (and others) -> Arrow
+                : "Arrow";
             const iconPositionRaw = b.content?.iconPosition || "left";
             const iconPosition =
               iconPositionRaw === "right" ? "Right" : "Left";
