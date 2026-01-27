@@ -542,9 +542,9 @@ export function CourseExplorer() {
       case "SUPER_ADMIN":
         return "/super-admin";
       case "BILLING_ADMIN":
-        return "/super-admin";
+        return "/tenant-admin";
       case "CO_ADMIN":
-        return "/super-admin";
+        return "/tenant-admin";
       default:
         return "/";
     }
@@ -553,8 +553,6 @@ export function CourseExplorer() {
   const renderNavForRole = () => {
     switch (userRole) {
       case "SUPER_ADMIN":
-      case "BILLING_ADMIN":
-      case "CO_ADMIN":
         return (
           <>
             {isPresent("dashboard") &&
@@ -672,6 +670,8 @@ export function CourseExplorer() {
           </>
         );
       case "TENANT":
+      case "BILLING_ADMIN":
+      case "CO_ADMIN":
         return (
           <>
             {renderAuthorNav()}
