@@ -5,7 +5,7 @@
 
 
 *{
-   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;   
 }
 body{
   background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
@@ -100,7 +100,6 @@ body{
   --spacing-md: 30px;
   --spacing-sm: 20px;
   }
-
 
   .dark {
     --background: 222.2 84% 4.9%;
