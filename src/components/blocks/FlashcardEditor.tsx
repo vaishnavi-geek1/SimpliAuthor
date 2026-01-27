@@ -45,8 +45,32 @@ export default function FlashcardEditor({
     }, [cards]);
     const hasEmptyCards = emptyCardIndexes.length > 0;
 
+    React.useEffect(() => {
+        const currentCards = Array.isArray(block.content?.cards)
+            ? block.content.cards
+            : (Array.isArray(block.content) ? block.content : []);
+
+        const hasMissingIds = currentCards.some((c: any) => !c.id);
+
+        if (hasMissingIds) {
+            const newCards = currentCards.map((c: any, i: number) => c.id ? c : { ...c, id: `card-${Date.now()}-${i}` });
+
+            onBlockUpdate({
+                ...block,
+                content: {
+                    ...(block.content && typeof block.content === 'object' && !Array.isArray(block.content) ? block.content : {}),
+                    cards: newCards,
+                },
+            });
+        }
+    }, [block, onBlockUpdate]);
+
     const sensors = useSensors(
-        useSensor(PointerSensor),
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
         })
@@ -70,6 +94,8 @@ export default function FlashcardEditor({
     };
 
     const handleAddCard = () => {
+        if (cards.length >= 10) return;
+
         const newCard = {
             id: `card-${Date.now()}`,
             front: "",
@@ -156,15 +182,21 @@ export default function FlashcardEditor({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor={`front-${index}`} className="text-sm">
-                                            Front
-                                        </Label>
+                                        <div className="flex justify-between items-center">
+                                            <Label htmlFor={`front-${index}`} className="text-sm">
+                                                Front
+                                            </Label>
+                                            <span className="text-xs text-muted-foreground">
+                                                {(card.front || "").length}/100
+                                            </span>
+                                        </div>
                                         <Textarea
                                             id={`front-${index}`}
                                             placeholder="Term or question"
                                             value={card.front || ""}
                                             onChange={(e) => handleUpdateCard(index, "front", e.target.value)}
                                             rows={2}
+                                            maxLength={100}
                                             className={`resize-none ${!String(card.front ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
                                         />
                                         {!String(card.front ?? "").trim() && (
@@ -173,15 +205,21 @@ export default function FlashcardEditor({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor={`back-${index}`} className="text-sm">
-                                            Back
-                                        </Label>
+                                        <div className="flex justify-between items-center">
+                                            <Label htmlFor={`back-${index}`} className="text-sm">
+                                                Back
+                                            </Label>
+                                            <span className="text-xs text-muted-foreground">
+                                                {(card.back || "").length}/300
+                                            </span>
+                                        </div>
                                         <Textarea
                                             id={`back-${index}`}
                                             placeholder="Definition or answer"
                                             value={card.back || ""}
                                             onChange={(e) => handleUpdateCard(index, "back", e.target.value)}
                                             rows={3}
+                                            maxLength={300}
                                             className={`resize-none ${!String(card.back ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
                                         />
                                         {!String(card.back ?? "").trim() && (
@@ -195,17 +233,23 @@ export default function FlashcardEditor({
                 </SortableContext>
             </DndContext>
 
-            <div className="flex justify-start">
+            <div className="flex items-center gap-4">
                 <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleAddCard}
+                    disabled={cards.length >= 10}
                     className="h-8"
                 >
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Card
                 </Button>
+                {cards.length >= 10 && (
+                    <span className="text-xs text-muted-foreground">
+                        Maximum 10 cards allowed.
+                    </span>
+                )}
             </div>
         </div>
     );
