@@ -121,7 +121,7 @@ export interface Template {
   blockCount?: number;
 }
 
-export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR';
+export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR' | 'BILLING_ADMIN' | 'CO_ADMIN';
 
 export interface GeneratedLesson {
   title: string;

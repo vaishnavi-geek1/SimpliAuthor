@@ -111,7 +111,7 @@ export function CourseExplorer() {
             <Button
               variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Dashboard"
             >
@@ -124,7 +124,7 @@ export function CourseExplorer() {
             variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="Dashboard (Coming soon)"
@@ -146,7 +146,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/courses")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Courses"
             >
@@ -159,7 +159,7 @@ export function CourseExplorer() {
             variant={getVariant("/courses")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="Courses (Coming soon)"
@@ -182,7 +182,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/templates")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Course Templates"
             >
@@ -220,7 +220,7 @@ export function CourseExplorer() {
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             title="Lesson Templates"
           >
@@ -237,7 +237,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/generate-course-ai")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="AI Course Generator"
             >
@@ -250,7 +250,7 @@ export function CourseExplorer() {
             variant={getVariant("/generate-course-ai")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="AI Course Generator (Coming soon)"
@@ -272,7 +272,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/scorm-creator")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="SCORM Converter"
             >
@@ -287,7 +287,7 @@ export function CourseExplorer() {
             variant={getVariant("/scorm-creator")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="SCORM Converter (Coming soon)"
@@ -309,7 +309,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/asset-library")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Asset Library"
             >
@@ -388,7 +388,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/user-management")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="User Management"
             >
@@ -403,7 +403,7 @@ export function CourseExplorer() {
             variant={getVariant("/user-management")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="User Management (Coming soon)"
@@ -425,7 +425,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/organization-details")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Organization Details"
             >
@@ -440,7 +440,7 @@ export function CourseExplorer() {
             variant={getVariant("/organization-details")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="Organization Details (Coming soon)"
@@ -541,6 +541,10 @@ export function CourseExplorer() {
         return "/tenant-admin";
       case "SUPER_ADMIN":
         return "/super-admin";
+      case "BILLING_ADMIN":
+        return "/super-admin";
+      case "CO_ADMIN":
+        return "/super-admin";
       default:
         return "/";
     }
@@ -549,6 +553,8 @@ export function CourseExplorer() {
   const renderNavForRole = () => {
     switch (userRole) {
       case "SUPER_ADMIN":
+      case "BILLING_ADMIN":
+      case "CO_ADMIN":
         return (
           <>
             {isPresent("dashboard") &&
@@ -557,7 +563,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/super-admin")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     Dashboard
@@ -567,7 +573,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/super-admin")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -585,7 +591,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/client-management")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <Users className="mr-2 h-4 w-4" />
                     Client Management
@@ -595,7 +601,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/client-management")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -613,7 +619,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/approvals")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <CheckSquare className="mr-2 h-4 w-4" />
                     Approvals
@@ -623,7 +629,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/approvals")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <CheckSquare className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -641,7 +647,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/admin/user-management")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <Users className="mr-2 h-4 w-4" />
                     User Management
@@ -651,7 +657,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/admin/user-management")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />

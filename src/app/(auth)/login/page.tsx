@@ -80,6 +80,8 @@ export default function LoginPage() {
       else if ((role === "AUTHOR" || role === "TENANT") && isFree) target = "/scorm-creator";
       else if (role === "AUTHOR" && workspaceType === "TRIAL") target = "/author";
       else if (role === "TENANT" && workspaceType === "TRIAL") target = "/tenant-admin";
+      else if (role === "BILLING_ADMIN") target = "/super-admin";
+      else if (role === "CO_ADMIN") target = "/super-admin";
       else {
         switch (role) {
           case "AUTHOR":
