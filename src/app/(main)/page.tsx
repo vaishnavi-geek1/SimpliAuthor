@@ -29,6 +29,12 @@ export default function DashboardHome() {
       case 'SUPER_ADMIN':
         router.replace('/super-admin');
         break;
+      case 'BILLING_ADMIN':
+        router.replace('/super-admin');
+        break;
+      case 'CO_ADMIN':
+        router.replace('/super-admin');
+        break;
       default:
         router.replace('/login');
     }

@@ -167,9 +167,9 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                 <SelectValue placeholder="Select size" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="256x256">256px X 256px</SelectItem>
-                                <SelectItem value="512x512">512px X 512px</SelectItem>
-                                <SelectItem value="1024x1024">1024px X 1024px</SelectItem>
+                                <SelectItem value="256x256">256px x 256px</SelectItem>
+                                <SelectItem value="512x512">512px x 512px</SelectItem>
+                                <SelectItem value="1024x1024">1024px x 1024px</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
