@@ -522,7 +522,7 @@ export default function CoursesPage() {
               </div>
             </CardHeader>
             <CardContent className="flex-grow">
-              <div className="text-xs text-muted-foreground space-y-1">
+              <div className="text-xs text-muted-foreground space-y-2">
                 {course.createdByName && course.createdAt && (
                   <div className="flex items-center gap-2">
                     <UserIcon />
