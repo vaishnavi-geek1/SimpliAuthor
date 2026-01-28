@@ -23,14 +23,17 @@ function DraggableItem({ id, label, isDragDisabled, status }: { id: string; labe
             {...listeners}
             {...attributes}
             className={cn(
-                "flex items-center gap-3 p-4 bg-white rounded-md border shadow-sm cursor-grab hover:border-primary transition-colors w-full",
+                "flex items-center w-full max-w-[300px] min-h-[20px]  gap-3 p-4 items-stretch bg-white rounded-md border shadow-sm cursor-grab hover:border-primary transition-colors",
                 "dark:bg-zinc-800 dark:border-zinc-700",
                 isDragDisabled && "cursor-default opacity-80",
-                isDragging && "border-primary bg-primary/5 cursor-grabbing"
+                isDragging && "border-secondary bg-secondary/5 cursor-grabbing"
             )}
         >
-            <GripVertical className={cn("h-5 w-5 text-muted-foreground", status && "opacity-0 w-0 h-0 m-0 p-0 hidden")} />
+            <div className="flex items-center gap-2">
+                <GripVertical className={cn("h-5 w-5 text-muted-foreground", (status === 'correct' || status === 'incorrect') && "opacity-0 w-0 h-0 m-0 p-0 hidden")} />
+            </div>
             <span className="text-sm font-medium pr-2">{label}</span>
+
             {status === 'correct' && <CheckCircle className="h-5 w-5 text-green-600 ml-auto shrink-0" />}
             {status === 'incorrect' && <XCircle className="h-5 w-5 text-red-600 ml-auto shrink-0" />}
         </div>
@@ -60,7 +63,7 @@ function DroppableTarget({
             <div
                 ref={setNodeRef}
                 className={cn(
-                    "w-full min-w-[300px] max-w-md min-h-[20px] p-0 rounded-md border-2 border-dashed flex items-center justify-center transition-all",
+                    "w-full min-w-[200px] max-w-[300px] min-h-[20px] items-stretch rounded-md border-2 border-dashed flex items-center justify-center transition-all",
                     isOver ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-muted-foreground/20 bg-background/50 hover:border-muted-foreground/40",
                     status === 'correct' && "border-green-500/50 bg-green-500/5 ring-2 ring-green-500/20",
                     status === 'incorrect' && "border-destructive/50 bg-destructive/50 ring-2 ring-destructive/20",
@@ -74,13 +77,14 @@ function DroppableTarget({
                         isDragDisabled={!!isDragDisabled}
                         status={status}
                     />
+
                 ) : (
                     <div className="flex items-center justify-center w-full h-full min-h-[60px] text-muted-foreground/50 text-sm font-medium select-none">
                         Drop here
                     </div>
                 )}
             </div>
-            <span className="text-sm font-medium w-full break-words leading-snug text-foreground/90">{label}</span>
+            <span className="text-sm font-medium break-words md:w-1/3 w-full leading-snug text-foreground/90">{label}</span>
         </div>
     );
 }
@@ -199,7 +203,7 @@ export default function DragAndDropQuiz({
                 {/* Left Column: Choices */}
                 <div className="space-y-4">
                     <h4 className="font-semibold text-sm text-foreground">Choices</h4>
-                    <DroppableArea id="available-items-zone" className="flex flex-col min-w-[300px] max-w-md gap-3 min-h-[100px] p-2 rounded-md border border-transparent transition-colors hover:bg-muted/5">
+                    <DroppableArea id="available-items-zone" className="flex flex-col min-w-[200px] max-w-[300px] gap-3 min-h-[100px] p-2 rounded-md border border-transparent transition-colors hover:bg-muted/5">
                         {availableItems.length > 0 ? (
                             availableItems.map(item => (
                                 <DraggableItem
