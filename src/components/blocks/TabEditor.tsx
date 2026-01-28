@@ -197,6 +197,7 @@ export default function TabEditor({
                                                         ? "border-destructive focus-visible:ring-destructive/30"
                                                         : ""
                                                 }
+                                                maxLength={50}
                                             />
                                             {titleEmpty && (
                                                 <p className="text-xs text-destructive">

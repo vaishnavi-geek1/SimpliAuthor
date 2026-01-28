@@ -285,6 +285,7 @@ export default function AccordionEditor({
                             ? "border-destructive focus-visible:ring-destructive/30"
                             : ""
                         }
+                        maxLength={100}
                       />
                       {titleEmpty && (
                         <p className="text-xs text-destructive">
