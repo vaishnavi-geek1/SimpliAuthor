@@ -141,7 +141,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     variant={view === 'grid' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('grid')}
-                                    className="h-8 px-3"
+                                    className="h-10 px-3"
                                 >
                                     <LayoutGrid className="h-4 w-4" />
                                 </Button>
@@ -149,7 +149,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     variant={view === 'table' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('table')}
-                                    className="h-8 px-3"
+                                    className="h-10 px-3"
                                 >
                                     <List className="h-4 w-4" />
                                 </Button>
