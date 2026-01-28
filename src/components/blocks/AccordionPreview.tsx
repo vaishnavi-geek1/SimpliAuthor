@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, ChevronUp, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import DOMPurify from "dompurify";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 
 interface AccordionPreviewProps {
     items: any[]
@@ -94,10 +96,29 @@ export default function AccordionPreview({
                                     transition={{ duration: 0.3, ease: "easeInOut" }}
                                     className="overflow-hidden"
                                 >
-                                    <div className="px-4 py-3 bg-white border-t">
-                                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                            {item.description || item.content || "No description"}
-                                        </p>
+                                    <div className="bg-white border-t">
+                                        <TinyMCEEditor
+                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                            value={item.description || item.content || "No description"}
+                                            init={{
+                                                readonly: true,
+                                                toolbar: false,
+                                                menubar: false,
+                                                statusbar: false,
+                                                plugins: ["autoresize"],
+                                                branding: false,
+                                                placeholder: "Item description",
+                                                autoresize_bottom_margin: 0,
+                                                content_style:
+                                                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; overflow: hidden; }',
+                                            }}
+                                        />
+                                        {/* <div
+                                            className="text-sm text-muted-foreground prose prose-sm max-w-none dark:prose-invert"
+                                            dangerouslySetInnerHTML={{
+                                                __html: DOMPurify.sanitize(item.description || item.content || "No description")
+                                            }}
+                                        /> */}
                                     </div>
                                 </motion.div>
                             )}

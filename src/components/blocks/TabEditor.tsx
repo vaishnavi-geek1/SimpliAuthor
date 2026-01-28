@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
@@ -215,17 +216,23 @@ export default function TabEditor({
                                             <Label htmlFor={`tab-content-${index}`} className="text-sm">
                                                 Content
                                             </Label>
-                                            <Textarea
-                                                id={`tab-content-${index}`}
-                                                placeholder="Content for this tab..."
+                                            <TinyMCEEditor
+                                                tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                 value={tab.content || ""}
-                                                onChange={(e) => handleUpdateTab(index, "content", e.target.value)}
-                                                rows={4}
-                                                className={
-                                                    contentEmpty
-                                                        ? "resize-none border-destructive focus-visible:ring-destructive/30"
-                                                        : "resize-none"
-                                                }
+                                                onEditorChange={(content) => handleUpdateTab(index, "content", content)}
+                                                init={{
+                                                    license_key: "gpl",
+                                                    height: 200,
+                                                    max_height: 300,
+                                                    menubar: false,
+                                                    statusbar: false,
+                                                    branding: false,
+                                                    plugins: ["autolink", "lists"],
+                                                    toolbar: "bold italic underline | bullist numlist",
+                                                    placeholder: "Content for this tab",
+                                                    content_style:
+                                                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                                }}
                                             />
                                             {contentEmpty && (
                                                 <p className="text-xs text-destructive">

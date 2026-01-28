@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import DOMPurify from "dompurify";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 
 export default function TabPreview({ tabs }: { tabs: any[] }) {
     const [activeTab, setActiveTab] = useState(0);
@@ -83,8 +85,8 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                             className={cn(
                                 "whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors border-b-2 -mb-[5px] flex-shrink-0",
                                 activeTab === index
-                                    ? "border-emerald-500 text-emerald-600 bg-emerald-50/50"
-                                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                    ? "border-secondary text-secondary-foreground bg-secondary/50"
+                                    : "border-transparent text-muted-foreground hover:text-white hover:bg-secondary/50"
                             )}
                         >
                             {tab.title || `Tab ${index + 1}`}
@@ -105,11 +107,30 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
             </div>
 
             {/* Tab Content */}
-            <div className="p-6 rounded-lg bg-muted/20 border min-h-[100px]">
+            <div className="rounded-lg bg-muted/20 border min-h-[100px]">
                 {tabs[activeTab] && (
-                    <div className="prose prose-sm max-w-none dark:prose-invert">
-                        <p className="whitespace-pre-wrap">{tabs[activeTab].content || "No content"}</p>
-                    </div>
+                    <TinyMCEEditor
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={tabs[activeTab].content || "No content"}
+                        init={{
+                            readonly: true,
+                            toolbar: false,
+                            menubar: false,
+                            statusbar: false,
+                            plugins: ["autoresize"],
+                            branding: false,
+                            placeholder: "Item description",
+                            autoresize_bottom_margin: 0,
+                            content_style:
+                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; overflow: hidden; }',
+                        }}
+                    />
+                    // <div
+                    //     className="prose prose-sm max-w-none dark:prose-invert"
+                    //     dangerouslySetInnerHTML={{
+                    //         __html: DOMPurify.sanitize(tabs[activeTab].content || "No content")
+                    //     }}
+                    // />
                 )}
             </div>
         </div>

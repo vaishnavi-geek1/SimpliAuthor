@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -310,23 +311,25 @@ export default function AccordionEditor({
                       >
                         Description
                       </Label>
-                      <Textarea
-                        id={`description-${index}`}
-                        placeholder="Item description"
+                      <TinyMCEEditor
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
                         value={item.description || ""}
-                        onChange={(e) =>
-                          handleUpdateItem(
-                            index,
-                            "description",
-                            e.target.value
-                          )
+                        onEditorChange={(content) =>
+                          handleUpdateItem(index, "description", content)
                         }
-                        rows={4}
-                        className={
-                          descEmpty
-                            ? "resize-none border-destructive focus-visible:ring-destructive/30"
-                            : "resize-none"
-                        }
+                        init={{
+                          license_key: "gpl",
+                          height: 200,
+                          max_height: 300,
+                          menubar: false,
+                          statusbar: false,
+                          branding: false,
+                          plugins: ["autolink", "lists"],
+                          toolbar: "bold italic underline | bullist numlist",
+                          placeholder: "Item description",
+                          content_style:
+                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                        }}
                       />
                       {descEmpty && (
                         <p className="text-xs text-destructive">
