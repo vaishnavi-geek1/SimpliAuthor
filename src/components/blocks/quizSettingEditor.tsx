@@ -86,7 +86,10 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                         { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
                         { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
                     ];
-                    newQuestion.answerMappings = [];
+                    newQuestion.answerMappings = newQuestion.targetItems.map((target, idx) => ({
+                        targetId: target.id,
+                        itemId: newQuestion.draggableItems![idx].id
+                    }));
                     break;
             }
         }
@@ -177,7 +180,10 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
                     { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
                 ];
-                newQuestion.answerMappings = []; // User must define correct answers
+                newQuestion.answerMappings = newQuestion.targetItems.map((target, idx) => ({
+                    targetId: target.id,
+                    itemId: newQuestion.draggableItems![idx].id
+                }));
                 break;
         }
 
