@@ -92,7 +92,7 @@ export default function AccordionPreview({
                         >
                             <div className="px-4 py-3 bg-muted/30 border-t">
                                 <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                    {item.content || "No description"}
+                                    {item.description || item.content || "No description"}
                                 </p>
                             </div>
                         </div>

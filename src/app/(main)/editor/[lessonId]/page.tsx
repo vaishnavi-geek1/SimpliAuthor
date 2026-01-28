@@ -232,7 +232,7 @@ export default function EditorPage() {
                     ? parsed.text
                     : "Lesson Title";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "title",
                   content: text,
                 } as Block & { serverId?: string };
@@ -242,7 +242,7 @@ export default function EditorPage() {
               case "HEADING_ONLY": {
                 const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-only",
                   content: { heading },
                 } as Block & { serverId?: string };
@@ -253,7 +253,7 @@ export default function EditorPage() {
                 const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-text",
                   content: { heading, text },
                 } as Block & { serverId?: string };
@@ -264,7 +264,7 @@ export default function EditorPage() {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text",
                   content: text,
                 } as Block & { serverId?: string };
@@ -275,7 +275,7 @@ export default function EditorPage() {
                 const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
                 const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-text",
                   content: { column1, column2 },
                 } as Block & { serverId?: string };
@@ -287,7 +287,7 @@ export default function EditorPage() {
                 const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
                 const column3 = typeof parsed?.column3 === "string" ? parsed.column3 : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-text",
                   content: { column1, column2, column3 },
                 } as Block & { serverId?: string };
@@ -298,7 +298,7 @@ export default function EditorPage() {
                 const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
                 const alt = parsed?.altText || "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image",
                   content: { url, alt, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
@@ -309,7 +309,7 @@ export default function EditorPage() {
                 const i1 = parsed?.image1 || {};
                 const i2 = parsed?.image2 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-image",
                   content: {
                     images: [
@@ -326,7 +326,7 @@ export default function EditorPage() {
                 const i2 = parsed?.image2 || {};
                 const i3 = parsed?.image3 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-image",
                   content: {
                     images: [
@@ -342,7 +342,7 @@ export default function EditorPage() {
               case "IMAGE_TEXT_BOTTOM": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-bottom",
                   content: {
                     image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -355,7 +355,7 @@ export default function EditorPage() {
               case "TEXT_IMAGE_BOTTOM": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-image-bottom",
                   content: {
                     text: parsed?.text || "",
@@ -368,7 +368,7 @@ export default function EditorPage() {
               case "IMAGE_TEXT_RIGHT": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-right",
                   content: {
                     image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -381,7 +381,7 @@ export default function EditorPage() {
               case "TEXT_IMAGE_LEFT": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-image-left",
                   content: {
                     text: parsed?.text || "",
@@ -395,7 +395,7 @@ export default function EditorPage() {
                 const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
                 const title = parsed?.title || "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video",
                   content: { url, title, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
@@ -406,7 +406,7 @@ export default function EditorPage() {
                 const v1 = parsed?.video1 || {};
                 const v2 = parsed?.video2 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-video",
                   content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }] },
                 } as unknown as Block & { serverId?: string };
@@ -418,7 +418,7 @@ export default function EditorPage() {
                 const v2 = parsed?.video2 || {};
                 const v3 = parsed?.video3 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-video",
                   content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }, { url: v3.fileId ? `${baseUrl}/api/files/${v3.fileId}` : "", title: v3.title || "", fileId: v3.fileId }] },
                 } as unknown as Block & { serverId?: string };
@@ -428,7 +428,7 @@ export default function EditorPage() {
               case "VIDEO_TEXT_BOTTOM": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-bottom",
                   content: {
                     video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -441,7 +441,7 @@ export default function EditorPage() {
               case "TEXT_VIDEO_BOTTOM": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-video-bottom",
                   content: {
                     text: parsed?.text || "",
@@ -454,7 +454,7 @@ export default function EditorPage() {
               case "VIDEO_TEXT_RIGHT": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-right",
                   content: {
                     video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -467,7 +467,7 @@ export default function EditorPage() {
               case "TEXT_VIDEO_LEFT": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-video-left",
                   content: {
                     text: parsed?.text || "",
@@ -481,7 +481,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -492,7 +492,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-large-text",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -503,7 +503,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-boxed",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -539,7 +539,7 @@ export default function EditorPage() {
                   ];
                 }
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quiz",
                   content: quizArray,
                 } as Block & { serverId?: string };
@@ -550,7 +550,7 @@ export default function EditorPage() {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "summary",
                   content: { summary: text },
                 } as Block & { serverId?: string };
@@ -561,7 +561,7 @@ export default function EditorPage() {
                 // Handle various potential backend structures (Array or Object)
                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
                 const block = {
-                  // id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "flashcard",
                   content: { cards },
                 } as Block & { serverId?: string };
@@ -591,7 +591,7 @@ export default function EditorPage() {
                 }));
 
                 const block = {
-                  // id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "accordion",
                   content: { items, iconStyle, iconPosition },
                 } as Block & { serverId?: string };
@@ -610,7 +610,7 @@ export default function EditorPage() {
                     content: tab.content || "",
                   }));
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "tabs",
                   content: { tabs: sortedTabs },
                 } as Block & { serverId?: string };
@@ -1509,15 +1509,36 @@ export default function EditorPage() {
         newBlock = {
           id: newId,
           type: "accordion",
-          content: [
-            {
-              orderIndex: 1,
-              content: "Accordion item content",
-              title: "Accordion item title",
-              iconPosition: "Left",
-              iconStyle: "Arrow",
-            }
-          ],
+          content: {
+            items: [
+              {
+                id: `item-${newId}-0`,
+                orderIndex: 0,
+                description: "Accordion item content 1",
+                title: "Accordion item title 1",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              },
+              {
+                id: `item-${newId}-1`,
+                orderIndex: 1,
+                description: "Accordion item content 2",
+                title: "Accordion item title 2",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              },
+              {
+                id: `item-${newId}-2`,
+                orderIndex: 2,
+                description: "Accordion item content 3",
+                title: "Accordion item title 3",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
+            iconStyle: "arrow-up-down",
+            iconPosition: "left"
+          },
         };
         break;
       case "tabs":
