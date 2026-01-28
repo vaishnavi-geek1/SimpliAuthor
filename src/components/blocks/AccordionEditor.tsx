@@ -280,7 +280,7 @@ export default function AccordionEditor({
                           Title
                         </Label>
                         <span className="text-xs text-muted-foreground">
-                          {(item.title || "").length}/150
+                          {(item.title || "").length}/100
                         </span>
                       </div>
                       <Input
