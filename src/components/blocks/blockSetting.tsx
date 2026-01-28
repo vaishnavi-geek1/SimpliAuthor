@@ -148,6 +148,23 @@ export default function BlockSettings({
         }
       }
 
+      if (localBlock.type === "quiz") {
+        const questions = Array.isArray((localBlock as any)?.content)
+          ? (localBlock as any).content
+          : [];
+
+        if (questions.length === 0) {
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "At least one question required",
+              description: "Quiz must have at least one question.",
+            });
+          }
+          return false;
+        }
+      }
+
       onBlockUpdate(localBlock);
       if (!silent) {
         onOpenChange(false);
