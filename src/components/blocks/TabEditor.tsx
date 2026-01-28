@@ -184,9 +184,14 @@ export default function TabEditor({
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor={`tab-title-${index}`} className="text-sm">
-                                                Title
-                                            </Label>
+                                            <div className="flex justify-between items-center">
+                                                <Label htmlFor={`tab-title-${index}`} className="text-sm">
+                                                    Title
+                                                </Label>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {(tab.title || "").length}/50
+                                                </span>
+                                            </div>
                                             <Input
                                                 id={`tab-title-${index}`}
                                                 placeholder="Tab Title"
@@ -236,17 +241,23 @@ export default function TabEditor({
                 </SortableContext>
             </DndContext>
 
-            <div className="flex justify-start">
+            <div className="flex items-center gap-4">
                 <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleAddTab}
+                    disabled={tabs.length >= 10}
                     className="h-8"
                 >
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Tab
                 </Button>
+                {tabs.length >= 10 && (
+                    <span className="text-xs text-muted-foreground">
+                        Maximum 10 tabs allowed.
+                    </span>
+                )}
             </div>
         </div>
     );

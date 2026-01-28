@@ -274,9 +274,14 @@ export default function AccordionEditor({
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor={`title-${index}`} className="text-sm">
-                        Title
-                      </Label>
+                      <div className="flex justify-between items-center">
+                        <Label htmlFor={`title-${index}`} className="text-sm">
+                          Title
+                        </Label>
+                        <span className="text-xs text-muted-foreground">
+                          {(item.title || "").length}/150
+                        </span>
+                      </div>
                       <Input
                         id={`title-${index}`}
                         placeholder="Item title"
@@ -336,17 +341,23 @@ export default function AccordionEditor({
           </div>
         </SortableContext>
       </DndContext>
-      <div className="flex justify-start">
+      <div className="flex items-center gap-4">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={handleAddItem}
+          disabled={items.length >= 10}
           className="h-8"
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Item
         </Button>
+        {items.length >= 10 && (
+          <span className="text-xs text-muted-foreground">
+            Maximum 10 items allowed.
+          </span>
+        )}
       </div>
     </div>
   );

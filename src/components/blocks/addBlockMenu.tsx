@@ -23,7 +23,7 @@ import {
   ChevronsDownUp,
   CreditCard,
   List,
-  Settings,
+  Sparkles,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -458,7 +458,7 @@ export default function AddBlockMenu({
           <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <div className="flex items-center gap-3">
               <div className="w-5 h-5 flex items-center justify-center">
-                <Settings className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" />
               </div>
               Interactive
             </div>

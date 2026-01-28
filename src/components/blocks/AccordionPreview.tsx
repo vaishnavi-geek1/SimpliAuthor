@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, ChevronUp, Plus, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface AccordionPreviewProps {
     items: any[]
@@ -69,7 +70,7 @@ export default function AccordionPreview({
                         <button
                             onClick={() => toggleItem(index)}
                             className={cn(
-                                "w-full px-4 py-3 flex items-center gap-3 transition-colors hover:bg-muted",
+                                "w-full px-4 py-3 flex items-center gap-3 transition-colors text-white bg-secondary hover:bg-secondary/80",
                                 item?.iconPosition !== "Left" && "justify-between"
                             )}
                         >
@@ -84,18 +85,23 @@ export default function AccordionPreview({
                             )}
                         </button>
 
-                        <div
-                            className={cn(
-                                "overflow-hidden transition-all duration-300",
-                                isExpanded ? "max-h-96" : "max-h-0"
+                        <AnimatePresence initial={false}>
+                            {isExpanded && (
+                                <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: "auto", opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.3, ease: "easeInOut" }}
+                                    className="overflow-hidden"
+                                >
+                                    <div className="px-4 py-3 bg-white border-t">
+                                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                                            {item.description || item.content || "No description"}
+                                        </p>
+                                    </div>
+                                </motion.div>
                             )}
-                        >
-                            <div className="px-4 py-3 bg-muted/30 border-t">
-                                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                                    {item.description || item.content || "No description"}
-                                </p>
-                            </div>
-                        </div>
+                        </AnimatePresence>
                     </div>
                 );
             })}

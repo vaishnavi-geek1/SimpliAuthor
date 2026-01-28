@@ -1318,6 +1318,12 @@ export function UserManagement({
                       onValueChange={(value: "Active" | "Suspended") =>
                         handleUserFormChange("status", value)
                       }
+                      disabled={
+                        userSheetState.mode === "edit" &&
+                        !!currentUser &&
+                        (currentUser.id === userFormData.id ||
+                          currentUser.email === userFormData.email)
+                      }
                     >
                       <SelectTrigger
                         className={

@@ -48,7 +48,7 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                                     "absolute w-full h-full backface-hidden rounded-lg border-2 flex items-center justify-center p-6 text-center h-64 w-64 shadow-sm",
                                     isFlipped
                                         ? "bg-white text-foreground border-border"
-                                        : "bg-blue-500 text-white border-blue-600",
+                                        : "bg-secondary text-white border-secondary",
                                     "[backface-visibility:hidden] [transform:rotateY(0deg)]"
                                 )}
                             >
