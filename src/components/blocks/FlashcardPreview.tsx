@@ -67,7 +67,7 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                                     "[backface-visibility:hidden] [transform:rotateY(180deg)]"
                                 )}
                             >
-                                <p className="text-base antialiased">
+                                <p className="text-lg font-medium antialiased">
                                     {card.back || "Back side"}
                                 </p>
                             </div>

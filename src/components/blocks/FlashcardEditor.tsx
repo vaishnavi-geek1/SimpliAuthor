@@ -202,7 +202,7 @@ export default function FlashcardEditor({
                                                 Back
                                             </Label>
                                             <span className="text-xs text-muted-foreground">
-                                                {(card.back || "").length}/300
+                                                {(card.back || "").length}/150
                                             </span>
                                         </div>
                                         <Textarea
@@ -211,7 +211,7 @@ export default function FlashcardEditor({
                                             value={card.back || ""}
                                             onChange={(e) => handleUpdateCard(index, "back", e.target.value)}
                                             rows={3}
-                                            maxLength={300}
+                                            maxLength={150}
                                             className="resize-none"
                                         />
                                     </div>
