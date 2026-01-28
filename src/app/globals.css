@@ -5,7 +5,8 @@
 
 
 *{
-   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;   
+   /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important; */
+   font-family: 'Poppins', sans-serif!important;  
 }
 body{
   background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
@@ -27,7 +28,8 @@ body{
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
     --accent: 0 0% 50%;
-    --accent-foreground: 224 71.4% 4.1%;
+    /*--accent-foreground: 224 71.4% 4.1%;*/
+    --accent-foreground: 215, 68%, 16%;
     --destructive: 0 76% 31%;
     --destructive-foreground: 0 0% 98%;
     --border: 230.85 100% 91.67%;
