@@ -6,13 +6,14 @@ import { QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { CheckCircle, XCircle, GripVertical } from "lucide-react";
 
-function DraggableItem({ id, label, isDragDisabled }: { id: string; label: string; isDragDisabled: boolean }) {
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+function DraggableItem({ id, label, isDragDisabled, status }: { id: string; label: string; isDragDisabled: boolean; status?: 'correct' | 'incorrect' | 'neutral' }) {
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id,
         disabled: isDragDisabled,
     });
     const style = transform ? {
         transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+        zIndex: isDragging ? 999 : undefined,
     } : undefined;
 
     return (
@@ -22,13 +23,16 @@ function DraggableItem({ id, label, isDragDisabled }: { id: string; label: strin
             {...listeners}
             {...attributes}
             className={cn(
-                "flex items-center gap-3 p-4 bg-white rounded-md border shadow-sm cursor-grab hover:border-gray-300 transition-colors w-full",
+                "flex items-center gap-3 p-4 bg-white rounded-md border shadow-sm cursor-grab hover:border-primary transition-colors w-full",
                 "dark:bg-zinc-800 dark:border-zinc-700",
-                isDragDisabled && "cursor-default opacity-80"
+                isDragDisabled && "cursor-default opacity-80",
+                isDragging && "border-primary bg-primary/5 cursor-grabbing"
             )}
         >
-            <GripVertical className="h-4 w-4 text-muted-foreground" />
+            <GripVertical className={cn("h-5 w-5 text-muted-foreground", status && "opacity-0 w-0 h-0 m-0 p-0 hidden")} />
             <span className="text-sm font-medium pr-2">{label}</span>
+            {status === 'correct' && <CheckCircle className="h-5 w-5 text-green-600 ml-auto shrink-0" />}
+            {status === 'incorrect' && <XCircle className="h-5 w-5 text-red-600 ml-auto shrink-0" />}
         </div>
     );
 }
@@ -37,48 +41,55 @@ function DroppableTarget({
     id,
     label,
     matchedItem,
-    status
+    status,
+    isDragDisabled,
 }: {
     id: string;
     label: string;
     matchedItem?: { id: string, label: string };
-    status?: 'correct' | 'incorrect' | 'neutral'
+    status?: 'correct' | 'incorrect' | 'neutral';
+    isDragDisabled?: boolean;
 }) {
     const { setNodeRef, isOver } = useDroppable({
         id,
     });
 
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex gap-3 p-3 rounded-md w-full align-center items-center ">
+
             <div
                 ref={setNodeRef}
                 className={cn(
-                    "flex-1 p-2 min-h-[50px] rounded-md border-2 border-dashed flex items-center justify-center transition-colors bg-gray-50/50",
-                    isOver ? "border-primary bg-primary/5" : "border-gray-200 dark:border-zinc-700",
-                    status === 'correct' && "border-green-200 bg-green-50 dark:bg-green-900/20",
-                    status === 'incorrect' && "border-red-200 bg-red-50 dark:bg-red-900/20",
-                    matchedItem ? "border-solid bg-transparent pl-0 py-0 border-0" : "" // Remove styling if item is dropped 
+                    "w-full min-w-[300px] max-w-md min-h-[20px] p-0 rounded-md border-2 border-dashed flex items-center justify-center transition-all",
+                    isOver ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "border-muted-foreground/20 bg-background/50 hover:border-muted-foreground/40",
+                    status === 'correct' && "border-green-500/50 bg-green-500/5 ring-2 ring-green-500/20",
+                    status === 'incorrect' && "border-destructive/50 bg-destructive/50 ring-2 ring-destructive/20",
+                    matchedItem ? "border-transparent bg-transparent p-0 min-h-0" : ""
                 )}
             >
                 {matchedItem ? (
-                    <div className={cn(
-                        "flex items-center gap-3 p-3 rounded-md w-full border shadow-sm",
-                        "bg-white dark:bg-zinc-800",
-                        status === 'correct' && "border-green-200", // Optional: highlight the item itself too
-                        status === 'incorrect' && "border-red-200"
-                    )}>
-                        {!status || status === 'neutral' ? (
-                            <GripVertical className="h-4 w-4 text-muted-foreground" />
-                        ) : null}
-                        <span className="text-sm font-medium flex-1">{matchedItem.label}</span>
-                        {status === 'correct' && <CheckCircle className="h-5 w-5 text-green-600" />}
-                        {status === 'incorrect' && <XCircle className="h-5 w-5 text-red-600" />}
-                    </div>
+                    <DraggableItem
+                        id={matchedItem.id}
+                        label={matchedItem.label}
+                        isDragDisabled={!!isDragDisabled}
+                        status={status}
+                    />
                 ) : (
-                    <span className="text-sm text-muted-foreground/60 font-medium">Drop here</span>
+                    <div className="flex items-center justify-center w-full h-full min-h-[60px] text-muted-foreground/50 text-sm font-medium select-none">
+                        Drop here
+                    </div>
                 )}
             </div>
-            <span className="text-base font-medium w-1/3 break-words">{label}</span>
+            <span className="text-sm font-medium w-full break-words leading-snug text-foreground/90">{label}</span>
+        </div>
+    );
+}
+
+function DroppableArea({ id, children, className }: { id: string, children: React.ReactNode, className?: string }) {
+    const { setNodeRef } = useDroppable({ id });
+    return (
+        <div ref={setNodeRef} className={className}>
+            {children}
         </div>
     );
 }
@@ -140,6 +151,18 @@ export default function DragAndDropQuiz({
             // Update matches
             const newMatches = { ...matches };
 
+            // If dropped back to available items zone
+            if (targetId === "available-items-zone") {
+                Object.keys(newMatches).forEach(key => {
+                    if (newMatches[key] === itemId) {
+                        delete newMatches[key];
+                    }
+                });
+                setMatches(newMatches);
+                onAnswerChange(newMatches);
+                return;
+            }
+
             // If item was already matched elsewhere, remove it
             Object.keys(newMatches).forEach(key => {
                 if (newMatches[key] === itemId) {
@@ -172,11 +195,11 @@ export default function DragAndDropQuiz({
 
     return (
         <DndContext onDragEnd={handleDragEnd}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mt-4">
+            <div className="flex gap-8 md:gap-12 mt-4">
                 {/* Left Column: Choices */}
                 <div className="space-y-4">
                     <h4 className="font-semibold text-sm text-foreground">Choices</h4>
-                    <div className="flex flex-col gap-3 min-h-[100px]">
+                    <DroppableArea id="available-items-zone" className="flex flex-col min-w-[300px] max-w-md gap-3 min-h-[100px] p-2 rounded-md border border-transparent transition-colors hover:bg-muted/5">
                         {availableItems.length > 0 ? (
                             availableItems.map(item => (
                                 <DraggableItem
@@ -190,14 +213,15 @@ export default function DragAndDropQuiz({
                             <div className="text-sm text-muted-foreground p-4 text-center border border-dashed rounded-md bg-muted/20">
                                 All items matched.
                             </div>
+
                         )}
-                    </div>
+                    </DroppableArea>
                 </div>
 
                 {/* Right Column: Matches */}
                 <div className="space-y-4">
                     <h4 className="font-semibold text-sm text-foreground">Matches</h4>
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col">
                         {shuffledTargets?.map(target => (
                             <div key={target.id} className={cn(
                                 "rounded-lg transition-colors",
@@ -209,6 +233,7 @@ export default function DragAndDropQuiz({
                                     label={target.label}
                                     matchedItem={question.draggableItems?.find(i => i.id === matches[target.id])}
                                     status={getStatus(target.id)}
+                                    isDragDisabled={submitted}
                                 />
                             </div>
                         ))}

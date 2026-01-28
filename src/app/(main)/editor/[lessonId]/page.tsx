@@ -534,7 +534,19 @@ export default function EditorPage() {
                           : ""),
                       targetItems: parsed.targetItems || [],
                       draggableItems: parsed.draggableItems || [],
-                      answerMappings: parsed.answerMappings || [],
+                      answerMappings:
+                        parsed.answerMappings && parsed.answerMappings.length > 0
+                          ? parsed.answerMappings
+                          : parsed.quizType === "drag-and-drop" &&
+                            parsed.targetItems &&
+                            parsed.draggableItems
+                            ? parsed.targetItems
+                              .map((t: any, i: number) => ({
+                                targetId: t.id,
+                                itemId: parsed.draggableItems[i]?.id,
+                              }))
+                              .filter((m: any) => m.itemId)
+                            : [],
                     },
                   ];
                 }
@@ -1460,7 +1472,15 @@ export default function EditorPage() {
           ],
         };
         break;
-      case "quiz-drag-and-drop":
+      case "quiz-drag-and-drop": {
+        const targets = [
+          { id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" },
+          { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" },
+        ];
+        const draggables = [
+          { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
+          { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
+        ];
         newBlock = {
           id: newId,
           type: "quiz",
@@ -1469,13 +1489,17 @@ export default function EditorPage() {
               id: `q-${Date.now()}`,
               quizType: "drag-and-drop",
               question: "Match the following items",
-              targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" }],
-              draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
-              answerMappings: [],
+              targetItems: targets,
+              draggableItems: draggables,
+              answerMappings: targets.map((t, i) => ({
+                targetId: t.id,
+                itemId: draggables[i].id,
+              })),
             },
           ],
         };
         break;
+      }
       case "summary":
         newBlock = {
           id: newId,
