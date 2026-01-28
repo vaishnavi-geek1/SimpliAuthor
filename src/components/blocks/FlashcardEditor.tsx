@@ -139,12 +139,7 @@ export default function FlashcardEditor({
                 Flashcard
             </Label>
 
-            {hasEmptyCards && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                    Please fill all flashcards. Empty card(s):{" "}
-                    {emptyCardIndexes.map((i) => i + 1).join(", ")}.
-                </div>
-            )}
+
 
             {cards.length === 0 && (
                 <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
@@ -197,11 +192,8 @@ export default function FlashcardEditor({
                                             onChange={(e) => handleUpdateCard(index, "front", e.target.value)}
                                             rows={2}
                                             maxLength={100}
-                                            className={`resize-none ${!String(card.front ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
+                                            className="resize-none"
                                         />
-                                        {!String(card.front ?? "").trim() && (
-                                            <p className="text-xs text-destructive">Front is required.</p>
-                                        )}
                                     </div>
 
                                     <div className="space-y-2">
@@ -220,11 +212,8 @@ export default function FlashcardEditor({
                                             onChange={(e) => handleUpdateCard(index, "back", e.target.value)}
                                             rows={3}
                                             maxLength={300}
-                                            className={`resize-none ${!String(card.back ?? "").trim() ? "border-destructive focus-visible:ring-destructive/30" : ""}`}
+                                            className="resize-none"
                                         />
-                                        {!String(card.back ?? "").trim() && (
-                                            <p className="text-xs text-destructive">Back is required.</p>
-                                        )}
                                     </div>
                                 </div>
                             </SortableItem>
@@ -251,6 +240,6 @@ export default function FlashcardEditor({
                     </span>
                 )}
             </div>
-        </div>
+        </div >
     );
 }
