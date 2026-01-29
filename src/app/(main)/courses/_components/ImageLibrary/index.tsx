@@ -16,6 +16,7 @@ interface ImageLibraryProps {
   setIsAssetLibraryOpen: (open: boolean) => void;
   setNewCourseAssetURL: (url: string) => void;
   setNewCourseAssetId: (id: string) => void;
+  setNewCourseAssetAltText?: (alt: string) => void;
   type?: "image" | "video" | "document";
 }
 
@@ -24,6 +25,7 @@ export default function ImageLibrary({
   setIsAssetLibraryOpen,
   setNewCourseAssetURL,
   setNewCourseAssetId,
+  setNewCourseAssetAltText,
   type,
 }: ImageLibraryProps) {
   const [selectedAsset, setSelectedAsset] = useState<FileAsset | null>(null);
@@ -40,6 +42,11 @@ export default function ImageLibrary({
             onSelectImage={(image) => {
               setNewCourseAssetURL(image?.url || "");
               setNewCourseAssetId(image?.id || "");
+              if (setNewCourseAssetAltText && image) {
+                console.log(image, "image");
+                const alt = (image as any).altText || (image as any).alt || "";
+                setNewCourseAssetAltText(alt);
+              }
               setIsAssetLibraryOpen(false);
             }}
             type={type}
@@ -53,6 +60,12 @@ export default function ImageLibrary({
                 if (!selectedAsset) return;
                 setNewCourseAssetURL(selectedAsset.url || "");
                 setNewCourseAssetId(selectedAsset.id || "");
+                if (setNewCourseAssetAltText && selectedAsset) {
+                  console.log(selectedAsset, "selectedAsset");
+                  const alt = (selectedAsset as any).altText || (selectedAsset as any).alt || "";
+                  setNewCourseAssetAltText(alt);
+
+                }
                 setIsAssetLibraryOpen(false);
               }}
               disabled={!selectedAsset}

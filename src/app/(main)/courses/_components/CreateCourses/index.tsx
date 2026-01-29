@@ -94,6 +94,13 @@ export default function CreateCourses({
   const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
+
+  // Metadata State
+  const [aiAltText, setAiAltText] = useState("");
+  const [aiDescription, setAiDescription] = useState("");
+  const [aiTags, setAiTags] = useState("");
+  const [isGeneratingMetadata, setIsGeneratingMetadata] = useState(false);
+
   const [activeTab, setActiveTab] = useState("upload");
   const { toast } = useToast();
   const createCourseMultipartMutation = useCreateCourseMultipart();
@@ -174,11 +181,7 @@ export default function CreateCourses({
         size: aiImageSize,
       });
       setGeneratedImages(urls);
-      // Select the first one by default
-      if (urls.length > 0) {
-        setSelectedAiImage(urls[0]);
-        setNewCourseProfileImage(urls[0]); // Show in preview
-      }
+      // Removed auto-selection of first image to allow user to choose
     } catch (error) {
       let errorMessage = 'Failed to generate images. Please try again.';
 
@@ -205,21 +208,40 @@ export default function CreateCourses({
     }
   };
 
+  const handleImageSelection = async (url: string) => {
+    setSelectedAiImage(url);
+    setNewCourseProfileImage(url);
+    setIsGeneratingMetadata(true);
+    try {
+      const metadata = await generateImageMetadata(aiImagePrompt);
+      setAiAltText(metadata.altText);
+      setAiDescription(metadata.description);
+      setAiTags(metadata.tags);
+    } catch (error) {
+      console.error("Failed to generate metadata:", error);
+      // Fallbacks
+      setAiAltText(aiImagePrompt);
+      setAiDescription(`AI generated image: ${aiImagePrompt}`);
+      setAiTags("AI, generated");
+    } finally {
+      setIsGeneratingMetadata(false);
+    }
+  };
+
   const onSubmit = async (data: CreateCourseForm) => {
     try {
       let finalProfileImageId = newCourseAssetId || " ";
 
       // If on Generate tab and has selected AI image, upload it first
       if (activeTab === "generate" && selectedAiImage) {
-        const metadata = await generateImageMetadata(aiImagePrompt);
         try {
           const uploadedFile = await saveAiGeneratedImage(
             selectedAiImage,
             aiImagePrompt,
             {
-              altText: metadata.altText,
-              description: metadata.description,
-              tag: metadata.tags,
+              altText: aiAltText,
+              description: aiDescription,
+              tag: aiTags,
             }
           );
           if (uploadedFile?.fileId) {
@@ -324,6 +346,9 @@ export default function CreateCourses({
         setNewCourseProfileImage(undefined);
         setGeneratedImages([]);
         setSelectedAiImage(null);
+        setAiAltText("");
+        setAiDescription("");
+        setAiTags("");
         setAiImagePrompt("");
       }}
     >
@@ -496,10 +521,7 @@ export default function CreateCourses({
                           ? "border-primary ring-2 ring-primary ring-offset-2"
                           : "border-transparent hover:border-muted-foreground/50"
                           }`}
-                        onClick={() => {
-                          setSelectedAiImage(url);
-                          setNewCourseProfileImage(url);
-                        }}
+                        onClick={() => handleImageSelection(url)}
                       >
                         <Image
                           src={url}
@@ -516,6 +538,49 @@ export default function CreateCourses({
                       </div>
                     ))}</div>
                 )}
+
+                {/* Metadata Editor */}
+                {activeTab === 'generate' && selectedAiImage && (
+                  <div className="space-y-4 pt-4 border-t mt-4">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Sparkles className="h-4 w-4" /> Media Details
+                    </h4>
+
+                    {isGeneratingMetadata ? (
+                      <div className="flex justify-center py-4 text-muted-foreground text-sm">
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating details...
+                      </div>
+                    ) : (
+                      <>
+                        <div className="space-y-2">
+                          <Label>Alt Text</Label>
+                          <Input
+                            value={aiAltText}
+                            onChange={(e) => setAiAltText(e.target.value)}
+                            placeholder="Descriptive alternate text"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Description</Label>
+                          <Textarea
+                            value={aiDescription}
+                            onChange={(e) => setAiDescription(e.target.value)}
+                            placeholder="Detailed description"
+                            rows={2}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Tags</Label>
+                          <Input
+                            value={aiTags}
+                            onChange={(e) => setAiTags(e.target.value)}
+                            placeholder="Comma separated tags"
+                          />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -529,6 +594,9 @@ export default function CreateCourses({
                 setNewCourseProfileImage(undefined);
                 setGeneratedImages([]);
                 setSelectedAiImage(null);
+                setAiAltText("");
+                setAiDescription("");
+                setAiTags("");
                 setAiImagePrompt("");
               }}
             >
@@ -539,7 +607,8 @@ export default function CreateCourses({
               disabled={
                 createCourseMultipartMutation.isPending ||
                 createCourseFromTemplateMutation.isPending ||
-                isSubmitting
+                isSubmitting ||
+                isGeneratingMetadata
               }
             >
               {createCourseMultipartMutation.isPending ||
