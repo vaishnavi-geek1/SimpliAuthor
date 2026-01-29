@@ -140,7 +140,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
         const lastQuestion =
             quizContent.length > 0 ? quizContent[quizContent.length - 1] : null;
 
-        const newType: QuizQuestionType = lastQuestion?.quizType || "single-choice";
+        const newType: QuizQuestionType = "single-choice";
 
         const newQuestion: QuizQuestion = {
             id: `q${Date.now()}`,
@@ -154,38 +154,38 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
         };
 
         // Apply specific defaults based on the inherited type
-        switch (newType) {
-            case "single-choice":
-                newQuestion.options = ["Option 1", "Option 2", "Option 3", "Option 4"];
-                newQuestion.answer = "Option 1";
-                break;
-            case "multiple-choice":
-                newQuestion.options = ["Option 1", "Option 2", "Option 3", "Option 4"];
-                newQuestion.answer = [];
-                break;
-            case "true-false":
-                newQuestion.options = ["True", "False"];
-                newQuestion.answer = "True";
-                break;
-            case "fill-in-the-blanks":
-                delete newQuestion.options;
-                newQuestion.answer = "";
-                break;
-            case "drag-and-drop":
-                newQuestion.targetItems = [
-                    { id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" },
-                    { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" },
-                ];
-                newQuestion.draggableItems = [
-                    { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
-                    { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
-                ];
-                newQuestion.answerMappings = newQuestion.targetItems.map((target, idx) => ({
-                    targetId: target.id,
-                    itemId: newQuestion.draggableItems![idx].id
-                }));
-                break;
-        }
+        // switch (newType) {
+        //     case "single-choice":
+        //         newQuestion.options = ["Option 1", "Option 2", "Option 3", "Option 4"];
+        //         newQuestion.answer = "Option 1";
+        //         break;
+        //     case "multiple-choice":
+        //         newQuestion.options = ["Option 1", "Option 2", "Option 3", "Option 4"];
+        //         newQuestion.answer = [];
+        //         break;
+        //     case "true-false":
+        //         newQuestion.options = ["True", "False"];
+        //         newQuestion.answer = "True";
+        //         break;
+        //     case "fill-in-the-blanks":
+        //         delete newQuestion.options;
+        //         newQuestion.answer = "";
+        //         break;
+        //     case "drag-and-drop":
+        //         newQuestion.targetItems = [
+        //             { id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" },
+        //             { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" },
+        //         ];
+        //         newQuestion.draggableItems = [
+        //             { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
+        //             { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
+        //         ];
+        //         newQuestion.answerMappings = newQuestion.targetItems.map((target, idx) => ({
+        //             targetId: target.id,
+        //             itemId: newQuestion.draggableItems![idx].id
+        //         }));
+        //         break;
+        // }
 
         onBlockUpdate({ ...block, content: [...quizContent, newQuestion] });
     };
