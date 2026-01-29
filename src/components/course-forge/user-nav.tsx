@@ -16,12 +16,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clearAllAuthCookies } from "@/lib/auth";
 import { useEffect, useState } from "react";
+import { fetchAuthenticatedImage } from "@/lib/file-utils";
+import { API_BASE_URL } from "@/lib/api-client";
+import { getProfile } from "@/store/feature/api/profile";
 
 export function UserNav() {
   const [user, setUser] = useCookie<User | null>("userData", null);
   const [, setRole] = useCookie<UserRole | null>("role", null);
   const [userData, setUserData] = useState(user);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const router = useRouter();
+
   const handleLogout = () => {
     setRole(null);
     setUser(null);
@@ -32,6 +37,39 @@ export function UserNav() {
   useEffect(() => {
     setUserData(user);
   }, [user]);
+
+  // Fetch profile to get the latest image, independent of cookie
+  useEffect(() => {
+    const fetchProfileData = async () => {
+      try {
+        const profileData = await getProfile();
+
+        if (profileData.profileImage?.fileUrl) {
+          const url = await fetchAuthenticatedImage(`${API_BASE_URL}${profileData.profileImage.fileUrl}`);
+          setAvatarUrl(url);
+        }
+      } catch (error) {
+        console.error("Failed to fetch profile for header", error);
+        // Fallback to cookie avatar if API fails
+        if (userData?.avatar) {
+          try {
+            const cleanAvatar = userData.avatar.startsWith('http')
+              ? userData.avatar
+              : `${API_BASE_URL}${userData.avatar.startsWith('/') ? '' : '/'}${userData.avatar}`;
+
+            if (!userData.avatar.startsWith('http')) {
+              const url = await fetchAuthenticatedImage(cleanAvatar);
+              setAvatarUrl(url);
+            } else {
+              setAvatarUrl(userData.avatar);
+            }
+          } catch (e) { console.error("Fallback cookie avatar failed", e); }
+        }
+      }
+    };
+
+    fetchProfileData();
+  }, [userData]); // Re-run if user changes (e.g. login/logout or explicit update)
 
   if (!userData) {
     return null;
@@ -46,7 +84,7 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={userData.avatar} alt={`@${userData.firstName}`} />
+            <AvatarImage src={avatarUrl || ""} alt={`@${userData.firstName}`} />
             <AvatarFallback>
               {getInitials(userData.firstName, userData.lastName)}
             </AvatarFallback>

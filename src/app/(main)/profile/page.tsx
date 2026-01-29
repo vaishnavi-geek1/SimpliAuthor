@@ -31,6 +31,10 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
+import { useCookie } from "@/hooks/use-cookie";
+import { User } from "@/types/course";
+import { fetchAuthenticatedImage } from "@/lib/file-utils";
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileResponseDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +43,7 @@ export default function ProfilePage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isCropperOpen, setIsCropperOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [user, setUser] = useCookie<User | null>("userData", null);
 
   const { toast } = useToast();
 
@@ -54,23 +59,6 @@ export default function ProfilePage() {
   useEffect(() => {
     loadProfile();
   }, []);
-
-  // Helper to fetch authenticated images
-  const fetchAuthenticatedImage = async (imageUrl: string): Promise<string> => {
-    const token = document.cookie.match(/(?:^|; )authToken=([^;]*)/)?.[1];
-    if (!token) throw new Error('No auth token');
-
-    const response = await fetch(imageUrl, {
-      headers: {
-        Authorization: `Bearer ${decodeURIComponent(token)}`,
-      },
-    });
-
-    if (!response.ok) throw new Error('Failed to fetch image');
-
-    const blob = await response.blob();
-    return URL.createObjectURL(blob);
-  };
 
   const loadProfile = async () => {
     try {
@@ -157,6 +145,19 @@ export default function ProfilePage() {
       });
 
       setProfile(updatedProfile);
+
+      // Sync with cookie
+      if (user) {
+        const updatedUser: User = {
+          ...user,
+          firstName: updatedProfile.firstName,
+          lastName: updatedProfile.lastName,
+          phone: updatedProfile.phoneNumber,
+          avatar: updatedProfile.profileImage?.fileUrl || user.avatar
+        };
+        setUser(updatedUser);
+      }
+
       toast({
         title: 'Success',
         description: 'Profile information updated successfully.',
