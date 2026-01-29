@@ -36,7 +36,7 @@ export default function ScormCreatorPage() {
     const scormConvert = useScormConvert();
 
 
-    const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB
+    const MAX_FILE_SIZE_BYTES = 90 * 1024 * 1024; // 90MB
     // Only allow PDF, PPTX, DOCX, and MP4
     const ALLOWED_EXTENSIONS = ['pdf', 'pptx', 'mp4', 'docx'];
 
@@ -53,7 +53,7 @@ export default function ScormCreatorPage() {
         if (validFiles.length !== files.length) {
             const rejected = files.filter(f => !isAllowedFile(f));
             const reason = rejected.some(f => f.size > MAX_FILE_SIZE_BYTES)
-                ? 'One or more files exceed 100MB.'
+                ? 'One or more files exceed 90MB.'
                 : `Unsupported format. Allowed: ${allowedFormats}.`;
             toast({ variant: 'destructive', title: 'Some files were rejected', description: reason });
         }
@@ -209,7 +209,7 @@ export default function ScormCreatorPage() {
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                         {/* 2. UPDATED: Visible text reflects new allowed list */}
                         <p className="text-xs text-muted-foreground text-center mt-2">
-                            🔒 100% Secure. Files are automatically deleted after processing. Supports .PDF, .PPTX, .DOCX, and .MP4 up to 100 MB.</p>
+                            🔒 100% Secure. Files are automatically deleted after processing. Supports .PDF, .PPTX, .DOCX, and .MP4 up to 90 MB.</p>
                         <Input
                             ref={fileInputRef}
                             id="file-upload"
