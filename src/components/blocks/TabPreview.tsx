@@ -78,10 +78,9 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
     }
 
     return (
-        <div className="w-full space-y-4 my-6">
+        <div className="w-full my-6">
             {/* Tab Headers Container */}
-            <div className="relative flex items-center border-b">
-
+            <div className="relative flex items-center">
                 {/* Left Arrow */}
                 {showLeftArrow && (
                     <button
@@ -93,31 +92,46 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                     </button>
                 )}
 
-                {/* Scrollable Tabs */}
-                <div
-                    ref={scrollContainerRef}
-                    onScroll={checkOverflow}
-                    className="flex flex-1 overflow-x-auto scrollbar-hide gap-2 pb-1 scroll-smooth no-scrollbar"
-                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                >
-                    {tabs.map((tab: any, index: number) => (
-                        <button
-                            key={tab.id || index}
-                            onClick={() => {
-                                setActiveTab(index);
-                                // Optional: Scroll to active tab
-                            }}
-                            className={cn(
-                                "whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors border-b-2 -mb-[5px] flex-shrink-0",
-                                activeTab === index
-                                    ? "border-secondary text-secondary-foreground bg-secondary/50"
-                                    : "border-transparent text-muted-foreground hover:text-white hover:bg-secondary/50"
-                            )}
-                        >
-                            {tab.title || `Tab ${index + 1}`}
-                        </button>
-                    ))}
+                <div className="grid grid-cols-1 gap-4 lg:col-span-3 ">
+                    <div>
+                        <div className="relative">
+                            <div className="relative  sm:overflow-hidden">
+                                <div className="">
+                                    <div className="hidden sm:block">
+                                        <div className=" border-gray-200">
+                                            <div
+                                                className=" flex space-x-8 overflow-x-auto overflow-y-hidden"
+                                                style={{ scrollbarWidth: "none" }}
+                                                ref={scrollContainerRef}
+                                                onScroll={checkOverflow}
+                                                aria-label="Tabs"
+                                            >
+                                                {tabs.map((tab: any, index: number) => (
+                                                    <button
+                                                        key={tab.id || index}
+                                                        onClick={() => {
+                                                            setActiveTab(index);
+                                                            // Optional: Scroll to active tab
+                                                        }}
+                                                        className={cn(
+                                                            "whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-[5px] flex-shrink-0",
+                                                            activeTab === index
+                                                                ? "border-secondary text-secondary-foreground bg-secondary/50"
+                                                                : "border-transparent text-muted-foreground hover:text-white hover:bg-secondary/50"
+                                                        )}
+                                                    >
+                                                        {tab.title || `Tab ${index + 1}`}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
 
                 {/* Right Arrow */}
                 {showRightArrow && (
