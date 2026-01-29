@@ -22,9 +22,34 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
     };
 
     useEffect(() => {
-        checkOverflow();
-        window.addEventListener("resize", checkOverflow);
-        return () => window.removeEventListener("resize", checkOverflow);
+        const check = () => checkOverflow();
+
+        // Check immediately
+        check();
+
+        // Check after a small delay to ensure rendering is complete
+        const timeoutId = setTimeout(check, 100);
+
+        // Watch for container resize events
+        const container = scrollContainerRef.current;
+        let observer: ResizeObserver | null = null;
+
+        if (container) {
+            observer = new ResizeObserver(() => {
+                check();
+            });
+            observer.observe(container);
+        }
+
+        window.addEventListener("resize", check);
+
+        return () => {
+            window.removeEventListener("resize", check);
+            clearTimeout(timeoutId);
+            if (observer) {
+                observer.disconnect();
+            }
+        };
     }, [tabs]);
 
     const scroll = (direction: "left" | "right") => {
