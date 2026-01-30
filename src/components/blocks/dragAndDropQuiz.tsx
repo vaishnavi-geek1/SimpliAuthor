@@ -72,6 +72,8 @@ const SortablePairItem = ({
 
             <div className="flex-1">
                 <Input
+                    id={`draggable-${id}`}
+                    name={`draggable-${id}`}
                     placeholder={`Choice ${index + 1}`}
                     value={draggable.label || ""}
                     onChange={(e) => onDraggableChange(e.target.value)}
@@ -87,6 +89,8 @@ const SortablePairItem = ({
             </div>
             <div className="flex-1">
                 <Input
+                    id={`target-${id}`}
+                    name={`target-${id}`}
                     placeholder={`Match ${index + 1}`}
                     value={target.label || ""}
                     onChange={(e) => onTargetChange(e.target.value)}

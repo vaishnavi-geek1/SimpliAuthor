@@ -412,69 +412,6 @@ export default function CourseDetailPage() {
     }
   };
 
-  // --- Course Image Upload Handler with Validation ---
-  const handleCourseImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-
-    setNewItemProfileImageFile(null);
-    setNewItemProfileImage(undefined);
-
-    if (file) {
-      // 1. Validation Check
-      if (!isImageFile(file)) {
-        toast({
-          variant: "destructive",
-          title: "Invalid File Type",
-          description:
-            "Please upload a supported image file (PNG, JPG, JPEG, SVG).",
-        });
-        // Reset file input value
-        e.target.value = "";
-        return;
-      }
-
-      // 2. Process valid file
-      setNewItemProfileImageFile(file);
-      readFileAsDataURL(file).then((dataUrl) => {
-        setNewItemProfileImage(dataUrl);
-      });
-    }
-  };
-  // ---------------------------------------------------
-
-  // const handleGenerateCourseImage = async () => {
-  //   if (!aiImagePrompt) {
-  //     toast({
-  //       variant: "destructive",
-  //       title: "Prompt Required",
-  //       description: "Please enter a prompt to generate an image.",
-  //     });
-  //     return;
-  //   }
-  //   setIsGenerating(true);
-  //   try {
-  //     const result = await generateImage({
-  //       prompt: `${aiImagePrompt}, vector logo, simple background, 500x500`,
-  //     });
-  //     setNewItemProfileImage(result.imageUrl);
-  //     // Since AI generates the image, we assume it's good, we clear the file object reference
-  //     setNewItemProfileImageFile(null);
-  //     toast({
-  //       title: "Image Generated!",
-  //       description: "The AI has generated a new image for you.",
-  //     });
-  //   } catch (error) {
-  //     console.error("AI image generation failed:", error);
-  //     toast({
-  //       variant: "destructive",
-  //       title: "AI Error",
-  //       description: "Failed to generate the image. Please try again.",
-  //     });
-  //   } finally {
-  //     setIsGenerating(false);
-  //   }
-  // };
-
   const openSheet = (
     type: SheetType,
     context?: {

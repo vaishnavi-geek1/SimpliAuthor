@@ -930,6 +930,8 @@ export function UserManagement({
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            id="search-users"
+            name="search"
             type="search"
             placeholder="Search by name or email ..."
             value={searchQuery}
@@ -1539,6 +1541,8 @@ export function UserManagement({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input
+            id="delete-confirmation"
+            name="deleteConfirmation"
             value={deleteConfirmationInput}
             onChange={(e) => setDeleteConfirmationInput(e.target.value)}
             placeholder="DELETE"

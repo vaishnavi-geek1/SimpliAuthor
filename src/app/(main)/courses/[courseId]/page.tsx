@@ -1256,7 +1256,11 @@ export default function CourseDetailPage() {
             )}
             {sheetState.type === "edit-course" && (
               <div className="space-y-4">
-                <Label>Course Image</Label>
+                <Label htmlFor="course-image">Course Image</Label>
+                <Input
+                  id="course-image"
+                  className="hidden"
+                />
                 <div className="flex gap-4">
                   <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                     {newItemProfileImage ? (

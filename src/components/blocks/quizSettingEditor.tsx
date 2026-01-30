@@ -259,6 +259,8 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                                 {question?.options.map((option, index) => (
                                     <Textarea
                                         key={index}
+                                        id={`option-${qIndex}-${index}`}
+                                        name={`option-${qIndex}-${index}`}
                                         value={option}
                                         onChange={(e) =>
                                             handleOptionChange(qIndex, index, e.target.value)
@@ -400,6 +402,8 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                             )}
                             {question.quizType === "fill-in-the-blanks" && (
                                 <Textarea
+                                    id={`fill-blank-${qIndex}`}
+                                    name={`fill-blank-${qIndex}`}
                                     value={question.answer as string}
                                     onChange={(e) =>
                                         handleAnswerChange(qIndex, e.target.value)

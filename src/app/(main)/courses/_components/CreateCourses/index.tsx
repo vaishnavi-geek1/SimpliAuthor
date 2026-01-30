@@ -13,15 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
-  TooltipProvider,
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import {
-  UploadCloud,
   Sparkles,
-  ImageIcon,
   Loader2,
   Library,
   CheckCircle2,
@@ -44,7 +36,6 @@ import {
 } from "@/components/ui/select";
 
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 
 const MAX_TITLE_LENGTH = 120;
@@ -380,10 +371,15 @@ export default function CreateCourses({
             )}
           </div>
           <div className="grid items-center gap-2">
-            <Label htmlFor="course-template">Course Template</Label>
+            <Label htmlFor="templateId" >Course Template</Label>
+            <Input
+              id="templateId"
+              className="hidden"
+            />
             <Select
               value={templateId || "scratch"}
               onValueChange={(value) => setValue("templateId", value)}
+              name="templateId"
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select a template" />
@@ -404,7 +400,11 @@ export default function CreateCourses({
             )}
           </div>
           <div className="space-y-2">
-            <Label>Course Image</Label>
+            <Label htmlFor="course-image">Course Image</Label>
+            <Input
+              id="course-image"
+              className="hidden"
+            />
             <div className="flex gap-4">
               <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                 {newCourseProfileImage ? (
@@ -448,6 +448,8 @@ export default function CreateCourses({
                   <TabsContent value="generate" className="pt-2 space-y-2">
                     <div className="flex gap-2">
                       <Input
+                        id="ai-image-prompt"
+                        name="aiImagePrompt"
                         value={aiImagePrompt}
                         onChange={(e) => setAiImagePrompt(e.target.value)}
                         placeholder="e.g. a simple logo for a marketing course"
