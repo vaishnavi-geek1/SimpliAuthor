@@ -63,40 +63,55 @@ const SortablePairItem = ({
         opacity: isDragging ? 0.5 : 1,
     };
 
+    const draggableEmpty = !String(draggable.label ?? "").trim();
+    const targetEmpty = !String(target.label ?? "").trim();
+
     return (
         <div
             ref={setNodeRef}
             style={style}
-            className={`flex gap-2 justify-between items-center p-1 rounded-md border border-transparent ${isDragging ? "shadow-lg bg-gray-50" : "hover:border-gray-100"}`}
+            className={`flex gap-2 justify-between items-start p-1 rounded-md border border-transparent ${isDragging ? "shadow-lg bg-gray-50" : "hover:border-gray-100"}`}
         >
 
-            <div className="flex-1">
+            <div className="flex-1 space-y-1">
                 <Input
                     placeholder={`Choice ${index + 1}`}
                     value={draggable.label || ""}
                     onChange={(e) => onDraggableChange(e.target.value)}
                     maxLength={100}
+                    className={draggableEmpty ? "border-destructive focus-visible:ring-destructive/30" : ""}
                 />
+                {draggableEmpty && (
+                    <p className="text-xs text-destructive">
+                        Choice text is required.
+                    </p>
+                )}
             </div>
             <div
-                className="h-8 w-8 flex cursor-grab items-center justify-center active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none"
+                className="h-8 w-8 flex cursor-grab items-center justify-center active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none self-start mt-1"
                 {...attributes}
                 {...listeners}
             >
-                <GripVertical className="h-4 w-4 self-center" />
+                <GripVertical className="h-4 w-4" />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 space-y-1">
                 <Input
                     placeholder={`Match ${index + 1}`}
                     value={target.label || ""}
                     onChange={(e) => onTargetChange(e.target.value)}
                     maxLength={100}
+                    className={targetEmpty ? "border-destructive focus-visible:ring-destructive/30" : ""}
                 />
+                {targetEmpty && (
+                    <p className="text-xs text-destructive">
+                        Match text is required.
+                    </p>
+                )}
             </div>
             <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive self-start mt-1"
                 disabled={!canRemove}
                 onClick={onRemove}
             >
