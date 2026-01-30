@@ -858,7 +858,7 @@ export default function CourseDetailPage() {
                       id="lesson-title"
                       value={newItemTitle}
                       onChange={(e) => setNewItemTitle(e.target.value)}
-                      placeholder="e.g., Understanding Your Audience"
+                      placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
                     />
                   </div>

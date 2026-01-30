@@ -1342,7 +1342,7 @@ export default function CourseDetailPage() {
                         <Input
                           value={aiImagePrompt}
                           onChange={(e) => setAiImagePrompt(e.target.value)}
-                          placeholder="e.g., a simple logo for a marketing course"
+                          placeholder="e.g. a simple logo for a marketing course"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1507,7 +1507,7 @@ export default function CourseDetailPage() {
                       id="lesson-title"
                       value={newItemTitle}
                       onChange={(e) => setNewItemTitle(e.target.value)}
-                      placeholder="e.g., Understanding Your Audience"
+                      placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
                     />
                   </div>

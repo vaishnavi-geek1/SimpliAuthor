@@ -189,7 +189,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="video-upload-tags">Tags</Label>
-                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., tutorial, demo, marketing" />
+                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. tutorial, demo, marketing" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
