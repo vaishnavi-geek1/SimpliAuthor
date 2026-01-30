@@ -957,12 +957,13 @@ export default function BlockEditor({
         {/* Image Preview */}
         {currentImageUrl && (
           <div className="space-y-2">
-            <Label>Current Image</Label>
+            <Label htmlFor="image">Current Image</Label>
             <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
               <img
                 src={currentImageUrl}
                 alt={opts.alt || "Preview"}
                 className="w-full h-full object-contain"
+                id="image"
               />
             </div>
           </div>
@@ -995,7 +996,7 @@ export default function BlockEditor({
           </TabsContent>
           <TabsContent value="generate" className="space-y-3 pt-2">
             <div className="space-y-2">
-              <Label>Prompt</Label>
+              <Label htmlFor="prompt">Prompt</Label>
               <Textarea
                 placeholder="Describe the image..."
                 value={state.prompt}
@@ -1003,10 +1004,16 @@ export default function BlockEditor({
                   updateAiState(opts.field, { prompt: e.target.value })
                 }
                 rows={2}
+                id="prompt"
               />
             </div>
             <div className="space-y-2">
-              <Label>Dimension</Label>
+              <Label htmlFor="dimension">Dimension</Label>
+              <Input
+                id="dimension"
+                name="dimension"
+                className='hidden'
+              />
               <Select
                 value={state.size}
                 onValueChange={(val: "256x256" | "512x512" | "1024x1024") =>
@@ -1076,11 +1083,12 @@ export default function BlockEditor({
           </TabsContent>
         </Tabs>
         <div className="space-y-2 pt-4">
-          <Label>Alt Text</Label>
+          <Label htmlFor="alt-text">Alt Text</Label>
           <Input
             value={opts.alt}
             onChange={(e) => opts.onAltChange(e.target.value)}
             placeholder="Descriptive text for the image"
+            id="alt-text"
           />
         </div>
         {state.selectedImage && (
@@ -1119,12 +1127,13 @@ export default function BlockEditor({
         {/* Video Preview */}
         {currentVideoUrl && (
           <div className="space-y-2">
-            <Label>Current Video</Label>
+            <Label htmlFor="video">Current Video</Label>
             <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
               <video
                 src={currentVideoUrl}
                 controls
                 className="w-full h-full object-contain"
+                id="video"
               >
                 Your browser does not support the video tag.
               </video>
@@ -1159,12 +1168,13 @@ export default function BlockEditor({
           </TabsContent>
           <TabsContent value="generate" className="space-y-3 pt-2">
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label htmlFor="description">Description</Label>
               <Textarea
                 placeholder="Describe the video you want to generate..."
                 rows={3}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
+                id="description"
               />
             </div>
             <Button
@@ -1203,9 +1213,10 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label>Text Content</Label>
+              <Label htmlFor="text-content">Text Content</Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="text-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}
                   onEditorChange={(newValue) =>
@@ -1266,6 +1277,11 @@ export default function BlockEditor({
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="tone-select">Tone</Label>
+                  <Input
+                    id="tone-select"
+                    type="text"
+                    className="hidden"
+                  />
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select">
                       <SelectValue placeholder="Professional" />

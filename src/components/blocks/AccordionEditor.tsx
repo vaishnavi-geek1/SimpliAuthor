@@ -191,9 +191,14 @@ export default function AccordionEditor({
 
   return (
     <div className="space-y-4">
-      <Label className="text-sm font-medium uppercase text-muted-foreground">
+      <Label htmlFor="accordion" className="text-sm font-medium uppercase text-muted-foreground">
         Accordion
       </Label>
+      <Input
+        id="accordion"
+        name="accordion"
+        className='hidden'
+      />
 
       {/* Icon Settings */}
       <div className="grid grid-cols-2 gap-4">

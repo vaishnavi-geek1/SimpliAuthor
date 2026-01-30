@@ -756,8 +756,9 @@ export default function CourseDetailPage() {
                   onValueChange={(value: LessonCreationMode) =>
                     setLessonMode(value as LessonCreationMode)
                   }
+                  id="lesson-mode"
                 >
-                  <Label className="font-medium">
+                  <Label htmlFor="lesson-mode" className="font-medium">
                     How would you like to create this lesson?
                   </Label>
                   <div className="flex items-center space-x-2 pt-2">

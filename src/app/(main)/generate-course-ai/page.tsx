@@ -783,7 +783,7 @@ export default function GenerateCourseAiPage() {
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <Label className="text-base font-medium">Upload documents</Label>
+                                            <Label htmlFor="file-upload" className="text-base font-medium">Upload documents</Label>
                                             <Popover open={isInfoOpen} onOpenChange={setIsInfoOpen}>
                                                 <PopoverTrigger asChild>
                                                     <button
@@ -916,9 +916,10 @@ export default function GenerateCourseAiPage() {
                                             </div>
                                             {generatedText && (
                                                 <div className="space-y-2 pt-4">
-                                                    <Label>Generated Text</Label>
+                                                    <Label htmlFor="generated-text">Generated Text</Label>
                                                     <div className="border rounded-md">
                                                         <TinyMCEEditor
+                                                            id='generated-text'
                                                             tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                             value={generatedText}
                                                             disabled={true}
@@ -1097,6 +1098,11 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-language" className='text-label'>Course Language</Label>
+                                <Input
+                                    id="course-language"
+                                    name="course-language"
+                                    className='hidden'
+                                />
                                 <Select value={courseLanguage} onValueChange={setCourseLanguage}>
                                     <SelectTrigger id="course-language">
                                         <SelectValue placeholder="Select course language" />
@@ -1114,6 +1120,11 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-type" className='text-label'>Course Type</Label>
+                                <Input
+                                    id="course-type"
+                                    name="course-type"
+                                    className='hidden'
+                                />
                                 <Select value={courseType} onValueChange={setCourseType}>
                                     <SelectTrigger id="course-type">
                                         <SelectValue placeholder="Select a type (optional)" />
@@ -1141,6 +1152,11 @@ export default function GenerateCourseAiPage() {
                             )}
                             <div className="space-y-2">
                                 <Label htmlFor="course-tone" className='text-label'>Tone &amp; Style Preference</Label>
+                                <Input
+                                    id="course-tone"
+                                    name="course-tone"
+                                    className='hidden'
+                                />
                                 <Select value={courseTone} onValueChange={setCourseTone}>
                                     <SelectTrigger id="course-tone">
                                         <SelectValue placeholder="Select a tone (optional)" />
