@@ -207,7 +207,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="image-tags">Tags</Label>
-                        <Input id="image-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., marketing, product, banner" />
+                        <Input id="image-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. marketing, product, banner" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>

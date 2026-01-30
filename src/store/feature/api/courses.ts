@@ -199,7 +199,7 @@ export async function createCourseTemplate(payload: {
 export type CreateCourseArgs = {
   title: string;
   description?: string;
-  language?: string; // e.g., 'en'
+  language?: string; // e.g. 'en'
   status?: string; // default ACTIVE
   profileImageFile?: string | null;
 };
@@ -207,7 +207,7 @@ export type CreateCourseArgs = {
 export type CreateCourseFromTemplateArgs = {
   title: string;
   description?: string;
-  language?: string; // e.g., 'en'
+  language?: string; // e.g. 'en'
   status?: string; // default ACTIVE
   profileImageFile?: string | null;
   templateId: string;

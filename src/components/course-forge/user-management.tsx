@@ -1360,7 +1360,7 @@ export function UserManagement({
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>
-                          8-20 chars, upper, lower, number, special (e.g.,
+                          8-20 chars, upper, lower, number, special (e.g.
                           Abc!1234).
                         </p>
                       </TooltipContent>
