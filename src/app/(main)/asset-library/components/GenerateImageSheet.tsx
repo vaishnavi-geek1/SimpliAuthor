@@ -180,7 +180,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                         <Label htmlFor="prompt">Prompt</Label>
                         <Textarea
                             id="prompt"
-                            placeholder="e.g. A photorealistic cat wearing a wizard hat"
+                            placeholder="e.g., A photorealistic cat wearing a wizard hat"
                             value={prompt}
                             onChange={(e) => setPrompt(e.target.value)}
                             className="h-24 resize-none"

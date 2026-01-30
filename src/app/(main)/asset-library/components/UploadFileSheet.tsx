@@ -182,7 +182,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="file-tags">Tags</Label>
-                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. guide, internal, hr" />
+                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., guide, internal, hr" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>

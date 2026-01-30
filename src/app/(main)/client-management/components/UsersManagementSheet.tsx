@@ -40,7 +40,7 @@ const phoneSchema = z
     .max(25, { message: 'Phone number is too long.' })
     .regex(phoneRegex, {
         message:
-            'Invalid phone number format. Please include country code (e.g. +1 555-123-4567) or a local number.',
+            'Invalid phone number format. Please include country code (e.g., +1 555-123-4567) or a local number.',
     })
     .or(z.literal(''));
 
@@ -328,7 +328,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>8-20 chars, upper, lower, number, special (e.g. Abc!1234).</p>
+                                            <p>8-20 chars, upper, lower, number, special (e.g., Abc!1234).</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>

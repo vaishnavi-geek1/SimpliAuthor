@@ -124,7 +124,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="asset-tags">Tags</Label>
-                            <Input id="asset-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g. product, marketing, banner" />
+                            <Input id="asset-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., product, marketing, banner" />
                             <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                         </div>
                         {asset.isAiGenerated && asset.promptText && (

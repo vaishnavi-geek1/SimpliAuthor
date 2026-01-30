@@ -483,7 +483,7 @@ export function AssetLibrarySelector({
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
                     {uniqueTypes.map((type) => {
-                      // Format the content type for display (e.g. "image/jpeg" -> "JPEG")
+                      // Format the content type for display (e.g., "image/jpeg" -> "JPEG")
                       const displayText =
                         type.split("/")[1]?.toUpperCase() || type;
                       return (

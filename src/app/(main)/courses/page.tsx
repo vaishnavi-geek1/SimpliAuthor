@@ -821,7 +821,7 @@ export default function CoursesPage() {
                 id="course-title"
                 value={newCourseTitle}
                 onChange={(e) => setNewCourseTitle(e.target.value)}
-                placeholder="e.g. Introduction to Marketing"
+                placeholder="e.g., Introduction to Marketing"
                 maxLength={MAX_TITLE_LENGTH}
               />
             </div>
@@ -896,7 +896,7 @@ export default function CoursesPage() {
                     <Input
                       value={aiImagePrompt}
                       onChange={(e) => setAiImagePrompt(e.target.value)}
-                      placeholder="e.g. a simple logo for a marketing course"
+                      placeholder="e.g., a simple logo for a marketing course"
                       disabled
                     />
                     <Button type="button" onClick={handleGenerateImage} disabled className="w-full">
