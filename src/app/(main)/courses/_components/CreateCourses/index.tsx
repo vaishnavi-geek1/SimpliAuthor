@@ -174,11 +174,6 @@ export default function CreateCourses({
         size: aiImageSize,
       });
       setGeneratedImages(urls);
-      // Select the first one by default
-      if (urls.length > 0) {
-        setSelectedAiImage(urls[0]);
-        setNewCourseProfileImage(urls[0]); // Show in preview
-      }
     } catch (error) {
       let errorMessage = 'Failed to generate images. Please try again.';
 
