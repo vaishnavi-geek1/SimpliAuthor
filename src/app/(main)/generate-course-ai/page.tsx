@@ -905,7 +905,7 @@ export default function GenerateCourseAiPage() {
                                                 id="ai-prompt-input"
                                                 value={aiPrompt}
                                                 onChange={(e) => setAiPrompt(e.target.value)}
-                                                placeholder="e.g., 'Write a short introduction to quantum physics'"
+                                                placeholder="e.g. 'Write a short introduction to quantum physics'"
                                                 rows={5}
                                             />
                                             <div className="flex justify-end">
@@ -1033,7 +1033,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseTitle(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, title: "" }));
                                     }}
-                                    placeholder="e.g., Introduction to Project Management"
+                                    placeholder="e.g. Introduction to Project Management"
                                     className={errors.title ? "border-destructive" : ""}
                                 />
                                 {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
@@ -1047,7 +1047,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseDescription(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, description: "" }));
                                     }}
-                                    placeholder="e.g., A comprehensive guide for beginners to learn the fundamentals of project management."
+                                    placeholder="e.g. A comprehensive guide for beginners to learn the fundamentals of project management."
                                     rows={3}
                                     className={errors.description ? "border-destructive" : ""}
                                 />
@@ -1062,7 +1062,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseAudience(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, audience: "" }));
                                     }}
-                                    placeholder="e.g., Beginners with no prior experience, senior marketing managers"
+                                    placeholder="e.g. Beginners with no prior experience, senior marketing managers"
                                     rows={2}
                                     className={errors.audience ? "border-destructive" : ""}
                                 />
@@ -1135,7 +1135,7 @@ export default function GenerateCourseAiPage() {
                                         id="custom-course-type"
                                         value={customCourseType}
                                         onChange={(e) => setCustomCourseType(e.target.value)}
-                                        placeholder="e.g., Software Engineering Fundamentals"
+                                        placeholder="e.g. Software Engineering Fundamentals"
                                     />
                                 </div>
                             )}
@@ -1195,7 +1195,7 @@ export default function GenerateCourseAiPage() {
                                                 e.preventDefault();
                                             }
                                         }}
-                                        placeholder="e.g., 5"
+                                        placeholder="e.g. 5"
                                         className={errors.numberOfLessons ? "border-destructive" : ""}
                                     />
                                     {errors.numberOfLessons && <p className="text-xs text-destructive">{errors.numberOfLessons}</p>}
@@ -1230,7 +1230,7 @@ export default function GenerateCourseAiPage() {
                                                 e.preventDefault();
                                             }
                                         }}
-                                        placeholder="e.g., 3"
+                                        placeholder="e.g. 3"
                                         className={errors.numberOfQuestions ? "border-destructive" : ""}
                                     />
                                     {errors.numberOfQuestions && <p className="text-xs text-destructive">{errors.numberOfQuestions}</p>}

@@ -350,7 +350,7 @@ export default function CreateCourses({
             <Input
               id="course-title"
               {...register("title")}
-              placeholder="e.g., Introduction to Marketing"
+              placeholder="e.g. Introduction to Marketing"
               maxLength={MAX_TITLE_LENGTH}
             />
             {errors.title && (
@@ -455,7 +455,7 @@ export default function CreateCourses({
                       <Input
                         value={aiImagePrompt}
                         onChange={(e) => setAiImagePrompt(e.target.value)}
-                        placeholder="e.g., a simple logo for a marketing course"
+                        placeholder="e.g. a simple logo for a marketing course"
                       />
                     </div>
                     <div className="space-y-2">
