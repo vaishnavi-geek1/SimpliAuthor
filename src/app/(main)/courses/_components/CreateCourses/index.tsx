@@ -456,7 +456,12 @@ export default function CreateCourses({
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Dimension</Label>
+                      <Label htmlFor="ai-image-size">Dimension</Label>
+                      <Input
+                        id="ai-image-size"
+                        name="ai-image-size"
+                        className='hidden'
+                      />
                       <Select
                         value={aiImageSize}
                         onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}

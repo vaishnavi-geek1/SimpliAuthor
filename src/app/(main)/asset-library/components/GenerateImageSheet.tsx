@@ -13,6 +13,7 @@ import { Asset } from '../types';
 import { generateImage, saveAiGeneratedImage } from '@/store/feature/api/files';
 import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
 import generateImageMetadata from '@/components/blocks/generateImageMetaData';
+import { Input } from '@/components/ui/input';
 
 interface GenerateImageSheetProps {
     open: boolean;
@@ -150,6 +151,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                         <Label htmlFor="prompt">Prompt</Label>
                         <Textarea
                             id="prompt"
+                            name="prompt"
                             placeholder="e.g. A photorealistic cat wearing a wizard hat"
                             value={prompt}
                             onChange={(e) => setPrompt(e.target.value)}
@@ -158,7 +160,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Dimension</Label>
+                        <Label htmlFor="imageSize">Dimension</Label>
+                        <Input
+                            id="imageSize"
+                            name="imageSize"
+                            className='hidden'
+                        />
                         <Select
                             value={imageSize}
                             onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setImageSize(val)}
@@ -191,7 +198,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </Button>
 
                     <div className="space-y-2">
-                        <Label>Preview</Label>
+                        <Label htmlFor="preview">Preview</Label>
+                        <Input
+                            id="preview"
+                            name="preview"
+                            className='hidden'
+                        />
                         {generatedImages.length > 0 ? (
                             <div className="grid grid-cols-2 gap-2 p-1">
                                 {generatedImages.map((imgUrl, index) => (

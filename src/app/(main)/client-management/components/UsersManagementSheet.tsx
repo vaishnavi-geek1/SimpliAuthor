@@ -294,7 +294,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Role</Label>
+                                <Label htmlFor="user-role">Role</Label>
+                                <Input
+                                    id="user-role"
+                                    name="user-role"
+                                    className='hidden'
+                                />
                                 <Select value={form.watch('role')} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -304,7 +309,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Status</Label>
+                                <Label htmlFor="user-status">Status</Label>
+                                <Input
+                                    id="user-status"
+                                    name="user-status"
+                                    className='hidden'
+                                />
                                 <Select value={form.watch('status')} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>

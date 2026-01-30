@@ -1320,7 +1320,12 @@ export default function CourseDetailPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Dimension</Label>
+                        <Label htmlFor="imageSize">Dimension</Label>
+                        <Input
+                          id="imageSize"
+                          name="imageSize"
+                          className='hidden'
+                        />
                         <Select
                           value={aiImageSize}
                           onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}
@@ -1401,8 +1406,9 @@ export default function CourseDetailPage() {
                   onValueChange={(value: LessonCreationMode) =>
                     setLessonMode(value as LessonCreationMode)
                   }
+                  id="lessonMode"
                 >
-                  <Label className="font-medium">
+                  <Label htmlFor="lessonMode" className="font-medium">
                     How would you like to create this lesson?
                   </Label>
                   <div className="flex items-center space-x-2 pt-2">
@@ -1490,7 +1496,8 @@ export default function CourseDetailPage() {
 
                 {lessonMode === "generate" && (
                   <div className="space-y-4">
-                    <Label>Upload Documents</Label>
+                    <Label htmlFor="file-upload">Upload Documents</Label>
+
                     <div
                       className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                       onClick={() => fileInputRef.current?.click()}
