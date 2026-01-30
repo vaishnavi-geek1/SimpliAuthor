@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -28,25 +27,14 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [generatedImages, setGeneratedImages] = useState<string[]>([]);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
-
-    // Metadata State
-    const [altText, setAltText] = useState('');
-    const [description, setDescription] = useState('');
-    const [tags, setTags] = useState('');
-    const [isGeneratingMetadata, setIsGeneratingMetadata] = useState(false);
-
     const { toast } = useToast();
 
     const handleGenerate = async () => {
         if (!prompt.trim()) return;
 
         setIsGenerating(true);
-        setIsGenerating(true);
         setGeneratedImages([]);
         setSelectedImage(null);
-        setAltText('');
-        setDescription('');
-        setTags('');
 
         try {
             const urls = await generateImage({
@@ -56,6 +44,9 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
             });
 
             setGeneratedImages(urls);
+            if (urls.length > 0) {
+                setSelectedImage(urls[0]);
+            }
             toast({ title: 'Success', description: 'Images generated successfully!' });
         } catch (error) {
             let errorMessage = 'Failed to generate images. Please try again.';
@@ -83,34 +74,16 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         }
     };
 
-    const handleImageSelection = async (url: string) => {
-        setSelectedImage(url);
-        setIsGeneratingMetadata(true);
-        try {
-            const metadata = await generateImageMetadata(prompt);
-            setAltText(metadata.altText);
-            setDescription(metadata.description);
-            setTags(metadata.tags);
-        } catch (error) {
-            console.error("Failed to generate metadata:", error);
-            // Fallbacks
-            setAltText(prompt);
-            setDescription(`AI generated image: ${prompt}`);
-            setTags("AI, generated");
-        } finally {
-            setIsGeneratingMetadata(false);
-        }
-    };
-
     const handleSaveToLibrary = async () => {
         if (!selectedImage) return;
 
         setIsSaving(true);
+        const metadata = await generateImageMetadata(prompt);
         try {
             const uploadedFile = await saveAiGeneratedImage(selectedImage, prompt, {
-                altText,
-                description,
-                tag: tags,
+                altText: metadata.altText,
+                description: metadata.description,
+                tag: metadata.tags,
             });
 
             let fullUrl = uploadedFile.fileUrl || selectedImage;
@@ -122,8 +95,8 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
             const newAsset: Asset = {
                 id: uploadedFile.id || uploadedFile.fileId || crypto.randomUUID(),
                 name: uploadedFile.originalFilename || `AI Generated - ${new Date().getTime()}.png`,
-                description: description || prompt,
-                alt: altText || prompt,
+                description: prompt,
+                alt: prompt,
                 type: uploadedFile.contentType || 'image/png',
                 source: 'ai',
                 size: uploadedFile.fileSize || 0,
@@ -157,9 +130,6 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         setPrompt('');
         setGeneratedImages([]);
         setSelectedImage(null);
-        setAltText('');
-        setDescription('');
-        setTags('');
         setIsGenerating(false);
         setIsSaving(false);
         onOpenChange(false);
@@ -231,7 +201,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                             "relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all",
                                             selectedImage === imgUrl ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent hover:border-muted-foreground/50"
                                         )}
-                                        onClick={() => handleImageSelection(imgUrl)}
+                                        onClick={() => setSelectedImage(imgUrl)}
                                     >
                                         <Image
                                             src={imgUrl}
@@ -255,55 +225,11 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                             </div>
                         )}
                     </div>
-
-                    {/* Metadata Editor */}
-                    {selectedImage && (
-                        <div className="space-y-4 pt-4 border-t">
-                            <h4 className="font-medium flex items-center gap-2">
-                                <Wand2 className="h-4 w-4" /> Media Details
-                            </h4>
-
-                            {isGeneratingMetadata ? (
-                                <div className="flex justify-center py-4 text-muted-foreground text-sm">
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating details...
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="space-y-2">
-                                        <Label>Alt Text</Label>
-                                        <Input
-                                            value={altText}
-                                            onChange={(e) => setAltText(e.target.value)}
-                                            placeholder="Descriptive alternate text"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label>Description</Label>
-                                        <Textarea
-                                            value={description}
-                                            onChange={(e) => setDescription(e.target.value)}
-                                            placeholder="Detailed description"
-                                            rows={2}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label>Tags</Label>
-                                        <Input
-                                            value={tags}
-                                            onChange={(e) => setTags(e.target.value)}
-                                            placeholder="Comma separated tags"
-                                        />
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    )}
                 </div>
-
 
                 <SheetFooter className="mt-auto pt-4 border-t">
                     <Button variant="outline" onClick={handleClose} disabled={isSaving}>Cancel</Button>
-                    <Button onClick={handleSaveToLibrary} disabled={!selectedImage || isSaving || isGeneratingMetadata}>
+                    <Button onClick={handleSaveToLibrary} disabled={!selectedImage || isSaving}>
                         {isSaving ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving ...
@@ -315,7 +241,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                         )}
                     </Button>
                 </SheetFooter>
-            </SheetContent >
-        </Sheet >
+            </SheetContent>
+        </Sheet>
     );
 };
