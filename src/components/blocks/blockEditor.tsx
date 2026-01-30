@@ -150,7 +150,7 @@ export default function BlockEditor({
     );
   };
 
-  // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
+  // Keep a ref to the latest block to avoid async state clobbering (e.g. during uploads)
   const latestBlockRef = useRef<Block>(block);
   useEffect(() => {
     latestBlockRef.current = block;
@@ -1255,7 +1255,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -1319,7 +1319,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -1411,7 +1411,7 @@ export default function BlockEditor({
                 </div>
                 <Textarea
                   id="ai-text-prompt"
-                  placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                  placeholder='e.g. "Explain the theory of relativity in simple terms"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
@@ -1438,7 +1438,7 @@ export default function BlockEditor({
                       setWordCount(clamped);
                     }
                   }}
-                  placeholder="e.g., 100"
+                  placeholder="e.g. 100"
                 />
               </div>
 
@@ -1659,7 +1659,7 @@ export default function BlockEditor({
                   </span>
                   <Textarea
                     id="ai-prompt-ht"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -1728,7 +1728,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-ht"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2007,8 +2007,8 @@ export default function BlockEditor({
                   id="ai-2col-prompt"
                   placeholder={
                     aiUsageMode === "generateTextAI"
-                      ? 'e.g., "Compare TCP and UDP for networking"'
-                      : 'e.g., "Make the tone more professional and add examples"'
+                      ? 'e.g. "Compare TCP and UDP for networking"'
+                      : 'e.g. "Make the tone more professional and add examples"'
                   }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
@@ -2062,7 +2062,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-2col"
-                  placeholder='e.g., "Use bullet points in both columns"'
+                  placeholder='e.g. "Use bullet points in both columns"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2270,8 +2270,8 @@ export default function BlockEditor({
                   id="ai-3col-prompt"
                   placeholder={
                     aiUsageMode === "generateTextAI"
-                      ? 'e.g., "Outline intro, body, conclusion for cloud security"'
-                      : 'e.g., "Make all columns more concise"'
+                      ? 'e.g. "Outline intro, body, conclusion for cloud security"'
+                      : 'e.g. "Make all columns more concise"'
                   }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
@@ -2325,7 +2325,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-3col"
-                  placeholder='e.g., "Add relevant emojis to each column"'
+                  placeholder='e.g. "Add relevant emojis to each column"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2475,7 +2475,7 @@ export default function BlockEditor({
                   </span>
                   <Textarea
                     id="ai-prompt-sum"
-                    placeholder='e.g., "Summarize the key takeaways for executives"'
+                    placeholder='e.g. "Summarize the key takeaways for executives"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -2536,7 +2536,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-sum"
-                  placeholder='e.g., "Use bullet points for the summary"'
+                  placeholder='e.g. "Use bullet points for the summary"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2715,7 +2715,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt-img-text">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt-img-text"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -2779,7 +2779,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-img-text"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2937,7 +2937,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt-vid-text">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt-vid-text"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -3001,7 +3001,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-vid-text"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
