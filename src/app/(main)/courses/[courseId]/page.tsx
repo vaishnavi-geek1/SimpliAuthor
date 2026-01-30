@@ -53,7 +53,6 @@ import {
   Library,
   CheckCircle2,
   Wand2,
-  Loader2,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -389,13 +388,6 @@ export default function CourseDetailPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
-
-  // Metadata State
-  const [aiAltText, setAiAltText] = useState("");
-  const [aiDescription, setAiDescription] = useState("");
-  const [aiTags, setAiTags] = useState("");
-  const [isGeneratingMetadata, setIsGeneratingMetadata] = useState(false);
-
   const [activeTab, setActiveTab] = useState("upload");
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -736,14 +728,15 @@ export default function CourseDetailPage() {
 
               // If on Generate tab and has selected AI image, upload it first
               if (activeTab === "generate" && selectedAiImage) {
+                const metadata = await generateImageMetadata(aiImagePrompt);
                 try {
                   const uploadedFile = await saveAiGeneratedImage(
                     selectedAiImage,
                     aiImagePrompt,
                     {
-                      altText: aiAltText,
-                      description: aiDescription,
-                      tag: aiTags,
+                      altText: metadata.altText,
+                      description: metadata.description,
+                      tag: metadata.tags,
                     }
                   );
                   if (uploadedFile?.fileId) {
@@ -871,26 +864,6 @@ export default function CourseDetailPage() {
     }
   };
 
-  const handleImageSelection = async (url: string) => {
-    setSelectedAiImage(url);
-    setNewItemProfileImage(url);
-    setIsGeneratingMetadata(true);
-    try {
-      const metadata = await generateImageMetadata(aiImagePrompt);
-      setAiAltText(metadata.altText);
-      setAiDescription(metadata.description);
-      setAiTags(metadata.tags);
-    } catch (error) {
-      console.error("Failed to generate metadata:", error);
-      // Fallbacks
-      setAiAltText(aiImagePrompt);
-      setAiDescription(`AI generated image: ${aiImagePrompt}`);
-      setAiTags("AI, generated");
-    } finally {
-      setIsGeneratingMetadata(false);
-    }
-  };
-
   const openSheet = (
     type: SheetType,
     context?: {
@@ -923,9 +896,6 @@ export default function CourseDetailPage() {
     setAiImagePrompt("");
     setGeneratedImages([]);
     setSelectedAiImage(null);
-    setAiAltText("");
-    setAiDescription("");
-    setAiTags("");
     setActiveTab("upload");
     setSelectedTemplateId("none");
   };
@@ -1386,7 +1356,10 @@ export default function CourseDetailPage() {
                                   ? "border-primary ring-2 ring-primary ring-offset-2"
                                   : "border-transparent hover:border-muted-foreground/50"
                                   }`}
-                                onClick={() => handleImageSelection(url)}
+                                onClick={() => {
+                                  setSelectedAiImage(url);
+                                  setNewItemProfileImage(url);
+                                }}
                               >
                                 <Image
                                   src={url}
@@ -1404,49 +1377,6 @@ export default function CourseDetailPage() {
                             ))}
                           </div>
                         )}
-
-                      {/* Metadata Editor */}
-                      {activeTab === "generate" && selectedAiImage && (
-                        <div className="space-y-4 pt-4 border-t mt-4">
-                          <h4 className="font-medium flex items-center gap-2">
-                            <Sparkles className="h-4 w-4" /> Media Details
-                          </h4>
-
-                          {isGeneratingMetadata ? (
-                            <div className="flex justify-center py-4 text-muted-foreground text-sm">
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating details...
-                            </div>
-                          ) : (
-                            <>
-                              <div className="space-y-2">
-                                <Label>Alt Text</Label>
-                                <Input
-                                  value={aiAltText}
-                                  onChange={(e) => setAiAltText(e.target.value)}
-                                  placeholder="Descriptive alternate text"
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label>Description</Label>
-                                <Textarea
-                                  value={aiDescription}
-                                  onChange={(e) => setAiDescription(e.target.value)}
-                                  placeholder="Detailed description"
-                                  rows={2}
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label>Tags</Label>
-                                <Input
-                                  value={aiTags}
-                                  onChange={(e) => setAiTags(e.target.value)}
-                                  placeholder="Comma separated tags"
-                                />
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      )}
                     </TabsContent>
                   </Tabs>
                 </div>
@@ -1622,17 +1552,15 @@ export default function CourseDetailPage() {
           </form>
         </SheetContent>
       </Sheet>
-      {
-        openImageLibrayModal && (
-          <ImageLibrary
-            isAssetLibraryOpen={openImageLibrayModal}
-            setIsAssetLibraryOpen={setOpenImageLibrayModal}
-            setNewCourseAssetURL={setNewItemProfileImage}
-            setNewCourseAssetId={setNewCourseProfileImageId}
-            type="image"
-          />
-        )
-      }
-    </div >
+      {openImageLibrayModal && (
+        <ImageLibrary
+          isAssetLibraryOpen={openImageLibrayModal}
+          setIsAssetLibraryOpen={setOpenImageLibrayModal}
+          setNewCourseAssetURL={setNewItemProfileImage}
+          setNewCourseAssetId={setNewCourseProfileImageId}
+          type="image"
+        />
+      )}
+    </div>
   );
 }

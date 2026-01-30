@@ -45,12 +45,6 @@ import FlashcardEditor from "./FlashcardEditor";
 import AccordionEditor from "./AccordionEditor";
 import TabEditor from "./TabEditor";
 import QuizSettingEditor from "./quizSettingEditor";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 export default function BlockEditor({
   lesson,
@@ -97,7 +91,6 @@ export default function BlockEditor({
   >(null);
   const [newAssetImage, setNewAssetImage] = useState<string>("");
   const [newAssetImageId, setNewAssetImageId] = useState<string>("");
-  const [newAssetAltText, setNewAssetAltText] = useState<string>("");
   const [openVideoLibraryModal, setOpenVideoLibraryModal] = useState(false);
   const [videoLibraryTarget, setVideoLibraryTarget] = useState<
     | { type: "root" }
@@ -116,11 +109,6 @@ export default function BlockEditor({
     selectedImage: string | null;
     isSaving: boolean;
     size: "256x256" | "512x512" | "1024x1024";
-    // Metadata fields
-    altText: string;
-    description: string;
-    tags: string;
-    isGeneratingMetadata: boolean;
   };
 
   const [aiColumnStates, setAiColumnStates] = useState<
@@ -140,10 +128,6 @@ export default function BlockEditor({
         selectedImage: null,
         isSaving: false,
         size: "512x512",
-        altText: "",
-        description: "",
-        tags: "",
-        isGeneratingMetadata: false,
       };
       return {
         ...prev,
@@ -162,10 +146,6 @@ export default function BlockEditor({
         selectedImage: null,
         isSaving: false,
         size: "512x512",
-        altText: "",
-        description: "",
-        tags: "",
-        isGeneratingMetadata: false,
       }
     );
   };
@@ -206,7 +186,6 @@ export default function BlockEditor({
     const applyUrlAndId = (node: any) => {
       if (newAssetImage) node.url = newAssetImage;
       if (newAssetImageId) node.fileId = newAssetImageId;
-      if (newAssetAltText) node.alt = newAssetAltText;
     };
     if (imageLibraryTarget.type === "root") {
       applyUrlAndId(contentClone);
@@ -227,8 +206,7 @@ export default function BlockEditor({
     setImageLibraryTarget(null);
     setNewAssetImage("");
     setNewAssetImageId("");
-    setNewAssetAltText("");
-  }, [newAssetImage, newAssetImageId, imageLibraryTarget, onBlockUpdate, newAssetAltText]);
+  }, [newAssetImage, newAssetImageId, imageLibraryTarget, onBlockUpdate]);
 
   // When a new video asset is chosen from the library, merge it into the correct video field
   useEffect(() => {
@@ -840,9 +818,6 @@ export default function BlockEditor({
       isGenerating: true,
       generatedImages: [],
       selectedImage: null,
-      altText: "",
-      description: "",
-      tags: "",
     });
 
     try {
@@ -880,35 +855,6 @@ export default function BlockEditor({
     }
   };
 
-  const handleImageSelection = async (
-    field: "image" | number | undefined,
-    url: string
-  ) => {
-    const state = getAiState(field);
-    updateAiState(field, {
-      selectedImage: url,
-      isGeneratingMetadata: true,
-    });
-
-    try {
-      const metadata = await generateImageMetadata(state.prompt);
-      updateAiState(field, {
-        altText: metadata.altText,
-        description: metadata.description,
-        tags: metadata.tags,
-      });
-    } catch (error) {
-      console.error("Failed to generate metadata:", error);
-      toast({
-        variant: "destructive",
-        title: "Metadata Generation Failed",
-        description: "Could not generate metadata for the selected image.",
-      });
-    } finally {
-      updateAiState(field, { isGeneratingMetadata: false });
-    }
-  };
-
 
 
   const handleSaveAiImage = async (field: "image" | number | undefined) => {
@@ -919,14 +865,15 @@ export default function BlockEditor({
     onUploadingChange?.(true);
 
     try {
-      // Use the metadata from state (which might be user-edited)
+      const metadata = await generateImageMetadata(state.prompt);
+
       const uploaded = await saveAiGeneratedImage(
         state.selectedImage,
         state.prompt,
         {
-          altText: state.altText,
-          description: state.description,
-          tag: state.tags,
+          altText: metadata.altText,
+          description: metadata.description,
+          tag: metadata.tags,
         }
       );
 
@@ -950,7 +897,6 @@ export default function BlockEditor({
           ...(newContent.image || {}),
           url: finalUrl,
           fileId: uploaded.fileId || uploaded.id,
-          alt: state.altText || newContent.image?.alt || "", // Apply alt text to block content immediately
         };
       } else if (typeof field === "number") {
         const images = Array.isArray(newContent.images)
@@ -960,7 +906,6 @@ export default function BlockEditor({
           ...(images[field] || {}),
           url: finalUrl,
           fileId: uploaded.fileId || uploaded.id,
-          alt: state.altText || images[field]?.alt || "", // Apply alt text to block content immediately
         };
         newContent.images = images;
       } else {
@@ -969,7 +914,6 @@ export default function BlockEditor({
           ...newContent,
           url: finalUrl,
           fileId: uploaded.fileId || uploaded.id,
-          alt: state.altText || newContent.alt || "", // Apply alt text to block content immediately
         };
       }
 
@@ -1048,14 +992,6 @@ export default function BlockEditor({
               <Library className="mr-2 h-4 w-4" />
               Choose from Library
             </Button>
-            <div className="space-y-2 pt-4">
-              <Label>Alt Text</Label>
-              <Input
-                value={opts.alt}
-                onChange={(e) => opts.onAltChange(e.target.value)}
-                placeholder="Descriptive text for the image"
-              />
-            </div>
           </TabsContent>
           <TabsContent value="generate" className="space-y-3 pt-2">
             <div className="space-y-2">
@@ -1119,7 +1055,9 @@ export default function BlockEditor({
                       ? "border-primary ring-2 ring-primary ring-offset-2"
                       : "border-transparent hover:border-muted-foreground/50"
                       }`}
-                    onClick={() => handleImageSelection(opts.field, url)}
+                    onClick={() =>
+                      updateAiState(opts.field, { selectedImage: url })
+                    }
                   >
                     <img
                       src={url}
@@ -1135,80 +1073,32 @@ export default function BlockEditor({
                 ))}
               </div>
             )}
-            {/* Metadata Editor for Selected AI Image */}
-            {state.selectedImage && (
-              <div className="space-y-3 pt-4 border-t mt-4">
-                <h4 className="text-sm font-semibold flex items-center gap-2">
-                  <Wand2 className="h-3 w-3" />
-                  Media Details
-                </h4>
-
-                {state.isGeneratingMetadata ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground text-sm">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating details...
-                  </div>
-                ) : (
-                  <>
-                    <div className="space-y-2">
-                      <Label>Alt Text</Label>
-                      <Input
-                        value={state.altText}
-                        onChange={(e) =>
-                          updateAiState(opts.field, { altText: e.target.value })
-                        }
-                        placeholder="Image alt text"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Description</Label>
-                      <Textarea
-                        value={state.description}
-                        onChange={(e) =>
-                          updateAiState(opts.field, {
-                            description: e.target.value,
-                          })
-                        }
-                        placeholder="Image description"
-                        rows={3}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Tags</Label>
-                      <Input
-                        value={state.tags}
-                        onChange={(e) =>
-                          updateAiState(opts.field, { tags: e.target.value })
-                        }
-                        placeholder="Comma separated tags"
-                      />
-                    </div>
-                  </>
-                )}
-
-                <Button
-                  variant={"secondary"}
-                  className="w-full"
-                  onClick={() => handleSaveAiImage(opts.field)}
-                  disabled={
-                    !state.selectedImage ||
-                    state.isSaving ||
-                    state.isGeneratingMetadata
-                  }
-                >
-                  {state.isSaving ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Applying...
-                    </>
-                  ) : (
-                    "Accept & Apply"
-                  )}
-                </Button>
-              </div>
-            )}
           </TabsContent>
         </Tabs>
-
+        <div className="space-y-2 pt-4">
+          <Label>Alt Text</Label>
+          <Input
+            value={opts.alt}
+            onChange={(e) => opts.onAltChange(e.target.value)}
+            placeholder="Descriptive text for the image"
+          />
+        </div>
+        {state.selectedImage && (
+          <Button
+            variant={"secondary"}
+            className="w-full"
+            onClick={() => handleSaveAiImage(opts.field)}
+            disabled={!state.selectedImage || state.isSaving}
+          >
+            {state.isSaving ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+              </>
+            ) : (
+              "Insert Image"
+            )}
+          </Button>
+        )}
       </div>
     );
   };
@@ -2729,41 +2619,25 @@ export default function BlockEditor({
       case "three-column-image":
         return (
           <div className="space-y-6">
-            <Accordion
-              type="multiple"
-              defaultValue={block.content.images.map(
-                (_: any, i: number) => `item-${i}`
-              )}
-              className="w-full space-y-4"
-            >
-              {block.content.images.map(
-                (img: { url: string; alt: string }, index: number) => (
-                  <AccordionItem
-                    value={`item-${index}`}
-                    key={index}
-                    className="rounded-md "
-                  >
-                    <AccordionTrigger className="hover:no-underline py-2 px-4 bg-secondary rounded-md text-white">
-                      Image {index + 1}
-                    </AccordionTrigger>
-                    <AccordionContent className="py-2 px-2 border mt-2 rounded-md">
-                      {renderImageEditor({
-                        field: index,
-                        alt: img.alt,
-                        onAltChange: (val) => {
-                          const newImages = [...block.content.images];
-                          newImages[index].alt = val;
-                          onBlockUpdate({
-                            ...block,
-                            content: { ...block.content, images: newImages },
-                          });
-                        },
-                      })}
-                    </AccordionContent>
-                  </AccordionItem>
-                )
-              )}
-            </Accordion>
+            {block.content.images.map(
+              (img: { url: string; alt: string }, index: number) => (
+                <div key={index} className="space-y-4 rounded-md border p-4">
+                  <Label className="font-semibold">Image {index + 1}</Label>
+                  {renderImageEditor({
+                    field: index,
+                    alt: img.alt,
+                    onAltChange: (val) => {
+                      const newImages = [...block.content.images];
+                      newImages[index].alt = val;
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, images: newImages },
+                      });
+                    },
+                  })}
+                </div>
+              )
+            )}
           </div>
         );
       case "image-text-bottom":
@@ -2772,233 +2646,209 @@ export default function BlockEditor({
       case "text-image-left":
         return (
           <div className="space-y-6">
-            <Accordion
-              type="multiple"
-              defaultValue={["item-image", "item-text"]}
-              className="w-full space-y-4"
-            >
-              <AccordionItem
-                value="item-image"
-                className="rounded-md"
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Image</Label>
+              {renderImageEditor({
+                field: "image",
+                alt: block.content.image.alt,
+                onAltChange: (val) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: {
+                      ...block.content,
+                      image: { ...block.content.image, alt: val },
+                    },
+                  }),
+              })}
+            </div>
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold">Text</Label>
+              <TinyMCEEditor
+                tinymceScriptSrc="/tinymce/tinymce.min.js"
+                value={String(block.content.text || "")}
+                onEditorChange={(newValue) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...block.content, text: newValue },
+                  })
+                }
+                init={{
+                  license_key: "gpl",
+                  height: 300,
+                  max_height: 300,
+                  menubar: false,
+                  statusbar: false,
+                  branding: false,
+                  plugins: ["autolink", "lists"],
+                  toolbar: "bold italic underline | bullist numlist",
+                  placeholder: "Enter text content here.",
+                  content_style:
+                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                }}
+              />
+            </div>
+            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
+                <Wand2 className="h-4 w-4" />
+                AI Text Tools
+              </h4>
+              <RadioGroup
+                value={aiUsageMode}
+                onValueChange={(v: "enhanceText" | "generateTextAI") =>
+                  setAiUsageMode(v)
+                }
               >
-                <AccordionTrigger className="hover:no-underline py-2 px-4 bg-secondary rounded-md text-white">
-                  Image
-                </AccordionTrigger>
-                <AccordionContent className="py-2 px-2 border mt-2 rounded-md">
-                  {renderImageEditor({
-                    field: "image",
-                    alt: block.content.image.alt,
-                    onAltChange: (val) =>
-                      onBlockUpdate({
-                        ...block,
-                        content: {
-                          ...block.content,
-                          image: { ...block.content.image, alt: val },
-                        },
-                      }),
-                  })}
-                </AccordionContent>
-              </AccordionItem>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="enhanceText" id="enhance-mode-img-text" />
+                  <Label htmlFor="enhance-mode-img-text">Enhance existing text</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="generateTextAI" id="generate-mode-img-text" />
+                  <Label htmlFor="generate-mode-img-text">
+                    Generate new text using AI
+                  </Label>
+                </div>
+              </RadioGroup>
 
-              <AccordionItem
-                value="item-text"
-                className="rounded-md"
+              {aiUsageMode === "generateTextAI" && (
+                <div className="space-y-2">
+                  <Label htmlFor="ai-prompt-img-text">AI Prompt</Label>
+                  <Textarea
+                    id="ai-prompt-img-text"
+                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    rows={2}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="tone-select-img-text">Tone</Label>
+                  <Select value={tone} onValueChange={setTone}>
+                    <SelectTrigger id="tone-select-img-text">
+                      <SelectValue placeholder="Professional" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Professional">Professional</SelectItem>
+                      <SelectItem value="Casual">Casual</SelectItem>
+                      <SelectItem value="Straightforward">
+                        Straightforward
+                      </SelectItem>
+                      <SelectItem value="Friendly">Friendly</SelectItem>
+                      <SelectItem value="Formal">Formal</SelectItem>
+                      <SelectItem value="Conversational">
+                        Conversational
+                      </SelectItem>
+                      <SelectItem value="Authoritative">
+                        Authoritative
+                      </SelectItem>
+                      <SelectItem value="Empathetic">Empathetic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="audience-select-img-text">Target Audience</Label>
+                  <Select value={audience} onValueChange={setAudience}>
+                    <SelectTrigger id="audience-select-img-text">
+                      <SelectValue placeholder="General Audience" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="General Audience">
+                        General Audience
+                      </SelectItem>
+                      <SelectItem value="Beginners">Beginners</SelectItem>
+                      <SelectItem value="Senior Marketing Manager">
+                        Senior Marketing Manager
+                      </SelectItem>
+                      <SelectItem value="Technical Audience">
+                        Technical Audience
+                      </SelectItem>
+                      <SelectItem value="C-Level Executive">
+                        C-Level Executive
+                      </SelectItem>
+                      <SelectItem value="Students">Students</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ai-instructions-img-text">
+                  Additional Instructions (optional)
+                </Label>
+                <Textarea
+                  id="ai-instructions-img-text"
+                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <Button
+                variant={"secondary"}
+                onClick={() => handleTextEnhancement()}
+                disabled={
+                  isLoading ||
+                  (aiUsageMode === "enhanceText"
+                    ? !block.content.text?.trim()
+                    : !aiPrompt.trim())
+                }
+                className="w-full"
               >
-                <AccordionTrigger className="hover:no-underline py-2 px-4 bg-secondary rounded-md text-white">
-                  Text
-                </AccordionTrigger>
-                <AccordionContent className="py-2 px-2 border mt-2 rounded-md">
-                  <div className="space-y-4">
+                <Sparkles className="mr-2 h-4 w-4" />
+                {isLoading
+                  ? "Processing..."
+                  : aiUsageMode === "generateTextAI"
+                    ? "Generate Text with AI"
+                    : "Enhance My Text with AI"}
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Please provide content or a prompt to enable AI.
+              </p>
+
+              {aiPreviewText !== null && (
+                <div className="space-y-4 pt-4">
+                  <Separator />
+                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
-                      value={String(block.content.text || "")}
-                      onEditorChange={(newValue) =>
-                        onBlockUpdate({
-                          ...block,
-                          content: { ...block.content, text: newValue },
-                        })
-                      }
+                      value={aiPreviewText}
+                      disabled={true}
                       init={{
                         license_key: "gpl",
                         height: 300,
-                        max_height: 300,
+                        max_height: 400,
                         menubar: false,
+                        toolbar: false,
                         statusbar: false,
                         branding: false,
-                        plugins: ["autolink", "lists"],
-                        toolbar: "bold italic underline | bullist numlist",
-                        placeholder: "Enter text content here.",
+                        readonly: true,
                         content_style:
-                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
                     />
-
-                    <div className="space-y-4 rounded-md border bg-muted/50 p-4">
-                      <h4 className="text-sm font-semibold flex items-center gap-2">
-                        <Wand2 className="h-4 w-4" />
-                        AI Text Tools
-                      </h4>
-                      <RadioGroup
-                        value={aiUsageMode}
-                        onValueChange={(v: "enhanceText" | "generateTextAI") =>
-                          setAiUsageMode(v)
-                        }
-                      >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="enhanceText" id="enhance-mode-img-text" />
-                          <Label htmlFor="enhance-mode-img-text">Enhance existing text</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="generateTextAI" id="generate-mode-img-text" />
-                          <Label htmlFor="generate-mode-img-text">
-                            Generate new text using AI
-                          </Label>
-                        </div>
-                      </RadioGroup>
-
-                      {aiUsageMode === "generateTextAI" && (
-                        <div className="space-y-2">
-                          <Label htmlFor="ai-prompt-img-text">AI Prompt</Label>
-                          <Textarea
-                            id="ai-prompt-img-text"
-                            placeholder='e.g., "Explain the theory of relativity in simple terms"'
-                            value={aiPrompt}
-                            onChange={(e) => setAiPrompt(e.target.value)}
-                            rows={2}
-                          />
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="tone-select-img-text">Tone</Label>
-                          <Select value={tone} onValueChange={setTone}>
-                            <SelectTrigger id="tone-select-img-text">
-                              <SelectValue placeholder="Professional" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="Professional">Professional</SelectItem>
-                              <SelectItem value="Casual">Casual</SelectItem>
-                              <SelectItem value="Straightforward">
-                                Straightforward
-                              </SelectItem>
-                              <SelectItem value="Friendly">Friendly</SelectItem>
-                              <SelectItem value="Formal">Formal</SelectItem>
-                              <SelectItem value="Conversational">
-                                Conversational
-                              </SelectItem>
-                              <SelectItem value="Authoritative">
-                                Authoritative
-                              </SelectItem>
-                              <SelectItem value="Empathetic">Empathetic</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="audience-select-img-text">Target Audience</Label>
-                          <Select value={audience} onValueChange={setAudience}>
-                            <SelectTrigger id="audience-select-img-text">
-                              <SelectValue placeholder="General Audience" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="General Audience">
-                                General Audience
-                              </SelectItem>
-                              <SelectItem value="Beginners">Beginners</SelectItem>
-                              <SelectItem value="Senior Marketing Manager">
-                                Senior Marketing Manager
-                              </SelectItem>
-                              <SelectItem value="Technical Audience">
-                                Technical Audience
-                              </SelectItem>
-                              <SelectItem value="C-Level Executive">
-                                C-Level Executive
-                              </SelectItem>
-                              <SelectItem value="Students">Students</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="ai-instructions-img-text">
-                          Additional Instructions (optional)
-                        </Label>
-                        <Textarea
-                          id="ai-instructions-img-text"
-                          placeholder='e.g., "Use bullet points and keep it concise"'
-                          value={instructions}
-                          onChange={(e) => setInstructions(e.target.value)}
-                          rows={2}
-                        />
-                      </div>
-                      <Button
-                        variant={"secondary"}
-                        onClick={() => handleTextEnhancement()}
-                        disabled={
-                          isLoading ||
-                          (aiUsageMode === "enhanceText"
-                            ? !block.content.text?.trim()
-                            : !aiPrompt.trim())
-                        }
-                        className="w-full"
-                      >
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        {isLoading
-                          ? "Processing..."
-                          : aiUsageMode === "generateTextAI"
-                            ? "Generate Text with AI"
-                            : "Enhance My Text with AI"}
-                      </Button>
-                      <p className="text-xs text-center text-muted-foreground">
-                        Please provide content or a prompt to enable AI.
-                      </p>
-
-                      {aiPreviewText !== null && (
-                        <div className="space-y-4 pt-4">
-                          <Separator />
-                          <h4 className="text-sm font-semibold">AI Preview</h4>
-                          <div className="rounded-md border bg-background overflow-hidden">
-                            <TinyMCEEditor
-                              tinymceScriptSrc="/tinymce/tinymce.min.js"
-                              value={aiPreviewText}
-                              disabled={true}
-                              init={{
-                                license_key: "gpl",
-                                height: 300,
-                                max_height: 400,
-                                menubar: false,
-                                toolbar: false,
-                                statusbar: false,
-                                branding: false,
-                                readonly: true,
-                                content_style:
-                                  'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
-                              }}
-                            />
-                          </div>
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setAiPreviewText(null)}
-                            >
-                              Discard
-                            </Button>
-                            <Button
-                              variant={"secondary"}
-                              size="sm"
-                              onClick={handleAcceptAiPreview}
-                            >
-                              Accept & Apply
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
                   </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAiPreviewText(null)}
+                    >
+                      Discard
+                    </Button>
+                    <Button
+                      variant={"secondary"}
+                      size="sm"
+                      onClick={handleAcceptAiPreview}
+                    >
+                      Accept & Apply
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         );
       case "quiz":
@@ -3255,7 +3105,6 @@ export default function BlockEditor({
           setIsAssetLibraryOpen={setOpenImageLibrayModal}
           setNewCourseAssetURL={setNewAssetImage}
           setNewCourseAssetId={setNewAssetImageId}
-          setNewCourseAssetAltText={setNewAssetAltText}
           type="image"
         />
       )}
