@@ -272,7 +272,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                         )}
                     {question.quizType === "drag-and-drop" && (
                         <div className="space-y-4">
-                            <div className=" flex items-center justify-between">
+                            <div className=" flex items-center gap-1">
                                 <Label>Choices and Matches</Label>
                                 <span className="text-xs text-muted-foreground">
                                     (Add upto 100 characters)
