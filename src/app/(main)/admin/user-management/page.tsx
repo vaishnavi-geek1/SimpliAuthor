@@ -535,6 +535,8 @@ export default function UserManagementPage() {
         <div className="relative w-full md:w-auto md:max-w-sm flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            id="search-users"
+            name="search"
             type="search"
             placeholder="Search by name or email"
             value={searchQuery}

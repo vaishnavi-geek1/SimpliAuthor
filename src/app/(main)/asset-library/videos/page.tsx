@@ -717,6 +717,8 @@ export default function VideosPage() {
                 {/* Search Input */}
                 <div className="w-full relative">
                   <Input
+                    id="search-videos"
+                    name="search"
                     placeholder="Search by name ..."
                     className="pl-8 text-sm sm:text-base"
                     value={searchQuery}
@@ -1012,6 +1014,8 @@ export default function VideosPage() {
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-80 relative">
                   <Input
+                    id="search-videos"
+                    name="search"
                     placeholder="Search by name ..."
                     className="pl-8"
                     value={searchQuery}

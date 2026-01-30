@@ -160,6 +160,8 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                 <div className="flex items-center gap-2 pt-4">
                     <div className="w-full max-w-xs relative">
                         <Input
+                            id="search-assets"
+                            name="search"
                             placeholder="Search by name ..."
                             className="pl-8"
                             value={searchQuery}

@@ -164,6 +164,8 @@ export default function ClientDetailPage() {
                                         <div className="relative w-full max-w-sm">
                                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                             <input
+                                                id="search-users"
+                                                name="search"
                                                 type="search"
                                                 value={userSearch}
                                                 onChange={(e) => setUserSearch(e.target.value)}

@@ -377,6 +377,8 @@ export default function LessonTemplatesPage() {
           {/* Search */}
           <div className="relative flex-1 min-w-[220px] max-w-[420px]">
             <Input
+              id="search-templates"
+              name="search"
               placeholder="Search by name or description ..."
               className="pl-8"
               value={searchQuery}

@@ -324,6 +324,8 @@ export default function ImagesPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                                 <div className="w-full relative">
                                     <Input
+                                        id="search-images"
+                                        name="search"
                                         placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
@@ -477,6 +479,8 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-2">
                                 <div className="w-full max-w-xs relative">
                                     <Input
+                                        id="search-stock-images"
+                                        name="search"
                                         placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
@@ -605,6 +609,8 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-full max-w-sm relative">
                                     <Input
+                                        id="search-stock-images"
+                                        name="search"
                                         placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}

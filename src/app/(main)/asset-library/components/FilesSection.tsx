@@ -71,6 +71,8 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                     <div className="flex items-center gap-2 pt-4">
                         <div className="w-full max-w-xs relative">
                             <Input
+                                id="search-files"
+                                name="search"
                                 placeholder="Search by name ..."
                                 className="pl-8"
                                 value={searchQuery}

@@ -300,6 +300,8 @@ export default function FilesPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                             <div className="w-full relative">
                                 <Input
+                                    id="search-files"
+                                    name="search"
                                     placeholder="Search by name ..."
                                     className="pl-8"
                                     value={searchQuery}
