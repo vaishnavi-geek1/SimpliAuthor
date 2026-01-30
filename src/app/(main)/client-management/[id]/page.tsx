@@ -341,7 +341,7 @@ export default function ClientDetailPage() {
                                             setUserDeleteConfirmText('');
                                             refetchUsers();
                                         } catch (err: any) {
-                                            toast({ variant: 'destructive', title: 'Delete failed', description: err?.message || 'Unable to delete user' });
+                                            toast({ variant: 'destructive', title: 'Delete failed', description: err?.data?.error || 'Unable to delete user' });
                                         }
                                     }}
                                     disabled={userDeleteConfirmText.trim() !== 'DELETE'}
