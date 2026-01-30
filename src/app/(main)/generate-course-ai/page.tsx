@@ -1073,6 +1073,7 @@ export default function GenerateCourseAiPage() {
                                 <Label htmlFor="course-goal" className='text-label'>Course Goal <span className="text-destructive">*</span></Label>
                                 <div className={errors.goal ? "border rounded-md border-destructive" : ""}>
                                     <TinyMCEEditor
+                                        id="course-goal"
                                         tinymceScriptSrc="/tinymce/tinymce.min.js"
                                         value={courseGoal}
                                         onEditorChange={(content) => {
@@ -1307,6 +1308,7 @@ export default function GenerateCourseAiPage() {
                                         <Label htmlFor="outline-goal" className='text-label'>Goals <span className="text-destructive">*</span></Label>
                                         <div className={errors.outlineGoal ? "border rounded-md border-destructive" : ""}>
                                             <TinyMCEEditor
+                                                id="outline-goal"
                                                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                 value={courseGoal}
                                                 onEditorChange={(content) => {

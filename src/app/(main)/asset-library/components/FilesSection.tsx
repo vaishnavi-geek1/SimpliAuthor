@@ -104,6 +104,8 @@ export const FilesSection = ({ assets, onSave }: FilesSectionProps) => {
                         </Select>
                         <div className="w-full max-w-xs relative">
                             <Input
+                                id="tag-filter"
+                                name="tag-filter"
                                 placeholder="Filter by tag ..."
                                 className="pl-8"
                                 value={tagFilter}

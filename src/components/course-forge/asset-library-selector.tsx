@@ -529,6 +529,8 @@ export function AssetLibrarySelector({
                 )}
                 <div className="w-[150px] relative">
                   <Input
+                    id="tag-filter"
+                    name="tag-filter"
                     placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}

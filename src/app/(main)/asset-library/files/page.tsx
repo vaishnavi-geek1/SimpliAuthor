@@ -333,6 +333,8 @@ export default function FilesPage() {
                             </Select>
                             <div className="w-full relative">
                                 <Input
+                                    id="tag-filter"
+                                    name="tag-filter"
                                     placeholder="Filter by tag ..."
                                     className="pl-8"
                                     value={tagFilter}

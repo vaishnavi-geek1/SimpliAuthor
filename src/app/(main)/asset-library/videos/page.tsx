@@ -790,6 +790,8 @@ export default function VideosPage() {
                 {/* Tag Filter */}
                 <div className="w-full relative">
                   <Input
+                    id="tag-filter"
+                    name="tag-filter"
                     placeholder="Filter by tag ..."
                     className="pl-8 text-sm sm:text-base"
                     value={tagFilter}
@@ -1081,6 +1083,8 @@ export default function VideosPage() {
                 </Select>
                 <div className="w-80 relative">
                   <Input
+                    id="tag-filter"
+                    name="tag-filter"
                     placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
