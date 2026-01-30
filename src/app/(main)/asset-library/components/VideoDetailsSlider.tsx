@@ -116,7 +116,7 @@ export const VideoDetailsSlider = ({ asset, open, onOpenChange, onSave }: VideoD
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="video-tags">Tags</Label>
-                            <Input id="video-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g. tutorial, marketing, demo" />
+                            <Input id="video-tags" value={formData.tags?.join(', ') || ''} onChange={handleTagChange} placeholder="e.g., tutorial, marketing, demo" />
                             <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                         </div>
                     </div>
