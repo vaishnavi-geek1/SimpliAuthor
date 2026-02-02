@@ -137,7 +137,7 @@ const ForgotPassword = () => {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className='required'>Primary Email</FormLabel>
+                <FormLabel className='required flex items-start'>Primary Email</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
