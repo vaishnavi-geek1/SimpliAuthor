@@ -114,7 +114,7 @@ export default function RegisterPage() {
       <AuthLeftPanel />
 
       <div className="auth-right-panel">
-        <header className="auth-header md:pt-40">
+        <header className="auth-header md:pt-18">
           <div className="auth-logo">
             <Image src={logoUrl} width={180} height={60} alt="SimpliAuthor Logo" />
           </div>
