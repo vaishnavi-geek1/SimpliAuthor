@@ -729,9 +729,9 @@ export default function EditorPage() {
       //     /* ignore */
       //   }
       // })();
-      if (model.blocks.length > 0 && !selectedBlockId) {
-        setSelectedBlockId(model.blocks[0].id);
-      }
+      // if (model.blocks.length > 0 && !selectedBlockId) {
+      //   setSelectedBlockId(model.blocks[0].id);
+      // }
       initializedRef.initialized = true;
       initializedRef.hash = hash;
       setLoading(false);
