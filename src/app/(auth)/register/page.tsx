@@ -4,30 +4,26 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import '../auth.css';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Tenant, User, UserRole } from '@/types/course';
+import { User, UserRole } from '@/types/course';
 import { useCookie } from '@/hooks/use-cookie';
 import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { apiPost } from '@/lib/api-client';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRegister } from '@/hooks/use-register';
-import { AppHeader } from '@/components/course-forge/header';
-import { AppFooter } from '@/components/course-forge/footer';
 import { cn } from '@/lib/utils';
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [, setRole] = useCookie<UserRole | null>('role', null);
-  const [, setUser] = useCookie<User | null>('userData', null);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
@@ -112,16 +108,21 @@ export default function RegisterPage() {
   const passwordValue = form.watch("password") || "";
 
   return (
-    <>
-      <AppHeader />
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        {/* <div className="mb-8 flex items-center gap-2">
-          <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            SimpliAuthor
-          </h1>
-        </div> */}
-        <Card className="w-full max-w-2xl">
+    <div className="auth-page-container">
+      <div className="auth-left-panel">
+        <div className="auth-left-inner">
+          <h2 className="auth-left-heading">Empowering People to<br />Succeed through Learning</h2>
+        </div>
+      </div>
+
+      <div className="auth-right-panel">
+        <header className="auth-header">
+          <div className="auth-logo">
+            <Image src={logoUrl} width={180} height={60} alt="SimpliAuthor Logo" />
+          </div>
+        </header>
+
+        <main className="auth-content-area">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Create Your Account</CardTitle>
             <CardDescription>
@@ -282,11 +283,22 @@ export default function RegisterPage() {
               </Link>
             </p>
           </CardFooter>
-        </Card>
+        </main>
 
+        <footer className="auth-footer">
+          <p className="text-sm">
+            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
+            <Link href="/privacy" className="underline" target="_blank">
+              Privacy Policy
+            </Link>{" "}
+            |{" "}
+            <Link href="/contact" className="underline" target="_blank">
+              Contact Us
+            </Link>
+          </p>
+        </footer>
       </div>
-      <AppFooter />
-    </>
+    </div>
 
   );
 }

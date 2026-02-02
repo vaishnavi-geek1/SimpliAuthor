@@ -1,11 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { z } from 'zod';
-import './ForgotPassword.css';
+import '../auth.css';
 import Image from "next/image";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 import Link from "next/link";
-import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -97,19 +96,19 @@ const ForgotPassword = () => {
 
   // --- RENDER SUCCESS VIEW ---
   const renderSuccessView = () => (
-    <div className="fp-form-container fp-success-view">
+    <div className="auth-form-container auth-success-view">
       <h2 className='text-center'>Login Assistance</h2>
-      <p className="fp-forgot-password text-center">Forgot your password?</p>
+      <p className="auth-forgot-password text-center">Forgot your password?</p>
 
       {/* Instruction Box */}
-      <div className="fp-instruction-box">
+      <div className="auth-instruction-box">
         Password reset instructions will be sent to your email address.
       </div>
 
       {/* Success Message */}
-      <p className="fp-success-message">
+      <p className="auth-success-message">
         Instructions on how to reset your password have been sent to
-        <strong className="fp-success-email"> {submittedEmail}</strong>.
+        <strong className="auth-success-email"> {submittedEmail}</strong>.
       </p>
 
       {/* Login Link */}
@@ -123,16 +122,16 @@ const ForgotPassword = () => {
 
   // --- RENDER FORM VIEW (Original) ---
   const renderFormView = () => (
-    <div className="fp-form-container">
+    <div className="auth-form-container">
       <h2 className='text-center '>Login Assistance</h2>
-      <p className="fp-forgot-password text-center">Forgot your password?</p>
+      <p className="auth-forgot-password text-center">Forgot your password?</p>
 
-      <div className="fp-instruction-box">
+      <div className="auth-instruction-box">
         Password reset instructions will be sent to your email address.
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="fp-reset-form">
+        <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="auth-reset-form">
           <FormField
             control={form.control}
             name="email"
@@ -153,7 +152,7 @@ const ForgotPassword = () => {
           <Button
             variant={"secondary"}
             type="submit"
-            className="mt-4"
+            className="mt-4 w-full mb-10"
             disabled={forgotPasswordMutation.isPending}
           >
             {forgotPasswordMutation.isPending ? 'Sending...' : 'Send Instructions'}
@@ -168,8 +167,8 @@ const ForgotPassword = () => {
       </div>
 
       {/* Additional Help */}
-      <div className="fp-additional-help">
-        <p className="fp-help-text">
+      <div className="auth-additional-help">
+        <p className="auth-help-text">
           Need help? Check your spam folder or contact support if you continue to have issues.
         </p>
       </div>
@@ -177,12 +176,12 @@ const ForgotPassword = () => {
   );
 
   return (
-    <div className="fp-page-container">
-      <div className="fp-left-panel "></div>
+    <div className="auth-page-container">
+      <div className="auth-left-panel "></div>
 
-      <div className="fp-right-panel">
-        <header className="fp-header">
-          <div className="fp-logo">
+      <div className="auth-right-panel">
+        <header className="auth-header">
+          <div className="auth-logo">
             <Image
               src={logoUrl}
               alt="SimpliAuthor Logo"
@@ -193,14 +192,12 @@ const ForgotPassword = () => {
           </div>
         </header>
 
-        <main className="fp-content-area">
+        <main className="auth-content-area">
           {isSubmitted ? renderSuccessView() : renderFormView()}
         </main>
 
-        <footer className="fp-footer">
-
-
-          <p className="fp-copyright text-sm">
+        <footer className="auth-footer">
+          <p className="text-sm">
             © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">
               Privacy Policy

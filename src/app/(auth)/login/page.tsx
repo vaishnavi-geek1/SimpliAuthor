@@ -7,17 +7,16 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import MainLogo from "@/assets/images/main_logo.jpg";
-import { User, UserRole } from "@/types/course";
+import { UserRole } from "@/types/course";
 import { useLogin } from "@/hooks/use-login";
-import { useCookie } from "@/hooks/use-cookie";
-import { setAuthTokenCookie, setWorkspaceDataCookie, updateCookiesFromApiResponse } from "@/lib/auth";
+import { updateCookiesFromApiResponse } from "@/lib/auth";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import '../auth.css';
 
 // Zod schema
 const loginSchema = z.object({
@@ -106,18 +105,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#3F51B5] bg-[url('/images/login-page-bg.png')] bg-no-repeat bg-top py-8">
-      <div className="w-full max-w-md">
-        <Card className="shadow-sm">
+    <div className="auth-page-container">
+      <div className="auth-left-panel">
+        <div className="auth-left-inner">
+          <h2 className="auth-left-heading">Empowering People to<br />Succeed through Learning</h2>
+        </div>
+      </div>
+
+      <div className="auth-right-panel">
+        <header className="auth-header">
+          <div className="auth-logo">
+            <Image
+              src={logoUrl}
+              alt="SimpliAuthor Logo"
+              width={180}
+              height={60}
+            />
+          </div>
+        </header>
+
+        <main className="auth-content-area">
           <CardHeader>
-            <div className="flex justify-center mb-4">
-              <Image
-                src={logoUrl}
-                alt="SimpliAuthor Logo"
-                width={180}
-                height={60}
-              />
-            </div>
             <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
             <p className="text-center text-muted-foreground">
               Sign in to continue
@@ -204,10 +212,9 @@ export default function LoginPage() {
               to create an account.
             </div> */}
           </CardContent>
-        </Card>
+        </main>
 
-        <div className="text-center mt-6 text-white">
-          {/* <p className="mb-1">Empowering People to Succeed through Learning</p> */}
+        <footer className="auth-footer">
           <p className="text-sm">
             © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
             <Link href="/privacy" className="underline" target="_blank">
@@ -218,7 +225,7 @@ export default function LoginPage() {
               Contact Us
             </Link>
           </p>
-        </div>
+        </footer>
       </div>
     </div>
   );
