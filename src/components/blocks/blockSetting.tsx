@@ -163,6 +163,52 @@ export default function BlockSettings({
           }
           return false;
         }
+
+        const invalidQuestions: number[] = [];
+        questions.forEach((q: any, idx: number) => {
+          const questionEmpty = !String(q.question ?? "").trim();
+          let itemsEmpty = false;
+
+          if (q.quizType === "drag-and-drop") {
+            const targets = Array.isArray(q.targetItems) ? q.targetItems : [];
+            const draggables = Array.isArray(q.draggableItems)
+              ? q.draggableItems
+              : [];
+
+            const hasEmptyTarget = targets.some(
+              (t: any) => !String(t.label ?? "").trim()
+            );
+            const hasEmptyDraggable = draggables.some(
+              (d: any) => !String(d.label ?? "").trim()
+            );
+
+            if (hasEmptyTarget || hasEmptyDraggable) {
+              itemsEmpty = true;
+            }
+          } else if (q.quizType === "single-choice" || q.quizType === "multiple-choice") {
+            const options = Array.isArray(q.options) ? q.options : [];
+            if (options.some((o: string) => !String(o).trim())) {
+              itemsEmpty = true;
+            }
+          }
+
+          if (questionEmpty || itemsEmpty) {
+            invalidQuestions.push(idx);
+          }
+        });
+
+        if (invalidQuestions.length > 0) {
+          if (!silent) {
+            toast({
+              variant: "destructive",
+              title: "Please complete all questions",
+              description: `Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
+                .map((i) => i + 1)
+                .join(", ")}.`,
+            });
+          }
+          return false;
+        }
       }
 
       onBlockUpdate(localBlock);
