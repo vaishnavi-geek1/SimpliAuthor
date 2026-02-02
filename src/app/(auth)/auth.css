@@ -53,7 +53,7 @@
   background:var(--panel-white);
   display:flex;
   flex-direction:column;
-  justify-content:center;
+  /* justify-content:center; REMOVED to allow margin:auto to control spacing */
   align-items:center;
   padding:40px 24px;
   overflow-y: scroll;
@@ -62,7 +62,7 @@
 /* Keep header full width; content should align to left of the right panel */
 .auth-header{ width:100%; text-align:center; padding-bottom:8px }
 .auth-logo{ display:inline-block }
-.auth-content-area{ width:100%; max-width:650px; margin-top:18px }
+.auth-content-area{ width:100%; max-width:650px; margin-top:auto; margin-bottom:auto; }
 .auth-form-container{ text-align:center }
 
 .auth-instruction-box{ background: #f3f4f6; padding:12px; border-radius:6px; margin-bottom:18px; color:#374151 }
