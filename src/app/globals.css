@@ -1,14 +1,15 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
-*{
-   /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important; */
-   font-family: 'Poppins', sans-serif!important;  
+* {
+  /*font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important; */
+  font-family: "Poppins", sans-serif !important;
+  scrollbar-width: thin;
+  scroll-behavior: smooth;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
-body{
+body {
   background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
 }
 @layer base {
@@ -17,14 +18,14 @@ body{
     /* --foreground: 258 87% 65%; */
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
-    --popover:  0 0% 100%;
+    --popover: 0 0% 100%;
     --popover-foreground: 0 0% 50%;
     /*--primary: 204.71 100% 50%;*/
     --primary: 274 100% 42%;
     --primary-foreground: 0 0% 98%;
     /*--secondary: 256 97.66% 44.69%;*/
-    --secondary:205 100% 50%;
-    --secondary-foreground:  0 0% 100%;
+    --secondary: 205 100% 50%;
+    --secondary-foreground: 0 0% 100%;
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
     --accent: 0 0% 50%;
@@ -34,7 +35,7 @@ body{
     --destructive-foreground: 0 0% 98%;
     --border: 230.85 100% 91.67%;
     --input: 258 87% 65%;
-    --input-foreground:  0 0% 100%;
+    --input-foreground: 0 0% 100%;
     --ring: 0° 0% 100%;
     --radius: 0.5rem;
 
@@ -46,61 +47,60 @@ body{
 
     /*--sidebar-background: 217, 33%, 17%;*/
     --sidebar-background: 223, 95%, 15%;
-    --sidebar-foreground:  0 0% 100%;
+    --sidebar-foreground: 0 0% 100%;
     --sidebar-primary: 205 90% 45%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 215 20.2% 95.1%;
     --sidebar-accent-foreground: 205 90% 35%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 205 90% 45%;
-    
 
-  --color-background-primary: #f8f8f8;
-  --color-background-content: #ffffff;
-  --color-text-primary: #333;
-  --color-text-secondary: #444;
-  --color-text-tertiary: #666;
-  --color-text-link: #007bff;
-  --color-border-subtle: rgba(0, 0, 0, 0.05);
-  --gray: #64748b;
+    --color-background-primary: #f8f8f8;
+    --color-background-content: #ffffff;
+    --color-text-primary: #333;
+    --color-text-secondary: #444;
+    --color-text-tertiary: #666;
+    --color-text-link: #007bff;
+    --color-border-subtle: rgba(0, 0, 0, 0.05);
+    --gray: #64748b;
 
-  /*--dark-blue: #1e293b;*/
-  --dark-blue: #02164b;
+    /*--dark-blue: #1e293b;*/
+    --dark-blue: #02164b;
 
-  --font-size-title: 2em;
-  --font-size-value: 1.1em;
-  --font-size-label: 0.9em;
+    --font-size-title: 2em;
+    --font-size-value: 1.1em;
+    --font-size-label: 0.9em;
 
-  --spacing-xl: 80px;
-  --spacing-lg: 60px;
-  --spacing-md: 60px;
-  --spacing-sm: 20px;
-  --spacing-xs: 5px;
+    --spacing-xl: 80px;
+    --spacing-lg: 60px;
+    --spacing-md: 60px;
+    --spacing-sm: 20px;
+    --spacing-xs: 5px;
 
-   --color-page-background: #f0f2f5; /* Light gray background for the whole page */
-  --color-content-background: #ffffff; /* White background for the main content box */
-  --color-header-background: #f7f9fc; /* Light blue-ish background for the header */
-  --color-text-primary: #333; /* Dark text for headings and strong emphasis */
-  --color-text-secondary: #555; /* Medium text for body paragraphs */
-  --color-text-tertiary: #666; /* Lighter text for dates, contact info */
-  --color-text-link: #007bff; /* Blue for links */
-  --color-border-subtle: #eee; /* Light gray for borders/dividers */
-  --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
-  --txt-white: #ffffff;
-  --txt-black: #000000;
-  /* Font Sizes */
-  --font-size-h1: 2.8em;
-  --font-size-h2: 1.6em;
-  --font-size-h3: 1.25em;
-  --font-size-body: 1.05em;
-  --font-size-small: 0.95em;
-  --font-size-xsmall: 0.9em;
+    --color-page-background: #f0f2f5; /* Light gray background for the whole page */
+    --color-content-background: #ffffff; /* White background for the main content box */
+    --color-header-background: #f7f9fc; /* Light blue-ish background for the header */
+    --color-text-primary: #333; /* Dark text for headings and strong emphasis */
+    --color-text-secondary: #555; /* Medium text for body paragraphs */
+    --color-text-tertiary: #666; /* Lighter text for dates, contact info */
+    --color-text-link: #007bff; /* Blue for links */
+    --color-border-subtle: #eee; /* Light gray for borders/dividers */
+    --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
+    --txt-white: #ffffff;
+    --txt-black: #000000;
+    /* Font Sizes */
+    --font-size-h1: 2.8em;
+    --font-size-h2: 1.6em;
+    --font-size-h3: 1.25em;
+    --font-size-body: 1.05em;
+    --font-size-small: 0.95em;
+    --font-size-xsmall: 0.9em;
 
-  /* Spacing */
-  --spacing-xl: 50px;
-  --spacing-lg: 40px;
-  --spacing-md: 30px;
-  --spacing-sm: 20px;
+    /* Spacing */
+    --spacing-xl: 50px;
+    --spacing-lg: 40px;
+    --spacing-md: 30px;
+    --spacing-sm: 20px;
   }
 
   .dark {
@@ -124,7 +124,7 @@ body{
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
-    
+
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -153,41 +153,41 @@ body{
 }
 
 @layer utilities {
-    @media print {
-        .print\:hidden {
-            display: none;
-        }
-        body {
-            background-color: #ffff;
-            color: var(--txt-black);
-        }
-        main {
-            padding: 0;
-            margin: 0;
-        }
+  @media print {
+    .print\:hidden {
+      display: none;
     }
+    body {
+      background-color: #ffff;
+      color: var(--txt-black);
+    }
+    main {
+      padding: 0;
+      margin: 0;
+    }
+  }
 }
 
 .ql-editor {
-    @apply min-h-[150px];
+  @apply min-h-[150px];
 }
 .required:after {
   content: " *";
   color: #8b1313;
   font-weight: 600;
 }
-.errorMsg{
+.errorMsg {
   color: #8b1313;
 }
 
 .course-title {
   font-size: 20px;
   font-weight: 700;
-  margin-bottom: 10px; 
-  color: var(--txt-black); 
+  margin-bottom: 10px;
+  color: var(--txt-black);
 }
-.course-title .topright-badge{
-  position:absolute;
+.course-title .topright-badge {
+  position: absolute;
   top: 5px;
   right: 10px;
 }
@@ -197,7 +197,9 @@ body{
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  transition: transform 0.3s, box-shadow 0.3s;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
   color: var(--color-text-primary);
 }
 
@@ -217,7 +219,7 @@ body{
   font-size: 16px;
   color: var(--dark);
 }
-.site-footer{
+.site-footer {
   background-color: var(--dark-blue);
   color: var(--txt-white);
 }
@@ -233,8 +235,8 @@ body{
   display: none !important;
 }
 
-.text-label{
-  color: var(--txt-black)!important;
+.text-label {
+  color: var(--txt-black) !important;
 }
 
 /* 3D Flip Card Utilities */

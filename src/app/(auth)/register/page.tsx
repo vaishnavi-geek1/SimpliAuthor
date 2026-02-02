@@ -12,7 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { User, UserRole } from '@/types/course';
 import { useCookie } from '@/hooks/use-cookie';
-import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Mail, Lock, Info } from 'lucide-react';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -116,7 +117,7 @@ export default function RegisterPage() {
       </div>
 
       <div className="auth-right-panel">
-        <header className="auth-header">
+        <header className="auth-header md:pt-40">
           <div className="auth-logo">
             <Image src={logoUrl} width={180} height={60} alt="SimpliAuthor Logo" />
           </div>
@@ -182,7 +183,27 @@ export default function RegisterPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className='required'>Password</FormLabel>
+                      <FormLabel className='required flex items-center gap-2'>
+                        Password
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Password rules">
+                                <Info className="h-4 w-4" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="right" className="max-w-xs">
+                              <div className="text-sm">
+                                <ul className="list-disc ml-4 space-y-1">
+                                  {passwordRules.map((rule) => (
+                                    <li key={rule.label}>{rule.label}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Lock className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
@@ -197,30 +218,6 @@ export default function RegisterPage() {
                           </button>
                         </div>
                       </FormControl>
-                      <div className="mt-2 space-y-1">
-                        {passwordRules.map((rule, idx) => {
-                          const passed = rule.test(passwordValue);
-                          return (
-                            <div
-                              key={rule.label}
-                              className={cn(
-                                "flex items-center gap-2 text-xs",
-                                passed ? "text-green-600" : "text-red-600"
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "inline-block w-3 h-3 rounded-full border",
-                                  passed
-                                    ? "bg-green-500 border-green-600"
-                                    : "bg-red-500 border-red-600"
-                                )}
-                              ></span>
-                              <span>{rule.label}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
                       {/* <FormMessage className='errorMsg' /> */}
                     </FormItem>
                   )}

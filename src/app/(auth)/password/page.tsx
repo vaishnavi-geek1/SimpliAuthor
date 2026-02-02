@@ -177,7 +177,11 @@ const ForgotPassword = () => {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-left-panel "></div>
+      <div className="auth-left-panel ">
+        <div className="auth-left-inner">
+          <h2 className="auth-left-heading" style={{ visibility: 'hidden', height: 0 }}>visual</h2>
+        </div>
+      </div>
 
       <div className="auth-right-panel">
         <header className="auth-header">
