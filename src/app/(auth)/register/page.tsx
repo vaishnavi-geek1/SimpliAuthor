@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -110,11 +111,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-left-panel">
-        <div className="auth-left-inner">
-          <h2 className="auth-left-heading">Empowering People to<br />Succeed through Learning</h2>
-        </div>
-      </div>
+      <AuthLeftPanel />
 
       <div className="auth-right-panel">
         <header className="auth-header md:pt-40">

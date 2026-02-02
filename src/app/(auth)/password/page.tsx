@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
 import { z } from 'zod';
 import '../auth.css';
 import Image from "next/image";
@@ -177,11 +178,7 @@ const ForgotPassword = () => {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-left-panel ">
-        <div className="auth-left-inner">
-          <h2 className="auth-left-heading" style={{ visibility: 'hidden', height: 0 }}>visual</h2>
-        </div>
-      </div>
+      <AuthLeftPanel />
 
       <div className="auth-right-panel">
         <header className="auth-header">
