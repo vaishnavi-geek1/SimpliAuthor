@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import DOMPurify from "dompurify";
 
 export default function FlashcardPreview({ cards }: { cards: any[] }) {
     const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
@@ -52,9 +53,12 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                                     "[backface-visibility:hidden] [transform:rotateY(0deg)]"
                                 )}
                             >
-                                <p className="text-lg font-medium antialiased">
-                                    {card.front || "Front side"}
-                                </p>
+                                <div
+                                    className="text-lg font-medium antialiased prose prose-sm max-w-none text-inherit dark:prose-invert break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                                    dangerouslySetInnerHTML={{
+                                        __html: DOMPurify.sanitize(card.front || "Front side")
+                                    }}
+                                />
                             </div>
 
                             {/* Back */}
@@ -67,9 +71,12 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                                     "[backface-visibility:hidden] [transform:rotateY(180deg)]"
                                 )}
                             >
-                                <p className="text-lg font-medium antialiased">
-                                    {card.back || "Back side"}
-                                </p>
+                                <div
+                                    className="text-lg font-medium antialiased prose prose-sm max-w-none text-inherit dark:prose-invert break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                                    dangerouslySetInnerHTML={{
+                                        __html: DOMPurify.sanitize(card.back || "Back side")
+                                    }}
+                                />
                             </div>
                         </div>
                     </div>

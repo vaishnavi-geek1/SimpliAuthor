@@ -167,6 +167,12 @@ export default function CoursePreviewPage() {
                                             }
                                             return { id: b.id, type: 'quiz', content: questions } as Block;
                                         }
+                                        case 'FLASH_CARDS':
+                                            return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                                        case 'ACCORDION':
+                                            return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
+                                        case 'TAB':
+                                            return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;
                                     }

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight, ChevronUp, Plus, Minus } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import DOMPurify from "dompurify";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+
 
 interface AccordionPreviewProps {
     items: any[]
@@ -14,6 +14,7 @@ interface AccordionPreviewProps {
 export default function AccordionPreview({
     items,
 }: AccordionPreviewProps) {
+    const itemsData = (items as any).items || items;
     const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set([0]));
 
     const toggleItem = (index: number) => {
@@ -29,7 +30,7 @@ export default function AccordionPreview({
     };
 
     const getIcon = (isExpanded: boolean) => {
-        switch ((items as any).items[0].iconStyle) {
+        switch (itemsData[0].iconStyle) {
             case "PlusMinus":
                 return isExpanded ? (
                     <Minus className="h-5 w-5" />
@@ -52,7 +53,7 @@ export default function AccordionPreview({
         }
     };
 
-    if (!(items as any).items || (items as any).items.length === 0) {
+    if (!itemsData || itemsData.length === 0) {
         return (
             <div className="text-center text-muted-foreground py-8">
                 No accordion items to display
@@ -62,7 +63,7 @@ export default function AccordionPreview({
 
     return (
         <div className="space-y-2">
-            {(items as any).items.map((item: any, index: number) => {
+            {itemsData.map((item: any, index: number) => {
                 const isExpanded = expandedItems.has(index);
                 return (
                     <div
@@ -97,20 +98,10 @@ export default function AccordionPreview({
                                     className="overflow-hidden"
                                 >
                                     <div className="bg-white border-t">
-                                        <TinyMCEEditor
-                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
-                                            value={item.description || item.content || "No description"}
-                                            init={{
-                                                readonly: true,
-                                                toolbar: false,
-                                                menubar: false,
-                                                statusbar: false,
-                                                plugins: ["autoresize"],
-                                                branding: false,
-                                                placeholder: "Item description",
-                                                autoresize_bottom_margin: 0,
-                                                content_style:
-                                                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; overflow: hidden; }',
+                                        <div
+                                            className="p-4 prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                                            dangerouslySetInnerHTML={{
+                                                __html: DOMPurify.sanitize(item.description || item.content || "No description")
                                             }}
                                         />
                                         {/* <div

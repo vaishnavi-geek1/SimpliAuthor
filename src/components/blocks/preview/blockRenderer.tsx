@@ -4,7 +4,7 @@
 import Image from 'next/image';
 import { Block } from '@/types/course';
 
-import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
+
 import DOMPurify from "dompurify";
 import QuizRenderer from './quizRenderer';
 import FlashcardPreview from '../FlashcardPreview';
@@ -26,24 +26,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         dangerouslySetInnerHTML={{ __html: safeHtmlText }}
                     />
                 </div>
-                // <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                //     <TinyMCEEditor
-                //         tinymceScriptSrc="/tinymce/tinymce.min.js"
-                //         value={String(block.content || '')}
-                //         disabled
-                //         init={{
-                //             license_key: 'gpl',
-                //             menubar: false,
-                //             statusbar: false,
-                //             branding: false,
-                //             readonly: false,
-                //             plugins: ['autolink', 'lists'],
-                //             toolbar: false,
-                //             content_style:
-                //                 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
-                //         }}
-                //     />
-                // </div>
+
             );
         case 'heading-text':
             const heading = block?.content?.heading || "";
@@ -457,7 +440,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'quiz':
             return <QuizRenderer questions={block.content} />;
         case 'flashcard':
-            return <FlashcardPreview cards={block.content?.cards || []} />;
+            return <FlashcardPreview cards={block.content?.cards || block.content || []} />;
         case 'accordion':
             return (
                 <AccordionPreview
@@ -465,7 +448,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 />
             );
         case 'tabs':
-            return <TabPreview tabs={block.content?.tabs || []} />;
+            return <TabPreview tabs={block.content?.tabs || block.content || []} />;
         default:
             return null;
     }

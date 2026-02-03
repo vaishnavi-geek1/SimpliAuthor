@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import DOMPurify from "dompurify";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+
 
 export default function TabPreview({ tabs }: { tabs: any[] }) {
     const [activeTab, setActiveTab] = useState(0);
@@ -100,7 +100,7 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                                     <div className="hidden sm:block">
                                         <div className=" border-gray-200">
                                             <div
-                                                className=" flex space-x-8 overflow-x-auto overflow-y-hidden"
+                                                className=" flex overflow-x-auto overflow-y-hidden"
                                                 style={{ scrollbarWidth: "none" }}
                                                 ref={scrollContainerRef}
                                                 onScroll={checkOverflow}
@@ -114,7 +114,7 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                                                             // Optional: Scroll to active tab
                                                         }}
                                                         className={cn(
-                                                            "whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-[5px] flex-shrink-0",
+                                                            "whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors -mb-[5px] flex-shrink-0",
                                                             activeTab === index
                                                                 ? "border-secondary text-secondary-foreground bg-secondary/50"
                                                                 : "border-transparent text-muted-foreground hover:text-white hover:bg-secondary/50"
@@ -148,20 +148,10 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
             {/* Tab Content */}
             <div className="rounded-lg bg-muted/20 border min-h-[100px]">
                 {tabs[activeTab] && (
-                    <TinyMCEEditor
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={tabs[activeTab].content || "No content"}
-                        init={{
-                            readonly: true,
-                            toolbar: false,
-                            menubar: false,
-                            statusbar: false,
-                            plugins: ["autoresize"],
-                            branding: false,
-                            placeholder: "Item description",
-                            autoresize_bottom_margin: 0,
-                            content_style:
-                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; overflow: hidden; }',
+                    <div
+                        className="p-4 prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{
+                            __html: DOMPurify.sanitize(tabs[activeTab].content || "No content")
                         }}
                     />
                     // <div
