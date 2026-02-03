@@ -149,7 +149,7 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
             <div className="rounded-lg bg-muted/20 border min-h-[100px]">
                 {tabs[activeTab] && (
                     <div
-                        className="p-4 prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        className="p-4 prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc bg-white rounded-b-lg border border-t-0"
                         dangerouslySetInnerHTML={{
                             __html: DOMPurify.sanitize(tabs[activeTab].content || "No content")
                         }}

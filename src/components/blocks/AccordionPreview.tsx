@@ -15,18 +15,10 @@ export default function AccordionPreview({
     items,
 }: AccordionPreviewProps) {
     const itemsData = (items as any).items || items;
-    const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set([0]));
+    const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
     const toggleItem = (index: number) => {
-        setExpandedItems((prev) => {
-            const newSet = new Set(prev);
-            if (newSet.has(index)) {
-                newSet.delete(index);
-            } else {
-                newSet.add(index);
-            }
-            return newSet;
-        });
+        setExpandedIndex((prev) => (prev === index ? null : index));
     };
 
     const getIcon = (isExpanded: boolean) => {
@@ -64,7 +56,7 @@ export default function AccordionPreview({
     return (
         <div className="space-y-2">
             {itemsData.map((item: any, index: number) => {
-                const isExpanded = expandedItems.has(index);
+                const isExpanded = expandedIndex === index;
                 return (
                     <div
                         key={item.orderIndex || index}
