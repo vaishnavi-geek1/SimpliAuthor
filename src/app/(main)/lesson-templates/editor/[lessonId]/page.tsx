@@ -1147,10 +1147,9 @@ export default function EditorPage() {
           case "flashcard": {
             const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "FLASH_CARDS",
-              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
-              orderIndex,
+              content: cards.map((c: any) => ({ ...c })),
             } as any;
           }
           case "accordion": {
@@ -1165,16 +1164,14 @@ export default function EditorPage() {
 
             const items = Array.isArray(b.content?.items) ? b.content.items : [];
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "ACCORDION",
-              content: items.map((it: any, idx: number) => ({
+              content: items.map((it: any) => ({
                 title: it.title || "",
                 content: it.description || "",
                 iconStyle,
-                orderIndex: idx + 1,
                 iconPosition,
               })),
-              orderIndex,
             } as any;
           }
           case "tabs": {
@@ -1182,15 +1179,13 @@ export default function EditorPage() {
             const transformedTabs = tabs.map((tab: any, idx: number) => ({
               title: tab.title || "",
               content: tab.content || "",
-              orderIndex: idx + 1,
               id: tab.id || `tab-${Date.now()}-${idx}`,
             }));
 
             return {
-              id: b.serverId,
+              ...basePayload,
               type: "TAB",
               content: transformedTabs,
-              orderIndex,
             } as any;
           }
           default:

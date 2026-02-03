@@ -1101,7 +1101,7 @@ export default function EditorPage() {
             return {
               id: b.serverId,
               type: "FLASH_CARDS",
-              content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
+              content: cards.map((c: any) => ({ ...c })),
               orderIndex,
             } as any;
           }
@@ -1119,11 +1119,10 @@ export default function EditorPage() {
             return {
               id: b.serverId,
               type: "ACCORDION",
-              content: items.map((it: any, idx: number) => ({
+              content: items.map((it: any) => ({
                 title: it.title || "",
                 content: it.description || "",
                 iconStyle,
-                orderIndex: idx + 1,
                 iconPosition,
               })),
               orderIndex,
@@ -1134,7 +1133,6 @@ export default function EditorPage() {
             const transformedTabs = tabs.map((tab: any, idx: number) => ({
               title: tab.title || "",
               content: tab.content || "",
-              orderIndex: idx + 1,
               id: tab.id || `tab-${Date.now()}-${idx}`,
             }));
 
