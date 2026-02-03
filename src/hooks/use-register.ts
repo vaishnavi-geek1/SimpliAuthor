@@ -8,9 +8,9 @@ export type RegisterRequest = {
   lastName: string;
   email: string;
   password: string;
-  organizationName: string;
-  address?: string | undefined;
-  zipCode: string;
+  organizationName?: string;
+  address?: string;
+  zipCode?: string;
 };
 
 export type RegisterResponse = {

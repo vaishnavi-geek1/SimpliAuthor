@@ -39,10 +39,10 @@ export default function RegisterPage() {
       .regex(/[a-z]/, 'Must include a lowercase letter')
       .regex(/\d/, 'Must include a number')
       .regex(/[^A-Za-z0-9]/, 'Must include a special character'),
-    organizationName: z.string().trim().min(1, 'Organization is required').max(255, 'Max 255 characters'),
+    organizationName: z.string().trim().max(255, 'Max 255 characters').optional().or(z.literal('').transform(() => undefined)),
     address: z.string().trim().max(500, 'Max 500 characters').optional().or(z.literal('').transform(() => undefined)),
-    zipCode: z.string().trim().min(1, 'Zip code is required').max(6, 'Max 6 characters')
-      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
+    zipCode: z.string().trim().max(6, 'Max 6 characters')
+      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code').optional().or(z.literal('').transform(() => undefined)),
   });
 
   const form = useForm<z.infer<typeof RegisterSchema>>({
@@ -226,7 +226,7 @@ export default function RegisterPage() {
                   name="organizationName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className='required'>Organization Name</FormLabel>
+                      <FormLabel>Organization Name</FormLabel>
                       <FormControl>
                         <Input {...field} id="organizationName" maxLength={255} />
                       </FormControl>
@@ -253,7 +253,7 @@ export default function RegisterPage() {
                     name="zipCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className='required'>Zipcode</FormLabel>
+                        <FormLabel>Zipcode</FormLabel>
                         <FormControl>
                           <Input {...field} id="zipcode" maxLength={6} />
                         </FormControl>
