@@ -159,7 +159,7 @@ export default function PreviewPage() {
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
-                        case 'FLASH_CARD':
+                        case 'FLASH_CARDS':
                             return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
                         case 'FLASHCARD':
                             return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
