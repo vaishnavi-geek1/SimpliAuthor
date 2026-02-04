@@ -78,7 +78,7 @@ export default function RegisterPage() {
       }, 2000);
     } catch (error: any) {
       // console.log(error,"error");
-      toast({ variant: "destructive", title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
+      toast({ variant: "destructive", title: 'Registration Failed', description: error?.data?.error || 'Something went wrong. Please try again.' });
     }
     finally {
       setIsLoading(false);
