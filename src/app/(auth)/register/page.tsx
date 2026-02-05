@@ -11,8 +11,6 @@ import { CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { User, UserRole } from '@/types/course';
-import { useCookie } from '@/hooks/use-cookie';
 import { Loader2, Eye, EyeOff, Mail, Lock, Info } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { z } from 'zod';
@@ -20,7 +18,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRegister } from '@/hooks/use-register';
-import { cn } from '@/lib/utils';
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export default function RegisterPage() {
