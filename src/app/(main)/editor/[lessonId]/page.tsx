@@ -1135,6 +1135,7 @@ export default function EditorPage() {
               title: tab.title || "",
               content: tab.content || "",
               id: tab.id || `tab-${Date.now()}-${idx}`,
+              orderIndex: idx + 1,
             }));
 
             return {
