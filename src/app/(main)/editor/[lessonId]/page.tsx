@@ -1124,6 +1124,7 @@ export default function EditorPage() {
                 content: it.description || "",
                 iconStyle,
                 iconPosition,
+                orderIndex: it.orderIndex + 1,
               })),
               orderIndex,
             } as any;
