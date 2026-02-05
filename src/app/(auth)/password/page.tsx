@@ -186,14 +186,13 @@ const ForgotPassword = () => {
             <Image
               src={logoUrl}
               alt="SimpliAuthor Logo"
-              width={180}
-              height={60}
-              style={{ display: 'block', marginLeft: 'auto', marginRight: 'auto' }}
+              width={250}
+              height={150}
             />
           </div>
         </header>
 
-        <main className="auth-content-area">
+        <main className="auth-content-area" style={{ padding: 40 }}>
           {isSubmitted ? renderSuccessView() : renderFormView()}
         </main>
 

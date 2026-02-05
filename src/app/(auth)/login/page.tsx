@@ -118,13 +118,13 @@ export default function LoginPage() {
             <Image
               src={logoUrl}
               alt="SimpliAuthor Logo"
-              width={180}
-              height={60}
+              width={250}
+              height={150}
             />
           </div>
         </header>
 
-        <main className="auth-content-area">
+        <main className="auth-content-area" style={{ padding: 40 }}>
           <CardHeader>
             <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
             <p className="text-center text-muted-foreground">

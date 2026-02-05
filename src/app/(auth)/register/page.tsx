@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff, Mail, Lock, Info } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import PasswordStrengthIndicator from '@/components/auth/PasswordStrengthIndicator';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -113,11 +114,12 @@ export default function RegisterPage() {
       <div className="auth-right-panel">
         <header className="auth-header md:pt-18">
           <div className="auth-logo">
-            <Image src={logoUrl} width={180} height={60} alt="SimpliAuthor Logo" />
+            <Image src={logoUrl} width={250}
+              height={150} alt="SimpliAuthor Logo" />
           </div>
         </header>
 
-        <main className="auth-content-area">
+        <main className="auth-content-area" style={{ padding: 40 }}>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Create Your Account</CardTitle>
             <CardDescription>
@@ -128,34 +130,32 @@ export default function RegisterPage() {
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
                 <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="firstName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="lastName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>First Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="firstName" maxLength={100} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>Last Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="lastName" maxLength={100} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="email"
@@ -212,6 +212,7 @@ export default function RegisterPage() {
                           </button>
                         </div>
                       </FormControl>
+                      <PasswordStrengthIndicator password={field.value} />
                       {/* <FormMessage className='errorMsg' /> */}
                     </FormItem>
                   )}
@@ -231,34 +232,32 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} id="address" maxLength={500} rows={3} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Zipcode</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="zipcode" maxLength={6} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} id="address" maxLength={500} rows={2} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="zipCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Zipcode</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="zipcode" maxLength={6} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
                 <Button variant={"secondary"} type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
                   {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {(isLoading || registerMutation.isPending) ? 'Creating Account ...' : 'Create Account'}

@@ -15,7 +15,7 @@
 }
 
 .auth-left-panel {
-  flex: 1.4;
+  flex: 1.759;
   /* Use a gradient overlay with the image as the background (keeps a visible color if the image fails to load) */
   background: linear-gradient(135deg, rgba(63, 81, 181, 0.95), rgba(40, 53, 147, 0.9)), url('/images/auth-left-bg.jpg');
   background-size: cover;
