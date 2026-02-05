@@ -28,7 +28,7 @@ export async function apiGet<TResponse = unknown>(path: string, init?: RequestIn
   const data = safeParseJson(text);
 
   if (!res.ok) {
-    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    const message = (data && typeof data === 'object') ? ((data as any).message || (data as any).error) : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
   return data as TResponse;
@@ -51,7 +51,7 @@ export async function apiPost<TResponse = unknown>(path: string, body: JsonValue
   const data = safeParseJson(text);
 
   if (!res.ok) {
-    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    const message = (data && typeof data === 'object') ? ((data as any).message || (data as any).error) : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
 
@@ -59,7 +59,7 @@ export async function apiPost<TResponse = unknown>(path: string, body: JsonValue
   if (data && typeof data === 'object' && 'success' in data) {
     const responseData = data as any;
     if (responseData.success === false) {
-      const message = responseData.message || 'Request failed';
+      const message = responseData.message || responseData.error || 'Request failed';
       throw new ApiError(String(message), res.status, data);
     }
   }
@@ -103,7 +103,7 @@ export async function apiPut<TResponse = unknown>(path: string, body: JsonValue,
   const data = safeParseJson(text);
 
   if (!res.ok) {
-    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    const message = (data && typeof data === 'object') ? ((data as any).message || (data as any).error) : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
   return data as TResponse;
@@ -124,7 +124,7 @@ export async function apiDelete<TResponse = unknown>(path: string, init?: Reques
   const data = safeParseJson(text);
 
   if (!res.ok) {
-    const message = (data && typeof data === 'object' && 'message' in (data as any)) ? (data as any).message : `Request failed (${res.status})`;
+    const message = (data && typeof data === 'object') ? ((data as any).message || (data as any).error) : `Request failed (${res.status})`;
     throw new ApiError(String(message), res.status, data);
   }
   return data as TResponse;

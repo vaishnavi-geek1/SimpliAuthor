@@ -54,7 +54,7 @@ export default function AccordionPreview({
     }
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-2 mb-5">
             {itemsData.map((item: any, index: number) => {
                 const isExpanded = expandedIndex === index;
                 return (

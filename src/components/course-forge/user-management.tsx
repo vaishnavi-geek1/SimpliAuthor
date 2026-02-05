@@ -73,7 +73,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Separator } from "@/components/ui/separator";
 import { useCookie } from "@/hooks/use-cookie";
 import {
   registerUser,
@@ -160,18 +159,6 @@ const defaultUserFormData: Omit<User, "id"> = {
   tenantId: undefined,
 };
 
-const generatePassword = () => {
-  // Note: The generatePassword function is still set to 12 length for security,
-  // but the Zod validation enforces 8 characters if the user types one or uses the generate button.
-  const length = 12;
-  const charset =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
-  let password = "";
-  for (let i = 0, n = charset.length; i < length; ++i) {
-    password += charset.charAt(Math.floor(Math.random() * n));
-  }
-  return password;
-};
 
 type ViewType = "grid" | "table";
 
@@ -239,46 +226,6 @@ export function UserManagement({
     reValidateMode: "onChange",
   });
 
-  // const fetchUsers = useCallback(async () => {
-  //     setLoading(true);
-  //     try {
-  //         const response = await getUsers(searchTerm: searchQuery, role: selectedRole, status: selectedStatus);
-  //         if (response.success && response.data) {
-  //             // Map backend user format to local User type
-  //             const mappedUsers = response.data.map((apiUser: any) => {
-  //                 const roleUi: "Author" | "Admin" =
-  //                     apiUser.role === "AUTHOR" ? "Author" : "Admin";
-  //                 const statusUi: "Active" | "Suspended" =
-  //                     apiUser.status === "ACTIVE" ? "Active" : "Suspended";
-  //                 return {
-  //                     id: apiUser.id,
-  //                     tenantId: apiUser.workspaceId,
-  //                     firstName: apiUser.firstName,
-  //                     lastName: apiUser.lastName,
-  //                     email: apiUser.email,
-  //                     phone: apiUser.phoneNumber,
-  //                     role: roleUi,
-  //                     status: statusUi,
-  //                     subscriptionPlan: "FREEMIUM",
-  //                 } as User;
-  //             });
-  //             // Preserve phone from existing state if API does not return it
-  //             setUsers((prev) => {
-  //                 const prevMap = new Map(prev.map((u) => [u.id, u]));
-  //                 return mappedUsers.map((u) => ({
-  //                     ...u,
-  //                     phone: u.phone || prevMap.get(u.id)?.phone || "",
-  //                 }));
-  //             });
-  //         } else {
-  //             setUsers([]);
-  //         }
-  //     } catch (error) {
-  //         console.error("Failed to fetch users:", error);
-  //         setUsers([]);
-  //     }
-  //     setLoading(false);
-  // }, []);
 
   const fetchUsers = useCallback(async (page: number = 0, isNextPage: boolean = false) => {
     if (page === 0) {
