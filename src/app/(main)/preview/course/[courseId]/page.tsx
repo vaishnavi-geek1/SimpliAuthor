@@ -485,7 +485,7 @@ export default function CoursePreviewPage() {
                                                                         isActive && "bg-primary/10 text-primary"
                                                                     )}
                                                                 >
-                                                                    {`Lesson ${idx + 1}:${lesson.title}`}
+                                                                    {`Lesson ${idx + 1}: ${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );
