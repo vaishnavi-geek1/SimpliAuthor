@@ -15,6 +15,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/lesson-templates",
   "/assets-library",
+  "/images",
 ];
 
 function isPublicPath(pathname: string): boolean {

@@ -1,33 +1,29 @@
 'use client';
 
 import { useState } from 'react';
+import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import '../auth.css';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Tenant, User, UserRole } from '@/types/course';
-import { useCookie } from '@/hooks/use-cookie';
-import { Loader2, Eye, EyeOff, Mail, Lock } from 'lucide-react';
-import { apiPost } from '@/lib/api-client';
+import { Loader2, Eye, EyeOff, Mail, Lock, Info } from 'lucide-react';
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import PasswordStrengthIndicator from '@/components/auth/PasswordStrengthIndicator';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRegister } from '@/hooks/use-register';
-import { AppHeader } from '@/components/course-forge/header';
-import { AppFooter } from '@/components/course-forge/footer';
-import { cn } from '@/lib/utils';
+import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [, setRole] = useCookie<UserRole | null>('role', null);
-  const [, setUser] = useCookie<User | null>('userData', null);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
@@ -41,10 +37,10 @@ export default function RegisterPage() {
       .regex(/[a-z]/, 'Must include a lowercase letter')
       .regex(/\d/, 'Must include a number')
       .regex(/[^A-Za-z0-9]/, 'Must include a special character'),
-    organizationName: z.string().trim().min(1, 'Organization is required').max(255, 'Max 255 characters'),
+    organizationName: z.string().trim().max(255, 'Max 255 characters').optional().or(z.literal('').transform(() => undefined)),
     address: z.string().trim().max(500, 'Max 500 characters').optional().or(z.literal('').transform(() => undefined)),
-    zipCode: z.string().trim().min(1, 'Zip code is required').max(6, 'Max 6 characters')
-      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code'),
+    zipCode: z.string().trim().max(6, 'Max 6 characters')
+      .regex(/^[0-9-]{4,10}$/i, 'Invalid zip code').optional().or(z.literal('').transform(() => undefined)),
   });
 
   const form = useForm<z.infer<typeof RegisterSchema>>({
@@ -112,16 +108,18 @@ export default function RegisterPage() {
   const passwordValue = form.watch("password") || "";
 
   return (
-    <>
-      <AppHeader />
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-        {/* <div className="mb-8 flex items-center gap-2">
-          <Image src="/logo.svg" width={40} height={40} alt="SimpliAuthor Logo" />
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">
-            SimpliAuthor
-          </h1>
-        </div> */}
-        <Card className="w-full max-w-2xl">
+    <div className="auth-page-container">
+      <AuthLeftPanel />
+
+      <div className="auth-right-panel">
+        <header className="auth-header md:pt-18">
+          <div className="auth-logo">
+            <Image src={logoUrl} width={250}
+              height={150} alt="SimpliAuthor Logo" />
+          </div>
+        </header>
+
+        <main className="auth-content-area" style={{ padding: 40 }}>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Create Your Account</CardTitle>
             <CardDescription>
@@ -132,34 +130,32 @@ export default function RegisterPage() {
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
                 <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="firstName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="lastName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>First Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="firstName" maxLength={100} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className='required'>Last Name</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="lastName" maxLength={100} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="email"
@@ -181,7 +177,27 @@ export default function RegisterPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className='required'>Password</FormLabel>
+                      <FormLabel className='required flex items-center gap-2'>
+                        Password
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Password rules">
+                                <Info className="h-4 w-4" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="right" className="max-w-xs">
+                              <div className="text-sm">
+                                <ul className="list-disc ml-4 space-y-1">
+                                  {passwordRules.map((rule) => (
+                                    <li key={rule.label}>{rule.label}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Lock className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
@@ -196,30 +212,7 @@ export default function RegisterPage() {
                           </button>
                         </div>
                       </FormControl>
-                      <div className="mt-2 space-y-1">
-                        {passwordRules.map((rule, idx) => {
-                          const passed = rule.test(passwordValue);
-                          return (
-                            <div
-                              key={rule.label}
-                              className={cn(
-                                "flex items-center gap-2 text-xs",
-                                passed ? "text-green-600" : "text-red-600"
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "inline-block w-3 h-3 rounded-full border",
-                                  passed
-                                    ? "bg-green-500 border-green-600"
-                                    : "bg-red-500 border-red-600"
-                                )}
-                              ></span>
-                              <span>{rule.label}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                      <PasswordStrengthIndicator password={field.value} />
                       {/* <FormMessage className='errorMsg' /> */}
                     </FormItem>
                   )}
@@ -231,7 +224,7 @@ export default function RegisterPage() {
                   name="organizationName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className='required'>Organization Name</FormLabel>
+                      <FormLabel>Organization Name</FormLabel>
                       <FormControl>
                         <Input {...field} id="organizationName" maxLength={255} />
                       </FormControl>
@@ -239,34 +232,32 @@ export default function RegisterPage() {
                     </FormItem>
                   )}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} id="address" maxLength={500} rows={3} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>Zipcode</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="zipcode" maxLength={6} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                        <Textarea {...field} id="address" maxLength={500} rows={2} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="zipCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Zipcode</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="zipcode" maxLength={6} />
+                      </FormControl>
+                      <FormMessage className='errorMsg' />
+                    </FormItem>
+                  )}
+                />
                 <Button variant={"secondary"} type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
                   {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {(isLoading || registerMutation.isPending) ? 'Creating Account ...' : 'Create Account'}
@@ -282,11 +273,22 @@ export default function RegisterPage() {
               </Link>
             </p>
           </CardFooter>
-        </Card>
+        </main>
 
+        <footer className="auth-footer">
+          <p className="text-sm">
+            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
+            <Link href="/privacy" className="underline" target="_blank">
+              Privacy Policy
+            </Link>{" "}
+            |{" "}
+            <Link href="/contact" className="underline" target="_blank">
+              Contact Us
+            </Link>
+          </p>
+        </footer>
       </div>
-      <AppFooter />
-    </>
+    </div>
 
   );
 }
