@@ -51,6 +51,7 @@ export default function AccordionEditor({
         id: `item-${Math.random().toString(36).substr(2, 9)}-${idx}`,
         title: `Accordion Item ${idx + 1}`,
         description: `Description for ${idx + 1}`,
+        orderIndex: idx,
       }));
 
   // Ensure we start with 3 default items when an accordion is first created
@@ -65,6 +66,16 @@ export default function AccordionEditor({
           items,
         },
       });
+    } else {
+      // Ensure orderIndex exists for all items
+      const needsIndex = block.content.items.some((item: any) => typeof item.orderIndex !== 'number');
+      if (needsIndex) {
+        const reindexed = block.content.items.map((item: any, idx: number) => ({ ...item, orderIndex: idx }));
+        onBlockUpdate({
+          ...block,
+          content: { ...block.content, items: reindexed }
+        });
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [block.id]);
@@ -86,6 +97,7 @@ export default function AccordionEditor({
       const oldIndex = items.findIndex((item: any) => item.id === active.id);
       const newIndex = items.findIndex((item: any) => item.id === over.id);
       const newItems = arrayMove(items, oldIndex, newIndex);
+      const reindexedItems = newItems.map((item: any, index: number) => ({ ...item, orderIndex: index }));
 
       onBlockUpdate({
         ...block,
@@ -93,7 +105,7 @@ export default function AccordionEditor({
           ...block.content,
           iconStyle,
           iconPosition,
-          items: newItems,
+          items: reindexedItems,
         },
       });
     }
@@ -113,6 +125,7 @@ export default function AccordionEditor({
       id: `item-${Math.random().toString(36).substr(2, 9)}`,
       title: `Accordion Item ${items.length + 1}`,
       description: `Description for ${items.length + 1}`,
+      orderIndex: items.length,
     };
     onBlockUpdate({
       ...block,
@@ -154,13 +167,14 @@ export default function AccordionEditor({
     }
 
     const updatedItems = items.filter((_: any, i: number) => i !== index);
+    const reindexedItems = updatedItems.map((item: any, idx: number) => ({ ...item, orderIndex: idx }));
     onBlockUpdate({
       ...block,
       content: {
         ...block.content,
         iconStyle,
         iconPosition,
-        items: updatedItems,
+        items: reindexedItems,
       },
     });
   };
