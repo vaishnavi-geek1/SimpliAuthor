@@ -104,7 +104,6 @@ import {
 } from "@/components/ui/tooltip";
 import CreateCourses from "./_components/CreateCourses";
 import ImageLibrary from "./_components/ImageLibrary";
-
 type ViewType = "grid" | "table";
 
 // Define the maximum length constant
@@ -295,7 +294,7 @@ export default function CoursesPage() {
   const handleCloneCourse = async (courseId: string) => {
     try {
       toast({
-        title: "Cloning Course...",
+        title: "Cloning Course ...",
         description: "This may take a moment.",
       });
       await cloneCourseMutation.mutateAsync(courseId);
@@ -458,9 +457,6 @@ export default function CoursesPage() {
             <Save className="mr-2 h-4 w-4" />
             Save as Template
           </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={() => confirmDeleteCourse(course)}
@@ -468,6 +464,9 @@ export default function CoursesPage() {
             <Trash2 className="mr-2 h-4 w-4" />
             Delete
           </DropdownMenuItem>
+
+
+
         </DropdownMenuContent>
       </DropdownMenu>
     </TooltipProvider>
@@ -506,7 +505,12 @@ export default function CoursesPage() {
                   />
                 ) : (
                   <div className="flex items-center justify-center h-full">
-                    <ImageIcon className="w-10 h-10 text-muted-foreground" />
+                    <Image
+                      src="/courseImage.jpg"
+                      alt="Placeholder image"
+                      fill
+                      className="object-cover"
+                    />
                   </div>
                 )}
               </div>
@@ -518,7 +522,7 @@ export default function CoursesPage() {
               </div>
             </CardHeader>
             <CardContent className="flex-grow">
-              <div className="text-xs text-muted-foreground space-y-1">
+              <div className="text-xs text-muted-foreground space-y-2">
                 {course.createdByName && course.createdAt && (
                   <div className="flex items-center gap-2">
                     <UserIcon />
@@ -683,12 +687,12 @@ export default function CoursesPage() {
           Your Courses {coursesCount ? `(${coursesCount})` : ""}
         </h1>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <LayoutGrid />
             </Button>
@@ -696,7 +700,7 @@ export default function CoursesPage() {
               variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <List />
             </Button>
@@ -724,7 +728,9 @@ export default function CoursesPage() {
           <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white" />
           <Input
             type="search"
-            placeholder="Search by title or description..."
+            id="search"
+            name="search"
+            placeholder="Search by title or description ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10  bg-white"
@@ -792,7 +798,7 @@ export default function CoursesPage() {
                 onClick={() => infinite.fetchNextPage()}
                 disabled={infinite.isFetchingNextPage}
               >
-                {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}
@@ -817,7 +823,7 @@ export default function CoursesPage() {
                 id="course-title"
                 value={newCourseTitle}
                 onChange={(e) => setNewCourseTitle(e.target.value)}
-                placeholder="e.g., Introduction to Marketing"
+                placeholder="e.g. Introduction to Marketing"
                 maxLength={MAX_TITLE_LENGTH}
               />
             </div>
@@ -892,7 +898,7 @@ export default function CoursesPage() {
                     <Input
                       value={aiImagePrompt}
                       onChange={(e) => setAiImagePrompt(e.target.value)}
-                      placeholder="e.g., a simple logo for a marketing course"
+                      placeholder="e.g. a simple logo for a marketing course"
                       disabled
                     />
                     <Button type="button" onClick={handleGenerateImage} disabled className="w-full">

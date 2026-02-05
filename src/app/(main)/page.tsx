@@ -29,6 +29,12 @@ export default function DashboardHome() {
       case 'SUPER_ADMIN':
         router.replace('/super-admin');
         break;
+      case 'BILLING_ADMIN':
+        router.replace('/tenant-admin');
+        break;
+      case 'CO_ADMIN':
+        router.replace('/tenant-admin');
+        break;
       default:
         router.replace('/login');
     }
@@ -36,7 +42,7 @@ export default function DashboardHome() {
 
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <p>Redirecting...</p>
+      <p>Redirecting ...</p>
     </div>
   );
 }

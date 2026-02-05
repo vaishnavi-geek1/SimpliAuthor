@@ -149,6 +149,9 @@ export default function CoursePreviewPage() {
                                                     options: q.options || [],
                                                     answer: q.correctAnswer ?? q.answer ?? '',
                                                     quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                                    targetItems: q.targetItems || [],
+                                                    draggableItems: q.draggableItems || [],
+                                                    answerMappings: q.answerMappings || [],
                                                 }));
                                             } else if (parsed && typeof parsed === 'object') {
                                                 questions = [{
@@ -157,10 +160,19 @@ export default function CoursePreviewPage() {
                                                     question: parsed.question || '',
                                                     options: parsed.options || [],
                                                     answer: parsed.correctAnswer || parsed.answer || '',
+                                                    targetItems: parsed.targetItems || [],
+                                                    draggableItems: parsed.draggableItems || [],
+                                                    answerMappings: parsed.answerMappings || [],
                                                 }];
                                             }
                                             return { id: b.id, type: 'quiz', content: questions } as Block;
                                         }
+                                        case 'FLASH_CARDS':
+                                            return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                                        case 'ACCORDION':
+                                            return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
+                                        case 'TAB':
+                                            return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;
                                     }
@@ -435,7 +447,7 @@ export default function CoursePreviewPage() {
                         ) : (
                             <Download className="mr-2 h-4 w-4" />
                         )}
-                        {isExporting ? 'Exporting...' : 'Export'}
+                        {isExporting ? 'Exporting ...' : 'Export'}
                     </Button>
                 </div>
             </header>
@@ -453,10 +465,10 @@ export default function CoursePreviewPage() {
                                 <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
                                     {courseInfo.modules.map((module, moduleIndex) => (
                                         <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
-                                            <AccordionTrigger className=" py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b">
-                                                <a href={`#module-${module.id}`} className="hover:underline">
+                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start">
+                                                <span className="hover:underline">
                                                     {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
-                                                </a>
+                                                </span>
                                             </AccordionTrigger>
                                             <AccordionContent className="px-4 pb-3 my-1">
                                                 <ul className="space-y-1">
@@ -470,10 +482,10 @@ export default function CoursePreviewPage() {
                                                                     className={cn(
                                                                         "block rounded px-3 py-2 text-base",
                                                                         "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                                                                        isActive && "bg-primary/10 text-primary font-medium"
+                                                                        isActive && "bg-primary/10 text-primary"
                                                                     )}
                                                                 >
-                                                                    {` module ${moduleIndex + 1} ${lesson.title}`}
+                                                                    {`Lesson ${String(idx + 1).padStart(2, '0')}: ${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );

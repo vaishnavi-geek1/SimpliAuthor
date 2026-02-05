@@ -73,7 +73,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Separator } from "@/components/ui/separator";
 import { useCookie } from "@/hooks/use-cookie";
 import {
   registerUser,
@@ -160,18 +159,6 @@ const defaultUserFormData: Omit<User, "id"> = {
   tenantId: undefined,
 };
 
-const generatePassword = () => {
-  // Note: The generatePassword function is still set to 12 length for security,
-  // but the Zod validation enforces 8 characters if the user types one or uses the generate button.
-  const length = 12;
-  const charset =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]:;?><,./-=";
-  let password = "";
-  for (let i = 0, n = charset.length; i < length; ++i) {
-    password += charset.charAt(Math.floor(Math.random() * n));
-  }
-  return password;
-};
 
 type ViewType = "grid" | "table";
 
@@ -239,46 +226,6 @@ export function UserManagement({
     reValidateMode: "onChange",
   });
 
-  // const fetchUsers = useCallback(async () => {
-  //     setLoading(true);
-  //     try {
-  //         const response = await getUsers(searchTerm: searchQuery, role: selectedRole, status: selectedStatus);
-  //         if (response.success && response.data) {
-  //             // Map backend user format to local User type
-  //             const mappedUsers = response.data.map((apiUser: any) => {
-  //                 const roleUi: "Author" | "Admin" =
-  //                     apiUser.role === "AUTHOR" ? "Author" : "Admin";
-  //                 const statusUi: "Active" | "Suspended" =
-  //                     apiUser.status === "ACTIVE" ? "Active" : "Suspended";
-  //                 return {
-  //                     id: apiUser.id,
-  //                     tenantId: apiUser.workspaceId,
-  //                     firstName: apiUser.firstName,
-  //                     lastName: apiUser.lastName,
-  //                     email: apiUser.email,
-  //                     phone: apiUser.phoneNumber,
-  //                     role: roleUi,
-  //                     status: statusUi,
-  //                     subscriptionPlan: "FREEMIUM",
-  //                 } as User;
-  //             });
-  //             // Preserve phone from existing state if API does not return it
-  //             setUsers((prev) => {
-  //                 const prevMap = new Map(prev.map((u) => [u.id, u]));
-  //                 return mappedUsers.map((u) => ({
-  //                     ...u,
-  //                     phone: u.phone || prevMap.get(u.id)?.phone || "",
-  //                 }));
-  //             });
-  //         } else {
-  //             setUsers([]);
-  //         }
-  //     } catch (error) {
-  //         console.error("Failed to fetch users:", error);
-  //         setUsers([]);
-  //     }
-  //     setLoading(false);
-  // }, []);
 
   const fetchUsers = useCallback(async (page: number = 0, isNextPage: boolean = false) => {
     if (page === 0) {
@@ -737,7 +684,6 @@ export function UserManagement({
           >
             <Edit className="mr-2 h-4 w-4" /> Edit
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem
             className="text-destructive focus:text-destructive focus:bg-destructive/10"
             onClick={(e) => {
@@ -749,6 +695,7 @@ export function UserManagement({
           >
             <Trash2 className="mr-2 h-4 w-4" /> Delete
           </DropdownMenuItem>
+
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -772,17 +719,18 @@ export function UserManagement({
                 </CardTitle>
                 <CardDescription>{user.email}</CardDescription>
               </div>
-              <UserActions user={user} />
+
             </div>
           </CardHeader>
           <CardContent className="flex-grow">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 justify-between">
               <Badge variant="outline">{user.role}</Badge>
               <Badge
                 variant={user.status === "Active" ? "secondary" : "destructive"}
               >
                 {user.status}
               </Badge>
+              <UserActions user={user} />
             </div>
             {showTenantColumn &&
               user.tenantId &&
@@ -901,12 +849,12 @@ export function UserManagement({
           <p className="text-muted-foreground">{description}</p>
         </div>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <LayoutGrid />
             </Button>
@@ -914,7 +862,7 @@ export function UserManagement({
               variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <List />
             </Button>
@@ -929,8 +877,10 @@ export function UserManagement({
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            id="search-users"
+            name="search"
             type="search"
-            placeholder="Search by name or email..."
+            placeholder="Search by name or email ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -994,7 +944,7 @@ export function UserManagement({
                 onClick={() => fetchUsers(currentPage + 1, true)}
                 disabled={isFetchingNextPage}
               >
-                {isFetchingNextPage ? "Loading more..." : "Load more"}
+                {isFetchingNextPage ? "Loading more ..." : "Load more"}
               </Button>
             </div>
           )}
@@ -1317,6 +1267,12 @@ export function UserManagement({
                       onValueChange={(value: "Active" | "Suspended") =>
                         handleUserFormChange("status", value)
                       }
+                      disabled={
+                        userSheetState.mode === "edit" &&
+                        !!currentUser &&
+                        (currentUser.id === userFormData.id ||
+                          currentUser.email === userFormData.email)
+                      }
                     >
                       <SelectTrigger
                         className={
@@ -1353,7 +1309,7 @@ export function UserManagement({
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>
-                          8-20 chars, upper, lower, number, special (e.g.,
+                          8-20 chars, upper, lower, number, special (e.g.
                           Abc!1234).
                         </p>
                       </TooltipContent>
@@ -1501,7 +1457,7 @@ export function UserManagement({
                   {addForm.formState.isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                      Saving...
+                      Saving ...
                     </div>
                   ) : (
                     "Save"
@@ -1532,6 +1488,8 @@ export function UserManagement({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input
+            id="delete-confirmation"
+            name="deleteConfirmation"
             value={deleteConfirmationInput}
             onChange={(e) => setDeleteConfirmationInput(e.target.value)}
             placeholder="DELETE"

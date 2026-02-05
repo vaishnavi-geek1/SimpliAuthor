@@ -8,11 +8,11 @@ import {
   Wand2,
   PlusCircle,
   Type,
-  Image as ImageIcon,
   Trash2,
   Library,
   CheckCircle2,
 } from "lucide-react";
+
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -35,21 +35,16 @@ import {
   saveAiGeneratedImage,
 } from "@/store/feature/api/files";
 import { Loader2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { blockIcons } from "./sortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import generateImageMetadata from "./generateImageMetaData";
+import DragAndDropPairsEditor from "./dragAndDropQuiz";
+import FlashcardEditor from "./FlashcardEditor";
+import AccordionEditor from "./AccordionEditor";
+import TabEditor from "./TabEditor";
+import QuizSettingEditor from "./quizSettingEditor";
 
 export default function BlockEditor({
   lesson,
@@ -85,7 +80,7 @@ export default function BlockEditor({
     "enhanceText" | "generateTextAI"
   >("enhanceText");
   const [tone, setTone] = useState("");
-  const [showConflictDialog, setShowConflictDialog] = useState(false);
+
   const [audience, setAudience] = useState("");
   const [instructions, setInstructions] = useState("");
   const [imageLibraryTarget, setImageLibraryTarget] = useState<
@@ -155,7 +150,7 @@ export default function BlockEditor({
     );
   };
 
-  // Keep a ref to the latest block to avoid async state clobbering (e.g., during uploads)
+  // Keep a ref to the latest block to avoid async state clobbering (e.g. during uploads)
   const latestBlockRef = useRef<Block>(block);
   useEffect(() => {
     latestBlockRef.current = block;
@@ -285,10 +280,7 @@ export default function BlockEditor({
 
     const resolvedMode = modeOverride || aiUsageMode;
 
-    if (!isTextEmpty && !isPromptEmpty && !modeOverride) {
-      setShowConflictDialog(true);
-      return;
-    }
+
 
     let effectiveMode: "enhanceText" | "generateTextAI" = resolvedMode;
     if (isTextEmpty) effectiveMode = "generateTextAI";
@@ -965,12 +957,13 @@ export default function BlockEditor({
         {/* Image Preview */}
         {currentImageUrl && (
           <div className="space-y-2">
-            <Label>Current Image</Label>
+            <Label htmlFor="image">Current Image</Label>
             <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
               <img
                 src={currentImageUrl}
                 alt={opts.alt || "Preview"}
                 className="w-full h-full object-contain"
+                id="image"
               />
             </div>
           </div>
@@ -1003,7 +996,7 @@ export default function BlockEditor({
           </TabsContent>
           <TabsContent value="generate" className="space-y-3 pt-2">
             <div className="space-y-2">
-              <Label>Prompt</Label>
+              <Label htmlFor="prompt">Prompt</Label>
               <Textarea
                 placeholder="Describe the image..."
                 value={state.prompt}
@@ -1011,10 +1004,16 @@ export default function BlockEditor({
                   updateAiState(opts.field, { prompt: e.target.value })
                 }
                 rows={2}
+                id="prompt"
               />
             </div>
             <div className="space-y-2">
-              <Label>Dimension</Label>
+              <Label htmlFor="dimension">Dimension</Label>
+              <Input
+                id="dimension"
+                name="dimension"
+                className='hidden'
+              />
               <Select
                 value={state.size}
                 onValueChange={(val: "256x256" | "512x512" | "1024x1024") =>
@@ -1025,9 +1024,9 @@ export default function BlockEditor({
                   <SelectValue placeholder="Select size" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="256x256">256x256</SelectItem>
-                  <SelectItem value="512x512">512x512</SelectItem>
-                  <SelectItem value="1024x1024">1024x1024</SelectItem>
+                  <SelectItem value="256x256">256 x 256 px</SelectItem>
+                  <SelectItem value="512x512">512 x 512 px</SelectItem>
+                  <SelectItem value="1024x1024">1024 x 1024 px</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1084,11 +1083,12 @@ export default function BlockEditor({
           </TabsContent>
         </Tabs>
         <div className="space-y-2 pt-4">
-          <Label>Alt Text</Label>
+          <Label htmlFor="alt-text">Alt Text</Label>
           <Input
             value={opts.alt}
             onChange={(e) => opts.onAltChange(e.target.value)}
             placeholder="Descriptive text for the image"
+            id="alt-text"
           />
         </div>
         {state.selectedImage && (
@@ -1127,12 +1127,13 @@ export default function BlockEditor({
         {/* Video Preview */}
         {currentVideoUrl && (
           <div className="space-y-2">
-            <Label>Current Video</Label>
+            <Label htmlFor="video">Current Video</Label>
             <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
               <video
                 src={currentVideoUrl}
                 controls
                 className="w-full h-full object-contain"
+                id="video"
               >
                 Your browser does not support the video tag.
               </video>
@@ -1141,10 +1142,10 @@ export default function BlockEditor({
         )}
 
         <Tabs defaultValue="upload">
-          <TabsList className="grid w-full grid-cols-2">
+          {/* <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">Library</TabsTrigger>
             <TabsTrigger value="generate">Generate Video</TabsTrigger>
-          </TabsList>
+          </TabsList> */}
           <TabsContent value="upload" className="pt-2">
             <Button
               type="button"
@@ -1167,12 +1168,13 @@ export default function BlockEditor({
           </TabsContent>
           <TabsContent value="generate" className="space-y-3 pt-2">
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label htmlFor="description">Description</Label>
               <Textarea
                 placeholder="Describe the video you want to generate..."
                 rows={3}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
+                id="description"
               />
             </div>
             <Button
@@ -1211,9 +1213,10 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label>Text Content</Label>
+              <Label htmlFor="text-content">Text Content</Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="text-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content || "")}
                   onEditorChange={(newValue) =>
@@ -1263,7 +1266,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -1274,6 +1277,11 @@ export default function BlockEditor({
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="tone-select">Tone</Label>
+                  <Input
+                    id="tone-select"
+                    type="text"
+                    className="hidden"
+                  />
                   <Select value={tone} onValueChange={setTone}>
                     <SelectTrigger id="tone-select">
                       <SelectValue placeholder="Professional" />
@@ -1327,7 +1335,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -1397,42 +1405,7 @@ export default function BlockEditor({
                 </div>
               )}
 
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+
             </div>
             {/* <div className="space-y-4 rounded-md border bg-muted/50 p-4">
               <div className="space-y-1">
@@ -1454,7 +1427,7 @@ export default function BlockEditor({
                 </div>
                 <Textarea
                   id="ai-text-prompt"
-                  placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                  placeholder='e.g. "Explain the theory of relativity in simple terms"'
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   rows={3}
@@ -1481,7 +1454,7 @@ export default function BlockEditor({
                       setWordCount(clamped);
                     }
                   }}
-                  placeholder="e.g., 100"
+                  placeholder="e.g. 100"
                 />
               </div>
 
@@ -1702,7 +1675,7 @@ export default function BlockEditor({
                   </span>
                   <Textarea
                     id="ai-prompt-ht"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -1771,7 +1744,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-ht"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2050,8 +2023,8 @@ export default function BlockEditor({
                   id="ai-2col-prompt"
                   placeholder={
                     aiUsageMode === "generateTextAI"
-                      ? 'e.g., "Compare TCP and UDP for networking"'
-                      : 'e.g., "Make the tone more professional and add examples"'
+                      ? 'e.g. "Compare TCP and UDP for networking"'
+                      : 'e.g. "Make the tone more professional and add examples"'
                   }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
@@ -2105,7 +2078,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-2col"
-                  placeholder='e.g., "Use bullet points in both columns"'
+                  placeholder='e.g. "Use bullet points in both columns"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2313,8 +2286,8 @@ export default function BlockEditor({
                   id="ai-3col-prompt"
                   placeholder={
                     aiUsageMode === "generateTextAI"
-                      ? 'e.g., "Outline intro, body, conclusion for cloud security"'
-                      : 'e.g., "Make all columns more concise"'
+                      ? 'e.g. "Outline intro, body, conclusion for cloud security"'
+                      : 'e.g. "Make all columns more concise"'
                   }
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
@@ -2368,7 +2341,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-3col"
-                  placeholder='e.g., "Add relevant emojis to each column"'
+                  placeholder='e.g. "Add relevant emojis to each column"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2518,7 +2491,7 @@ export default function BlockEditor({
                   </span>
                   <Textarea
                     id="ai-prompt-sum"
-                    placeholder='e.g., "Summarize the key takeaways for executives"'
+                    placeholder='e.g. "Summarize the key takeaways for executives"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -2579,7 +2552,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-sum"
-                  placeholder='e.g., "Use bullet points for the summary"'
+                  placeholder='e.g. "Use bullet points for the summary"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2758,7 +2731,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt-img-text">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt-img-text"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -2822,7 +2795,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-img-text"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -2891,346 +2864,12 @@ export default function BlockEditor({
                   </div>
                 </div>
               )}
-
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </div>
           </div>
         );
       case "quiz":
-        const quizContent: QuizQuestion[] = Array.isArray(block.content)
-          ? block.content.map((q: any) => ({
-            id: q.id || `q${Date.now() + Math.random()}`,
-            quizType: q.quizType || "single-choice",
-            question: q.question || "",
-            options: q.options || [
-              "Option 1",
-              "Option 2",
-              "Option 3",
-              "Option 4",
-            ],
-            answer: q.answer ?? q.correctAnswer ?? "Option 1",
-          }))
-          : [];
-        const handleQuestionChange = (
-          qIndex: number,
-          field: keyof QuizQuestion,
-          value: any
-        ) => {
-          const updatedContent = [...quizContent];
-          const oldQuestion = updatedContent[qIndex];
-
-          // Create a new question object with the changed field
-          const newQuestion: QuizQuestion = { ...oldQuestion, [field]: value };
-
-          // If quizType is changed, reset related fields
-          if (field === "quizType") {
-            switch (value as QuizQuestionType) {
-              case "single-choice":
-                newQuestion.options =
-                  oldQuestion.options && oldQuestion.options.length > 0
-                    ? oldQuestion.options
-                    : ["Option 1", "Option 2", "Option 3", "Option 4"];
-                // Default to first option to avoid invalid answers from other types
-                newQuestion.options && newQuestion.options.length > 0
-                  ? newQuestion.answer = newQuestion.options[0]
-                  : newQuestion.answer = "";
-                break;
-              case "multiple-choice":
-                newQuestion.options =
-                  oldQuestion.options && oldQuestion.options.length > 0
-                    ? oldQuestion.options
-                    : ["Option 1", "Option 2", "Option 3", "Option 4"];
-                // Reset to empty for multiple choice
-                newQuestion.answer = [];
-                break;
-              case "true-false":
-                newQuestion.options = ["True", "False"];
-                newQuestion.answer = "True";
-                break;
-              case "fill-in-the-blanks":
-                delete newQuestion.options;
-                newQuestion.answer = "";
-                break;
-            }
-          }
-
-          updatedContent[qIndex] = newQuestion;
-          onBlockUpdate({ ...block, content: updatedContent });
-        };
-
-        const handleOptionChange = (
-          qIndex: number,
-          optIndex: number,
-          value: string
-        ) => {
-          const updatedContent = [...quizContent];
-          const newOptions = [...updatedContent[qIndex].options!];
-          newOptions[optIndex] = value;
-          handleQuestionChange(qIndex, "options", newOptions);
-        };
-
-        const handleAnswerChange = (
-          qIndex: number,
-          answer: string | string[]
-        ) => {
-          handleQuestionChange(qIndex, "answer", answer);
-        };
-
-        const handleMultiChoiceAnswerChange = (
-          qIndex: number,
-          option: string,
-          isChecked: boolean
-        ) => {
-          const currentOptions = quizContent[qIndex].options || [];
-          const oldAnswers =
-            (quizContent[qIndex].answer as string[] | undefined) || [];
-
-          // Filter out any answers that are no longer valid options
-          const validOldAnswers = oldAnswers.filter(a => currentOptions.includes(a));
-
-          let newAnswers: string[];
-          if (isChecked) {
-            newAnswers = [...validOldAnswers, option];
-          } else {
-            newAnswers = validOldAnswers.filter((a) => a !== option);
-          }
-          handleAnswerChange(qIndex, newAnswers);
-        };
-
-        const handleAddQuestion = () => {
-          const newQuestion: QuizQuestion = {
-            id: `q${Date.now()}`,
-            quizType: "single-choice",
-            question: "New Question",
-            options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-            answer: "Option 1",
-          };
-          onBlockUpdate({ ...block, content: [...quizContent, newQuestion] });
-        };
-
-        const handleRemoveQuestion = (qIndex: number) => {
-          const updatedContent = quizContent.filter(
-            (_, index) => index !== qIndex
-          );
-          onBlockUpdate({ ...block, content: updatedContent });
-        };
-
         return (
-          <div className="space-y-4">
-            {quizContent.map((question, qIndex) => (
-              <div
-                key={question.id || qIndex}
-                className="space-y-4 rounded-md border p-4 relative"
-              >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive"
-                  onClick={() => handleRemoveQuestion(qIndex)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2 col-span-2">
-                    <Label htmlFor={`quiz-question-${qIndex}`}>
-                      Question {qIndex + 1}
-                    </Label>
-                    <Textarea
-                      id={`quiz-question-${qIndex}`}
-                      value={question.question}
-                      onChange={(e) =>
-                        handleQuestionChange(qIndex, "question", e.target.value)
-                      }
-                      rows={2}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Question Type</Label>
-                    <Select
-                      value={question.quizType || "single-choice"}
-                      onValueChange={(value: QuizQuestionType) =>
-                        handleQuestionChange(qIndex, "quizType", value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="single-choice">
-                          Single Choice
-                        </SelectItem>
-                        <SelectItem value="multiple-choice">
-                          Multiple Choice
-                        </SelectItem>
-                        <SelectItem value="true-false">True/False</SelectItem>
-                        <SelectItem value="fill-in-the-blanks">
-                          Fill in the Blanks
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {(question.quizType === "single-choice" ||
-                  question.quizType === "multiple-choice") &&
-                  question?.options && (
-                    <div className="space-y-2">
-                      <Label>Options</Label>
-                      {question?.options.map((option, index) => (
-                        <Textarea
-                          key={index}
-                          value={option}
-                          onChange={(e) =>
-                            handleOptionChange(qIndex, index, e.target.value)
-                          }
-                          className="mb-2"
-                          placeholder={`Option ${index + 1}`}
-                          rows={1}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                <div className="space-y-2">
-                  <Label>Correct Answer</Label>
-                  {question.quizType === "single-choice" &&
-                    question?.options && (
-                      <Select
-                        value={question.answer as string}
-                        onValueChange={(value) =>
-                          handleAnswerChange(qIndex, value)
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select correct answer" />
-                        </SelectTrigger>
-                        {/* <SelectContent>
-                            {question?.options.map((option, index) => (
-                              <SelectItem key={index} value={option}>
-                                {option || `Option ${index + 1}`}
-                              </SelectItem>
-                            ))}
-                          </SelectContent> */}
-                        <SelectContent>
-                          {question.options
-                            .filter((option) => option.trim() !== "")
-                            .map((option, index) => (
-                              <SelectItem key={index} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  {question.quizType === "multiple-choice" &&
-                    question.options && (
-                      <div className="space-y-2 rounded-md border p-4">
-                        {question.options.map((option, index) => (
-                          <div key={index} className="flex items-center gap-2">
-                            <Checkbox
-                              id={`q-${qIndex}-opt-${index}`}
-                              checked={(question.answer as string[])?.includes(
-                                option
-                              )}
-                              onCheckedChange={(checked) =>
-                                handleMultiChoiceAnswerChange(
-                                  qIndex,
-                                  option,
-                                  !!checked
-                                )
-                              }
-                            />
-                            <Label
-                              htmlFor={`q-${qIndex}-opt-${index}`}
-                              className="font-normal"
-                            >
-                              {option}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  {question.quizType === "true-false" && (
-                    <Select
-                      value={question.answer as string}
-                      onValueChange={(value) =>
-                        handleAnswerChange(qIndex, value)
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select correct answer" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="True">True</SelectItem>
-                        <SelectItem value="False">False</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {question.quizType === "fill-in-the-blanks" && (
-                    <Textarea
-                      value={question.answer as string}
-                      onChange={(e) =>
-                        handleAnswerChange(qIndex, e.target.value)
-                      }
-                      placeholder="Enter the correct word or phrase"
-                      rows={1}
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-
-            <div className="flex items-center gap-2 mt-4">
-              <Button size="sm" variant="outline" onClick={handleAddQuestion}>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Add Question
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleSuggestQuiz}
-                disabled
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                {isLoading ? "Suggesting..." : "Suggest a Quiz with AI"}
-              </Button>
-            </div>
-          </div>
+          <QuizSettingEditor block={block} onBlockUpdate={onBlockUpdate} />
         );
       case "video":
         return renderVideoEditor({});
@@ -3314,7 +2953,7 @@ export default function BlockEditor({
                   <Label htmlFor="ai-prompt-vid-text">AI Prompt</Label>
                   <Textarea
                     id="ai-prompt-vid-text"
-                    placeholder='e.g., "Explain the theory of relativity in simple terms"'
+                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
                     value={aiPrompt}
                     onChange={(e) => setAiPrompt(e.target.value)}
                     rows={2}
@@ -3378,7 +3017,7 @@ export default function BlockEditor({
                 </Label>
                 <Textarea
                   id="ai-instructions-vid-text"
-                  placeholder='e.g., "Use bullet points and keep it concise"'
+                  placeholder='e.g. "Use bullet points and keep it concise"'
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   rows={2}
@@ -3447,46 +3086,15 @@ export default function BlockEditor({
                   </div>
                 </div>
               )}
-
-              <AlertDialog
-                open={showConflictDialog}
-                onOpenChange={setShowConflictDialog}
-              >
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      How would you like to use AI?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      You have provided both existing text and an AI prompt.
-                      Please choose which action you'd like to perform.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("enhanceText");
-                      }}
-                    >
-                      Enhance Existing Text
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      onClick={() => {
-                        setShowConflictDialog(false);
-                        handleTextEnhancement("generateTextAI");
-                      }}
-                    >
-                      Generate New Text
-                    </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </div>
           </div>
         );
+      case "flashcard":
+        return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "accordion":
+        return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "tabs":
+        return <TabEditor block={block} onBlockUpdate={onBlockUpdate} />;
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">
@@ -3528,3 +3136,5 @@ export default function BlockEditor({
     </div>
   );
 }
+
+

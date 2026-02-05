@@ -281,12 +281,12 @@ export default function ClientManagementPage() {
                     <p className="text-muted-foreground">Onboard new organizations and manage existing ones.</p>
                 </div>
                 <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                    <div className="flex items-center gap-1 rounded-md p-1">
                         <Button
                             variant={view === 'grid' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('grid')}
-                            className="h-8 px-3"
+                            className="h-10 px-3"
                         >
                             <LayoutGrid />
                         </Button>
@@ -294,7 +294,7 @@ export default function ClientManagementPage() {
                             variant={view === 'table' ? 'secondary' : 'outline'}
                             size="sm"
                             onClick={() => setView('table')}
-                            className="h-8 px-3"
+                            className="h-10 px-3"
                         >
                             <List />
                         </Button>
@@ -310,6 +310,8 @@ export default function ClientManagementPage() {
                 <div className="relative w-full max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
+                        id="search-clients"
+                        name="search"
                         type="search"
                         placeholder="Search by name"
                         value={searchQuery}

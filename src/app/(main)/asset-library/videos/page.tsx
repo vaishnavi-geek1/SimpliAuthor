@@ -507,23 +507,15 @@ export default function VideosPage() {
             </TabsList>
           </div> */}
 
-          <div className="pt-4 sm:pt-6 pb-2 px-4 sm:px-6 lg:px-8">
+          <div className="pt-6">
             <TabsList
-              className="
-      flex flex-wrap justify-center sm:justify-start
-      gap-2 sm:gap-3
-      h-auto rounded-lg bg-muted/60
-      p-2 sm:p-1
-      text-xs sm:text-sm text-muted-foreground
-      w-full sm:w-auto mb-4 sm:mb-6
-    "
+              className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-2"
             >
               <TabsTrigger
                 value="uploaded"
-                className="
-        inline-flex items-center justify-center
+                className="inline-flex items-center justify-center
         whitespace-nowrap rounded-md
-        px-3 sm:px-4 py-1.5 sm:py-1
+        px-3 py-1
         font-medium
         ring-offset-background transition-all
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
@@ -531,7 +523,7 @@ export default function VideosPage() {
         data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm
       "
               >
-                <UploadCloud className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
+                <UploadCloud className="h-4 w-4 mr-2" />
                 Uploaded
               </TabsTrigger>
 
@@ -549,7 +541,7 @@ export default function VideosPage() {
         data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm
       "
               >
-                <Wand2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
+                <Wand2 className="h-4 w-4 mr-2" />
                 AI Generated
                 <span className="hidden sm:inline ml-1 text-muted-foreground">
                   (Coming soon)
@@ -558,7 +550,7 @@ export default function VideosPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="uploaded" className="mt-0 border rounded-lg">
+          <TabsContent value="uploaded" className="mt-0 bg-white border rounded-lg">
             {/* <div className="px-6 pt-4">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                 <div>
@@ -603,7 +595,7 @@ export default function VideosPage() {
             {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                 <div className="w-full relative">
                   <Input
-                    placeholder="Search by name..."
+                    placeholder="Search by name ..."
                     className="pl-8"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -668,7 +660,7 @@ export default function VideosPage() {
                 </Select>
                 <div className="w-full relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -678,7 +670,7 @@ export default function VideosPage() {
               </div>
             </div> */}
 
-            <div className="px-4 sm:px-6 lg:px-8 pt-4">
+            <div className="px-6 pt-4">
               {/* Header Section */}
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                 <div>
@@ -699,12 +691,12 @@ export default function VideosPage() {
                     Upload Video
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
-                      className="h-8 px-3"
+                      className="h-10 px-3"
                     >
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
@@ -712,7 +704,7 @@ export default function VideosPage() {
                       variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
-                      className="h-8 px-3"
+                      className="h-10 px-3"
                     >
                       <List className="h-4 w-4" />
                     </Button>
@@ -725,7 +717,9 @@ export default function VideosPage() {
                 {/* Search Input */}
                 <div className="w-full relative">
                   <Input
-                    placeholder="Search by name..."
+                    id="search-videos"
+                    name="search"
+                    placeholder="Search by name ..."
                     className="pl-8 text-sm sm:text-base"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -742,7 +736,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-full text-sm sm:text-base">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -772,7 +766,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />
@@ -796,7 +790,9 @@ export default function VideosPage() {
                 {/* Tag Filter */}
                 <div className="w-full relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    id="tag-filter"
+                    name="tag-filter"
+                    placeholder="Filter by tag ..."
                     className="pl-8 text-sm sm:text-base"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -948,7 +944,7 @@ export default function VideosPage() {
                             <Play className="h-8 w-8 text-white" />
                           </div>
                         )}
-                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                           <AssetActions asset={asset} />
                         </div>
                       </div>
@@ -971,7 +967,7 @@ export default function VideosPage() {
                   disabled={infinite.isFetchingNextPage}
                 >
                   {infinite.isFetchingNextPage
-                    ? "Loading more..."
+                    ? "Loading more ..."
                     : "Load more"}
                 </Button>
               </div>
@@ -995,12 +991,12 @@ export default function VideosPage() {
                     Generate Video (Coming soon)
                   </Button>
 
-                  <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                  <div className="flex items-center gap-1 rounded-md p-1">
                     <Button
                       variant={view === "grid" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("grid")}
-                      className="h-8 px-3"
+                      className="h-10 px-3"
                     >
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
@@ -1008,7 +1004,7 @@ export default function VideosPage() {
                       variant={view === "table" ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setView("table")}
-                      className="h-8 px-3"
+                      className="h-10 px-3"
                     >
                       <List className="h-4 w-4" />
                     </Button>
@@ -1020,7 +1016,9 @@ export default function VideosPage() {
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-80 relative">
                   <Input
-                    placeholder="Search by name..."
+                    id="search-videos"
+                    name="search"
+                    placeholder="Search by name ..."
                     className="pl-8"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -1035,7 +1033,7 @@ export default function VideosPage() {
                   <SelectTrigger className="w-[140px]">
                     <SelectValue
                       placeholder={
-                        contentTypesQuery.isLoading ? "Loading..." : "All Types"
+                        contentTypesQuery.isLoading ? "Loading ..." : "All Types"
                       }
                     />
                   </SelectTrigger>
@@ -1063,7 +1061,7 @@ export default function VideosPage() {
                     <SelectValue
                       placeholder={
                         activeUsersQuery.isLoading
-                          ? "Loading..."
+                          ? "Loading ..."
                           : "All Uploaders"
                       }
                     />
@@ -1085,7 +1083,9 @@ export default function VideosPage() {
                 </Select>
                 <div className="w-80 relative">
                   <Input
-                    placeholder="Filter by tag..."
+                    id="tag-filter"
+                    name="tag-filter"
+                    placeholder="Filter by tag ..."
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}

@@ -61,10 +61,14 @@ export default function EditorPage() {
   const [courseId, setCourseId] = useState<string | null>(null);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
+  const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (selectedBlockId) {
       setIsSettingsOpen(true);
+      setPendingBlock(null);
+      setPendingBlockIndex(null);
     }
   }, [selectedBlockId]);
   const [loading, setLoading] = useState(true);
@@ -228,7 +232,7 @@ export default function EditorPage() {
                     ? parsed.text
                     : "Lesson Title";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "title",
                   content: text,
                 } as Block & { serverId?: string };
@@ -238,7 +242,7 @@ export default function EditorPage() {
               case "HEADING_ONLY": {
                 const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-only",
                   content: { heading },
                 } as Block & { serverId?: string };
@@ -249,7 +253,7 @@ export default function EditorPage() {
                 const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-text",
                   content: { heading, text },
                 } as Block & { serverId?: string };
@@ -260,7 +264,7 @@ export default function EditorPage() {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text",
                   content: text,
                 } as Block & { serverId?: string };
@@ -271,7 +275,7 @@ export default function EditorPage() {
                 const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
                 const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-text",
                   content: { column1, column2 },
                 } as Block & { serverId?: string };
@@ -283,7 +287,7 @@ export default function EditorPage() {
                 const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
                 const column3 = typeof parsed?.column3 === "string" ? parsed.column3 : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-text",
                   content: { column1, column2, column3 },
                 } as Block & { serverId?: string };
@@ -294,7 +298,7 @@ export default function EditorPage() {
                 const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
                 const alt = parsed?.altText || "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image",
                   content: { url, alt, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
@@ -305,7 +309,7 @@ export default function EditorPage() {
                 const i1 = parsed?.image1 || {};
                 const i2 = parsed?.image2 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-image",
                   content: {
                     images: [
@@ -322,7 +326,7 @@ export default function EditorPage() {
                 const i2 = parsed?.image2 || {};
                 const i3 = parsed?.image3 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-image",
                   content: {
                     images: [
@@ -338,7 +342,7 @@ export default function EditorPage() {
               case "IMAGE_TEXT_BOTTOM": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-bottom",
                   content: {
                     image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -351,7 +355,7 @@ export default function EditorPage() {
               case "TEXT_IMAGE_BOTTOM": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-image-bottom",
                   content: {
                     text: parsed?.text || "",
@@ -364,7 +368,7 @@ export default function EditorPage() {
               case "IMAGE_TEXT_RIGHT": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-right",
                   content: {
                     image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -377,7 +381,7 @@ export default function EditorPage() {
               case "TEXT_IMAGE_LEFT": {
                 const img = parsed?.image || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-image-left",
                   content: {
                     text: parsed?.text || "",
@@ -391,7 +395,7 @@ export default function EditorPage() {
                 const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
                 const title = parsed?.title || "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video",
                   content: { url, title, fileId: parsed?.fileId },
                 } as Block & { serverId?: string };
@@ -402,7 +406,7 @@ export default function EditorPage() {
                 const v1 = parsed?.video1 || {};
                 const v2 = parsed?.video2 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-video",
                   content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }] },
                 } as unknown as Block & { serverId?: string };
@@ -414,7 +418,7 @@ export default function EditorPage() {
                 const v2 = parsed?.video2 || {};
                 const v3 = parsed?.video3 || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-video",
                   content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }, { url: v3.fileId ? `${baseUrl}/api/files/${v3.fileId}` : "", title: v3.title || "", fileId: v3.fileId }] },
                 } as unknown as Block & { serverId?: string };
@@ -424,7 +428,7 @@ export default function EditorPage() {
               case "VIDEO_TEXT_BOTTOM": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-bottom",
                   content: {
                     video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -437,7 +441,7 @@ export default function EditorPage() {
               case "TEXT_VIDEO_BOTTOM": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-video-bottom",
                   content: {
                     text: parsed?.text || "",
@@ -450,7 +454,7 @@ export default function EditorPage() {
               case "VIDEO_TEXT_RIGHT": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-right",
                   content: {
                     video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -463,7 +467,7 @@ export default function EditorPage() {
               case "TEXT_VIDEO_LEFT": {
                 const vid = parsed?.video || {};
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "text-video-left",
                   content: {
                     text: parsed?.text || "",
@@ -477,7 +481,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -488,7 +492,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-large-text",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -499,7 +503,7 @@ export default function EditorPage() {
                 const text = typeof parsed?.text === "string" ? parsed.text : "";
                 const author = typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-boxed",
                   content: { text, author },
                 } as Block & { serverId?: string };
@@ -528,11 +532,26 @@ export default function EditorPage() {
                         (Array.isArray(parsed.options)
                           ? parsed.options[0]
                           : ""),
+                      targetItems: parsed.targetItems || [],
+                      draggableItems: parsed.draggableItems || [],
+                      answerMappings:
+                        parsed.answerMappings && parsed.answerMappings.length > 0
+                          ? parsed.answerMappings
+                          : parsed.quizType === "drag-and-drop" &&
+                            parsed.targetItems &&
+                            parsed.draggableItems
+                            ? parsed.targetItems
+                              .map((t: any, i: number) => ({
+                                targetId: t.id,
+                                itemId: parsed.draggableItems[i]?.id,
+                              }))
+                              .filter((m: any) => m.itemId)
+                            : [],
                     },
                   ];
                 }
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quiz",
                   content: quizArray,
                 } as Block & { serverId?: string };
@@ -543,9 +562,69 @@ export default function EditorPage() {
                 const text =
                   typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
-                  id: b.id,
+                  id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "summary",
                   content: { summary: text },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "FLASH_CARDS": {
+                // Handle various potential backend structures (Array or Object)
+                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                const block = {
+                  id: b.id || `blk-${crypto.randomUUID()}`,
+                  type: "flashcard",
+                  content: { cards },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "ACCORDION": {
+                // Backend sends accordion as an array of items:
+                // [{ title, content, iconStyle, orderIndex, iconPosition }, ...]
+                const rawItems = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const sorted = [...rawItems].sort(
+                  (a: any, b: any) => (a?.orderIndex ?? 0) - (b?.orderIndex ?? 0)
+                );
+
+                const first = sorted[0] || {};
+                const iconStyleServer = String(first?.iconStyle ?? "Arrow");
+                const iconStyle =
+                  iconStyleServer === "PlusMinus" ? "plus-minus" : "arrow-up-down";
+                const iconPositionServer = String(first?.iconPosition ?? "Left");
+                const iconPosition =
+                  iconPositionServer === "Right" ? "right" : "left";
+
+                const items = sorted.map((i: any, idx: number) => ({
+                  id: i?.id || `item-${crypto.randomUUID()}-${idx}`,
+                  title: i?.title || "",
+                  description: i?.content || "",
+                }));
+
+                const block = {
+                  id: b.id || `blk-${crypto.randomUUID()}`,
+                  type: "accordion",
+                  content: { items, iconStyle, iconPosition },
+                } as Block & { serverId?: string };
+                (block as any).serverId = b.id;
+                return block;
+              }
+              case "TAB": {
+                const apiTabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                // Transform API format [{ title, content, orderIndex, id }] to internal format [{ id, title, content }]
+                // Sort by orderIndex first, then map to internal format
+                const sortedTabs = [...apiTabs]
+                  .sort((a: any, b: any) => (a.orderIndex || 0) - (b.orderIndex || 0))
+                  .map((tab: any) => ({
+                    id: tab.id || `tab-${Date.now()}-${tab.orderIndex || 0}`,
+                    title: tab.title || "",
+                    content: tab.content || "",
+                  }));
+                const block = {
+                  id: b.id || `blk-${crypto.randomUUID()}`,
+                  type: "tabs",
+                  content: { tabs: sortedTabs },
                 } as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -643,6 +722,47 @@ export default function EditorPage() {
           description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
         });
         return;
+      }
+    }
+
+    // Validate Quiz Blocks
+    const quizBlocks = lesson.blocks.filter((b) => b.type === "quiz");
+    for (const block of quizBlocks) {
+      const questions = Array.isArray(block.content) ? block.content : [];
+      let qIndex = 0;
+      for (const q of questions) {
+        qIndex++;
+        if (q.quizType === 'drag-and-drop') {
+          // Check empty inputs
+          const hasEmptyTarget = q.targetItems?.some((t: any) => !t.label?.trim());
+          const hasEmptyDraggable = q.draggableItems?.some((d: any) => !d.label?.trim());
+
+          if (hasEmptyTarget || hasEmptyDraggable) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Drag and drop choices/matches cannot be empty.`,
+            });
+            return;
+          }
+
+          // Check mappings
+          const draggableIds = Array.from(new Set(q.draggableItems?.map((d: any) => d.id) || []));
+          const mappedItemIds = new Set(q.answerMappings?.map((m: any) => m.itemId) || []);
+
+          // Every draggable item must be mapped
+          const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
+          if (unmapped) {
+            setSelectedBlockId(block.id);
+            toast({
+              variant: "destructive",
+              title: "Validation Error",
+              description: `Question ${qIndex}: Please map all choices to their correct targets in Drag and drop Quiz block.`,
+            });
+            return;
+          }
+        }
       }
     }
 
@@ -906,12 +1026,23 @@ export default function EditorPage() {
             };
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
-            const payloadArray = questions.map((q: any) => ({
-              question: q?.question || "",
-              options: Array.isArray(q?.options) ? q.options : [],
-              correctAnswer: q?.answer || q?.correctAnswer || "",
-              quizType: q?.quizType || 'single-choice',
-            }));
+            const payloadArray = questions.map((q: any) => {
+              if (q?.quizType === 'drag-and-drop') {
+                return {
+                  question: q?.question || "",
+                  quizType: 'drag-and-drop',
+                  targetItems: q?.targetItems || [],
+                  draggableItems: q?.draggableItems || [],
+                  answerMappings: q?.answerMappings || [],
+                };
+              }
+              return {
+                question: q?.question || "",
+                options: Array.isArray(q?.options) ? q.options : [],
+                correctAnswer: q?.answer || q?.correctAnswer || "",
+                quizType: q?.quizType || 'single-choice',
+              };
+            });
             return {
               id: b.serverId,
               type: "QUIZ",
@@ -965,6 +1096,53 @@ export default function EditorPage() {
               },
               orderIndex,
             };
+          case "flashcard": {
+            const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+            return {
+              id: b.serverId,
+              type: "FLASH_CARDS",
+              content: cards.map((c: any) => ({ ...c })),
+              orderIndex,
+            } as any;
+          }
+          case "accordion": {
+            const iconStyleRaw = b.content?.iconStyle || "arrow-up-down";
+            const iconStyle =
+              iconStyleRaw === "plus-minus"
+                ? "PlusMinus"
+                : "Arrow";
+            const iconPositionRaw = b.content?.iconPosition || "left";
+            const iconPosition =
+              iconPositionRaw === "right" ? "Right" : "Left";
+
+            const items = Array.isArray(b.content?.items) ? b.content.items : [];
+            return {
+              id: b.serverId,
+              type: "ACCORDION",
+              content: items.map((it: any) => ({
+                title: it.title || "",
+                content: it.description || "",
+                iconStyle,
+                iconPosition,
+              })),
+              orderIndex,
+            } as any;
+          }
+          case "tabs": {
+            const tabs = Array.isArray(b.content?.tabs) ? b.content.tabs : [];
+            const transformedTabs = tabs.map((tab: any, idx: number) => ({
+              title: tab.title || "",
+              content: tab.content || "",
+              id: tab.id || `tab-${Date.now()}-${idx}`,
+            }));
+
+            return {
+              id: b.serverId,
+              type: "TAB",
+              content: transformedTabs,
+              orderIndex,
+            } as any;
+          }
           default:
             return {
               id: b.serverId,
@@ -1030,291 +1208,409 @@ export default function EditorPage() {
 
   const handleAddBlock = (type: BlockType, index: number) => {
     const generatedId = `blk-${crypto.randomUUID()}`;
+
+    const newId = generatedId;
+    let newBlock: Block;
+
+    switch (type) {
+      case "title":
+        newBlock = { id: newId, type: "title", content: "Lesson Title" };
+        break;
+      case "text":
+        newBlock = {
+          id: newId,
+          type: "text",
+          content: "This is text block. Edit your lesson content here",
+        };
+        break;
+      case "heading-only":
+        newBlock = {
+          id: newId,
+          type: "heading-only",
+          content: {
+            heading: "New Heading",
+          },
+        };
+        break;
+      case "heading-text":
+        newBlock = {
+          id: newId,
+          type: "heading-text",
+          content: {
+            heading: "New Heading",
+            text: "This is the supporting text.",
+          },
+        };
+        break;
+      case "quote":
+        newBlock = {
+          id: newId,
+          type: "quote",
+          content: { text: "This is a new quote.", author: "Author" },
+        };
+        break;
+      case "quote-large-text":
+        newBlock = {
+          id: newId,
+          type: "quote-large-text",
+          content: { text: "This is a large quote.", author: "Author" },
+        };
+        break;
+      case "quote-boxed":
+        newBlock = {
+          id: newId,
+          type: "quote-boxed",
+          content: { text: "This is a boxed quote.", author: "Author" },
+        };
+        break;
+      case "two-column-text":
+        newBlock = {
+          id: newId,
+          type: "two-column-text",
+          content: { column1: "Column 1 text.", column2: "Column 2 text." },
+        };
+        break;
+      case "three-column-text":
+        newBlock = {
+          id: newId,
+          type: "three-column-text",
+          content: {
+            column1: "Column 1 text.",
+            column2: "Column 2 text.",
+            column3: "Column 3 text.",
+          },
+        };
+        break;
+      case "image":
+        newBlock = {
+          id: newId,
+          type: "image",
+          content: { url: "", alt: "Alt text for the image" },
+        };
+        break;
+      case "two-column-image":
+        newBlock = {
+          id: newId,
+          type: "two-column-image",
+          content: {
+            images: [
+              { url: "", alt: "Alt text for the image1" },
+              { url: "", alt: "Alt text for the image2" },
+            ],
+          },
+        };
+        break;
+      case "three-column-image":
+        newBlock = {
+          id: newId,
+          type: "three-column-image",
+          content: {
+            images: [
+              { url: "", alt: "Alt text for the image1" },
+              { url: "", alt: "Alt text for the image2" },
+              { url: "", alt: "Alt text for the image3" },
+            ],
+          },
+        };
+        break;
+      case "image-text-bottom":
+        newBlock = {
+          id: newId,
+          type: "image-text-bottom",
+          content: {
+            image: { url: "", alt: "Alt text for the image" },
+            text: "Supporting text for the image above.",
+          },
+        };
+        break;
+      case "text-image-bottom":
+        newBlock = {
+          id: newId,
+          type: "text-image-bottom",
+          content: {
+            text: "Introductory text for the image below.",
+            image: { url: "", alt: "Alt text for the image" },
+          },
+        };
+        break;
+      case "image-text-right":
+        newBlock = {
+          id: newId,
+          type: "image-text-right",
+          content: {
+            image: { url: "", alt: "Alt text for the image" },
+            text: "Text accompanying the image on the left.",
+          },
+        };
+        break;
+      case "text-image-left":
+        newBlock = {
+          id: newId,
+          type: "text-image-left",
+          content: {
+            text: "Text accompanying the image on the right.",
+            image: { url: "", alt: "Alt text for the image" },
+          },
+        };
+        break;
+      case "video":
+        newBlock = { id: newId, type: "video", content: { url: "" } };
+        break;
+      case "two-column-video":
+        newBlock = {
+          id: newId,
+          type: "two-column-video",
+          content: { videos: [{ url: "" }, { url: "" }] },
+        };
+        break;
+      case "three-column-video":
+        newBlock = {
+          id: newId,
+          type: "three-column-video",
+          content: { videos: [{ url: "" }, { url: "" }, { url: "" }] },
+        };
+        break;
+      case "video-text-bottom":
+        newBlock = {
+          id: newId,
+          type: "video-text-bottom",
+          content: {
+            video: { url: "" },
+            text: "Supporting text for the video above.",
+          },
+        };
+        break;
+      case "text-video-bottom":
+        newBlock = {
+          id: newId,
+          type: "text-video-bottom",
+          content: {
+            text: "Introductory text for the video below.",
+            video: { url: "" },
+          },
+        };
+        break;
+      case "video-text-right":
+        newBlock = {
+          id: newId,
+          type: "video-text-right",
+          content: {
+            video: { url: "" },
+            text: "Text accompanying the video on the left.",
+          },
+        };
+        break;
+      case "text-video-left":
+        newBlock = {
+          id: newId,
+          type: "text-video-left",
+          content: {
+            text: "Text accompanying the image on the right.",
+            video: { url: "" },
+          },
+        };
+        break;
+      case "quiz-single-choice":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "single-choice",
+              question: "Your new question here",
+              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              answer: "Option 1",
+            },
+          ],
+        };
+        break;
+      case "quiz-multiple-choice":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "multiple-choice",
+              question: "Your new question here",
+              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              answer: ["Option 1"],
+            },
+          ],
+        };
+        break;
+      case "quiz-true-false":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "true-false",
+              question: "Your new question here",
+              options: ["True", "False"],
+              answer: "True",
+            },
+          ],
+        };
+        break;
+      case "quiz-fill-in-the-blanks":
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "fill-in-the-blanks",
+              question: "Your new question here",
+              options: [],
+              answer: "",
+            },
+          ],
+        };
+        break;
+      case "quiz-drag-and-drop": {
+        const targets = [
+          { id: `target-${Date.now()}-${Math.random()}`, label: "Match 1" },
+          { id: `target-${Date.now()}-${Math.random()}`, label: "Match 2" },
+        ];
+        const draggables = [
+          { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" },
+          { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" },
+        ];
+        newBlock = {
+          id: newId,
+          type: "quiz",
+          content: [
+            {
+              id: `q-${Date.now()}`,
+              quizType: "drag-and-drop",
+              question: "Match the following items",
+              targetItems: targets,
+              draggableItems: draggables,
+              answerMappings: targets.map((t, i) => ({
+                targetId: t.id,
+                itemId: draggables[i].id,
+              })),
+            },
+          ],
+        };
+        break;
+      }
+      case "summary":
+        newBlock = {
+          id: newId,
+          type: "summary",
+          content: {
+            summary: "This is a summary block. Summarize the key takeaways.",
+          },
+        };
+        break;
+      case "flashcard":
+        newBlock = {
+          id: newId,
+          type: "flashcard",
+          content: {
+            cards: [
+              {
+                back: "Definition 1",
+                front: "Term 1",
+                orderIndex: 0,
+              },
+              {
+                back: "Definition 2",
+                front: "Term 2",
+                orderIndex: 1,
+              }
+            ]
+          },
+        };
+        break;
+      case "accordion":
+        newBlock = {
+          id: newId,
+          type: "accordion",
+          content: {
+            items: [
+              {
+                id: `item-${newId}-0`,
+                orderIndex: 0,
+                description: "Accordion item content 1",
+                title: "Accordion item title 1",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              },
+              {
+                id: `item-${newId}-1`,
+                orderIndex: 1,
+                description: "Accordion item content 2",
+                title: "Accordion item title 2",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              },
+              {
+                id: `item-${newId}-2`,
+                orderIndex: 2,
+                description: "Accordion item content 3",
+                title: "Accordion item title 3",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ],
+            iconStyle: "arrow-up-down",
+            iconPosition: "left"
+          },
+        };
+        break;
+      case "tabs":
+        newBlock = {
+          id: newId,
+          type: "tabs",
+          content: {
+            tabs: Array.from({ length: 3 }).map((_, idx) => ({
+              id: `tab-${Date.now()}-${idx}`,
+              title: `Tab ${idx + 1}`,
+              content: `Content for ${idx + 1}`,
+            })),
+          },
+        };
+        break;
+      default:
+        return; // Do nothing if unknown type
+    }
+
+    setPendingBlock(newBlock);
+    setPendingBlockIndex(index);
+    setIsSettingsOpen(true);
+    // Ensure no existing block is selected
+    setSelectedBlockId(null);
+  };
+
+  const confirmAddBlock = (finalBlock: Block) => {
+    if (pendingBlockIndex === null || !lesson) return;
+
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
-
-      const newId = generatedId;
-      let newBlock: Block;
-
-      switch (type) {
-        case "title":
-          newBlock = { id: newId, type: "title", content: "Lesson Title" };
-          break;
-        case "text":
-          newBlock = {
-            id: newId,
-            type: "text",
-            content: "This is text block. Edit your lesson content here",
-          };
-          break;
-        case "heading-only":
-          newBlock = {
-            id: newId,
-            type: "heading-only",
-            content: {
-              heading: "New Heading",
-            },
-          };
-          break;
-        case "heading-text":
-          newBlock = {
-            id: newId,
-            type: "heading-text",
-            content: {
-              heading: "New Heading",
-              text: "This is the supporting text.",
-            },
-          };
-          break;
-        case "quote":
-          newBlock = {
-            id: newId,
-            type: "quote",
-            content: { text: "This is a new quote.", author: "Author" },
-          };
-          break;
-        case "quote-large-text":
-          newBlock = {
-            id: newId,
-            type: "quote-large-text",
-            content: { text: "This is a large quote.", author: "Author" },
-          };
-          break;
-        case "quote-boxed":
-          newBlock = {
-            id: newId,
-            type: "quote-boxed",
-            content: { text: "This is a boxed quote.", author: "Author" },
-          };
-          break;
-        case "two-column-text":
-          newBlock = {
-            id: newId,
-            type: "two-column-text",
-            content: { column1: "Column 1 text.", column2: "Column 2 text." },
-          };
-          break;
-        case "three-column-text":
-          newBlock = {
-            id: newId,
-            type: "three-column-text",
-            content: {
-              column1: "Column 1 text.",
-              column2: "Column 2 text.",
-              column3: "Column 3 text.",
-            },
-          };
-          break;
-        case "image":
-          newBlock = {
-            id: newId,
-            type: "image",
-            content: { url: "", alt: "Alt text for the image" },
-          };
-          break;
-        case "two-column-image":
-          newBlock = {
-            id: newId,
-            type: "two-column-image",
-            content: {
-              images: [
-                { url: "", alt: "Alt text for the image1" },
-                { url: "", alt: "Alt text for the image2" },
-              ],
-            },
-          };
-          break;
-        case "three-column-image":
-          newBlock = {
-            id: newId,
-            type: "three-column-image",
-            content: {
-              images: [
-                { url: "", alt: "Alt text for the image1" },
-                { url: "", alt: "Alt text for the image2" },
-                { url: "", alt: "Alt text for the image3" },
-              ],
-            },
-          };
-          break;
-        case "image-text-bottom":
-          newBlock = {
-            id: newId,
-            type: "image-text-bottom",
-            content: {
-              image: { url: "", alt: "Alt text for the image" },
-              text: "Supporting text for the image above.",
-            },
-          };
-          break;
-        case "text-image-bottom":
-          newBlock = {
-            id: newId,
-            type: "text-image-bottom",
-            content: {
-              text: "Introductory text for the image below.",
-              image: { url: "", alt: "Alt text for the image" },
-            },
-          };
-          break;
-        case "image-text-right":
-          newBlock = {
-            id: newId,
-            type: "image-text-right",
-            content: {
-              image: { url: "", alt: "Alt text for the image" },
-              text: "Text accompanying the image on the left.",
-            },
-          };
-          break;
-        case "text-image-left":
-          newBlock = {
-            id: newId,
-            type: "text-image-left",
-            content: {
-              text: "Text accompanying the image on the right.",
-              image: { url: "", alt: "Alt text for the image" },
-            },
-          };
-          break;
-        case "video":
-          newBlock = { id: newId, type: "video", content: { url: "" } };
-          break;
-        case "two-column-video":
-          newBlock = {
-            id: newId,
-            type: "two-column-video",
-            content: { videos: [{ url: "" }, { url: "" }] },
-          };
-          break;
-        case "three-column-video":
-          newBlock = {
-            id: newId,
-            type: "three-column-video",
-            content: { videos: [{ url: "" }, { url: "" }, { url: "" }] },
-          };
-          break;
-        case "video-text-bottom":
-          newBlock = {
-            id: newId,
-            type: "video-text-bottom",
-            content: {
-              video: { url: "" },
-              text: "Supporting text for the video above.",
-            },
-          };
-          break;
-        case "text-video-bottom":
-          newBlock = {
-            id: newId,
-            type: "text-video-bottom",
-            content: {
-              text: "Introductory text for the video below.",
-              video: { url: "" },
-            },
-          };
-          break;
-        case "video-text-right":
-          newBlock = {
-            id: newId,
-            type: "video-text-right",
-            content: {
-              video: { url: "" },
-              text: "Text accompanying the video on the left.",
-            },
-          };
-          break;
-        case "text-video-left":
-          newBlock = {
-            id: newId,
-            type: "text-video-left",
-            content: {
-              text: "Text accompanying the image on the right.",
-              video: { url: "" },
-            },
-          };
-          break;
-        case "quiz-single-choice":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "single-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: "Option 1",
-              },
-            ],
-          };
-          break;
-        case "quiz-multiple-choice":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "multiple-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: ["Option 1"],
-              },
-            ],
-          };
-          break;
-        case "quiz-true-false":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "true-false",
-                question: "Your new question here",
-                options: ["True", "False"],
-                answer: "True",
-              },
-            ],
-          };
-          break;
-        case "quiz-fill-in-the-blanks":
-          newBlock = {
-            id: newId,
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "fill-in-the-blanks",
-                question: "Your new question here",
-                options: [],
-                answer: "",
-              },
-            ],
-          };
-          break;
-        case "summary":
-          newBlock = {
-            id: newId,
-            type: "summary",
-            content: {
-              summary: "This is a summary block. Summarize the key takeaways.",
-            },
-          };
-          break;
-        default:
-          return prevLesson;
-      }
-
       const updatedBlocks = [...prevLesson.blocks];
-      updatedBlocks.splice(index, 0, newBlock);
-
-      setSelectedBlockId(newId);
-      setIsDirty(true);
-
+      updatedBlocks.splice(pendingBlockIndex, 0, finalBlock);
       return { ...prevLesson, blocks: updatedBlocks };
     });
+
+    setIsDirty(true);
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSettingsOpen(false);
+    toast({
+      title: "Block Added",
+      description: "New block has been added to the lesson.",
+    });
+  };
+
+  const cancelAddBlock = () => {
+    setPendingBlock(null);
+    setPendingBlockIndex(null);
+    setIsSettingsOpen(false);
   };
 
   const handleRemoveBlock = async (blockId: string) => {
@@ -1444,14 +1740,14 @@ export default function EditorPage() {
                     href={`/courses/${course?.id}`}
                     className="hover:underline"
                   >
-                    {course.title || "Loading..."}
+                    {course.title || "Loading ..."}
                   </a>
                 </>
               )}
             {course && typeof course === "object" && "id" in course && (
               <>
                 <span>›</span>
-                <span>{lessonMeta?.title || "Loading..."}</span>
+                <span>{lessonMeta?.title || "Loading ..."}</span>
               </>
             )}
           </nav>
@@ -1480,7 +1776,7 @@ export default function EditorPage() {
           </Button> */}
             <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
               <Save className="mr-2 h-4 w-4" />{" "}
-              {isSaving ? "Saving..." : "Save & Preview"}
+              {isSaving ? "Saving ..." : "Save & Preview"}
             </Button>
           </div>
         </div>
@@ -1503,12 +1799,23 @@ export default function EditorPage() {
         </div>
         <BlockSettings
           lesson={lesson}
-          block={selectedBlock}
-          isOpen={isSettingsOpen}
-          onOpenChange={setIsSettingsOpen}
-          onBlockUpdate={handleBlockUpdate}
+          block={pendingBlock || selectedBlock}
+          isOpen={isSettingsOpen || !!pendingBlock}
+          onOpenChange={(open) => {
+            if (!open) {
+              if (pendingBlock) {
+                cancelAddBlock();
+              } else {
+                setIsSettingsOpen(false);
+              }
+            } else {
+              setIsSettingsOpen(true);
+            }
+          }}
+          onBlockUpdate={pendingBlock ? confirmAddBlock : handleBlockUpdate}
           onLessonUpdate={handleLessonUpdate}
           onUploadingChange={setIsUploading}
+          isPending={!!pendingBlock}
         />
         <AlertDialog
           open={!!blockToDelete}

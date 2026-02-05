@@ -78,7 +78,7 @@ export default function RegisterPage() {
       }, 2000);
     } catch (error: any) {
       // console.log(error,"error");
-      toast({ variant: "destructive", title: 'Registration Failed', description: error?.message || 'Something went wrong. Please try again.' });
+      toast({ variant: "destructive", title: 'Registration Failed', description: error?.data?.error || 'Something went wrong. Please try again.' });
     }
     finally {
       setIsLoading(false);
@@ -269,7 +269,7 @@ export default function RegisterPage() {
                 </div>
                 <Button variant={"secondary"} type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
                   {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {(isLoading || registerMutation.isPending) ? 'Creating Account...' : 'Create Account'}
+                  {(isLoading || registerMutation.isPending) ? 'Creating Account ...' : 'Create Account'}
                 </Button>
               </form>
             </Form>

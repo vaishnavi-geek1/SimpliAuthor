@@ -6,8 +6,8 @@ import { convertToScorm, type ScormVersion, exportCourse, type ExportOptions } f
 export function useScormConvert() {
   return useMutation({
     mutationKey: ["scorm", "convert"],
-    mutationFn: async ({ file, version }: { file: File; version: ScormVersion }) => {
-      return await convertToScorm(file, version);
+    mutationFn: async ({ file, version, edition }: { file: File; version: ScormVersion; edition?: string }) => {
+      return await convertToScorm(file, version, edition);
     },
   });
 }

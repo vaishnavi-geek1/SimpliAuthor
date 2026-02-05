@@ -40,7 +40,7 @@ const phoneSchema = z
     .max(25, { message: 'Phone number is too long.' })
     .regex(phoneRegex, {
         message:
-            'Invalid phone number format. Please include country code (e.g., +1 555-123-4567) or a local number.',
+            'Invalid phone number format. Please include country code (e.g. +1 555-123-4567) or a local number.',
     })
     .or(z.literal(''));
 
@@ -294,7 +294,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Role</Label>
+                                <Label htmlFor="user-role">Role</Label>
+                                <Input
+                                    id="user-role"
+                                    name="user-role"
+                                    className='hidden'
+                                />
                                 <Select value={form.watch('role')} onValueChange={(value: 'Author' | 'Admin') => handleUserFormChange('role', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -304,7 +309,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 </Select>
                             </div>
                             <div className="space-y-2">
-                                <Label>Status</Label>
+                                <Label htmlFor="user-status">Status</Label>
+                                <Input
+                                    id="user-status"
+                                    name="user-status"
+                                    className='hidden'
+                                />
                                 <Select value={form.watch('status')} onValueChange={(value: 'Active' | 'Suspended') => handleUserFormChange('status', value)}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent>
@@ -328,7 +338,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>8-20 chars, upper, lower, number, special (e.g., Abc!1234).</p>
+                                            <p>8-20 chars, upper, lower, number, special (e.g. Abc!1234).</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -372,7 +382,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 {isSubmittingUser ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Saving...
+                                        Saving ...
                                     </>
                                 ) : "Save"}
                             </Button>

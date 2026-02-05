@@ -4,9 +4,12 @@
 import Image from 'next/image';
 import { Block } from '@/types/course';
 
-import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
+
 import DOMPurify from "dompurify";
 import QuizRenderer from './quizRenderer';
+import FlashcardPreview from '../FlashcardPreview';
+import TabPreview from '../TabPreview';
+import AccordionPreview from '../AccordionPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
@@ -14,25 +17,16 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'title':
             return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
         case 'text':
+            const textHtmlText = block?.content || "";
+            const safeHtmlText = DOMPurify.sanitize(textHtmlText);
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <TinyMCEEditor
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={String(block.content || '')}
-                        disabled
-                        init={{
-                            license_key: 'gpl',
-                            menubar: false,
-                            statusbar: false,
-                            branding: false,
-                            readonly: false,
-                            plugins: ['autolink', 'lists'],
-                            toolbar: false,
-                            content_style:
-                                'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"; font-size:18px; line-height:1.7 }',
-                        }}
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHtmlText }}
                     />
                 </div>
+
             );
         case 'heading-text':
             const heading = block?.content?.heading || "";
@@ -42,7 +36,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             return (
                 <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
                     <div
-                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        className="prose prose-sm max-w-none text-muted-foreground font-bold break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
                         dangerouslySetInnerHTML={{ __html: safeHeading }}
                     />
                     <div
@@ -140,7 +134,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
                     {isLoading ? (
                         <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading image...
+                            Loading image ...
                         </div>
                     ) : imageUrl ? (
                         <Image src={imageUrl} alt={block.content.alt} fill className="object-contain" />
@@ -152,39 +146,39 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         }
         case 'two-column-image': {
             const isLoading = loadingIds.has(block.id);
-          
+
             return (
-              <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
-                {block.content.images.map((img: { url: string; alt: string }, i: number) => (
-                  <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                    {isLoading ? (
-                      // Loader while images are being fetched
-                      <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                        Loading image...
-                      </div>
-                    ) : img.url ? (
-                      // Main image when URL exists
-                      <Image
-                        src={img.url}
-                        alt={img.alt || 'Image'}
-                        fill
-                        className="object-contain"
-                      />
-                    ) : (
-                      // Fallback default image
-                      <Image
-                        src={defaultImageAsset}
-                        alt="Default image"
-                        fill
-                        className="object-contain"
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
+                <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string; alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoading ? (
+                                // Loader while images are being fetched
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image ...
+                                </div>
+                            ) : img.url ? (
+                                // Main image when URL exists
+                                <Image
+                                    src={img.url}
+                                    alt={img.alt || 'Image'}
+                                    fill
+                                    className="object-contain"
+                                />
+                            ) : (
+                                // Fallback default image
+                                <Image
+                                    src={defaultImageAsset}
+                                    alt="Default image"
+                                    fill
+                                    className="object-contain"
+                                />
+                            )}
+                        </div>
+                    ))}
+                </div>
             );
-          }
-          
+        }
+
         case 'three-column-image':
             const isLoading = loadingIds.has(block.id);
             return (
@@ -193,7 +187,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                             {isLoading ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading image...
+                                    Loading image ...
                                 </div>
                             ) : img.url ? (
                                 <Image src={img.url} alt={img.alt} fill className="object-contain" />
@@ -213,7 +207,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30 ">
                         {isLoading1 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -240,7 +234,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
                         {isLoading2 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -259,7 +253,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
                         {isLoading3 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -286,7 +280,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
                         {isLoading4 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading image...
+                                Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
                             <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
@@ -302,7 +296,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
                     {isLoading && (
                         <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                            Loading video...
+                            Loading video ...
                         </div>
                     )}
                     {block.content.url ? (
@@ -321,7 +315,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             {isLoading5 ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading video...
+                                    Loading video ...
                                 </div>
                             ) : vid.url ? (
                                 <video src={vid.url} controls className="w-full h-full object-cover" />
@@ -340,7 +334,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
                             {isLoading6 ? (
                                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading video...
+                                    Loading video ...
                                 </div>
                             ) : vid.url ? (
                                 <video src={vid.url} controls className="w-full h-full object-cover" />
@@ -360,7 +354,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden">
                         {isLoading7 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -387,7 +381,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-video rounded-lg overflow-hidden">
                         {isLoading8 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -406,7 +400,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden">
                         {isLoading9 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -433,7 +427,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                     <div className="relative aspect-square rounded-lg overflow-hidden">
                         {isLoading10 ? (
                             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                Loading video...
+                                Loading video ...
                             </div>
                         ) : block.content.video.url ? (
                             <video src={block.content.video.url} controls className="w-full h-full object-cover" />
@@ -445,6 +439,16 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         case 'quiz':
             return <QuizRenderer questions={block.content} />;
+        case 'flashcard':
+            return <FlashcardPreview cards={block.content?.cards || block.content || []} />;
+        case 'accordion':
+            return (
+                <AccordionPreview
+                    items={block.content || []}
+                />
+            );
+        case 'tabs':
+            return <TabPreview tabs={block.content?.tabs || block.content || []} />;
         default:
             return null;
     }

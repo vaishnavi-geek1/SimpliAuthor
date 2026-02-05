@@ -25,18 +25,18 @@ function getCookieValue<T>(key: string, defaultValue: T): T {
 
 function setCookieValue<T>(key: string, value: T, days: number = 7): void {
   if (typeof document === "undefined") return;
-  
+
   try {
     const maxAge = days * 24 * 60 * 60;
     const isSecure = window.location.protocol === 'https:';
-    
+
     let cookieValue: string;
     if (typeof value === 'string') {
       cookieValue = encodeURIComponent(value);
     } else {
       cookieValue = encodeURIComponent(JSON.stringify(value));
     }
-    
+
     document.cookie = `${key}=${cookieValue}; path=/; Max-Age=${maxAge}; SameSite=Lax${isSecure ? '; Secure' : ''}`;
   } catch (e) {
     console.error(`Failed to set cookie value for ${key}`, e);
@@ -49,9 +49,18 @@ function removeCookieValue(key: string): void {
 }
 
 export function useCookie<T>(key: string, defaultValue: T, days: number = 7): [T, (value: T | ((val: T) => T)) => void] {
-  const [value, setValue] = useState<T>(() => getCookieValue(key, defaultValue));
+  const [value, setValue] = useState<T>(defaultValue);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
+    const cookieValue = getCookieValue(key, defaultValue);
+    setValue(cookieValue);
+    setIsInitialized(true);
+  }, [key, defaultValue]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+
     try {
       if (value === null || value === undefined) {
         removeCookieValue(key);
@@ -61,8 +70,8 @@ export function useCookie<T>(key: string, defaultValue: T, days: number = 7): [T
     } catch (e) {
       console.error(`Failed to update cookie for ${key}`, e);
     }
-  }, [key, value, days]);
-  
+  }, [key, value, days, isInitialized]);
+
   const setValueCallback = useCallback((newValue: T | ((val: T) => T)) => {
     setValue(newValue);
   }, []);

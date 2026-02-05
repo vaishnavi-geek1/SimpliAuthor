@@ -80,6 +80,8 @@ export default function LoginPage() {
       else if ((role === "AUTHOR" || role === "TENANT") && isFree) target = "/scorm-creator";
       else if (role === "AUTHOR" && workspaceType === "TRIAL") target = "/author";
       else if (role === "TENANT" && workspaceType === "TRIAL") target = "/tenant-admin";
+      else if (role === "BILLING_ADMIN") target = "/tenant-admin";
+      else if (role === "CO_ADMIN") target = "/tenant-admin";
       else {
         switch (role) {
           case "AUTHOR":
@@ -98,7 +100,7 @@ export default function LoginPage() {
     } catch (err: any) {
       // API error: show it under the form
       setError("root", {
-        message: err?.message ?? "Login failed. Please try again.",
+        message: err?.data?.error ?? "Login failed. Please try again.",
       });
     }
   };

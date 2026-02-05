@@ -154,18 +154,18 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                 </SheetHeader>
                 <div className="py-6 space-y-4">
                     <div
-                        className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
+                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02]"
                         onClick={() => fileInputRef.current?.click()}
                     >
                         {file ? (
                             <>
-                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <UploadCloud className="h-8 w-8 text-muted-foreground transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
                                 <p className="mt-2 text-sm text-muted-foreground">{file.name}</p>
                                 <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
                             </>
                         ) : (
                             <>
-                                <UploadCloud className="h-8 w-8 text-muted-foreground" />
+                                <UploadCloud className="h-8 w-8 text-muted-foreground transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
                                 <p className="mt-2 text-sm text-muted-foreground">Click to select a file</p>
                             </>
                         )}
@@ -182,7 +182,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="file-tags">Tags</Label>
-                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g., guide, internal, hr" />
+                        <Input id="file-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. guide, internal, hr" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
@@ -191,7 +191,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                     <Button onClick={handleSaveFile} disabled={!file || isUploading}>
                         {isUploading ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading...
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading ...
                             </>
                         ) : (
                             <>

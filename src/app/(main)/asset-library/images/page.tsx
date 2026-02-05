@@ -269,23 +269,23 @@ export default function ImagesPage() {
             {/* Tabs and Content */}
             <div className="flex-1 overflow-auto px-4">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <div className="pt-6 pb-2">
-                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-6">
+                    <div className="pt-6">
+                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-2">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
                                 Uploaded
-                            </TabsTrigger>
-                            <TabsTrigger value="stock" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                                <Database className="h-4 w-4 mr-2" />
-                                Stock Images (Coming soon)
                             </TabsTrigger>
                             <TabsTrigger value="ai" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <Wand2 className="h-4 w-4 mr-2" />
                                 AI Generated
                             </TabsTrigger>
+                            {/* <TabsTrigger value="stock" disabled className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                                <Database className="h-4 w-4 mr-2" />
+                                Stock Images (Coming soon)
+                            </TabsTrigger> */}
                         </TabsList>
                     </div>
-                    <TabsContent value="uploaded" className="mt-0 border rounded-lg">
+                    <TabsContent value="uploaded" className="mt-0 border bg-white rounded-lg">
                         <div className="px-6 pt-4">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
@@ -298,12 +298,12 @@ export default function ImagesPage() {
                                         Upload Image
                                     </Button>
 
-                                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                                    <div className="flex items-center gap-1 rounded-md p-1">
                                         <Button
                                             variant={view === 'grid' ? 'secondary' : 'outline'}
                                             size="sm"
                                             onClick={() => setView('grid')}
-                                            className="h-8 px-3"
+                                            className="h-10 px-3"
                                         >
                                             <LayoutGrid className="h-4 w-4" />
                                         </Button>
@@ -311,7 +311,7 @@ export default function ImagesPage() {
                                             variant={view === 'table' ? 'secondary' : 'outline'}
                                             size="sm"
                                             onClick={() => setView('table')}
-                                            className="h-8 px-3"
+                                            className="h-10 px-3"
                                         >
                                             <List className="h-4 w-4" />
                                         </Button>
@@ -324,7 +324,9 @@ export default function ImagesPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                                 <div className="w-full relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        id="search-images"
+                                        name="search"
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -333,7 +335,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -344,7 +346,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -355,7 +357,9 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        id="tag-filter"
+                                        name="tag-filter"
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -443,7 +447,7 @@ export default function ImagesPage() {
                                                 ) : (
                                                     <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-fill" />
                                                 )}
-                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
                                             </div>
@@ -462,7 +466,7 @@ export default function ImagesPage() {
                                     onClick={() => infinite.fetchNextPage()}
                                     disabled={infinite.isFetchingNextPage}
                                 >
-                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                    {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                 </Button>
                             </div>
                         )}
@@ -477,7 +481,9 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-2">
                                 <div className="w-full max-w-xs relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        id="search-stock-images"
+                                        name="search"
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -486,7 +492,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -497,7 +503,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[180px]">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -508,7 +514,9 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full max-w-xs relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        id="tag-filter"
+                                        name="tag-filter"
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -551,7 +559,7 @@ export default function ImagesPage() {
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
                                             <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
-                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <AssetActions asset={asset} />
                                             </div>
                                         </div>
@@ -567,8 +575,8 @@ export default function ImagesPage() {
                         )}
                     </TabsContent>
 
-                    <TabsContent value="ai" className="mt-0">
-                        <div className="px-8 pb-6">
+                    <TabsContent value="ai" className="mt-0 border bg-white rounded-lg">
+                        <div className="px-6 pt-4">
                             <div className="flex justify-between items-center mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">AI Generated Images</h2>
@@ -580,12 +588,12 @@ export default function ImagesPage() {
                                         Generate Image
                                     </Button>
 
-                                    <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                                    <div className="flex items-center gap-1 rounded-md p-1">
                                         <Button
                                             variant={view === 'grid' ? 'secondary' : 'outline'}
                                             size="sm"
                                             onClick={() => setView('grid')}
-                                            className="h-8 px-3"
+                                            className="h-10 px-3"
                                         >
                                             <LayoutGrid className="h-4 w-4" />
                                         </Button>
@@ -593,7 +601,7 @@ export default function ImagesPage() {
                                             variant={view === 'table' ? 'secondary' : 'outline'}
                                             size="sm"
                                             onClick={() => setView('table')}
-                                            className="h-8 px-3"
+                                            className="h-10 px-3"
                                         >
                                             <List className="h-4 w-4" />
                                         </Button>
@@ -605,7 +613,9 @@ export default function ImagesPage() {
                             <div className="flex items-center gap-3 mb-6">
                                 <div className="w-full max-w-sm relative">
                                     <Input
-                                        placeholder="Search by name..."
+                                        id="search-stock-images"
+                                        name="search"
+                                        placeholder="Search by name ..."
                                         className="pl-8"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -614,7 +624,7 @@ export default function ImagesPage() {
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                     <SelectTrigger className="w-[140px]">
-                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All Types"} />
+                                        <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Types</SelectItem>
@@ -625,7 +635,7 @@ export default function ImagesPage() {
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                     <SelectTrigger className="w-[150px]">
-                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                        <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                         <SelectItem value="all">All Uploaders</SelectItem>
@@ -636,7 +646,9 @@ export default function ImagesPage() {
                                 </Select>
                                 <div className="w-full max-w-sm relative">
                                     <Input
-                                        placeholder="Filter by tag..."
+                                        id="tag-filter"
+                                        name="tag-filter"
+                                        placeholder="Filter by tag ..."
                                         className="pl-8"
                                         value={tagFilter}
                                         onChange={(e) => setTagFilter(e.target.value)}
@@ -719,7 +731,7 @@ export default function ImagesPage() {
                                         <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover" />
-                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>
                                             </div>
@@ -739,7 +751,7 @@ export default function ImagesPage() {
                                     onClick={() => infinite.fetchNextPage()}
                                     disabled={infinite.isFetchingNextPage}
                                 >
-                                    {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                    {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                 </Button>
                             </div>
                         )}
@@ -800,7 +812,7 @@ export default function ImagesPage() {
                             onClick={handleDeleteAsset}
                             disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
                         >
-                            {deleteFileMutation.isPending ? 'Deleting...' : 'Delete Forever'}
+                            {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

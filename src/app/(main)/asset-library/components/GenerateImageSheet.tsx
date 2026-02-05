@@ -13,6 +13,7 @@ import { Asset } from '../types';
 import { generateImage, saveAiGeneratedImage } from '@/store/feature/api/files';
 import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
 import generateImageMetadata from '@/components/blocks/generateImageMetaData';
+import { Input } from '@/components/ui/input';
 
 interface GenerateImageSheetProps {
     open: boolean;
@@ -150,7 +151,8 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                         <Label htmlFor="prompt">Prompt</Label>
                         <Textarea
                             id="prompt"
-                            placeholder="e.g., A photorealistic cat wearing a wizard hat"
+                            name="prompt"
+                            placeholder="e.g. A photorealistic cat wearing a wizard hat"
                             value={prompt}
                             onChange={(e) => setPrompt(e.target.value)}
                             className="h-24 resize-none"
@@ -158,7 +160,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </div>
 
                     <div className="space-y-2">
-                        <Label>Dimension</Label>
+                        <Label htmlFor="imageSize">Dimension</Label>
+                        <Input
+                            id="imageSize"
+                            name="imageSize"
+                            className='hidden'
+                        />
                         <Select
                             value={imageSize}
                             onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setImageSize(val)}
@@ -167,9 +174,9 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                 <SelectValue placeholder="Select size" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="256x256">256x256</SelectItem>
-                                <SelectItem value="512x512">512x512</SelectItem>
-                                <SelectItem value="1024x1024">1024x1024</SelectItem>
+                                <SelectItem value="256x256">256px x 256px</SelectItem>
+                                <SelectItem value="512x512">512px x 512px</SelectItem>
+                                <SelectItem value="1024x1024">1024px x 1024px</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -181,7 +188,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     >
                         {isGenerating ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating ...
                             </>
                         ) : (
                             <>
@@ -191,7 +198,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </Button>
 
                     <div className="space-y-2">
-                        <Label>Preview</Label>
+                        <Label htmlFor="preview">Preview</Label>
+                        <Input
+                            id="preview"
+                            name="preview"
+                            className='hidden'
+                        />
                         {generatedImages.length > 0 ? (
                             <div className="grid grid-cols-2 gap-2 p-1">
                                 {generatedImages.map((imgUrl, index) => (
@@ -232,7 +244,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     <Button onClick={handleSaveToLibrary} disabled={!selectedImage || isSaving}>
                         {isSaving ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving ...
                             </>
                         ) : (
                             <>

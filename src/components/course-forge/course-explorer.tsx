@@ -105,36 +105,34 @@ export function CourseExplorer() {
           Course Studio
         </h3>
       )}
-      {isPresent("scorm-generator") &&
-        (isVisible("scorm-generator") ? (
-          <Link href="/scorm-creator" title="SCORM Creator">
+      {isPresent("dashboard") &&
+        (isVisible("dashboard") ? (
+          <Link href={getDashboardPath()} title="Dashboard">
             <Button
-              variant={getVariant("/scorm-creator")}
+              variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
-              title="SCORM Creator"
+              title="Dashboard"
             >
-              <FileArchive className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">SCORM Creator</span>
-              )}
+              <LayoutDashboard className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">Dashboard</span>}
             </Button>
           </Link>
         ) : (
           <Button
-            variant={getVariant("/scorm-creator")}
+            variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
-            title="SCORM Creator (Coming soon)"
+            title="Dashboard (Coming soon)"
           >
-            <FileArchive className="h-5 w-5" />
+            <LayoutDashboard className="h-5 w-5" />
             {!isCollapsedDesktop && (
               <span className="ml-2 flex flex-col items-start">
-                <span>SCORM Creator</span>
+                <span>Dashboard</span>
                 <span className="text-[10px] italic text-muted-foreground">
                   Coming soon
                 </span>
@@ -148,7 +146,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/courses")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Courses"
             >
@@ -161,7 +159,7 @@ export function CourseExplorer() {
             variant={getVariant("/courses")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="Courses (Coming soon)"
@@ -177,51 +175,6 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("ai-course-generator") &&
-        (isVisible("ai-course-generator") ? (
-          <Link href="/generate-course-ai" title="AI Course Generator">
-            <Button
-              variant={getVariant("/generate-course-ai")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-              title="AI Course Generator"
-            >
-              <Wand2 className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">AI Course Generator</span>}
-            </Button>
-          </Link>
-        ) : (
-          <Button
-            variant={getVariant("/generate-course-ai")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
-            disabled
-            title="AI Course Generator (Coming soon)"
-          >
-            <Wand2 className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>AI Course Generator</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
-          </Button>
-        ))}
-      {/* <Link href="/generate-course-ai">
-        <Button
-          variant={getVariant("/generate-course-ai")}
-          size="sm"
-          className="w-full justify-start"
-        >
-          <Wand2 className="mr-2 h-4 w-4" />
-          AI Course Generator
-        </Button>
-      </Link> */}
       {
         isPresent("course-templates") && (
           // (isVisible("course-templates") ? (
@@ -229,7 +182,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/templates")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Course Templates"
             >
@@ -267,7 +220,7 @@ export function CourseExplorer() {
           <Button
             variant={getVariant("/lesson-templates")}
             size="sm"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             title="Lesson Templates"
           >
@@ -278,13 +231,85 @@ export function CourseExplorer() {
           </Button>
         </Link>
       )}
+      {isPresent("ai-course-generator") &&
+        (isVisible("ai-course-generator") ? (
+          <Link href="/generate-course-ai" title="AI Course Generator">
+            <Button
+              variant={getVariant("/generate-course-ai")}
+              size="sm"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+              title="AI Course Generator"
+            >
+              <Wand2 className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">AI Course Generator</span>}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/generate-course-ai")}
+            size="sm"
+            // className="w-full justify-center"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="AI Course Generator (Coming soon)"
+          >
+            <Wand2 className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>AI Course Generator</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
+      {isPresent("scorm-generator") &&
+        (isVisible("scorm-generator") ? (
+          <Link href="/scorm-creator" title="SCORM Converter">
+            <Button
+              variant={getVariant("/scorm-creator")}
+              size="sm"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+              title="SCORM Converter"
+            >
+              <FileArchive className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2">SCORM Converter</span>
+              )}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/scorm-creator")}
+            size="sm"
+            // className="w-full justify-center"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="SCORM Converter (Coming soon)"
+          >
+            <FileArchive className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>SCORM Converter</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Link href="/asset-library" title="Asset Library">
             <Button
               variant={getVariant("/asset-library")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Asset Library"
             >
@@ -319,10 +344,10 @@ export function CourseExplorer() {
     <>
       {!isFreeUser && !isCollapsedDesktop && (
         <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-          Administration
+          Settings
         </h3>
       )}
-      {isPresent("dashboard") &&
+      {/* {isPresent("dashboard") &&
         (isVisible("dashboard") ? (
           <Link href={getDashboardPath()} title="Dashboard">
             <Button
@@ -356,14 +381,14 @@ export function CourseExplorer() {
               </span>
             )}
           </Button>
-        ))}
+        ))} */}
       {isPresent("user-management") &&
         (isVisible("user-management") ? (
           <Link href="/user-management" title="User Management">
             <Button
               variant={getVariant("/user-management")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="User Management"
             >
@@ -378,7 +403,7 @@ export function CourseExplorer() {
             variant={getVariant("/user-management")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="User Management (Coming soon)"
@@ -400,7 +425,7 @@ export function CourseExplorer() {
             <Button
               variant={getVariant("/organization-details")}
               size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
                 }`}
               title="Organization Details"
             >
@@ -415,7 +440,7 @@ export function CourseExplorer() {
             variant={getVariant("/organization-details")}
             size="sm"
             // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
             title="Organization Details (Coming soon)"
@@ -431,7 +456,7 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("billing") &&
+      {/* {isPresent("billing") &&
         (isVisible("billing") ? (
           <Link href="/subscriptions" title="Billing">
             <Button
@@ -500,12 +525,12 @@ export function CourseExplorer() {
               </span>
             )}
           </Button>
-        ))}
+        ))} */}
     </>
   );
 
   const getDashboardPath = () => {
-    // For free workspaces, always point Dashboard to SCORM Creator
+    // For free workspaces, always point Dashboard to SCORM Converter
     if (isFreeUser) {
       return "/scorm-creator";
     }
@@ -516,6 +541,10 @@ export function CourseExplorer() {
         return "/tenant-admin";
       case "SUPER_ADMIN":
         return "/super-admin";
+      case "BILLING_ADMIN":
+        return "/tenant-admin";
+      case "CO_ADMIN":
+        return "/tenant-admin";
       default:
         return "/";
     }
@@ -532,7 +561,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/super-admin")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     Dashboard
@@ -542,7 +571,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/super-admin")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -560,7 +589,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/client-management")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <Users className="mr-2 h-4 w-4" />
                     Client Management
@@ -570,7 +599,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/client-management")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -588,7 +617,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/approvals")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <CheckSquare className="mr-2 h-4 w-4" />
                     Approvals
@@ -598,7 +627,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/approvals")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <CheckSquare className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -616,7 +645,7 @@ export function CourseExplorer() {
                   <Button
                     variant={getVariant("/admin/user-management")}
                     size="sm"
-                    className="w-full justify-start"
+                    className="w-full justify-start rounded-none"
                   >
                     <Users className="mr-2 h-4 w-4" />
                     User Management
@@ -626,7 +655,7 @@ export function CourseExplorer() {
                 <Button
                   variant={getVariant("/admin/user-management")}
                   size="sm"
-                  className="w-full justify-start"
+                  className="w-full justify-start rounded-none"
                   disabled
                 >
                   <Users className="mr-2 h-4 w-4 self-start mt-0.5" />
@@ -641,17 +670,19 @@ export function CourseExplorer() {
           </>
         );
       case "TENANT":
+      case "BILLING_ADMIN":
+      case "CO_ADMIN":
         return (
           <>
-            {renderTenantAdminNav()}
-            {!isFreeUser && <Separator className="my-2" />}
             {renderAuthorNav()}
+            {!isFreeUser && <Separator className="my-2" />}
+            {renderTenantAdminNav()}
           </>
         );
       case "AUTHOR":
         return (
           <>
-            {isPresent("dashboard") && (
+            {/* {isPresent("dashboard") && (
               <Link href={getDashboardPath()}>
                 <Button
                   variant={
@@ -669,7 +700,7 @@ export function CourseExplorer() {
                   )}
                 </Button>
               </Link>
-            )}
+            )} */}
             {renderAuthorNav()}
           </>
         );
@@ -680,11 +711,6 @@ export function CourseExplorer() {
 
   return (
     <div className="flex h-full flex-col py-2">
-      {!isCollapsedDesktop && (
-        <div className="px-3 py-3 flex items-center justify-between p-2">
-          <h2 className="text-lg font-semibold">Workspace</h2>
-        </div>
-      )}
       {isMenuLoading && (
         <div className="p-2 space-y-2">
           <Skeleton className="h-8 w-3/4 mb-2" />

@@ -50,7 +50,7 @@ const phoneSchema = z
   .max(25, { message: "Phone number is too long." })
   .regex(phoneRegex, {
     message:
-      "Invalid phone number format. Please include country code (e.g., +1 555-123-4567) or a local number.",
+      "Invalid phone number format. Please include country code (e.g. +1 555-123-4567) or a local number.",
   })
   .or(z.literal(""));
 
@@ -296,7 +296,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                         <Input
                           {...field}
                           id="client-name"
-                          placeholder="e.g., Acme Corporation"
+                          placeholder="e.g. Acme Corporation"
                         />
                       </FormControl>
                       <FormMessage className="errorMsg" />
@@ -547,7 +547,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                   {(createClient.isPending || updateClient.isPending) ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {mode === "add" ? "Creating..." : "Saving..."}
+                      {mode === "add" ? "Creating ..." : "Saving ..."}
                     </>
                   ) : (
                     mode === "add" ? "Create Client" : "Save Changes"

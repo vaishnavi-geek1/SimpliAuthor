@@ -136,12 +136,12 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             </Button>
                         )}
                         {(type === 'image' || type === 'video') && (
-                            <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+                            <div className="flex items-center gap-1 rounded-md p-1">
                                 <Button
                                     variant={view === 'grid' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('grid')}
-                                    className="h-8 px-3"
+                                    className="h-10 px-3"
                                 >
                                     <LayoutGrid className="h-4 w-4" />
                                 </Button>
@@ -149,7 +149,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     variant={view === 'table' ? 'secondary' : 'outline'}
                                     size="sm"
                                     onClick={() => setView('table')}
-                                    className="h-8 px-3"
+                                    className="h-10 px-3"
                                 >
                                     <List className="h-4 w-4" />
                                 </Button>
@@ -160,7 +160,9 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                 <div className="flex items-center gap-2 pt-4">
                     <div className="w-full max-w-xs relative">
                         <Input
-                            placeholder="Search by name..."
+                            id="search-assets"
+                            name="search"
+                            placeholder="Search by name ..."
                             className="pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -191,7 +193,9 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                     </Select>
                     <div className="w-full max-w-xs relative">
                         <Input
-                            placeholder="Filter by tag..."
+                            id="tag-filter"
+                            name="tag-filter"
+                            placeholder="Filter by tag ..."
                             className="pl-8"
                             value={tagFilter}
                             onChange={(e) => setTagFilter(e.target.value)}

@@ -1,0 +1,372 @@
+"use client";
+
+import { useEffect } from "react";
+import { Block } from "@/types/course";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Trash2, PlusCircle } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { SortableItem } from "@/components/ui/sortable-item";
+import { useToast } from "@/hooks/use-toast";
+
+export default function AccordionEditor({
+  block,
+  onBlockUpdate,
+}: {
+  block: Block;
+  onBlockUpdate: (updatedBlock: Block) => void;
+}) {
+  const { toast } = useToast();
+
+  const iconStyle = block.content?.iconStyle || "arrow-up-down";
+  const iconPosition = block.content?.iconPosition || "left";
+  const items =
+    Array.isArray(block.content?.items) && block.content.items.length > 0
+      ? block.content.items
+      : Array.from({ length: 3 }).map((_, idx) => ({
+        id: `item-${Math.random().toString(36).substr(2, 9)}-${idx}`,
+        title: `Accordion Item ${idx + 1}`,
+        description: `Description for ${idx + 1}`,
+      }));
+
+  // Ensure we start with 3 default items when an accordion is first created
+  useEffect(() => {
+    if (!Array.isArray(block.content?.items) || block.content.items.length === 0) {
+      onBlockUpdate({
+        ...block,
+        content: {
+          ...block.content,
+          iconStyle,
+          iconPosition,
+          items,
+        },
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [block.id]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = items.findIndex((item: any) => item.id === active.id);
+      const newIndex = items.findIndex((item: any) => item.id === over.id);
+      const newItems = arrayMove(items, oldIndex, newIndex);
+
+      onBlockUpdate({
+        ...block,
+        content: {
+          ...block.content,
+          iconStyle,
+          iconPosition,
+          items: newItems,
+        },
+      });
+    }
+  };
+
+  const handleAddItem = () => {
+    if (items.length >= 10) {
+      toast({
+        variant: "destructive",
+        title: "Maximum items reached",
+        description: "You can add up to 10 accordion items.",
+      });
+      return;
+    }
+
+    const newItem = {
+      id: `item-${Math.random().toString(36).substr(2, 9)}`,
+      title: `Accordion Item ${items.length + 1}`,
+      description: `Description for ${items.length + 1}`,
+    };
+    onBlockUpdate({
+      ...block,
+      content: {
+        ...block.content,
+        iconStyle,
+        iconPosition,
+        items: [...items, newItem],
+      },
+    });
+  };
+
+  const handleUpdateItem = (
+    index: number,
+    field: "title" | "description",
+    value: string
+  ) => {
+    const updatedItems = [...items];
+    updatedItems[index] = { ...updatedItems[index], [field]: value };
+    onBlockUpdate({
+      ...block,
+      content: {
+        ...block.content,
+        iconStyle,
+        iconPosition,
+        items: updatedItems,
+      },
+    });
+  };
+
+  const handleDeleteItem = (index: number) => {
+    if (items.length <= 1) {
+      toast({
+        variant: "destructive",
+        title: "At least one item required",
+        description: "Accordion must have at least one item.",
+      });
+      return;
+    }
+
+    const updatedItems = items.filter((_: any, i: number) => i !== index);
+    onBlockUpdate({
+      ...block,
+      content: {
+        ...block.content,
+        iconStyle,
+        iconPosition,
+        items: updatedItems,
+      },
+    });
+  };
+
+  const handleIconStyleChange = (value: string) => {
+    onBlockUpdate({
+      ...block,
+      content: {
+        ...block.content,
+        iconStyle: value,
+        iconPosition,
+        items,
+      },
+    });
+  };
+
+  const handleIconPositionChange = (value: string) => {
+    onBlockUpdate({
+      ...block,
+      content: {
+        ...block.content,
+        iconStyle,
+        iconPosition: value,
+        items,
+      },
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <Label htmlFor="accordion" className="text-sm font-medium uppercase text-muted-foreground">
+        Accordion
+      </Label>
+      <Input
+        id="accordion"
+        name="accordion"
+        className='hidden'
+      />
+
+      {/* Icon Settings */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="icon-style" className="text-sm">
+            Icon Style
+          </Label>
+          <Select value={iconStyle} onValueChange={handleIconStyleChange}>
+            <SelectTrigger id="icon-style">
+              <SelectValue placeholder="Select icon style" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="arrow-up-down">Arrow Up / Down</SelectItem>
+              <SelectItem value="plus-minus">Plus / Minus</SelectItem>
+              {/* <SelectItem value="chevron">Chevron</SelectItem> */}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="icon-position" className="text-sm">
+            Icon Position
+          </Label>
+          <Select value={iconPosition} onValueChange={handleIconPositionChange}>
+            <SelectTrigger id="icon-position">
+              <SelectValue placeholder="Select position" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="left">Left</SelectItem>
+              <SelectItem value="right">Right</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Add Item Button */}
+
+
+      {/* Accordion Items */}
+      {items.length === 0 && (
+        <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
+          No items yet. Click &quot;Add Item&quot; to create one.
+        </div>
+      )}
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={items.map((i: any) => i.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className="space-y-2">
+            {items.map((item: any, index: number) => {
+              const titleEmpty = !String(item?.title ?? "").trim();
+              const descEmpty = !String(item?.description ?? "").trim();
+
+              return (
+                <SortableItem key={item.id || index} id={item.id}>
+                  <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold text-sm">
+                          Item {index + 1}
+                        </h3>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDeleteItem(index)}
+                        disabled={items.length <= 1}
+                        className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <Label htmlFor={`title-${index}`} className="text-sm">
+                          Title
+                        </Label>
+                        <span className="text-xs text-muted-foreground">
+                          {(item.title || "").length}/100
+                        </span>
+                      </div>
+                      <Input
+                        id={`title-${index}`}
+                        placeholder="Item title"
+                        value={item.title || ""}
+                        onChange={(e) =>
+                          handleUpdateItem(index, "title", e.target.value)
+                        }
+                        className={
+                          titleEmpty
+                            ? "border-destructive focus-visible:ring-destructive/30"
+                            : ""
+                        }
+                        maxLength={100}
+                      />
+                      {titleEmpty && (
+                        <p className="text-xs text-destructive">
+                          Title is required.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label
+                        htmlFor={`description-${index}`}
+                        className="text-sm"
+                      >
+                        Description
+                      </Label>
+                      <TinyMCEEditor
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={item.description || ""}
+                        onEditorChange={(content) =>
+                          handleUpdateItem(index, "description", content)
+                        }
+                        init={{
+                          license_key: "gpl",
+                          height: 200,
+                          max_height: 300,
+                          menubar: false,
+                          statusbar: false,
+                          branding: false,
+                          plugins: ["autolink", "lists"],
+                          toolbar: "bold italic underline | bullist numlist",
+                          placeholder: "Item description",
+                          content_style:
+                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                        }}
+                      />
+                      {descEmpty && (
+                        <p className="text-xs text-destructive">
+                          Description is required.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </SortableItem>
+              );
+            })}
+          </div>
+        </SortableContext>
+      </DndContext>
+      <div className="flex items-center gap-4">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleAddItem}
+          disabled={items.length >= 10}
+          className="h-8"
+        >
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Item
+        </Button>
+        {items.length >= 10 && (
+          <span className="text-xs text-muted-foreground">
+            Maximum 10 items allowed.
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

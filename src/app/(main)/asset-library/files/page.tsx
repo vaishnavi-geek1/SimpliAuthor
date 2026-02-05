@@ -94,7 +94,7 @@ export default function FilesPage() {
     // which fetches all file types from the API, then client-side filters exclude images and MP4 videos
     const infinite = useFilesInfinite(
         10, // page size
-        undefined, // contentType is undefined to fetch all file types when "All Types" is selected
+        'files',
         apiFilters
     );
     const deleteFileMutation = useDeleteFile();
@@ -249,7 +249,7 @@ export default function FilesPage() {
                     disabled={downloadFileMutation.isPending}
                 >
                     <Download className="mr-2 h-4 w-4" />
-                    {downloadFileMutation.isPending ? 'Downloading...' : 'Download'}
+                    {downloadFileMutation.isPending ? 'Downloading ...' : 'Download'}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     className="text-destructive focus:text-destructive focus:bg-destructive/10"
@@ -279,11 +279,11 @@ export default function FilesPage() {
     }
 
     return (
-        <div className="container-fluid mx-auto p-4 md:p-6 lg:p-8 flex flex-col h-full">
+        <div className="container-fluid  mx-auto p-4  flex flex-col h-full">
             {/* Content */}
             <div className="flex-1 overflow-auto">
-                <div className="border rounded-lg">
-                    <div className="px-4 md:px-6 pt-6">
+                <div className="border bg-white rounded-lg">
+                    <div className="px-6 pt-4">
                         {/* Header and Upload Button */}
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                             <div>
@@ -300,7 +300,9 @@ export default function FilesPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
                             <div className="w-full relative">
                                 <Input
-                                    placeholder="Search by name..."
+                                    id="search-files"
+                                    name="search"
+                                    placeholder="Search by name ..."
                                     className="pl-8"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -309,7 +311,7 @@ export default function FilesPage() {
                             </div>
                             <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading..." : "All File Types"} />
+                                    <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All File Types"} />
                                 </SelectTrigger>
                                 <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                     <SelectItem value="all">All File Types</SelectItem>
@@ -320,7 +322,7 @@ export default function FilesPage() {
                             </Select>
                             <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
                                 <SelectTrigger className="w-full">
-                                    <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading..." : "All Uploaders"} />
+                                    <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                 </SelectTrigger>
                                 <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
                                     <SelectItem value="all">All Uploaders</SelectItem>
@@ -331,7 +333,9 @@ export default function FilesPage() {
                             </Select>
                             <div className="w-full relative">
                                 <Input
-                                    placeholder="Filter by tag..."
+                                    id="tag-filter"
+                                    name="tag-filter"
+                                    placeholder="Filter by tag ..."
                                     className="pl-8"
                                     value={tagFilter}
                                     onChange={(e) => setTagFilter(e.target.value)}
@@ -394,7 +398,7 @@ export default function FilesPage() {
                                             onClick={() => infinite.fetchNextPage()}
                                             disabled={infinite.isFetchingNextPage}
                                         >
-                                            {infinite.isFetchingNextPage ? "Loading more..." : "Load more"}
+                                            {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
                                         </Button>
                                     </div>
                                 )}
@@ -445,7 +449,7 @@ export default function FilesPage() {
                             onClick={handleDeleteAsset}
                             disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
                         >
-                            {deleteFileMutation.isPending ? 'Deleting...' : 'Delete Forever'}
+                            {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

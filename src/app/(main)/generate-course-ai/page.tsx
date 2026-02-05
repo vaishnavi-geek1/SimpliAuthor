@@ -382,7 +382,7 @@ export default function GenerateCourseAiPage() {
 
     const handleAddGeneratedTextAsSource = () => {
         if (!generatedText) return;
-        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)}...` };
+        const newSource: ContentSource = { type: 'text', data: generatedText, name: `AI-Generated: ${aiPrompt.substring(0, 20)} ...` };
         setContentSources(prev => [...prev, newSource]);
         setGeneratedText('');
         setAiPrompt('');
@@ -610,7 +610,7 @@ export default function GenerateCourseAiPage() {
         setGeneratedCourseId(null);
 
         try {
-            toast({ title: 'Generating Full Course...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
+            toast({ title: 'Generating Full Course ...', description: 'The AI is creating your course based on the outline. This may take a few moments.' });
 
             // Extract text and URLs from contentSources
             const textSources = contentSources.filter((s): s is { type: 'text', data: string, name: string } => s.type === 'text');
@@ -649,7 +649,7 @@ export default function GenerateCourseAiPage() {
                 setGeneratedCourseId(courseId);
             }
 
-            toast({ title: 'Assembling Your Course...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
+            toast({ title: 'Assembling Your Course ...', description: `${response?.data?.message || 'Finalizing the course structure.'}` });
             nextStep();
 
         } catch (error) {
@@ -783,7 +783,7 @@ export default function GenerateCourseAiPage() {
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <Label className="text-base font-medium">Upload documents</Label>
+                                            <Label htmlFor="file-upload" className="text-base font-medium">Upload documents</Label>
                                             <Popover open={isInfoOpen} onOpenChange={setIsInfoOpen}>
                                                 <PopoverTrigger asChild>
                                                     <button
@@ -833,8 +833,8 @@ export default function GenerateCourseAiPage() {
 
                                     <div
                                         className={cn(
-                                            "flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-colors",
-                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:bg-muted/50"
+                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02]",
+                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
                                         )}
                                         onClick={() => fileInputRef.current?.click()}
                                         onDragOver={handleDragOver}
@@ -842,7 +842,7 @@ export default function GenerateCourseAiPage() {
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
                                     >
-                                        <UploadCloud className={cn("h-10 w-10 transition-colors", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
+                                        <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                                         <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
                                         <input
@@ -872,7 +872,7 @@ export default function GenerateCourseAiPage() {
                                     <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
                                 </div>
 
-                                <Tabs defaultValue="paste" className="w-full">
+                                <Tabs defaultValue="paste" className="w-full min-h-[250px]">
                                     <TabsList className="grid w-full grid-cols-2">
                                         <TabsTrigger value="paste">Paste Text</TabsTrigger>
                                         <TabsTrigger value="generate">Generate with AI</TabsTrigger>
@@ -905,8 +905,8 @@ export default function GenerateCourseAiPage() {
                                                 id="ai-prompt-input"
                                                 value={aiPrompt}
                                                 onChange={(e) => setAiPrompt(e.target.value)}
-                                                placeholder="e.g., 'Write a short introduction to quantum physics'"
-                                                rows={3}
+                                                placeholder="e.g. 'Write a short introduction to quantum physics'"
+                                                rows={5}
                                             />
                                             <div className="flex justify-end">
                                                 <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
@@ -916,9 +916,10 @@ export default function GenerateCourseAiPage() {
                                             </div>
                                             {generatedText && (
                                                 <div className="space-y-2 pt-4">
-                                                    <Label>Generated Text</Label>
+                                                    <Label htmlFor="generated-text">Generated Text</Label>
                                                     <div className="border rounded-md">
                                                         <TinyMCEEditor
+                                                            id='generated-text'
                                                             tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                             value={generatedText}
                                                             disabled={true}
@@ -1033,7 +1034,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseTitle(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, title: "" }));
                                     }}
-                                    placeholder="e.g., Introduction to Project Management"
+                                    placeholder="e.g. Introduction to Project Management"
                                     className={errors.title ? "border-destructive" : ""}
                                 />
                                 {errors.title && <p className="text-xs text-destructive">{errors.title}</p>}
@@ -1047,7 +1048,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseDescription(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, description: "" }));
                                     }}
-                                    placeholder="e.g., A comprehensive guide for beginners to learn the fundamentals of project management."
+                                    placeholder="e.g. A comprehensive guide for beginners to learn the fundamentals of project management."
                                     rows={3}
                                     className={errors.description ? "border-destructive" : ""}
                                 />
@@ -1062,7 +1063,7 @@ export default function GenerateCourseAiPage() {
                                         setCourseAudience(e.target.value);
                                         if (e.target.value.trim()) setErrors(prev => ({ ...prev, audience: "" }));
                                     }}
-                                    placeholder="e.g., Beginners with no prior experience, senior marketing managers"
+                                    placeholder="e.g. Beginners with no prior experience, senior marketing managers"
                                     rows={2}
                                     className={errors.audience ? "border-destructive" : ""}
                                 />
@@ -1072,6 +1073,7 @@ export default function GenerateCourseAiPage() {
                                 <Label htmlFor="course-goal" className='text-label'>Course Goal <span className="text-destructive">*</span></Label>
                                 <div className={errors.goal ? "border rounded-md border-destructive" : ""}>
                                     <TinyMCEEditor
+                                        id="course-goal"
                                         tinymceScriptSrc="/tinymce/tinymce.min.js"
                                         value={courseGoal}
                                         onEditorChange={(content) => {
@@ -1097,6 +1099,11 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-language" className='text-label'>Course Language</Label>
+                                <Input
+                                    id="course-language"
+                                    name="course-language"
+                                    className='hidden'
+                                />
                                 <Select value={courseLanguage} onValueChange={setCourseLanguage}>
                                     <SelectTrigger id="course-language">
                                         <SelectValue placeholder="Select course language" />
@@ -1114,6 +1121,11 @@ export default function GenerateCourseAiPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="course-type" className='text-label'>Course Type</Label>
+                                <Input
+                                    id="course-type"
+                                    name="course-type"
+                                    className='hidden'
+                                />
                                 <Select value={courseType} onValueChange={setCourseType}>
                                     <SelectTrigger id="course-type">
                                         <SelectValue placeholder="Select a type (optional)" />
@@ -1135,12 +1147,17 @@ export default function GenerateCourseAiPage() {
                                         id="custom-course-type"
                                         value={customCourseType}
                                         onChange={(e) => setCustomCourseType(e.target.value)}
-                                        placeholder="e.g., Software Engineering Fundamentals"
+                                        placeholder="e.g. Software Engineering Fundamentals"
                                     />
                                 </div>
                             )}
                             <div className="space-y-2">
                                 <Label htmlFor="course-tone" className='text-label'>Tone &amp; Style Preference</Label>
+                                <Input
+                                    id="course-tone"
+                                    name="course-tone"
+                                    className='hidden'
+                                />
                                 <Select value={courseTone} onValueChange={setCourseTone}>
                                     <SelectTrigger id="course-tone">
                                         <SelectValue placeholder="Select a tone (optional)" />
@@ -1195,7 +1212,7 @@ export default function GenerateCourseAiPage() {
                                                 e.preventDefault();
                                             }
                                         }}
-                                        placeholder="e.g., 5"
+                                        placeholder="e.g. 5"
                                         className={errors.numberOfLessons ? "border-destructive" : ""}
                                     />
                                     {errors.numberOfLessons && <p className="text-xs text-destructive">{errors.numberOfLessons}</p>}
@@ -1230,7 +1247,7 @@ export default function GenerateCourseAiPage() {
                                                 e.preventDefault();
                                             }
                                         }}
-                                        placeholder="e.g., 3"
+                                        placeholder="e.g. 3"
                                         className={errors.numberOfQuestions ? "border-destructive" : ""}
                                     />
                                     {errors.numberOfQuestions && <p className="text-xs text-destructive">{errors.numberOfQuestions}</p>}
@@ -1244,7 +1261,7 @@ export default function GenerateCourseAiPage() {
                         </Button>
                         <Button variant={"secondary"} onClick={handleGenerateOutline} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
-                            {isGenerating ? 'Generating Outline...' : 'Next: Generate Outline'}
+                            {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>
                     </div>
                 </div>
@@ -1291,6 +1308,7 @@ export default function GenerateCourseAiPage() {
                                         <Label htmlFor="outline-goal" className='text-label'>Goals <span className="text-destructive">*</span></Label>
                                         <div className={errors.outlineGoal ? "border rounded-md border-destructive" : ""}>
                                             <TinyMCEEditor
+                                                id="outline-goal"
                                                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                 value={courseGoal}
                                                 onEditorChange={(content) => {
@@ -1339,7 +1357,7 @@ export default function GenerateCourseAiPage() {
                             ) : (
                                 <div className="text-center p-8 text-muted-foreground">
                                     <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
-                                    <p>Generating outline...</p>
+                                    <p>Generating outline ...</p>
                                 </div>
                             )}
                         </CardContent>
@@ -1355,7 +1373,7 @@ export default function GenerateCourseAiPage() {
                             disabled={isGenerating || !generatedOutline}
                         >
                             {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
-                            {isGenerating ? 'Generating Course...' : 'Generate Full Course'}
+                            {isGenerating ? 'Generating Course ...' : 'Generate Full Course'}
                         </Button>
                     </div>
                 </div>

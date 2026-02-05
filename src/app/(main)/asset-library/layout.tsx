@@ -54,8 +54,8 @@ export default function AssetLibraryLayout({ children }: { children: ReactNode }
                       className={cn(
                         'flex items-center gap-3 px-3 py-2.5 rounded-md text-md font-medium transition-colors',
                         isActive
-                          ? 'bg-secondary text-card shadow-sm hover:bg-secondary/80'
-                          : 'text-card-foreground hover:text-card hover:bg-secondary/80'
+                          ? 'bg-secondary text-card shadow-sm hover:bg-primary/80'
+                          : 'text-card-foreground hover:text-card hover:bg-primary/80'
                       )}
                     >
                       <Icon className="h-5 w-5" />

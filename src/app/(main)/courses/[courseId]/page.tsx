@@ -136,7 +136,8 @@ import ImageLibrary from "../_components/ImageLibrary";
 import { AnyARecord } from "dns";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
-const MAX_TITLE_LENGTH = 255;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 type PopulatedModule = Module & { lessons: Lesson[] };
 
@@ -265,7 +266,6 @@ function SortableLessonItem({
             >
               <Save className="mr-2 h-4 w-4" /> Save as Template
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive focus:text-destructive focus:bg-destructive/10"
               onClick={() =>
@@ -278,6 +278,7 @@ function SortableLessonItem({
             >
               <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
+
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -579,6 +580,15 @@ export default function CourseDetailPage() {
       return;
     }
 
+    if (newItemDescription.length > MAX_DESC_LENGTH) {
+      toast({
+        variant: "destructive",
+        title: "Description is too long",
+        description: `Description cannot exceed ${MAX_DESC_LENGTH} characters.`,
+      });
+      return;
+    }
+
     try {
       switch (sheetState.type) {
         case "add-module":
@@ -678,7 +688,7 @@ export default function CourseDetailPage() {
                   uploadedFiles.map(readFileAsDataURL)
                 );
                 toast({
-                  title: "Generating Lesson...",
+                  title: "Generating Lesson ...",
                   description:
                     "The AI is creating your lesson. This may take a moment.",
                 });
@@ -967,10 +977,19 @@ export default function CourseDetailPage() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap flex-row items-start justify-between gap-4">
               <div className="flex flex-wrap lg:flex-nowrap xl:flex-nowrap items-start gap-4">
-                {(apiCourse as any)?.profileImage && (
+                {(apiCourse as any)?.profileImage ? (
                   <div className="relative h-24 w-24 flex-shrink-0">
                     <Image
                       src={`${API_BASE_URL}${(apiCourse as any)?.profileImage}`}
+                      alt={(apiCourse as any)?.title}
+                      fill
+                      className="rounded-md object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative h-24 w-24 flex-shrink-0">
+                    <Image
+                      src="/courseImage.jpg"
                       alt={(apiCourse as any)?.title}
                       fill
                       className="rounded-md object-cover"
@@ -1142,7 +1161,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteLesson}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1169,7 +1188,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteModule}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting..." : "Delete Forever"}
+              {isDeleting ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1217,12 +1236,12 @@ export default function CourseDetailPage() {
                 <Label htmlFor="item-description">
                   <span className="required">Description</span>
                   <span
-                    className={`float-right text-sm ${newItemDescription.length > 2000
+                    className={`float-right text-sm ${newItemDescription.length > MAX_DESC_LENGTH
                       ? "text-destructive"
                       : "text-muted-foreground"
                       }`}
                   >
-                    {newItemDescription.length} / 2000
+                    {newItemDescription.length} / {MAX_DESC_LENGTH}
                   </span>
                 </Label>
                 <Textarea
@@ -1230,14 +1249,18 @@ export default function CourseDetailPage() {
                   value={newItemDescription}
                   onChange={(e) => setNewItemDescription(e.target.value)}
                   placeholder="A brief summary of your course."
-                  rows={3}
-                  maxLength={2000}
+                  rows={10}
+                  maxLength={MAX_DESC_LENGTH}
                 />
               </div>
             )}
             {sheetState.type === "edit-course" && (
               <div className="space-y-4">
-                <Label>Course Image</Label>
+                <Label htmlFor="course-image">Course Image</Label>
+                <Input
+                  id="course-image"
+                  className="hidden"
+                />
                 <div className="flex gap-4">
                   <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                     {newItemProfileImage ? (
@@ -1253,7 +1276,15 @@ export default function CourseDetailPage() {
                         className="object-cover"
                       />
                     ) : (
-                      <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                      <div className="flex items-center justify-center h-full">
+                        <Image
+                          src="/courseImage.jpg"
+                          alt="Placeholder image"
+                          width={96}
+                          height={96}
+                          className="object-cover w-full h-full"
+                        />
+                      </div>
                     )}
                   </div>
                   <Tabs
@@ -1285,11 +1316,16 @@ export default function CourseDetailPage() {
                         <Input
                           value={aiImagePrompt}
                           onChange={(e) => setAiImagePrompt(e.target.value)}
-                          placeholder="e.g., a simple logo for a marketing course"
+                          placeholder="e.g. a simple logo for a marketing course"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Dimension</Label>
+                        <Label htmlFor="imageSize">Dimension</Label>
+                        <Input
+                          id="imageSize"
+                          name="imageSize"
+                          className='hidden'
+                        />
                         <Select
                           value={aiImageSize}
                           onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}
@@ -1298,9 +1334,9 @@ export default function CourseDetailPage() {
                             <SelectValue placeholder="Select size" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="256x256">256x256</SelectItem>
-                            <SelectItem value="512x512">512x512</SelectItem>
-                            <SelectItem value="1024x1024">1024x1024</SelectItem>
+                            <SelectItem value="256x256">256 x 256 px</SelectItem>
+                            <SelectItem value="512x512">512 x 512 px</SelectItem>
+                            <SelectItem value="1024x1024">1024 x 1024 px</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1312,7 +1348,7 @@ export default function CourseDetailPage() {
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
                         {isGenerating
-                          ? "Generating..."
+                          ? "Generating ..."
                           : generatedImages?.length > 0
                             ? "Regenerate with AI"
                             : "Generate with AI"}
@@ -1370,8 +1406,9 @@ export default function CourseDetailPage() {
                   onValueChange={(value: LessonCreationMode) =>
                     setLessonMode(value as LessonCreationMode)
                   }
+                  id="lessonMode"
                 >
-                  <Label className="font-medium">
+                  <Label htmlFor="lessonMode" className="font-medium">
                     How would you like to create this lesson?
                   </Label>
                   <div className="flex items-center space-x-2 pt-2">
@@ -1410,7 +1447,7 @@ export default function CourseDetailPage() {
                       id="lesson-title"
                       value={newItemTitle}
                       onChange={(e) => setNewItemTitle(e.target.value)}
-                      placeholder="e.g., Understanding Your Audience"
+                      placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
                     />
                   </div>
@@ -1459,7 +1496,8 @@ export default function CourseDetailPage() {
 
                 {lessonMode === "generate" && (
                   <div className="space-y-4">
-                    <Label>Upload Documents</Label>
+                    <Label htmlFor="file-upload">Upload Documents</Label>
+
                     <div
                       className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50"
                       onClick={() => fileInputRef.current?.click()}
@@ -1512,9 +1550,9 @@ export default function CourseDetailPage() {
                 variant={"secondary"}
               >
                 {isGenerating
-                  ? "Generating..."
+                  ? "Generating ..."
                   : isSubmitting
-                    ? "Saving..."
+                    ? "Saving ..."
                     : sheetState.type?.startsWith("add")
                       ? sheetState.type === "add-lesson"
                         ? "Add Lesson"

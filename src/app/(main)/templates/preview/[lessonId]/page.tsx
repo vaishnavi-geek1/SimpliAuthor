@@ -141,6 +141,9 @@ export default function PreviewPage() {
                                     options: q.options || [],
                                     answer: q.correctAnswer ?? q.answer ?? '',
                                     quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                    targetItems: q.targetItems || [],
+                                    draggableItems: q.draggableItems || [],
+                                    answerMappings: q.answerMappings || [],
                                 }));
                             } else if (parsed && typeof parsed === 'object') {
                                 questions = [{
@@ -149,10 +152,23 @@ export default function PreviewPage() {
                                     question: parsed.question || '',
                                     options: parsed.options || [],
                                     answer: parsed.correctAnswer || parsed.answer || '',
+                                    targetItems: parsed.targetItems || [],
+                                    draggableItems: parsed.draggableItems || [],
+                                    answerMappings: parsed.answerMappings || [],
                                 }];
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
+                        case 'FLASH_CARDS':
+                            return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                        case 'FLASHCARD':
+                            return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                        case 'ACCORDION':
+                            return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
+                        case 'TAB':
+                            return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
+                        case 'TABS':
+                            return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
                     }
@@ -306,7 +322,7 @@ export default function PreviewPage() {
     const handleDownloadScorm = async () => {
         if (!lessonInfo) return;
         try {
-            toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
+            toast({ title: "Generating SCORM Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("SCORM export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
@@ -316,7 +332,7 @@ export default function PreviewPage() {
     const handleDownloadXapi = async () => {
         if (!lessonInfo) return;
         try {
-            toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
+            toast({ title: "Generating xAPI Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });

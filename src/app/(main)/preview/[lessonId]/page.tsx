@@ -141,6 +141,9 @@ export default function PreviewPage() {
                                     options: q.options || [],
                                     answer: q.correctAnswer ?? q.answer ?? '',
                                     quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                    targetItems: q.targetItems || [],
+                                    draggableItems: q.draggableItems || [],
+                                    answerMappings: q.answerMappings || [],
                                 }));
                             } else if (parsed && typeof parsed === 'object') {
                                 questions = [{
@@ -149,9 +152,24 @@ export default function PreviewPage() {
                                     question: parsed.question || '',
                                     options: parsed.options || [],
                                     answer: parsed.correctAnswer || parsed.answer || '',
+                                    targetItems: parsed.targetItems || [],
+                                    draggableItems: parsed.draggableItems || [],
+                                    answerMappings: parsed.answerMappings || [],
                                 }];
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
+                        }
+                        case 'FLASH_CARDS': {
+                            const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                            return { id: b.id, type: 'flashcard', content: { cards } } as Block;
+                        }
+                        case 'ACCORDION': {
+                            const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                            return { id: b.id, type: 'accordion', content: { items } } as Block;
+                        }
+                        case 'TAB': {
+                            const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                            return { id: b.id, type: 'tabs', content: { tabs } } as Block;
                         }
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
@@ -308,7 +326,7 @@ export default function PreviewPage() {
     const handleDownloadScorm = async () => {
         if (!lessonInfo) return;
         try {
-            toast({ title: "Generating SCORM Package...", description: "This may take a moment." });
+            toast({ title: "Generating SCORM Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("SCORM export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate SCORM package." });
@@ -318,7 +336,7 @@ export default function PreviewPage() {
     const handleDownloadXapi = async () => {
         if (!lessonInfo) return;
         try {
-            toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
+            toast({ title: "Generating xAPI Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
@@ -369,7 +387,7 @@ export default function PreviewPage() {
                             Back to Editor
                         </Link>
                     </Button>
-                    <TooltipProvider>
+                    {/* <TooltipProvider>
                         <div className="flex items-center gap-2">
                             <Tooltip >
                                 <TooltipTrigger asChild>
@@ -405,7 +423,7 @@ export default function PreviewPage() {
                                 <TooltipContent side="bottom">Coming soon</TooltipContent>
                             </Tooltip>
                         </div>
-                    </TooltipProvider>
+                    </TooltipProvider> */}
                 </div>
             </header>
             <main className="p-4 sm:p-6 md:p-8">

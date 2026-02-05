@@ -13,15 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
-  TooltipProvider,
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import {
-  UploadCloud,
   Sparkles,
-  ImageIcon,
   Loader2,
   Library,
   CheckCircle2,
@@ -44,11 +36,10 @@ import {
 } from "@/components/ui/select";
 
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 
-const MAX_TITLE_LENGTH = 255;
-const MAX_DESC_LENGTH = 2000;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESC_LENGTH = 1000;
 
 const createCourseSchema = z.object({
   title: z
@@ -174,11 +165,6 @@ export default function CreateCourses({
         size: aiImageSize,
       });
       setGeneratedImages(urls);
-      // Select the first one by default
-      if (urls.length > 0) {
-        setSelectedAiImage(urls[0]);
-        setNewCourseProfileImage(urls[0]); // Show in preview
-      }
     } catch (error) {
       let errorMessage = 'Failed to generate images. Please try again.';
 
@@ -350,7 +336,7 @@ export default function CreateCourses({
             <Input
               id="course-title"
               {...register("title")}
-              placeholder="e.g., Introduction to Marketing"
+              placeholder="e.g. Introduction to Marketing"
               maxLength={MAX_TITLE_LENGTH}
             />
             {errors.title && (
@@ -375,7 +361,7 @@ export default function CreateCourses({
               id="course-description"
               {...register("description")}
               placeholder="A brief summary of what this course is about."
-              rows={3}
+              rows={10}
               maxLength={MAX_DESC_LENGTH}
             />
             {errors.description && (
@@ -385,10 +371,15 @@ export default function CreateCourses({
             )}
           </div>
           <div className="grid items-center gap-2">
-            <Label htmlFor="course-template">Course Template</Label>
+            <Label htmlFor="templateId" >Course Template</Label>
+            <Input
+              id="templateId"
+              className="hidden"
+            />
             <Select
               value={templateId || "scratch"}
               onValueChange={(value) => setValue("templateId", value)}
+              name="templateId"
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select a template" />
@@ -404,12 +395,16 @@ export default function CreateCourses({
             </Select>
             {templatesLoading && (
               <p className="text-sm text-muted-foreground">
-                Loading templates...
+                Loading templates ...
               </p>
             )}
           </div>
           <div className="space-y-2">
-            <Label>Course Image</Label>
+            <Label htmlFor="course-image">Course Image</Label>
+            <Input
+              id="course-image"
+              className="hidden"
+            />
             <div className="flex gap-4">
               <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                 {newCourseProfileImage ? (
@@ -421,7 +416,14 @@ export default function CreateCourses({
                     className="object-cover"
                   />
                 ) : (
-                  <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                  // <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                  <Image
+                    src="/courseImage.jpg"
+                    alt="Placeholder image"
+                    width={96}
+                    height={96}
+                    className="object-cover w-full h-full"
+                  />
                 )}
               </div>
               <div className="flex-1">
@@ -446,13 +448,20 @@ export default function CreateCourses({
                   <TabsContent value="generate" className="pt-2 space-y-2">
                     <div className="flex gap-2">
                       <Input
+                        id="ai-image-prompt"
+                        name="aiImagePrompt"
                         value={aiImagePrompt}
                         onChange={(e) => setAiImagePrompt(e.target.value)}
-                        placeholder="e.g., a simple logo for a marketing course"
+                        placeholder="e.g. a simple logo for a marketing course"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Dimension</Label>
+                      <Label htmlFor="ai-image-size">Dimension</Label>
+                      <Input
+                        id="ai-image-size"
+                        name="ai-image-size"
+                        className='hidden'
+                      />
                       <Select
                         value={aiImageSize}
                         onValueChange={(val: "256x256" | "512x512" | "1024x1024") => setAiImageSize(val)}
@@ -461,9 +470,9 @@ export default function CreateCourses({
                           <SelectValue placeholder="Select size" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="256x256">256x256</SelectItem>
-                          <SelectItem value="512x512">512x512</SelectItem>
-                          <SelectItem value="1024x1024">1024x1024</SelectItem>
+                          <SelectItem value="256x256">256 x 256 px</SelectItem>
+                          <SelectItem value="512x512">512 x 512 px</SelectItem>
+                          <SelectItem value="1024x1024">1024 x 1024 px</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -474,7 +483,7 @@ export default function CreateCourses({
                       className="w-full"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating ? "Generating..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                      {isGenerating ? "Generating ..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
                     </Button>
                   </TabsContent>
                 </Tabs>
@@ -540,7 +549,7 @@ export default function CreateCourses({
                 isSubmitting ? (
                 <>
                   <Loader2 className="animate-spin h-4 w-4 mr-2" />
-                  Creating...
+                  Creating ...
                 </>
               ) : (
                 <>Create Course</>

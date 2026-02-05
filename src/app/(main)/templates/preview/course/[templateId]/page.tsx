@@ -149,6 +149,9 @@ export default function CoursePreviewPage() {
                                         options: q.options || [],
                                         answer: q.correctAnswer ?? q.answer ?? '',
                                         quizType: q.quizType || (Array.isArray(q?.answer || q?.correctAnswer) ? 'multiple-choice' : 'single-choice'),
+                                        targetItems: q.targetItems || [],
+                                        draggableItems: q.draggableItems || [],
+                                        answerMappings: q.answerMappings || [],
                                     }));
                                 } else if (parsed && typeof parsed === 'object') {
                                     questions = [{
@@ -157,10 +160,23 @@ export default function CoursePreviewPage() {
                                         question: parsed.question || '',
                                         options: parsed.options || [],
                                         answer: parsed.correctAnswer || parsed.answer || '',
+                                        targetItems: parsed.targetItems || [],
+                                        draggableItems: parsed.draggableItems || [],
+                                        answerMappings: parsed.answerMappings || [],
                                     }];
                                 }
                                 return { id: b.id, type: 'quiz', content: questions } as Block;
                             }
+                            case 'FLASH_CARDS':
+                                return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                            case 'FLASHCARD':
+                                return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                            case 'ACCORDION':
+                                return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
+                            case 'TAB':
+                                return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
+                            case 'TABS':
+                                return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                             default:
                                 return { id: b.id, type: 'text', content: '' } as Block;
                         }
@@ -171,150 +187,13 @@ export default function CoursePreviewPage() {
 
         setLoading(false);
         settemplateInfo({ template, modules });
-
-        // Hydrate media previews in separate async block after setting initial state
-        // (async () => {
-        //     try {
-        //         const updatedModules: TemplateModule[] = await Promise.all(modules.map(async (mod) => {
-        //             const updatedLessons = await Promise.all(mod.lessons.map(async (les) => {
-        //                 const updatedBlocks = [...les.blocks];
-        //                 let changed = false;
-        //                 for (let i = 0; i < updatedBlocks.length; i++) {
-        //                     const blk: any = updatedBlocks[i];
-        //                     if (blk.type === 'image') {
-        //                         const fid = blk?.content?.fileId;
-        //                         if (fid && !blk?.content?.url) {
-        //                             try {
-        //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                 const obj = await getFileObjectUrl(String(fid));
-        //                                 blk.content = { ...(blk.content || {}), url: obj };
-        //                                 changed = true;
-        //                             } catch { } finally {
-        //                                 setLoadingIds(prev => {
-        //                                     const next = new Set(prev);
-        //                                     next.delete(blk.id);
-        //                                     return next;
-        //                                 });
-        //                             }
-        //                         }
-        //                     }
-        //                     if (blk.type === 'video') {
-        //                         const fid = blk?.content?.fileId;
-        //                         if (fid && !blk?.content?.url) {
-        //                             try {
-        //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                 const obj = await getFileObjectUrl(String(fid));
-        //                                 blk.content = { ...(blk.content || {}), url: obj };
-        //                                 changed = true;
-        //                             } catch { } finally {
-        //                                 setLoadingIds(prev => {
-        //                                     const next = new Set(prev);
-        //                                     next.delete(blk.id);
-        //                                     return next;
-        //                                 });
-        //                             }
-        //                         }
-        //                     }
-        //                      // Two/Three column video blocks
-        //                      if (blk.type === 'two-column-video' || blk.type === 'three-column-video') {
-        //                         const vids = blk?.content?.videos || [];
-        //                         for (let j = 0; j < vids.length; j++) {
-        //                             const it = vids[j];
-        //                             if (it?.fileId && !it?.url) {
-        //                                 try {
-        //                                     setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                     const obj = await getFileObjectUrl(String(it.fileId));
-        //                                     vids[j] = { ...it, url: obj };
-        //                                     changed = true;
-        //                                 } catch { } finally {
-        //                                     setLoadingIds(prev => {
-        //                                         const next = new Set(prev);
-        //                                         next.delete(blk.id);
-        //                                         return next;
-        //                                     });
-        //                                 }
-        //                             }
-        //                         }
-        //                         if (vids.length > 0) blk.content = { ...(blk.content || {}), videos: vids };
-        //                     }
-        //                     // Video + Text combination blocks
-        //                     if (blk.type === 'video-text-bottom' || blk.type === 'text-video-bottom' || blk.type === 'video-text-right' || blk.type === 'text-video-left') {
-        //                         const vid = blk?.content?.video;
-        //                         if (vid?.fileId && !vid?.url) {
-        //                             try {
-        //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                 const obj = await getFileObjectUrl(String(vid.fileId));
-        //                                 blk.content = { ...(blk.content || {}), video: { ...vid, url: obj } };
-        //                                 changed = true;
-        //                             } catch { } finally {
-        //                                 setLoadingIds(prev => {
-        //                                     const next = new Set(prev);
-        //                                     next.delete(blk.id);
-        //                                     return next;
-        //                                 });
-        //                             }
-        //                         }
-        //                     }
-
-        //                     // Two/Three column image blocks
-        //                     if (blk.type === 'two-column-image' || blk.type === 'three-column-image') {
-        //                         const imgs = blk?.content?.images || [];
-        //                         for (let j = 0; j < imgs.length; j++) {
-        //                             const it = imgs[j];
-        //                             if (it?.fileId && !it?.url) {
-        //                                 try {
-        //                                     setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                     const obj = await getFileObjectUrl(String(it.fileId));
-        //                                     imgs[j] = { ...it, url: obj };
-        //                                     changed = true;
-        //                                 } catch { } finally {
-        //                                     setLoadingIds(prev => {
-        //                                         const next = new Set(prev);
-        //                                         next.delete(blk.id);
-        //                                         return next;
-        //                                     });
-        //                                 }
-        //                             }
-        //                         }
-        //                         if (imgs.length > 0) {
-        //                             blk.content = { ...(blk.content || {}), images: imgs };
-        //                         }
-        //                     }
-
-        //                     // Image + Text combination blocks
-        //                     if (blk.type === 'image-text-bottom' || blk.type === 'text-image-bottom' ||
-        //                         blk.type === 'image-text-right' || blk.type === 'text-image-left') {
-        //                         const img = blk?.content?.image;
-        //                         if (img?.fileId && !img?.url) {
-        //                             try {
-        //                                 setLoadingIds(prev => new Set(prev).add(blk.id));
-        //                                 const obj = await getFileObjectUrl(String(img.fileId));
-        //                                 blk.content = { ...(blk.content || {}), image: { ...img, url: obj } };
-        //                                 changed = true;
-        //                             } catch { } finally {
-        //                                 setLoadingIds(prev => {
-        //                                     const next = new Set(prev);
-        //                                     next.delete(blk.id);
-        //                                     return next;
-        //                                 });
-        //                             }
-        //                         }
-        //                     }
-        //                 }
-        //                 return changed ? { ...les, blocks: updatedBlocks } : les;
-        //             }));
-        //             return { ...mod, lessons: updatedLessons };
-        //         }));
-        //         settemplateInfo({ template, modules: updatedModules });
-        //     } catch { }
-        // })();
     }, [templateData]);
 
 
     const handleDownloadXapi = async () => {
         if (!templateInfo) return;
         try {
-            toast({ title: "Generating xAPI Package...", description: "This may take a moment." });
+            toast({ title: "Generating xAPI Package ...", description: "This may take a moment." });
         } catch (error) {
             console.error("xAPI export failed:", error);
             toast({ variant: "destructive", title: "Export Failed", description: "Could not generate xAPI package." });
@@ -420,53 +299,6 @@ export default function CoursePreviewPage() {
                             Back to Template Details
                         </Link>
                     </Button>
-                    {/* <TooltipProvider>
-                        <div className="flex flex-wrap md:flex-nowrap lg:flex-wrap xl:flex-nowrap items-center gap-3">
-                            <div className="flex items-center">
-                                <Select onValueChange={(v) => handleDownloadXapi()} disabled>
-                                    <SelectTrigger className="w-[160px] h-10 text-sm" disabled>
-                                        {isExporting ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Exporting...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Download className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="SCORM" />
-                                            </>
-                                        )}
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="1.2">SCORM 1.2</SelectItem>
-                                        <SelectItem value="2004">SCORM 2004</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled className="pointer-events-none">
-                                            <FileDown className="mr-2 h-4 w-4" />
-                                            PDF (Coming soon)
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span>
-                                        <Button variant="outline" size="sm" onClick={handleDownloadXapi} disabled className="pointer-events-none">
-                                            <FileJson2 className="mr-2 h-4 w-4" />
-                                            xAPI (Coming soon)
-                                        </Button>
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom">Coming soon</TooltipContent>
-                            </Tooltip>
-                        </div>
-                    </TooltipProvider> */}
                 </div>
             </header>
             <div className="px-4 flex gap-8">
@@ -483,10 +315,10 @@ export default function CoursePreviewPage() {
                                 <Accordion type="multiple" defaultValue={templateInfo.modules.map(m => m.id)} className="w-full">
                                     {templateInfo.modules.map((module, moduleIndex) => (
                                         <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
-                                            <AccordionTrigger className=" py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b">
-                                                <a href={`#module-${module.id}`} className="hover:underline">
+                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start">
+                                                <span className="hover:underline">
                                                     {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
-                                                </a>
+                                                </span>
                                             </AccordionTrigger>
                                             <AccordionContent className="px-4 pb-3 my-1">
                                                 <ul className="space-y-1">
@@ -500,10 +332,10 @@ export default function CoursePreviewPage() {
                                                                     className={cn(
                                                                         "block rounded px-3 py-2 text-base",
                                                                         "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                                                                        isActive && "bg-primary/10 text-primary font-medium"
+                                                                        isActive && "bg-primary/10 text-primary"
                                                                     )}
                                                                 >
-                                                                    {` module ${moduleIndex + 1} ${lesson.title}`}
+                                                                    {`Lesson ${String(idx + 1).padStart(2, '0')}: ${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );

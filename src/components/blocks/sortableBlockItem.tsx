@@ -26,6 +26,9 @@ import {
   ChevronsDownUp,
   ChevronsDownUp as ChevronsDownUpIcon,
   Pencil,
+  CreditCard,
+  List,
+  Folder,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -64,7 +67,11 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "quiz-single-choice": HelpCircle,
   "quiz-multiple-choice": HelpCircle,
   "quiz-fill-in-the-blanks": HelpCircle,
+  "quiz-drag-and-drop": HelpCircle,
   summary: FileText,
+  flashcard: CreditCard,
+  accordion: List,
+  tabs: Folder,
 };
 
 export default function SortableBlockItem({
@@ -113,8 +120,8 @@ export default function SortableBlockItem({
           "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4",
           selectedBlockId === block.id
             ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-            : "hover:bg-muted/50",
-          isDragging && "opacity-50"
+            : "hover:border-primary/50",
+          isDragging
         )}
       >
         <div
@@ -189,7 +196,7 @@ export default function SortableBlockItem({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+              className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={(e) => {
                 e.stopPropagation();
                 onRemoveBlock(block.id);

@@ -128,7 +128,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         <div className="relative aspect-video my-2 rounded-md overflow-hidden bg-muted/30">
           {isImageLoading ? (
             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-              Loading image...
+              Loading image ...
             </div>
           ) : imageUrl ? (
             <Image src={imageUrl} alt={(block as any)?.content?.alt || "Image"} fill className="object-contain" />
@@ -145,7 +145,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         <div className="my-2 aspect-video relative rounded-md overflow-hidden bg-muted/30">
           {isVideoLoading && (
             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-              Loading video...
+              Loading video ...
             </div>
           )}
           {(block as any)?.content?.url ? (
@@ -276,7 +276,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading image...
+                  Loading image ...
                 </div>
               ) : it?.url ? (
                 <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill className="object-contain" />
@@ -300,7 +300,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading image...
+                  Loading image ...
                 </div>
               ) : it?.url ? (
                 <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill className="object-contain" />
@@ -323,7 +323,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30 ">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image...
+                Loading image ...
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
@@ -352,7 +352,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-start justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image...
+                Loading image ...
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
@@ -373,7 +373,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image...
+                Loading image ...
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
@@ -402,7 +402,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image...
+                Loading image ...
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill className="object-contain" />
@@ -425,7 +425,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading video...
+                  Loading video ...
                 </div>
               ) : it?.url ? (
                 <video src={it.url}
@@ -458,7 +458,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading video...
+                  Loading video ...
                 </div>
               ) : it?.url ? (
                 <video src={it.url} controls
@@ -489,7 +489,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video...
+                Loading video ...
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -526,7 +526,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video...
+                Loading video ...
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -555,7 +555,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video...
+                Loading video ...
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -592,7 +592,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video...
+                Loading video ...
               </div>
             ) : vid?.url ? (
               <video src={vid.url}
@@ -605,6 +605,32 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               <video src={defaultVideoAsset} controls controlsList="nodownload nofullscreen noremoteplayback" className="w-full h-full object-cover" />
             )}
           </div>
+        </div>
+      );
+    }
+
+    case "flashcard": {
+      const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {cards.length > 0 ? `${cards.length} flashcard(s)` : "No flashcards"}
+        </div>
+      );
+    }
+
+    case "accordion": {
+      const items = Array.isArray(block.content?.items) ? block.content.items : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {items.length > 0 ? `${items.length} accordion item(s)` : "No accordion items"}
+        </div>
+      );
+    }
+    case "tabs": {
+      const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {tabs.length > 0 ? `${tabs.length} tab(s)` : "No tabs"}
         </div>
       );
     }

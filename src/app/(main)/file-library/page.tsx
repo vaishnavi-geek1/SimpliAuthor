@@ -393,7 +393,6 @@ export default function FileLibraryPage() {
           <Copy className="mr-2 h-4 w-4" />
           Copy URL
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={() => confirmDeleteFile(file)}
@@ -515,12 +514,12 @@ export default function FileLibraryPage() {
       <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center justify-between mb-8 gap-4">
         <h1 className="text-3xl font-bold">File Library</h1>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-muted p-1">
+          <div className="flex items-center gap-1 rounded-md  p-1">
             <Button
               variant={view === "grid" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("grid")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <LayoutGrid />
             </Button>
@@ -528,7 +527,7 @@ export default function FileLibraryPage() {
               variant={view === "table" ? "secondary" : "outline"}
               size="sm"
               onClick={() => setView("table")}
-              className="h-8 px-3"
+              className="h-10 px-3"
             >
               <List />
             </Button>
@@ -617,7 +616,7 @@ export default function FileLibraryPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search by file name..."
+            placeholder="Search by file name ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
