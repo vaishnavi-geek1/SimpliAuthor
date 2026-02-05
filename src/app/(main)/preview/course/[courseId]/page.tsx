@@ -485,7 +485,7 @@ export default function CoursePreviewPage() {
                                                                         isActive && "bg-primary/10 text-primary font-medium"
                                                                     )}
                                                                 >
-                                                                    {` module ${moduleIndex + 1} ${lesson.title}`}
+                                                                    {`${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );
