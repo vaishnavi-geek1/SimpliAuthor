@@ -465,7 +465,7 @@ export default function CoursePreviewPage() {
                                 <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
                                     {courseInfo.modules.map((module, moduleIndex) => (
                                         <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
-                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left">
+                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start">
                                                 <span className="hover:underline">
                                                     {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
                                                 </span>
@@ -485,7 +485,7 @@ export default function CoursePreviewPage() {
                                                                         isActive && "bg-primary/10 text-primary"
                                                                     )}
                                                                 >
-                                                                    {`Lesson ${idx + 1}: ${lesson.title}`}
+                                                                    {`Lesson ${String(idx + 1).padStart(2, '0')}: ${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );
