@@ -465,13 +465,10 @@ export default function CoursePreviewPage() {
                                 <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
                                     {courseInfo.modules.map((module, moduleIndex) => (
                                         <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
-                                            <AccordionTrigger className="py-3 px-2 text-base font-medium hover:no-underline hover:bg-muted/50 transition-colors">
-                                                <div className="flex text-left gap-2 items-start">
-                                                    <span className="font-mono text-muted-foreground shrink-0 mt-0.5 text-sm">
-                                                        {String(moduleIndex + 1).padStart(2, '0')}
-                                                    </span>
-                                                    <span className="leading-tight">{module.title}</span>
-                                                </div>
+                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left">
+                                                <span className="hover:underline">
+                                                    {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
+                                                </span>
                                             </AccordionTrigger>
                                             <AccordionContent className="px-4 pb-3 my-1">
                                                 <ul className="space-y-1">
@@ -485,10 +482,10 @@ export default function CoursePreviewPage() {
                                                                     className={cn(
                                                                         "block rounded px-3 py-2 text-base",
                                                                         "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                                                                        isActive && "bg-primary/10 text-primary font-medium"
+                                                                        isActive && "bg-primary/10 text-primary"
                                                                     )}
                                                                 >
-                                                                    {`${lesson.title}`}
+                                                                    {`Lesson ${idx + 1}:${lesson.title}`}
                                                                 </a>
                                                             </li>
                                                         );
