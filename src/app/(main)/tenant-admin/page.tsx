@@ -1,97 +1,150 @@
 "use client";
 
-import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Users, Building, Settings, Palette } from 'lucide-react';
-
-type DashboardCard = {
-  href: string;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  comingSoon?: boolean;
-};
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 export default function TenantAdminDashboard() {
-  const cards: DashboardCard[] = [
-    {
-      href: '/user-management',
-      title: 'User Management',
-      description: 'Invite, remove, and manage roles for users within your organization.',
-      icon: (
-        <div className="rounded-full bg-primary/10 p-3">
-          <Users className="h-6 w-6 text-primary" />
-        </div>
-      ),
-    },
-    {
-      href: '/organization-settings',
-      title: 'Organization Settings',
-      description: 'Configure SSO, manage billing, and view usage analytics for your organization.',
-      icon: (
-        <div className="rounded-full bg-primary/10 p-3">
-          <Building className="h-6 w-6 text-primary" />
-        </div>
-      ),
-      comingSoon: true,
-    },
-    {
-      href: '/branding',
-      title: 'Branding',
-      description: "Customize the look and feel of the application to match your organization's brand.",
-      icon: (
-        <div className="rounded-full bg-primary/10 p-3">
-          <Palette className="h-6 w-6 text-primary" />
-        </div>
-      ),
-      comingSoon: true,
-    },
+  // Static data for the chart
+  const data = [
+    { name: 'Courses', value: 400 },
+    { name: 'Templates', value: 300 },
+    { name: 'Images', value: 300 },
+    { name: 'Other', value: 200 },
   ];
+
+  const COLORS = ['#0F172A', '#F59E0B', '#10B981', '#EF4444'];
+
   return (
-    <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="text-center mb-12">
-        <h1 className="text-3xl font-bold">
-          Organization Dashboard
-        </h1>
-        <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Manage your organization's users, settings, and branding.
+    <div className="container-fluid mx-auto p-4 md:p-8 space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground">
+          A summary of your creative work and usage.
         </p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
-        {cards.map(({ href, title, description, icon, comingSoon }) => {
-          const disabledClasses = comingSoon ? 'opacity-50 pointer-events-none cursor-not-allowed' : '';
-          const card = (
-            <Card className={`transform transition-transform duration-300 hover:scale-105 hover:shadow-xl ${disabledClasses}`}>
-              <CardHeader className="flex-row items-center gap-4">
-                {icon}
-                <CardTitle>
-                  <div className="flex flex-col">
-                    <span>{title}</span>
-                    {comingSoon ? (
-                      <span className="text-[12px] italic text-muted-foreground mt-1">Coming soon</span>
-                    ) : null}
-                  </div>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription>{description}</CardDescription>
-              </CardContent>
-            </Card>
-          );
+      <div>
+        <h2 className="text-xl font-semibold mb-4">Overview</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Courses</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">0</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Course Templates</CardTitle>
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">0</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Lesson Templates</CardTitle>
+              <FilePlus2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">3</div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
-          return (
-            <div key={title} className="group">
-              {comingSoon ? (
-                card
-              ) : (
-                <Link href={href} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
-                  {card}
-                </Link>
-              )}
+      <div className="grid gap-4 md:grid-cols-3">
+        {/* AI Usage */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">AI Usage</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Wand2 className="h-4 w-4" />
+                <span>AI Generated Courses</span>
+              </div>
+              <span className="font-bold">0</span>
             </div>
-          );
-        })}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <ImageIcon className="h-4 w-4" />
+                <span>AI Generated Images</span>
+              </div>
+              <span className="font-bold">3</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Feature Usage Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Feature Usage</CardTitle>
+            <p className="text-xs text-muted-foreground">How you're using the platform.</p>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[180px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={40}
+                    outerRadius={60}
+                    fill="#8884d8"
+                    paddingAngle={0}
+                    dataKey="value"
+                    strokeWidth={0}
+                  >
+                    {data.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Subscription Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Subscription Details</CardTitle>
+            <p className="text-xs text-muted-foreground">Your current plan and usage.</p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-1">
+              <span className="text-sm text-muted-foreground">Current Plan</span>
+              <div className="font-bold text-lg">FREE</div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">AI Credits</span>
+              </div>
+              <Progress value={(1250 / 5000) * 100} className="h-2" />
+              <div className="text-right text-xs text-muted-foreground">
+                1,250 / 5,000 used
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-sm text-muted-foreground">Subscription Expires</span>
+              <div className="font-medium">February 6, 2027</div>
+            </div>
+            <Button className="w-full" variant="default">
+              Manage Subscription
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
