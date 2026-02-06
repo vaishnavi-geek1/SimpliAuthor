@@ -11,6 +11,7 @@ export type RegisterRequest = {
   organizationName?: string;
   address?: string;
   zipCode?: string;
+  guid?: string;
 };
 
 export type RegisterResponse = {

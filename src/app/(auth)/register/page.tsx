@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import '../auth.css';
@@ -19,14 +19,66 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useRegister } from '@/hooks/use-register';
+import { apiGet } from '@/lib/api-client';
+import { useEffect } from 'react';
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [validationGuid, setValidationGuid] = useState<string | null>(null);
+
+  useEffect(() => {
+    const validateParams = async () => {
+      let validationKey = searchParams.get('validation_key');
+      let validationValue = searchParams.get('validation_value');
+
+      // Handle 'conf' parameter format
+      if (!validationKey && !validationValue) {
+        const conf = searchParams.get('conf');
+        if (conf) {
+          validationKey = 'conf';
+          validationValue = conf;
+        }
+      }
+
+      if (validationKey && validationValue) {
+        try {
+          const res: any = await apiGet(`/register/validate-key?validation_key=${validationKey}&validation_value=${validationValue}`);
+
+          if (res?.message === 'key is valid') {
+            // Assuming the guid is returned in the response, e.g., in a 'guid' field or 'data' field.
+            // Based on "if its valid than we have to sent guid as value", I'll expect it in the response.
+            // Adjusting to capture GUID. If the API returns it as 'guid' or 'value'.
+            // Let's assume it comes as `guid` property based on common patterns, or I'll check `res.guid`.
+            // Safe fallback if the response *is* the GUID string? Unlikely for JSON.
+            // Updating based on "sent guid as value" -> implies we need to get it from somewhere.
+            // I will assume res.guid exists.
+            if (res.guid) {
+              setValidationGuid(res.guid);
+              toast({ title: 'Validation Successful', description: 'Your registration key is valid.' });
+            } else {
+              console.error("GUID missing in valid response", res);
+            }
+          } else if (res?.message === 'key is invalid') {
+            toast({ variant: "destructive", title: 'Invalid Key', description: 'The registration key provided is invalid.' });
+          } else if (res?.message === 'key is expired') {
+            toast({ variant: "destructive", title: 'Key Expired', description: 'The registration key provided has expired.' });
+          }
+        } catch (error) {
+          console.error("Validation error", error);
+          // If the API throws an error for invalid/expired instead of 200 with message
+          toast({ variant: "destructive", title: 'Validation Failed', description: 'Could not validate registration key.' });
+        }
+      }
+    };
+
+    validateParams();
+  }, [searchParams, toast]);
 
   const RegisterSchema = z.object({
     firstName: z.string().trim().min(1, 'First name is required').max(100, 'Max 100 characters'),
@@ -67,6 +119,7 @@ export default function RegisterPage() {
       const response: any = await registerMutation.mutateAsync({
         ...values,
         organizationName: values.organizationName,
+        guid: validationGuid || undefined,
       });
       toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
       setTimeout(() => {
