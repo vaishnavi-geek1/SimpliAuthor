@@ -283,134 +283,6 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
           <Form {...clientForm}>
             <form noValidate onSubmit={onSubmit} className="grid gap-6 py-6">
               <div className="space-y-4">
-                <h3 className="text-lg font-medium">Organization Details</h3>
-                <FormField
-                  control={clientForm.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="required">
-                        Organization Name
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          id="client-name"
-                          placeholder="e.g. Acme Corporation"
-                        />
-                      </FormControl>
-                      <FormMessage className="errorMsg" />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={clientForm.control}
-                    name="status"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="required">Status</FormLabel>
-                        <Select
-                          value={field.value as any}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger id="client-status">
-                            <SelectValue placeholder="Select status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Active">Active</SelectItem>
-                            <SelectItem value="Pending">Pending</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage className="errorMsg" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={clientForm.control}
-                    name="billingPlan"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="required">Billing Plan</FormLabel>
-                        <Select
-                          value={field.value as any}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger id="billing-plan">
-                            <SelectValue placeholder="Select plan" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Free">Free</SelectItem>
-                            <SelectItem value="Trial">Trial</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage className="errorMsg" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={clientForm.control}
-                  name="website"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="required">Website</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          id="website"
-                          placeholder="https://acme.com"
-                        />
-                      </FormControl>
-                      <FormMessage className="errorMsg" />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={clientForm.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            {...field}
-                            id="address"
-                            placeholder="123 Main St, Anytown, USA"
-                            maxLength={500}
-                            rows={3}
-                          />
-                        </FormControl>
-                        <FormMessage className="errorMsg" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={clientForm.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="required">Zipcode</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            id="zipcode"
-                            placeholder="123456"
-                            maxLength={6}
-                          />
-                        </FormControl>
-                        <FormMessage className="errorMsg" />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-4">
                 <h3 className="text-lg font-medium">Primary Contact</h3>
                 <FormField
                   control={clientForm.control}
@@ -468,7 +340,54 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     </FormItem>
                   )}
                 />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={clientForm.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="required">Status</FormLabel>
+                        <Select
+                          value={field.value as any}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger id="client-status">
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Active">Active</SelectItem>
+                            <SelectItem value="Pending">Pending</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage className="errorMsg" />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={clientForm.control}
+                    name="billingPlan"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="required">Billing Plan</FormLabel>
+                        <Select
+                          value={field.value as any}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger id="billing-plan">
+                            <SelectValue placeholder="Select plan" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Free">Free</SelectItem>
+                            <SelectItem value="Trial">Trial</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage className="errorMsg" />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
+
 
               <Separator />
 
@@ -530,6 +449,70 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     </FormItem>
                   )}
                 />
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-medium">Organization Details</h3>
+                <FormField
+                  control={clientForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="required">
+                        Organization Name
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="client-name"
+                          placeholder="e.g. Acme Corporation"
+                        />
+                      </FormControl>
+                      <FormMessage className="errorMsg" />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={clientForm.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Address</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            {...field}
+                            id="address"
+                            placeholder="123 Main St, Anytown, USA"
+                            maxLength={500}
+                            rows={3}
+                          />
+                        </FormControl>
+                        <FormMessage className="errorMsg" />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={clientForm.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="required">Zipcode</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            id="zipcode"
+                            placeholder="123456"
+                            maxLength={6}
+                          />
+                        </FormControl>
+                        <FormMessage className="errorMsg" />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               <SheetFooter className="pt-6">
