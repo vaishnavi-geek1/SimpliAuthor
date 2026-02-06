@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -23,7 +23,7 @@ import { apiGet } from '@/lib/api-client';
 import { useEffect } from 'react';
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -342,5 +342,17 @@ export default function RegisterPage() {
       </div>
     </div>
 
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    }>
+      <RegisterContent />
+    </Suspense>
   );
 }
