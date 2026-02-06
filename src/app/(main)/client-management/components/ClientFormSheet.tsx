@@ -55,7 +55,7 @@ const phoneSchema = z
   .or(z.literal(""));
 
 const clientSchema = z.object({
-  name: z.string().trim().min(1, "Organization name is required"),
+  name: z.string().trim(),
   status: z.enum(["Active", "Pending"], {
     required_error: "Status is required",
   }),
@@ -71,16 +71,15 @@ const clientSchema = z.object({
   zipCode: z
     .string()
     .trim()
-    .min(1, "Zip code is required")
     .max(6, "Max 6 characters")
     .regex(/^[0-9-]{4,10}$/i, "Invalid zip code"),
-  website: z
-    .string()
-    .trim()
-    .min(1, { message: "Website is required" })
-    .refine((val) => /\.[a-zA-Z]{2,}$/i.test(val), {
-      message: "Website must be a valid URL",
-    }),
+  // website: z
+  //   .string()
+  //   .trim()
+  //   .min(1, { message: "Website is required" })
+  //   .refine((val) => /\.[a-zA-Z]{2,}$/i.test(val), {
+  //     message: "Website must be a valid URL",
+  //   }),
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),
@@ -126,7 +125,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       billingPlan: "Free" as any,
       address: "",
       zipCode: "",
-      website: "",
+      // website: "",
       primaryContact: { name: "", email: "", phone: "" },
       secondaryContact: { name: "", email: "", phone: "" },
     },
@@ -150,7 +149,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
         billingPlan: d.billingPlan || d.plan || "Free",
         address: d.address || "",
         zipCode: d.zipCode || "",
-        website: d.website || "",
+        // website: d.website || "",
         primaryContact: {
           name: d.primaryContact?.name || "",
           email: d.primaryContact?.email || "",
@@ -169,7 +168,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
         billingPlan: "Free" as any,
         address: "",
         zipCode: "",
-        website: "",
+        // website: "",
         primaryContact: { name: "", email: "", phone: "" },
         secondaryContact: { name: "", email: "", phone: "" },
       });
@@ -178,10 +177,10 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
   }, [clientDetailResp, open, mode]);
 
   const onSubmit = clientForm.handleSubmit(async (values) => {
-    let website = values.website.trim();
-    if (!/^https?:\/\//i.test(website)) {
-      website = "https://" + website;
-    }
+    // let website = values.website.trim();
+    // if (!/^https?:\/\//i.test(website)) {
+    //   website = "https://" + website;
+    // }
 
     const tenantData: Omit<Tenant, "id"> = {
       name: values.name,
@@ -189,7 +188,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       billingPlan: values.billingPlan as any,
       address: values.address || "",
       zipCode: values.zipCode || "",
-      website: website || "",
+      // website: website || "",
       primaryContact: {
         name: values.primaryContact.name,
         email: values.primaryContact.email,
@@ -460,7 +459,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="required">
+                      <FormLabel>
                         Organization Name
                       </FormLabel>
                       <FormControl>
@@ -499,7 +498,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                     name="zipCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="required">Zipcode</FormLabel>
+                        <FormLabel>Zipcode</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
