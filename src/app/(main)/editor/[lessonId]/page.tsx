@@ -4,12 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Lesson,
-  Block,
-  BlockType,
-
-} from "@/types/course";
+import { Lesson, Block, BlockType } from "@/types/course";
 // Removed local db usage; migrated to API
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -22,12 +17,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 
-import {
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-} from "@dnd-kit/sortable";
+import { DragEndEvent } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
 import {
   useBlocksByLesson,
   useSaveBlocks,
@@ -62,7 +53,9 @@ export default function EditorPage() {
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
-  const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
+  const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (selectedBlockId) {
@@ -77,15 +70,15 @@ export default function EditorPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [loadingBlocks, setLoadingBlocks] = useState<Set<string>>(new Set());
   const { data: serverBlocks, isLoading: blocksLoading } = useBlocksByLesson(
-    typeof lessonId === "string" ? lessonId : undefined
+    typeof lessonId === "string" ? lessonId : undefined,
   );
   const saveBlocksMutation = useSaveBlocks();
   const updateBlocksMutation = useUpdateBlocks();
   const { data: lessonMeta } = useLessonById(
-    typeof lessonId === "string" ? (lessonId as string) : undefined
+    typeof lessonId === "string" ? (lessonId as string) : undefined,
   );
   const isSaving = Boolean(
-    updateBlocksMutation?.isPending || saveBlocksMutation?.isPending
+    updateBlocksMutation?.isPending || saveBlocksMutation?.isPending,
   );
   const isBusy = isSaving || isUploading;
   const [blockToDelete, setBlockToDelete] = useState<{
@@ -95,7 +88,7 @@ export default function EditorPage() {
   const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
-    null
+    null,
   );
   const {
     data: module,
@@ -145,7 +138,6 @@ export default function EditorPage() {
   };
 
   useEffect(() => {
-
     if (isDirty) return; // skip reinitializing while editing
     // Derive lesson model from server blocks
     const initializedRef =
@@ -240,7 +232,8 @@ export default function EditorPage() {
                 return block;
               }
               case "HEADING_ONLY": {
-                const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
+                const heading =
+                  typeof parsed?.heading === "string" ? parsed.heading : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-only",
@@ -250,8 +243,10 @@ export default function EditorPage() {
                 return block;
               }
               case "HEADING_TEXT": {
-                const heading = typeof parsed?.heading === "string" ? parsed.heading : "";
-                const text = typeof parsed?.text === "string" ? parsed.text : "";
+                const heading =
+                  typeof parsed?.heading === "string" ? parsed.heading : "";
+                const text =
+                  typeof parsed?.text === "string" ? parsed.text : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "heading-text",
@@ -272,8 +267,10 @@ export default function EditorPage() {
                 return block;
               }
               case "TWO_COLUMN_TEXT": {
-                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
-                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const column1 =
+                  typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 =
+                  typeof parsed?.column2 === "string" ? parsed.column2 : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-text",
@@ -283,9 +280,12 @@ export default function EditorPage() {
                 return block;
               }
               case "THREE_COLUMN_TEXT": {
-                const column1 = typeof parsed?.column1 === "string" ? parsed.column1 : "";
-                const column2 = typeof parsed?.column2 === "string" ? parsed.column2 : "";
-                const column3 = typeof parsed?.column3 === "string" ? parsed.column3 : "";
+                const column1 =
+                  typeof parsed?.column1 === "string" ? parsed.column1 : "";
+                const column2 =
+                  typeof parsed?.column2 === "string" ? parsed.column2 : "";
+                const column3 =
+                  typeof parsed?.column3 === "string" ? parsed.column3 : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-text",
@@ -295,7 +295,9 @@ export default function EditorPage() {
                 return block;
               }
               case "IMAGE": {
-                const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
+                const url = parsed?.fileId
+                  ? `${baseUrl}/api/files/${parsed?.fileId}`
+                  : "";
                 const alt = parsed?.altText || "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
@@ -313,8 +315,20 @@ export default function EditorPage() {
                   type: "two-column-image",
                   content: {
                     images: [
-                      { url: i1.fileId ? `${baseUrl}/api/files/${i1.fileId}` : "", alt: i1.altText || "", fileId: i1.fileId },
-                      { url: i2.fileId ? `${baseUrl}/api/files/${i2.fileId}` : "", alt: i2.altText || "", fileId: i2.fileId },
+                      {
+                        url: i1.fileId
+                          ? `${baseUrl}/api/files/${i1.fileId}`
+                          : "",
+                        alt: i1.altText || "",
+                        fileId: i1.fileId,
+                      },
+                      {
+                        url: i2.fileId
+                          ? `${baseUrl}/api/files/${i2.fileId}`
+                          : "",
+                        alt: i2.altText || "",
+                        fileId: i2.fileId,
+                      },
                     ],
                   },
                 } as unknown as Block & { serverId?: string };
@@ -330,9 +344,27 @@ export default function EditorPage() {
                   type: "three-column-image",
                   content: {
                     images: [
-                      { url: i1.fileId ? `${baseUrl}/api/files/${i1.fileId}` : "", alt: i1.altText || "", fileId: i1.fileId },
-                      { url: i2.fileId ? `${baseUrl}/api/files/${i2.fileId}` : "", alt: i2.altText || "", fileId: i2.fileId },
-                      { url: i3.fileId ? `${baseUrl}/api/files/${i3.fileId}` : "", alt: i3.altText || "", fileId: i3.fileId },
+                      {
+                        url: i1.fileId
+                          ? `${baseUrl}/api/files/${i1.fileId}`
+                          : "",
+                        alt: i1.altText || "",
+                        fileId: i1.fileId,
+                      },
+                      {
+                        url: i2.fileId
+                          ? `${baseUrl}/api/files/${i2.fileId}`
+                          : "",
+                        alt: i2.altText || "",
+                        fileId: i2.fileId,
+                      },
+                      {
+                        url: i3.fileId
+                          ? `${baseUrl}/api/files/${i3.fileId}`
+                          : "",
+                        alt: i3.altText || "",
+                        fileId: i3.fileId,
+                      },
                     ],
                   },
                 } as unknown as Block & { serverId?: string };
@@ -345,7 +377,13 @@ export default function EditorPage() {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-bottom",
                   content: {
-                    image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
+                    image: {
+                      url: img.fileId
+                        ? `${baseUrl}/api/files/${img.fileId}`
+                        : "",
+                      alt: img.altText || "",
+                      fileId: img.fileId,
+                    },
                     text: parsed?.text || "",
                   },
                 } as unknown as Block & { serverId?: string };
@@ -359,7 +397,13 @@ export default function EditorPage() {
                   type: "text-image-bottom",
                   content: {
                     text: parsed?.text || "",
-                    image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
+                    image: {
+                      url: img.fileId
+                        ? `${baseUrl}/api/files/${img.fileId}`
+                        : "",
+                      alt: img.altText || "",
+                      fileId: img.fileId,
+                    },
                   },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
@@ -371,7 +415,13 @@ export default function EditorPage() {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "image-text-right",
                   content: {
-                    image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
+                    image: {
+                      url: img.fileId
+                        ? `${baseUrl}/api/files/${img.fileId}`
+                        : "",
+                      alt: img.altText || "",
+                      fileId: img.fileId,
+                    },
                     text: parsed?.text || "",
                   },
                 } as unknown as Block & { serverId?: string };
@@ -385,14 +435,22 @@ export default function EditorPage() {
                   type: "text-image-left",
                   content: {
                     text: parsed?.text || "",
-                    image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
+                    image: {
+                      url: img.fileId
+                        ? `${baseUrl}/api/files/${img.fileId}`
+                        : "",
+                      alt: img.altText || "",
+                      fileId: img.fileId,
+                    },
                   },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
               }
               case "VIDEO": {
-                const url = parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "";
+                const url = parsed?.fileId
+                  ? `${baseUrl}/api/files/${parsed?.fileId}`
+                  : "";
                 const title = parsed?.title || "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
@@ -408,7 +466,24 @@ export default function EditorPage() {
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "two-column-video",
-                  content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }] },
+                  content: {
+                    videos: [
+                      {
+                        url: v1.fileId
+                          ? `${baseUrl}/api/files/${v1.fileId}`
+                          : "",
+                        title: v1.title || "",
+                        fileId: v1.fileId,
+                      },
+                      {
+                        url: v2.fileId
+                          ? `${baseUrl}/api/files/${v2.fileId}`
+                          : "",
+                        title: v2.title || "",
+                        fileId: v2.fileId,
+                      },
+                    ],
+                  },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -420,7 +495,31 @@ export default function EditorPage() {
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "three-column-video",
-                  content: { videos: [{ url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId }, { url: v2.fileId ? `${baseUrl}/api/files/${v2.fileId}` : "", title: v2.title || "", fileId: v2.fileId }, { url: v3.fileId ? `${baseUrl}/api/files/${v3.fileId}` : "", title: v3.title || "", fileId: v3.fileId }] },
+                  content: {
+                    videos: [
+                      {
+                        url: v1.fileId
+                          ? `${baseUrl}/api/files/${v1.fileId}`
+                          : "",
+                        title: v1.title || "",
+                        fileId: v1.fileId,
+                      },
+                      {
+                        url: v2.fileId
+                          ? `${baseUrl}/api/files/${v2.fileId}`
+                          : "",
+                        title: v2.title || "",
+                        fileId: v2.fileId,
+                      },
+                      {
+                        url: v3.fileId
+                          ? `${baseUrl}/api/files/${v3.fileId}`
+                          : "",
+                        title: v3.title || "",
+                        fileId: v3.fileId,
+                      },
+                    ],
+                  },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
@@ -431,7 +530,13 @@ export default function EditorPage() {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-bottom",
                   content: {
-                    video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
+                    video: {
+                      url: vid.fileId
+                        ? `${baseUrl}/api/files/${vid.fileId}`
+                        : "",
+                      title: vid.title || "",
+                      fileId: vid.fileId,
+                    },
                     text: parsed?.text || "",
                   },
                 } as unknown as Block & { serverId?: string };
@@ -445,7 +550,13 @@ export default function EditorPage() {
                   type: "text-video-bottom",
                   content: {
                     text: parsed?.text || "",
-                    video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
+                    video: {
+                      url: vid.fileId
+                        ? `${baseUrl}/api/files/${vid.fileId}`
+                        : "",
+                      title: vid.title || "",
+                      fileId: vid.fileId,
+                    },
                   },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
@@ -457,7 +568,13 @@ export default function EditorPage() {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "video-text-right",
                   content: {
-                    video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
+                    video: {
+                      url: vid.fileId
+                        ? `${baseUrl}/api/files/${vid.fileId}`
+                        : "",
+                      title: vid.title || "",
+                      fileId: vid.fileId,
+                    },
                     text: parsed?.text || "",
                   },
                 } as unknown as Block & { serverId?: string };
@@ -471,15 +588,23 @@ export default function EditorPage() {
                   type: "text-video-left",
                   content: {
                     text: parsed?.text || "",
-                    video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
+                    video: {
+                      url: vid.fileId
+                        ? `${baseUrl}/api/files/${vid.fileId}`
+                        : "",
+                      title: vid.title || "",
+                      fileId: vid.fileId,
+                    },
                   },
                 } as unknown as Block & { serverId?: string };
                 (block as any).serverId = b.id;
                 return block;
               }
               case "QUOTE": {
-                const text = typeof parsed?.text === "string" ? parsed.text : "";
-                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const text =
+                  typeof parsed?.text === "string" ? parsed.text : "";
+                const author =
+                  typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote",
@@ -489,8 +614,10 @@ export default function EditorPage() {
                 return block;
               }
               case "QUOTE_LARGE_TEXT": {
-                const text = typeof parsed?.text === "string" ? parsed.text : "";
-                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const text =
+                  typeof parsed?.text === "string" ? parsed.text : "";
+                const author =
+                  typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-large-text",
@@ -500,8 +627,10 @@ export default function EditorPage() {
                 return block;
               }
               case "QUOTE_BOXED": {
-                const text = typeof parsed?.text === "string" ? parsed.text : "";
-                const author = typeof parsed?.author === "string" ? parsed.author : "";
+                const text =
+                  typeof parsed?.text === "string" ? parsed.text : "";
+                const author =
+                  typeof parsed?.author === "string" ? parsed.author : "";
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "quote-boxed",
@@ -535,17 +664,18 @@ export default function EditorPage() {
                       targetItems: parsed.targetItems || [],
                       draggableItems: parsed.draggableItems || [],
                       answerMappings:
-                        parsed.answerMappings && parsed.answerMappings.length > 0
+                        parsed.answerMappings &&
+                        parsed.answerMappings.length > 0
                           ? parsed.answerMappings
                           : parsed.quizType === "drag-and-drop" &&
-                            parsed.targetItems &&
-                            parsed.draggableItems
+                              parsed.targetItems &&
+                              parsed.draggableItems
                             ? parsed.targetItems
-                              .map((t: any, i: number) => ({
-                                targetId: t.id,
-                                itemId: parsed.draggableItems[i]?.id,
-                              }))
-                              .filter((m: any) => m.itemId)
+                                .map((t: any, i: number) => ({
+                                  targetId: t.id,
+                                  itemId: parsed.draggableItems[i]?.id,
+                                }))
+                                .filter((m: any) => m.itemId)
                             : [],
                     },
                   ];
@@ -571,7 +701,9 @@ export default function EditorPage() {
               }
               case "FLASH_CARDS": {
                 // Handle various potential backend structures (Array or Object)
-                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                const cards = Array.isArray(parsed)
+                  ? parsed
+                  : parsed?.cards || [];
                 const block = {
                   id: b.id || `blk-${crypto.randomUUID()}`,
                   type: "flashcard",
@@ -583,16 +715,23 @@ export default function EditorPage() {
               case "ACCORDION": {
                 // Backend sends accordion as an array of items:
                 // [{ title, content, iconStyle, orderIndex, iconPosition }, ...]
-                const rawItems = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+                const rawItems = Array.isArray(parsed)
+                  ? parsed
+                  : parsed?.items || [];
                 const sorted = [...rawItems].sort(
-                  (a: any, b: any) => (a?.orderIndex ?? 0) - (b?.orderIndex ?? 0)
+                  (a: any, b: any) =>
+                    (a?.orderIndex ?? 0) - (b?.orderIndex ?? 0),
                 );
 
                 const first = sorted[0] || {};
                 const iconStyleServer = String(first?.iconStyle ?? "Arrow");
                 const iconStyle =
-                  iconStyleServer === "PlusMinus" ? "plus-minus" : "arrow-up-down";
-                const iconPositionServer = String(first?.iconPosition ?? "Left");
+                  iconStyleServer === "PlusMinus"
+                    ? "plus-minus"
+                    : "arrow-up-down";
+                const iconPositionServer = String(
+                  first?.iconPosition ?? "Left",
+                );
                 const iconPosition =
                   iconPositionServer === "Right" ? "right" : "left";
 
@@ -611,11 +750,16 @@ export default function EditorPage() {
                 return block;
               }
               case "TAB": {
-                const apiTabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
+                const apiTabs = Array.isArray(parsed)
+                  ? parsed
+                  : parsed?.tabs || [];
                 // Transform API format [{ title, content, orderIndex, id }] to internal format [{ id, title, content }]
                 // Sort by orderIndex first, then map to internal format
                 const sortedTabs = [...apiTabs]
-                  .sort((a: any, b: any) => (a.orderIndex || 0) - (b.orderIndex || 0))
+                  .sort(
+                    (a: any, b: any) =>
+                      (a.orderIndex || 0) - (b.orderIndex || 0),
+                  )
                   .map((tab: any) => ({
                     id: tab.id || `tab-${Date.now()}-${tab.orderIndex || 0}`,
                     title: tab.title || "",
@@ -683,7 +827,9 @@ export default function EditorPage() {
         // React Query will refetch on mount due to hook settings; this ensures on client nav too
         (window as any).___rqForceRefetch?.(key);
       }
-    } catch {/* noop */ }
+    } catch {
+      /* noop */
+    }
   }, [lessonId]);
 
   const handleSave = async () => {
@@ -692,7 +838,7 @@ export default function EditorPage() {
 
     // Validate heading blocks before saving
     const headingBlocks = lesson.blocks.filter(
-      (b) => b.type === "heading-only" || b.type === "heading-text"
+      (b) => b.type === "heading-only" || b.type === "heading-text",
     );
 
     // Helper function to strip HTML tags and check for actual content
@@ -713,9 +859,8 @@ export default function EditorPage() {
         // Select the problematic block so user can see which one needs fixing
         setSelectedBlockId(block.id);
 
-        const blockType = block.type === "heading-only"
-          ? "Heading Only"
-          : "Heading with Text";
+        const blockType =
+          block.type === "heading-only" ? "Heading Only" : "Heading with Text";
         toast({
           variant: "destructive",
           title: "Validation Error",
@@ -732,10 +877,14 @@ export default function EditorPage() {
       let qIndex = 0;
       for (const q of questions) {
         qIndex++;
-        if (q.quizType === 'drag-and-drop') {
+        if (q.quizType === "drag-and-drop") {
           // Check empty inputs
-          const hasEmptyTarget = q.targetItems?.some((t: any) => !t.label?.trim());
-          const hasEmptyDraggable = q.draggableItems?.some((d: any) => !d.label?.trim());
+          const hasEmptyTarget = q.targetItems?.some(
+            (t: any) => !t.label?.trim(),
+          );
+          const hasEmptyDraggable = q.draggableItems?.some(
+            (d: any) => !d.label?.trim(),
+          );
 
           if (hasEmptyTarget || hasEmptyDraggable) {
             setSelectedBlockId(block.id);
@@ -748,11 +897,17 @@ export default function EditorPage() {
           }
 
           // Check mappings
-          const draggableIds = Array.from(new Set(q.draggableItems?.map((d: any) => d.id) || []));
-          const mappedItemIds = new Set(q.answerMappings?.map((m: any) => m.itemId) || []);
+          const draggableIds = Array.from(
+            new Set(q.draggableItems?.map((d: any) => d.id) || []),
+          );
+          const mappedItemIds = new Set(
+            q.answerMappings?.map((m: any) => m.itemId) || [],
+          );
 
           // Every draggable item must be mapped
-          const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
+          const unmapped = draggableIds.some(
+            (dId: any) => !mappedItemIds.has(dId),
+          );
           if (unmapped) {
             setSelectedBlockId(block.id);
             toast({
@@ -795,8 +950,12 @@ export default function EditorPage() {
               orderIndex,
             } as any;
           case "two-column-image": {
-            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
-            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+            const img1 = Array.isArray(b.content?.images)
+              ? b.content.images[0]
+              : undefined;
+            const img2 = Array.isArray(b.content?.images)
+              ? b.content.images[1]
+              : undefined;
             return {
               id: b.serverId,
               type: "TWO_COLUMN_IMAGE",
@@ -814,9 +973,15 @@ export default function EditorPage() {
             } as any;
           }
           case "three-column-image": {
-            const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
-            const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
-            const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
+            const img1 = Array.isArray(b.content?.images)
+              ? b.content.images[0]
+              : undefined;
+            const img2 = Array.isArray(b.content?.images)
+              ? b.content.images[1]
+              : undefined;
+            const img3 = Array.isArray(b.content?.images)
+              ? b.content.images[2]
+              : undefined;
             return {
               id: b.serverId,
               type: "THREE_COLUMN_IMAGE",
@@ -900,8 +1065,12 @@ export default function EditorPage() {
               orderIndex,
             };
           case "two-column-video": {
-            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
-            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
+            const v1 = Array.isArray(b.content?.videos)
+              ? b.content.videos[0]
+              : undefined;
+            const v2 = Array.isArray(b.content?.videos)
+              ? b.content.videos[1]
+              : undefined;
             return {
               id: b.serverId,
               type: "TWO_COLUMN_VIDEO",
@@ -919,9 +1088,15 @@ export default function EditorPage() {
             } as any;
           }
           case "three-column-video": {
-            const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
-            const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
-            const v3 = Array.isArray(b.content?.videos) ? b.content.videos[2] : undefined;
+            const v1 = Array.isArray(b.content?.videos)
+              ? b.content.videos[0]
+              : undefined;
+            const v2 = Array.isArray(b.content?.videos)
+              ? b.content.videos[1]
+              : undefined;
+            const v3 = Array.isArray(b.content?.videos)
+              ? b.content.videos[2]
+              : undefined;
             return {
               id: b.serverId,
               type: "THREE_COLUMN_VIDEO",
@@ -1027,10 +1202,10 @@ export default function EditorPage() {
           case "quiz": {
             const questions = Array.isArray(b.content) ? b.content : [];
             const payloadArray = questions.map((q: any) => {
-              if (q?.quizType === 'drag-and-drop') {
+              if (q?.quizType === "drag-and-drop") {
                 return {
                   question: q?.question || "",
-                  quizType: 'drag-and-drop',
+                  quizType: "drag-and-drop",
                   targetItems: q?.targetItems || [],
                   draggableItems: q?.draggableItems || [],
                   answerMappings: q?.answerMappings || [],
@@ -1040,7 +1215,7 @@ export default function EditorPage() {
                 question: q?.question || "",
                 options: Array.isArray(q?.options) ? q.options : [],
                 correctAnswer: q?.answer || q?.correctAnswer || "",
-                quizType: q?.quizType || 'single-choice',
+                quizType: q?.quizType || "single-choice",
               };
             });
             return {
@@ -1097,25 +1272,31 @@ export default function EditorPage() {
               orderIndex,
             };
           case "flashcard": {
-            const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+            const cards = Array.isArray(b.content?.cards)
+              ? b.content.cards
+              : Array.isArray(b.content)
+                ? b.content
+                : [];
             return {
               id: b.serverId,
               type: "FLASH_CARDS",
-              content: cards.map((c: any) => ({ ...c })),
+              content: cards.map((c: any, idx: number) => ({
+                ...c,
+                orderIndex: c.orderIndex !== undefined ? c.orderIndex : idx,
+              })),
               orderIndex,
             } as any;
           }
           case "accordion": {
             const iconStyleRaw = b.content?.iconStyle || "arrow-up-down";
             const iconStyle =
-              iconStyleRaw === "plus-minus"
-                ? "PlusMinus"
-                : "Arrow";
+              iconStyleRaw === "plus-minus" ? "PlusMinus" : "Arrow";
             const iconPositionRaw = b.content?.iconPosition || "left";
-            const iconPosition =
-              iconPositionRaw === "right" ? "Right" : "Left";
+            const iconPosition = iconPositionRaw === "right" ? "Right" : "Left";
 
-            const items = Array.isArray(b.content?.items) ? b.content.items : [];
+            const items = Array.isArray(b.content?.items)
+              ? b.content.items
+              : [];
             return {
               id: b.serverId,
               type: "ACCORDION",
@@ -1155,7 +1336,7 @@ export default function EditorPage() {
         }
       };
       const allPayload = lesson.blocks.map((b: any, idx) =>
-        makeBlockPayload(b, idx + 1)
+        makeBlockPayload(b, idx + 1),
       );
       const updatePayload = allPayload.filter((p) => Boolean(p.id));
       const createPayload = allPayload
@@ -1196,7 +1377,7 @@ export default function EditorPage() {
     setLesson((prevLesson) => {
       if (!prevLesson) return null;
       const newBlocks = prevLesson.blocks.map((b) =>
-        b.id === updatedBlock.id ? updatedBlock : b
+        b.id === updatedBlock.id ? updatedBlock : b,
       );
       return { ...prevLesson, blocks: newBlocks };
     });
@@ -1524,8 +1705,8 @@ export default function EditorPage() {
                 back: "Definition 2",
                 front: "Term 2",
                 orderIndex: 1,
-              }
-            ]
+              },
+            ],
           },
         };
         break;
@@ -1558,10 +1739,10 @@ export default function EditorPage() {
                 title: "Accordion item title 3",
                 iconPosition: "Left",
                 iconStyle: "Arrow",
-              }
+              },
             ],
             iconStyle: "arrow-up-down",
-            iconPosition: "left"
+            iconPosition: "left",
           },
         };
         break;
@@ -1652,7 +1833,7 @@ export default function EditorPage() {
       setLesson((prev) => {
         if (!prev) return null;
         const updatedBlocks = prev.blocks.filter(
-          (b) => b.id !== blockToDelete.id
+          (b) => b.id !== blockToDelete.id,
         );
 
         if (selectedBlockId === blockToDelete.id) {
@@ -1776,7 +1957,12 @@ export default function EditorPage() {
             {/* <Button variant="outline" size="sm" onClick={handlePreview}>
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button> */}
-            <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
+            <Button
+              variant={"secondary"}
+              size="sm"
+              onClick={handleSave}
+              disabled={isBusy}
+            >
               <Save className="mr-2 h-4 w-4" />{" "}
               {isSaving ? "Saving ..." : "Save & Preview"}
             </Button>
