@@ -118,7 +118,7 @@ export default function LoginPage() {
             <Image
               src={logoUrl}
               alt="SimpliAuthor Logo"
-              width={250}
+              width={400}
               height={150}
             />
           </div>

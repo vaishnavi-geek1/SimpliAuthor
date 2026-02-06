@@ -105,8 +105,6 @@ export default function RegisterPage() {
     },
   ];
 
-  const passwordValue = form.watch("password") || "";
-
   return (
     <div className="auth-page-container">
       <AuthLeftPanel />
@@ -114,7 +112,7 @@ export default function RegisterPage() {
       <div className="auth-right-panel">
         <header className="auth-header md:pt-18">
           <div className="auth-logo">
-            <Image src={logoUrl} width={250}
+            <Image src={logoUrl} width={400}
               height={150} alt="SimpliAuthor Logo" />
           </div>
         </header>
@@ -268,7 +266,7 @@ export default function RegisterPage() {
           <CardFooter className="justify-center">
             <p className="text-sm text-muted-foreground">
               Already have an account?{' '}
-              <Link href="/login" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"}}>
+              <Link href="/login" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
                 Log in
               </Link>
             </p>
