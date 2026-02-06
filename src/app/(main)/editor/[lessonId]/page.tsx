@@ -1101,7 +1101,10 @@ export default function EditorPage() {
             return {
               id: b.serverId,
               type: "FLASH_CARDS",
-              content: cards.map((c: any) => ({ ...c })),
+              content: cards.map((c: any, idx: number) => ({ 
+                ...c,
+                orderIndex: c.orderIndex !== undefined ? c.orderIndex : idx 
+              })),
               orderIndex,
             } as any;
           }
