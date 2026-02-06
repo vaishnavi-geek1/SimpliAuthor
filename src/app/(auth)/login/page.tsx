@@ -124,12 +124,13 @@ export default function LoginPage() {
           </div>
         </header>
 
-        <main className="auth-content-area" style={{ padding: 40 }}>
+        <main className="auth-content-area" style={{overflow: "hidden"}}>
           <CardHeader>
-            <CardTitle className="text-center text-2xl">Welcome!</CardTitle>
-            <p className="text-center text-muted-foreground">
-              Sign in to continue
-            </p>
+            <CardTitle className="text-center">
+              <div style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</div>
+              <div style={{ color: "#353535", fontSize: "14px", fontWeight: 400 }}>
+                Sign in to continue
+              </div></CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -194,34 +195,29 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center mt-4">
-              <Link href="/password" className="text-sm underline">
+              <Link href="/password" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"  }}>
                 Trouble logging in?
               </Link>
             </div>
 
             <div className="text-center mt-4 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/register" className="underline">
+              <Link href="/register" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"}}>
                 Register
               </Link>
             </div>
-            {/* <div className="text-center mt-3">
-              <Link href="/register" className="px-2">
-                <strong>Register</strong>
-              </Link>
-              to create an account.
-            </div> */}
           </CardContent>
         </main>
 
         <footer className="auth-footer">
-          <p className="text-sm">
-            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
-            <Link href="/privacy" className="underline" target="_blank">
+          <p>
+            © Copyright {new Date().getFullYear()} SimpliAuthor
+            <span className="separator">|</span>
+            <Link href="/privacy" target="_blank">
               Privacy Policy
-            </Link>{" "}
-            |{" "}
-            <Link href="/contact" className="underline" target="_blank">
+            </Link>
+            <span className="separator">|</span>
+            <Link href="/contact" target="_blank">
               Contact Us
             </Link>
           </p>

@@ -268,7 +268,7 @@ export default function RegisterPage() {
           <CardFooter className="justify-center">
             <p className="text-sm text-muted-foreground">
               Already have an account?{' '}
-              <Link href="/login" className="font-semibold text-secondary hover:underline">
+              <Link href="/login" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"}}>
                 Log in
               </Link>
             </p>
@@ -276,13 +276,14 @@ export default function RegisterPage() {
         </main>
 
         <footer className="auth-footer">
-          <p className="text-sm">
-            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
-            <Link href="/privacy" className="underline" target="_blank">
+          <p>
+            © Copyright {new Date().getFullYear()} SimpliAuthor
+            <span className="separator">|</span>
+            <Link href="/privacy" target="_blank">
               Privacy Policy
-            </Link>{" "}
-            |{" "}
-            <Link href="/contact" className="underline" target="_blank">
+            </Link>
+            <span className="separator">|</span>
+            <Link href="/contact" target="_blank">
               Contact Us
             </Link>
           </p>

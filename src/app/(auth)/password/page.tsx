@@ -162,7 +162,7 @@ const ForgotPassword = () => {
       </Form>
 
       <div className='text-center'>
-        <Link href="/login" className="font-semibold text-secondary hover:underline text-center">
+        <Link href="/login" style={{color: "#3f51b5"}} className="font-semibold text-secondary">
           Click here
         </Link> to Login
       </div>
@@ -192,18 +192,19 @@ const ForgotPassword = () => {
           </div>
         </header>
 
-        <main className="auth-content-area" style={{ padding: 40 }}>
+        <main className="auth-content-area">
           {isSubmitted ? renderSuccessView() : renderFormView()}
         </main>
 
         <footer className="auth-footer">
-          <p className="text-sm">
-            © Copyright {new Date().getFullYear()} SimpliAuthor |{" "}
-            <Link href="/privacy" className="underline" target="_blank">
+          <p>
+            © Copyright {new Date().getFullYear()} SimpliAuthor
+            <span className="separator">|</span>
+            <Link href="/privacy" target="_blank">
               Privacy Policy
-            </Link>{" "}
-            |{" "}
-            <Link href="/contact" className="underline" target="_blank">
+            </Link>
+            <span className="separator">|</span>
+            <Link href="/contact" target="_blank">
               Contact Us
             </Link>
           </p>
