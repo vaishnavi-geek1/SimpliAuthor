@@ -48,9 +48,9 @@ function RegisterContent() {
 
       if (validationKey && validationValue) {
         try {
-          const res: any = await apiGet(`/register/validate-key?validation_key=${validationKey}&validation_value=${validationValue}`);
+          const res: any = await apiGet(`/users/register/validate-key?validation_key=${validationKey}&validation_value=${validationValue}`);
 
-          if (res?.message === 'key is valid') {
+          if (res.success && res?.message === 'key is valid') {
             // Assuming the guid is returned in the response, e.g., in a 'guid' field or 'data' field.
             // Based on "if its valid than we have to sent guid as value", I'll expect it in the response.
             // Adjusting to capture GUID. If the API returns it as 'guid' or 'value'.
@@ -58,8 +58,8 @@ function RegisterContent() {
             // Safe fallback if the response *is* the GUID string? Unlikely for JSON.
             // Updating based on "sent guid as value" -> implies we need to get it from somewhere.
             // I will assume res.guid exists.
-            if (res.guid) {
-              setValidationGuid(res.guid);
+            if (res.success) {
+              setValidationGuid(validationValue);
               toast({ title: 'Validation Successful', description: 'Your registration key is valid.' });
             } else {
               console.error("GUID missing in valid response", res);
