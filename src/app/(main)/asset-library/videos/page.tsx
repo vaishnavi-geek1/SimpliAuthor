@@ -91,7 +91,6 @@ export default function VideosPage() {
   const [tagFilter, setTagFilter] = useState("");
   const [activeTab, setActiveTab] = useState("uploaded");
   const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [uploaderNames, setUploaderNames] = useState<Record<string, string>>(
     {}
   );
@@ -314,7 +313,6 @@ export default function VideosPage() {
         description: "Video deleted successfully",
       });
       setAssetToDelete(null);
-      setDeleteConfirmText("");
     } catch (error) {
       console.error("Failed to delete asset:", error);
       const raw = error instanceof Error ? error.message : String(error);
@@ -1127,7 +1125,6 @@ export default function VideosPage() {
         open={!!assetToDelete}
         onOpenChange={() => {
           setAssetToDelete(null);
-          setDeleteConfirmText("");
         }}
       >
         <AlertDialogContent>
@@ -1139,23 +1136,12 @@ export default function VideosPage() {
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete the
               video <b>"{assetToDelete?.name}"</b>.
-              <br />
-              <br />
-              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            value={deleteConfirmText}
-            onChange={(e) => setDeleteConfirmText(e.target.value)}
-            placeholder="DELETE"
-            className="my-2"
-            autoFocus
-          />
           <AlertDialogFooter>
             <AlertDialogCancel
               onClick={() => {
                 setAssetToDelete(null);
-                setDeleteConfirmText("");
               }}
             >
               Cancel
@@ -1164,7 +1150,7 @@ export default function VideosPage() {
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteAsset}
               disabled={
-                deleteConfirmText !== "DELETE" || deleteFileMutation.isPending
+                deleteFileMutation.isPending
               }
             >
               {deleteFileMutation.isPending ? "Deleting..." : "Delete Forever"}

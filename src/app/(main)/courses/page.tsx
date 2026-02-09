@@ -124,7 +124,6 @@ export default function CoursesPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
   const [openImageLibrayModal, setOpenImageLibrayModal] = useState(false);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const router = useRouter();
   const { toast } = useToast();
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -267,7 +266,6 @@ export default function CoursesPage() {
 
   const confirmDeleteCourse = (course: Course) => {
     setCourseToDelete(course);
-    setDeleteConfirmationInput("");
   };
 
   const handleDeleteCourse = async () => {
@@ -279,7 +277,6 @@ export default function CoursesPage() {
         description: `"${courseToDelete.title}" has been permanently deleted.`,
       });
       setCourseToDelete(null);
-      setDeleteConfirmationInput("");
       infinite.refetch();
     } catch (e: any) {
       console.error("Course deletion failed:", e);
@@ -958,18 +955,8 @@ export default function CoursesPage() {
               course
               <strong className="px-1">"{courseToDelete?.title}"</strong>
               and all of its associated modules and lessons.
-              <br />
-              <br />
-              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            value={deleteConfirmationInput}
-            onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-            placeholder="DELETE"
-            className="my-2"
-            autoFocus
-          />
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setCourseToDelete(null)}>
               Cancel
@@ -977,7 +964,6 @@ export default function CoursesPage() {
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteCourse}
-              disabled={deleteConfirmationInput !== "DELETE"}
             >
               Delete Forever
             </AlertDialogAction>

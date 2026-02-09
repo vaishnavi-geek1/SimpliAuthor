@@ -70,11 +70,7 @@ export default function EditorPage() {
     updateBlocksMutation?.isPending || saveBlocksMutation?.isPending
   );
   const isBusy = isSaving || isUploading;
-  const [blockToDelete, setBlockToDelete] = useState<{
-    id: string;
-    serverId?: string;
-  } | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
+  const [blockToDelete, setBlockToDelete] = useState<Block | null>(null);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
@@ -505,7 +501,7 @@ export default function EditorPage() {
                 ) {
                   quizArray = [
                     {
-                      id: `q-${b.id}`,
+                      id: `q-${Date.now()}`,
                       quizType: parsed.quizType || "single-choice",
                       question: parsed.question || "",
                       options: Array.isArray(parsed.options)
@@ -1647,19 +1643,15 @@ export default function EditorPage() {
     }
 
     // Store the block info and open confirmation modal
-    setBlockToDelete({
-      id: blockId,
-      serverId: (blockToRemove as any)?.serverId,
-    });
-    setDeleteConfirmationInput(""); // Reset confirmation input
+    setBlockToDelete(blockToRemove || null);
   };
   const confirmDeleteBlock = async () => {
     if (!blockToDelete || !lesson) return;
 
     try {
       // If block has serverId (already saved), call delete API
-      if (blockToDelete.serverId) {
-        await deleteTemplateBlock(blockToDelete.serverId);
+      if ((blockToDelete as any).serverId) {
+        await deleteTemplateBlock((blockToDelete as any).serverId);
         toast({
           title: "Block Deleted",
           description: "The block has been deleted from the server.",
@@ -1689,7 +1681,7 @@ export default function EditorPage() {
         return { ...prev, blocks: updatedBlocks };
       });
 
-      if (!blockToDelete.serverId) {
+      if (!(blockToDelete as any).serverId) {
         toast({
           title: "Block Removed",
           description: "The unsaved block has been removed.",
@@ -1703,7 +1695,6 @@ export default function EditorPage() {
       });
     } finally {
       setBlockToDelete(null);
-      setDeleteConfirmationInput("");
     }
   };
 
@@ -1846,19 +1837,8 @@ export default function EditorPage() {
                   ? " from the server"
                   : " from the editor"}
                 .
-                <br />
-                <br />
-                To confirm, please type <strong>DELETE</strong> in the box
-                below.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <Input
-              value={deleteConfirmationInput}
-              onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-              placeholder="DELETE"
-              className="my-2"
-              autoFocus
-            />
             <AlertDialogFooter>
               <AlertDialogCancel onClick={() => setBlockToDelete(null)}>
                 Cancel
@@ -1866,7 +1846,6 @@ export default function EditorPage() {
               <AlertDialogAction
                 className="bg-destructive hover:bg-destructive/90"
                 onClick={confirmDeleteBlock}
-                disabled={deleteConfirmationInput !== "DELETE"}
               >
                 Delete Forever
               </AlertDialogAction>

@@ -46,8 +46,7 @@ export default function FilesPage() {
         tag: debouncedTagFilter || '',
     }), [debouncedSearchQuery, fileTypeFilter, uploaderFilter, debouncedTagFilter]);
     // Single-section layout; no tabs
-    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
+    const [assetToDelete, setAssetToDelete] = useState<any>(null);
     const { toast } = useToast();
 
     // Normalize empty dropdown values to 'all' so no filters are applied
@@ -176,7 +175,6 @@ export default function FilesPage() {
                 description: "File deleted successfully",
             });
             setAssetToDelete(null);
-            setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
             let description =
@@ -418,7 +416,6 @@ export default function FilesPage() {
             {/* Delete Confirmation Dialog */}
             <AlertDialog open={!!assetToDelete} onOpenChange={() => {
                 setAssetToDelete(null);
-                setDeleteConfirmText('');
             }}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -428,26 +425,16 @@ export default function FilesPage() {
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the file <b>"{assetToDelete?.name}"</b>.
-                            <br /><br />
-                            To confirm, please type <strong>DELETE</strong> in the box below.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <Input
-                        value={deleteConfirmText}
-                        onChange={(e) => setDeleteConfirmText(e.target.value)}
-                        placeholder="DELETE"
-                        className="my-2"
-                        autoFocus
-                    />
                     <AlertDialogFooter>
                         <AlertDialogCancel onClick={() => {
                             setAssetToDelete(null);
-                            setDeleteConfirmText('');
                         }}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-destructive hover:bg-destructive/90"
                             onClick={handleDeleteAsset}
-                            disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
+                            disabled={deleteFileMutation.isPending}
                         >
                             {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>

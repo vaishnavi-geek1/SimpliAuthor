@@ -185,7 +185,6 @@ export default function UserManagementPage() {
   });
   // const [userFormData, setUserFormData] = useState... removed in favor of direct form usage because we are using react-hook-form properly now
   const [itemToDelete, setItemToDelete] = useState<SuperAdminUser | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [view, setView] = useState<ViewType>("table");
   const [showPassword, setShowPassword] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -340,7 +339,6 @@ export default function UserManagementPage() {
 
   const confirmDeleteItem = (user: SuperAdminUser) => {
     setItemToDelete(user);
-    setDeleteConfirmationInput("");
   };
 
   const handleDeleteItem = async () => {
@@ -815,18 +813,8 @@ export default function UserManagementPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete "{itemToDelete?.firstName} {itemToDelete?.lastName}".
-              <br />
-              <br />
-              Type <strong>DELETE</strong> to confirm.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            value={deleteConfirmationInput}
-            onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-            placeholder="DELETE"
-            className="my-2"
-            autoFocus
-          />
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setItemToDelete(null)}>
               Cancel
@@ -834,7 +822,7 @@ export default function UserManagementPage() {
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteItem}
-              disabled={deleteConfirmationInput !== "DELETE" || deleteMutation.isPending}
+              disabled={deleteMutation.isPending}
             >
               {deleteMutation.isPending ? "Deleting ..." : "Delete Forever"}
             </AlertDialogAction>

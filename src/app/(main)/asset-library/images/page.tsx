@@ -25,7 +25,6 @@ export default function ImagesPage() {
     const deleteFileMutation = useDeleteFile();
     const { toast } = useToast();
     const updateFileMutation = useUpdateFile();
-    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const [isImageSliderOpen, setIsImageSliderOpen] = useState(false);
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
     const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
@@ -40,9 +39,9 @@ export default function ImagesPage() {
     const [fileTypeFilter, setFileTypeFilter] = useState('all');
     const [uploaderFilter, setUploaderFilter] = useState('all');
     const [tagFilter, setTagFilter] = useState('');
+    const [selectedAsset, setSelectedAsset] = useState<any>(null);
+    const [assetToDelete, setAssetToDelete] = useState<any>(null);
     const [activeTab, setActiveTab] = useState('uploaded');
-    const [assetToDelete, setAssetToDelete] = useState<Asset | null>(null);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
     // Local debounced value hook (kept local to avoid new file creation)
     function useDebouncedValue<T>(value: T, delayMs: number) {
@@ -173,7 +172,7 @@ export default function ImagesPage() {
         setIsImageSliderOpen(true);
         try {
             const details = await fileDetails.mutateAsync(asset.id);
-            setSelectedAsset(prev => prev ? enrichAssetWithDetails(prev, details) : enrichAssetWithDetails(asset, details));
+            setSelectedAsset((prev: any) => prev ? enrichAssetWithDetails(prev, details) : enrichAssetWithDetails(asset, details));
         } catch (e) {
             console.error('Failed to load file details for image:', e);
         }
@@ -189,7 +188,7 @@ export default function ImagesPage() {
                 tag: (updatedAsset.tags && updatedAsset.tags.length > 0) ? updatedAsset.tags.join(', ') : undefined,
             });
             // Reflect immediately in the slider and any open cards
-            setSelectedAsset(prev => prev && prev.id === updatedAsset.id ? { ...prev, alt: updatedAsset.alt, description: updatedAsset.description, tags: updatedAsset.tags } : prev);
+            setSelectedAsset((prev: any) => prev && prev.id === updatedAsset.id ? { ...prev, alt: updatedAsset.alt, description: updatedAsset.description, tags: updatedAsset.tags } : prev);
             toast({ title: 'Saved', description: 'Image details updated successfully' });
             refetch();
         } catch (e) {
@@ -212,7 +211,6 @@ export default function ImagesPage() {
                 description: "Image deleted successfully",
             });
             setAssetToDelete(null);
-            setDeleteConfirmText('');
         } catch (error) {
             console.error('Failed to delete asset:', error);
             const raw = error instanceof Error ? error.message : String(error);
@@ -781,7 +779,6 @@ export default function ImagesPage() {
             {/* Delete Confirmation Dialog */}
             <AlertDialog open={!!assetToDelete} onOpenChange={() => {
                 setAssetToDelete(null);
-                setDeleteConfirmText('');
             }}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -791,26 +788,16 @@ export default function ImagesPage() {
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                             This action cannot be undone. This will permanently delete the image <b>"{assetToDelete?.name}"</b>.
-                            <br /><br />
-                            To confirm, please type <strong>DELETE</strong> in the box below.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <Input
-                        value={deleteConfirmText}
-                        onChange={(e) => setDeleteConfirmText(e.target.value)}
-                        placeholder="DELETE"
-                        className="my-2"
-                        autoFocus
-                    />
                     <AlertDialogFooter>
                         <AlertDialogCancel onClick={() => {
                             setAssetToDelete(null);
-                            setDeleteConfirmText('');
                         }}>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-destructive hover:bg-destructive/90"
                             onClick={handleDeleteAsset}
-                            disabled={deleteConfirmText !== 'DELETE' || deleteFileMutation.isPending}
+                            disabled={deleteFileMutation.isPending}
                         >
                             {deleteFileMutation.isPending ? 'Deleting ...' : 'Delete Forever'}
                         </AlertDialogAction>

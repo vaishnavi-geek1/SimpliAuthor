@@ -171,7 +171,7 @@ export function UserManagement({
     Omit<User, "id"> & { id?: string }
   >(defaultUserFormData);
   const [itemToDelete, setItemToDelete] = useState<User | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
+
   const [view, setView] = useState<ViewType>("table");
   const [allTenants, setAllTenants] = useState<Map<string, string>>(new Map());
   // 3. ADD PASSWORD ERROR STATE
@@ -583,7 +583,6 @@ export function UserManagement({
 
   const confirmDeleteItem = (user: User) => {
     setItemToDelete(user);
-    setDeleteConfirmationInput("");
   };
 
   const handleDeleteItem = async () => {
@@ -606,7 +605,6 @@ export function UserManagement({
       });
     } finally {
       setItemToDelete(null);
-      setDeleteConfirmationInput("");
     }
   };
 
@@ -1286,20 +1284,8 @@ export function UserManagement({
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete the
               user "{itemToDelete?.firstName} {itemToDelete?.lastName}".
-              <br />
-              <br />
-              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            id="delete-confirmation"
-            name="deleteConfirmation"
-            value={deleteConfirmationInput}
-            onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-            placeholder="DELETE"
-            className="my-2"
-            autoFocus
-          />
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setItemToDelete(null)}>
               Cancel
@@ -1307,7 +1293,6 @@ export function UserManagement({
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteItem}
-              disabled={deleteConfirmationInput !== "DELETE"}
             >
               Delete Forever
             </AlertDialogAction>

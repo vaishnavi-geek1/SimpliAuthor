@@ -92,7 +92,6 @@ export default function EditorPage() {
     id: string;
     serverId?: string;
   } | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
@@ -1101,9 +1100,9 @@ export default function EditorPage() {
             return {
               id: b.serverId,
               type: "FLASH_CARDS",
-              content: cards.map((c: any, idx: number) => ({ 
+              content: cards.map((c: any, idx: number) => ({
                 ...c,
-                orderIndex: c.orderIndex !== undefined ? c.orderIndex : idx 
+                orderIndex: c.orderIndex !== undefined ? c.orderIndex : idx
               })),
               orderIndex,
             } as any;
@@ -1636,51 +1635,44 @@ export default function EditorPage() {
       id: blockId,
       serverId: (blockToRemove as any)?.serverId,
     });
-    setDeleteConfirmationInput(""); // Reset confirmation input
   };
   const confirmDeleteBlock = async () => {
     if (!blockToDelete || !lesson) return;
 
     try {
       // If block has serverId (already saved), call delete API
-      if (blockToDelete.serverId) {
-        await deleteBlock(blockToDelete.serverId);
+      if ((blockToDelete as any).serverId) {
+        await deleteTemplateBlock((blockToDelete as any).serverId);
         toast({
           title: "Block Deleted",
           description: "The block has been deleted from the server.",
         });
       }
 
-      // Remove from UI state
-      setLesson((prev) => {
-        if (!prev) return null;
+      // Update local state
+      setLesson((prev: any) => {
+        if (!prev) return prev;
         const updatedBlocks = prev.blocks.filter(
-          (b) => b.id !== blockToDelete.id
+          (b: Block) => b.id !== blockToDelete.id
         );
-
-        if (selectedBlockId === blockToDelete.id) {
-          setSelectedBlockId(null);
-        }
-
-        setIsDirty(true);
         return { ...prev, blocks: updatedBlocks };
       });
 
-      if (!blockToDelete.serverId) {
+      if (!(blockToDelete as any).serverId) {
         toast({
           title: "Block Removed",
           description: "The unsaved block has been removed.",
         });
       }
-    } catch (error: any) {
+    } catch (error) {
+      console.error("Failed to delete block:", error);
       toast({
+        title: "Error",
+        description: "Failed to delete block",
         variant: "destructive",
-        title: "Delete Failed",
-        description: error?.message || "Could not delete the block.",
       });
     } finally {
       setBlockToDelete(null);
-      setDeleteConfirmationInput("");
     }
   };
 
@@ -1838,19 +1830,8 @@ export default function EditorPage() {
                   ? " from the server"
                   : " from the editor"}
                 .
-                <br />
-                <br />
-                To confirm, please type <strong>DELETE</strong> in the box
-                below.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <Input
-              value={deleteConfirmationInput}
-              onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-              placeholder="DELETE"
-              className="my-2"
-              autoFocus
-            />
             <AlertDialogFooter>
               <AlertDialogCancel onClick={() => setBlockToDelete(null)}>
                 Cancel
@@ -1858,7 +1839,6 @@ export default function EditorPage() {
               <AlertDialogAction
                 className="bg-destructive hover:bg-destructive/90"
                 onClick={confirmDeleteBlock}
-                disabled={deleteConfirmationInput !== "DELETE"}
               >
                 Delete Forever
               </AlertDialogAction>

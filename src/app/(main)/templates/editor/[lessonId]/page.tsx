@@ -88,7 +88,6 @@ export default function EditorPage() {
     id: string;
     serverId?: string;
   } | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState("");
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(
     null
@@ -516,7 +515,7 @@ export default function EditorPage() {
                 ) {
                   quizArray = [
                     {
-                      id: `q-${b.id}`,
+                      id: `q-${Date.now()}`,
                       quizType: "single-choice",
                       question: parsed.question || "",
                       options: Array.isArray(parsed.options)
@@ -1644,7 +1643,6 @@ export default function EditorPage() {
       id: blockId,
       serverId: (blockToRemove as any)?.serverId,
     });
-    setDeleteConfirmationInput(""); // Reset confirmation input
   };
   const confirmDeleteBlock = async () => {
     if (!blockToDelete || !lesson) return;
@@ -1696,7 +1694,6 @@ export default function EditorPage() {
       });
     } finally {
       setBlockToDelete(null);
-      setDeleteConfirmationInput("");
     }
   };
 
@@ -1854,19 +1851,8 @@ export default function EditorPage() {
                   ? " from the server"
                   : " from the editor"}
                 .
-                <br />
-                <br />
-                To confirm, please type <strong>DELETE</strong> in the box
-                below.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <Input
-              value={deleteConfirmationInput}
-              onChange={(e) => setDeleteConfirmationInput(e.target.value)}
-              placeholder="DELETE"
-              className="my-2"
-              autoFocus
-            />
             <AlertDialogFooter>
               <AlertDialogCancel onClick={() => setBlockToDelete(null)}>
                 Cancel
@@ -1874,7 +1860,6 @@ export default function EditorPage() {
               <AlertDialogAction
                 className="bg-destructive hover:bg-destructive/90"
                 onClick={confirmDeleteBlock}
-                disabled={deleteConfirmationInput !== "DELETE"}
               >
                 Delete Forever
               </AlertDialogAction>

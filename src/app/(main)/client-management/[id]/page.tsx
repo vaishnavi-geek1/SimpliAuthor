@@ -34,10 +34,8 @@ export default function ClientDetailPage() {
     const [roleFilter, setRoleFilter] = useState<'All' | 'AUTHOR' | 'TENANT'>('All');
     const [statusFilter, setStatusFilter] = useState<'All' | 'ACTIVE' | 'SUSPENDED'>('All');
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-    const [deleteConfirmText, setDeleteConfirmText] = useState('');
     const [showUserDeleteDialog, setShowUserDeleteDialog] = useState(false);
     const [userToDelete, setUserToDelete] = useState<any | null>(null);
-    const [userDeleteConfirmText, setUserDeleteConfirmText] = useState('');
 
     const { data, isLoading, isError, error, refetch } = useAdminClient(id, true);
     const { data: usersResp, isLoading: isUsersLoading, refetch: refetchUsers } = useUsersPaged({ page: 0, size: 50, workspaceId: id });
@@ -287,23 +285,13 @@ export default function ClientDetailPage() {
                                 <AlertDialogTitle className="flex items-center gap-2">Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This action cannot be undone. This will permanently delete the client "<b>{client.name}</b>" and all associated data.
-                                    <br /><br />
-                                    To confirm, please type <b>DELETE</b> in the box below.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
-                            <input
-                                value={deleteConfirmText}
-                                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                                placeholder="DELETE"
-                                className="my-2 w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                                autoFocus
-                            />
                             <AlertDialogFooter>
                                 <AlertDialogCancel onClick={() => setShowDeleteDialog(false)}>Cancel</AlertDialogCancel>
                                 <AlertDialogAction
                                     className="bg-destructive hover:bg-destructive/90"
                                     onClick={async () => { await handleDelete(); setShowDeleteDialog(false); }}
-                                    disabled={deleteConfirmText.trim() !== 'DELETE'}
                                 >
                                     Delete Forever
                                 </AlertDialogAction>
@@ -312,25 +300,16 @@ export default function ClientDetailPage() {
                     </AlertDialog>
 
                     {/* Delete user dialog - separate from client delete */}
-                    <AlertDialog open={showUserDeleteDialog} onOpenChange={(o) => { setShowUserDeleteDialog(o); if (!o) { setUserToDelete(null); setUserDeleteConfirmText(''); } }}>
+                    <AlertDialog open={showUserDeleteDialog} onOpenChange={(o) => { setShowUserDeleteDialog(o); if (!o) { setUserToDelete(null); } }}>
                         <AlertDialogContent>
                             <AlertDialogHeader>
                                 <AlertDialogTitle className="flex items-center gap-2">Delete user?</AlertDialogTitle>
                                 <AlertDialogDescription>
                                     This action cannot be undone. This will permanently delete the user "<b>{userToDelete?.firstName} {userToDelete?.lastName}</b>" from this client.
-                                    <br /><br />
-                                    To confirm, please type <b>DELETE</b> in the box below.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
-                            <input
-                                value={userDeleteConfirmText}
-                                onChange={(e) => setUserDeleteConfirmText(e.target.value)}
-                                placeholder="DELETE"
-                                className="my-2 w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
-                                autoFocus
-                            />
                             <AlertDialogFooter>
-                                <AlertDialogCancel onClick={() => { setShowUserDeleteDialog(false); setUserToDelete(null); setUserDeleteConfirmText(''); }}>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel onClick={() => { setShowUserDeleteDialog(false); setUserToDelete(null); }}>Cancel</AlertDialogCancel>
                                 <AlertDialogAction
                                     className="bg-destructive hover:bg-destructive/90"
                                     onClick={async () => {
@@ -340,13 +319,11 @@ export default function ClientDetailPage() {
                                             toast({ title: 'User deleted', description: `${userToDelete.firstName} ${userToDelete.lastName} has been removed.` });
                                             setShowUserDeleteDialog(false);
                                             setUserToDelete(null);
-                                            setUserDeleteConfirmText('');
                                             refetchUsers();
                                         } catch (err: any) {
                                             toast({ variant: 'destructive', title: 'Delete failed', description: err?.data?.error || 'Unable to delete user' });
                                         }
                                     }}
-                                    disabled={userDeleteConfirmText.trim() !== 'DELETE'}
                                 >
                                     Delete User
                                 </AlertDialogAction>

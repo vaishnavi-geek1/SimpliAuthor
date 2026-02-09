@@ -63,7 +63,6 @@ export default function LessonTemplatesPage() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
-  const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('');
   const { toast } = useToast();
   // Debounce search to limit API calls
   function useDebouncedValue<T>(value: T, delayMs: number) {
@@ -184,7 +183,6 @@ export default function LessonTemplatesPage() {
 
   const confirmDeleteTemplate = (template: Template) => {
     setTemplateToDelete(template);
-    setDeleteConfirmationInput('');
   };
 
   const handleDeleteTemplate = async () => {
@@ -228,7 +226,6 @@ export default function LessonTemplatesPage() {
         description: `"${templateToDelete.name}" has been permanently deleted.`,
       });
       setTemplateToDelete(null);
-      setDeleteConfirmationInput('');
     } catch (error: any) {
       console.error('Delete error:', error);
       const errorMessage = error?.response?.data?.message || error?.message || 'Failed to delete template. Please try again.';
@@ -505,24 +502,14 @@ export default function LessonTemplatesPage() {
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete the template
               <strong className="px-1">"{templateToDelete?.name}"</strong>.
-              <br />
-              <br />
-              To confirm, please type <strong>DELETE</strong> in the box below.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            value={deleteConfirmationInput}
-            onChange={(e) => setDeleteConfirmationInput(e.target.value.toUpperCase())}
-            placeholder="DELETE"
-            className="my-2"
-            autoFocus
-          />
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setTemplateToDelete(null)}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={handleDeleteTemplate}
-              disabled={deleteConfirmationInput !== 'DELETE' || deleteLessonTemplate.isPending}
+              disabled={deleteLessonTemplate.isPending}
             >
               {deleteLessonTemplate.isPending ? 'Deleting ...' : 'Delete Forever'}
             </AlertDialogAction>
