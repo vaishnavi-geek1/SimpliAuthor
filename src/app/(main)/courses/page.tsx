@@ -727,7 +727,7 @@ export default function CoursesPage() {
             type="search"
             id="search"
             name="search"
-            placeholder="Search by title or description ..."
+            placeholder="Search by title or description"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10  bg-white"

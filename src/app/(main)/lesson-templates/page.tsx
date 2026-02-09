@@ -376,7 +376,7 @@ export default function LessonTemplatesPage() {
             <Input
               id="search-templates"
               name="search"
-              placeholder="Search by name or description ..."
+              placeholder="Search by name or description"
               className="pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

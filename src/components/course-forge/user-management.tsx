@@ -837,7 +837,7 @@ export function UserManagement({
             id="search-users"
             name="search"
             type="search"
-            placeholder="Search by name or email ..."
+            placeholder="Search by name or email"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"

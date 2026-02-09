@@ -998,7 +998,7 @@ export default function BlockEditor({
             <div className="space-y-2">
               <Label htmlFor="prompt">Prompt</Label>
               <Textarea
-                placeholder="Describe the image..."
+                placeholder="Describe the image"
                 value={state.prompt}
                 onChange={(e) =>
                   updateAiState(opts.field, { prompt: e.target.value })
@@ -1170,7 +1170,7 @@ export default function BlockEditor({
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
-                placeholder="Describe the video you want to generate..."
+                placeholder="Describe the video you want to generate"
                 rows={3}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}

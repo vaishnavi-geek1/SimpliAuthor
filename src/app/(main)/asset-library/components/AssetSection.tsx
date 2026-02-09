@@ -162,7 +162,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                         <Input
                             id="search-assets"
                             name="search"
-                            placeholder="Search by name ..."
+                            placeholder="Search by name"
                             className="pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -195,7 +195,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                         <Input
                             id="tag-filter"
                             name="tag-filter"
-                            placeholder="Filter by tag ..."
+                            placeholder="Filter by tag"
                             className="pl-8"
                             value={tagFilter}
                             onChange={(e) => setTagFilter(e.target.value)}

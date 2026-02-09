@@ -89,7 +89,7 @@ export default function ClientDetailPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10" onClick={() => setClientSheetOpen(true)}><Edit className="mr-2 h-4 w-4" />Edit Organization</DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => { setDeleteConfirmText(''); setShowDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete Organization</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10" onClick={() => { setShowDeleteDialog(true); }}><Trash2 className="mr-2 h-4 w-4" /> Delete Organization</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
@@ -167,7 +167,7 @@ export default function ClientDetailPage() {
                                                 type="search"
                                                 value={userSearch}
                                                 onChange={(e) => setUserSearch(e.target.value)}
-                                                placeholder="Search by name or email ..."
+                                                placeholder="Search by name or email"
                                                 className="pl-10 w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
                                             />
                                         </div>
