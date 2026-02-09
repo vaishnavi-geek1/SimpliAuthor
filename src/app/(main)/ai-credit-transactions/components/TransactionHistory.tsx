@@ -18,11 +18,32 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import type { AICreditTransaction } from "../types";
+import type { AICreditTransaction } from "@/store/feature/api/usage";
+
+/** Format date/time as "12 Jan 2024, 10:30 AM" */
+function formatDateTime(dateStr: string): string {
+  try {
+    const formatted = format(new Date(dateStr), "dd MMM yyyy, h:mm a");
+    return formatted.replace(/\b(am|pm)\b/gi, (m) => m.toUpperCase());
+  } catch {
+    return dateStr;
+  }
+}
 
 function formatConsumption(value: number): string {
   const abs = Math.abs(value);
   return value >= 0 ? `+$${abs.toFixed(2)}` : `-$${abs.toFixed(2)}`;
+}
+
+/** Map API feature keys to display labels */
+function getFeatureLabel(feature: string): string {
+  const map: Record<string, string> = {
+    COURSE_GENERATION: "AI Course Generation",
+    IMAGE_CREATION: "AI Image Creation",
+    TEXT_ENHANCEMENT: "AI Text Enhancement",
+    VIDEO_GENERATION: "AI Video Generation",
+  };
+  return map[feature] ?? feature;
 }
 
 function SortableHead({
@@ -72,7 +93,7 @@ interface TransactionHistoryProps {
 
 export function TransactionHistory({
   transactions,
-  sortBy = "createdAt",
+  sortBy = "dateTime",
   sortDir = "desc",
   onSort,
   page = 0,
@@ -115,7 +136,7 @@ export function TransactionHistory({
                     />
                     <SortableHead
                       label="Date & Time"
-                      column="createdAt"
+                      column="dateTime"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => {})}
@@ -136,10 +157,10 @@ export function TransactionHistory({
                   {transactions.map((t) => (
                     <TableRow key={t.id}>
                       <TableCell className="font-medium">
-                        {t.featureUsed}
+                        {getFeatureLabel(t.featureUsed)}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {format(new Date(t.dateTime), "dd MMM yyyy, h:mm a")}
+                        {formatDateTime(t.dateTime)}
                       </TableCell>
                       <TableCell>{t.usedBy}</TableCell>
                       <TableCell
@@ -156,7 +177,7 @@ export function TransactionHistory({
                 </TableBody>
               </Table>
             </div>
-            {totalPages > 1 && onPageChange && (
+            {transactions.length > 0 && onPageChange && (
               <div className="mt-4 flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">
                   Showing {startItem}-{endItem} of {total}

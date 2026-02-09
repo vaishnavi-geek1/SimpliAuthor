@@ -47,7 +47,7 @@ export function useTransactionHistory(
   txParams: TransactionHistoryParams = {}
 ) {
   const { startDate, endDate } = getDateParams(dateRange);
-  const { page = 0, size = 10, sortBy = "createdAt", sortDir = "desc" } = txParams;
+  const { page = 0, size = 10, sortBy = "dateTime", sortDir = "desc" } = txParams;
   const params: UsageParams = {
     startDate,
     endDate,

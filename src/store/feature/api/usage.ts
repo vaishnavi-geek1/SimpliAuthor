@@ -67,21 +67,19 @@ export async function getConsumptionSummary(
 
 /** Transaction item from API */
 export type TransactionHistoryItem = {
-  id?: string;
   featureUsed?: string;
-  feature?: string;
   dateTime?: string;
-  createdAt?: string;
   usedBy?: string;
   consumption?: number;
-  amount?: number;
   [key: string]: unknown;
 };
 
+/** API response: data.items + data.totalElements */
 export type TransactionHistoryResponse = {
-  data?: TransactionHistoryItem[];
-  content?: TransactionHistoryItem[];
-  items?: TransactionHistoryItem[];
+  data?: {
+    items?: TransactionHistoryItem[];
+    totalElements?: number;
+  };
   [key: string]: unknown;
 };
 
@@ -93,12 +91,12 @@ export type AICreditTransaction = {
   consumption: number;
 };
 
-function mapTransactionItem(item: TransactionHistoryItem): AICreditTransaction {
-  const dt = item.dateTime ?? item.createdAt ?? "";
-  const amount = item.consumption ?? item.amount ?? 0;
-  const feature = item.featureUsed ?? item.feature ?? "Unknown";
+function mapTransactionItem(item: TransactionHistoryItem, index: number): AICreditTransaction {
+  const dt = item.dateTime ?? "";
+  const amount = item.consumption ?? 0;
+  const feature = item.featureUsed ?? "Unknown";
   return {
-    id: String(item.id ?? Math.random().toString(36).slice(2)),
+    id: `${item.dateTime ?? ""}-${index}`,
     featureUsed: feature,
     dateTime: dt,
     usedBy: String(item.usedBy ?? "—"),
@@ -109,7 +107,7 @@ function mapTransactionItem(item: TransactionHistoryItem): AICreditTransaction {
 export async function getTransactionHistory(
   params: UsageParams
 ): Promise<{ items: AICreditTransaction[]; total?: number }> {
-  const { startDate, endDate, page = 0, size = 10, sortBy = "createdAt", sortDir = "desc" } = params;
+  const { startDate, endDate, page = 0, size = 10, sortBy = "dateTime", sortDir = "desc" } = params;
   const search = new URLSearchParams();
   if (startDate) search.set("startDate", startDate);
   if (endDate) search.set("endDate", endDate);
@@ -120,8 +118,9 @@ export async function getTransactionHistory(
 
   const path = `/usage/transaction-history?${search.toString()}`;
   const res = await apiGet<TransactionHistoryResponse>(path);
-  const list = res?.data ?? res?.content ?? res?.items ?? [];
-  const items = Array.isArray(list) ? list.map(mapTransactionItem) : [];
-  const total = (res as any)?.total ?? (res as any)?.totalElements ?? (res as any)?.count;
+  const data = res?.data;
+  const list = Array.isArray(data?.items) ? data.items : [];
+  const items = list.map((item, i) => mapTransactionItem(item, i));
+  const total = typeof data?.totalElements === "number" ? data.totalElements : undefined;
   return { items, total };
 }

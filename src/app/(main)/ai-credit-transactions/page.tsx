@@ -21,7 +21,7 @@ export default function AICreditTransactionsPage() {
   const [txParams, setTxParams] = useState<TransactionHistoryParams>({
     page: 0,
     size: 10,
-    sortBy: "createdAt",
+    sortBy: "dateTime",
     sortDir: "desc",
   });
 
