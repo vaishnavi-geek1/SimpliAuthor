@@ -138,7 +138,7 @@ function RegisterContent() {
           </div>
         </header>
 
-        <main className="auth-content-area" style={{ padding: 40 }}>
+        <main className="auth-content-area" style={{ padding: 0 }}>
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Create Your Account</CardTitle>
             <CardDescription>
@@ -147,34 +147,37 @@ function RegisterContent() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-2">
                 <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
-                <FormField
-                  control={form.control}
-                  name="firstName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className='required'>First Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} id="firstName" maxLength={100} />
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="lastName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className='required'>Last Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} id="lastName" maxLength={100} />
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='required'>First Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="firstName" maxLength={100} />
+                        </FormControl>
+                        <FormMessage className='errorMsg' />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className='required'>Last Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} id="lastName" maxLength={100} />
+                        </FormControl>
+                        <FormMessage className='errorMsg' />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="email"
