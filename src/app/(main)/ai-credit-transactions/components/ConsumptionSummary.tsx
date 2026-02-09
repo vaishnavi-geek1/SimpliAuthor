@@ -7,10 +7,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { ConsumptionSummary as SummaryType } from "../types";
+import type { ConsumptionSummary as SummaryType } from "@/store/feature/api/usage";
 
 function formatAmount(amount: number): string {
   return amount >= 0 ? `$${amount.toFixed(2)}` : `-$${Math.abs(amount).toFixed(2)}`;
+}
+
+/** Map API feature keys to display labels */
+function getFeatureLabel(feature: string): string {
+  const map: Record<string, string> = {
+    COURSE_GENERATION: "AI Course Generation",
+    IMAGE_CREATION: "AI Image Creation",
+    TEXT_ENHANCEMENT: "AI Text Enhancement",
+    VIDEO_GENERATION: "AI Video Generation",
+  };
+  return map[feature] ?? feature.replace(/_/g, " ");
 }
 
 interface ConsumptionSummaryProps {
@@ -20,12 +31,8 @@ interface ConsumptionSummaryProps {
 export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
   if (!summary) return null;
 
-  const items = [
-    { label: "AI Course Generation", value: summary.aiCourseGeneration },
-    { label: "AI Image Creation", value: summary.aiImageCreation },
-    { label: "AI Text Enhancement", value: summary.aiTextEnhancement },
-    { label: "AI Video Generation", value: summary.aiVideoGeneration ?? 0 },
-  ];
+  const byFeature = summary.byFeature ?? [];
+  const totalConsumption = summary.totalConsumption ?? 0;
 
   return (
     <Card>
@@ -37,16 +44,16 @@ export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-3 gap-4">
-          {items.map((item) => (
+          {byFeature.map((item) => (
             <div
-              key={item.label}
+              key={item.feature}
               className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"
             >
               <p className="text-sm font-medium text-muted-foreground">
-                {item.label}
+                {getFeatureLabel(item.feature)}
               </p>
               <p className="shrink-0 text-xl font-semibold text-destructive">
-                -{formatAmount(item.value)}
+                {formatAmount(item.consumption)}
               </p>
             </div>
           ))}
@@ -55,7 +62,7 @@ export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
               Total Consumption
             </p>
             <p className="shrink-0 text-xl font-bold text-primary">
-              -{formatAmount(summary.totalConsumption)}
+              {formatAmount(totalConsumption)}
             </p>
           </div>
         </div>

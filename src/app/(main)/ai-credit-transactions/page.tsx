@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { DiamondPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,32 +9,47 @@ import {
   AICreditsInfoPopover,
 } from "./components";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { fetchAICreditTransactions, fetchConsumptionSummary } from "./services";
-import type { AICreditTransaction, ConsumptionSummary as SummaryType, DateRange } from "./types";
+import {
+  useConsumptionSummary,
+  useTransactionHistory,
+  type DateRange,
+  type TransactionHistoryParams,
+} from "@/hooks/use-ai-credits";
 
 export default function AICreditTransactionsPage() {
-  const [dateRange, setDateRange] = useState<DateRange | null>(null);
-  const [summary, setSummary] = useState<SummaryType | null>(null);
-  const [transactions, setTransactions] = useState<AICreditTransaction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<DateRange>(null);
+  const [txParams, setTxParams] = useState<TransactionHistoryParams>({
+    page: 0,
+    size: 10,
+    sortBy: "createdAt",
+    sortDir: "desc",
+  });
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [summaryData, txData] = await Promise.all([
-        fetchConsumptionSummary(dateRange),
-        fetchAICreditTransactions(dateRange),
-      ]);
-      setSummary(summaryData);
-      setTransactions(txData);
-    } finally {
-      setLoading(false);
-    }
-  }, [dateRange]);
+  const { data: summary, isLoading: loadingSummary } = useConsumptionSummary(dateRange);
+  const { data: txData, isLoading: loadingTransactions } = useTransactionHistory(
+    dateRange,
+    txParams
+  );
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
+  const loading = loadingSummary || loadingTransactions;
+  const transactions = txData?.items ?? [];
+  const total = txData?.total ?? 0;
+  const totalPages = Math.ceil(total / (txParams.size ?? 10)) || 1;
+  const currentPage = txParams.page ?? 0;
+
+  const handleSort = (column: string) => {
+    const isCurrent = txParams.sortBy === column;
+    setTxParams((p) => ({
+      ...p,
+      sortBy: column,
+      sortDir: isCurrent && p.sortDir === "desc" ? "asc" : "desc",
+      page: 0,
+    }));
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setTxParams((p) => ({ ...p, page: newPage }));
+  };
 
   const handleShowAll = () => {
     setDateRange(null);
@@ -72,9 +87,10 @@ export default function AICreditTransactionsPage() {
       <div className="mb-6 mt-2 flex justify-end gap-2">
         <DateRangePicker
           value={dateRange}
-          onChange={(range) =>
-            setDateRange(range ? { from: range.from, to: range.to } : null)
-          }
+          onChange={(range) => {
+            setDateRange(range ? { from: range.from, to: range.to } : null);
+            setTxParams((p) => ({ ...p, page: 0 }));
+          }}
           placeholder="All Records"
           numberOfMonths={2}
           showApplyButton
@@ -94,8 +110,17 @@ export default function AICreditTransactionsPage() {
         </div>
       ) : (
         <div className="space-y-8">
-          <ConsumptionSummary summary={summary} />
-          <TransactionHistory transactions={transactions} />
+          <ConsumptionSummary summary={summary ?? null} />
+          <TransactionHistory
+            transactions={transactions}
+            sortBy={txParams.sortBy}
+            sortDir={txParams.sortDir}
+            onSort={handleSort}
+            page={currentPage}
+            size={txParams.size ?? 10}
+            total={total}
+            onPageChange={handlePageChange}
+          />
         </div>
       )}
     </div>

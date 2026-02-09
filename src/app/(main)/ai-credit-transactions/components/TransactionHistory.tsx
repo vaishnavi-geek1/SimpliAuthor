@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -15,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import type { AICreditTransaction } from "../types";
 
@@ -23,11 +25,67 @@ function formatConsumption(value: number): string {
   return value >= 0 ? `+$${abs.toFixed(2)}` : `-$${abs.toFixed(2)}`;
 }
 
-interface TransactionHistoryProps {
-  transactions: AICreditTransaction[];
+function SortableHead({
+  label,
+  column,
+  sortBy,
+  sortDir,
+  onSort,
+  className = "",
+}: {
+  label: string;
+  column: string;
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+  onSort: (col: string) => void;
+  className?: string;
+}) {
+  const isActive = sortBy === column;
+  return (
+    <TableHead
+      className={`cursor-pointer select-none font-bold text-muted-foreground hover:text-foreground ${className}`}
+      onClick={() => onSort(column)}
+    >
+      <span className="inline-flex items-center gap-1">
+        {label}
+        {isActive &&
+          (sortDir === "asc" ? (
+            <ChevronUp className="h-4 w-4" />
+          ) : (
+            <ChevronDown className="h-4 w-4" />
+          ))}
+      </span>
+    </TableHead>
+  );
 }
 
-export function TransactionHistory({ transactions }: TransactionHistoryProps) {
+interface TransactionHistoryProps {
+  transactions: AICreditTransaction[];
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+  onSort?: (column: string) => void;
+  page?: number;
+  size?: number;
+  total?: number;
+  onPageChange?: (page: number) => void;
+}
+
+export function TransactionHistory({
+  transactions,
+  sortBy = "createdAt",
+  sortDir = "desc",
+  onSort,
+  page = 0,
+  size = 10,
+  total = 0,
+  onPageChange,
+}: TransactionHistoryProps) {
+  const totalPages = Math.max(1, Math.ceil(total / size));
+  const hasNext = page < totalPages - 1;
+  const hasPrev = page > 0;
+  const startItem = total > 0 ? page * size + 1 : 0;
+  const endItem = total > 0 ? Math.min((page + 1) * size, total) : 0;
+
   return (
     <Card>
       <CardHeader className="space-y-1">
@@ -43,40 +101,92 @@ export function TransactionHistory({ transactions }: TransactionHistoryProps) {
             No transactions found for the selected period.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="font-bold text-muted-foreground">Feature Used</TableHead>
-                  <TableHead className="font-bold text-muted-foreground">Date &amp; Time</TableHead>
-                  <TableHead className="font-bold text-muted-foreground">Used By</TableHead>
-                  <TableHead className="text-right font-bold text-muted-foreground">Consumption</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {transactions.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className="font-medium">
-                      {t.featureUsed}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {format(new Date(t.dateTime), "dd MMM yyyy, h:mm a")}
-                    </TableCell>
-                    <TableCell>{t.usedBy}</TableCell>
-                    <TableCell
-                      className={`text-right font-medium ${
-                        t.consumption >= 0
-                          ? "text-green-600 dark:text-green-400"
-                          : "text-destructive"
-                      }`}
-                    >
-                      {formatConsumption(t.consumption)}
-                    </TableCell>
+          <>
+            <div className="overflow-x-auto rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <SortableHead
+                      label="Feature Used"
+                      column="featureUsed"
+                      sortBy={sortBy}
+                      sortDir={sortDir}
+                      onSort={onSort ?? (() => {})}
+                    />
+                    <SortableHead
+                      label="Date & Time"
+                      column="createdAt"
+                      sortBy={sortBy}
+                      sortDir={sortDir}
+                      onSort={onSort ?? (() => {})}
+                    />
+                    <SortableHead
+                      label="Used By"
+                      column="usedBy"
+                      sortBy={sortBy}
+                      sortDir={sortDir}
+                      onSort={onSort ?? (() => {})}
+                    />
+                    <TableHead className="text-right font-bold text-muted-foreground">
+                      Consumption
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {transactions.map((t) => (
+                    <TableRow key={t.id}>
+                      <TableCell className="font-medium">
+                        {t.featureUsed}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {format(new Date(t.dateTime), "dd MMM yyyy, h:mm a")}
+                      </TableCell>
+                      <TableCell>{t.usedBy}</TableCell>
+                      <TableCell
+                        className={`text-right font-medium ${
+                          t.consumption >= 0
+                            ? "text-green-600 dark:text-green-400"
+                            : "text-destructive"
+                        }`}
+                      >
+                        {formatConsumption(t.consumption)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            {totalPages > 1 && onPageChange && (
+              <div className="mt-4 flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">
+                  Showing {startItem}-{endItem} of {total}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onPageChange(page - 1)}
+                    disabled={!hasPrev}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Previous
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Page {page + 1} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onPageChange(page + 1)}
+                    disabled={!hasNext}
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </CardContent>
     </Card>
