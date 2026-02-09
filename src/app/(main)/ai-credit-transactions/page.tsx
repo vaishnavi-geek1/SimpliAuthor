@@ -51,14 +51,14 @@ export default function AICreditTransactionsPage() {
     <div className="container mx-auto p-4 md:p-8">
       {/* Top header - title, info, Top Up button */}
       <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               AI Credit Transactions
             </h1>
             <AICreditsInfoPopover />
           </div>
-          <p className="text-sm text-muted-foreground sm:text-base">
+          <p className="text-sm text-[#6B7280] sm:text-base">
             View how your AI credits are being used across features.
           </p>
         </div>
@@ -68,8 +68,8 @@ export default function AICreditTransactionsPage() {
         </Button>
       </div>
 
-      {/* Filter section - below header, right-aligned with spacing */}
-      <div className="mb-10 mt-6 flex justify-end gap-2">
+      {/* Filter section - below header, right-aligned */}
+      <div className="mb-6 mt-2 flex justify-end gap-2">
         <DateRangePicker
           value={dateRange}
           onChange={(range) =>
@@ -78,6 +78,7 @@ export default function AICreditTransactionsPage() {
           placeholder="All Records"
           numberOfMonths={2}
           showApplyButton
+          className="h-10 min-w-[240px] w-[240px] justify-start gap-2 px-3 text-[#6B7280]"
         />
         {hasActiveFilter && (
           <Button variant="ghost" size="sm" onClick={handleShowAll} className="font-semibold">

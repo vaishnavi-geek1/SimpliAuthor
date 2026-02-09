@@ -1,6 +1,7 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { useState } from "react";
+import { Info, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -9,8 +10,10 @@ import {
 } from "@/components/ui/popover";
 
 export function AICreditsInfoPopover() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
@@ -22,25 +25,36 @@ export function AICreditsInfoPopover() {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[400px] max-w-[95vw] p-0"
+        className="w-[420px] max-w-[95vw] p-0"
         align="start"
         sideOffset={8}
       >
-        <div className="p-5">
-          <h3 className="text-base font-bold text-foreground">
+        <div className="relative p-6">
+          {/* Close button - top right */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-2 top-2 h-8 w-8 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+            onClick={() => setOpen(false)}
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+
+          <h3 className="inline-block rounded-md bg-primary px-3 py-2 pr-12 text-2xl font-bold text-white">
             How AI Credits Are Used
           </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-2 text-base text-[#6B7280]">
             Understand how different actions consume AI credits so you can plan
             your usage.
           </p>
 
-          <div className="mt-4 space-y-4">
-            <div className="rounded-lg border border-border bg-muted/30 p-4">
-              <h4 className="text-sm font-semibold text-foreground">
+          <div className="mt-6 space-y-6">
+            <div className="rounded-md border border-[#E5E7EB] bg-white p-6">
+              <h4 className="text-lg font-bold text-[#1F2937]">
                 What are AI Credits?
               </h4>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-4 text-base leading-relaxed text-[#6B7280]">
                 AI credits are like a prepaid balance for using our AI-powered
                 features. Each time you use a feature like generating a course
                 outline or creating an image, a certain number of credits are
@@ -49,47 +63,47 @@ export function AICreditsInfoPopover() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-border bg-muted/30 p-4">
-              <h4 className="text-sm font-semibold text-foreground">
+            <div className="rounded-md border border-[#E5E7EB] bg-white p-6">
+              <h4 className="text-lg font-bold text-[#1F2937]">
                 Credit Consumption by Activity
               </h4>
-              <ul className="mt-2 space-y-2 text-sm text-muted-foreground">
+              <ul className="mt-4 space-y-3 text-base text-[#6B7280]">
                 <li>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-bold text-[#1F2937]">
                     AI Course Generation
                   </span>
                   <br />
-                  Based on number of lessons and content depth.
+                  <span className="text-sm">Based on number of lessons and content depth.</span>
                 </li>
                 <li>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-bold text-[#1F2937]">
                     AI Text Enhancement
                   </span>
                   <br />
-                  Based on text length and complexity.
+                  <span className="text-sm">Based on text length and complexity.</span>
                 </li>
                 <li>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-bold text-[#1F2937]">
                     AI Image Creation
                   </span>
                   <br />
-                  Based on resolution and variations.
+                  <span className="text-sm">Based on resolution and variations.</span>
                 </li>
                 <li>
-                  <span className="font-semibold text-foreground">
+                  <span className="font-bold text-[#1F2937]">
                     AI Video Generation
                   </span>
                   <br />
-                  Based on video length and quality.
+                  <span className="text-sm">Based on video length and quality.</span>
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-lg border border-border bg-muted/30 p-4">
-              <h4 className="text-sm font-semibold text-foreground">
+            <div className="rounded-md border border-[#E5E7EB] bg-white p-6">
+              <h4 className="text-lg font-bold text-[#1F2937]">
                 Important Notes
               </h4>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-muted-foreground">
+              <ul className="mt-4 list-inside list-disc space-y-2 text-base leading-relaxed text-[#6B7280]">
                 <li>Credits are only deducted for successful AI actions.</li>
                 <li>
                   Credit usage for text and course generation can vary based on

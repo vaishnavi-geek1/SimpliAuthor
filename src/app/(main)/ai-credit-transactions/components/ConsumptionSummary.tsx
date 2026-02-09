@@ -29,32 +29,32 @@ export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="space-y-1">
         <CardTitle>Consumption Summary</CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[#6B7280]">
           A summary of AI credits used in the selected period.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-3 gap-4">
           {items.map((item) => (
             <div
               key={item.label}
-              className="rounded-lg border border-border bg-muted/30 p-4"
+              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"
             >
               <p className="text-sm font-medium text-muted-foreground">
                 {item.label}
               </p>
-              <p className="mt-1 text-xl font-semibold text-destructive">
+              <p className="shrink-0 text-xl font-semibold text-destructive">
                 -{formatAmount(item.value)}
               </p>
             </div>
           ))}
-          <div className="rounded-lg border-2 border-primary bg-primary/5 p-4">
-            <p className="text-sm font-medium text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-sky-100 p-4 dark:bg-sky-950/30">
+            <p className="text-sm font-bold text-black dark:text-white">
               Total Consumption
             </p>
-            <p className="mt-1 text-xl font-bold text-foreground">
+            <p className="shrink-0 text-xl font-bold text-primary">
               -{formatAmount(summary.totalConsumption)}
             </p>
           </div>

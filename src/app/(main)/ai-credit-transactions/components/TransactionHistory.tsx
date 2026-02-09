@@ -30,9 +30,9 @@ interface TransactionHistoryProps {
 export function TransactionHistory({ transactions }: TransactionHistoryProps) {
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="space-y-1">
         <CardTitle>Transaction History</CardTitle>
-        <CardDescription>
+        <CardDescription className="text-[#6B7280]">
           A complete history of your AI credit consumption for the selected
           period.
         </CardDescription>
@@ -47,10 +47,10 @@ export function TransactionHistory({ transactions }: TransactionHistoryProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Feature Used</TableHead>
-                  <TableHead>Date &amp; Time</TableHead>
-                  <TableHead>Used By</TableHead>
-                  <TableHead className="text-right">Consumption</TableHead>
+                  <TableHead className="font-bold text-muted-foreground">Feature Used</TableHead>
+                  <TableHead className="font-bold text-muted-foreground">Date &amp; Time</TableHead>
+                  <TableHead className="font-bold text-muted-foreground">Used By</TableHead>
+                  <TableHead className="text-right font-bold text-muted-foreground">Consumption</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
