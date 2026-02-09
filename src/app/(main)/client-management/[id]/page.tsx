@@ -5,7 +5,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Edit, MoreHorizontal, Trash2, Users, ArrowLeft, BookOpen, CreditCard, Calendar, Link2, Search, Building2 } from 'lucide-react';
@@ -17,7 +16,7 @@ import { useAdminClient, useDeleteAdminClient } from '@/hooks/use-clients';
 import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';
-import { parseISO, format } from 'date-fns';
+import { format } from 'date-fns';
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[]; createdAt: string | null; expiryAt?: string | null };
 
