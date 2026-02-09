@@ -83,6 +83,7 @@ export default function SortableBlockItem({
   selectedBlockId,
   index,
   loadingBlocks,
+  totalBlocks,
 }: {
   block: Block;
   onSelectBlock: (id: string) => void;
@@ -92,6 +93,7 @@ export default function SortableBlockItem({
   selectedBlockId: string | null;
   index: number;
   loadingBlocks?: Set<string>;
+  totalBlocks?: number;
 }) {
   const {
     attributes,
@@ -109,6 +111,10 @@ export default function SortableBlockItem({
   };
 
   const Icon = blockIcons[block.type] || Type;
+
+  // Determine if the "Insert block here" button should be visible by default
+  // This applies only when there are exactly 2 blocks (Title + Text) and we are at the second block (index 1)
+  const isDefaultState = totalBlocks === 2 && index === 1;
 
   return (
     <div className="relative group/item">
@@ -207,7 +213,12 @@ export default function SortableBlockItem({
           )}
         </div>
       </div>
-      <div className="h-8 flex items-center justify-center opacity-0 group-hover/item:opacity-100 transition-opacity">
+      <div
+        className={cn(
+          "h-8 flex items-center justify-center transition-opacity",
+          isDefaultState ? "opacity-100" : "opacity-0 group-hover/item:opacity-100"
+        )}
+      >
         <AddBlockMenu
           onAddBlock={(type) => onAddBlock(type, index + 1)}
           trigger={

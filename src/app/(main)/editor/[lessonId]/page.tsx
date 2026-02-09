@@ -180,36 +180,6 @@ export default function EditorPage() {
             type: "text",
             content: "This is text block. Edit your lesson content here.",
           } as Block,
-          {
-            id: newId(),
-            type: "image",
-            content: { url: "", alt: "Alt text for the image" },
-          } as unknown as Block,
-          {
-            id: newId(),
-            type: "video",
-            content: { url: "" },
-          } as unknown as Block,
-          {
-            id: newId(),
-            type: "quiz",
-            content: [
-              {
-                id: `q-${Date.now()}`,
-                quizType: "single-choice",
-                question: "Your new question here",
-                options: ["Option 1", "Option 2", "Option 3", "Option 4"],
-                answer: "Option 1",
-              },
-            ],
-          } as unknown as Block,
-          {
-            id: newId(),
-            type: "summary",
-            content: {
-              summary: "This is a summary block. Summarize the key takeaways.",
-            },
-          } as unknown as Block,
         ];
       } else {
         normalizedBlocks = blocks
@@ -1642,7 +1612,7 @@ export default function EditorPage() {
     try {
       // If block has serverId (already saved), call delete API
       if ((blockToDelete as any).serverId) {
-        await deleteTemplateBlock((blockToDelete as any).serverId);
+        await deleteBlock((blockToDelete as any).serverId);
         toast({
           title: "Block Deleted",
           description: "The block has been deleted from the server.",

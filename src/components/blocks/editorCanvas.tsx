@@ -64,6 +64,7 @@ export default function EditorCanvas({
                 onBlockUpdate={onBlockUpdate}
                 selectedBlockId={selectedBlockId}
                 loadingBlocks={loadingBlocks}
+                totalBlocks={lesson.blocks.length}
               />
             ))}
           </div>
