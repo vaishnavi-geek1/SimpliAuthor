@@ -27,6 +27,7 @@ import {
   CheckSquare,
   CreditCard,
   Wand2,
+  Coins,
 } from "lucide-react";
 import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
@@ -266,6 +267,18 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
+      <Link href="/ai-credit-transactions" title="AI Credit Transactions">
+        <Button
+          variant={getVariant("/ai-credit-transactions")}
+          size="sm"
+          className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
+          title="AI Credit Transactions"
+        >
+          <Coins className="h-5 w-5" />
+          {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
+        </Button>
+      </Link>
       {isPresent("scorm-generator") &&
         (isVisible("scorm-generator") ? (
           <Link href="/scorm-creator" title="SCORM Converter">
@@ -667,6 +680,19 @@ export function CourseExplorer() {
                   </span>
                 </Button>
               ))}
+
+            <Link href="/ai-credit-transactions" title="AI Credit Transactions">
+              <Button
+                variant={getVariant("/ai-credit-transactions")}
+                size="sm"
+                className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                  }`}
+                title="AI Credit Transactions"
+              >
+                <Coins className="h-5 w-5" />
+                {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
+              </Button>
+            </Link>
           </>
         );
       case "TENANT":
