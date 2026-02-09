@@ -54,11 +54,8 @@ import {
   LayoutGrid,
   List,
   Info,
-  Eye,
-  EyeOff,
   Search,
   Mail,
-  Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -101,18 +98,6 @@ import {
 } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 
-// 2. DEFINE ZOD PASSWORD SCHEMA: 8-20 chars, include upper, lower, number, special
-const passwordSchema = z
-  .string()
-  .min(8, "Must be at least 8 characters long")
-  .max(20, "Must be at most 20 characters long")
-  .regex(/(?=.*[0-9])/, "Must contain at least one number")
-  .regex(
-    /(?=.*[!@#$%^&*])/,
-    "Must contain at least one special character (!@#$%^&*)"
-  )
-  .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
-  .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
 
 // Base schema for user form (registration/edit)
 const userBaseSchema = z.object({
@@ -137,9 +122,7 @@ const userBaseSchema = z.object({
   status: z.enum(["Active", "Suspended"]),
 });
 
-const userRegisterSchema = userBaseSchema.extend({
-  password: passwordSchema,
-});
+const userRegisterSchema = userBaseSchema;
 
 type UserSheetMode = "add" | "edit";
 type UserSheetState = {
@@ -199,7 +182,6 @@ export function UserManagement({
   const [emailError, setEmailError] = useState<string | null>(null);
   const [roleError, setRoleError] = useState<string | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState<"all" | "Admin" | "Author">(
     "all"
@@ -220,7 +202,6 @@ export function UserManagement({
       phone: "",
       role: "Admin",
       status: "Active",
-      password: "",
     },
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -307,7 +288,7 @@ export function UserManagement({
     setRoleError(null);
     setStatusError(null);
     if (mode === "edit" && user) {
-      setUserFormData({ ...user, password: "" });
+      setUserFormData({ ...user });
     } else {
       // Clear both local state and RHF form to prevent stale values from previous edit
       setUserFormData({ ...defaultUserFormData, tenantId });
@@ -318,7 +299,6 @@ export function UserManagement({
         phone: "",
         role: "Admin",
         status: "Active",
-        password: "",
       });
     }
   };
@@ -342,7 +322,6 @@ export function UserManagement({
       phone: "",
       role: "Admin",
       status: "Active",
-      password: "",
     });
   };
 
@@ -352,7 +331,7 @@ export function UserManagement({
   ) => {
     setUserFormData((prev) => ({ ...prev, [field]: value }));
     if (field === "password") {
-      setPasswordError(null); // Clear error on change
+      setPasswordError(null);
     }
     if (field === "phone") {
       setPhoneError(null);
@@ -416,7 +395,7 @@ export function UserManagement({
       if (userSheetState.mode === "add") {
         userRegisterSchema.parse({
           ...common,
-          password: userFormData.password || "",
+          password: userFormData.password,
         });
       } else {
         userBaseSchema.parse(common);
@@ -436,9 +415,9 @@ export function UserManagement({
           if (field === "lastName") setLastNameError(e.message);
           if (field === "email") setEmailError(e.message);
           if (field === "phone") setPhoneError(e.message);
-          if (field === "password") setPasswordError(e.message);
           if (field === "role") setRoleError(e.message);
           if (field === "status") setStatusError(e.message);
+          if (field === "password") setPasswordError(e.message);
         });
         const first = err.errors[0];
         toast({
@@ -452,16 +431,6 @@ export function UserManagement({
       }
     }
 
-    // Additional guard: require password for add (already validated by zod)
-    if (userSheetState.mode === "add" && !userFormData.password) {
-      toast({
-        variant: "destructive",
-        title: "Fix validation errors",
-        description:
-          "Password is required. Please enter or generate a password.",
-      });
-      return;
-    }
 
     const userData: Partial<User> = {
       firstName: userFormData.firstName,
@@ -473,9 +442,6 @@ export function UserManagement({
       tenantId: userFormData.tenantId,
     };
 
-    if (userFormData.password) {
-      userData.password = userFormData.password;
-    }
 
     if (userSheetState.mode === "add") {
       // Try backend registration first; fall back to local DB on failure
@@ -485,7 +451,6 @@ export function UserManagement({
           "Organization";
         await registerUser({
           email: userFormData.email,
-          password: userFormData.password || "",
           firstName: userFormData.firstName,
           lastName: userFormData.lastName,
           phoneNumber: userFormData.phone,
@@ -556,9 +521,6 @@ export function UserManagement({
     } else if (userSheetState.mode === "edit" && userFormData.id) {
       try {
         // Validate password complexity only if user provided a new one
-        if (userFormData.password) {
-          passwordSchema.parse(userFormData.password);
-        }
         const body: any = {
           firstName: userFormData.firstName,
           lastName: userFormData.lastName,
@@ -567,9 +529,6 @@ export function UserManagement({
           phoneNumber: userFormData.phone || null,
           role: userFormData.role === "Admin" ? "TENANT" : "AUTHOR",
           status: userFormData.status.toUpperCase(),
-          // Always send password; empty string when not provided
-          // @ts-ignore backend accepts password
-          password: userFormData.password || "",
         };
         await updateUser({ userId: userFormData.id, ...(body as any) });
         setUsers((prev) =>
@@ -969,7 +928,6 @@ export function UserManagement({
                     try {
                       await registerUser({
                         email: values.email,
-                        password: values.password,
                         firstName: values.firstName,
                         lastName: values.lastName,
                         phoneNumber: values.phone,
@@ -1288,160 +1246,6 @@ export function UserManagement({
                         <SelectItem value="Suspended">Suspended</SelectItem>
                       </SelectContent>
                     </Select>
-                  )}
-                </div>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-md font-medium flex items-center gap-2">
-                  <KeyRound className="required" />{" "}
-                  {userSheetState.mode === "add"
-                    ? "Set Password"
-                    : "Reset Password"}
-                  {userSheetState.mode === "add" && (
-                    <span className="required"></span>
-                  )}
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span className="inline-flex items-center justify-center ml-1 text-muted-foreground cursor-default">
-                          <Info className="h-4 w-4" />
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>
-                          8-20 chars, upper, lower, number, special (e.g.
-                          Abc!1234).
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </h3>
-                <div className="space-y-2">
-                  <Label htmlFor="user-password">New Password</Label>
-                  {userSheetState.mode === "add" ? (
-                    <FormField
-                      control={addForm.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <div className="relative">
-                            <FormControl>
-                              <>
-                                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
-                                <Input
-                                  {...field}
-                                  id="user-password"
-                                  type={showPassword ? "text" : "password"}
-                                  maxLength={20}
-                                  placeholder="Enter a password"
-                                  className="pl-9 pr-10"
-                                />
-                              </>
-                            </FormControl>
-                            <button
-                              type="button"
-                              className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
-                              aria-label={
-                                showPassword ? "Hide password" : "Show password"
-                              }
-                              onClick={() => setShowPassword((v) => !v)}
-                            >
-                              {showPassword ? (
-                                <EyeOff className="h-4 w-4" />
-                              ) : (
-                                <Eye className="h-4 w-4" />
-                              )}
-                            </button>
-                          </div>
-                          <FormMessage className="errorMsg" />
-                          {/* Password rules UI, aligned with register page */}
-                          <div className="mt-2 space-y-1">
-                            {[
-                              {
-                                label: "8-20 characters",
-                                test: (v: string) =>
-                                  v.length >= 8 && v.length <= 20,
-                              },
-                              {
-                                label: "At least one uppercase letter",
-                                test: (v: string) => /[A-Z]/.test(v),
-                              },
-                              {
-                                label: "At least one lowercase letter",
-                                test: (v: string) => /[a-z]/.test(v),
-                              },
-                              {
-                                label: "At least one number",
-                                test: (v: string) => /\d/.test(v),
-                              },
-                              {
-                                label: "At least one special character",
-                                test: (v: string) => /[^A-Za-z0-9]/.test(v),
-                              },
-                            ].map((rule) => {
-                              const val = addForm.watch("password") || "";
-                              const passed = rule.test(val);
-                              return (
-                                <div
-                                  key={rule.label}
-                                  className={cn(
-                                    "flex items-center gap-2 text-xs",
-                                    passed ? "text-green-600" : "text-red-600"
-                                  )}
-                                >
-                                  <span
-                                    className={cn(
-                                      "inline-block w-3 h-3 rounded-full border",
-                                      passed
-                                        ? "bg-green-500 border-green-600"
-                                        : "bg-red-500 border-red-600"
-                                    )}
-                                  ></span>
-                                  <span>{rule.label}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                  ) : (
-                    <div className="flex gap-2">
-                      <Input
-                        id="user-password"
-                        type={showPassword ? "text" : "password"}
-                        value={userFormData.password || ""}
-                        maxLength={20}
-                        onChange={(e) =>
-                          handleUserFormChange("password", e.target.value)
-                        }
-                        placeholder={
-                          userSheetState.mode === "edit"
-                            ? "Leave blank to keep current password"
-                            : "Enter a password"
-                        }
-                        className={
-                          passwordError
-                            ? "border-destructive focus-visible:ring-destructive"
-                            : ""
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={
-                          showPassword ? "Hide password" : "Show password"
-                        }
-                        onClick={() => setShowPassword((v) => !v)}
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
                   )}
                 </div>
               </div>

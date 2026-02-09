@@ -2,7 +2,6 @@ import { apiPost, apiPut, apiGet, apiDelete } from "@/lib/api-client";
 
 export type RegisterUserRequest = {
   email: string;
-  password: string;
   firstName: string;
   lastName: string;
   phoneNumber?: string;
@@ -27,9 +26,6 @@ export async function registerUser(body: RegisterUserRequest) {
   return apiPost("/users/register", body);
 }
 
-export async function login(body: { email: string; password: string }) {
-  return apiPost("/auth/login", body);
-}
 
 
 
@@ -86,8 +82,7 @@ export async function getUsers(
   //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`
   // );
   return apiGet<UserListResponse>(
-    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${
-      role || ""
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${role || ""
     }&status=${status || ""}`
   );
 }
@@ -102,7 +97,6 @@ export async function deleteUser(userId: string, workspaceId?: string) {
 export type UpdateUserRequest = {
   userId: string; // required by new API contract
   email?: string;
-  password?: string; // optional for reset/change
   firstName?: string;
   lastName?: string;
   phoneNumber?: string | null; // API expects phoneNumber
