@@ -138,17 +138,42 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { useEffect, useState } from 'react';
+import { getDashboardSummary } from '@/lib/dashboard';
+import { DashboardData } from '@/types/dashboard';
+import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
-export default function TenantAdminDashboard() {
-  // Static data for the chart
-  const data = [
-    { name: 'Courses', value: 400 },
-    { name: 'Templates', value: 300 },
-    { name: 'Images', value: 300 },
-    { name: 'Other', value: 200 },
-  ];
+export default function SuperAdminDashboard() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const response = await getDashboardSummary();
+        if (response.success) {
+          setData(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const chartData = data?.featureUsage.items.map(item => ({
+    name: item.label,
+    value: item.usedCount
+  })) || [];
 
   const COLORS = ['#0F172A', '#F59E0B', '#10B981', '#EF4444'];
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <div className="container-fluid mx-auto p-4 md:p-8 space-y-8">
@@ -169,7 +194,7 @@ export default function TenantAdminDashboard() {
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{data?.overview.totalCourses}</div>
             </CardContent>
           </Card>
           <Card>
@@ -178,7 +203,7 @@ export default function TenantAdminDashboard() {
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{data?.overview.courseTemplates}</div>
             </CardContent>
           </Card>
           <Card>
@@ -187,7 +212,7 @@ export default function TenantAdminDashboard() {
               <FilePlus2 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">3</div>
+              <div className="text-2xl font-bold">{data?.overview.lessonTemplates}</div>
             </CardContent>
           </Card>
         </div>
@@ -205,14 +230,14 @@ export default function TenantAdminDashboard() {
                 <Wand2 className="h-4 w-4" />
                 <span>AI Generated Courses</span>
               </div>
-              <span className="font-bold">0</span>
+              <span className="font-bold">{data?.aiUsage.generatedCourses}</span>
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <ImageIcon className="h-4 w-4" />
                 <span>AI Generated Images</span>
               </div>
-              <span className="font-bold">3</span>
+              <span className="font-bold">{data?.aiUsage.generatedImages}</span>
             </div>
           </CardContent>
         </Card>
@@ -225,26 +250,32 @@ export default function TenantAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="h-[180px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={data}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={60}
-                    fill="#8884d8"
-                    paddingAngle={0}
-                    dataKey="value"
-                    strokeWidth={0}
-                  >
-                    {data.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+              {chartData.length > 0 && chartData.some(d => d.value > 0) ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={chartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={40}
+                      outerRadius={60}
+                      fill="#8884d8"
+                      paddingAngle={0}
+                      dataKey="value"
+                      strokeWidth={0}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  No usage data available
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -258,26 +289,73 @@ export default function TenantAdminDashboard() {
           <CardContent className="space-y-6">
             <div className="space-y-1">
               <span className="text-sm text-muted-foreground">Current Plan</span>
-              <div className="font-bold text-lg">FREE</div>
+              <div className="font-bold text-lg">{data?.subscription.planName}</div>
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">AI Credits</span>
               </div>
-              <Progress value={(1250 / 5000) * 100} className="h-2" />
+              <Progress
+                value={data?.subscription.totalBalance ? (data.subscription.usedBalance / data.subscription.totalBalance) * 100 : 0}
+                className="h-2"
+              />
               <div className="text-right text-xs text-muted-foreground">
-                1,250 / 5,000 used
+                {data?.subscription.usedBalance} / {data?.subscription.totalBalance} used
               </div>
             </div>
             <div className="space-y-1">
               <span className="text-sm text-muted-foreground">Subscription Expires</span>
-              <div className="font-medium">February 6, 2027</div>
+              <div className="font-medium">
+                {data?.subscription.expiryDate ? format(new Date(data.subscription.expiryDate), 'MMMM d, yyyy') : 'N/A'}
+              </div>
             </div>
-            <Button className="w-full" variant="default">
+            {/* <Button className="w-full" variant="default">
               Manage Subscription
-            </Button>
+            </Button> */}
           </CardContent>
         </Card>
+      </div>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="container-fluid mx-auto p-4 md:p-8 space-y-8">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-5 w-72" />
+      </div>
+
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-32" />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4 rounded-full" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <Card key={i}>
+            <CardHeader>
+              <Skeleton className="h-6 w-32 mb-2" />
+              <Skeleton className="h-4 w-48" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Skeleton className="h-32 w-full" />
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );
