@@ -6,16 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
 import * as React from "react";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
 import {
     DndContext,
     closestCenter,
@@ -258,23 +249,12 @@ export default function FlashcardEditor({
                     </span>
                 )}
             </div>
-
-
-            <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the
-                            flashcard.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-        </div >
+            <DeleteConfirmationModal
+                open={deleteId !== null}
+                onOpenChange={() => setDeleteId(null)}
+                onConfirm={confirmDelete}
+                itemType="flashcard"
+            />
+        </div>
     );
 }

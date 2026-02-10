@@ -32,16 +32,7 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { useToast } from "@/hooks/use-toast";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
 
 export default function AccordionEditor({
   block,
@@ -403,22 +394,12 @@ export default function AccordionEditor({
         )}
       </div>
 
-
-      <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              accordion item.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div >
+      <DeleteConfirmationModal
+        open={deleteId !== null}
+        onOpenChange={() => setDeleteId(null)}
+        onConfirm={confirmDelete}
+        itemType="accordion item"
+      />
+    </div>
   );
 }
