@@ -64,7 +64,7 @@ function SortableHead({
   const isActive = sortBy === column;
   return (
     <TableHead
-      className={`cursor-pointer select-none font-bold text-muted-foreground hover:text-foreground ${className}`}
+      className={`cursor-pointer select-none font-bold text-[#6B7280] hover:text-[#6B7280] ${className}`}
       onClick={() => onSort(column)}
     >
       <span className="inline-flex items-center gap-1">
@@ -110,7 +110,7 @@ export function TransactionHistory({
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <CardTitle>Transaction History</CardTitle>
+        <CardTitle className="text-muted-foreground !mb-0">Transaction History</CardTitle>
         <CardDescription className="text-[#6B7280]">
           A complete history of your AI credit consumption for the selected
           period.
@@ -148,7 +148,7 @@ export function TransactionHistory({
                       sortDir={sortDir}
                       onSort={onSort ?? (() => {})}
                     />
-                    <TableHead className="text-right font-bold text-muted-foreground">
+                    <TableHead className="text-right font-bold text-[#6B7280]">
                       Consumption
                     </TableHead>
                   </TableRow>
