@@ -1,71 +1,227 @@
+"use client";
 
-import Image from 'next/image';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lightbulb, Zap, Package } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { useEffect, useState } from 'react';
+import { getDashboardSummary } from '@/lib/dashboard';
+import { DashboardData } from '@/types/dashboard';
+import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
 export default function AuthorDashboard() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const response = await getDashboardSummary();
+        if (response.success) {
+          setData(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const chartData = data?.featureUsage.items.map(item => ({
+    name: item.label,
+    value: item.usedCount
+  })) || [];
+
+  const COLORS = ['#0F172A', '#F59E0B', '#10B981', '#EF4444'];
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
   return (
-    <div className="container-fluid mx-auto p-4 md:p-8">
-      <div className="flex flex-col items-center text-center">
-        <div className="relative w-full aspect-[2/1] mb-8">
-          <Image
-            src="https://picsum.photos/seed/welcome/1200/600"
-            alt="An inspiring image about learning and creation"
-            data-ai-hint="education learning"
-            fill
-            className="rounded-lg object-cover shadow-lg"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent rounded-lg"></div>
-        </div>
-        <h1 className="text-3xl font-bold">
-          Author Dashboard
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          The smart way to build engaging, interactive courses. Start creating, or explore what you can do.
+    <div className="container-fluid mx-auto p-4 md:p-8 space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground">
+          A summary of your creative work and usage.
         </p>
       </div>
 
-      <div className="mt-16 grid gap-8 md:grid-cols-3">
-        <Card className="transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Lightbulb className="h-6 w-6 text-primary" />
-            </div>
-            <CardTitle>Create from Scratch</CardTitle>
+      <div>
+        <h2 className="text-xl font-semibold mb-4">Overview</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Courses</CardTitle>
+              <BookOpen className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data?.overview.totalCourses}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Course Templates</CardTitle>
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data?.overview.courseTemplates}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Lesson Templates</CardTitle>
+              <FilePlus2 className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{data?.overview.lessonTemplates}</div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {/* AI Usage */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">AI Usage</CardTitle>
           </CardHeader>
-          <CardContent>
-            <CardDescription>
-              Unleash your creativity. Build a new course from the ground up using our intuitive block editor.
-            </CardDescription>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Wand2 className="h-4 w-4" />
+                <span>AI Generated Courses</span>
+              </div>
+              <span className="font-bold">{data?.aiUsage.generatedCourses}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <ImageIcon className="h-4 w-4" />
+                <span>AI Generated Images</span>
+              </div>
+              <span className="font-bold">{data?.aiUsage.generatedImages}</span>
+            </div>
           </CardContent>
         </Card>
-        <Card className="transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-accent/10 p-3">
-              <Zap className="h-6 w-6 text-accent" />
-            </div>
-            <CardTitle>AI-Powered Assistant</CardTitle>
+
+        {/* Feature Usage Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Feature Usage</CardTitle>
+            <p className="text-xs text-muted-foreground">How you're using the platform.</p>
           </CardHeader>
           <CardContent>
-            <CardDescription>
-              Leverage AI to generate text, suggest quiz questions, and accelerate your course development.
-            </CardDescription>
-          </CardContent>
-        </Card>
-        <Card className="transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
-          <CardHeader className="flex-row items-center gap-4">
-            <div className="rounded-full bg-secondary-foreground/10 p-3">
-              <Package className="h-6 w-6 text-secondary-foreground" />
+            <div className="h-[180px] w-full">
+              {chartData.length > 0 && chartData.some(d => d.value > 0) ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={chartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={40}
+                      outerRadius={60}
+                      fill="#8884d8"
+                      paddingAngle={0}
+                      dataKey="value"
+                      strokeWidth={0}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  No usage data available
+                </div>
+              )}
             </div>
-            <CardTitle>Export with Ease</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CardDescription>
-              Package your course into a SCORM 1.2 compliant ZIP file, ready for any Learning Management System.
-            </CardDescription>
           </CardContent>
         </Card>
+
+        {/* Subscription Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Subscription Details</CardTitle>
+            <p className="text-xs text-muted-foreground">Your current plan and usage.</p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-1">
+              <span className="text-sm text-muted-foreground">Current Plan</span>
+              <div className="font-bold text-lg">{data?.subscription.planName}</div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">AI Credits</span>
+              </div>
+              <Progress
+                value={data?.subscription.totalBalance ? (data.subscription.usedBalance / data.subscription.totalBalance) * 100 : 0}
+                className="h-2"
+              />
+              <div className="text-right text-xs text-muted-foreground">
+                {data?.subscription.usedBalance} / {data?.subscription.totalBalance} used
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-sm text-muted-foreground">Subscription Expires</span>
+              <div className="font-medium">
+                {data?.subscription.expiryDate ? format(new Date(data.subscription.expiryDate), 'MMMM d, yyyy') : 'N/A'}
+              </div>
+            </div>
+            {/* <Button className="w-full" variant="default">
+              Manage Subscription
+            </Button> */}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="container-fluid mx-auto p-4 md:p-8 space-y-8">
+      <div className="space-y-2">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-5 w-72" />
+      </div>
+
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-32" />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4 rounded-full" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <Card key={i}>
+            <CardHeader>
+              <Skeleton className="h-6 w-32 mb-2" />
+              <Skeleton className="h-4 w-48" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Skeleton className="h-32 w-full" />
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );
