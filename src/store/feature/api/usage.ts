@@ -3,6 +3,7 @@ import { apiGet } from "@/lib/api-client";
 export type UsageParams = {
   startDate?: string; // yyyy-MM-dd
   endDate?: string; // yyyy-MM-dd
+  workspaceId?: string;
   page?: number;
   size?: number;
   sortBy?: string;
@@ -49,12 +50,13 @@ function mapConsumptionResponse(data: ConsumptionSummaryResponse | null): Consum
 }
 
 export async function getConsumptionSummary(
-  params: Pick<UsageParams, "startDate" | "endDate">
+  params: Pick<UsageParams, "startDate" | "endDate" | "workspaceId">
 ): Promise<ConsumptionSummary> {
-  const { startDate, endDate } = params;
+  const { startDate, endDate, workspaceId } = params;
   const search = new URLSearchParams();
   if (startDate) search.set("startDate", startDate);
   if (endDate) search.set("endDate", endDate);
+  if (workspaceId) search.set("workspaceId", workspaceId);
 
   const path = `/usage/consumption-summary?${search.toString()}`;
   const res = await apiGet<{ data: ConsumptionSummaryResponse } | ConsumptionSummaryResponse>(path);
@@ -107,10 +109,11 @@ function mapTransactionItem(item: TransactionHistoryItem, index: number): AICred
 export async function getTransactionHistory(
   params: UsageParams
 ): Promise<{ items: AICreditTransaction[]; total?: number }> {
-  const { startDate, endDate, page = 0, size = 10, sortBy = "dateTime", sortDir = "desc" } = params;
+  const { startDate, endDate, workspaceId, page = 0, size = 10, sortBy = "dateTime", sortDir = "desc" } = params;
   const search = new URLSearchParams();
   if (startDate) search.set("startDate", startDate);
   if (endDate) search.set("endDate", endDate);
+  if (workspaceId) search.set("workspaceId", workspaceId);
   search.set("page", String(page));
   search.set("size", String(size));
   search.set("sortBy", sortBy);
