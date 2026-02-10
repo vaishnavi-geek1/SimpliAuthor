@@ -9,10 +9,13 @@ import { getDashboardSummary } from '@/lib/dashboard';
 import { DashboardData } from '@/types/dashboard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 export default function TenantAdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
     async function fetchData() {
@@ -175,9 +178,11 @@ export default function TenantAdminDashboard() {
                 {data?.subscription.expiryDate ? format(new Date(data.subscription.expiryDate), 'MMMM d, yyyy') : 'N/A'}
               </div>
             </div>
-            {/* <Button className="w-full" variant="default">
+            <Button onClick={() => {
+              router.push('/subscriptions')
+            }} className="w-full" variant="default">
               Manage Subscription
-            </Button> */}
+            </Button>
           </CardContent>
         </Card>
       </div>
