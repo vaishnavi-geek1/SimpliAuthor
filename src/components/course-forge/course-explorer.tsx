@@ -267,18 +267,40 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      <Link href="/ai-credit-transactions" title="AI Credit Transactions">
-        <Button
-          variant={getVariant("/ai-credit-transactions")}
-          size="sm"
-          className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-          title="AI Credit Transactions"
-        >
-          <Coins className="h-5 w-5" />
-          {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
-        </Button>
-      </Link>
+      {isPresent("ai-credits") &&
+        (isVisible("ai-credits") ? (
+          <Link href="/ai-credit-transactions" title="AI Credit Transactions">
+            <Button
+              variant={getVariant("/ai-credit-transactions")}
+              size="sm"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+              title="AI Credit Transactions"
+            >
+              <Coins className="h-5 w-5" />
+              {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/ai-credit-transactions")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="AI Credit Transactions (Coming soon)"
+          >
+            <Coins className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>AI Credit Transactions</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
       {isPresent("scorm-generator") &&
         (isVisible("scorm-generator") ? (
           <Link href="/scorm-creator" title="SCORM Converter">
@@ -681,18 +703,40 @@ export function CourseExplorer() {
                 </Button>
               ))}
 
-            <Link href="/ai-credit-transactions" title="AI Credit Transactions">
-              <Button
-                variant={getVariant("/ai-credit-transactions")}
-                size="sm"
-                className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                  }`}
-                title="AI Credit Transactions"
-              >
-                <Coins className="h-5 w-5" />
-                {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
-              </Button>
-            </Link>
+            {isPresent("ai-credits") &&
+              (isVisible("ai-credits") ? (
+                <Link href="/ai-credit-transactions" title="AI Credit Transactions">
+                  <Button
+                    variant={getVariant("/ai-credit-transactions")}
+                    size="sm"
+                    className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                      }`}
+                    title="AI Credit Transactions"
+                  >
+                    <Coins className="h-5 w-5" />
+                    {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
+                  </Button>
+                </Link>
+              ) : (
+                <Button
+                  variant={getVariant("/ai-credit-transactions")}
+                  size="sm"
+                  className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                    }`}
+                  disabled
+                  title="AI Credit Transactions (Coming soon)"
+                >
+                  <Coins className="h-5 w-5" />
+                  {!isCollapsedDesktop && (
+                    <span className="ml-2 flex flex-col items-start">
+                      <span>AI Credit Transactions</span>
+                      <span className="text-[10px] italic text-muted-foreground">
+                        Coming soon
+                      </span>
+                    </span>
+                  )}
+                </Button>
+              ))}
           </>
         );
       case "TENANT":

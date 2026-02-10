@@ -36,9 +36,9 @@ export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
 
   return (
     <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle>Consumption Summary</CardTitle>
-        <CardDescription className="text-[#6B7280]">
+      <CardHeader className="space-y-1 pb-4">
+        <CardTitle className="!mb-0">Consumption Summary</CardTitle>
+        <CardDescription className="m-0 text-[#6B7280]">
           A summary of AI credits used in the selected period.
         </CardDescription>
       </CardHeader>
