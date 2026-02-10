@@ -169,7 +169,7 @@ export default function FlashcardEditor({
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => handleDeleteCard(index)}
-                                            disabled={cards.length <= 2}
+                                            disabled={cards.length <= 1}
                                             className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
                                             <Trash2 className="h-4 w-4" />

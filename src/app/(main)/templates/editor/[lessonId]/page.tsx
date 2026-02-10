@@ -1449,7 +1449,7 @@ export default function EditorPage() {
               id: `q-${Date.now()}`,
               quizType: "single-choice",
               question: "Your new question here",
-              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              options: ["Option 1"],
               answer: "Option 1",
             },
           ],
@@ -1464,7 +1464,7 @@ export default function EditorPage() {
               id: `q-${Date.now()}`,
               quizType: "multiple-choice",
               question: "Your new question here",
-              options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+              options: ["Option 1"],
               answer: ["Option 1"],
             },
           ],
@@ -1509,8 +1509,8 @@ export default function EditorPage() {
               id: `q-${Date.now()}`,
               quizType: "drag-and-drop",
               question: "Match the following items",
-              targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }, { id: `target-${Date.now()}-${Math.random()}`, label: "Item 2" }],
-              draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }, { id: `item-${Date.now()}-${Math.random()}`, label: "Choice 2" }],
+              targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }],
+              draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }],
               answerMappings: [],
             },
           ],
@@ -1530,7 +1530,13 @@ export default function EditorPage() {
           id: newId,
           type: "flashcard",
           content: {
-            cards: []
+            cards: [
+              {
+                back: "Definition 1",
+                front: "Term 1",
+                orderIndex: 0,
+              }
+            ]
           },
         };
         break;
@@ -1541,7 +1547,16 @@ export default function EditorPage() {
           content: {
             iconStyle: "arrow-up-down",
             iconPosition: "left",
-            items: []
+            items: [
+              {
+                id: `item-${newId}-0`,
+                orderIndex: 0,
+                description: "Accordion item content 1",
+                title: "Accordion item title 1",
+                iconPosition: "Left",
+                iconStyle: "Arrow",
+              }
+            ]
           },
         };
         break;
@@ -1550,7 +1565,7 @@ export default function EditorPage() {
           id: newId,
           type: "tabs",
           content: {
-            tabs: Array.from({ length: 3 }).map((_, idx) => ({
+            tabs: Array.from({ length: 1 }).map((_, idx) => ({
               id: `tab-${Date.now()}-${idx}`,
               title: `Tab ${idx + 1}`,
               content: `Content for ${idx + 1}`,

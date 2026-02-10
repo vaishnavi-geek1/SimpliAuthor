@@ -47,7 +47,7 @@ export default function AccordionEditor({
   const items =
     Array.isArray(block.content?.items) && block.content.items.length > 0
       ? block.content.items
-      : Array.from({ length: 3 }).map((_, idx) => ({
+      : Array.from({ length: 1 }).map((_, idx) => ({
         id: `item-${Math.random().toString(36).substr(2, 9)}-${idx}`,
         title: `Accordion Item ${idx + 1}`,
         description: `Description for ${idx + 1}`,

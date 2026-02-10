@@ -26,9 +26,6 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
             question: q.question || "",
             options: q.options || [
                 "Option 1",
-                "Option 2",
-                "Option 3",
-                "Option 4",
             ],
             answer: q.answer ?? q.correctAnswer ?? "Option 1",
             targetItems: q.targetItems || [],
@@ -55,7 +52,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     newQuestion.options =
                         oldQuestion.options && oldQuestion.options.length > 0
                             ? oldQuestion.options
-                            : ["Option 1", "Option 2", "Option 3", "Option 4"];
+                            : ["Option 1"];
                     // Default to first option to avoid invalid answers from other types
                     newQuestion.options && newQuestion.options.length > 0
                         ? (newQuestion.answer = newQuestion.options[0])
@@ -65,7 +62,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     newQuestion.options =
                         oldQuestion.options && oldQuestion.options.length > 0
                             ? oldQuestion.options
-                            : ["Option 1", "Option 2", "Option 3", "Option 4"];
+                            : ["Option 1"];
                     // Reset to empty for multiple choice
                     newQuestion.answer = [];
                     break;
@@ -112,6 +109,39 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
         handleQuestionChange(qIndex, "answer", answer);
     };
 
+    const handleAddOption = (qIndex: number) => {
+        const updatedContent = [...quizContent];
+        const options = updatedContent[qIndex].options || [];
+        if (options.length >= 10) return;
+
+        const newOptions = [...options, `Option ${options.length + 1}`];
+        const newQuestion = { ...updatedContent[qIndex], options: newOptions };
+        updatedContent[qIndex] = newQuestion;
+        onBlockUpdate({ ...block, content: updatedContent });
+    };
+
+    const handleRemoveOption = (qIndex: number, optIndex: number) => {
+        const updatedContent = [...quizContent];
+        const question = updatedContent[qIndex];
+        const currentOptions = question.options || [];
+        if (currentOptions.length <= 1) return;
+
+        const optionToRemove = currentOptions[optIndex];
+        const newOptions = currentOptions.filter((_, i) => i !== optIndex);
+
+        const newQuestion = { ...question, options: newOptions };
+
+        // Handle answer updates if the removed option was selected
+        if (question.quizType === "single-choice" && question.answer === optionToRemove) {
+            newQuestion.answer = newOptions[0] || "";
+        } else if (question.quizType === "multiple-choice" && Array.isArray(question.answer)) {
+            newQuestion.answer = question.answer.filter((a) => a !== optionToRemove);
+        }
+
+        updatedContent[qIndex] = newQuestion;
+        onBlockUpdate({ ...block, content: updatedContent });
+    };
+
     const handleMultiChoiceAnswerChange = (
         qIndex: number,
         option: string,
@@ -146,7 +176,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
             id: `q${Date.now()}`,
             quizType: newType,
             question: "New Question",
-            options: ["Option 1", "Option 2", "Option 3", "Option 4"],
+            options: ["Option 1"],
             answer: "Option 1", // Default, will be adjusted below based on type
             targetItems: [],
             draggableItems: [],
@@ -257,19 +287,41 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                             <div className="space-y-2">
                                 <Label>Options</Label>
                                 {question?.options.map((option, index) => (
-                                    <Textarea
-                                        key={index}
-                                        id={`option-${qIndex}-${index}`}
-                                        name={`option-${qIndex}-${index}`}
-                                        value={option}
-                                        onChange={(e) =>
-                                            handleOptionChange(qIndex, index, e.target.value)
-                                        }
-                                        className="mb-2"
-                                        placeholder={`Option ${index + 1}`}
-                                        rows={1}
-                                    />
+                                    <div key={index} className="flex items-center gap-2 mb-2">
+                                        <Textarea
+                                            id={`option-${qIndex}-${index}`}
+                                            name={`option-${qIndex}-${index}`}
+                                            value={option}
+                                            onChange={(e) =>
+                                                handleOptionChange(qIndex, index, e.target.value)
+                                            }
+                                            className="flex-1"
+                                            placeholder={`Option ${index + 1}`}
+                                            rows={1}
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleRemoveOption(qIndex, index)}
+                                            disabled={(question.options?.length || 0) <= 1}
+                                            className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
                                 ))}
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleAddOption(qIndex)}
+                                    disabled={(question.options?.length || 0) >= 10}
+                                    className="mt-2"
+                                >
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Add Option
+                                </Button>
                             </div>
                         )}
                     {question.quizType === "drag-and-drop" && (

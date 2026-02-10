@@ -167,14 +167,14 @@ export default function DragAndDropPairsEditor({
     };
 
     const removeRow = (idx: number) => {
-        if (targets.length <= 2) return;
+        if (targets.length <= 1) return;
         const newTargets = targets.filter((_, i) => i !== idx);
         const newDraggables = draggables.filter((_, i) => i !== idx);
         onChange(newTargets, newDraggables);
     };
 
     const addRow = () => {
-        if (targets.length >= 4) return;
+        if (targets.length >= 10) return;
         const newTargets = [...targets, { id: `target-${Date.now()}-${Math.random()}`, label: "" }];
         const newDraggables = [...draggables, { id: `item-${Date.now()}-${Math.random()}`, label: "" }];
         onChange(newTargets, newDraggables);
@@ -198,7 +198,7 @@ export default function DragAndDropPairsEditor({
                             onTargetChange={(val) => updateRow(idx, 'target', val)}
                             onDraggableChange={(val) => updateRow(idx, 'draggable', val)}
                             onRemove={() => removeRow(idx)}
-                            canRemove={targets.length > 2}
+                            canRemove={targets.length > 1}
                         />
                     ))}
                 </div>
@@ -209,7 +209,7 @@ export default function DragAndDropPairsEditor({
                 size="sm"
                 onClick={addRow}
                 className="mt-2"
-                disabled={targets.length >= 4}
+                disabled={targets.length >= 10}
             >
                 <PlusCircle className="mr-2 h-4 w-4" /> Add Pair
             </Button>

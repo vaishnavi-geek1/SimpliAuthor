@@ -37,7 +37,7 @@ export default function TabEditor({
     const tabs =
         Array.isArray(block.content?.tabs) && block.content.tabs.length > 0
             ? block.content.tabs
-            : Array.from({ length: 3 }).map((_, idx) => ({
+            : Array.from({ length: 1 }).map((_, idx) => ({
                 id: `tab-${Date.now()}-${idx}`,
                 title: `Tab ${idx + 1}`,
                 content: `Content for ${idx + 1}`,
