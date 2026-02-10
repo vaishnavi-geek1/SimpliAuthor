@@ -7,6 +7,16 @@ import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
 import * as React from "react";
 import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
     DndContext,
     closestCenter,
     KeyboardSensor,
@@ -30,6 +40,7 @@ export default function FlashcardEditor({
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
 }) {
+    const [deleteId, setDeleteId] = React.useState<number | null>(null);
     const cards = Array.isArray(block.content?.cards)
         ? block.content.cards
         : (Array.isArray(block.content) ? block.content : []);
@@ -123,7 +134,13 @@ export default function FlashcardEditor({
     };
 
     const handleDeleteCard = (index: number) => {
-        const updatedCards = cards.filter((_: any, i: number) => i !== index);
+        setDeleteId(index);
+    };
+
+    const confirmDelete = () => {
+        if (deleteId === null) return;
+
+        const updatedCards = cards.filter((_: any, i: number) => i !== deleteId);
         onBlockUpdate({
             ...block,
             content: {
@@ -131,6 +148,7 @@ export default function FlashcardEditor({
                 cards: updatedCards,
             },
         });
+        setDeleteId(null);
     };
 
     return (
@@ -240,6 +258,23 @@ export default function FlashcardEditor({
                     </span>
                 )}
             </div>
+
+
+            <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the
+                            flashcard.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div >
     );
 }

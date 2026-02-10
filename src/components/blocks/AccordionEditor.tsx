@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,6 +32,16 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function AccordionEditor({
   block,
@@ -41,6 +51,7 @@ export default function AccordionEditor({
   onBlockUpdate: (updatedBlock: Block) => void;
 }) {
   const { toast } = useToast();
+  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const iconStyle = block.content?.iconStyle || "arrow-up-down";
   const iconPosition = block.content?.iconPosition || "left";
@@ -166,8 +177,17 @@ export default function AccordionEditor({
       return;
     }
 
-    const updatedItems = items.filter((_: any, i: number) => i !== index);
-    const reindexedItems = updatedItems.map((item: any, idx: number) => ({ ...item, orderIndex: idx }));
+    setDeleteId(index);
+  };
+
+  const confirmDelete = () => {
+    if (deleteId === null) return;
+
+    const updatedItems = items.filter((_: any, i: number) => i !== deleteId);
+    const reindexedItems = updatedItems.map((item: any, idx: number) => ({
+      ...item,
+      orderIndex: idx,
+    }));
     onBlockUpdate({
       ...block,
       content: {
@@ -177,6 +197,7 @@ export default function AccordionEditor({
         items: reindexedItems,
       },
     });
+    setDeleteId(null);
   };
 
   const handleIconStyleChange = (value: string) => {
@@ -381,6 +402,23 @@ export default function AccordionEditor({
           </span>
         )}
       </div>
-    </div>
+
+
+      <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              accordion item.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div >
   );
 }
