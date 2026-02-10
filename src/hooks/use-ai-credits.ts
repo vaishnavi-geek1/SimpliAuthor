@@ -9,6 +9,7 @@ import {
   type ConsumptionSummary,
   type AICreditTransaction,
 } from "@/store/feature/api/usage";
+import { useCookie } from "@/hooks/use-cookie";
 
 export type DateRange = { from?: Date; to?: Date } | null;
 
@@ -28,10 +29,12 @@ function getDateParams(dateRange: DateRange): { startDate: string; endDate: stri
 }
 
 export function useConsumptionSummary(dateRange: DateRange) {
+  const [workspaceId] = useCookie<string | null>("workspaceId", null);
   const { startDate, endDate } = getDateParams(dateRange);
   return useQuery<ConsumptionSummary>({
-    queryKey: ["ai-credits", "consumption-summary", startDate, endDate],
-    queryFn: () => getConsumptionSummary({ startDate, endDate }),
+    queryKey: ["ai-credits", "consumption-summary", startDate, endDate, workspaceId],
+    queryFn: () =>
+      getConsumptionSummary({ startDate, endDate, workspaceId: workspaceId ?? undefined }),
   });
 }
 
@@ -46,11 +49,13 @@ export function useTransactionHistory(
   dateRange: DateRange,
   txParams: TransactionHistoryParams = {}
 ) {
+  const [workspaceId] = useCookie<string | null>("workspaceId", null);
   const { startDate, endDate } = getDateParams(dateRange);
   const { page = 0, size = 10, sortBy = "dateTime", sortDir = "desc" } = txParams;
   const params: UsageParams = {
     startDate,
     endDate,
+    workspaceId: workspaceId ?? undefined,
     page,
     size,
     sortBy,
