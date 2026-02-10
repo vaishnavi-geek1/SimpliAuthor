@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,6 +88,7 @@ export default function CreateCourses({
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
   const { toast } = useToast();
+  const router = useRouter();
   const createCourseMultipartMutation = useCreateCourseMultipart();
   const createCourseFromTemplateMutation =
     useCreateCourseFromTemplateMultipart();
@@ -236,24 +238,34 @@ export default function CreateCourses({
       // Check if a template is selected
       if (data.templateId && data.templateId !== "scratch") {
         // Create course from template
-        await createCourseFromTemplateMutation.mutateAsync({
+        const response: any = await createCourseFromTemplateMutation.mutateAsync({
           ...basePayload,
           templateId: data.templateId,
         });
+
         toast({
           title: "Course Created",
           description: `"${data.title}" has been created from template.`,
         });
+
+        if (response?.data?.id) {
+          router.push(`/courses/${response.data.id}`);
+        }
       } else {
         // Create course from scratch
-        await createCourseMultipartMutation.mutateAsync({
+        const response: any = await createCourseMultipartMutation.mutateAsync({
           ...basePayload,
           status: "ACTIVE",
         });
+
         toast({
           title: "Course Created",
           description: `"${data.title}" has been created.`,
         });
+
+        if (response?.data?.id) {
+          router.push(`/courses/${response.data.id}`);
+        }
       }
 
       if (onCourseCreated) onCourseCreated();
