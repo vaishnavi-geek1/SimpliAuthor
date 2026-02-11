@@ -31,7 +31,7 @@ export function useValidateActivationKey() {
       // If not, we might need to adjust or rely on the final activation call.
       // For now, implementing as requested to "verify" first.
       const res = await apiGet<any>(
-        "/users/activate-tenant/validate?key=" + encodeURIComponent(key)
+        "/auth/validate?key=" + encodeURIComponent(key)
       );
       return res;
     },
