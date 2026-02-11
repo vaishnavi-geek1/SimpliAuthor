@@ -51,12 +51,10 @@ type PasswordFormValues = z.infer<typeof passwordSchema>;
 function VerificationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  // const { mutateAsync: activateTenant } = useActivateTenant();
+  const { mutateAsync: activateTenant } = useActivateTenant();
   const { mutateAsync: validateKey } = useValidateActivationKey();
 
-  // Status: verifying (initial call), verified (success step 1), settingPassword (step 2), success (step 3), failure.
-  type Status = "verifying" | "verified" | "settingPassword" | "success" | "failure";
-  const [status, setStatus] = useState<Status>("verifying");
+  const [status, setStatus] = useState<string>("idle");
   const [message, setMessage] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -70,32 +68,61 @@ function VerificationContent() {
     mode: "onChange",
   });
 
-  // Step 1: Verify token on mount
   useEffect(() => {
-    const verifyToken = async () => {
-      const qpOtp = searchParams.get("otp");
-      if (!qpOtp) {
-        setStatus("failure");
-        setMessage("Verification failed. Missing verification token.");
-        return;
-      }
+    const otp = searchParams.get("otp");
+    // If otp is present, ask user to click Verify Me
+    if (otp) {
+      setStatus("readyToVerify");
+      return;
+    }
 
-      clearAllAuthCookies(); // Clear old sessions
+    // fallback for other flows (e.g. key in url directly)
+    const key = searchParams.get("key");
+    if (key) {
+      handleValidateKey(key);
+    }
+  }, [searchParams]);
 
-      try {
-        await validateKey(qpOtp);
+  const handleValidateKey = async (key: string) => {
+    setStatus("verifying");
+    try {
+      const res = await validateKey(key);
+      if (res?.success) {
         setStatus("verified");
-      } catch (err: any) {
-        console.error(err);
-        const desc = err?.message || "Verification failed. The link may be invalid or expired.";
-        setMessage(desc);
+      } else {
         setStatus("failure");
+        setMessage(res?.message || "Verification failed.");
       }
-    };
+    } catch (err: any) {
+      console.error(err);
+      setStatus("failure");
+      setMessage(err?.message || "An error occurred during verification.");
+    }
+  };
 
-    verifyToken();
-  }, [searchParams, validateKey]);
+  const handleActivate = async (otp: string) => {
+    setStatus("verifying");
+    try {
+      const res = await activateTenant({ otp });
+      if (res?.success) {
+        setStatus("verified");
+      } else {
+        setStatus("failure");
+        setMessage(res?.message || "Verification failed.");
+      }
+    } catch (err: any) {
+      console.error(err);
+      setStatus("failure");
+      setMessage(err?.message || "An error occurred during verification.");
+    }
+  };
 
+  const handleVerifyMe = () => {
+    const otp = searchParams.get("otp");
+    if (otp) {
+      handleActivate(otp);
+    }
+  };
 
   const handleContinueToSetPassword = () => {
     setStatus("settingPassword");
@@ -109,8 +136,6 @@ function VerificationContent() {
     }
 
     try {
-      // Import dynamically to avoid top-level import issues if any, or just import at top.
-      // Better to import at top, but for minimize diff in this replace block:
       const { setPassword } = await import("@/lib/auth-api");
       await setPassword({ email, password: values.password });
 
@@ -138,15 +163,6 @@ function VerificationContent() {
     { label: "At least one special character", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
   ];
 
-  function hexToRgba(hex: string, alpha: number) {
-    const h = hex.replace('#', '');
-    const bigint = parseInt(h, 16);
-    const r = (bigint >> 16) & 255;
-    const g = (bigint >> 8) & 255;
-    const b = bigint & 255;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-
   const strength = (() => {
     const passed = passwordRules.reduce((acc, r) => acc + (r.test(passwordValue) ? 1 : 0), 0);
     if (passed >= 5) return { label: 'Strong', textClass: 'text-green-600', baseColor: '#16a34a', widthClass: 'w-full' } as const;
@@ -155,10 +171,12 @@ function VerificationContent() {
     return { label: 'Weak', textClass: 'text-red-600', baseColor: '#ef4444', widthClass: 'w-1/3' } as const;
   })();
 
+  const isSettingPassword = status === "settingPassword";
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#3F51B5] bg-[url('/images/login-page-bg.png')] bg-no-repeat bg-top py-8">
-      <div className="w-full max-w-md">
-        <Card className="shadow-sm border-none">
+    <div className="min-h-screen flex items-center justify-center bg-[#3F51B5] bg-[url('/images/login-page-bg.png')] bg-no-repeat bg-top py-8 px-4">
+      <div className={`w-full transition-all duration-500 ease-in-out ${isSettingPassword ? 'max-w-4xl' : 'max-w-md'}`}>
+        <Card className="shadow-sm border-none overflow-hidden">
           <CardHeader className="pb-2">
             <div className="flex justify-center mb-2">
               <Image
@@ -170,11 +188,26 @@ function VerificationContent() {
               />
             </div>
           </CardHeader>
-          <CardContent className="pt-2 pb-8 text-center">
+          <CardContent className="pt-2 pb-8">
 
-            {/* Loading / Verifying State */}
+            {status === "readyToVerify" && (
+              <div className="space-y-4 animate-in fade-in zoom-in duration-300 text-center">
+                <div className="flex justify-center">
+                  <CheckCircle className="h-12 w-12 text-primary" />
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Verify Account</h2>
+                <p className="text-gray-500 text-sm">Please click below to verify your account.</p>
+                <Button
+                  onClick={handleVerifyMe}
+                  className="w-full mt-4"
+                >
+                  Verify Me
+                </Button>
+              </div>
+            )}
+
             {status === "verifying" && (
-              <div className="space-y-4">
+              <div className="space-y-4 text-center">
                 <div className="flex justify-center">
                   <Loader2 className="h-12 w-12 animate-spin text-primary" />
                 </div>
@@ -185,7 +218,7 @@ function VerificationContent() {
 
             {/* Step 1 Success: Email Verified */}
             {status === "verified" && (
-              <div className="space-y-4 animate-in fade-in zoom-in duration-300">
+              <div className="space-y-4 animate-in fade-in zoom-in duration-300 text-center">
                 <div className="flex justify-center">
                   <CheckCircle className="h-12 w-12 text-green-500" />
                 </div>
@@ -204,120 +237,123 @@ function VerificationContent() {
 
             {/* Step 2: Set Password Form */}
             {status === "settingPassword" && (
-              <div className="text-left space-y-4 animate-in fade-in duration-300">
-                <h2 className="text-xl font-bold text-gray-900 text-center mb-4">Set Password</h2>
+              <div className="text-left space-y-6 animate-in fade-in duration-500">
+                <h2 className="text-xl font-bold text-gray-900">Set Password</h2>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="password"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="required">Enter Password</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                              <Input
-                                {...field}
-                                type={showPassword ? "text" : "password"}
-                                className="pl-9 pr-10"
-                                placeholder="Enter New Password"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
-                              >
-                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                              </button>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Password Strength Indicator */}
-                    {/* {hasInput && (
-                            <div className="flex items-center justify-between text-xs mt-1">
-                                <span>Password Strength:</span>
-                                <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
-                            </div>
-                        )} */}
-
-                    <FormField
-                      control={form.control}
-                      name="confirmPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="required">Confirm Password</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                              <Input
-                                {...field}
-                                type={showConfirmPassword ? "text" : "password"}
-                                className="pl-9 pr-10"
-                                placeholder="Confirm New Password"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
-                              >
-                                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                              </button>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Password Indicator Bar */}
-                    <div className="mt-2">
-                      <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-gray-700">Password Indicator</span>
-                        <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
-                      </div>
-                      <div className="h-3 w-full bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className={`h-3 ${strength.widthClass}`}
-                          style={{
-                            backgroundColor: strength.baseColor,
-                            transition: 'width 200ms ease',
-                          }}
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      {/* Left Column: Inputs */}
+                      <div className="space-y-4 order-1">
+                        <FormField
+                          control={form.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="required">Enter Password</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                  <Input
+                                    {...field}
+                                    type={showPassword ? "text" : "password"}
+                                    className="pl-9 pr-10"
+                                    placeholder="Enter New Password"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                                  >
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                  </button>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </div>
-                    </div>
 
-                    {/* Requirements List */}
-                    <div className="p-4 bg-gray-50 border rounded-md mt-4">
-                      <h4 className="text-sm font-semibold mb-2 text-gray-900">Password must meet the following requirements:</h4>
-                      <ul className="space-y-1">
-                        {passwordRules.map((rule, idx) => {
-                          const passed = hasInput && rule.test(passwordValue);
-                          return (
-                            <li key={idx} className={`text-xs flex items-center gap-2 ${passed ? "text-green-600" : "text-gray-500"}`}>
-                              <div className={`w-1.5 h-1.5 rounded-full ${passed ? "bg-green-600" : "bg-gray-400"}`} />
-                              {rule.label}
-                            </li>
-                          );
-                        })}
-                      </ul>
+                        <FormField
+                          control={form.control}
+                          name="confirmPassword"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="required">Confirm Password</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                  <Input
+                                    {...field}
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    className="pl-9 pr-10"
+                                    placeholder="Confirm New Password"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                                  >
+                                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                  </button>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        {/* Password Indicator Bar */}
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between text-sm mb-1">
+                            <span className="text-gray-700">Password Indicator</span>
+                            <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
+                          </div>
+                          <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${strength.widthClass} rounded-full`}
+                              style={{
+                                backgroundColor: strength.baseColor,
+                                transition: 'width 300ms ease, background-color 300ms ease',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right Column: Requirements */}
+                      <div className="order-2 h-full">
+                        <div className="p-5 border rounded-lg h-full border-gray-200 shadow-sm">
+                          <h4 className="text-sm font-semibold mb-3 text-gray-900">Password must meet the following requirements:</h4>
+                          <ul className="space-y-3">
+                            {passwordRules.map((rule, idx) => {
+                              const passed = hasInput && rule.test(passwordValue);
+                              return (
+                                <li key={idx} className={`text-sm flex items-center gap-2 ${passed ? "text-gray-500" : "text-gray-500"}`}>
+                                  <div className={`w-2 h-2 rounded-full ${passed ? "bg-green-500" : "bg-gray-300"}`} />
+                                  <span className={passed ? "text-gray-400 line-through transition-all duration-300" : "transition-all duration-300"}>
+                                    {rule.label}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
 
                     {form.formState.errors.root && (
-                      <div className="text-red-500 text-sm text-center">{form.formState.errors.root.message}</div>
+                      <div className="text-red-500 text-sm">{form.formState.errors.root.message}</div>
                     )}
 
-                    <Button
-                      type="submit"
-                      className="w-full mt-2"
-                      disabled={!form.formState.isValid || form.formState.isSubmitting}
-                    >
-                      {form.formState.isSubmitting ? "Setting Password..." : "Set Password"}
-                    </Button>
+                    <div className="flex justify-end pt-2">
+                      <Button
+                        type="submit"
+                        className="px-8 bg-blue-500 hover:bg-blue-600 text-white min-w-[150px]"
+                        disabled={!form.formState.isValid || form.formState.isSubmitting}
+                      >
+                        {form.formState.isSubmitting ? "Setting Password..." : "Set Password"}
+                      </Button>
+                    </div>
                   </form>
                 </Form>
               </div>
@@ -325,7 +361,7 @@ function VerificationContent() {
 
             {/* Step 3: Success State */}
             {status === "success" && (
-              <div className="space-y-4 animate-in fade-in zoom-in duration-300">
+              <div className="space-y-4 animate-in fade-in zoom-in duration-300 text-center">
                 <div className="flex justify-center">
                   <CheckCircle className="h-12 w-12 text-green-500" />
                 </div>
@@ -344,7 +380,7 @@ function VerificationContent() {
 
             {/* Failure State */}
             {status === "failure" && (
-              <div className="space-y-4 animate-in fade-in zoom-in duration-300">
+              <div className="space-y-4 animate-in fade-in zoom-in duration-300 text-center">
                 <div className="flex justify-center">
                   <AlertCircle className="h-12 w-12 text-red-500" />
                 </div>
