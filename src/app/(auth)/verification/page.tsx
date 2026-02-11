@@ -129,11 +129,16 @@ function VerificationContent() {
   };
 
   const onSubmit = async (values: PasswordFormValues) => {
-    const email = searchParams.get("email");
+    let email = searchParams.get("email");
     if (!email) {
       form.setError("root", { message: "Email not found in URL." });
       return;
     }
+
+    // Fix for Gmail style aliases (e.g. user+alias@gmail.com)
+    // URL decoding might convert '+' to ' ' if not properly encoded in the link.
+    // Since emails cannot contain spaces, we can safely replace them with '+'.
+    email = email.replace(/ /g, "+");
 
     try {
       const { setPassword } = await import("@/lib/auth-api");
