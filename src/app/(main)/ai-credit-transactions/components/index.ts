@@ -1,3 +1,4 @@
 export { ConsumptionSummary } from "./ConsumptionSummary";
 export { TransactionHistory } from "./TransactionHistory";
-export { AICreditsInfoSheet } from "./AICreditsInfoPopover";
+export { AICreditsInfoPopover } from "./AICreditsInfoPopover";
+export { TopUpAICreditsModal } from "./TopUpAICreditsModal";
