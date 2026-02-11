@@ -44,16 +44,6 @@ type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
 
 const phoneRegex = /^(\+?\d{1,3}[-.\s]?)?(\(?\d{1,4}\)?[-.\s]?){1,4}\d{1,9}$/;
 
-const phoneSchema = z
-  .string()
-  .min(1, { message: "Phone number cannot be empty if provided." })
-  .max(25, { message: "Phone number is too long." })
-  .regex(phoneRegex, {
-    message:
-      "Invalid phone number format. Please include country code (e.g. +1 555-123-4567) or a local number.",
-  })
-  .or(z.literal(""));
-
 const clientSchema = z.object({
   name: z.string().trim(),
   status: z.enum(["Active", "Pending"], {
@@ -68,18 +58,7 @@ const clientSchema = z.object({
     .max(500, "Max 500 characters")
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  zipCode: z
-    .string()
-    .trim()
-    .max(6, "Max 6 characters")
-    .regex(/^[0-9-]{4,10}$/i, "Invalid zip code"),
-  // website: z
-  //   .string()
-  //   .trim()
-  //   .min(1, { message: "Website is required" })
-  //   .refine((val) => /\.[a-zA-Z]{2,}$/i.test(val), {
-  //     message: "Website must be a valid URL",
-  //   }),
+  zipCode: z.string().trim(),
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),

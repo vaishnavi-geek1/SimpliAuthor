@@ -4,9 +4,6 @@ import { useEffect, useState } from 'react';
 import { Tenant, User, Course } from '@/types/course';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -32,17 +29,6 @@ const passwordSchema = z.string()
     .regex(/(?=.*[!@#$%^&*])/, "Must contain at least one special character (!@#$%^&*)")
     .regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
     .regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter");
-
-const phoneRegex = /^(\+?\d{1,3}[-.\s]?)?(\(?\d{1,4}\)?[-.\s]?){1,4}\d{1,9}$/;
-const phoneSchema = z
-    .string()
-    .min(1, { message: 'Phone number cannot be empty if provided.' })
-    .max(25, { message: 'Phone number is too long.' })
-    .regex(phoneRegex, {
-        message:
-            'Invalid phone number format. Please include country code (e.g. +1 555-123-4567) or a local number.',
-    })
-    .or(z.literal(''));
 
 const defaultUserFormData: Omit<User, 'id' | 'tenantId'> = {
     firstName: '',
@@ -211,7 +197,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                     phoneNumber: values.phone || '',
                     role: values.role === 'Admin' ? 'TENANT' : 'AUTHOR',
                     status: (values.status || 'Active').toUpperCase(),
-                    password: values.password || '',
+                    // password: values.password || '',
                     workspaceId: String(client?.id || ''),
                 });
                 toast({ title: 'User Updated', description: `${values.firstName}'s profile has been updated.` });
