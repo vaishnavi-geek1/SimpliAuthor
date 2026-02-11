@@ -184,6 +184,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       if (mode === "add") {
         await createClient.mutateAsync({
           name: tenantData.name,
+          clientName: tenantData.name,
           status: tenantData.status,
           billingPlan: tenantData.billingPlan,
           address: tenantData.address,
@@ -191,7 +192,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
           website: tenantData.website,
           primaryContact: tenantData.primaryContact,
           secondaryContact: tenantData.secondaryContact,
-        });
+        } as any);
         toast({
           title: "Client created",
           description: `${tenantData.name} has been added.`,

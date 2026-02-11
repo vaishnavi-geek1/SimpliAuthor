@@ -51,7 +51,7 @@ type PasswordFormValues = z.infer<typeof passwordSchema>;
 function VerificationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { mutateAsync: activateTenant } = useActivateTenant();
+  // const { mutateAsync: activateTenant } = useActivateTenant();
   const { mutateAsync: validateKey } = useValidateActivationKey();
 
   // Status: verifying (initial call), verified (success step 1), settingPassword (step 2), success (step 3), failure.
@@ -102,19 +102,23 @@ function VerificationContent() {
   };
 
   const onSubmit = async (values: PasswordFormValues) => {
-    const qpOtp = searchParams.get("otp");
-    if (!qpOtp) return; // Should not happen
+    const email = searchParams.get("email");
+    if (!email) {
+      form.setError("root", { message: "Email not found in URL." });
+      return;
+    }
 
     try {
-      await activateTenant({ otp: qpOtp, password: values.password });
+      // Import dynamically to avoid top-level import issues if any, or just import at top.
+      // Better to import at top, but for minimize diff in this replace block:
+      const { setPassword } = await import("@/lib/auth-api");
+      await setPassword({ email, password: values.password });
+
       setStatus("success");
       setMessage("Your password has been set successfully.");
     } catch (err: any) {
       console.error(err);
       const desc = err?.message || "Failed to set password. Please try again.";
-      // Stay on settingPassword or go to failure? stay to let retry.
-      // But adding visual feedback via toast or form error would be good. 
-      // For now, using form error or alert.
       form.setError("root", { message: desc });
     }
   };
