@@ -223,8 +223,8 @@ export default function ClientDetailPage() {
                                                     <div className="divide-y">
                                                         {filtered.map(u => (
                                                             <div key={u.id} className="grid grid-cols-5 gap-4 py-4 text-sm items-center text-left">
-                                                                <div>{u.firstName} {u.lastName}</div>
-                                                                <div>{u.email}</div>
+                                                                <div className="truncate font-medium" title={`${u.firstName} ${u.lastName}`}>{u.firstName} {u.lastName}</div>
+                                                                <div className="truncate" title={u.email}>{u.email}</div>
                                                                 <div>
                                                                     <Badge variant="outline" className="uppercase">{String(u.role).toUpperCase() === 'TENANT' ? 'Admin' : 'Author'}</Badge>
                                                                 </div>

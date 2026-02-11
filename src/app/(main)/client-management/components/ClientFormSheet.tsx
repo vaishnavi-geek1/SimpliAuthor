@@ -59,6 +59,7 @@ const clientSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   zipCode: z.string().trim(),
+  website: z.string().trim().optional().or(z.literal('')),
   primaryContact: z.object({
     name: z.string().trim().min(1, "Primary contact name is required"),
     email: z.string().trim().email("Primary contact email is invalid"),
@@ -104,7 +105,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       billingPlan: "Free" as any,
       address: "",
       zipCode: "",
-      // website: "",
+      website: "",
       primaryContact: { name: "", email: "", phone: "" },
       secondaryContact: { name: "", email: "", phone: "" },
     },
@@ -128,7 +129,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
         billingPlan: d.billingPlan || d.plan || "Free",
         address: d.address || "",
         zipCode: d.zipCode || "",
-        // website: d.website || "",
+        website: d.website || "",
         primaryContact: {
           name: d.primaryContact?.name || "",
           email: d.primaryContact?.email || "",
@@ -147,7 +148,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
         billingPlan: "Free" as any,
         address: "",
         zipCode: "",
-        // website: "",
+        website: "",
         primaryContact: { name: "", email: "", phone: "" },
         secondaryContact: { name: "", email: "", phone: "" },
       });
@@ -156,10 +157,10 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
   }, [clientDetailResp, open, mode]);
 
   const onSubmit = clientForm.handleSubmit(async (values) => {
-    // let website = values.website.trim();
-    // if (!/^https?:\/\//i.test(website)) {
-    //   website = "https://" + website;
-    // }
+    let website = (values.website || "").trim();
+    if (website && !/^https?:\/\//i.test(website)) {
+      website = "https://" + website;
+    }
 
     const tenantData: Omit<Tenant, "id"> = {
       name: values.name,
@@ -167,7 +168,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
       billingPlan: values.billingPlan as any,
       address: values.address || "",
       zipCode: values.zipCode || "",
-      // website: website || "",
+      website: website || "",
       primaryContact: {
         name: values.primaryContact.name,
         email: values.primaryContact.email,
