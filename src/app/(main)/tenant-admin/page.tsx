@@ -167,6 +167,13 @@ export default function TenantAdminDashboard() {
               <Progress
                 value={data?.subscription.totalBalance ? (data.subscription.usedBalance / data.subscription.totalBalance) * 100 : 0}
                 className="h-2"
+                indicatorClassName={
+                  (data?.subscription.usedBalance || 0) <= 2
+                    ? "bg-green-500"
+                    : (data?.subscription.usedBalance || 0) <= 4
+                      ? "bg-yellow-500"
+                      : "bg-red-500"
+                }
               />
               <div className="text-right text-xs text-muted-foreground">
                 {data?.subscription.usedBalance} / {data?.subscription.totalBalance} used
