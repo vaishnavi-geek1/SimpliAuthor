@@ -176,7 +176,7 @@ export default function AuthorDashboard() {
                 }
               />
               <div className="text-right text-xs text-muted-foreground">
-                {data?.subscription.usedBalance} / {data?.subscription.totalBalance} used
+                ${(data?.subscription.usedBalance || 0).toFixed(3)} / ${data?.subscription.totalBalance} used
               </div>
             </div>
             <div className="space-y-1">
