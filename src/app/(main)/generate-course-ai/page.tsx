@@ -15,6 +15,8 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
 import { createAiCourseCreationApi, generateCourseOutlineApi, generateFullCourseApi } from '@/store/feature/api/ai_course';
 import { generateAiText } from '@/store/feature/api/ai-text';
+import { getLowCreditStatus } from '@/store/feature/api/usage';
+import { LowCreditModal } from '@/components/common/LowCreditModal';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatBytes, cn } from '@/lib/utils';
@@ -232,6 +234,14 @@ export default function GenerateCourseAiPage() {
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
     const [isDraggingFile, setIsDraggingFile] = useState(false);
 
+    const [lowCreditState, setLowCreditState] = useState<{
+        isOpen: boolean;
+        type: 'warn' | 'block';
+        balance: number;
+    }>({ isOpen: false, type: 'warn', balance: 0 });
+
+    const [pendingAction, setPendingAction] = useState<'GENERATE_COURSE_METADATA' | 'GENERATE_AI_TEXT' | null>(null);
+
     // Dynamic Calculations
     const totalUserTextChars = contentSources
         .filter(s => s.type === 'text')
@@ -364,6 +374,27 @@ export default function GenerateCourseAiPage() {
 
     const handleGenerateText = async () => {
         if (!aiPrompt.trim() && !currentText.trim()) return;
+
+        // Check Low Credit Status
+        try {
+            const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+            if (status && status.status === 'BLOCK') {
+                setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                return;
+            }
+            if (status && status.status === 'WARN') {
+                setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                setPendingAction('GENERATE_AI_TEXT');
+                return;
+            }
+        } catch (error) {
+            console.error("Failed to check credit status", error);
+        }
+
+        executeGenerateText();
+    };
+
+    const executeGenerateText = async () => {
         setIsGeneratingText(true);
         setGeneratedText('');
         try {
@@ -409,6 +440,29 @@ export default function GenerateCourseAiPage() {
             return;
         }
 
+        // Check Low Credit Status
+        try {
+            const status = await getLowCreditStatus('COURSE_GENERATION');
+            if (status && status.status === 'BLOCK') {
+                setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                return;
+            }
+            if (status && status.status === 'WARN') {
+                setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                setPendingAction('GENERATE_COURSE_METADATA');
+                return;
+            }
+        } catch (error) {
+            console.error("Failed to check credit status", error);
+            // Decide: block or proceed on error? Usually proceed if check fails to avoid blocking users due to API glitch, 
+            // unless strict key requirement. User said "status ok means we dont have to do anything". 
+            // I'll proceed if check fails.
+        }
+
+        await proceedWithMetadataGeneration();
+    };
+
+    const proceedWithMetadataGeneration = async () => {
         setIsLoadingMetadata(true);
         try {
             // Extract files, text, and URLs from contentSources
@@ -770,6 +824,22 @@ export default function GenerateCourseAiPage() {
             </div>
 
             <Stepper />
+
+            <LowCreditModal
+                isOpen={lowCreditState.isOpen}
+                onClose={() => setLowCreditState(prev => ({ ...prev, isOpen: false }))}
+                type={lowCreditState.type}
+                balance={lowCreditState.balance}
+                onConfirm={() => {
+                    setLowCreditState(prev => ({ ...prev, isOpen: false }));
+                    if (pendingAction === 'GENERATE_COURSE_METADATA') {
+                        proceedWithMetadataGeneration();
+                    } else if (pendingAction === 'GENERATE_AI_TEXT') {
+                        executeGenerateText();
+                    }
+                    setPendingAction(null);
+                }}
+            />
 
             {step === 1 && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
