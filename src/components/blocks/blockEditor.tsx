@@ -45,6 +45,8 @@ import FlashcardEditor from "./FlashcardEditor";
 import AccordionEditor from "./AccordionEditor";
 import TabEditor from "./TabEditor";
 import QuizSettingEditor from "./quizSettingEditor";
+import { getLowCreditStatus } from '@/store/feature/api/usage';
+import { LowCreditModal } from '@/components/common/LowCreditModal';
 
 export default function BlockEditor({
   lesson,
@@ -114,6 +116,18 @@ export default function BlockEditor({
   const [aiColumnStates, setAiColumnStates] = useState<
     Record<string, AiColumnState>
   >({});
+
+  // Low Credit State
+  const [lowCreditState, setLowCreditState] = useState<{
+    isOpen: boolean;
+    type: 'warn' | 'block';
+    balance: number;
+  }>({ isOpen: false, type: 'warn', balance: 0 });
+  const [pendingAiImageAction, setPendingAiImageAction] = useState<{
+    field: "image" | number | undefined;
+    prompt: string;
+    size: "256x256" | "512x512" | "1024x1024";
+  } | null>(null);
 
   const updateAiState = (
     field: string | number | undefined,
@@ -797,9 +811,12 @@ export default function BlockEditor({
     } finally {
       setIsUploadingVideo(false);
       // If image upload isn't in progress, release busy state
+      // If image upload isn't in progress, release busy state
       if (!isUploadingImage) onUploadingChange?.(false);
     }
   };
+
+
 
   const handleGenerateAiImage = async (
     field: "image" | number | undefined
@@ -814,6 +831,28 @@ export default function BlockEditor({
       return;
     }
 
+    // Check Low Credit Status
+    try {
+      const status = await getLowCreditStatus('IMAGE_CREATION');
+      if (status && status.status === 'BLOCK') {
+        setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+        return;
+      }
+      if (status && status.status === 'WARN') {
+        setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+        // @ts-ignore - casting for internal state action
+        setPendingAiImageAction({ field, prompt: state.prompt, size: state.size });
+        return;
+      }
+    } catch (error) {
+      console.error("Failed to check credit status", error);
+    }
+
+    executeGenerateAiImageInternal(field);
+  };
+
+  const executeGenerateAiImageInternal = async (field: "image" | number | undefined) => {
+    const state = getAiState(field);
     updateAiState(field, {
       isGenerating: true,
       generatedImages: [],
@@ -836,9 +875,7 @@ export default function BlockEditor({
           errorMessage = errorData.message || error.message;
 
           if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
-            const details = errorData.errors
-              .map((e: any) => e.error)
-              .join(", ");
+            const details = errorData.errors.map((e: any) => e.error).join(", ");
             errorMessage = `${errorMessage}: ${details}`;
           }
         } catch {
@@ -3133,6 +3170,19 @@ export default function BlockEditor({
           type="video"
         />
       )}
+      <LowCreditModal
+        isOpen={lowCreditState.isOpen}
+        onClose={() => setLowCreditState(prev => ({ ...prev, isOpen: false }))}
+        type={lowCreditState.type}
+        balance={lowCreditState.balance}
+        onConfirm={() => {
+          setLowCreditState(prev => ({ ...prev, isOpen: false }));
+          if (pendingAiImageAction) {
+            executeGenerateAiImageInternal(pendingAiImageAction.field);
+            setPendingAiImageAction(null);
+          }
+        }}
+      />
     </div>
   );
 }

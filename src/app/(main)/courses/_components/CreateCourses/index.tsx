@@ -38,6 +38,8 @@ import {
 
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
 import generateImageMetadata from "@/components/blocks/generateImageMetaData";
+import { getLowCreditStatus } from '@/store/feature/api/usage';
+import { LowCreditModal } from '@/components/common/LowCreditModal';
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_DESC_LENGTH = 1000;
@@ -87,6 +89,14 @@ export default function CreateCourses({
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
+
+  // Low Credit State
+  const [lowCreditState, setLowCreditState] = useState<{
+    isOpen: boolean;
+    type: 'warn' | 'block';
+    balance: number;
+  }>({ isOpen: false, type: 'warn', balance: 0 });
+
   const { toast } = useToast();
   const router = useRouter();
   const createCourseMultipartMutation = useCreateCourseMultipart();
@@ -156,6 +166,25 @@ export default function CreateCourses({
       return;
     }
 
+    // Check Low Credit Status
+    try {
+      const status = await getLowCreditStatus('IMAGE_CREATION');
+      if (status && status.status === 'BLOCK') {
+        setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+        return;
+      }
+      if (status && status.status === 'WARN') {
+        setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+        return;
+      }
+    } catch (error) {
+      console.error("Failed to check credit status", error);
+    }
+
+    executeGenerateImage();
+  };
+
+  const executeGenerateImage = async () => {
     setIsGenerating(true);
     setGeneratedImages([]);
     setSelectedAiImage(null);
@@ -570,6 +599,16 @@ export default function CreateCourses({
           </div>
         </form>
       </SheetContent>
+      <LowCreditModal
+        isOpen={lowCreditState.isOpen}
+        onClose={() => setLowCreditState(prev => ({ ...prev, isOpen: false }))}
+        type={lowCreditState.type}
+        balance={lowCreditState.balance}
+        onConfirm={() => {
+          setLowCreditState(prev => ({ ...prev, isOpen: false }));
+          executeGenerateImage();
+        }}
+      />
     </Sheet>
   );
 }

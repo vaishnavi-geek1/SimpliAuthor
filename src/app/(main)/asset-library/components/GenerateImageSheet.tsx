@@ -14,6 +14,8 @@ import { generateImage, saveAiGeneratedImage } from '@/store/feature/api/files';
 import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
 import generateImageMetadata from '@/components/blocks/generateImageMetaData';
 import { Input } from '@/components/ui/input';
+import { getLowCreditStatus } from '@/store/feature/api/usage';
+import { LowCreditModal } from '@/components/common/LowCreditModal';
 
 interface GenerateImageSheetProps {
     open: boolean;
@@ -30,9 +32,35 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
     const { toast } = useToast();
 
+    // Low Credit State
+    const [lowCreditState, setLowCreditState] = useState<{
+        isOpen: boolean;
+        type: 'warn' | 'block';
+        balance: number;
+    }>({ isOpen: false, type: 'warn', balance: 0 });
+
     const handleGenerate = async () => {
         if (!prompt.trim()) return;
 
+        // Check Low Credit Status
+        try {
+            const status = await getLowCreditStatus('IMAGE_CREATION');
+            if (status && status.status === 'BLOCK') {
+                setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                return;
+            }
+            if (status && status.status === 'WARN') {
+                setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                return;
+            }
+        } catch (error) {
+            console.error("Failed to check credit status", error);
+        }
+
+        executeGenerate();
+    };
+
+    const executeGenerate = async () => {
         setIsGenerating(true);
         setGeneratedImages([]);
         setSelectedImage(null);
@@ -254,6 +282,16 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                     </Button>
                 </SheetFooter>
             </SheetContent>
+            <LowCreditModal
+                isOpen={lowCreditState.isOpen}
+                onClose={() => setLowCreditState(prev => ({ ...prev, isOpen: false }))}
+                type={lowCreditState.type}
+                balance={lowCreditState.balance}
+                onConfirm={() => {
+                    setLowCreditState(prev => ({ ...prev, isOpen: false }));
+                    executeGenerate();
+                }}
+            />
         </Sheet>
     );
 };
