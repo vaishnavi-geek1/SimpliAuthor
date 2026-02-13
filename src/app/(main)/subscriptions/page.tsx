@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -65,39 +65,39 @@ const plansData = [
     buttonText: "Start Free Trial",
     isFeatured: true,
   },
-  {
-    name: "Starter",
-    price: { monthly: "Coming Soon", yearly: "Coming Soon" },
-    period: { monthly: "", yearly: "" },
-    description: "For small teams and growing creators.",
-    data: [
-      "1 Tenant Admin",
-      "Ability to add 5 Authors",
-      "Upto 25 Courses creation",
-    ],
-    features: ["Course templates", "Interactive elements", "SCORM export"],
-    buttonText: "Choose Starter",
-  },
-  {
-    name: "Pro",
-    price: { monthly: "Coming soon", yearly: "Coming soon" },
-    period: { monthly: "", yearly: "" },
-    description: "For established businesses.",
-    data: [
-      "3 Tenant Admins",
-      "Ability to add 10 Authors",
-      "Upto 500 Course creation",
-    ],
-    features: [
-      "All from Starter, plus",
-      "Co-authoring and reviewers",
-      "Results tracking and learner analytics",
-      "Branding setup",
-      "Account set up and onboarding sessions Support",
-    ],
-    buttonText: "Choose Pro",
-    isFeatured: false,
-  },
+  // {
+  //   name: "Starter",
+  //   price: { monthly: "Coming Soon", yearly: "Coming Soon" },
+  //   period: { monthly: "", yearly: "" },
+  //   description: "For small teams and growing creators.",
+  //   data: [
+  //     "1 Tenant Admin",
+  //     "Ability to add 5 Authors",
+  //     "Upto 25 Courses creation",
+  //   ],
+  //   features: ["Course templates", "Interactive elements", "SCORM export"],
+  //   buttonText: "Choose Starter",
+  // },
+  // {
+  //   name: "Pro",
+  //   price: { monthly: "Coming soon", yearly: "Coming soon" },
+  //   period: { monthly: "", yearly: "" },
+  //   description: "For established businesses.",
+  //   data: [
+  //     "3 Tenant Admins",
+  //     "Ability to add 10 Authors",
+  //     "Upto 500 Course creation",
+  //   ],
+  //   features: [
+  //     "All from Starter, plus",
+  //     "Co-authoring and reviewers",
+  //     "Results tracking and learner analytics",
+  //     "Branding setup",
+  //     "Account set up and onboarding sessions Support",
+  //   ],
+  //   buttonText: "Choose Pro",
+  //   isFeatured: false,
+  // },
   {
     name: "Enterprise",
     price: { monthly: "Let's Talk", yearly: "Let's Talk" },
@@ -196,6 +196,31 @@ export default function SubscriptionsPage() {
     return value;
   };
 
+  // ... existing imports ...
+
+  // ... inside component ...
+  const currentPlanDetails = useMemo(() => {
+    const found = plansData.find(
+      (p) => p.name.toUpperCase() === subscriptionPlan
+    );
+    if (found) {
+      return {
+        name: found.name,
+        features: found.data, // using 'data' from plansData as the list
+        expiry: isTrial ? "14 days remaining" : "Active", // simplistic fallback
+      };
+    }
+    // Default / Custom fallback matching the screenshot request
+    return {
+      name: subscriptionPlan || "Custom",
+      features: [
+        "Unlimited Scorm conversion from pdf, ppt, video and doc",
+        "Full access till 31 March, 2029",
+      ],
+      expiry: null,
+    };
+  }, [subscriptionPlan, isTrial]);
+
   return (
     <div className="container mx-auto p-4 md:p-8">
       <div className="text-center mb-12">
@@ -206,6 +231,40 @@ export default function SubscriptionsPage() {
           Choose the plan that's right for you. All plans are flexible and can
           be customized.
         </p>
+      </div>
+
+      {/* Current Plan Section */}
+      <div className="max-w-4xl mx-auto mb-12">
+        <Card className="border-blue-500 bg-blue-50/10 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-blue-500" />
+          <CardContent className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-foreground">
+                Your Current Plan
+              </h2>
+              <div>
+                <h3 className="text-3xl font-bold mb-3">
+                  {currentPlanDetails.name}
+                </h3>
+                <ul className="space-y-2">
+                  {currentPlanDetails.features.map((feature, idx) => (
+                    <li
+                      key={idx}
+                      className="text-muted-foreground flex items-start gap-2"
+                    >
+                      <span>{idx + 1})</span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="flex flex-col items-center justify-center text-blue-500 min-w-[100px]">
+              <Gem className="h-12 w-12 mb-2" strokeWidth={1.5} />
+              <span className="font-bold tracking-wider text-sm">ACTIVE</span>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="flex items-center justify-center gap-4 mb-8">
@@ -232,7 +291,6 @@ export default function SubscriptionsPage() {
           )}
         >
           Yearly
-
         </Label>
       </div>
 
