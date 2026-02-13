@@ -53,7 +53,7 @@ export function LowCreditModal({
                             </span>
                         ) : (
                             <span>
-                                Insufficient credits to perform this action. You have <strong>{balance.toFixed(4)}</strong> credits remaining.
+                                You{`’`}ve used all your AI credits. You can top up AI credits to continue using AI features, or contact support at <a href="mailto:customerservice@mundrisoft.com" className="text-primary hover:underline">customerservice@mundrisoft.com</a> for assistance.
                             </span>
                         )}
                     </AlertDialogDescription>

@@ -129,6 +129,22 @@ export default function BlockEditor({
     size: "256x256" | "512x512" | "1024x1024";
   } | null>(null);
 
+  const [pendingTextEnhancementAction, setPendingTextEnhancementAction] = useState<{
+    modeOverride?: "enhanceText" | "generateTextAI";
+  } | null>(null);
+
+  const [pendingGenerateTextAction, setPendingGenerateTextAction] = useState<{
+    targetField: "text" | "column1" | "column2" | "column3";
+  } | null>(null);
+
+  const [pendingGenerateColumnsAction, setPendingGenerateColumnsAction] = useState<{
+    numColumns: 2 | 3;
+  } | null>(null);
+
+  const [pendingSuggestQuizAction, setPendingSuggestQuizAction] = useState<boolean>(false);
+
+  const [pendingGenerateSummaryAction, setPendingGenerateSummaryAction] = useState<boolean>(false);
+
   const updateAiState = (
     field: string | number | undefined,
     updates: Partial<AiColumnState>
@@ -254,7 +270,8 @@ export default function BlockEditor({
   }, [newAssetVideo, newAssetVideoId, videoLibraryTarget, onBlockUpdate]);
 
   const handleTextEnhancement = async (
-    modeOverride?: "enhanceText" | "generateTextAI"
+    modeOverride?: "enhanceText" | "generateTextAI",
+    skipCheck?: boolean
   ) => {
     const editingBlock = latestBlockRef.current;
     if (
@@ -299,6 +316,23 @@ export default function BlockEditor({
     let effectiveMode: "enhanceText" | "generateTextAI" = resolvedMode;
     if (isTextEmpty) effectiveMode = "generateTextAI";
     if (isPromptEmpty) effectiveMode = "enhanceText";
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingTextEnhancementAction({ modeOverride });
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
 
     setIsLoading(true);
     setAiPreviewText(null);
@@ -432,7 +466,8 @@ export default function BlockEditor({
   };
 
   const handleGenerateText = async (
-    targetField: "text" | "column1" | "column2" | "column3" = "text"
+    targetField: "text" | "column1" | "column2" | "column3" = "text",
+    skipCheck?: boolean
   ) => {
     if (!aiPrompt) {
       toast({
@@ -442,6 +477,24 @@ export default function BlockEditor({
       });
       return;
     }
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingGenerateTextAction({ targetField });
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
+
     setIsLoading(true);
     try {
       const clampedWordCount = Math.min(100, Math.max(1, wordCount || 100));
@@ -484,7 +537,7 @@ export default function BlockEditor({
     }
   };
 
-  const handleGenerateColumns = async (numColumns: 2 | 3) => {
+  const handleGenerateColumns = async (numColumns: 2 | 3, skipCheck?: boolean) => {
     const latest = latestBlockRef.current;
 
     const col1Text = latest.content.column1 || "";
@@ -511,6 +564,23 @@ export default function BlockEditor({
     let effectiveMode: "enhanceText" | "generateTextAI" = aiUsageMode;
     if (isTextEmpty) effectiveMode = "generateTextAI";
     if (isPromptEmpty) effectiveMode = "enhanceText";
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingGenerateColumnsAction({ numColumns });
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
 
     setIsLoading(true);
     setAiPreviewText(null);
@@ -554,8 +624,26 @@ export default function BlockEditor({
     }
   };
 
-  const handleSuggestQuiz = async () => {
+  const handleSuggestQuiz = async (skipCheck?: boolean) => {
     if (block.type !== "quiz") return;
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingSuggestQuizAction(true);
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
+
     setIsLoading(true);
     try {
       const textContent = lesson.blocks
@@ -605,7 +693,7 @@ export default function BlockEditor({
     }
   };
 
-  const handleGenerateSummary = async () => {
+  const handleGenerateSummary = async (skipCheck?: boolean) => {
     const editingBlock = latestBlockRef.current;
     if (editingBlock.type !== "summary") return;
 
@@ -640,6 +728,23 @@ export default function BlockEditor({
     const effectiveMode = aiUsageMode;
     // If enhancement, use current summary as userText
     // If generation, use prompt or generate from lesson context
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('TEXT_ENHANCEMENT');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingGenerateSummaryAction(true);
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
 
     setIsLoading(true);
     setAiPreviewText(null);
@@ -3190,10 +3295,30 @@ export default function BlockEditor({
         type={lowCreditState.type}
         balance={lowCreditState.balance}
         onConfirm={() => {
-          setLowCreditState(prev => ({ ...prev, isOpen: false }));
+          setLowCreditState((prev) => ({ ...prev, isOpen: false }));
           if (pendingAiImageAction) {
             executeGenerateAiImageInternal(pendingAiImageAction.field);
             setPendingAiImageAction(null);
+          }
+          if (pendingTextEnhancementAction) {
+            handleTextEnhancement(pendingTextEnhancementAction.modeOverride, true);
+            setPendingTextEnhancementAction(null);
+          }
+          if (pendingGenerateTextAction) {
+            handleGenerateText(pendingGenerateTextAction.targetField, true);
+            setPendingGenerateTextAction(null);
+          }
+          if (pendingGenerateColumnsAction) {
+            handleGenerateColumns(pendingGenerateColumnsAction.numColumns, true);
+            setPendingGenerateColumnsAction(null);
+          }
+          if (pendingSuggestQuizAction) {
+            handleSuggestQuiz(true);
+            setPendingSuggestQuizAction(false);
+          }
+          if (pendingGenerateSummaryAction) {
+            handleGenerateSummary(true);
+            setPendingGenerateSummaryAction(false);
           }
         }}
       />

@@ -240,7 +240,7 @@ export default function GenerateCourseAiPage() {
         balance: number;
     }>({ isOpen: false, type: 'warn', balance: 0 });
 
-    const [pendingAction, setPendingAction] = useState<'GENERATE_COURSE_METADATA' | 'GENERATE_AI_TEXT' | null>(null);
+    const [pendingAction, setPendingAction] = useState<'GENERATE_COURSE_METADATA' | 'GENERATE_AI_TEXT' | 'GENERATE_OUTLINE' | 'GENERATE_COURSE' | null>(null);
 
     // Dynamic Calculations
     const totalUserTextChars = contentSources
@@ -547,7 +547,7 @@ export default function GenerateCourseAiPage() {
         return dataUris;
     }
 
-    const handleGenerateOutline = async () => {
+    const handleGenerateOutline = async (skipCheck?: boolean) => {
         const newErrors: { [key: string]: string } = {};
         if (!courseTitle.trim()) newErrors.title = 'Course title is required';
         if (!courseDescription.trim()) newErrors.description = 'Course description is required';
@@ -564,6 +564,23 @@ export default function GenerateCourseAiPage() {
                 description: 'Please fill in all required fields.',
             });
             return;
+        }
+
+        if (!skipCheck) {
+            try {
+                const status = await getLowCreditStatus('COURSE_GENERATION');
+                if (status && status.status === 'BLOCK') {
+                    setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                    return;
+                }
+                if (status && status.status === 'WARN') {
+                    setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                    setPendingAction('GENERATE_OUTLINE');
+                    return;
+                }
+            } catch (error) {
+                console.error("Failed to check credit status", error);
+            }
         }
 
         setIsGenerating(true);
@@ -633,7 +650,7 @@ export default function GenerateCourseAiPage() {
     }
 
 
-    const handleGenerateCourse = async () => {
+    const handleGenerateCourse = async (skipCheck?: boolean) => {
         if (!generatedOutline) {
             toast({ variant: 'destructive', title: 'Error', description: 'Outline is missing. Please generate an outline first.' });
             return;
@@ -658,7 +675,25 @@ export default function GenerateCourseAiPage() {
         // if (!user) {
         //     toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to generate a course.' });
         //     return;
+        //     return;
         // }
+
+        if (!skipCheck) {
+            try {
+                const status = await getLowCreditStatus('COURSE_GENERATION');
+                if (status && status.status === 'BLOCK') {
+                    setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                    return;
+                }
+                if (status && status.status === 'WARN') {
+                    setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                    setPendingAction('GENERATE_COURSE');
+                    return;
+                }
+            } catch (error) {
+                console.error("Failed to check credit status", error);
+            }
+        }
 
         setIsGenerating(true);
         setGeneratedCourseId(null);
@@ -827,7 +862,10 @@ export default function GenerateCourseAiPage() {
 
             <LowCreditModal
                 isOpen={lowCreditState.isOpen}
-                onClose={() => setLowCreditState(prev => ({ ...prev, isOpen: false }))}
+                onClose={() => {
+                    setLowCreditState(prev => ({ ...prev, isOpen: false }));
+                    setPendingAction(null);
+                }}
                 type={lowCreditState.type}
                 balance={lowCreditState.balance}
                 onConfirm={() => {
@@ -836,6 +874,10 @@ export default function GenerateCourseAiPage() {
                         proceedWithMetadataGeneration();
                     } else if (pendingAction === 'GENERATE_AI_TEXT') {
                         executeGenerateText();
+                    } else if (pendingAction === 'GENERATE_OUTLINE') {
+                        handleGenerateOutline(true);
+                    } else if (pendingAction === 'GENERATE_COURSE') {
+                        handleGenerateCourse(true);
                     }
                     setPendingAction(null);
                 }}

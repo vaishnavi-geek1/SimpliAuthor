@@ -96,6 +96,8 @@ export default function CreateCourses({
     type: 'warn' | 'block';
     balance: number;
   }>({ isOpen: false, type: 'warn', balance: 0 });
+  const [pendingAction, setPendingAction] = useState<'GENERATE_IMAGE' | 'SUBMIT_COURSE' | null>(null);
+  const [pendingSubmitData, setPendingSubmitData] = useState<CreateCourseForm | null>(null);
 
   const { toast } = useToast();
   const router = useRouter();
@@ -175,6 +177,7 @@ export default function CreateCourses({
       }
       if (status && status.status === 'WARN') {
         setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+        setPendingAction('GENERATE_IMAGE');
         return;
       }
     } catch (error) {
@@ -223,6 +226,28 @@ export default function CreateCourses({
   };
 
   const onSubmit = async (data: CreateCourseForm) => {
+    // If on Generate tab and has selected AI image, check credits for metadata generation
+    if (activeTab === "generate" && selectedAiImage) {
+      try {
+        const status = await getLowCreditStatus('TEXT_GENERATION');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingAction('SUBMIT_COURSE');
+          setPendingSubmitData(data);
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
+    executeSubmit(data);
+  };
+
+  const executeSubmit = async (data: CreateCourseForm) => {
     try {
       let finalProfileImageId = newCourseAssetId || " ";
 
@@ -351,7 +376,10 @@ export default function CreateCourses({
         setNewCourseProfileImage(undefined);
         setGeneratedImages([]);
         setSelectedAiImage(null);
+        setSelectedAiImage(null);
         setAiImagePrompt("");
+        setPendingAction(null);
+        setPendingSubmitData(null);
       }}
     >
       <SheetContent className="sm:max-w-lg overflow-y-auto">
@@ -606,7 +634,13 @@ export default function CreateCourses({
         balance={lowCreditState.balance}
         onConfirm={() => {
           setLowCreditState(prev => ({ ...prev, isOpen: false }));
-          executeGenerateImage();
+          if (pendingAction === 'GENERATE_IMAGE') {
+            executeGenerateImage();
+          } else if (pendingAction === 'SUBMIT_COURSE' && pendingSubmitData) {
+            executeSubmit(pendingSubmitData);
+          }
+          setPendingAction(null);
+          setPendingSubmitData(null);
         }}
       />
     </Sheet>

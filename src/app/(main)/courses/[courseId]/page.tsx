@@ -11,6 +11,8 @@ import {
   useUpdateCourseWithQuery,
 } from "@/hooks/use-courses";
 import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
+import { getLowCreditStatus } from "@/store/feature/api/usage";
+import { LowCreditModal } from "@/components/common/LowCreditModal";
 import {
   Course,
   Module,
@@ -416,6 +418,14 @@ export default function CourseDetailPage() {
   const [NewCourseProfileImageId, setNewCourseProfileImageId] =
     useState<string>("");
 
+  const [lowCreditState, setLowCreditState] = useState<{
+    isOpen: boolean;
+    type: 'warn' | 'block';
+    balance: number;
+  }>({ isOpen: false, type: 'warn', balance: 0 });
+
+  const [pendingAction, setPendingAction] = useState<'GENERATE_IMAGE' | 'SAVE_COURSE' | null>(null);
+
   const modules = useMemo<PopulatedModule[]>(() => {
     if (!apiModules || apiModules.length === 0) return [];
     return (apiModules as any[]).map((m, idx) => {
@@ -564,8 +574,9 @@ export default function CourseDetailPage() {
     });
   };
 
-  const handleSheetSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSheetSubmit = async (e?: React.FormEvent | undefined, arg?: boolean | unknown) => {
+    const skipCheck = typeof arg === 'boolean' ? arg : false;
+    if (e && e.preventDefault) e.preventDefault();
     if (!sheetState.type) return;
     if (isSubmitting || isGenerating) return;
     setIsSubmitting(true);
@@ -728,6 +739,25 @@ export default function CourseDetailPage() {
 
               // If on Generate tab and has selected AI image, upload it first
               if (activeTab === "generate" && selectedAiImage) {
+                if (!skipCheck) {
+                  try {
+                    const status = await getLowCreditStatus('TEXT_GENERATION');
+                    if (status && status.status === 'BLOCK') {
+                      setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                      setIsSubmitting(false);
+                      return;
+                    }
+                    if (status && status.status === 'WARN') {
+                      setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                      setPendingAction('SAVE_COURSE');
+                      setIsSubmitting(false);
+                      return;
+                    }
+                  } catch (error) {
+                    console.error("Failed to check credit status", error);
+                  }
+                }
+
                 const metadata = await generateImageMetadata(aiImagePrompt);
                 try {
                   const uploadedFile = await saveAiGeneratedImage(
@@ -817,7 +847,8 @@ export default function CourseDetailPage() {
   };
   // ---------------------------------------------------
 
-  const handleGenerateCourseImage = async () => {
+  const handleGenerateCourseImage = async (arg?: boolean | unknown) => {
+    const skipCheck = typeof arg === 'boolean' ? arg : false;
     if (!aiImagePrompt.trim()) {
       toast({
         variant: "destructive",
@@ -830,6 +861,25 @@ export default function CourseDetailPage() {
     setIsGenerating(true);
     setGeneratedImages([]);
     setSelectedAiImage(null);
+
+    if (!skipCheck) {
+      try {
+        const status = await getLowCreditStatus('IMAGE_CREATION');
+        if (status && status.status === 'BLOCK') {
+          setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+          setIsGenerating(false);
+          return;
+        }
+        if (status && status.status === 'WARN') {
+          setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+          setPendingAction('GENERATE_IMAGE');
+          setIsGenerating(false);
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to check credit status", error);
+      }
+    }
 
     try {
       const urls = await generateImage({
@@ -1572,6 +1622,24 @@ export default function CourseDetailPage() {
           type="image"
         />
       )}
+      <LowCreditModal
+        isOpen={lowCreditState.isOpen}
+        onClose={() => {
+          setLowCreditState(prev => ({ ...prev, isOpen: false }));
+          setPendingAction(null);
+        }}
+        type={lowCreditState.type}
+        balance={lowCreditState.balance}
+        onConfirm={() => {
+          setLowCreditState(prev => ({ ...prev, isOpen: false }));
+          if (pendingAction === 'GENERATE_IMAGE') {
+            handleGenerateCourseImage(true);
+          } else if (pendingAction === 'SAVE_COURSE') {
+            handleSheetSubmit(undefined, true);
+          }
+          setPendingAction(null);
+        }}
+      />
     </div>
   );
 }

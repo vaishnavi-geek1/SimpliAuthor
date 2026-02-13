@@ -51,6 +51,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
             }
             if (status && status.status === 'WARN') {
                 setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                setPendingAction('GENERATE');
                 return;
             }
         } catch (error) {
@@ -117,8 +118,28 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         }
     };
 
-    const handleSaveToLibrary = async () => {
+    const [pendingAction, setPendingAction] = useState<'GENERATE' | 'SAVE' | null>(null);
+
+    const handleSaveToLibrary = async (arg?: boolean | unknown) => {
+        const skipCheck = typeof arg === 'boolean' ? arg : false;
         if (!selectedImage) return;
+
+        if (!skipCheck) {
+            try {
+                const status = await getLowCreditStatus('TEXT_GENERATION');
+                if (status && status.status === 'BLOCK') {
+                    setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                    return;
+                }
+                if (status && status.status === 'WARN') {
+                    setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                    setPendingAction('SAVE');
+                    return;
+                }
+            } catch (error) {
+                console.error("Failed to check credit status", error);
+            }
+        }
 
         setIsSaving(true);
         const metadata = await generateImageMetadata(prompt);
@@ -175,6 +196,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         setSelectedImage(null);
         setIsGenerating(false);
         setIsSaving(false);
+        setPendingAction(null);
         onOpenChange(false);
     };
 
@@ -303,7 +325,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                 balance={lowCreditState.balance}
                 onConfirm={() => {
                     setLowCreditState(prev => ({ ...prev, isOpen: false }));
-                    executeGenerate();
+                    if (pendingAction === 'GENERATE') {
+                        executeGenerate();
+                    } else if (pendingAction === 'SAVE') {
+                        handleSaveToLibrary(true);
+                    }
+                    setPendingAction(null);
                 }}
             />
         </Sheet>
