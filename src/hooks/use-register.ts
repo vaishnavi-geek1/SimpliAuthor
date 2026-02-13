@@ -11,6 +11,8 @@ export type RegisterRequest = {
   address?: string;
   zipCode?: string;
   guid?: string;
+  validationKey?: string;
+  validationValue?: string;
 };
 
 export type RegisterResponse = {

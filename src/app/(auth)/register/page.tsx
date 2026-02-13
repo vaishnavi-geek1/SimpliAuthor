@@ -29,34 +29,33 @@ function RegisterContent() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [validationGuid, setValidationGuid] = useState<string | null>(null);
 
+  const [validationKey, setValidationKey] = useState<string | null>(null);
+  const [validationValue, setValidationValue] = useState<string | null>(null);
+
   useEffect(() => {
     const validateParams = async () => {
-      let validationKey = searchParams.get('validation_key');
-      let validationValue = searchParams.get('validation_value');
+      let key = searchParams.get('validation_key');
+      let value = searchParams.get('validation_value');
 
       // Handle 'conf' parameter format
-      if (!validationKey && !validationValue) {
+      if (!key && !value) {
         const conf = searchParams.get('conf');
         if (conf) {
-          validationKey = 'conf';
-          validationValue = conf;
+          key = 'conf';
+          value = conf;
         }
       }
 
-      if (validationKey && validationValue) {
+      setValidationKey(key);
+      setValidationValue(value);
+
+      if (key && value) {
         try {
-          const res: any = await apiGet(`/users/register/validate-key?validation_key=${validationKey}&validation_value=${validationValue}`);
+          const res: any = await apiGet(`/users/register/validate-key?validation_key=${key}&validation_value=${value}`);
 
           if (res.success && res?.message === 'key is valid') {
-            // Assuming the guid is returned in the response, e.g., in a 'guid' field or 'data' field.
-            // Based on "if its valid than we have to sent guid as value", I'll expect it in the response.
-            // Adjusting to capture GUID. If the API returns it as 'guid' or 'value'.
-            // Let's assume it comes as `guid` property based on common patterns, or I'll check `res.guid`.
-            // Safe fallback if the response *is* the GUID string? Unlikely for JSON.
-            // Updating based on "sent guid as value" -> implies we need to get it from somewhere.
-            // I will assume res.guid exists.
             if (res.success) {
-              setValidationGuid(validationValue);
+              setValidationGuid(value);
               toast({ title: 'Validation Successful', description: 'Your registration key is valid.' });
             } else {
               console.error("GUID missing in valid response", res);
@@ -111,6 +110,8 @@ function RegisterContent() {
         ...values,
         organizationName: values.organizationName,
         guid: validationGuid || undefined,
+        validationKey: validationKey || undefined,
+        validationValue: validationValue || undefined,
       });
       toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
       setTimeout(() => {
