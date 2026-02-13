@@ -30,7 +30,7 @@ function formatDateTime(dateStr: string): string {
 
 function formatConsumption(value: number): string {
   const abs = Math.abs(value);
-  return value >= 0 ? `+$${abs.toFixed(2)}` : `-$${abs.toFixed(2)}`;
+  return value >= 0 ? `+$${abs.toFixed(6)}` : `-$${abs.toFixed(6)}`;
 }
 
 /** Map API feature keys to display labels */

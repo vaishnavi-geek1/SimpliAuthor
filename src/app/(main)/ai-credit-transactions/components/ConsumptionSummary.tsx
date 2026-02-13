@@ -10,7 +10,7 @@ import {
 import type { ConsumptionSummary as SummaryType } from "@/store/feature/api/usage";
 
 function formatAmount(amount: number): string {
-  return amount >= 0 ? `$${amount.toFixed(2)}` : `-$${Math.abs(amount).toFixed(2)}`;
+  return amount >= 0 ? `$${amount.toFixed(6)}` : `-$${Math.abs(amount).toFixed(6)}`;
 }
 
 /** Map API feature keys to display labels */
