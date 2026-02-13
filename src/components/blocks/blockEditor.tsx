@@ -872,7 +872,21 @@ export default function BlockEditor({
       if (error instanceof Error) {
         try {
           const errorData = JSON.parse(error.message);
-          errorMessage = errorData.message || error.message;
+          errorMessage = errorData.message || errorData.error || error.message;
+
+          if (typeof errorMessage === "string" && errorMessage.includes("{")) {
+            try {
+              const jsonPart = errorMessage.substring(errorMessage.indexOf("{"));
+              const nestedError = JSON.parse(jsonPart);
+              if (nestedError.error?.message) {
+                errorMessage = nestedError.error.message;
+              } else if (nestedError.message) {
+                errorMessage = nestedError.message;
+              }
+            } catch {
+              // Ignore nested parsing failures
+            }
+          }
 
           if (Array.isArray(errorData.errors) && errorData.errors.length > 0) {
             const details = errorData.errors.map((e: any) => e.error).join(", ");
