@@ -196,9 +196,6 @@ export default function SubscriptionsPage() {
     return value;
   };
 
-  // ... existing imports ...
-
-  // ... inside component ...
   const currentPlanDetails = useMemo(() => {
     const found = plansData.find(
       (p) => p.name.toUpperCase() === subscriptionPlan
@@ -294,7 +291,7 @@ export default function SubscriptionsPage() {
         </Label>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {plansData.map((plan) => {
           const isCurrent = plan.name.toUpperCase() === subscriptionPlan;
           const isDisabled = cardDisabledByRoleAndPlan(plan.name);
