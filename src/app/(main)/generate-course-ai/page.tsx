@@ -1371,7 +1371,7 @@ export default function GenerateCourseAiPage() {
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
-                        <Button variant={"secondary"} onClick={handleGenerateOutline} disabled={isGenerating}>
+                        <Button variant={"secondary"} onClick={() => handleGenerateOutline} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
                             {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>
@@ -1481,7 +1481,7 @@ export default function GenerateCourseAiPage() {
                         <Button
                             variant={"secondary"}
                             size="lg"
-                            onClick={handleGenerateCourse}
+                            onClick={() => handleGenerateCourse()}
                             disabled={isGenerating || !generatedOutline}
                         >
                             {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
