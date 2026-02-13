@@ -14,8 +14,11 @@ import { useCookie } from "@/hooks/use-cookie";
 export type DateRange = { from?: Date; to?: Date } | null;
 
 /** When no date range, use current date for both start and end */
-function getDateParams(dateRange: DateRange): { startDate: string; endDate: string } {
+function getDateParams(dateRange: DateRange): { startDate?: string; endDate?: string } {
   const today = new Date();
+  if (dateRange === null) {
+    return {};
+  }
   if (dateRange?.from && dateRange?.to) {
     return {
       startDate: formatDateForApi(dateRange.from),
