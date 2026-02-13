@@ -48,7 +48,7 @@ export function LowCreditModal({
                     <AlertDialogDescription className="pt-2">
                         {isWarn ? (
                             <span>
-                                Your credits are running low: <strong>{balance.toFixed(4)}</strong> remaining.
+                                Your credits are running low: <strong>${balance.toFixed(4)}</strong> remaining.
                                 Do you want to continue?
                             </span>
                         ) : (
