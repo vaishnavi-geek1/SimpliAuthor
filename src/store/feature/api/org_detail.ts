@@ -11,7 +11,7 @@ export type ContactDto = {
 
 export type OrganizationDetailsRequest = {
     organizationName: string;
-    website: string;
+    website?: string;
     primaryContact: ContactDto;
     secondaryContact?: ContactDto;
 };

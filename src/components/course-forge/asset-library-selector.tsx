@@ -584,7 +584,7 @@ export function AssetLibrarySelector({
                         </p>
                       )} */}
                       {/* Load More Button Pagination */}
-                      <div className="flex justify-center py-6">
+                      <div className="flex justify-center py-8 mt-8">
                         {infinite.hasNextPage ? (
                           <Button
                             variant="outline"
@@ -620,7 +620,7 @@ export function AssetLibrarySelector({
                         />
                       </div>
                       {/* Load More for AI as well - simplified for now sharing same pagination */}
-                      <div className="flex justify-center py-6">
+                      <div className="flex justify-center py-8 mt-8">
                         {infinite.hasNextPage && aiAssets.length > 0 ? (
                           <Button
                             variant="outline"

@@ -49,7 +49,7 @@ const secondaryContactSchema = z.object({
 
 const organizationSchema = z.object({
   organizationName: z.string().min(1, "Organization Name is required"),
-  website: z.string().min(1, "Website is required"), // Enforced as per requirements
+  website: z.string().optional().or(z.literal("")),
   address: z.string().optional(),
   zipCode: z.string().min(1, "Zip Code is required"),
   primaryContact: contactSchema,
@@ -244,7 +244,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Website <span className="text-red-500">*</span>
+                          Website
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Enter website URL" {...field} />
