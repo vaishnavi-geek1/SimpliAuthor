@@ -39,7 +39,6 @@ function getFeatureLabel(feature: string): string {
     COURSE_GENERATION: "AI Course Generation",
     IMAGE_CREATION: "AI Image Creation",
     TEXT_ENHANCEMENT: "AI Text Enhancement",
-    VIDEO_GENERATION: "AI Video Generation",
   };
   return map[feature] ?? feature;
 }
@@ -183,9 +182,9 @@ export function TransactionHistory({
                   variant="outline"
                   onClick={() => fetchNextPage?.()}
                   disabled={isFetchingNextPage}
-                  className="w-full"
+                  className="border-primary text-primary bg-primary/5 hover:bg-primary/10 hover:text-primary px-8"
                 >
-                  {isFetchingNextPage ? "Loading more..." : "Load More"}
+                  {isFetchingNextPage ? "Loading more..." : "Load more"}
                 </Button>
               </div>
             )}

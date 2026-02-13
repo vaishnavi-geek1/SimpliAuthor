@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   ConsumptionSummary,
   TransactionHistory,
-  AICreditsInfoPopover,
+  AICreditsInfoSheet,
 } from "./components";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
@@ -66,7 +66,7 @@ export default function AICreditTransactionsPage() {
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               AI Credit Transactions
             </h1>
-            <AICreditsInfoPopover />
+            <AICreditsInfoSheet />
           </div>
           <p className="text-sm text-[#6B7280] sm:text-base">
             View how your AI credits are being used across features.

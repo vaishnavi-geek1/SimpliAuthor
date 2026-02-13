@@ -19,7 +19,6 @@ function getFeatureLabel(feature: string): string {
     COURSE_GENERATION: "AI Course Generation",
     IMAGE_CREATION: "AI Image Creation",
     TEXT_ENHANCEMENT: "AI Text Enhancement",
-    VIDEO_GENERATION: "AI Video Generation",
   };
   return map[feature] ?? feature.replace(/_/g, " ");
 }
