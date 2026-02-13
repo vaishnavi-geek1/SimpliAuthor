@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon } from 'lucide-react';
+import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '@/lib/dashboard';
@@ -107,6 +107,13 @@ export default function AuthorDashboard() {
                 <span>AI Generated Images</span>
               </div>
               <span className="font-bold">{data?.aiUsage.generatedImages}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Sparkles className="h-4 w-4" />
+                <span>AI Generated Text Enhancements</span>
+              </div>
+              <span className="font-bold">{data?.aiUsage.generatedTextEnhancements || 0}</span>
             </div>
           </CardContent>
         </Card>

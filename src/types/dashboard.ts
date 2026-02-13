@@ -12,6 +12,7 @@ export interface DashboardFeatureUsage {
 export interface DashboardAiUsage {
     generatedCourses: number;
     generatedImages: number;
+    generatedTextEnhancements: number;
 }
 
 export interface DashboardOverview {
