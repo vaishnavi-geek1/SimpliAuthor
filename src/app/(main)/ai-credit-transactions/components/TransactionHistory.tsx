@@ -1,5 +1,3 @@
-import { useRef, useEffect } from "react";
-
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Table,
@@ -106,28 +104,9 @@ export function TransactionHistory({
   hasNextPage,
   isFetchingNextPage,
 }: TransactionHistoryProps) {
-  const observerTarget = useRef(null);
+  // const observerTarget = useRef(null);
+  // Manual Load More button implementation
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage?.();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
-
-    return () => {
-      if (observerTarget.current) {
-        observer.unobserve(observerTarget.current);
-      }
-    };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <Card>
@@ -198,12 +177,18 @@ export function TransactionHistory({
                 </TableBody>
               </Table>
             </div>
-            {isFetchingNextPage && (
-              <div className="py-4 text-center text-sm text-muted-foreground">
-                Loading more...
+            {hasNextPage && (
+              <div className="mt-4 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => fetchNextPage?.()}
+                  disabled={isFetchingNextPage}
+                  className="w-full"
+                >
+                  {isFetchingNextPage ? "Loading more..." : "Load More"}
+                </Button>
               </div>
             )}
-            <div ref={observerTarget} className="h-4 w-full" />
           </>
         )}
       </CardContent>
