@@ -1,4 +1,4 @@
-"use client";
+import { useRef, useEffect } from "react";
 
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -64,17 +64,18 @@ function SortableHead({
   const isActive = sortBy === column;
   return (
     <TableHead
-      className={`cursor-pointer select-none font-bold text-[#6B7280] hover:text-[#6B7280] ${className}`}
+      className={`group cursor-pointer select-none font-bold text-[#6B7280] hover:text-[#6B7280] ${className}`}
       onClick={() => onSort(column)}
     >
       <span className="inline-flex items-center gap-1">
         {label}
-        {isActive &&
-          (sortDir === "asc" ? (
+        <span className={`transition-opacity ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-50"}`}>
+          {isActive && sortDir === "asc" ? (
             <ChevronUp className="h-4 w-4" />
           ) : (
             <ChevronDown className="h-4 w-4" />
-          ))}
+          )}
+        </span>
       </span>
     </TableHead>
   );
@@ -88,7 +89,9 @@ interface TransactionHistoryProps {
   page?: number;
   size?: number;
   total?: number;
-  onPageChange?: (page: number) => void;
+  fetchNextPage?: () => void;
+  hasNextPage?: boolean;
+  isFetchingNextPage?: boolean;
 }
 
 export function TransactionHistory({
@@ -99,13 +102,32 @@ export function TransactionHistory({
   page = 0,
   size = 10,
   total = 0,
-  onPageChange,
+  fetchNextPage,
+  hasNextPage,
+  isFetchingNextPage,
 }: TransactionHistoryProps) {
-  const totalPages = Math.max(1, Math.ceil(total / size));
-  const hasNext = page < totalPages - 1;
-  const hasPrev = page > 0;
-  const startItem = total > 0 ? page * size + 1 : 0;
-  const endItem = total > 0 ? Math.min((page + 1) * size, total) : 0;
+  const observerTarget = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage?.();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => {
+      if (observerTarget.current) {
+        observer.unobserve(observerTarget.current);
+      }
+    };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <Card>
@@ -132,21 +154,21 @@ export function TransactionHistory({
                       column="featureUsed"
                       sortBy={sortBy}
                       sortDir={sortDir}
-                      onSort={onSort ?? (() => {})}
+                      onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
                       label="Date & Time"
                       column="dateTime"
                       sortBy={sortBy}
                       sortDir={sortDir}
-                      onSort={onSort ?? (() => {})}
+                      onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
                       label="Used By"
                       column="usedBy"
                       sortBy={sortBy}
                       sortDir={sortDir}
-                      onSort={onSort ?? (() => {})}
+                      onSort={onSort ?? (() => { })}
                     />
                     <TableHead className="text-right font-bold text-[#6B7280]">
                       Consumption
@@ -164,11 +186,10 @@ export function TransactionHistory({
                       </TableCell>
                       <TableCell>{t.usedBy}</TableCell>
                       <TableCell
-                        className={`text-right font-medium ${
-                          t.consumption >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-destructive"
-                        }`}
+                        className={`text-right font-medium ${t.consumption >= 0
+                          ? "text-green-600 dark:text-green-400"
+                          : "text-destructive"
+                          }`}
                       >
                         {formatConsumption(t.consumption)}
                       </TableCell>
@@ -177,36 +198,12 @@ export function TransactionHistory({
                 </TableBody>
               </Table>
             </div>
-            {transactions.length > 0 && onPageChange && (
-              <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
-                  Showing {startItem}-{endItem} of {total}
-                </p>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onPageChange(page - 1)}
-                    disabled={!hasPrev}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    Previous
-                  </Button>
-                  <span className="text-sm text-muted-foreground">
-                    Page {page + 1} of {totalPages}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onPageChange(page + 1)}
-                    disabled={!hasNext}
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
+            {isFetchingNextPage && (
+              <div className="py-4 text-center text-sm text-muted-foreground">
+                Loading more...
               </div>
             )}
+            <div ref={observerTarget} className="h-4 w-full" />
           </>
         )}
       </CardContent>

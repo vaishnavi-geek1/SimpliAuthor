@@ -11,31 +11,31 @@ import {
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
   useConsumptionSummary,
-  useTransactionHistory,
+  useInfiniteTransactionHistory,
   type DateRange,
   type TransactionHistoryParams,
 } from "@/hooks/use-ai-credits";
 
 export default function AICreditTransactionsPage() {
   const [dateRange, setDateRange] = useState<DateRange>(null);
-  const [txParams, setTxParams] = useState<TransactionHistoryParams>({
-    page: 0,
+  const [txParams, setTxParams] = useState<Omit<TransactionHistoryParams, "page">>({
     size: 10,
     sortBy: "dateTime",
     sortDir: "desc",
   });
 
   const { data: summary, isLoading: loadingSummary } = useConsumptionSummary(dateRange);
-  const { data: txData, isLoading: loadingTransactions } = useTransactionHistory(
-    dateRange,
-    txParams
-  );
+  const {
+    data: txData,
+    isLoading: loadingTransactions,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteTransactionHistory(dateRange, txParams);
 
   const loading = loadingSummary || loadingTransactions;
-  const transactions = txData?.items ?? [];
-  const total = txData?.total ?? 0;
-  const totalPages = Math.ceil(total / (txParams.size ?? 10)) || 1;
-  const currentPage = txParams.page ?? 0;
+  const transactions = txData?.pages.flatMap((page) => page.items) ?? [];
+  const total = txData?.pages[0]?.total ?? 0;
 
   const handleSort = (column: string) => {
     const isCurrent = txParams.sortBy === column;
@@ -43,12 +43,7 @@ export default function AICreditTransactionsPage() {
       ...p,
       sortBy: column,
       sortDir: isCurrent && p.sortDir === "desc" ? "asc" : "desc",
-      page: 0,
     }));
-  };
-
-  const handlePageChange = (newPage: number) => {
-    setTxParams((p) => ({ ...p, page: newPage }));
   };
 
   const handleShowAll = () => {
@@ -90,7 +85,6 @@ export default function AICreditTransactionsPage() {
           value={dateRange}
           onChange={(range) => {
             setDateRange(range ? { from: range.from, to: range.to } : null);
-            setTxParams((p) => ({ ...p, page: 0 }));
           }}
           placeholder="All Records"
           numberOfMonths={2}
@@ -117,10 +111,10 @@ export default function AICreditTransactionsPage() {
             sortBy={txParams.sortBy}
             sortDir={txParams.sortDir}
             onSort={handleSort}
-            page={currentPage}
-            size={txParams.size ?? 10}
             total={total}
-            onPageChange={handlePageChange}
+            fetchNextPage={fetchNextPage}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
           />
         </div>
       )}

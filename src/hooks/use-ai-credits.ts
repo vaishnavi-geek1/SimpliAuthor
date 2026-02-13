@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import {
   getConsumptionSummary,
   getTransactionHistory,
@@ -67,5 +67,35 @@ export function useTransactionHistory(
   return useQuery<{ items: AICreditTransaction[]; total?: number }>({
     queryKey: ["ai-credits", "transaction-history", params],
     queryFn: () => getTransactionHistory(params),
+  });
+}
+
+export function useInfiniteTransactionHistory(
+  dateRange: DateRange,
+  txParams: Omit<TransactionHistoryParams, "page"> = {}
+) {
+  const [workspaceId] = useCookie<string | null>("workspaceId", null);
+  const { startDate, endDate } = getDateParams(dateRange);
+  const { size = 10, sortBy = "dateTime", sortDir = "desc" } = txParams;
+
+  const getParams = (pageParam: number): UsageParams => ({
+    startDate,
+    endDate,
+    workspaceId: workspaceId ?? undefined,
+    page: pageParam,
+    size,
+    sortBy,
+    sortDir,
+  });
+
+  return useInfiniteQuery({
+    queryKey: ["ai-credits", "transaction-history-infinite", startDate, endDate, workspaceId, size, sortBy, sortDir],
+    queryFn: ({ pageParam = 0 }) => getTransactionHistory(getParams(pageParam as number)),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      const loadedCount = allPages.flatMap((p) => p.items).length;
+      const total = lastPage.total ?? 0;
+      return loadedCount < total ? allPages.length : undefined;
+    },
   });
 }
