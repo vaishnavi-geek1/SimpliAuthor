@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Check, Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +23,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -34,6 +33,9 @@ import { useCookie } from "@/hooks/use-cookie";
 import { User } from "@/types/course";
 import { useToast } from "@/hooks/use-toast";
 import { useRequestSubscriptionChange } from "@/hooks/use-subscriptions";
+import { getDashboardSummary } from "@/lib/dashboard";
+import { DashboardData } from "@/types/dashboard";
+import { format } from "date-fns";
 
 const plansData = [
   {
@@ -42,7 +44,7 @@ const plansData = [
     period: { monthly: "/month", yearly: "/year" },
     description: "For individuals starting out.",
     data: [
-      "Unlimited Scorm conversion from pdf, ppt, video and docx",
+      "Unlimited Scorm conversion from pdf, ppt, video and docx for 1 year",
       "No Credit card required",
     ],
     features: [],
@@ -50,7 +52,7 @@ const plansData = [
     buttonText: "Choose Plan",
   },
   {
-    name: "FREE TRIAL",
+    name: "INDIVIDUAL",
     price: { monthly: "$0", yearly: "$0" },
     period: { monthly: "/14 days", yearly: "for 14 days" },
     description: "Try out our Silver plan for free.",
@@ -58,7 +60,6 @@ const plansData = [
       "Unlimited Scorm conversion from pdf, ppt, video and docx",
       "Full access for 14 days",
       "Upto 5 Course creation",
-      "Ability to add 1 Author",
       "No Credit card required",
     ],
     features: [],
@@ -124,11 +125,24 @@ export default function SubscriptionsPage() {
   );
   const [user, setUser] = useCookie<User | null>("userData", null);
   const { toast } = useToast();
-  // Only FREE TRIAL is selectable for eligible roles/plans
-  const enabledPlans = new Set(["FREE TRIAL"]);
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const requestChange = useRequestSubscriptionChange();
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const response = await getDashboardSummary();
+        if (response.success) {
+          setDashboardData(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      }
+    };
+    fetchDashboardData();
+  }, []);
 
   const role = (user?.role || "").toUpperCase();
   const subscriptionPlan = (user?.subscriptionPlan || "").toUpperCase();
@@ -139,7 +153,7 @@ export default function SubscriptionsPage() {
     subscriptionPlan === "FREEMIUM" ||
     subscriptionPlan === "FREE FOR LIFE" ||
     subscriptionPlan === "FREE";
-  const isTrial = subscriptionPlan === "TRIAL";
+  const isTrial = subscriptionPlan === "TRIAL" || subscriptionPlan === "INDIVIDUAL";
 
   const cardDisabledByRoleAndPlan = useMemo(() => {
     return (planName: string) => {
@@ -208,15 +222,26 @@ export default function SubscriptionsPage() {
       };
     }
     // Default / Custom fallback matching the screenshot request
+    const expiryDate = dashboardData?.subscription?.expiryDate
+      ? format(new Date(dashboardData.subscription.expiryDate), "d MMMM, yyyy")
+      : "31 March, 2029";
+
+    const customFeatures = [
+      "Unlimited Scorm conversion from pdf, ppt, video and docx",
+    ];
+
+    if (subscriptionPlan !== "FREEMIUM") {
+      customFeatures.push("Unlimited Courses");
+    }
+
+    customFeatures.push(`Full access till ${expiryDate}`);
+
     return {
       name: subscriptionPlan === "FREEMIUM" ? "FREE" : (subscriptionPlan || "Custom"),
-      features: [
-        "Unlimited Scorm conversion from pdf, ppt, video and doc",
-        "Full access till 31 March, 2029",
-      ],
+      features: customFeatures,
       expiry: null,
     };
-  }, [subscriptionPlan, isTrial]);
+  }, [subscriptionPlan, isTrial, dashboardData]);
 
   return (
     <div className="container mx-auto p-4 md:p-8">
@@ -249,7 +274,7 @@ export default function SubscriptionsPage() {
                       key={idx}
                       className="text-muted-foreground flex items-start gap-2"
                     >
-                      <span>{idx + 1})</span>
+                      <span>{idx + 1}</span>
                       <span>{feature}</span>
                     </li>
                   ))}

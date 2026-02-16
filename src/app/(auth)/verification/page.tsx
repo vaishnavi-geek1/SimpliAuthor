@@ -58,6 +58,7 @@ function VerificationContent() {
   const [message, setMessage] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [verificationSuccess, setVerificationSuccess] = useState(false);
 
   const form = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordSchema),
@@ -88,7 +89,8 @@ function VerificationContent() {
     try {
       const res = await validateKey(key);
       if (res?.success) {
-        setStatus("verified");
+        setVerificationSuccess(true);
+        setStatus("settingPassword");
       } else {
         setStatus("failure");
         setMessage(res?.message || "Verification failed.");
@@ -105,7 +107,8 @@ function VerificationContent() {
     try {
       const res = await activateTenant({ otp });
       if (res?.success) {
-        setStatus("verified");
+        setVerificationSuccess(true);
+        setStatus("settingPassword");
       } else {
         setStatus("failure");
         setMessage(res?.message || "Verification failed.");
@@ -244,6 +247,21 @@ function VerificationContent() {
             {/* Step 2: Set Password Form */}
             {status === "settingPassword" && (
               <div className="text-left space-y-6 animate-in fade-in duration-500">
+                {verificationSuccess && (
+                  <div className="rounded-md bg-green-50 p-4 mb-4">
+                    <div className="flex">
+                      <div className="flex-shrink-0">
+                        <CheckCircle className="h-5 w-5 text-green-400" aria-hidden="true" />
+                      </div>
+                      <div className="ml-3">
+                        <h3 className="text-sm font-medium text-green-800">Email verified successfully</h3>
+                        <div className="mt-2 text-sm text-green-700">
+                          <p>Please set your password to complete the account setup.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <h2 className="text-xl font-bold text-gray-900">Set Password</h2>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
