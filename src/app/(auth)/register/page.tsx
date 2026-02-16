@@ -56,19 +56,19 @@ function RegisterContent() {
           if (res.success && res?.message === 'key is valid') {
             if (res.success) {
               setValidationGuid(value);
-              toast({ title: 'Validation Successful', description: 'Your registration key is valid.' });
+              // toast({ title: 'Validation Successful', description: 'Your registration key is valid.' });
             } else {
-              console.error("GUID missing in valid response", res);
+              // console.error("GUID missing in valid response", res);
             }
           } else if (res?.message === 'key is invalid') {
-            toast({ variant: "destructive", title: 'Invalid Key', description: 'The registration key provided is invalid.' });
+            // toast({ variant: "destructive", title: 'Invalid Key', description: 'The registration key provided is invalid.' });
           } else if (res?.message === 'key is expired') {
-            toast({ variant: "destructive", title: 'Key Expired', description: 'The registration key provided has expired.' });
+            // toast({ variant: "destructive", title: 'Key Expired', description: 'The registration key provided has expired.' });
           }
         } catch (error) {
           console.error("Validation error", error);
           // If the API throws an error for invalid/expired instead of 200 with message
-          toast({ variant: "destructive", title: 'Validation Failed', description: 'Could not validate registration key.' });
+          // toast({ variant: "destructive", title: 'Validation Failed', description: 'Could not validate registration key.' });
         }
       }
     };
