@@ -211,16 +211,6 @@ export default function SubscriptionsPage() {
   };
 
   const currentPlanDetails = useMemo(() => {
-    const found = plansData.find(
-      (p) => p.name.toUpperCase() === subscriptionPlan
-    );
-    if (found) {
-      return {
-        name: found.name,
-        features: found.data, // using 'data' from plansData as the list
-        expiry: isTrial ? "14 days remaining" : "Active", // simplistic fallback
-      };
-    }
     // Default / Custom fallback matching the screenshot request
     const expiryDate = dashboardData?.subscription?.expiryDate
       ? format(new Date(dashboardData.subscription.expiryDate), "d MMMM, yyyy")
@@ -236,8 +226,20 @@ export default function SubscriptionsPage() {
 
     customFeatures.push(`Full access till ${expiryDate}`);
 
+    let planName = subscriptionPlan || "Custom";
+    if (subscriptionPlan === "FREEMIUM") {
+      planName = "FREE";
+    } else {
+      const found = plansData.find(
+        (p) => p.name.toUpperCase() === subscriptionPlan
+      );
+      if (found) {
+        planName = found.name;
+      }
+    }
+
     return {
-      name: subscriptionPlan === "FREEMIUM" ? "FREE" : (subscriptionPlan || "Custom"),
+      name: planName,
       features: customFeatures,
       expiry: null,
     };
