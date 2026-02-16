@@ -10,8 +10,10 @@ export type ContactDto = {
 };
 
 export type OrganizationDetailsRequest = {
-    organizationName: string;
+    organizationName?: string;
     website?: string;
+    address?: string;
+    zipCode?: string;
     primaryContact: ContactDto;
     secondaryContact?: ContactDto;
 };

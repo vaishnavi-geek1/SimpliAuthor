@@ -48,10 +48,10 @@ const secondaryContactSchema = z.object({
 });
 
 const organizationSchema = z.object({
-  organizationName: z.string().min(1, "Organization Name is required"),
+  organizationName: z.string().optional(),
   website: z.string().optional().or(z.literal("")),
   address: z.string().optional(),
-  zipCode: z.string().min(1, "Zip Code is required"),
+  zipCode: z.string().optional(),
   primaryContact: contactSchema,
   secondaryContact: secondaryContactSchema,
 });
@@ -102,8 +102,9 @@ export default function OrganizationDetailsPage() {
         // If GET returns "phone" instead of "phoneNumber", we map it.
 
         if (data) {
+          const orgName = data.data?.name === "87561AC7-3514-4937-86A6-A124B7B0C1E4" ? "" : (data.data?.name || "");
           const mappedData = {
-            organizationName: data.data?.name || "",
+            organizationName: orgName,
             website: data.data?.website || "",
             address: data.data?.address || "",
             zipCode: data.data?.zipCode || "",
@@ -229,7 +230,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Organization Name <span className="text-red-500">*</span>
+                          Organization Name
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Enter organization name" {...field} />
@@ -276,7 +277,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Zip Code <span className="text-red-500">*</span>
+                          Zip Code
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Enter zip code" {...field} />
