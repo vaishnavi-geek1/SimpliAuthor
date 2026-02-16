@@ -20,7 +20,7 @@ const AuthLeftPanel = () => {
 
             <div className="auth-left-inner">
                 <h2 className="auth-left-heading">
-                    Empowering People to<br />Succeed through Learning
+                    Helping you grow smarter,<br />faster with AI-powered tools.
                 </h2>
             </div>
         </div>
