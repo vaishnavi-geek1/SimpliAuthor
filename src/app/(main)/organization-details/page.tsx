@@ -34,7 +34,7 @@ import { useToast } from "@/hooks/use-toast";
 const contactSchema = z.object({
   fullName: z.string().min(1, "Full Name is required"),
   email: z.string().min(1, "Email is required").email("Invalid email format"),
-  phoneNumber: z.string().min(1, "Phone Number is required"),
+  phoneNumber: z.string().optional(),
 });
 
 const secondaryContactSchema = z.object({
@@ -332,7 +332,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Phone <span className="text-red-500">*</span>
+                          Phone
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Phone Number" {...field} />

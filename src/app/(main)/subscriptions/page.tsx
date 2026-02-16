@@ -39,7 +39,7 @@ import { format } from "date-fns";
 
 const plansData = [
   {
-    name: "FREE for 1 Year",
+    name: "FREE",
     price: { monthly: "$0", yearly: "$0" },
     period: { monthly: "/month", yearly: "/year" },
     description: "For individuals starting out.",
@@ -48,14 +48,13 @@ const plansData = [
       "No Credit card required",
     ],
     features: [],
-    // 1. Updated buttonText for initial selection
     buttonText: "Choose Plan",
   },
   {
     name: "INDIVIDUAL",
     price: { monthly: "$0", yearly: "$0" },
     period: { monthly: "/14 days", yearly: "for 14 days" },
-    description: "Try out our Silver plan for free.",
+    description: "Try out our Individual plan for free.",
     data: [
       "Unlimited Scorm conversion from pdf, ppt, video and docx",
       "Full access for 14 days",
@@ -63,42 +62,9 @@ const plansData = [
       "No Credit card required",
     ],
     features: [],
-    buttonText: "Start Free Trial",
+    buttonText: "Choose Plan",
     isFeatured: true,
   },
-  // {
-  //   name: "Starter",
-  //   price: { monthly: "Coming Soon", yearly: "Coming Soon" },
-  //   period: { monthly: "", yearly: "" },
-  //   description: "For small teams and growing creators.",
-  //   data: [
-  //     "1 Tenant Admin",
-  //     "Ability to add 5 Authors",
-  //     "Upto 25 Courses creation",
-  //   ],
-  //   features: ["Course templates", "Interactive elements", "SCORM export"],
-  //   buttonText: "Choose Starter",
-  // },
-  // {
-  //   name: "Pro",
-  //   price: { monthly: "Coming soon", yearly: "Coming soon" },
-  //   period: { monthly: "", yearly: "" },
-  //   description: "For established businesses.",
-  //   data: [
-  //     "3 Tenant Admins",
-  //     "Ability to add 10 Authors",
-  //     "Upto 500 Course creation",
-  //   ],
-  //   features: [
-  //     "All from Starter, plus",
-  //     "Co-authoring and reviewers",
-  //     "Results tracking and learner analytics",
-  //     "Branding setup",
-  //     "Account set up and onboarding sessions Support",
-  //   ],
-  //   buttonText: "Choose Pro",
-  //   isFeatured: false,
-  // },
   {
     name: "Enterprise",
     price: { monthly: "Let's Talk", yearly: "Let's Talk" },
@@ -224,7 +190,12 @@ export default function SubscriptionsPage() {
       customFeatures.push("Unlimited Courses");
     }
 
-    customFeatures.push(`Full access till ${expiryDate}`);
+    if (subscriptionPlan === "FREEMIUM") {
+      customFeatures.push(`Access till ${expiryDate}`);
+    } else {
+      customFeatures.push(`Full access till ${expiryDate}`);
+    }
+
 
     let planName = subscriptionPlan || "Custom";
     if (subscriptionPlan === "FREEMIUM") {
@@ -409,13 +380,13 @@ export default function SubscriptionsPage() {
                     if (
                       isAuthorOrTenant &&
                       isFreemium &&
-                      upper === "FREE FOR 1 YEAR"
+                      upper === "FREE"
                     ) {
                       return "Active Plan";
                     }
-                    if (upper === "FREE TRIAL") {
+                    if (upper === "FREE TRIAL" || upper === "INDIVIDUAL") {
                       if (isTrial) return "Active Plan";
-                      if (isFreemium) return "Start Free Trial";
+                      if (isFreemium) return "Choose Plan";
                     }
                     if (isCurrent) return "Current Plan";
                     return "Unavailable";

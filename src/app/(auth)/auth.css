@@ -33,7 +33,7 @@
 .auth-left-inner {
   max-width: 560px;
   z-index: 2;
-  color: #e9e9ef!important;
+  color: #e9e9ef !important;
   margin-left: 160px;
   font-size: 2.1875rem;
   font-weight: 600;
@@ -160,7 +160,7 @@
 
 .auth-left-heading {
   font-size: 36px;
-  line-height: 1.05;
+  line-height: 1.2;
   font-weight: 700;
   text-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
@@ -213,7 +213,8 @@
 .auth-instruction-box {
   background: #aae1cb;
   border: 1px solid #95dabe;
-  padding: .75rem 1.25rem;;
+  padding: .75rem 1.25rem;
+  ;
   border-radius: .25rem;
   margin-bottom: 18px;
   color: #1d7f58
@@ -294,7 +295,7 @@
 }
 
 /* Card heading and spacing */
-.auth-content-area > * {
+.auth-content-area>* {
   margin-bottom: 0;
 }
 
