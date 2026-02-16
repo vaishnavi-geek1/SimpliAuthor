@@ -148,7 +148,7 @@ But you can still register and start using the application today.`
           // </div> */}
           <div className="w-[calc(100%+24px)] -ml-3 -mr-3 -mt-5 md:w-[calc(100%+48px)] md:-ml-6 md:-mr-6 md:-mt-10 bg-destructive text-destructive-foreground py-3 overflow-hidden shadow-lg mb-4 flex-shrink-0">
             <div>
-              <span className="mx-4 font-semibold text-sm flex items-center gap-2">
+              <span className="mx-4 font-semibold text-sm flex gap-2">
                 <AlertCircle className="h-8 w-8" /> {ExpirationMessage}
               </span>
             </div>
