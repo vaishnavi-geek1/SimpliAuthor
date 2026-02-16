@@ -40,6 +40,7 @@ export default function TenantAdminDashboard() {
 
   const COLORS = ['#0F172A', '#F59E0B', '#10B981', '#EF4444'];
 
+
   if (isLoading) {
     return <DashboardSkeleton />;
   }
@@ -198,7 +199,7 @@ export default function TenantAdminDashboard() {
                   })()}
                 </span> */}
                 <span>
-                  ${(data?.subscription.usedBalance || 0).toFixed(3)} / ${data?.subscription.totalBalance} used
+                  ${data?.subscription.usedBalance} / ${data?.subscription.totalBalance} used
                 </span>
               </div>
             </div>

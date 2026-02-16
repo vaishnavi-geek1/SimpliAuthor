@@ -198,7 +198,7 @@ export default function AuthorDashboard() {
                   })()}
                 </span> */}
                 <span>
-                  ${(data?.subscription.usedBalance || 0).toFixed(3)} / ${data?.subscription.totalBalance} used
+                  ${data?.subscription.usedBalance || 0} / ${data?.subscription.totalBalance} used
                 </span>
               </div>
             </div>
