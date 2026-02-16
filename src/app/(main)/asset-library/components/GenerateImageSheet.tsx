@@ -30,6 +30,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [generatedImages, setGeneratedImages] = useState<string[]>([]);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
+    const [numImages, setNumImages] = useState<string>("2");
     const { toast } = useToast();
 
     // Low Credit State
@@ -69,7 +70,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         try {
             const urls = await generateImage({
                 prompt,
-                n: 2,
+                n: parseInt(numImages),
                 size: imageSize
             });
 
@@ -221,6 +222,23 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                             onChange={(e) => setPrompt(e.target.value)}
                             className="h-24 resize-none"
                         />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="numImages">Number of Images</Label>
+                        <Select
+                            value={numImages}
+                            onValueChange={(val) => setNumImages(val)}
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select number of images" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="1">1</SelectItem>
+                                <SelectItem value="2">2</SelectItem>
+                                <SelectItem value="3">3</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div className="space-y-2">
