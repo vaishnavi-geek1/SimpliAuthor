@@ -28,7 +28,7 @@ const ContactUsPage: React.FC = () => {
                 <h3 className="text-xl font-semibold text-gray-900 mb-1">Phone</h3>
                 <p className="text-sm text-gray-500 mb-4">Toll-free</p>
                 <p className="text-lg font-medium text-blue-600">
-                  <a href="tel:8887637730">+1 612-223-7020</a>
+                  <a href="tel:+16122237020">+1 612-223-7020</a>
                 </p>
               </div>
 

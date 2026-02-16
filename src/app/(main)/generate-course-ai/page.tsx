@@ -670,8 +670,6 @@ export default function GenerateCourseAiPage() {
             });
             return;
         }
-
-        console.log(user)
         // if (!user) {
         //     toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to generate a course.' });
         //     return;
@@ -1371,7 +1369,7 @@ export default function GenerateCourseAiPage() {
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
-                        <Button variant={"secondary"} onClick={() => handleGenerateOutline} disabled={isGenerating}>
+                        <Button variant={"secondary"} onClick={() => handleGenerateOutline(false)} disabled={isGenerating}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
                             {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>

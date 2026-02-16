@@ -305,7 +305,10 @@ export default function UserManagementPage() {
         toast({
           variant: "destructive",
           title: "Request Failed",
-          description: e.data?.error || "Failed to create user",
+          description: (e.data?.error || "Failed to create user").replace(
+            /\s*\(HTTP\s*\d+\)\.?$/i,
+            ""
+          ),
         });
       }
     } else if (userSheetState.mode === "edit" && editingId) {
@@ -330,7 +333,10 @@ export default function UserManagementPage() {
         toast({
           variant: "destructive",
           title: "Request Failed",
-          description: e.data?.error || "Failed to update user",
+          description: (e.data?.error || "Failed to update user").replace(
+            /\s*\(HTTP\s*\d+\)\.?$/i,
+            ""
+          ),
         });
       }
     }
