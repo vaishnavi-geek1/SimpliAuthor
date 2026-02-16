@@ -172,18 +172,34 @@ export default function AuthorDashboard() {
                 <span className="text-muted-foreground">AI Credits</span>
               </div>
               <Progress
-                value={data?.subscription.totalBalance ? (data.subscription.usedBalance / data.subscription.totalBalance) * 100 : 0}
+                value={(() => {
+                  const used = data?.subscription.usedBalance || 0;
+                  const total = data?.subscription.totalBalance || 1; // Avoid division by zero
+                  return (used / total) * 100;
+                })()}
                 className="h-2"
-                indicatorClassName={
-                  (data?.subscription.usedBalance || 0) <= 2
-                    ? "bg-green-500"
-                    : (data?.subscription.usedBalance || 0) <= 4
-                      ? "bg-yellow-500"
-                      : "bg-red-500"
-                }
+                indicatorClassName={(() => {
+                  const used = data?.subscription.usedBalance || 0;
+                  const total = data?.subscription.totalBalance || 1;
+                  const percentage = (used / total) * 100;
+
+                  if (percentage < 50) return "bg-green-500";
+                  if (percentage <= 89) return "bg-yellow-500";
+                  return "bg-red-500";
+                })()}
               />
-              <div className="text-right text-xs text-muted-foreground">
-                ${(data?.subscription.usedBalance || 0).toFixed(3)} / ${data?.subscription.totalBalance} used
+              <div className="flex justify-end text-xs text-muted-foreground">
+                {/* <span>
+                  {(() => {
+                    const used = data?.subscription.usedBalance || 0;
+                    const total = data?.subscription.totalBalance || 1;
+                    const percentage = (used / total) * 100;
+                    return `${percentage.toFixed(1)}%`;
+                  })()}
+                </span> */}
+                <span>
+                  ${(data?.subscription.usedBalance || 0).toFixed(3)} / ${data?.subscription.totalBalance} used
+                </span>
               </div>
             </div>
             <div className="space-y-1">
