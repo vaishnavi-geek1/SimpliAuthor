@@ -169,6 +169,7 @@ function VerificationContent() {
   ];
 
   const strength = (() => {
+    if (!passwordValue) return { label: '', textClass: '', baseColor: 'transparent', widthClass: 'w-0' } as const;
     const passed = passwordRules.reduce((acc, r) => acc + (r.test(passwordValue) ? 1 : 0), 0);
     if (passed >= 5) return { label: 'Strong', textClass: 'text-green-600', baseColor: '#16a34a', widthClass: 'w-full' } as const;
     if (passed >= 3) return { label: 'Medium', textClass: 'text-yellow-600', baseColor: '#f59e0b', widthClass: 'w-2/3' } as const;
