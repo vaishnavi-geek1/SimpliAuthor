@@ -30,7 +30,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [generatedImages, setGeneratedImages] = useState<string[]>([]);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
-    const [numImages, setNumImages] = useState<string>("2");
+    const [numImages, setNumImages] = useState<string>("1");
     const { toast } = useToast();
 
     // Low Credit State
