@@ -11,7 +11,8 @@ import { CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Info } from 'lucide-react';
+import { Loader2, Mail, AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,6 +32,9 @@ function RegisterContent() {
 
   const [validationKey, setValidationKey] = useState<string | null>(null);
   const [validationValue, setValidationValue] = useState<string | null>(null);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const ExpirationMessage = `The promotional access associated with this link is no longer available.
+But you can still register and start using the application today.`
 
   useEffect(() => {
     const validateParams = async () => {
@@ -63,7 +67,7 @@ function RegisterContent() {
           } else if (res?.message === 'key is invalid') {
             // toast({ variant: "destructive", title: 'Invalid Key', description: 'The registration key provided is invalid.' });
           } else if (res?.message === 'key is expired') {
-            // toast({ variant: "destructive", title: 'Key Expired', description: 'The registration key provided has expired.' });
+            setKeyError("The registration key provided has expired.");
           }
         } catch (error) {
           console.error("Validation error", error);
@@ -132,6 +136,24 @@ function RegisterContent() {
       <AuthLeftPanel />
 
       <div className="auth-right-panel">
+        {keyError && (
+          // {/* <div className="w-[calc(100%+24px)] -ml-3 -mr-3 -mt-5 md:w-[calc(100%+48px)] md:-ml-6 md:-mr-6 md:-mt-10 bg-destructive text-destructive-foreground py-3 overflow-hidden shadow-lg mb-4 flex-shrink-0">
+          //   <div className="animate-marquee whitespace-nowrap flex items-center">
+          //     {[...Array(6)].map((_, i) => (
+          //       <span key={i} className="mx-4 font-semibold text-sm flex items-center gap-2">
+          //         <AlertCircle className="h-4 w-4" /> {ExpirationMessage}
+          //       </span>
+          //     ))}
+          //   </div>
+          // </div> */}
+          <div className="w-[calc(100%+24px)] -ml-3 -mr-3 -mt-5 md:w-[calc(100%+48px)] md:-ml-6 md:-mr-6 md:-mt-10 bg-destructive text-destructive-foreground py-3 overflow-hidden shadow-lg mb-4 flex-shrink-0">
+            <div>
+              <span className="mx-4 font-semibold text-sm flex items-center gap-2">
+                <AlertCircle className="h-8 w-8" /> {ExpirationMessage}
+              </span>
+            </div>
+          </div>
+        )}
         <header className="auth-header md:pt-18">
           <div className="auth-logo">
             <Image src={logoUrl} width={400}
