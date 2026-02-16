@@ -209,7 +209,7 @@ export default function SubscriptionsPage() {
     }
     // Default / Custom fallback matching the screenshot request
     return {
-      name: subscriptionPlan || "Custom",
+      name: subscriptionPlan === "FREEMIUM" ? "FREE" : (subscriptionPlan || "Custom"),
       features: [
         "Unlimited Scorm conversion from pdf, ppt, video and doc",
         "Full access till 31 March, 2029",
