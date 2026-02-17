@@ -507,7 +507,7 @@ export function UserManagement({
           toast({
             variant: "destructive",
             title: "Request Failed",
-            description: message.replace(/\s*\(HTTP\s*\d+\)\.?$/i, ""),
+            description: message.replace(/\s*\(HTTP\s*\d+\)[\s\S]*$/i, ""),
           });
         }
         closeUserSheet();
@@ -571,7 +571,7 @@ export function UserManagement({
           toast({
             variant: "destructive",
             title: "Update Failed",
-            description: message.replace(/\s*\(HTTP\s*\d+\)\.?$/i, ""),
+            description: message.replace(/\s*\(HTTP\s*\d+\)[\s\S]*$/i, ""),
           });
         }
       }
@@ -948,7 +948,7 @@ export function UserManagement({
                         variant: "destructive",
                         title: "Request Failed",
                         description: status
-                          ? `${message} (HTTP ${status}).`
+                          ? `${message}.`
                           : message,
                       });
                     }
