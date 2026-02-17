@@ -83,7 +83,7 @@ export function AICreditsInfoSheet() {
             <h4 className="text-lg font-bold text-foreground">
               Important Notes
             </h4>
-            <ul className="mt-4 list-inside list-disc space-y-2 text-base leading-relaxed text-muted-foreground">
+            <ul className="mt-4 list-outside list-disc pl-5 space-y-2 text-base leading-relaxed text-muted-foreground">
               <li>Credits are only deducted for successful AI actions.</li>
               <li>
                 Credit usage for text and course generation can vary based on
