@@ -42,8 +42,8 @@ const ContactUsPage: React.FC = () => {
                 <h3 className="text-xl font-semibold text-gray-900 mb-1">Email</h3>
                 <p className="text-sm text-gray-500 mb-4">Support</p>
                 <p className="text-lg font-medium text-blue-600 break-words">
-                  <a href="mailto:customerservice@mundrisoft.com">
-                    customerservice@mundrisoft.com
+                  <a href="mailto:support@simpliauthor.com">
+                    support@simpliauthor.com
                   </a>
                 </p>
               </div>
