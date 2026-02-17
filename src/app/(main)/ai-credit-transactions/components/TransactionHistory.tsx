@@ -128,28 +128,28 @@ export function TransactionHistory({
                 <TableHeader>
                   <TableRow>
                     <SortableHead
-                      label="Feature Used"
+                      label="Activity"
                       column="featureUsed"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
-                      label="Date & Time"
+                      label="Timestamp"
                       column="dateTime"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
-                      label="Used By"
+                      label="User"
                       column="usedBy"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
                     <TableHead className="text-right font-bold text-[#6B7280]">
-                      Consumption
+                      Credits Used / Added 
                     </TableHead>
                   </TableRow>
                 </TableHeader>
