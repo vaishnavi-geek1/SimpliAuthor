@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import type { AICreditTransaction } from "@/store/feature/api/usage";
@@ -60,20 +61,31 @@ function SortableHead({
 }) {
   const isActive = sortBy === column;
   return (
-    <TableHead
-      className={`group cursor-pointer select-none font-bold text-[#6B7280] hover:text-[#6B7280] ${className}`}
-      onClick={() => onSort(column)}
-    >
-      <span className="inline-flex items-center gap-1">
+    <TableHead className={className}>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onSort(column);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSort(column);
+          }
+        }}
+        className="group flex w-full items-center gap-1 py-3 text-left font-bold text-[#6B7280] hover:text-[#6B7280] cursor-pointer select-none bg-transparent border-0 px-0 min-w-0 focus:outline-none focus:ring-0"
+      >
         {label}
         <span className={`transition-opacity ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-50"}`}>
           {isActive && sortDir === "asc" ? (
-            <ChevronUp className="h-4 w-4" />
+            <ChevronUp className="h-4 w-4" aria-hidden />
           ) : (
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className="h-4 w-4" aria-hidden />
           )}
         </span>
-      </span>
+      </button>
     </TableHead>
   );
 }
@@ -83,6 +95,7 @@ interface TransactionHistoryProps {
   sortBy?: string;
   sortDir?: "asc" | "desc";
   onSort?: (column: string) => void;
+  isSorting?: boolean;
   page?: number;
   size?: number;
   total?: number;
@@ -96,6 +109,7 @@ export function TransactionHistory({
   sortBy = "dateTime",
   sortDir = "desc",
   onSort,
+  isSorting = false,
   page = 0,
   size = 10,
   total = 0,
@@ -154,25 +168,36 @@ export function TransactionHistory({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {transactions.map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="font-medium">
-                        {getFeatureLabel(t.featureUsed)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {formatDateTime(t.dateTime)}
-                      </TableCell>
-                      <TableCell>{t.usedBy}</TableCell>
-                      <TableCell
-                        className={`text-right font-medium ${t.consumption >= 0
-                          ? "text-green-600 dark:text-green-400"
-                          : "text-destructive"
-                          }`}
-                      >
-                        {formatConsumption(t.consumption)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {isSorting ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <TableRow key={`skel-${i}`}>
+                        <TableCell><Skeleton className="h-5 w-32 rounded" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-28 rounded" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-24 rounded" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-20 rounded" /></TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    transactions.map((t) => (
+                      <TableRow key={t.id}>
+                        <TableCell className="font-medium">
+                          {getFeatureLabel(t.featureUsed)}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatDateTime(t.dateTime)}
+                        </TableCell>
+                        <TableCell>{t.usedBy}</TableCell>
+                        <TableCell
+                          className={`text-right font-medium ${t.consumption >= 0
+                            ? "text-green-600 dark:text-green-400"
+                            : "text-destructive"
+                            }`}
+                        >
+                          {formatConsumption(t.consumption)}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>

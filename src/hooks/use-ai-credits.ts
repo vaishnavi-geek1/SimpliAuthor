@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
 import {
   getConsumptionSummary,
   getTransactionHistory,
@@ -92,6 +92,9 @@ export function useInfiniteTransactionHistory(
     queryKey: ["ai-credits", "transaction-history-infinite", startDate, endDate, workspaceId, size, sortBy, sortDir],
     queryFn: ({ pageParam = 0 }) => getTransactionHistory(getParams(pageParam as number)),
     initialPageParam: 0,
+    placeholderData: keepPreviousData,
+    refetchOnMount: "always",
+    staleTime: 0,
     getNextPageParam: (lastPage, allPages) => {
       const loadedCount = allPages.flatMap((p) => p.items).length;
       const total = lastPage.total ?? 0;
