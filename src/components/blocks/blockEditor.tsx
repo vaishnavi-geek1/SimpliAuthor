@@ -112,6 +112,7 @@ export default function BlockEditor({
     isSaving: boolean;
     size: "256x256" | "512x512" | "1024x1024";
     numImages: string;
+    sessionId: string | null;
   };
 
   const [aiColumnStates, setAiColumnStates] = useState<
@@ -160,6 +161,7 @@ export default function BlockEditor({
         isSaving: false,
         size: "512x512",
         numImages: "1",
+        sessionId: null,
       };
       return {
         ...prev,
@@ -968,12 +970,12 @@ export default function BlockEditor({
     });
 
     try {
-      const urls = await generateImage({
+      const { imageUrls, sessionId } = await generateImage({
         prompt: state.prompt,
         size: state.size,
         n: parseInt(state.numImages || "1"),
       });
-      updateAiState(field, { generatedImages: urls });
+      updateAiState(field, { generatedImages: imageUrls, sessionId });
     } catch (error) {
       let errorMessage = "Failed to generate images. Please try again.";
 
@@ -1024,15 +1026,16 @@ export default function BlockEditor({
     onUploadingChange?.(true);
 
     try {
-      const metadata = await generateImageMetadata(state.prompt);
+      // const metadata = await generateImageMetadata(state.prompt);
 
       const uploaded = await saveAiGeneratedImage(
         state.selectedImage,
         state.prompt,
+        state.sessionId || "",
         {
-          altText: metadata.altText,
-          description: metadata.description,
-          tag: metadata.tags,
+          altText: state.prompt,
+          description: `AI generated image: ${state.prompt}`,
+          tag: "AI",
         }
       );
 

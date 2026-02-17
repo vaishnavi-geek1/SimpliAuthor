@@ -29,6 +29,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [isSaving, setIsSaving] = useState(false);
     const [generatedImages, setGeneratedImages] = useState<string[]>([]);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [sessionId, setSessionId] = useState<string>('');
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
     const [numImages, setNumImages] = useState<string>("1");
     const { toast } = useToast();
@@ -68,15 +69,16 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         setSelectedImage(null);
 
         try {
-            const urls = await generateImage({
+            const { imageUrls, sessionId } = await generateImage({
                 prompt,
                 n: parseInt(numImages),
                 size: imageSize
             });
 
-            setGeneratedImages(urls);
-            if (urls.length > 0) {
-                setSelectedImage(urls[0]);
+            setGeneratedImages(imageUrls);
+            setSessionId(sessionId);
+            if (imageUrls.length > 0) {
+                setSelectedImage(imageUrls[0]);
             }
             toast({ title: 'Success', description: 'Images generated successfully!' });
         } catch (error) {
@@ -143,12 +145,12 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         }
 
         setIsSaving(true);
-        const metadata = await generateImageMetadata(prompt);
+        // const metadata = await generateImageMetadata(prompt);
         try {
-            const uploadedFile = await saveAiGeneratedImage(selectedImage, prompt, {
-                altText: metadata.altText,
-                description: metadata.description,
-                tag: metadata.tags,
+            const uploadedFile = await saveAiGeneratedImage(selectedImage, prompt, sessionId, {
+                altText: prompt,
+                description: `AI generated image: ${prompt}`,
+                tag: 'AI',
             });
 
             let fullUrl = uploadedFile.fileUrl || selectedImage;

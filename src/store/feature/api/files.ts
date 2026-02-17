@@ -357,11 +357,12 @@ export type GenerateImageResponse = {
   message: string;
   data: {
     imageUrls: string[];
+    sessionId: string;
     [key: string]: any;
   };
 };
 
-export async function generateImage(payload: GenerateImageRequest): Promise<string[]> {
+export async function generateImage(payload: GenerateImageRequest): Promise<{ imageUrls: string[]; sessionId: string }> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
@@ -391,12 +392,13 @@ export async function generateImage(payload: GenerateImageRequest): Promise<stri
     throw new Error(data.message || 'Failed to generate images');
   }
 
-  return data.data.imageUrls;
+  return { imageUrls: data.data.imageUrls, sessionId: data.data.sessionId };
 }
 
 export async function saveAiGeneratedImage(
   imageUrl: string,
   prompt: string,
+  sessionId: string,
   metadata?: { altText?: string; description?: string; tag?: string }
 ): Promise<UploadedFile> {
   const token = getAuthTokenCookie();
@@ -406,6 +408,7 @@ export async function saveAiGeneratedImage(
   params.append('imageUrl', imageUrl);
   params.append('prompt', prompt);
   const form = new FormData();
+  form.append('sessionId', sessionId);
 
   if (metadata?.altText) params.append('altText', metadata.altText);
   if (metadata?.description) params.append('description', metadata.description);
