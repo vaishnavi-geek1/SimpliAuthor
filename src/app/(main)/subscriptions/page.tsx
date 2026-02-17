@@ -128,7 +128,7 @@ export default function SubscriptionsPage() {
       // If already on TRIAL, all cards disabled
       if (isTrial) return true;
       // On FREEMIUM, only FREE TRIAL card is enabled
-      return planName !== "FREE TRIAL";
+      return planName !== "INDIVIDUAL";
     };
   }, [isSuperAdmin, isAuthorOrTenant, isTrial]);
 
