@@ -48,7 +48,7 @@ export function LowCreditModal({
                     <AlertDialogDescription className="pt-2">
                         {isWarn ? (
                             <span>
-                                Your AI credits are low (<strong>${balance}</strong> left). You can continue using AI features for now, but they may stop once credits run out.
+                                Your AI credits are low (<strong>${(Math.floor(balance * 1000000) / 1000000).toFixed(6)}</strong> left). You can continue using AI features for now, but they may stop once credits run out.
                                 Top up anytime to keep things running smoothly.
                             </span>
                         ) : (
