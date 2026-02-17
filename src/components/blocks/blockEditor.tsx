@@ -111,6 +111,7 @@ export default function BlockEditor({
     selectedImage: string | null;
     isSaving: boolean;
     size: "256x256" | "512x512" | "1024x1024";
+    numImages: string;
   };
 
   const [aiColumnStates, setAiColumnStates] = useState<
@@ -158,6 +159,7 @@ export default function BlockEditor({
         selectedImage: null,
         isSaving: false,
         size: "512x512",
+        numImages: "1",
       };
       return {
         ...prev,
@@ -176,6 +178,7 @@ export default function BlockEditor({
         selectedImage: null,
         isSaving: false,
         size: "512x512",
+        numImages: "1",
       }
     );
   };
@@ -967,8 +970,8 @@ export default function BlockEditor({
     try {
       const urls = await generateImage({
         prompt: state.prompt,
-        n: 2,
         size: state.size,
+        n: parseInt(state.numImages || "1"),
       });
       updateAiState(field, { generatedImages: urls });
     } catch (error) {
@@ -1162,6 +1165,24 @@ export default function BlockEditor({
                 rows={2}
                 id="prompt"
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="numImages">Number of Images</Label>
+              <Select
+                value={state.numImages || "1"}
+                onValueChange={(val) =>
+                  updateAiState(opts.field, { numImages: val })
+                }
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select number of images" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1</SelectItem>
+                  <SelectItem value="2">2</SelectItem>
+                  <SelectItem value="3">3</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="dimension">Dimension</Label>
