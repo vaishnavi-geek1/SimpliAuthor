@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { DiamondPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,23 +28,25 @@ export default function AICreditTransactionsPage() {
   const {
     data: txData,
     isLoading: loadingTransactions,
+    isFetching: isFetchingTransactions,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteTransactionHistory(dateRange, txParams);
 
-  const loading = loadingSummary || loadingTransactions;
   const transactions = txData?.pages.flatMap((page) => page.items) ?? [];
+  // Only show full-page loading on initial load (no data yet). Sort/refetch keeps content visible.
+  const loading = loadingSummary || (loadingTransactions && transactions.length === 0);
   const total = txData?.pages[0]?.total ?? 0;
 
-  const handleSort = (column: string) => {
-    const isCurrent = txParams.sortBy === column;
-    setTxParams((p) => ({
-      ...p,
-      sortBy: column,
-      sortDir: isCurrent && p.sortDir === "desc" ? "asc" : "desc",
-    }));
-  };
+  const handleSort = useCallback((column: string) => {
+    setTxParams((p) => {
+      const isSameColumn = p.sortBy === column;
+      const nextDir: "asc" | "desc" =
+        isSameColumn && p.sortDir === "desc" ? "asc" : "desc";
+      return { ...p, sortBy: column, sortDir: nextDir };
+    });
+  }, []);
 
   const handleShowAll = () => {
     setDateRange(null);
@@ -112,6 +114,7 @@ export default function AICreditTransactionsPage() {
             sortDir={txParams.sortDir}
             onSort={handleSort}
             total={total}
+            isSorting={isFetchingTransactions && !isFetchingNextPage}
             fetchNextPage={fetchNextPage}
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
