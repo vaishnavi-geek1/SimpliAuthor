@@ -608,8 +608,8 @@ export default function GenerateCourseAiPage() {
                     text: combinedText || undefined,
                     summarizedExtractedText: contentData?.summarizedExtractedText || undefined,
                     urls: urlsArray.length > 0 ? urlsArray : undefined,
+                    sessionId: sessionId || undefined,
                 },
-                sessionId: sessionId || undefined,
                 optional: {
                     ...(numberOfLessons ? { desiredLessons: numberOfLessons } : {}),
                     ...(courseTone ? { tone: courseTone } : {}),
@@ -725,11 +725,11 @@ export default function GenerateCourseAiPage() {
                     text: combinedText || undefined,
                     summarizedExtractedText: contentData?.summarizedExtractedText || undefined,
                     urls: urlsArray.length > 0 ? urlsArray : undefined,
+                    sessionId: sessionId || undefined,
                 },
                 outline: {
                     lessons: generatedOutline.lessons || [],
                 },
-                sessionId: sessionId || undefined,
                 questionsPerLesson: numberOfQuestions || undefined,
                 generateImages: true, // Default to true as per API spec
             };
