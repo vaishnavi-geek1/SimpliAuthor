@@ -389,6 +389,8 @@ export default function CourseDetailPage() {
   const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [sessionId, setSessionId] = useState<string>("");
+  const [n, setN] = useState<number>(1);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -574,6 +576,42 @@ export default function CourseDetailPage() {
     });
   };
 
+  const openSheet = (
+    type: SheetType,
+    context?: {
+      moduleId?: string;
+      title?: string;
+      description?: string;
+      profileImage?: string;
+      language?: string;
+    }
+  ) => {
+    setNewItemTitle(context?.title || "");
+    setNewItemDescription(context?.description || "");
+    setNewItemProfileImage(context?.profileImage || undefined);
+    setSheetState({
+      open: true,
+      type: type,
+      moduleId: context?.moduleId,
+      ...context,
+    });
+  };
+
+  const closeSheet = () => {
+    setSheetState({ open: false, type: null });
+    setNewItemTitle("");
+    setNewItemDescription("");
+    setNewItemProfileImage(undefined);
+    setNewItemProfileImageFile(null);
+    setUploadedFiles([]);
+    setLessonMode("scratch");
+    setAiImagePrompt("");
+    setGeneratedImages([]);
+    setSelectedAiImage(null);
+    setActiveTab("upload");
+    setSelectedTemplateId("none");
+  };
+
   const handleSheetSubmit = async (e?: React.FormEvent | undefined, arg?: boolean | unknown) => {
     const skipCheck = typeof arg === 'boolean' ? arg : false;
     if (e && e.preventDefault) e.preventDefault();
@@ -734,83 +772,77 @@ export default function CourseDetailPage() {
             typeof courseIdParam === "string" &&
             newItemTitle.trim()
           ) {
-            try {
-              let finalProfileImageId = NewCourseProfileImageId;
 
-              // If on Generate tab and has selected AI image, upload it first
-              if (activeTab === "generate" && selectedAiImage) {
-                if (!skipCheck) {
-                  try {
-                    const status = await getLowCreditStatus('TEXT_GENERATION');
-                    if (status && status.status === 'BLOCK') {
-                      setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
-                      setIsSubmitting(false);
-                      return;
-                    }
-                    if (status && status.status === 'WARN') {
-                      setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
-                      setPendingAction('SAVE_COURSE');
-                      setIsSubmitting(false);
-                      return;
-                    }
-                  } catch (error) {
-                    console.error("Failed to check credit status", error);
-                  }
-                }
+            let finalProfileImageId = NewCourseProfileImageId;
 
-                const metadata = await generateImageMetadata(aiImagePrompt);
+            // If on Generate tab and has selected AI image, upload it first
+            if (activeTab === "generate" && selectedAiImage) {
+              if (!skipCheck) {
                 try {
-                  const uploadedFile = await saveAiGeneratedImage(
-                    selectedAiImage,
-                    aiImagePrompt,
-                    {
-                      altText: metadata.altText,
-                      description: metadata.description,
-                      tag: metadata.tags,
-                    }
-                  );
-                  if (uploadedFile?.fileId) {
-                    finalProfileImageId = uploadedFile.fileId;
-                  } else if ((uploadedFile as any)?.id) {
-                    finalProfileImageId = (uploadedFile as any).id;
+                  const status = await getLowCreditStatus('TEXT_GENERATION');
+                  if (status && status.status === 'BLOCK') {
+                    setLowCreditState({ isOpen: true, type: 'block', balance: status.currentBalance });
+                    setIsSubmitting(false);
+                    return;
                   }
-                } catch (uploadError) {
-                  console.error("Failed to save AI image:", uploadError);
-                  toast({
-                    variant: "destructive",
-                    title: "Image Save Failed",
-                    description:
-                      "Failed to save the AI generated image. Proceeding without it.",
-                  });
-                  return;
+                  if (status && status.status === 'WARN') {
+                    setLowCreditState({ isOpen: true, type: 'warn', balance: status.currentBalance });
+                    setPendingAction('SAVE_COURSE');
+                    setIsSubmitting(false);
+                    return;
+                  }
+                } catch (error) {
+                  console.error("Failed to check credit status", error);
                 }
               }
 
-              const hasImageFile = Boolean(finalProfileImageId);
-
-              await updateCourseMultipartMutation.mutateAsync({
-                id: courseIdParam,
-                title: newItemTitle,
-                description: newItemDescription,
-                language: (apiCourse as any)?.language,
-                status: (apiCourse as any)?.status,
-                profileImageFile: hasImageFile ? finalProfileImageId : null,
-                // profileImageFile: hasImageFile ? newItemProfileImageFile : null,
-              });
-              toast({
-                title: "Course Updated",
-                description: "The course details have been saved.",
-              });
-              closeSheet();
-            } catch (error: any) {
-              toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: error?.message || "Unable to update course",
-              });
+              try {
+                const uploadedFile = await saveAiGeneratedImage(
+                  selectedAiImage,
+                  aiImagePrompt,
+                  sessionId,
+                  {
+                    altText: aiImagePrompt,
+                    description: `AI generated image: ${aiImagePrompt}`,
+                    tag: "AI",
+                  }
+                );
+                if (uploadedFile?.fileId) {
+                  finalProfileImageId = uploadedFile.fileId;
+                } else if ((uploadedFile as any)?.id) {
+                  finalProfileImageId = (uploadedFile as any).id;
+                }
+              } catch (uploadError) {
+                console.error("Failed to save AI image:", uploadError);
+                toast({
+                  variant: "destructive",
+                  title: "Image Save Failed",
+                  description:
+                    "Failed to save the AI generated image. Proceeding without it.",
+                });
+                return;
+              }
             }
+
+
+
+            const hasImageFile = Boolean(finalProfileImageId);
+
+            await updateCourseMultipartMutation.mutateAsync({
+              id: courseIdParam,
+              title: newItemTitle,
+              description: newItemDescription,
+              language: (apiCourse as any)?.language,
+              status: (apiCourse as any)?.status,
+              profileImageFile: hasImageFile ? finalProfileImageId : null,
+              // profileImageFile: hasImageFile ? newItemProfileImageFile : null,
+            });
+            toast({
+              title: "Course Updated",
+              description: "The course details have been saved.",
+            });
+            closeSheet();
           }
-          break;
       }
     } finally {
       setIsSubmitting(false);
@@ -882,12 +914,13 @@ export default function CourseDetailPage() {
     }
 
     try {
-      const urls = await generateImage({
+      const { imageUrls, sessionId } = await generateImage({
         prompt: aiImagePrompt,
-        n: 2,
+        n: n,
         size: aiImageSize,
       });
-      setGeneratedImages(urls);
+      setGeneratedImages(imageUrls);
+      setSessionId(sessionId);
     } catch (error) {
       let errorMessage = 'Failed to generate images. Please try again.';
 
@@ -914,41 +947,7 @@ export default function CourseDetailPage() {
     }
   };
 
-  const openSheet = (
-    type: SheetType,
-    context?: {
-      moduleId?: string;
-      title?: string;
-      description?: string;
-      profileImage?: string;
-      language?: string;
-    }
-  ) => {
-    setNewItemTitle(context?.title || "");
-    setNewItemDescription(context?.description || "");
-    setNewItemProfileImage(context?.profileImage || undefined);
-    setSheetState({
-      open: true,
-      type: type,
-      moduleId: context?.moduleId,
-      ...context,
-    });
-  };
 
-  const closeSheet = () => {
-    setSheetState({ open: false, type: null });
-    setNewItemTitle("");
-    setNewItemDescription("");
-    setNewItemProfileImage(undefined);
-    setNewItemProfileImageFile(null);
-    setUploadedFiles([]);
-    setLessonMode("scratch");
-    setAiImagePrompt("");
-    setGeneratedImages([]);
-    setSelectedAiImage(null);
-    setActiveTab("upload");
-    setSelectedTemplateId("none");
-  };
 
   const getSheetInfo = () => {
     switch (sheetState.type) {
@@ -1370,6 +1369,22 @@ export default function CourseDetailPage() {
                         />
                       </div>
                       <div className="space-y-2">
+                        <Label htmlFor="ai-image-count">Number of Images</Label>
+                        <Select
+                          value={n.toString()}
+                          onValueChange={(val) => setN(parseInt(val))}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select count" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">1 Image</SelectItem>
+                            <SelectItem value="2">2 Images</SelectItem>
+                            <SelectItem value="3">3 Images</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
                         <Label htmlFor="imageSize">Dimension</Label>
                         <Input
                           id="imageSize"
@@ -1444,6 +1459,22 @@ export default function CourseDetailPage() {
             {/* {sheetState.type === 'edit-course' && sheetState.language && (
                             // Use the new utility function here as well
                             <div className="space-y-2">
+                        <Label htmlFor="ai-image-count">Number of Images</Label>
+                        <Select
+                          value={n.toString()}
+                          onValueChange={(val) => setN(parseInt(val))}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select count" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="1">1 Image</SelectItem>
+                            <SelectItem value="2">2 Images</SelectItem>
+                            <SelectItem value="3">3 Images</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
                                 <Label htmlFor="course-language">Language</Label>
                                 <Input id="course-language" value={getLanguageDisplayName(sheetState.language)} disabled />
                             </div>

@@ -87,6 +87,8 @@ export default function CreateCourses({
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiImageSize, setAiImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [sessionId, setSessionId] = useState<string>("");
+  const [n, setN] = useState<number>(1);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
 
@@ -193,12 +195,13 @@ export default function CreateCourses({
     setSelectedAiImage(null);
 
     try {
-      const urls = await generateImage({
+      const { imageUrls, sessionId } = await generateImage({
         prompt: aiImagePrompt,
-        n: 2,
+        n: n,
         size: aiImageSize,
       });
-      setGeneratedImages(urls);
+      setGeneratedImages(imageUrls);
+      setSessionId(sessionId);
     } catch (error) {
       let errorMessage = 'Failed to generate images. Please try again.';
 
@@ -253,15 +256,15 @@ export default function CreateCourses({
 
       // If on Generate tab and has selected AI image, upload it first
       if (activeTab === "generate" && selectedAiImage) {
-        const metadata = await generateImageMetadata(aiImagePrompt);
         try {
           const uploadedFile = await saveAiGeneratedImage(
             selectedAiImage,
             aiImagePrompt,
+            sessionId,
             {
-              altText: metadata.altText,
-              description: metadata.description,
-              tag: metadata.tags,
+              altText: aiImagePrompt,
+              description: `AI generated image: ${aiImagePrompt}`,
+              tag: "AI",
             }
           );
           if (uploadedFile?.fileId) {
@@ -523,6 +526,22 @@ export default function CreateCourses({
                         onChange={(e) => setAiImagePrompt(e.target.value)}
                         placeholder="e.g. a simple logo for a marketing course"
                       />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="ai-image-count">Number of Images</Label>
+                      <Select
+                        value={n.toString()}
+                        onValueChange={(val) => setN(parseInt(val))}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select count" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 Image</SelectItem>
+                          <SelectItem value="2">2 Images</SelectItem>
+                          <SelectItem value="3">3 Images</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="ai-image-size">Dimension</Label>
