@@ -9,6 +9,7 @@ export type GenerateCourseMetadataResponse = {
   goal?: string;
   fileIds?: string[];
   summarizedExtractedText?: string;
+  sessionId?: string;
   [key: string]: unknown;
 };
 
@@ -29,6 +30,7 @@ export type GenerateCourseOutlineArgs = {
     summarizedExtractedText?: string;
     urls?: string[];
   };
+  sessionId?: string;
   optional?: {
     desiredLessons?: number;
     tone?: string;
@@ -44,6 +46,7 @@ export type GenerateCourseOutlineResponse = {
     title: string;
     description: string;
   }>;
+  sessionId?: string;
   [key: string]: unknown;
 };
 
@@ -111,6 +114,7 @@ export type GenerateFullCourseArgs = {
       description: string;
     }>;
   };
+  sessionId?: string;
   questionsPerLesson?: number;
   generateImages?: boolean;
 };

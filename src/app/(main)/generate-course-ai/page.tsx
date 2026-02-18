@@ -230,6 +230,7 @@ export default function GenerateCourseAiPage() {
     const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
     const [generatedOutline, setGeneratedOutline] = useState<any | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
+    const [sessionId, setSessionId] = useState<string | null>(null);
 
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
     const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -489,6 +490,9 @@ export default function GenerateCourseAiPage() {
             setCourseDescription(result?.data?.description || '');
             setCourseAudience(result?.data?.audience || '');
             setCourseGoal(result?.data?.goal || '');
+            if (result?.data?.sessionId) {
+                setSessionId(result.data.sessionId);
+            }
 
             // Proceed to next step
             nextStep();
@@ -605,6 +609,7 @@ export default function GenerateCourseAiPage() {
                     summarizedExtractedText: contentData?.summarizedExtractedText || undefined,
                     urls: urlsArray.length > 0 ? urlsArray : undefined,
                 },
+                sessionId: sessionId || undefined,
                 optional: {
                     ...(numberOfLessons ? { desiredLessons: numberOfLessons } : {}),
                     ...(courseTone ? { tone: courseTone } : {}),
@@ -620,6 +625,9 @@ export default function GenerateCourseAiPage() {
             const outlineData = (response as any)?.data || response;
 
             setGeneratedOutline({ ...outlineData, title: courseTitle, description: courseDescription });
+            if (outlineData?.sessionId) {
+                setSessionId(outlineData.sessionId);
+            }
             nextStep();
         } catch (error) {
             let description =
@@ -721,6 +729,7 @@ export default function GenerateCourseAiPage() {
                 outline: {
                     lessons: generatedOutline.lessons || [],
                 },
+                sessionId: sessionId || undefined,
                 questionsPerLesson: numberOfQuestions || undefined,
                 generateImages: true, // Default to true as per API spec
             };
