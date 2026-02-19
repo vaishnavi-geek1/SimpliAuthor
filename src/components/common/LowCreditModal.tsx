@@ -48,12 +48,11 @@ export function LowCreditModal({
                     <AlertDialogDescription className="pt-2">
                         {isWarn ? (
                             <span>
-                                Your AI credits are low (<strong>${(Math.floor(balance * 1000000) / 1000000).toFixed(6)}</strong> left). You can continue using AI features for now, but they may stop once credits run out.
-                                Top up anytime to keep things running smoothly.
+                                You’re almost out of AI credits. Only <strong>${(Math.floor(balance * 1000000) / 1000000).toFixed(6)}</strong> left. Top up now to keep creating without limits.
                             </span>
                         ) : (
                             <span>
-                                You{`’`}ve used all your AI credits. You can top up AI credits to continue using AI features, or contact support at <a href="mailto:support@simpliauthor.com" className="text-primary hover:underline">support@simpliauthor.com</a> for assistance.
+                                Your AI balance has reached $0.00. Add additional credits to restore AI access. Need help? Contact <a href="mailto:support@simpliauthor.com" className="text-primary hover:underline">support@simpliauthor.com</a>.
                             </span>
                         )}
                     </AlertDialogDescription>

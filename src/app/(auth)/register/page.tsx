@@ -67,7 +67,7 @@ But you can still register and start using the application today.`
           } else if (res?.message === 'key is invalid') {
             // toast({ variant: "destructive", title: 'Invalid Key', description: 'The registration key provided is invalid.' });
           } else if (res?.message === 'key is expired') {
-            setKeyError("The registration key provided has expired.");
+            setKeyError(`This promotional offer is no longer available.\nYou can still register and begin using the app to get started today.`);
           }
         } catch (error) {
           console.error("Validation error", error);
