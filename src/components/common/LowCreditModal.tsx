@@ -53,7 +53,7 @@ export function LowCreditModal({
                             </span>
                         ) : (
                             <span>
-                                You{`’`}ve used all your AI credits. You can top up AI credits to continue using AI features, or contact support at <a href="mailto:support@simpliauthor.com" className="text-primary hover:underline">support@simpliauthor.com</a> for assistance.
+                                You{`’`}ve used all your AI credits. You can top up AI credits to continue using AI features, or contact support at <a href="mailto:support@mundrisoft.com" className="text-primary hover:underline">support@mundrisoft.com</a> for assistance.
                             </span>
                         )}
                     </AlertDialogDescription>
