@@ -118,9 +118,9 @@ But you can still register and start using the application today.`
         validationValue: validationValue || undefined,
       });
       toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
-      setTimeout(() => {
-        router.push('/login');
-      }, 2000);
+      // setTimeout(() => {
+      //   router.push('/login');
+      // }, 2000);
     } catch (error: any) {
       // console.log(error,"error");
       toast({ variant: "destructive", title: 'Registration Failed', description: error?.data?.error || 'Something went wrong. Please try again.' });
@@ -147,8 +147,8 @@ But you can still register and start using the application today.`
         )}
         <header className="auth-header md:pt-18">
           <div className="auth-logo">
-            <Image src={logoUrl} width={400}
-              height={150} alt="SimpliAuthor Logo" />
+            <Image src={logoUrl} width={250}
+              height={100} alt="SimpliAuthor Logo" />
           </div>
         </header>
 
@@ -230,7 +230,7 @@ But you can still register and start using the application today.`
                     <FormItem>
                       <FormLabel>Address</FormLabel>
                       <FormControl>
-                        <Textarea {...field} id="address" maxLength={500} rows={2} />
+                        <Textarea {...field} maxLength={500} rows={2} className="min-h-[48px]" />
                       </FormControl>
                       <FormMessage className='errorMsg' />
                     </FormItem>

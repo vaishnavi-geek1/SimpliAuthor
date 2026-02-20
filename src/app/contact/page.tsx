@@ -18,18 +18,22 @@ const ContactUsPage: React.FC = () => {
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Phone Card */}
+              {/* Address Card */}
               <div className="border border-gray-100 rounded-2xl p-8 hover:shadow-lg transition-shadow duration-300">
                 <div className="flex justify-center mb-6">
-                  <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center">
-                    <Phone className="h-8 w-8 text-blue-600" />
+                  <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center">
+                    <MapPin className="h-8 w-8 text-green-600" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-1">Phone</h3>
-                <p className="text-sm text-gray-500 mb-4">Toll-free</p>
-                <p className="text-lg font-medium text-blue-600">
-                  <a href="tel:+16122237020">+1 612-223-7020</a>
-                </p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-1">Address</h3>
+                <p className="text-sm text-gray-500 mb-4">Head Office</p>
+                <address className="text-gray-600 not-italic leading-relaxed">
+                  400 N Ashley Dr #1800,
+                  <br />
+                  Tampa, FL 33602,
+                  <br />
+                  USA
+                </address>
               </div>
 
               {/* Email Card */}
@@ -48,22 +52,18 @@ const ContactUsPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Address Card */}
+              {/* Phone Card */}
               <div className="border border-gray-100 rounded-2xl p-8 hover:shadow-lg transition-shadow duration-300">
                 <div className="flex justify-center mb-6">
-                  <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center">
-                    <MapPin className="h-8 w-8 text-green-600" />
+                  <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center">
+                    <Phone className="h-8 w-8 text-blue-600" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-1">Address</h3>
-                <p className="text-sm text-gray-500 mb-4">Head Office</p>
-                <address className="text-gray-600 not-italic leading-relaxed">
-                  400 N Ashley Dr #1800,
-                  <br />
-                  Tampa, FL 33602,
-                  <br />
-                  USA
-                </address>
+                <h3 className="text-xl font-semibold text-gray-900 mb-1">Phone</h3>
+                <p className="text-sm text-gray-500 mb-4">Toll-free</p>
+                <p className="text-lg font-medium text-blue-600">
+                  <a href="tel:+16122237020">+1 612-223-7020</a>
+                </p>
               </div>
             </div>
           </div>
