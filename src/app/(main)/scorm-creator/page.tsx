@@ -125,7 +125,12 @@ export default function ScormCreatorPage() {
                 try { fileInputRef.current.value = ''; } catch { }
             }
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Conversion failed', description: error?.message || 'Please try again.' });
+            let errorMsg = error?.message || 'Please try again.';
+            try {
+                const parsed = JSON.parse(errorMsg);
+                if (parsed && parsed.message) errorMsg = parsed.message;
+            } catch { }
+            toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
         } finally {
             setIsGenerating(false);
         }
@@ -157,7 +162,12 @@ export default function ScormCreatorPage() {
                 a.remove();
                 URL.revokeObjectURL(url);
             } catch (e: any) {
-                toast({ variant: 'destructive', title: 'Conversion failed', description: e?.message || 'Please try again.' });
+                let errorMsg = e?.message || 'Please try again.';
+                try {
+                    const parsed = JSON.parse(errorMsg);
+                    if (parsed && parsed.message) errorMsg = parsed.message;
+                } catch { }
+                toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
             } finally {
                 setIsGenerating(false);
             }
@@ -202,8 +212,16 @@ export default function ScormCreatorPage() {
                     <div
                         className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02]"
                         onClick={() => fileInputRef.current?.click()}
-                        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
-                        onDrop={handleDrop}
+                        onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                        onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; }}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const files = Array.from(e.dataTransfer?.files || []);
+                            if (files.length === 0) return;
+                            processSelectedFiles(files);
+                        }}
                     >
                         <UploadCloud className="h-10 w-10 text-muted-foreground transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
