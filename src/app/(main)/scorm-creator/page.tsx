@@ -128,7 +128,13 @@ export default function ScormCreatorPage() {
             let errorMsg = error?.message || 'Please try again.';
             try {
                 const parsed = JSON.parse(errorMsg);
-                if (parsed && parsed.message) errorMsg = parsed.message;
+                if (parsed) {
+                    if (parsed.success === false && parsed.error) {
+                        errorMsg = parsed.error;
+                    } else if (parsed.message) {
+                        errorMsg = parsed.message;
+                    }
+                }
             } catch { }
             toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
         } finally {
@@ -165,7 +171,13 @@ export default function ScormCreatorPage() {
                 let errorMsg = e?.message || 'Please try again.';
                 try {
                     const parsed = JSON.parse(errorMsg);
-                    if (parsed && parsed.message) errorMsg = parsed.message;
+                    if (parsed) {
+                        if (parsed.success === false && parsed.error) {
+                            errorMsg = parsed.error;
+                        } else if (parsed.message) {
+                            errorMsg = parsed.message;
+                        }
+                    }
                 } catch { }
                 toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
             } finally {
