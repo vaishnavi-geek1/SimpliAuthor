@@ -30,6 +30,9 @@ function RegisterContent() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [validationGuid, setValidationGuid] = useState<string | null>(null);
 
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
+
   const [validationKey, setValidationKey] = useState<string | null>(null);
   const [validationValue, setValidationValue] = useState<string | null>(null);
   const [keyError, setKeyError] = useState<string | null>(null);
@@ -117,7 +120,9 @@ But you can still register and start using the application today.`
         validationKey: validationKey || undefined,
         validationValue: validationValue || undefined,
       });
-      toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
+      setRegisteredEmail(values.email);
+      setIsSuccess(true);
+      // toast({ title: 'Registration Successful', description: response?.message || 'You can now log in with your credentials.' });
       // setTimeout(() => {
       //   router.push('/login');
       // }, 2000);
@@ -130,6 +135,145 @@ But you can still register and start using the application today.`
     }
   };
 
+
+  const renderSuccessView = () => (
+    <div className="auth-form-container auth-success-view" style={{ margin: 'auto', padding: '2rem 1rem' }}>
+      <h2 className='text-center'>Registration Successful</h2>
+      <p className="auth-forgot-password text-center">Welcome to SimpliAuthor!</p>
+
+      <div className="auth-instruction-box">
+        Your account has been created successfully.
+      </div>
+
+      <p className="auth-success-message text-center">
+        Please check your email
+        <strong className="auth-success-email"> {registeredEmail} </strong>
+        for further instructions or login using your credentials.
+      </p>
+
+      <div className='text-center mt-6'>
+        <Link href="/login" style={{ color: "#3f51b5" }} className="font-semibold text-secondary hover:underline text-center">
+          Click here
+        </Link> to Login
+      </div>
+    </div>
+  );
+
+  const renderFormView = () => (
+    <>
+      <CardHeader className="text-center">
+        <CardTitle className="text-2xl">Create Your Account</CardTitle>
+        <CardDescription>
+          Join SimpliAuthor and start building amazing courses today.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-2">
+            <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <FormField
+                control={form.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className='required'>First Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} id="firstName" maxLength={100} />
+                    </FormControl>
+                    <FormMessage className='errorMsg' />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className='required'>Last Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} id="lastName" maxLength={100} />
+                    </FormControl>
+                    <FormMessage className='errorMsg' />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className='required'>Email Address</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input {...field} id="email" type="email" maxLength={255} className="pl-9" />
+                    </div>
+                  </FormControl>
+                  <FormMessage className='errorMsg' />
+                </FormItem>
+              )}
+            />
+
+            <h3 className="text-lg font-semibold border-b pb-2 pt-4">Organization Details</h3>
+            <FormField
+              control={form.control}
+              name="organizationName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Organization Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} id="organizationName" maxLength={255} />
+                  </FormControl>
+                  <FormMessage className='errorMsg' />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Address</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} maxLength={500} rows={2} className="min-h-[48px]" />
+                  </FormControl>
+                  <FormMessage className='errorMsg' />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="zipCode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Zipcode</FormLabel>
+                  <FormControl>
+                    <Input {...field} id="zipcode" maxLength={6} />
+                  </FormControl>
+                  <FormMessage className='errorMsg' />
+                </FormItem>
+              )}
+            />
+            <Button variant={"secondary"} type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
+              {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {(isLoading || registerMutation.isPending) ? 'Creating Account ...' : 'Create Account'}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+      <CardFooter className="justify-center">
+        <p className="text-sm text-muted-foreground">
+          Already have an account?{' '}
+          <Link href="/login" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
+            Log in
+          </Link>
+        </p>
+      </CardFooter>
+    </>
+  );
 
   return (
     <div className="auth-page-container">
@@ -153,117 +297,7 @@ But you can still register and start using the application today.`
         </header>
 
         <main className="auth-content-area" style={{ padding: 0 }}>
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Create Your Account</CardTitle>
-            <CardDescription>
-              Join SimpliAuthor and start building amazing courses today.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-2">
-                <h3 className="text-lg font-semibold border-b pb-2">Your Details</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>First Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="firstName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='required'>Last Name</FormLabel>
-                        <FormControl>
-                          <Input {...field} id="lastName" maxLength={100} />
-                        </FormControl>
-                        <FormMessage className='errorMsg' />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className='required'>Email Address</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
-                          <Input {...field} id="email" type="email" maxLength={255} className="pl-9" />
-                        </div>
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
-
-                <h3 className="text-lg font-semibold border-b pb-2 pt-4">Organization Details</h3>
-                <FormField
-                  control={form.control}
-                  name="organizationName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Organization Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} id="organizationName" maxLength={255} />
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Address</FormLabel>
-                      <FormControl>
-                        <Textarea {...field} maxLength={500} rows={2} className="min-h-[48px]" />
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="zipCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Zipcode</FormLabel>
-                      <FormControl>
-                        <Input {...field} id="zipcode" maxLength={6} />
-                      </FormControl>
-                      <FormMessage className='errorMsg' />
-                    </FormItem>
-                  )}
-                />
-                <Button variant={"secondary"} type="submit" className="w-full" disabled={isLoading || registerMutation.isPending}>
-                  {(isLoading || registerMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {(isLoading || registerMutation.isPending) ? 'Creating Account ...' : 'Create Account'}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-          <CardFooter className="justify-center">
-            <p className="text-sm text-muted-foreground">
-              Already have an account?{' '}
-              <Link href="/login" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
-                Log in
-              </Link>
-            </p>
-          </CardFooter>
+          {isSuccess ? renderSuccessView() : renderFormView()}
         </main>
 
         <footer className="auth-footer">
