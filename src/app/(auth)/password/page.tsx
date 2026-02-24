@@ -162,7 +162,7 @@ const ForgotPassword = () => {
       </Form>
 
       <div className='text-center'>
-        <Link href="/login" style={{color: "#3f51b5"}} className="font-semibold text-secondary">
+        <Link href="/login" style={{ color: "#3f51b5" }} className="font-semibold text-secondary">
           Click here
         </Link> to Login
       </div>
@@ -183,12 +183,8 @@ const ForgotPassword = () => {
       <div className="auth-right-panel">
         <header className="auth-header">
           <div className="auth-logo">
-            <Image
-              src={logoUrl}
-              alt="SimpliAuthor Logo"
-              width={250}
-              height={150}
-            />
+            <Image src={logoUrl} width={250}
+              height={100} alt="SimpliAuthor Logo" />
           </div>
         </header>
 

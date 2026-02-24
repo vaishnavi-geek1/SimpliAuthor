@@ -115,16 +115,12 @@ export default function LoginPage() {
       <div className="auth-right-panel">
         <header className="auth-header">
           <div className="auth-logo">
-            <Image
-              src={logoUrl}
-              alt="SimpliAuthor Logo"
-              width={400}
-              height={150}
-            />
+            <Image src={logoUrl} width={250}
+              height={100} alt="SimpliAuthor Logo" />
           </div>
         </header>
 
-        <main className="auth-content-area" style={{overflow: "hidden"}}>
+        <main className="auth-content-area" style={{ overflow: "hidden" }}>
           <CardHeader>
             <CardTitle className="text-center">
               <div style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</div>
@@ -195,14 +191,14 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center mt-4">
-              <Link href="/password" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"  }}>
+              <Link href="/password" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
                 Trouble logging in?
               </Link>
             </div>
 
             <div className="text-center mt-4 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/register" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"}}>
+              <Link href="/register" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
                 Register
               </Link>
             </div>
