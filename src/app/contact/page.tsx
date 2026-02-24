@@ -25,7 +25,7 @@ const ContactUsPage: React.FC = () => {
                     <Ticket className="h-8 w-8 text-green-600" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-1">Support</h3>
+                <h3 className="text-xl font-semibold text-gray-900 mb-1">Support Ticket</h3>
                 <p className="text-base font-medium text-blue-600 break-all">
                   <a href="https://simplitrain.zohodesk.in/portal/en/newticket" target="_blank" rel="noopener noreferrer">
                     Submit a ticket
