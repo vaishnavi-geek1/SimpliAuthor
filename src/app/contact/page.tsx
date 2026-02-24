@@ -1,8 +1,7 @@
 import React from "react";
 import { AppFooter } from "@/components/course-forge/footer";
 import { AppHeader } from "@/components/course-forge/header";
-import { Phone, Mail, MapPin, Ticket } from "lucide-react";
-import Link from "next/link";
+import { Phone, Mail, Ticket } from "lucide-react";
 
 const ContactUsPage: React.FC = () => {
   return (
@@ -23,13 +22,15 @@ const ContactUsPage: React.FC = () => {
               <div className="border border-gray-100 rounded-2xl p-8 hover:shadow-lg transition-shadow duration-300">
                 <div className="flex justify-center mb-6">
                   <div className="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center">
-                    <Ticket />
+                    <Ticket className="h-8 w-8 text-green-600" />
                   </div>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-1">Submit a ticket</h3>
-                <a href="https://simplitrain.zohodesk.in/portal/en/newticket">
-                  https://simplitrain.zohodesk.in/portal/en/newticket
-                </a>
+                <h3 className="text-xl font-semibold text-gray-900 mb-1">Support</h3>
+                <p className="text-base font-medium text-blue-600 break-all">
+                  <a href="https://simplitrain.zohodesk.in/portal/en/newticket" target="_blank" rel="noopener noreferrer">
+                    Submit a ticket
+                  </a>
+                </p>
               </div>
 
               {/* Email Card */}
