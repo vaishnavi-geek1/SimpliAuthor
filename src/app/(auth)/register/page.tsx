@@ -139,22 +139,11 @@ But you can still register and start using the application today.`
   const renderSuccessView = () => (
     <div className="auth-form-container auth-success-view" style={{ margin: 'auto', padding: '2rem 1rem' }}>
       <h2 className='text-center'>Registration Successful</h2>
-      <p className="auth-forgot-password text-center">Welcome to SimpliAuthor!</p>
 
       <div className="auth-instruction-box">
-        Your account has been created successfully.
-      </div>
-
-      <p className="auth-success-message text-center">
         Please check your email
         <strong className="auth-success-email"> {registeredEmail} </strong>
-        for further instructions or login using your credentials.
-      </p>
-
-      <div className='text-center mt-6'>
-        <Link href="/login" style={{ color: "#3f51b5" }} className="font-semibold text-secondary hover:underline text-center">
-          Click here
-        </Link> to Login
+        for further instructions.
       </div>
     </div>
   );
