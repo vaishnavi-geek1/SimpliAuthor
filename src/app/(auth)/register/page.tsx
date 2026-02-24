@@ -140,9 +140,9 @@ But you can still register and start using the application today.`
     <div className="auth-form-container auth-success-view" style={{ margin: 'auto', padding: '2rem 1rem' }}>
       <h2 className='text-center'>Registration Successful</h2>
 
-      <div className="auth-instruction-box">
+      <div className="auth-instruction-box mt-3">
         Please check your email
-        <strong className="auth-success-email"> {registeredEmail} </strong>
+        <strong> {registeredEmail} </strong>
         for further instructions.
       </div>
     </div>
