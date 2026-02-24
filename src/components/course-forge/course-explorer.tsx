@@ -454,6 +454,42 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
+      {isPresent("settings") &&
+        (isVisible("settings") ? (
+          <Link href="/settings" title="Settings">
+            <Button
+              variant={getVariant("/settings")}
+              size="sm"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+              title="Settings"
+            >
+              <Settings className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2">Settings</span>
+              )}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/settings")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="Settings (Coming soon)"
+          >
+            <Settings className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Settings</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
       {isPresent("organization-details") &&
         (isVisible("organization-details") ? (
           <Link href="/organization-details" title="Organization Details">
