@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -13,12 +12,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Info } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
 
 export default function SettingsPage() {
-    const [aiSource, setAiSource] = useState<"platform" | "external">("external");
     const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
     const [invoiceNotifications, setInvoiceNotifications] = useState(true);
 
@@ -96,83 +92,56 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="space-y-6">
-                            <div className="space-y-4">
-                                <Label className="text-sm font-semibold text-foreground">
-                                    AI Model Source
-                                </Label>
-                                <RadioGroup
-                                    value={aiSource}
-                                    onValueChange={(value) =>
-                                        setAiSource(value as "platform" | "external")
-                                    }
-                                    className="flex flex-col sm:flex-row gap-4 sm:gap-6"
-                                >
-                                    <div className="flex items-center space-x-2 cursor-pointer">
-                                        <RadioGroupItem value="platform" id="platform" />
-                                        <Label htmlFor="platform" className="font-normal cursor-pointer">
-                                            Use Platform AI Model (Credits apply)
-                                        </Label>
-                                    </div>
-                                    <div className="flex items-center space-x-2 cursor-pointer">
-                                        <RadioGroupItem value="external" id="external" />
-                                        <Label htmlFor="external" className="font-normal cursor-pointer">
-                                            Use My Own OpenAI Model (External billing)
-                                        </Label>
-                                    </div>
-                                </RadioGroup>
+                            <div className="space-y-2">
+                                <Label className="text-sm font-semibold">AI Tool</Label>
+                                <Select defaultValue="openai" disabled>
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Select AI Tool" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="openai">OpenAI</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
 
-                            {aiSource === "external" && (
-                                <div className="space-y-6 animate-in fade-in slide-in-from-top-2 duration-300">
-                                    <div className="h-px bg-border w-full" />
+                            <div className="space-y-2">
+                                <Label className="text-sm font-semibold">API Key</Label>
+                                <Input placeholder="sk-..." type="password" />
+                            </div>
 
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-semibold">OpenAI API Key</Label>
-                                        <Input placeholder="sk-..." type="password" />
-                                    </div>
+                            <div className="space-y-2 pt-1">
+                                <Label className="text-sm font-semibold">
+                                    AI Course Generation & Text Enhancement
+                                </Label>
+                                <Select defaultValue="gpt-4.1">
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Select a model" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="gpt-4.1">GPT-4.1 (Recommended for long-form content)</SelectItem>
+                                        <SelectItem value="gpt-4o">GPT-4o</SelectItem>
+                                        <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-xs text-muted-foreground mt-2">
+                                    Best for long content and high-quality outputs.
+                                </p>
+                            </div>
 
-                                    <div className="space-y-2 pt-1">
-                                        <Label className="text-sm font-semibold">
-                                            AI Course Generation & Text Enhancement
-                                        </Label>
-                                        <Select defaultValue="gpt-4o">
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder="Select a model" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="gpt-4o">GPT-4o</SelectItem>
-                                                <SelectItem value="gpt-4-turbo">GPT-4 Turbo</SelectItem>
-                                                <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="space-y-2 pt-1">
-                                        <Label className="text-sm font-semibold">
-                                            AI Image Generation
-                                        </Label>
-                                        <Select defaultValue="dall-e-3">
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder="Select a model" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="dall-e-3">DALL-E 3</SelectItem>
-                                                <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="pt-2">
-                                        <Alert className="bg-muted/30 border">
-                                            <Info className="h-4 w-4" />
-                                            <AlertTitle className="text-sm font-semibold">External Billing</AlertTitle>
-                                            <AlertDescription className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                                                When using your own OpenAI account, usage will be billed directly by OpenAI. Platform credits will not be consumed.
-                                            </AlertDescription>
-                                        </Alert>
-                                    </div>
-                                </div>
-                            )}
+                            <div className="space-y-2 pt-1">
+                                <Label className="text-sm font-semibold">
+                                    AI Image Generation
+                                </Label>
+                                <Select defaultValue="dall-e-3">
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Select a model" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="dall-e-3">DALL-E 3 (Image generation)</SelectItem>
+                                        <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
                             <div className="pt-6">
                                 <Button className="font-medium bg-primary text-primary-foreground">Save AI Settings</Button>
