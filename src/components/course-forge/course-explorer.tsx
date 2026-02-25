@@ -466,7 +466,7 @@ export function CourseExplorer() {
             >
               <Settings className="h-5 w-5" />
               {!isCollapsedDesktop && (
-                <span className="ml-2">Settings</span>
+                <span className="ml-2">App Settings</span>
               )}
             </Button>
           </Link>
@@ -482,7 +482,7 @@ export function CourseExplorer() {
             <Settings className="h-5 w-5" />
             {!isCollapsedDesktop && (
               <span className="ml-2 flex flex-col items-start">
-                <span>Settings</span>
+                <span>App Settings</span>
                 <span className="text-[10px] italic text-muted-foreground">
                   Coming soon
                 </span>

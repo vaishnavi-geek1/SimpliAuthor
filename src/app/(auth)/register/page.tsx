@@ -151,7 +151,9 @@ But you can still register and start using the application today.`
   const renderFormView = () => (
     <>
       <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Create Your Account</CardTitle>
+        <CardTitle className="text-2xl">
+          <h1>Create Your Account</h1>
+        </CardTitle>
         <CardDescription>
           Join SimpliAuthor and start building amazing courses today.
         </CardDescription>
@@ -168,7 +170,7 @@ But you can still register and start using the application today.`
                   <FormItem>
                     <FormLabel className='required'>First Name</FormLabel>
                     <FormControl>
-                      <Input {...field} id="firstName" maxLength={100} />
+                      <Input {...field} maxLength={100} />
                     </FormControl>
                     <FormMessage className='errorMsg' />
                   </FormItem>
@@ -181,7 +183,7 @@ But you can still register and start using the application today.`
                   <FormItem>
                     <FormLabel className='required'>Last Name</FormLabel>
                     <FormControl>
-                      <Input {...field} id="lastName" maxLength={100} />
+                      <Input {...field} maxLength={100} />
                     </FormControl>
                     <FormMessage className='errorMsg' />
                   </FormItem>
@@ -195,12 +197,12 @@ But you can still register and start using the application today.`
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className='required'>Email Address</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input {...field} id="email" type="email" maxLength={255} className="pl-9" />
-                    </div>
-                  </FormControl>
+                  <div className="relative">
+                    <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input {...field} type="email" maxLength={255} className="pl-9" />
+                    </FormControl>
+                  </div>
                   <FormMessage className='errorMsg' />
                 </FormItem>
               )}
@@ -214,7 +216,7 @@ But you can still register and start using the application today.`
                 <FormItem>
                   <FormLabel>Organization Name</FormLabel>
                   <FormControl>
-                    <Input {...field} id="organizationName" maxLength={255} />
+                    <Input {...field} maxLength={255} />
                   </FormControl>
                   <FormMessage className='errorMsg' />
                 </FormItem>
@@ -240,7 +242,7 @@ But you can still register and start using the application today.`
                 <FormItem>
                   <FormLabel>Zipcode</FormLabel>
                   <FormControl>
-                    <Input {...field} id="zipcode" maxLength={6} />
+                    <Input {...field} maxLength={6} />
                   </FormControl>
                   <FormMessage className='errorMsg' />
                 </FormItem>
@@ -285,7 +287,7 @@ But you can still register and start using the application today.`
           </div>
         </header>
 
-        <main className="auth-content-area" style={{ padding: 0 }}>
+        <main id="main-content" className="auth-content-area" style={{ padding: 0 }}>
           {isSuccess ? renderSuccessView() : renderFormView()}
         </main>
 

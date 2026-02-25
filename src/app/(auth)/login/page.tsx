@@ -120,13 +120,14 @@ export default function LoginPage() {
           </div>
         </header>
 
-        <main className="auth-content-area" style={{ overflow: "hidden" }}>
+        <main id="main-content" className="auth-content-area" style={{ overflow: "hidden" }}>
           <CardHeader>
             <CardTitle className="text-center">
-              <div style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</div>
+              <h1 style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</h1>
               <div style={{ color: "#353535", fontSize: "14px", fontWeight: 400 }}>
                 Sign in to continue
-              </div></CardTitle>
+              </div>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -164,6 +165,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground focus:outline-none"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
