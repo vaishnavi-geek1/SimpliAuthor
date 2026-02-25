@@ -9,9 +9,11 @@
   scroll-behavior: smooth;
   scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
+
 body {
   background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
 }
+
 @layer base {
   :root {
     --background: 194, 39%, 95%;
@@ -24,7 +26,8 @@ body {
     --primary: 274 100% 42%;
     --primary-foreground: 0 0% 98%;
     /*--secondary: 256 97.66% 44.69%;*/
-    --secondary: 205 100% 50%;
+    /* --secondary: 205 100% 50%; */
+    --secondary: 205 100% 40%;
     --secondary-foreground: 0 0% 100%;
     --muted: 0 0% 100%;
     /* --muted-foreground:258 87% 65%; */
@@ -77,15 +80,24 @@ body {
     --spacing-sm: 20px;
     --spacing-xs: 5px;
 
-    --color-page-background: #f0f2f5; /* Light gray background for the whole page */
-    --color-content-background: #ffffff; /* White background for the main content box */
-    --color-header-background: #f7f9fc; /* Light blue-ish background for the header */
-    --color-text-primary: #333; /* Dark text for headings and strong emphasis */
-    --color-text-secondary: #555; /* Medium text for body paragraphs */
-    --color-text-tertiary: #666; /* Lighter text for dates, contact info */
-    --color-text-link: #007bff; /* Blue for links */
-    --color-border-subtle: #eee; /* Light gray for borders/dividers */
-    --color-shadow: rgba(0, 0, 0, 0.05); /* Subtle shadow color */
+    --color-page-background: #f0f2f5;
+    /* Light gray background for the whole page */
+    --color-content-background: #ffffff;
+    /* White background for the main content box */
+    --color-header-background: #f7f9fc;
+    /* Light blue-ish background for the header */
+    --color-text-primary: #333;
+    /* Dark text for headings and strong emphasis */
+    --color-text-secondary: #555;
+    /* Medium text for body paragraphs */
+    --color-text-tertiary: #666;
+    /* Lighter text for dates, contact info */
+    --color-text-link: #007bff;
+    /* Blue for links */
+    --color-border-subtle: #eee;
+    /* Light gray for borders/dividers */
+    --color-shadow: rgba(0, 0, 0, 0.05);
+    /* Subtle shadow color */
     --txt-white: #ffffff;
     --txt-black: #000000;
     /* Font Sizes */
@@ -147,6 +159,7 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -157,10 +170,12 @@ body {
     .print\:hidden {
       display: none;
     }
+
     body {
       background-color: #ffff;
       color: var(--txt-black);
     }
+
     main {
       padding: 0;
       margin: 0;
@@ -171,11 +186,13 @@ body {
 .ql-editor {
   @apply min-h-[150px];
 }
+
 .required:after {
   content: " *";
   color: #8b1313;
   font-weight: 600;
 }
+
 .errorMsg {
   color: #8b1313;
 }
@@ -186,6 +203,7 @@ body {
   margin-bottom: 10px;
   color: var(--txt-black);
 }
+
 .course-title .topright-badge {
   position: absolute;
   top: 5px;
@@ -219,10 +237,12 @@ body {
   font-size: 16px;
   color: var(--dark);
 }
+
 .site-footer {
   background-color: var(--dark-blue);
   color: var(--txt-white);
 }
+
 .tinymce-readonly .tox-tinymce {
   border: none !important;
 }
