@@ -414,6 +414,7 @@ export default function CoursesPage() {
             size="icon"
             className="h-8 w-8"
             onClick={(e) => e.stopPropagation()}
+            aria-label="Course actions"
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -690,6 +691,7 @@ export default function CoursesPage() {
               size="sm"
               onClick={() => setView("grid")}
               className="h-10 px-3"
+              aria-label="Grid view"
             >
               <LayoutGrid />
             </Button>
@@ -698,12 +700,13 @@ export default function CoursesPage() {
               size="sm"
               onClick={() => setView("table")}
               className="h-10 px-3"
+              aria-label="List view"
             >
               <List />
             </Button>
           </div>
           <Select value={sortKey} onValueChange={setSortKey}>
-            <SelectTrigger className="w-[220px] bg-white h-10">
+            <SelectTrigger className="w-[220px] bg-white h-10" aria-label="Sort courses by">
               <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
@@ -722,6 +725,7 @@ export default function CoursesPage() {
 
       <div className="flex items-center gap-4 mb-8 w-full flex-wrap">
         <div className="relative  bg-white w-[55%]">
+          <Label htmlFor="search" className="sr-only">Search courses</Label>
           <Search className=" absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground bg-white" />
           <Input
             type="search"
@@ -734,7 +738,7 @@ export default function CoursesPage() {
           />
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
-          <SelectTrigger className="w-[18%] bg-white h-10">
+          <SelectTrigger className="w-[18%] bg-white h-10" aria-label="Filter courses by language">
             <SelectValue placeholder="Filter by language" />
           </SelectTrigger>
           <SelectContent>
@@ -747,7 +751,7 @@ export default function CoursesPage() {
           </SelectContent>
         </Select>
         <Select value={selectedCreator} onValueChange={setSelectedCreator}>
-          <SelectTrigger className="w-[20%] bg-white h-10">
+          <SelectTrigger className="w-[20%] bg-white h-10" aria-label="Filter courses by creator">
             <SelectValue placeholder="Filter by creator" />
           </SelectTrigger>
           <SelectContent>

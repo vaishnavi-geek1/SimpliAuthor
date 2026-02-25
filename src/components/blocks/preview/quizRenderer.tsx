@@ -135,7 +135,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                                     const isAnswerCorrect = q.answer === option;
                                     return (
                                         <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
+                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} aria-label={option} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
                                             {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
@@ -152,7 +152,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                                     const isAnswerCorrect = (q.answer as string[])?.includes(option);
                                     return (
                                         <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <Checkbox id={`${q.id}-${optIndex}`} checked={isSelected} onCheckedChange={(checked) => handleMultiChoiceChange(q.id, option, !!checked)} disabled={submitted} />
+                                            <Checkbox id={`${q.id}-${optIndex}`} checked={isSelected} onCheckedChange={(checked) => handleMultiChoiceChange(q.id, option, !!checked)} disabled={submitted} aria-label={option} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
                                             {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
@@ -169,7 +169,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                                     const isAnswerCorrect = q.answer === option;
                                     return (
                                         <div key={optIndex} className={cn("flex items-center space-x-3 p-3 rounded-md transition-colors", submitted && isAnswerCorrect && "bg-green-100 dark:bg-green-900/30", submitted && isSelected && !isAnswerCorrect && "bg-red-100 dark:bg-red-900/30")}>
-                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} />
+                                            <RadioGroupItem value={option} id={`${q.id}-${optIndex}`} aria-label={option} />
                                             <Label htmlFor={`${q.id}-${optIndex}`} className="font-normal flex-1 cursor-pointer">{option}</Label>
                                             {submitted && isSelected && isAnswerCorrect && <CheckCircle className="h-5 w-5 text-green-600" />}
                                             {submitted && isSelected && !isAnswerCorrect && <XCircle className="h-5 w-5 text-red-600" />}
