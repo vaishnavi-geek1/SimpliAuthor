@@ -30,8 +30,8 @@ export default function InvoicePreviewPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 md:p-8">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="container-fluid mx-auto p-4 md:p-8 pb-10">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button
           variant="outline"
           onClick={() => router.push("/billing")}
@@ -40,7 +40,7 @@ export default function InvoicePreviewPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Billing
         </Button>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Button
             variant="outline"
             onClick={handlePrint}
@@ -59,8 +59,8 @@ export default function InvoicePreviewPage() {
         </div>
       </div>
 
-      <Card>
-        <CardContent className="p-6 md:p-8">
+      <Card className="w-full">
+        <CardContent className="p-4 md:p-8">
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8">
             <div>
               <h1 className="text-2xl font-semibold mb-1">SimpliAuthor</h1>
@@ -108,34 +108,36 @@ export default function InvoicePreviewPage() {
           </div>
 
           <div className="mt-8 border-t pt-6">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-2 text-left font-medium text-[#6B7280]">
-                    Description
-                  </th>
-                  <th className="py-2 text-right font-medium text-[#6B7280]">
-                    Quantity
-                  </th>
-                  <th className="py-2 text-right font-medium text-[#6B7280]">
-                    Unit Price
-                  </th>
-                  <th className="py-2 text-right font-medium text-[#6B7280]">
-                    Total
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b">
-                  <td className="py-3">
-                    Silver Plan (Monthly)
-                  </td>
-                  <td className="py-3 text-right">1</td>
-                  <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
-                  <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[480px] text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="py-2 text-left font-medium text-[#6B7280]">
+                      Description
+                    </th>
+                    <th className="py-2 text-right font-medium text-[#6B7280]">
+                      Quantity
+                    </th>
+                    <th className="py-2 text-right font-medium text-[#6B7280]">
+                      Unit Price
+                    </th>
+                    <th className="py-2 text-right font-medium text-[#6B7280]">
+                      Total
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b">
+                    <td className="py-3">
+                      Silver Plan (Monthly)
+                    </td>
+                    <td className="py-3 text-right">1</td>
+                    <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
+                    <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
             <div className="mt-6 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
               <div className="text-sm text-muted-foreground">

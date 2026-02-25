@@ -86,7 +86,7 @@ export default function BillingPage() {
 
   return (
     <>
-      <div className="container mx-auto p-6 md:p-8">
+      <div className="container-fluid mx-auto p-4 md:p-8 pb-10">
         <div className="mb-6">
           <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
             Billing
@@ -174,7 +174,7 @@ export default function BillingPage() {
         </div>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-4">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:space-y-0">
             <div>
               <CardTitle className="text-base font-semibold">
                 Invoice History
@@ -189,68 +189,70 @@ export default function BillingPage() {
               placeholder="Pick a date"
               numberOfMonths={1}
               showApplyButton
-              className="mt-2 md:mt-0 h-10 min-w-[260px] w-[260px] sm:min-w-[280px] sm:w-[280px] justify-start gap-2 px-3 text-[#6B7280]"
+              className="w-full sm:w-auto h-10 sm:min-w-[260px] sm:w-[260px] md:min-w-[280px] md:w-[280px] justify-start gap-2 px-3 text-[#6B7280]"
             />
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-[#6B7280]">Invoice</TableHead>
-                  <TableHead className="text-[#6B7280]">Date</TableHead>
-                  <TableHead className="text-[#6B7280]">Amount</TableHead>
-                  <TableHead className="text-[#6B7280]">Status</TableHead>
-                  <TableHead className="text-right text-[#6B7280]">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {mockInvoices.map((invoice) => (
-                  <TableRow key={invoice.id}>
-                    <TableCell className="font-medium">
-                      {invoice.number}
-                    </TableCell>
-                    <TableCell>{invoice.date}</TableCell>
-                    <TableCell>{invoice.amount}</TableCell>
-                    <TableCell>
-                      <Badge
-                        className="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-800 border-0 dark:bg-green-900/30 dark:text-green-200"
-                      >
-                        Paid
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() =>
-                            router.push(`/billing/invoices/${invoice.id}`)
-                          }
-                        >
-                          <Eye className="h-4 w-4" />
-                          <span className="sr-only">View invoice</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                        >
-                          <Download className="h-4 w-4" />
-                          <span className="sr-only">Download invoice</span>
-                        </Button>
-                      </div>
-                    </TableCell>
+            <div className="max-h-[50vh] sm:max-h-none overflow-y-auto pr-1">
+              <Table className="min-w-[520px]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-[#6B7280]">Invoice</TableHead>
+                    <TableHead className="text-[#6B7280]">Date</TableHead>
+                    <TableHead className="text-[#6B7280]">Amount</TableHead>
+                    <TableHead className="text-[#6B7280]">Status</TableHead>
+                    <TableHead className="text-right text-[#6B7280]">Action</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {mockInvoices.map((invoice) => (
+                    <TableRow key={invoice.id}>
+                      <TableCell className="font-medium">
+                        {invoice.number}
+                      </TableCell>
+                      <TableCell>{invoice.date}</TableCell>
+                      <TableCell>{invoice.amount}</TableCell>
+                      <TableCell>
+                        <Badge
+                          className="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-800 border-0 dark:bg-green-900/30 dark:text-green-200"
+                        >
+                          Paid
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() =>
+                              router.push(`/billing/invoices/${invoice.id}`)
+                            }
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">View invoice</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                          >
+                            <Download className="h-4 w-4" />
+                            <span className="sr-only">Download invoice</span>
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       <Sheet open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <SheetContent className="sm:max-w-lg">
+        <SheetContent className="sm:max-w-lg overflow-y-auto">
           <SheetHeader className="mb-4">
             <SheetTitle>Update Billing Information</SheetTitle>
             <SheetDescription className="text-sm text-[#6B7280]">
@@ -258,7 +260,7 @@ export default function BillingPage() {
             </SheetDescription>
           </SheetHeader>
 
-          <div className="space-y-6">
+          <div className="space-y-6 pr-1">
             <section>
               <h3 className="text-sm font-semibold text-foreground mb-3">
                 Billing Contact
@@ -310,6 +312,7 @@ export default function BillingPage() {
                   <div key={index} className="flex items-center gap-2">
                     <Input
                       type="email"
+                      aria-label="Billing alert email"
                       value={email}
                       onChange={(e) =>
                         handleAlertEmailChange(index, e.target.value)
@@ -344,7 +347,7 @@ export default function BillingPage() {
             </section>
           </div>
 
-          <SheetFooter className="mt-8">
+          <SheetFooter className="mt-8 sm:space-x-3 mb-4">
             <Button
               type="button"
               variant="outline"
