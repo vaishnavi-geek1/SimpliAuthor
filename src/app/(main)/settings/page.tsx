@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Info } from "lucide-react";
 
 export default function SettingsPage() {
     const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
@@ -247,6 +249,15 @@ export default function SettingsPage() {
                                             </SelectContent>
                                         </Select>
                                         {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                    </div>
+                                    <div className="pt-2">
+                                        <Alert>
+                                            <Info className="h-4 w-4" />
+                                            <AlertTitle>External Billing</AlertTitle>
+                                            <AlertDescription>
+                                                When using your own OpenAI account, usage will be billed directly by OpenAI. Platform credits will not be consumed.
+                                            </AlertDescription>
+                                        </Alert>
                                     </div>
                                 </>
                             )}
