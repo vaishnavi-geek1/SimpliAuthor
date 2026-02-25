@@ -1,0 +1,172 @@
+"use client";
+
+import { useRouter, useParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Download, Printer } from "lucide-react";
+import { getInvoiceById } from "../../billing-data";
+
+export default function InvoicePreviewPage() {
+  const router = useRouter();
+  const params = useParams();
+  const invoiceId = Array.isArray(params.invoiceId)
+    ? params.invoiceId[0]
+    : params.invoiceId;
+
+  const invoice = typeof invoiceId === "string" ? getInvoiceById(invoiceId) : undefined;
+
+  const handlePrint = () => {
+    if (typeof window !== "undefined") {
+      window.print();
+    }
+  };
+
+  const handleDownload = () => {
+    // Placeholder: integrate real PDF download when backend is available
+    if (typeof window !== "undefined") {
+      window.print();
+    }
+  };
+
+  return (
+    <div className="container mx-auto p-6 md:p-8">
+      <div className="mb-4 flex items-center justify-between">
+        <Button
+          variant="outline"
+          onClick={() => router.push("/billing")}
+          className="text-sm font-medium px-4 flex items-center gap-2"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Billing
+        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={handlePrint}
+            className="flex items-center gap-2"
+          >
+            <Printer className="h-4 w-4" />
+            Print
+          </Button>
+          <Button
+            onClick={handleDownload}
+            className="flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Download PDF
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8">
+            <div>
+              <h1 className="text-2xl font-semibold mb-1">SimpliAuthor</h1>
+              <p className="text-sm font-semibold text-[#6B7280]">
+                123 Learning Lane, Knowledge City, 98765
+              </p>
+            </div>
+            <div className="text-right space-y-1">
+              <p className="text-xs tracking-[0.25em] uppercase text-muted-foreground">
+                Invoice
+              </p>
+              <p className="text-sm font-semibold text-[#6B7280]">
+                #{invoice?.number ?? "INV-001"}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-2">
+              <p className="text-base font-semibold text-foreground uppercase">
+                Bill To
+              </p>
+              <p className="text-sm font-medium text-foreground">
+                Default Organization
+              </p>
+              <p className="text-sm text-muted-foreground">Admin User</p>
+              <p className="text-sm text-muted-foreground">admin@default.com</p>
+            </div>
+            <div className="space-y-1 md:text-right">
+              <div className="flex md:justify-end gap-8 text-sm">
+                <div className="space-y-1">
+                  <p className="text-base font-semibold text-foreground">
+                    Invoice Date
+                  </p>
+                  <p className="text-base font-semibold text-foreground">
+                    Due Date
+                  </p>
+                </div>
+                <div className="space-y-1 text-foreground">
+                  <p>{invoice?.date ?? "June 15, 2024"}</p>
+                  <p>June 30, 2024</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t pt-6">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="py-2 text-left font-medium text-[#6B7280]">
+                    Description
+                  </th>
+                  <th className="py-2 text-right font-medium text-[#6B7280]">
+                    Quantity
+                  </th>
+                  <th className="py-2 text-right font-medium text-[#6B7280]">
+                    Unit Price
+                  </th>
+                  <th className="py-2 text-right font-medium text-[#6B7280]">
+                    Total
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b">
+                  <td className="py-3">
+                    Silver Plan (Monthly)
+                  </td>
+                  <td className="py-3 text-right">1</td>
+                  <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
+                  <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="mt-6 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+              <div className="text-sm text-muted-foreground">
+                Thank you for your business!
+              </div>
+              <div className="w-full md:w-64 space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal:</span>
+                  <span>{invoice?.amount ?? "$59.00"}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Tax (0%):</span>
+                  <span>$0.00</span>
+                </div>
+                <div className="flex justify-between font-semibold mt-1">
+                  <span>Total:</span>
+                  <span>{invoice?.amount ?? "$59.00"}</span>
+                </div>
+                <div className="mt-3 flex justify-end">
+                  <Badge
+                    className="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-800 border-0 dark:bg-green-900/30 dark:text-green-200"
+                  >
+                    Paid
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+

@@ -474,7 +474,6 @@ export function CourseExplorer() {
           <Button
             variant={getVariant("/organization-details")}
             size="sm"
-            // className="w-full justify-center"
             className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
             disabled
@@ -491,41 +490,20 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {/* {isPresent("billing") &&
-        (isVisible("billing") ? (
-          <Link href="/subscriptions" title="Billing">
-            <Button
-              variant={getVariant("/billings")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-              title="Billing"
-            >
-              <CreditCard className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
-            </Button>
-          </Link>
-        ) : (
+      {isPresent("billing") && (
+        <Link href="/billing" title="Billing">
           <Button
-            variant={getVariant("/billings")}
+            variant={getVariant("/billing")}
             size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
               }`}
-            disabled
-            title="Billing (Coming soon)"
+            title="Billing"
           >
             <CreditCard className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Billing</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
+            {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
           </Button>
-        ))}
+        </Link>
+      )}
       {isPresent("branding") &&
         (isVisible("branding") ? (
           <Link href="/branding" title="Branding">
