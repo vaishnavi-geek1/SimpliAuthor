@@ -1,0 +1,282 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useAiProviders, useAiModels } from "@/hooks/use-ai-config";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Info } from "lucide-react";
+
+export default function SettingsPage() {
+    const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
+    const [invoiceNotifications, setInvoiceNotifications] = useState(true);
+
+    const [aiSource, setAiSource] = useState<string>("platform");
+    const [selectedProvider, setSelectedProvider] = useState<string>("");
+    const [apiKey, setApiKey] = useState<string>("");
+    const [selectedTextModel, setSelectedTextModel] = useState<string>("");
+    const [selectedImageModel, setSelectedImageModel] = useState<string>("");
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const { data: providers, isLoading: isLoadingProviders } = useAiProviders();
+
+    // Auto-select the first provider when providers load
+    useEffect(() => {
+        if (providers && providers.length > 0 && !selectedProvider) {
+            setSelectedProvider(providers[0].code);
+        }
+    }, [providers, selectedProvider]);
+
+    const { data: modelsData, isLoading: isLoadingModels } = useAiModels(selectedProvider);
+
+    const textModels = modelsData?.TEXT || [];
+    const imageModels = modelsData?.IMAGE || [];
+
+    const handleSaveAiSettings = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (aiSource === "own") {
+            if (!selectedProvider) newErrors.provider = "AI Tool is required";
+            if (!apiKey) newErrors.apiKey = "API Key is required";
+            if (!selectedTextModel) newErrors.textModel = "AI Course Generation model is required";
+            if (!selectedImageModel) newErrors.imageModel = "AI Image Generation model is required";
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
+        setErrors({});
+    };
+
+    return (
+        <div className="container mx-auto p-6 max-w-5xl">
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+                <p className="text-muted-foreground mt-1 text-sm">
+                    Manage account-level preferences and configurations.
+                </p>
+            </div>
+
+            <Tabs defaultValue="ai" className="w-full">
+                <TabsList className="mb-6 h-10 w-auto bg-muted/50 p-1">
+                    <TabsTrigger value="notifications" className="px-6 py-1.5 text-sm">
+                        Notification Settings
+                    </TabsTrigger>
+                    <TabsTrigger value="ai" className="px-6 py-1.5 text-sm">
+                        AI Settings
+                    </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="notifications">
+                    <div className="border rounded-xl p-6 md:p-8 bg-card text-card-foreground shadow-sm">
+                        <div className="mb-6">
+                            <h2 className="text-xl font-semibold tracking-tight">Notification Settings</h2>
+                            <p className="text-sm text-muted-foreground mt-1">
+                                Manage how you receive alerts about your account.
+                            </p>
+                        </div>
+
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between border rounded-lg p-5 bg-card">
+                                <div className="space-y-1 pr-6">
+                                    <h3 className="font-medium text-base">Low Credit Warnings</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        Receive an email when your AI credits are running low.
+                                    </p>
+                                </div>
+                                <Switch
+                                    aria-label="Toggle low credit warnings"
+                                    checked={lowCreditWarnings}
+                                    onCheckedChange={setLowCreditWarnings}
+                                />
+                            </div>
+
+                            <div className="flex items-center justify-between border rounded-lg p-5 bg-card">
+                                <div className="space-y-1 pr-6">
+                                    <h3 className="font-medium text-base">Invoice Notifications</h3>
+                                    <p className="text-sm text-muted-foreground">
+                                        Receive an email when a new invoice is generated.
+                                    </p>
+                                </div>
+                                <Switch
+                                    aria-label="Toggle invoice notifications"
+                                    checked={invoiceNotifications}
+                                    onCheckedChange={setInvoiceNotifications}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="pt-6 mt-2">
+                            <Button className="font-medium bg-primary text-primary-foreground">
+                                Save Preferences
+                            </Button>
+                        </div>
+                    </div>
+                </TabsContent>
+
+                <TabsContent value="ai">
+                    <div className="border rounded-xl p-6 md:p-8 bg-card text-card-foreground shadow-sm">
+                        <div className="mb-8">
+                            <h2 className="text-lg font-semibold tracking-tight">AI Model Settings</h2>
+                            <p className="text-sm text-muted-foreground mt-1">
+                                Configure which AI model will be used for content generation.
+                            </p>
+                        </div>
+
+                        <div className="space-y-6">
+                            <div className="space-y-4 pt-2">
+                                <Label className="text-sm font-semibold">AI Model Source</Label>
+                                <RadioGroup
+                                    value={aiSource}
+                                    onValueChange={(val) => {
+                                        setAiSource(val);
+                                        setErrors({});
+                                    }}
+                                    className="flex flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0"
+                                >
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="platform" id="platform" aria-label="Use Platform AI Model (Credits apply)" />
+                                        <Label htmlFor="platform" className="text-sm font-normal">Use Platform AI Model (Credits apply)</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="own" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
+                                        <Label htmlFor="own" className="text-sm font-normal">Use My Own OpenAI Model (External billing)</Label>
+                                    </div>
+                                </RadioGroup>
+                            </div>
+
+                            {aiSource === "own" && (
+                                <>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
+                                        <Select
+                                            value={selectedProvider}
+                                            onValueChange={(val) => {
+                                                setSelectedProvider(val);
+                                                setErrors(prev => ({ ...prev, provider: "" }));
+                                            }}
+                                            disabled={isLoadingProviders || !providers?.length}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
+                                            </SelectTrigger>
+                                            <SelectContent id="ai-provider">
+                                                {providers?.map((provider) => (
+                                                    <SelectItem key={provider.id} value={provider.code}>
+                                                        {provider.displayName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.provider && <p className="text-sm text-destructive">{errors.provider}</p>}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
+                                        <Input
+                                            id="api-key"
+                                            placeholder="sk-..."
+                                            type="password"
+                                            value={apiKey}
+                                            onChange={(e) => {
+                                                setApiKey(e.target.value);
+                                                setErrors(prev => ({ ...prev, apiKey: "" }));
+                                            }}
+                                        />
+                                        {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
+                                    </div>
+
+                                    <div className="space-y-2 pt-1">
+                                        <Label htmlFor="text-model" className="text-sm font-semibold">
+                                            AI Course Generation & Text Enhancement
+                                        </Label>
+                                        <Select
+                                            value={selectedTextModel}
+                                            onValueChange={(val) => {
+                                                setSelectedTextModel(val);
+                                                setErrors(prev => ({ ...prev, textModel: "" }));
+                                            }}
+                                            disabled={isLoadingModels || !textModels.length || !selectedProvider}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                            </SelectTrigger>
+                                            <SelectContent id="text-model">
+                                                {textModels.map((model) => (
+                                                    <SelectItem key={model.id} value={model.id}>
+                                                        {model.modelName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
+                                        <p className="text-xs text-muted-foreground mt-2">
+                                            Best for long content and high-quality outputs.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-2 pt-1">
+                                        <Label htmlFor="image-model" className="text-sm font-semibold">
+                                            AI Image Generation
+                                        </Label>
+                                        <Select
+                                            value={selectedImageModel}
+                                            onValueChange={(val) => {
+                                                setSelectedImageModel(val);
+                                                setErrors(prev => ({ ...prev, imageModel: "" }));
+                                            }}
+                                            disabled={isLoadingModels || !imageModels.length || !selectedProvider}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                            </SelectTrigger>
+                                            <SelectContent id="image-model">
+                                                {imageModels.map((model) => (
+                                                    <SelectItem key={model.id} value={model.id}>
+                                                        {model.modelName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                    </div>
+                                    <div className="pt-2">
+                                        <Alert>
+                                            <Info className="h-4 w-4" />
+                                            <AlertTitle>External Billing</AlertTitle>
+                                            <AlertDescription>
+                                                When using your own OpenAI account, usage will be billed directly by OpenAI. Platform credits will not be consumed.
+                                            </AlertDescription>
+                                        </Alert>
+                                    </div>
+                                </>
+                            )}
+
+                            <div className="pt-6">
+                                <Button
+                                    onClick={handleSaveAiSettings}
+                                    className="font-medium bg-primary text-primary-foreground"
+                                >
+                                    Save AI Settings
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </TabsContent>
+            </Tabs>
+        </div>
+    );
+}

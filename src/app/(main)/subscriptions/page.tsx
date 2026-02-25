@@ -273,6 +273,7 @@ export default function SubscriptionsPage() {
         </Label>
         <Switch
           id="billing-cycle"
+          aria-label="Toggle yearly billing"
           checked={billingCycle === "yearly"}
           onCheckedChange={(checked) =>
             setBillingCycle(checked ? "yearly" : "monthly")

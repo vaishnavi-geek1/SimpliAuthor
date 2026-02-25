@@ -98,7 +98,7 @@ const ForgotPassword = () => {
   // --- RENDER SUCCESS VIEW ---
   const renderSuccessView = () => (
     <div className="auth-form-container auth-success-view">
-      <h2 className='text-center'>Login Assistance</h2>
+      <h1 className='text-center text-2xl font-semibold'>Login Assistance</h1>
       <p className="auth-forgot-password text-center">Forgot your password?</p>
 
       {/* Instruction Box */}
@@ -124,7 +124,7 @@ const ForgotPassword = () => {
   // --- RENDER FORM VIEW (Original) ---
   const renderFormView = () => (
     <div className="auth-form-container">
-      <h2 className='text-center '>Login Assistance</h2>
+      <h1 className='text-center text-2xl font-semibold'>Login Assistance</h1>
       <p className="auth-forgot-password text-center">Forgot your password?</p>
 
       <div className="auth-instruction-box">
@@ -139,12 +139,12 @@ const ForgotPassword = () => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className='required flex items-start'>Primary Email</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
-                    <Input {...field} id="primary-email" type="email" placeholder="Enter email" maxLength={255} className="!pl-9" />
-                  </div>
-                </FormControl>
+                <div className="relative">
+                  <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
+                  <FormControl>
+                    <Input {...field} type="email" placeholder="Enter email" maxLength={255} className="!pl-9" />
+                  </FormControl>
+                </div>
                 <FormMessage className='errorMsg' />
               </FormItem>
             )}
@@ -188,7 +188,7 @@ const ForgotPassword = () => {
           </div>
         </header>
 
-        <main className="auth-content-area">
+        <main id="main-content" className="auth-content-area">
           {isSubmitted ? renderSuccessView() : renderFormView()}
         </main>
 
