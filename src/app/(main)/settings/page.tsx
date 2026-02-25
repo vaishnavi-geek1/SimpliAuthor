@@ -98,6 +98,7 @@ export default function SettingsPage() {
                                     </p>
                                 </div>
                                 <Switch
+                                    aria-label="Toggle low credit warnings"
                                     checked={lowCreditWarnings}
                                     onCheckedChange={setLowCreditWarnings}
                                 />
@@ -111,6 +112,7 @@ export default function SettingsPage() {
                                     </p>
                                 </div>
                                 <Switch
+                                    aria-label="Toggle invoice notifications"
                                     checked={invoiceNotifications}
                                     onCheckedChange={setInvoiceNotifications}
                                 />
@@ -146,11 +148,11 @@ export default function SettingsPage() {
                                     className="flex flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0"
                                 >
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="platform" id="platform" />
+                                        <RadioGroupItem value="platform" id="platform" aria-label="Use Platform AI Model (Credits apply)" />
                                         <Label htmlFor="platform" className="text-sm font-normal">Use Platform AI Model (Credits apply)</Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="own" id="own" />
+                                        <RadioGroupItem value="own" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
                                         <Label htmlFor="own" className="text-sm font-normal">Use My Own OpenAI Model (External billing)</Label>
                                     </div>
                                 </RadioGroup>
@@ -159,7 +161,7 @@ export default function SettingsPage() {
                             {aiSource === "own" && (
                                 <>
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-semibold">AI Tool</Label>
+                                        <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
                                         <Select
                                             value={selectedProvider}
                                             onValueChange={(val) => {
@@ -171,7 +173,7 @@ export default function SettingsPage() {
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent id="ai-provider">
                                                 {providers?.map((provider) => (
                                                     <SelectItem key={provider.id} value={provider.code}>
                                                         {provider.displayName}
@@ -183,8 +185,9 @@ export default function SettingsPage() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label className="text-sm font-semibold">API Key</Label>
+                                        <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
                                         <Input
+                                            id="api-key"
                                             placeholder="sk-..."
                                             type="password"
                                             value={apiKey}
@@ -197,7 +200,7 @@ export default function SettingsPage() {
                                     </div>
 
                                     <div className="space-y-2 pt-1">
-                                        <Label className="text-sm font-semibold">
+                                        <Label htmlFor="text-model" className="text-sm font-semibold">
                                             AI Course Generation & Text Enhancement
                                         </Label>
                                         <Select
@@ -211,7 +214,7 @@ export default function SettingsPage() {
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent id="text-model">
                                                 {textModels.map((model) => (
                                                     <SelectItem key={model.id} value={model.id}>
                                                         {model.modelName}
@@ -226,7 +229,7 @@ export default function SettingsPage() {
                                     </div>
 
                                     <div className="space-y-2 pt-1">
-                                        <Label className="text-sm font-semibold">
+                                        <Label htmlFor="image-model" className="text-sm font-semibold">
                                             AI Image Generation
                                         </Label>
                                         <Select
@@ -240,7 +243,7 @@ export default function SettingsPage() {
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent id="image-model">
                                                 {imageModels.map((model) => (
                                                     <SelectItem key={model.id} value={model.id}>
                                                         {model.modelName}
