@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAiProviders, useAiModels } from "@/hooks/use-ai-config";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -13,10 +14,50 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function SettingsPage() {
     const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
     const [invoiceNotifications, setInvoiceNotifications] = useState(true);
+
+    const [aiSource, setAiSource] = useState<string>("platform");
+    const [selectedProvider, setSelectedProvider] = useState<string>("");
+    const [apiKey, setApiKey] = useState<string>("");
+    const [selectedTextModel, setSelectedTextModel] = useState<string>("");
+    const [selectedImageModel, setSelectedImageModel] = useState<string>("");
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const { data: providers, isLoading: isLoadingProviders } = useAiProviders();
+
+    // Auto-select the first provider when providers load
+    useEffect(() => {
+        if (providers && providers.length > 0 && !selectedProvider) {
+            setSelectedProvider(providers[0].code);
+        }
+    }, [providers, selectedProvider]);
+
+    const { data: modelsData, isLoading: isLoadingModels } = useAiModels(selectedProvider);
+
+    const textModels = modelsData?.TEXT || [];
+    const imageModels = modelsData?.IMAGE || [];
+
+    const handleSaveAiSettings = () => {
+        const newErrors: Record<string, string> = {};
+
+        if (aiSource === "own") {
+            if (!selectedProvider) newErrors.provider = "AI Tool is required";
+            if (!apiKey) newErrors.apiKey = "API Key is required";
+            if (!selectedTextModel) newErrors.textModel = "AI Course Generation model is required";
+            if (!selectedImageModel) newErrors.imageModel = "AI Image Generation model is required";
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            return;
+        }
+
+        setErrors({});
+    };
 
     return (
         <div className="container mx-auto p-6 max-w-5xl">
@@ -92,59 +133,131 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="space-y-6">
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold">AI Tool</Label>
-                                <Select defaultValue="openai" disabled>
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select AI Tool" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="openai">OpenAI</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                            <div className="space-y-4 pt-2">
+                                <Label className="text-sm font-semibold">AI Model Source</Label>
+                                <RadioGroup
+                                    value={aiSource}
+                                    onValueChange={(val) => {
+                                        setAiSource(val);
+                                        setErrors({});
+                                    }}
+                                    className="flex flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0"
+                                >
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="platform" id="platform" />
+                                        <Label htmlFor="platform" className="text-sm font-normal">Use Platform AI Model (Credits apply)</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="own" id="own" />
+                                        <Label htmlFor="own" className="text-sm font-normal">Use My Own OpenAI Model (External billing)</Label>
+                                    </div>
+                                </RadioGroup>
                             </div>
 
-                            <div className="space-y-2">
-                                <Label className="text-sm font-semibold">API Key</Label>
-                                <Input placeholder="sk-..." type="password" />
-                            </div>
+                            {aiSource === "own" && (
+                                <>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-semibold">AI Tool</Label>
+                                        <Select
+                                            value={selectedProvider}
+                                            onValueChange={(val) => {
+                                                setSelectedProvider(val);
+                                                setErrors(prev => ({ ...prev, provider: "" }));
+                                            }}
+                                            disabled={isLoadingProviders || !providers?.length}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {providers?.map((provider) => (
+                                                    <SelectItem key={provider.id} value={provider.code}>
+                                                        {provider.displayName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.provider && <p className="text-sm text-destructive">{errors.provider}</p>}
+                                    </div>
 
-                            <div className="space-y-2 pt-1">
-                                <Label className="text-sm font-semibold">
-                                    AI Course Generation & Text Enhancement
-                                </Label>
-                                <Select defaultValue="gpt-4.1">
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select a model" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="gpt-4.1">GPT-4.1 (Recommended for long-form content)</SelectItem>
-                                        <SelectItem value="gpt-4o">GPT-4o</SelectItem>
-                                        <SelectItem value="gpt-3.5-turbo">GPT-3.5 Turbo</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                                <p className="text-xs text-muted-foreground mt-2">
-                                    Best for long content and high-quality outputs.
-                                </p>
-                            </div>
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-semibold">API Key</Label>
+                                        <Input
+                                            placeholder="sk-..."
+                                            type="password"
+                                            value={apiKey}
+                                            onChange={(e) => {
+                                                setApiKey(e.target.value);
+                                                setErrors(prev => ({ ...prev, apiKey: "" }));
+                                            }}
+                                        />
+                                        {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
+                                    </div>
 
-                            <div className="space-y-2 pt-1">
-                                <Label className="text-sm font-semibold">
-                                    AI Image Generation
-                                </Label>
-                                <Select defaultValue="dall-e-3">
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select a model" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="dall-e-3">DALL-E 3 (Image generation)</SelectItem>
-                                        <SelectItem value="dall-e-2">DALL-E 2</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                                    <div className="space-y-2 pt-1">
+                                        <Label className="text-sm font-semibold">
+                                            AI Course Generation & Text Enhancement
+                                        </Label>
+                                        <Select
+                                            value={selectedTextModel}
+                                            onValueChange={(val) => {
+                                                setSelectedTextModel(val);
+                                                setErrors(prev => ({ ...prev, textModel: "" }));
+                                            }}
+                                            disabled={isLoadingModels || !textModels.length || !selectedProvider}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {textModels.map((model) => (
+                                                    <SelectItem key={model.id} value={model.id}>
+                                                        {model.modelName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
+                                        <p className="text-xs text-muted-foreground mt-2">
+                                            Best for long content and high-quality outputs.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-2 pt-1">
+                                        <Label className="text-sm font-semibold">
+                                            AI Image Generation
+                                        </Label>
+                                        <Select
+                                            value={selectedImageModel}
+                                            onValueChange={(val) => {
+                                                setSelectedImageModel(val);
+                                                setErrors(prev => ({ ...prev, imageModel: "" }));
+                                            }}
+                                            disabled={isLoadingModels || !imageModels.length || !selectedProvider}
+                                        >
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {imageModels.map((model) => (
+                                                    <SelectItem key={model.id} value={model.id}>
+                                                        {model.modelName}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                    </div>
+                                </>
+                            )}
 
                             <div className="pt-6">
-                                <Button className="font-medium bg-primary text-primary-foreground">Save AI Settings</Button>
+                                <Button
+                                    onClick={handleSaveAiSettings}
+                                    className="font-medium bg-primary text-primary-foreground"
+                                >
+                                    Save AI Settings
+                                </Button>
                             </div>
                         </div>
                     </div>
