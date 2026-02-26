@@ -76,6 +76,14 @@ const formatDuration = (seconds: number | null) => {
   return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
 };
 
+const getVideoThumbnailAlt = (asset: Asset) => {
+  const rawName = asset.name || "";
+  const withoutExt = rawName.replace(/\.[^/.]+$/, "");
+  const pretty = withoutExt.replace(/[-_]+/g, " ").trim();
+  const base = pretty || "video asset";
+  return `Thumbnail image for video ${base}`;
+};
+
 export default function VideosPage() {
   // Filters (must be declared before hook usage)
   const [view, setView] = useState<ViewType>(() => {
@@ -452,6 +460,8 @@ export default function VideosPage() {
           variant="ghost"
           size="icon"
           onClick={(e) => e.stopPropagation()}
+          aria-label="Open asset actions menu"
+          title="Open asset actions menu"
         >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
@@ -695,6 +705,9 @@ export default function VideosPage() {
                       size="sm"
                       onClick={() => setView("grid")}
                       className="h-10 px-3"
+                      aria-label="Show videos in grid view"
+                      aria-pressed={view === "grid"}
+                      title="Grid view"
                     >
                       <LayoutGrid className="h-4 w-4" />
                     </Button>
@@ -703,6 +716,9 @@ export default function VideosPage() {
                       size="sm"
                       onClick={() => setView("table")}
                       className="h-10 px-3"
+                      aria-label="Show videos in table view"
+                      aria-pressed={view === "table"}
+                      title="Table view"
                     >
                       <List className="h-4 w-4" />
                     </Button>
@@ -718,6 +734,7 @@ export default function VideosPage() {
                     id="search-videos"
                     name="search"
                     placeholder="Search by name"
+                    aria-label="Search uploaded videos by name"
                     className="pl-8 text-sm sm:text-base"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -791,6 +808,7 @@ export default function VideosPage() {
                     id="tag-filter"
                     name="tag-filter"
                     placeholder="Filter by tag"
+                    aria-label="Filter uploaded videos by tag"
                     className="pl-8 text-sm sm:text-base"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}
@@ -872,7 +890,7 @@ export default function VideosPage() {
                                 {thumbnailById[asset.id] ? (
                                   <Image
                                     src={thumbnailById[asset.id]}
-                                    alt={asset.name}
+                                    alt={getVideoThumbnailAlt(asset)}
                                     fill
                                     className="object-cover"
                                   />
@@ -933,7 +951,7 @@ export default function VideosPage() {
                         {thumbnailById[asset.id] ? (
                           <Image
                             src={thumbnailById[asset.id]}
-                            alt={asset.name}
+                            alt={getVideoThumbnailAlt(asset)}
                             fill
                             className="object-cover"
                           />
@@ -1017,6 +1035,7 @@ export default function VideosPage() {
                     id="search-videos"
                     name="search"
                     placeholder="Search by name"
+                    aria-label="Search AI generated videos by name"
                     className="pl-8"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -1084,6 +1103,7 @@ export default function VideosPage() {
                     id="tag-filter"
                     name="tag-filter"
                     placeholder="Filter by tag"
+                    aria-label="Filter AI generated videos by tag"
                     className="pl-8"
                     value={tagFilter}
                     onChange={(e) => setTagFilter(e.target.value)}

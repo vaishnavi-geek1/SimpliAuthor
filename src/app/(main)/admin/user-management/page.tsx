@@ -388,6 +388,8 @@ export default function UserManagementPage() {
             size="icon"
             className="h-8 w-8"
             onClick={(e) => e.stopPropagation()}
+            aria-label={`Open actions menu for ${user.firstName || "this user"}`}
+            title="Open user actions menu"
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -516,6 +518,9 @@ export default function UserManagementPage() {
               size="sm"
               onClick={() => setView("grid")}
               className="h-10 px-3"
+              aria-label="Show users in card grid view"
+              aria-pressed={view === "grid"}
+              title="Grid view"
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
@@ -524,6 +529,9 @@ export default function UserManagementPage() {
               size="sm"
               onClick={() => setView("table")}
               className="h-10 px-3"
+              aria-label="Show users in table view"
+              aria-pressed={view === "table"}
+              title="Table view"
             >
               <List className="h-4 w-4" />
             </Button>
@@ -542,6 +550,7 @@ export default function UserManagementPage() {
             name="search"
             type="search"
             placeholder="Search by name or email"
+            aria-label="Search users by name or email"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -625,8 +634,8 @@ export default function UserManagementPage() {
               className="py-6 grid gap-4"
             >
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <FormLabel className="required">First Name</FormLabel>
+              <div className="space-y-2">
+                  <FormLabel className="required" htmlFor="user-firstname">First Name</FormLabel>
                   <Input
                     id="user-firstname"
                     {...addForm.register("firstName")}
@@ -635,7 +644,7 @@ export default function UserManagementPage() {
                   {addForm.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.firstName.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <FormLabel className="required">Last Name</FormLabel>
+                  <FormLabel className="required" htmlFor="user-lastname">Last Name</FormLabel>
                   <Input
                     id="user-lastname"
                     {...addForm.register("lastName")}
@@ -645,7 +654,7 @@ export default function UserManagementPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <FormLabel className="required">Email</FormLabel>
+                <FormLabel className="required" htmlFor="user-email">Email</FormLabel>
                 <div className="relative">
                   <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -660,7 +669,7 @@ export default function UserManagementPage() {
                 {addForm.formState.errors.email && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.email.message}</p>}
               </div>
               <div className="space-y-2">
-                <FormLabel className="required">Phone Number</FormLabel>
+                <FormLabel className="required" htmlFor="user-phone">Phone Number</FormLabel>
                 <Input
                   id="user-phone"
                   type="tel"
@@ -676,7 +685,7 @@ export default function UserManagementPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <FormLabel className="required">Role</FormLabel>
+                  <FormLabel className="required" htmlFor="user-role">Role</FormLabel>
                   <Controller
                     name="role"
                     control={addForm.control}
@@ -686,7 +695,7 @@ export default function UserManagementPage() {
                         defaultValue={field.value}
                         value={field.value}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="user-role">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -700,7 +709,7 @@ export default function UserManagementPage() {
                   {addForm.formState.errors.role && <p className="text-sm errorMsg mt-1">{addForm.formState.errors.role.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <FormLabel className="required">Status</FormLabel>
+                  <FormLabel className="required" htmlFor="user-status">Status</FormLabel>
                   <Controller
                     name="status"
                     control={addForm.control}
@@ -710,7 +719,7 @@ export default function UserManagementPage() {
                         defaultValue={field.value}
                         value={field.value}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="user-status">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -757,6 +766,8 @@ export default function UserManagementPage() {
                       type="button"
                       className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent text-muted-foreground hover:text-foreground"
                       onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      title={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />

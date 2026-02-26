@@ -234,7 +234,13 @@ export default function FilesPage() {
     const AssetActions = ({ asset }: { asset: Asset }) => (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label="Open asset actions menu"
+                    title="Open asset actions menu"
+                >
                     <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
@@ -301,6 +307,7 @@ export default function FilesPage() {
                                     id="search-files"
                                     name="search"
                                     placeholder="Search by name"
+                                    aria-label="Search files by name"
                                     className="pl-8"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -334,6 +341,7 @@ export default function FilesPage() {
                                     id="tag-filter"
                                     name="tag-filter"
                                     placeholder="Filter by tag"
+                                    aria-label="Filter files by tag"
                                     className="pl-8"
                                     value={tagFilter}
                                     onChange={(e) => setTagFilter(e.target.value)}

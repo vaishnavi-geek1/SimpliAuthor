@@ -69,6 +69,16 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
         return <FileText className="h-6 w-6 text-muted-foreground" />;
     }
 
+    const getImageAlt = (asset: Asset, context: 'grid' | 'table') => {
+        if (asset.alt && asset.alt.trim()) return asset.alt.trim();
+        const rawName = asset.name || '';
+        const withoutExt = rawName.replace(/\.[^/.]+$/, '');
+        const pretty = withoutExt.replace(/[-_]+/g, ' ').trim();
+        const base = pretty || 'image asset';
+        const prefix = context === 'grid' ? 'Image thumbnail of' : 'Image of';
+        return `${prefix} ${base}`;
+    };
+
     const handleRowClick = (asset: Asset) => {
         if (type === 'image' || type === 'video') {
             onAssetClick(asset);
@@ -100,7 +110,15 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
     const AssetActions = ({ asset }: { asset: Asset }) => (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={(e) => e.stopPropagation()}><MoreHorizontal className="h-4 w-4" /></Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label="Open asset actions menu"
+                    title="Open asset actions menu"
+                >
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleRowClick(asset); }}>
@@ -142,6 +160,9 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     size="sm"
                                     onClick={() => setView('grid')}
                                     className="h-10 px-3"
+                                    aria-label={`Show ${type} assets in grid view`}
+                                    aria-pressed={view === 'grid'}
+                                    title="Grid view"
                                 >
                                     <LayoutGrid className="h-4 w-4" />
                                 </Button>
@@ -150,6 +171,9 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     size="sm"
                                     onClick={() => setView('table')}
                                     className="h-10 px-3"
+                                    aria-label={`Show ${type} assets in table view`}
+                                    aria-pressed={view === 'table'}
+                                    title="Table view"
                                 >
                                     <List className="h-4 w-4" />
                                 </Button>
@@ -163,6 +187,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             id="search-assets"
                             name="search"
                             placeholder="Search by name"
+                            aria-label={`Search ${type} assets by name`}
                             className="pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -196,6 +221,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             id="tag-filter"
                             name="tag-filter"
                             placeholder="Filter by tag"
+                            aria-label={`Filter ${type} assets by tag`}
                             className="pl-8"
                             value={tagFilter}
                             onChange={(e) => setTagFilter(e.target.value)}
@@ -219,7 +245,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                                     {columns.map(col => (
                                         <TableCell key={`${asset.id}-${col.key}`}>
                                             {
-                                                col.key === 'thumbnail' && asset.type.startsWith('image') ? <Image src={asset.url} alt={asset.name} width={64} height={64} className="rounded-md object-cover w-16 h-16" /> :
+                                                col.key === 'thumbnail' && asset.type.startsWith('image') ? <Image src={asset.url} alt={getImageAlt(asset, 'table')} width={64} height={64} className="rounded-md object-cover w-16 h-16" /> :
                                                     col.key === 'preview' && asset.type.startsWith('video') ? <div className="w-24 h-16 bg-slate-800 rounded-md flex items-center justify-center"><Play className="h-6 w-6 text-white" /></div> :
                                                         col.key === 'icon' ? getFileIcon(asset.type) :
                                                             col.key === 'size' ? formatBytes(asset.size) :
@@ -242,7 +268,7 @@ export const AssetSection = ({ title, description, assets, type, onAssetClick, o
                             <Card key={asset.id} className="group cursor-pointer" onClick={() => handleRowClick(asset)}>
                                 <div className="relative aspect-video">
                                     {type === 'image' ? (
-                                        <Image src={asset.url} alt={asset.alt || asset.name} fill className="object-cover rounded-t-lg" />
+                                        <Image src={asset.url} alt={getImageAlt(asset, 'grid')} fill className="object-cover rounded-t-lg" />
                                     ) : (
                                         <div className="w-full h-full bg-slate-800 rounded-t-lg flex items-center justify-center"><Play className="h-8 w-8 text-white" /></div>
                                     )}
