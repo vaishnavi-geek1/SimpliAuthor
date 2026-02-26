@@ -516,20 +516,22 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
+      {/* Billing menu item temporarily hidden at user request
       {isPresent("billing") && (
         <Link href="/billing" title="Billing">
           <Button
             variant={getVariant("/billing")}
             size="sm"
-            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
+            className={`w-full rounded-none ${
+              isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
             title="Billing"
           >
             <CreditCard className="h-5 w-5" />
             {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
           </Button>
         </Link>
-      )}
+      )} */}
       {isPresent("branding") &&
         (isVisible("branding") ? (
           <Link href="/branding" title="Branding">
@@ -564,7 +566,7 @@ export function CourseExplorer() {
               </span>
             )}
           </Button>
-        ))} */}
+        ))}
     </>
   );
 
