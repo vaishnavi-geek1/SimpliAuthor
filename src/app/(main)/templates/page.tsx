@@ -194,6 +194,7 @@ export default function TemplatesPage() {
           size="icon"
           className="h-8 w-8"
           onClick={(e) => e.stopPropagation()}
+          aria-label="Template actions"
         >
           <MoreHorizontal className="h-4 w-4" />
         </Button>
@@ -322,6 +323,7 @@ export default function TemplatesPage() {
               size="sm"
               onClick={() => setView("grid")}
               className="h-10 px-3"
+              aria-label="Grid view"
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
@@ -330,6 +332,7 @@ export default function TemplatesPage() {
               size="sm"
               onClick={() => setView("table")}
               className="h-10 px-3"
+              aria-label="Table view"
             >
               <List className="h-4 w-4" />
             </Button>
@@ -337,8 +340,9 @@ export default function TemplatesPage() {
         </div>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
           <div className="relative flex-1 min-w-[220px] max-w-[420px]">
+            <label htmlFor="search-templates" className="sr-only">Search Templates</label>
             <Input id="search-templates" name="search" placeholder="Search by name or description" className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </div>
           <Select value={authorFilter} onValueChange={setAuthorFilter}>
             <SelectTrigger className="w-[160px]">
