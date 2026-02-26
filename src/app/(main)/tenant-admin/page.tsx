@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as ChartTooltip } from 'recharts';
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '@/lib/dashboard';
 import { DashboardData } from '@/types/dashboard';
@@ -11,11 +11,20 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { useCookie } from '@/hooks/use-cookie';
+import { useWorkspaceAiConfig } from '@/hooks/use-ai-config';
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
+import { Info } from 'lucide-react';
 
 export default function TenantAdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+
+  const [workspaceId] = useCookie<string | null>('workspaceId', null);
+  const { data: aiConfig } = useWorkspaceAiConfig(workspaceId);
+  const isExternalModel = aiConfig && Object.keys(aiConfig).length > 0 && aiConfig[Object.keys(aiConfig)[0]]?.source === 'useCustomKey';
 
   useEffect(() => {
     async function fetchData() {
@@ -145,7 +154,7 @@ export default function TenantAdminDashboard() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <ChartTooltip />
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
@@ -169,8 +178,27 @@ export default function TenantAdminDashboard() {
               <div className="font-bold text-lg">{data?.subscription.planName}</div>
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">AI Credits</span>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-muted-foreground flex items-center gap-1">
+                  AI Credits
+                  {isExternalModel && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>You are using an external OpenAI model. Usage is billed by OpenAI.<br />Platform credits are not consumed.</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                </span>
+                {isExternalModel && (
+                  <Badge variant="secondary" className="text-xs rounded-full px-2">
+                    External Model
+                  </Badge>
+                )}
               </div>
               <Progress
                 value={(() => {
