@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from '@tanstack/react-query';
-import { getAiProviders, getAiModelsByProvider } from '@/store/feature/api/workspace-ai-config';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getAiProviders, getAiModelsByProvider, getWorkspaceAiConfig, saveWorkspaceAiConfig, WorkspaceAiConfigPayload } from '@/store/feature/api/workspace-ai-config';
 
 export function useAiProviders() {
     return useQuery({
@@ -15,5 +15,23 @@ export function useAiModels(providerCode?: string) {
         queryKey: ['ai-models', providerCode],
         queryFn: () => getAiModelsByProvider(providerCode!),
         enabled: !!providerCode,
+    });
+}
+
+export function useWorkspaceAiConfig(workspaceId: string | null) {
+    return useQuery({
+        queryKey: ['workspace-ai-config', workspaceId],
+        queryFn: () => getWorkspaceAiConfig(workspaceId!),
+        enabled: !!workspaceId,
+    });
+}
+
+export function useSaveWorkspaceAiConfig() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (payload: WorkspaceAiConfigPayload) => saveWorkspaceAiConfig(payload),
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({ queryKey: ['workspace-ai-config', variables.workspaceId] });
+        },
     });
 }
