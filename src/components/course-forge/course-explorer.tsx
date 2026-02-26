@@ -446,7 +446,7 @@ export function CourseExplorer() {
         ))}
 
       {/* APPSETTINGS */}
-      {/* {isPresent("settings") &&
+      {isPresent("settings") &&
         (isVisible("settings") ? (
           <Link href="/settings">
             <Button
@@ -480,7 +480,7 @@ export function CourseExplorer() {
               </span>
             )}
           </Button>
-        ))} */}
+        ))}
       {isPresent("organization-details") &&
         (isVisible("organization-details") ? (
           <Link href="/organization-details">
