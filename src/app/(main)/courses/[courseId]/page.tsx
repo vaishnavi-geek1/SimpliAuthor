@@ -226,7 +226,7 @@ function SortableLessonItem({
       className={`flex items-center justify-between rounded-md p-3 hover:bg-muted/50 ${isDragging ? "bg-muted shadow-lg" : ""}`}
     >
       <div className="flex items-center gap-3">
-        <div {...attributes} {...listeners} className="cursor-grab hover:text-foreground touch-none">
+        <div {...attributes} {...listeners} className="cursor-grab hover:text-foreground touch-none" role="button" aria-label="Reorder lesson" tabIndex={0}>
           <GripVertical className="h-5 w-5 text-muted-foreground/50 hover:text-foreground transition-colors" />
         </div>
         <FileText className="h-5 w-5 text-muted-foreground" />
@@ -241,12 +241,13 @@ function SortableLessonItem({
           variant="ghost"
           size="icon"
           onClick={() => handleEditLesson(lesson.id)}
+          aria-label="Edit lesson"
         >
           <Pencil className="h-4 w-4" />
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label="Lesson actions">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -1046,9 +1047,9 @@ export default function CourseDetailPage() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  <CardTitle className="text-3xl leading-none">
+                  <h1 className="text-3xl leading-none font-semibold tracking-tight">
                     {(apiCourse as any)?.title}
-                  </CardTitle>
+                  </h1>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     {languageDisplayName && (
                       <div className="flex items-center gap-1">
@@ -1090,6 +1091,7 @@ export default function CourseDetailPage() {
                       language: (apiCourse as any)?.language,
                     })
                   }
+                  aria-label="Edit course"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -1130,7 +1132,10 @@ export default function CourseDetailPage() {
             className="border rounded-lg bg-card"
           >
             <div className="flex items-center w-full p-6">
-              <AccordionTrigger className="p-0 text-lg font-semibold hover:no-underline flex-1 text-left">
+              <AccordionTrigger
+                className="p-0 text-lg font-semibold hover:no-underline flex-1 text-left"
+                aria-label={`Toggle module ${module.title}`}
+              >
                 <span>{module.title}</span>
               </AccordionTrigger>
               <div className="flex items-center gap-2 ml-4">
@@ -1144,6 +1149,7 @@ export default function CourseDetailPage() {
                       title: module.title,
                     });
                   }}
+                  aria-label="Edit module"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -1155,6 +1161,7 @@ export default function CourseDetailPage() {
                 onClick={() =>
                   confirmDeleteModule({ ...module, moduleId: module.id })
                 }
+                aria-label="Delete module"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAiProviders, useAiModels } from "@/hooks/use-ai-config";
+import { useAiProviders, useAiModels, useWorkspaceAiConfig, useSaveWorkspaceAiConfig } from "@/hooks/use-ai-config";
+import { useCookie } from "@/hooks/use-cookie";
+import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -16,27 +18,55 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Info } from "lucide-react";
+import { Info, Eye, EyeOff } from "lucide-react";
 
 export default function SettingsPage() {
+    const { toast } = useToast();
+    const [workspaceId] = useCookie<string | null>("workspaceId", null);
+
     const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
     const [invoiceNotifications, setInvoiceNotifications] = useState(true);
 
-    const [aiSource, setAiSource] = useState<string>("platform");
+    const [aiSource, setAiSource] = useState<string>("usePlatformAIKey");
     const [selectedProvider, setSelectedProvider] = useState<string>("");
     const [apiKey, setApiKey] = useState<string>("");
+    const [showApiKey, setShowApiKey] = useState(false);
     const [selectedTextModel, setSelectedTextModel] = useState<string>("");
     const [selectedImageModel, setSelectedImageModel] = useState<string>("");
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    const { data: aiConfig, isLoading: isLoadingConfig } = useWorkspaceAiConfig(workspaceId);
+    const { mutate: saveConfig, isPending: isSaving } = useSaveWorkspaceAiConfig();
+
     const { data: providers, isLoading: isLoadingProviders } = useAiProviders();
 
-    // Auto-select the first provider when providers load
+    // Auto-select the first provider when providers load if none is selected
     useEffect(() => {
         if (providers && providers.length > 0 && !selectedProvider) {
             setSelectedProvider(providers[0].code);
         }
     }, [providers, selectedProvider]);
+
+    // Populate state from config when it loads
+    useEffect(() => {
+        if (aiConfig && Object.keys(aiConfig).length > 0) {
+            const providerCode = Object.keys(aiConfig)[0];
+            const configDetails = aiConfig[providerCode];
+
+            setAiSource(configDetails.source || "usePlatformAIKey");
+            if (configDetails.source === "useCustomKey") {
+                setSelectedProvider(providerCode || "");
+                setApiKey(configDetails.openAIKey || "");
+
+                if (configDetails.models) {
+                    if (configDetails.models.TEXT) setSelectedTextModel(configDetails.models.TEXT);
+                    if (configDetails.models.IMAGE) setSelectedImageModel(configDetails.models.IMAGE);
+                }
+            }
+        } else {
+            setAiSource("usePlatformAIKey");
+        }
+    }, [aiConfig]);
 
     const { data: modelsData, isLoading: isLoadingModels } = useAiModels(selectedProvider);
 
@@ -46,7 +76,7 @@ export default function SettingsPage() {
     const handleSaveAiSettings = () => {
         const newErrors: Record<string, string> = {};
 
-        if (aiSource === "own") {
+        if (aiSource === "useCustomKey") {
             if (!selectedProvider) newErrors.provider = "AI Tool is required";
             if (!apiKey) newErrors.apiKey = "API Key is required";
             if (!selectedTextModel) newErrors.textModel = "AI Course Generation model is required";
@@ -59,6 +89,34 @@ export default function SettingsPage() {
         }
 
         setErrors({});
+
+        if (!workspaceId) {
+            toast({ title: "Error", description: "Workspace ID is missing.", variant: "destructive" });
+            return;
+        }
+
+        const modelsPayload: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[] = [];
+        if (selectedTextModel) modelsPayload.push({ ai_TYPE: "TEXT", model_id: selectedTextModel });
+        if (selectedImageModel) modelsPayload.push({ ai_TYPE: "IMAGE", model_id: selectedImageModel });
+
+        saveConfig({
+            workspaceId,
+            source: aiSource as "usePlatformAIKey" | "useCustomKey",
+            models: modelsPayload,
+            provider_code: selectedProvider,
+            openAIKey: apiKey
+        }, {
+            onSuccess: (res) => {
+                if (res && res.success !== false) {
+                    toast({ title: "Success", description: "AI Settings saved successfully." });
+                } else {
+                    toast({ title: "Error", description: "Failed to save AI Settings.", variant: "destructive" });
+                }
+            },
+            onError: (error) => {
+                toast({ title: "Error", description: error.message || "Failed to save AI Settings.", variant: "destructive" });
+            }
+        });
     };
 
     return (
@@ -148,17 +206,17 @@ export default function SettingsPage() {
                                     className="flex flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0"
                                 >
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="platform" id="platform" aria-label="Use Platform AI Model (Credits apply)" />
+                                        <RadioGroupItem value="usePlatformAIKey" id="platform" aria-label="Use Platform AI Model (Credits apply)" />
                                         <Label htmlFor="platform" className="text-sm font-normal">Use Platform AI Model (Credits apply)</Label>
                                     </div>
                                     <div className="flex items-center space-x-2">
-                                        <RadioGroupItem value="own" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
+                                        <RadioGroupItem value="useCustomKey" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
                                         <Label htmlFor="own" className="text-sm font-normal">Use My Own OpenAI Model (External billing)</Label>
                                     </div>
                                 </RadioGroup>
                             </div>
 
-                            {aiSource === "own" && (
+                            {aiSource === "useCustomKey" && (
                                 <>
                                     <div className="space-y-2">
                                         <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
@@ -186,16 +244,26 @@ export default function SettingsPage() {
 
                                     <div className="space-y-2">
                                         <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
-                                        <Input
-                                            id="api-key"
-                                            placeholder="sk-..."
-                                            type="password"
-                                            value={apiKey}
-                                            onChange={(e) => {
-                                                setApiKey(e.target.value);
-                                                setErrors(prev => ({ ...prev, apiKey: "" }));
-                                            }}
-                                        />
+                                        <div className="relative">
+                                            <Input
+                                                id="api-key"
+                                                placeholder="sk-..."
+                                                type={showApiKey ? "text" : "password"}
+                                                value={apiKey}
+                                                onChange={(e) => {
+                                                    setApiKey(e.target.value);
+                                                    setErrors(prev => ({ ...prev, apiKey: "" }));
+                                                }}
+                                                className="pr-10"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowApiKey(!showApiKey)}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                            >
+                                                {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                            </button>
+                                        </div>
                                         {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
                                     </div>
 
@@ -268,9 +336,10 @@ export default function SettingsPage() {
                             <div className="pt-6">
                                 <Button
                                     onClick={handleSaveAiSettings}
+                                    disabled={isSaving}
                                     className="font-medium bg-primary text-primary-foreground"
                                 >
-                                    Save AI Settings
+                                    {isSaving ? "Saving..." : "Save AI Settings"}
                                 </Button>
                             </div>
                         </div>

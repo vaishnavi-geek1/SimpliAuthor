@@ -1,4 +1,4 @@
-import { apiGet } from '@/lib/api-client';
+import { apiGet, apiPost } from '@/lib/api-client';
 
 export type AiProvider = {
     id: string;
@@ -31,4 +31,25 @@ export async function getAiProviders() {
 export async function getAiModelsByProvider(providerCode: string) {
     const response = await apiGet<{ success: boolean; data: AiModelsResponse }>(`/workspace-ai-config/models/${providerCode}`);
     return response?.data || null;
+}
+
+export type WorkspaceAiConfigPayload = {
+    workspaceId: string;
+    source: "usePlatformAIKey" | "useCustomKey";
+    models: {
+        ai_TYPE: "TEXT" | "IMAGE";
+        model_id: string;
+    }[];
+    provider_code: string;
+    openAIKey: string;
+};
+
+export async function getWorkspaceAiConfig(workspaceId: string) {
+    const response = await apiGet<{ success: boolean; data: any }>(`/workspace-ai-config?workspaceId=${workspaceId}`);
+    return response?.data || null;
+}
+
+export async function saveWorkspaceAiConfig(payload: WorkspaceAiConfigPayload) {
+    const response = await apiPost<{ success: boolean; data: any }>('/workspace-ai-config', payload);
+    return response;
 }

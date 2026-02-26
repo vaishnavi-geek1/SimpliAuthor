@@ -428,7 +428,7 @@ export default function CoursePreviewPage() {
                     </nav>
                 </div>
                 <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
-                    <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm" aria-label="Back to Course Details">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
@@ -465,7 +465,10 @@ export default function CoursePreviewPage() {
                                 <Accordion type="multiple" defaultValue={courseInfo.modules.map(m => m.id)} className="w-full">
                                     {courseInfo.modules.map((module, moduleIndex) => (
                                         <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
-                                            <AccordionTrigger className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start">
+                                            <AccordionTrigger
+                                                className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start"
+                                                aria-label={`Toggle module ${module.title}`}
+                                            >
                                                 <span className="hover:underline">
                                                     {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
                                                 </span>
