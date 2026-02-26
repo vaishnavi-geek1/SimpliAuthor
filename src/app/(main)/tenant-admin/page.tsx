@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles, ExternalLink } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as ChartTooltip } from 'recharts';
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '@/lib/dashboard';
@@ -195,7 +195,8 @@ export default function TenantAdminDashboard() {
                   )}
                 </span>
                 {isExternalModel && (
-                  <Badge variant="secondary" className="text-xs rounded-full px-2">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white border-none">
+                    {/* <ExternalLink className="mr-1.5 h-3.5 w-3.5" /> */}
                     External Model
                   </Badge>
                 )}
