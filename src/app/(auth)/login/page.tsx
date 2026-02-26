@@ -115,22 +115,19 @@ export default function LoginPage() {
       <div className="auth-right-panel">
         <header className="auth-header">
           <div className="auth-logo">
-            <Image
-              src={logoUrl}
-              alt="SimpliAuthor Logo"
-              width={400}
-              height={150}
-            />
+            <Image src={logoUrl} width={250}
+              height={100} alt="SimpliAuthor Logo" />
           </div>
         </header>
 
-        <main className="auth-content-area" style={{overflow: "hidden"}}>
+        <main id="main-content" className="auth-content-area" style={{ overflow: "hidden" }}>
           <CardHeader>
             <CardTitle className="text-center">
-              <div style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</div>
+              <h1 style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</h1>
               <div style={{ color: "#353535", fontSize: "14px", fontWeight: 400 }}>
                 Sign in to continue
-              </div></CardTitle>
+              </div>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -168,6 +165,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground focus:outline-none"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -195,14 +193,14 @@ export default function LoginPage() {
             </form>
 
             <div className="text-center mt-4">
-              <Link href="/password" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"  }}>
+              <Link href="/password" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
                 Trouble logging in?
               </Link>
             </div>
 
             <div className="text-center mt-4 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/register" style={{color: "#3f51b5", fontWeight: 400, fontSize:"14px"}}>
+              <Link href="/register" style={{ color: "#3f51b5", fontWeight: 400, fontSize: "14px" }}>
                 Register
               </Link>
             </div>
