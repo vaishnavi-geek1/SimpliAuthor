@@ -7,7 +7,7 @@ const ContactUsPage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <AppHeader />
-      <div className="bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 flex flex-col flex-grow">
+      <div id="main-content" className="bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 flex flex-col flex-grow">
         <div className="flex-grow flex items-center justify-center">
           <div className="max-w-6xl w-full bg-white rounded-3xl shadow-xl p-8 md:p-12 lg:p-16 text-center">
             <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-4">

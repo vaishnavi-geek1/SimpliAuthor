@@ -9,7 +9,7 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <AppHeader />
-      <div className="privacy-policy-container">
+      <div id="main-content" className="privacy-policy-container">
         <div className="privacy-policy-content">
           <div className="header-section">
             <h1>SimpliAuthor Privacy Policy</h1> {/* Changed back to SimpliAuthor */}

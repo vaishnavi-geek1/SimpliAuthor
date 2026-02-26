@@ -274,6 +274,7 @@ export default function ClientManagementPage() {
                             size="sm"
                             onClick={() => setView('grid')}
                             className="h-10 px-3"
+                            aria-label="Grid view"
                         >
                             <LayoutGrid />
                         </Button>
@@ -282,6 +283,7 @@ export default function ClientManagementPage() {
                             size="sm"
                             onClick={() => setView('table')}
                             className="h-10 px-3"
+                            aria-label="Table view"
                         >
                             <List />
                         </Button>
@@ -295,7 +297,8 @@ export default function ClientManagementPage() {
 
             <div className="flex items-center gap-4 mb-8">
                 <div className="relative w-full max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <label htmlFor="search-clients" className="sr-only">Search Clients</label>
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     <Input
                         id="search-clients"
                         name="search"

@@ -95,6 +95,7 @@ export default function PendingTab() {
                           size="icon"
                           className="text-green-600 hover:text-green-700 hover:bg-green-100"
                           onClick={() => { setSelectedId(String(item.id || "")); setAction("approve"); }}
+                          aria-label="Approve request"
                         >
                           <Check className="h-5 w-5" />
                         </Button>
@@ -122,6 +123,7 @@ export default function PendingTab() {
                           size="icon"
                           className="text-red-600 hover:text-red-700 hover:bg-red-100"
                           onClick={() => { setSelectedId(String(item.id || "")); setAction("reject"); }}
+                          aria-label="Reject request"
                         >
                           <X className="h-5 w-5" />
                         </Button>
