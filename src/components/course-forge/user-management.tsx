@@ -627,6 +627,8 @@ export function UserManagement({
             size="icon"
             className="h-8 w-8"
             onClick={(e) => e.stopPropagation()}
+            aria-label={`Open actions menu for ${user.firstName || "this user"}`}
+            title="Open user actions menu"
           >
             <MoreHorizontal className="h-4 w-4" />
           </Button>
@@ -812,6 +814,9 @@ export function UserManagement({
               size="sm"
               onClick={() => setView("grid")}
               className="h-10 px-3"
+            aria-label="Show users in card grid view"
+            aria-pressed={view === "grid"}
+            title="Grid view"
             >
               <LayoutGrid />
             </Button>
@@ -820,6 +825,9 @@ export function UserManagement({
               size="sm"
               onClick={() => setView("table")}
               className="h-10 px-3"
+            aria-label="Show users in table view"
+            aria-pressed={view === "table"}
+            title="Table view"
             >
               <List />
             </Button>
@@ -838,6 +846,7 @@ export function UserManagement({
             name="search"
             type="search"
             placeholder="Search by name or email"
+            aria-label="Search users by name or email"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -961,7 +970,7 @@ export function UserManagement({
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <FormLabel className="required">First Name </FormLabel>
+                    <FormLabel className="required" htmlFor="user-firstname">First Name </FormLabel>
                   </div>
                   {userSheetState.mode === "add" ? (
                     <FormField
@@ -1005,7 +1014,7 @@ export function UserManagement({
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <FormLabel className="required">Last Name </FormLabel>
+                    <FormLabel className="required" htmlFor="user-lastname">Last Name </FormLabel>
                   </div>
                   {userSheetState.mode === "add" ? (
                     <FormField
@@ -1050,7 +1059,7 @@ export function UserManagement({
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <FormLabel className="required">Email </FormLabel>
+                  <FormLabel className="required" htmlFor="user-email">Email </FormLabel>
                 </div>
                 {userSheetState.mode === "add" ? (
                   <FormField
@@ -1104,7 +1113,7 @@ export function UserManagement({
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <FormLabel className="required">Phone Number </FormLabel>
+                  <FormLabel className="required" htmlFor="user-phone">Phone Number </FormLabel>
                 </div>
                 {userSheetState.mode === "add" ? (
                   <FormField
@@ -1153,7 +1162,7 @@ export function UserManagement({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <FormLabel className="required">Role </FormLabel>
+                  <FormLabel className="required" htmlFor="user-role">Role </FormLabel>
                   {userSheetState.mode === "add" ? (
                     <Controller
                       control={addForm.control}
@@ -1163,7 +1172,7 @@ export function UserManagement({
                           value={field.value}
                           onValueChange={field.onChange}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="user-role">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1197,7 +1206,7 @@ export function UserManagement({
                   )}
                 </div>
                 <div className="space-y-2">
-                  <FormLabel className="required">Status</FormLabel>
+                  <FormLabel className="required" htmlFor="user-status">Status</FormLabel>
                   {userSheetState.mode === "add" ? (
                     <Controller
                       control={addForm.control}
@@ -1207,7 +1216,7 @@ export function UserManagement({
                           value={field.value}
                           onValueChange={field.onChange}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="user-status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

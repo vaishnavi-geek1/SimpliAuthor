@@ -204,7 +204,7 @@ export default function OrganizationDetailsPage() {
     <div className="container mx-auto p-4 md:p-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Organization Details</h1>
-        <p className="text-muted-foreground">
+        <p className="text-sm md:text-base text-slate-700">
           Manage your organization's profile and settings.
         </p>
       </div>
@@ -212,7 +212,7 @@ export default function OrganizationDetailsPage() {
       <Card>
         <CardHeader>
           <CardTitle style={{ marginBottom: 0 }}>Profile</CardTitle>
-          <CardDescription>
+          <CardDescription className="text-sm text-slate-700">
             Update your organization's public details here.
           </CardDescription>
         </CardHeader>
@@ -302,7 +302,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Full Name <span className="text-red-500">*</span>
+                          Full Name <span className="text-red-700 font-semibold" aria-hidden="true">*</span>
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Full Name" {...field} />
@@ -317,7 +317,7 @@ export default function OrganizationDetailsPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          Email <span className="text-red-500">*</span>
+                          Email <span className="text-red-700 font-semibold" aria-hidden="true">*</span>
                         </FormLabel>
                         <FormControl>
                           <Input placeholder="Email" {...field} />

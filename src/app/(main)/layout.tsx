@@ -27,7 +27,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
     const plan = String((user as any)?.subscriptionPlan ?? "").trim().toUpperCase();
     const isFree = plan === "FREE FOR LIFE" || plan === "FREEMIUM" || plan === "FREE";
     const isAuthOrTenant = userRole === "AUTHOR" || userRole === "TENANT";
-    const allowList = ["/subscriptions", "/profile", "/change-password", "/ai-credit-transactions"]; // pages allowed on free plans
+    const allowList = ["/subscriptions", "/profile", "/change-password", "/ai-credit-transactions", "/billing"]; // pages allowed on free plans
     const isAllowed = allowList.some((p) => pathname.startsWith(p));
     if (isFree && isAuthOrTenant && pathname !== "/scorm-creator" && !isAllowed) {
       router.replace("/scorm-creator");

@@ -119,7 +119,13 @@ export default function ResetPassword() {
                   htmlFor="newPassword"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Enter New Password <span className="text-red-500">*</span>
+                  Enter New Password{" "}
+                  <span
+                    className="text-red-700 font-semibold"
+                    aria-hidden="true"
+                  >
+                    *
+                  </span>
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
@@ -157,7 +163,13 @@ export default function ResetPassword() {
                   htmlFor="confirmPassword"
                   className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                 >
-                  Confirm New Password <span className="text-red-500">*</span>
+                  Confirm New Password{" "}
+                  <span
+                    className="text-red-700 font-semibold"
+                    aria-hidden="true"
+                  >
+                    *
+                  </span>
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
@@ -224,7 +236,13 @@ export default function ResetPassword() {
                             <path d="M6 10.5l2.5 2.5L14 8" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         ) : (
-                          <svg width="8" height="8" viewBox="0 0 8 8" className="fill-gray-400 dark:fill-gray-500 mt-1">
+                          <svg
+                            width="8"
+                            height="8"
+                            viewBox="0 0 8 8"
+                            className="fill-gray-600 dark:fill-gray-300 mt-1"
+                            aria-hidden="true"
+                          >
                             <circle cx="4" cy="4" r="4" />
                           </svg>
                         )}

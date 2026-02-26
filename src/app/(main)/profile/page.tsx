@@ -201,7 +201,15 @@ export default function ProfilePage() {
               <div className="flex items-center gap-6">
                 <div className="relative">
                   <Avatar className="h-20 w-20 border-4 border-background shadow-sm">
-                    <AvatarImage src={previewUrl || ""} className="object-cover" />
+                    <AvatarImage
+                      src={previewUrl || ""}
+                      alt={
+                        profile
+                          ? `${profile.firstName} ${profile.lastName} profile picture`
+                          : "Profile picture"
+                      }
+                      className="object-cover"
+                    />
                     <AvatarFallback className="text-2xl bg-muted">
                       {getInitials(form.getValues().firstName, form.getValues().lastName)}
                     </AvatarFallback>
@@ -213,6 +221,7 @@ export default function ProfilePage() {
                     title="Change Profile Picture"
                   >
                     <Camera className="h-3.5 w-3.5" />
+                    <span className="sr-only">Change profile picture</span>
                     <input
                       id="avatar-upload"
                       type="file"
@@ -241,7 +250,15 @@ export default function ProfilePage() {
                     name="firstName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>First Name <span className="text-red-500">*</span></FormLabel>
+                        <FormLabel>
+                          First Name{" "}
+                          <span
+                            className="text-red-700 font-semibold"
+                            aria-hidden="true"
+                          >
+                            *
+                          </span>
+                        </FormLabel>
                         <FormControl>
                           <Input placeholder="John" {...field} />
                         </FormControl>
@@ -254,7 +271,15 @@ export default function ProfilePage() {
                     name="lastName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Last Name <span className="text-red-500">*</span></FormLabel>
+                        <FormLabel>
+                          Last Name{" "}
+                          <span
+                            className="text-red-700 font-semibold"
+                            aria-hidden="true"
+                          >
+                            *
+                          </span>
+                        </FormLabel>
                         <FormControl>
                           <Input placeholder="Doe" {...field} />
                         </FormControl>
@@ -269,7 +294,15 @@ export default function ProfilePage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number <span className="text-red-500">*</span></FormLabel>
+                      <FormLabel>
+                        Phone Number{" "}
+                        <span
+                          className="text-red-700 font-semibold"
+                          aria-hidden="true"
+                        >
+                          *
+                        </span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="+1234567890" {...field} />
                       </FormControl>
