@@ -532,41 +532,7 @@ export function CourseExplorer() {
           </Button>
         </Link>
       )} */}
-      {isPresent("branding") &&
-        (isVisible("branding") ? (
-          <Link href="/branding" title="Branding">
-            <Button
-              variant={getVariant("/branding")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-              title="Branding"
-            >
-              <Palette className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Branding</span>}
-            </Button>
-          </Link>
-        ) : (
-          <Button
-            variant={getVariant("/branding")}
-            size="sm"
-            // className="w-full justify-center"
-            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
-            disabled
-            title="Branding (Coming soon)"
-          >
-            <Palette className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>Branding</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
-          </Button>
-        ))}
+      {/* Branding menu item removed at user request */}
     </>
   );
 
