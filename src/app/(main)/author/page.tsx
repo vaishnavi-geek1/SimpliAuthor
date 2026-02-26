@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles, Globe } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as ChartTooltip } from 'recharts';
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '@/lib/dashboard';
@@ -194,7 +194,8 @@ export default function AuthorDashboard() {
                   )}
                 </span>
                 {isExternalModel && (
-                  <Badge variant="secondary" className="text-xs rounded-full px-2">
+                  <Badge variant="outline" className="flex items-center gap-1">
+                    <Globe className="h-3 w-3" />
                     External Model
                   </Badge>
                 )}
