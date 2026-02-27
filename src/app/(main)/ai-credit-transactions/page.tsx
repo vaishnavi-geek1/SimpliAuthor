@@ -70,7 +70,7 @@ export default function AICreditTransactionsPage() {
             </h1>
             <AICreditsInfoSheet />
           </div>
-          <p className="text-sm text-[#6B7280] sm:text-base">
+          <p className="text-sm text-slate-700 sm:text-base">
             View how your AI credits are being used across features.
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function AICreditTransactionsPage() {
           placeholder="All Records"
           numberOfMonths={2}
           showApplyButton
-          className="h-10 min-w-[240px] w-[240px] justify-start gap-2 px-3 text-[#6B7280]"
+          className="h-10 min-w-[240px] w-[240px] justify-start gap-2 px-3"
         />
         {hasActiveFilter && (
           <Button variant="ghost" size="sm" onClick={handleShowAll} className="font-semibold">
