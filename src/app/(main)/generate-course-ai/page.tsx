@@ -83,7 +83,14 @@ const ContentSourceList = ({
                                     {source.type === 'text' && <FileText className="h-4 w-4 flex-shrink-0" />}
                                     <span className="truncate" title={source.name}>{source.name}</span>
                                 </button>
-                                <Button variant="ghost" size="icon" className="h-6 w-6 flex-shrink-0 opacity-50 group-hover:opacity-100" onClick={() => onRemove(i)}>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6 flex-shrink-0 opacity-50 group-hover:opacity-100"
+                                    onClick={() => onRemove(i)}
+                                    aria-label={`Remove content source ${source.name}`}
+                                    title={`Remove content source ${source.name}`}
+                                >
                                     <X className="h-4 w-4" />
                                 </Button>
                             </li>
@@ -178,17 +185,38 @@ function SortableLessonItem({ lesson, index, onEdit, onDelete }: { lesson: { tit
 
     return (
         <div ref={setNodeRef} style={style} className="flex items-center gap-2 p-2 rounded-md hover:bg-muted/50 touch-none">
-            <Button variant="ghost" size="icon" {...attributes} {...listeners} className="cursor-grab">
+            <Button
+                variant="ghost"
+                size="icon"
+                {...attributes}
+                {...listeners}
+                className="cursor-grab"
+                aria-label={`Reorder lesson ${lesson.title}`}
+                title={`Reorder lesson ${lesson.title}`}
+            >
                 <ListOrdered className="h-4 w-4 text-muted-foreground" />
             </Button>
             <div className="flex-1">
                 <p className="font-medium">{lesson.title}</p>
                 <p className="text-sm text-muted-foreground">{lesson.description}</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={onEdit}>
+            <Button
+                variant="ghost"
+                size="icon"
+                onClick={onEdit}
+                aria-label={`Edit lesson ${lesson.title}`}
+                title={`Edit lesson ${lesson.title}`}
+            >
                 <Pencil className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={onDelete}>
+            <Button
+                variant="ghost"
+                size="icon"
+                className="text-destructive hover:text-destructive"
+                onClick={onDelete}
+                aria-label={`Delete lesson ${lesson.title}`}
+                title={`Delete lesson ${lesson.title}`}
+            >
                 <Trash2 className="h-4 w-4" />
             </Button>
         </div>
@@ -910,6 +938,8 @@ export default function GenerateCourseAiPage() {
                                                         type="button"
                                                         onMouseEnter={() => setIsInfoOpen(true)}
                                                         onMouseLeave={() => setIsInfoOpen(false)}
+                                                        aria-label="Show information about uploading documents"
+                                                        title="Show information about uploading documents"
                                                     >
                                                         <Info className="h-4 w-4" />
                                                     </button>
@@ -922,7 +952,14 @@ export default function GenerateCourseAiPage() {
                                                 >
                                                     <div className="flex items-center justify-between p-4 pb-2">
                                                         <h4 className="font-semibold leading-none">Upload documents</h4>
-                                                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsInfoOpen(false)}>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-6 w-6"
+                                                            onClick={() => setIsInfoOpen(false)}
+                                                            aria-label="Close upload documents information"
+                                                            title="Close upload documents information"
+                                                        >
                                                             <X className="h-4 w-4" />
                                                         </Button>
                                                     </div>
