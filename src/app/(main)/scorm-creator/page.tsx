@@ -249,6 +249,7 @@ export default function ScormCreatorPage() {
                             accept=".pdf,.pptx,.docx,.mp4"
                             multiple
                             className="hidden"
+                            aria-label="Upload content file"
                             onChange={handleFileChange}
                         />
                     </div>
@@ -273,7 +274,7 @@ export default function ScormCreatorPage() {
                             value={selectedVersion}
                             onValueChange={(v) => setSelectedVersion(v as 'SCORM_1.2' | 'SCORM_2004_3rd' | 'SCORM_2004_4th')}
                         >
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full" aria-label="Select SCORM Version">
                                 <SelectValue placeholder="Select SCORM Version" />
                             </SelectTrigger>
                             <SelectContent>
