@@ -259,6 +259,37 @@ body {
   color: var(--txt-black) !important;
 }
 
+/* High-contrast overrides for react-day-picker (calendar) */
+.rdp {
+  color: #0f172a; /* slate-900 */
+}
+
+.rdp-head_cell {
+  color: #0f172a !important;
+}
+
+.rdp-day {
+  color: #0f172a !important;
+}
+
+.rdp-day_outside {
+  color: #4b5563 !important; /* slate-600 */
+}
+
+.rdp-day_disabled {
+  color: #4b5563 !important;
+  opacity: 1 !important;
+}
+
+.rdp-caption_label {
+  color: #0f172a !important;
+}
+
+.rdp-nav_button {
+  color: #0f172a !important;
+  opacity: 1 !important;
+}
+
 /* 3D Flip Card Utilities */
 .perspective-1000 {
   perspective: 1000px;

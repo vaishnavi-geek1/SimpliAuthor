@@ -34,7 +34,7 @@ function Calendar({
         table: "w-full border-collapse space-y-1",
         head_row: "flex",
         head_cell:
-          "text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]",
+          "text-slate-600 rounded-md w-9 font-normal text-[0.8rem]",
         row: "flex w-full mt-2",
         cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-blue-100/50 [&:has([aria-selected])]:bg-blue-100 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
         day: cn(
@@ -43,11 +43,11 @@ function Calendar({
         ),
         day_range_end: "day-range-end",
         day_selected:
-          "bg-[#8B5CF6] text-primary-foreground hover:bg-[#8B5CF6] hover:text-primary-foreground focus:bg-[#8B5CF6] focus:text-primary-foreground",
-        day_today: "bg-accent text-accent-foreground",
+          "bg-[#4338CA] text-primary-foreground hover:bg-[#4338CA] hover:text-primary-foreground focus:bg-[#4338CA] focus:text-primary-foreground",
+        day_today: "bg-blue-100 text-slate-900",
         day_outside:
-          "day-outside text-muted-foreground aria-selected:bg-blue-100/50 aria-selected:text-muted-foreground",
-        day_disabled: "text-muted-foreground opacity-50",
+          "day-outside text-slate-500 aria-selected:bg-blue-100/50 aria-selected:text-slate-900",
+        day_disabled: "text-slate-500",
         day_range_middle:
           "aria-selected:bg-blue-100 aria-selected:text-blue-900",
         day_hidden: "invisible",
