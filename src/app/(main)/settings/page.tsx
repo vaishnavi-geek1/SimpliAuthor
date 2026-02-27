@@ -120,7 +120,7 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="container mx-auto p-6 max-w-5xl">
+        <div className="container p-6">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
                 <p className="text-muted-foreground mt-1 text-sm">
