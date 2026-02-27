@@ -120,7 +120,7 @@ export default function SettingsPage() {
     };
 
     return (
-        <div className="container p-6">
+        <div className="container m-[0_!important] p-6">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
                 <p className="text-muted-foreground mt-1 text-sm">
@@ -130,9 +130,9 @@ export default function SettingsPage() {
 
             <Tabs defaultValue="ai" className="w-full">
                 <TabsList className="mb-6 h-10 w-auto bg-muted/50 p-1">
-                    <TabsTrigger value="notifications" className="px-6 py-1.5 text-sm">
+                    {/* <TabsTrigger value="notifications" className="px-6 py-1.5 text-sm">
                         Notification Settings
-                    </TabsTrigger>
+                    </TabsTrigger> */}
                     <TabsTrigger value="ai" className="px-6 py-1.5 text-sm">
                         AI Settings
                     </TabsTrigger>
@@ -218,108 +218,112 @@ export default function SettingsPage() {
 
                             {aiSource === "useCustomKey" && (
                                 <>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
-                                        <Select
-                                            value={selectedProvider}
-                                            onValueChange={(val) => {
-                                                setSelectedProvider(val);
-                                                setErrors(prev => ({ ...prev, provider: "" }));
-                                            }}
-                                            disabled={isLoadingProviders || !providers?.length}
-                                        >
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
-                                            </SelectTrigger>
-                                            <SelectContent id="ai-provider">
-                                                {providers?.map((provider) => (
-                                                    <SelectItem key={provider.id} value={provider.code}>
-                                                        {provider.displayName}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        {errors.provider && <p className="text-sm text-destructive">{errors.provider}</p>}
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
-                                        <div className="relative">
-                                            <Input
-                                                id="api-key"
-                                                placeholder="sk-..."
-                                                type={showApiKey ? "text" : "password"}
-                                                value={apiKey}
-                                                onChange={(e) => {
-                                                    setApiKey(e.target.value);
-                                                    setErrors(prev => ({ ...prev, apiKey: "" }));
+                                    <div className="grid md:grid-cols-2 gap-8">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
+                                            <Select
+                                                value={selectedProvider}
+                                                onValueChange={(val) => {
+                                                    setSelectedProvider(val);
+                                                    setErrors(prev => ({ ...prev, provider: "" }));
                                                 }}
-                                                className="pr-10"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowApiKey(!showApiKey)}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                disabled={isLoadingProviders || !providers?.length}
                                             >
-                                                {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                            </button>
+                                                <SelectTrigger className="w-full">
+                                                    <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
+                                                </SelectTrigger>
+                                                <SelectContent id="ai-provider">
+                                                    {providers?.map((provider) => (
+                                                        <SelectItem key={provider.id} value={provider.code}>
+                                                            {provider.displayName}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {errors.provider && <p className="text-sm text-destructive">{errors.provider}</p>}
                                         </div>
-                                        {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
-                                    </div>
 
-                                    <div className="space-y-2 pt-1">
-                                        <Label htmlFor="text-model" className="text-sm font-semibold">
-                                            AI Course Generation & Text Enhancement
-                                        </Label>
-                                        <Select
-                                            value={selectedTextModel}
-                                            onValueChange={(val) => {
-                                                setSelectedTextModel(val);
-                                                setErrors(prev => ({ ...prev, textModel: "" }));
-                                            }}
-                                            disabled={isLoadingModels || !textModels.length || !selectedProvider}
-                                        >
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
-                                            </SelectTrigger>
-                                            <SelectContent id="text-model">
-                                                {textModels.map((model) => (
-                                                    <SelectItem key={model.id} value={model.id}>
-                                                        {model.modelName}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
-                                        <p className="text-xs text-muted-foreground mt-2">
-                                            Best for long content and high-quality outputs.
-                                        </p>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
+                                            <div className="relative">
+                                                <Input
+                                                    id="api-key"
+                                                    placeholder="sk-..."
+                                                    type={showApiKey ? "text" : "password"}
+                                                    value={apiKey}
+                                                    onChange={(e) => {
+                                                        setApiKey(e.target.value);
+                                                        setErrors(prev => ({ ...prev, apiKey: "" }));
+                                                    }}
+                                                    className="pr-10"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowApiKey(!showApiKey)}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                                >
+                                                    {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                </button>
+                                            </div>
+                                            {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
+                                        </div>
                                     </div>
+                                    <div className="grid md:grid-cols-2 gap-8">
 
-                                    <div className="space-y-2 pt-1">
-                                        <Label htmlFor="image-model" className="text-sm font-semibold">
-                                            AI Image Generation
-                                        </Label>
-                                        <Select
-                                            value={selectedImageModel}
-                                            onValueChange={(val) => {
-                                                setSelectedImageModel(val);
-                                                setErrors(prev => ({ ...prev, imageModel: "" }));
-                                            }}
-                                            disabled={isLoadingModels || !imageModels.length || !selectedProvider}
-                                        >
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
-                                            </SelectTrigger>
-                                            <SelectContent id="image-model">
-                                                {imageModels.map((model) => (
-                                                    <SelectItem key={model.id} value={model.id}>
-                                                        {model.modelName}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                        <div className="space-y-2 pt-1">
+                                            <Label htmlFor="text-model" className="text-sm font-semibold">
+                                                AI Course Generation & Text Enhancement
+                                            </Label>
+                                            <Select
+                                                value={selectedTextModel}
+                                                onValueChange={(val) => {
+                                                    setSelectedTextModel(val);
+                                                    setErrors(prev => ({ ...prev, textModel: "" }));
+                                                }}
+                                                disabled={isLoadingModels || !textModels.length || !selectedProvider}
+                                            >
+                                                <SelectTrigger className="w-full">
+                                                    <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                                </SelectTrigger>
+                                                <SelectContent id="text-model">
+                                                    {textModels.map((model) => (
+                                                        <SelectItem key={model.id} value={model.id}>
+                                                            {model.modelName}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
+                                            <p className="text-xs text-muted-foreground mt-2">
+                                                Best for long content and high-quality outputs.
+                                            </p>
+                                        </div>
+
+                                        <div className="space-y-2 pt-1">
+                                            <Label htmlFor="image-model" className="text-sm font-semibold">
+                                                AI Image Generation
+                                            </Label>
+                                            <Select
+                                                value={selectedImageModel}
+                                                onValueChange={(val) => {
+                                                    setSelectedImageModel(val);
+                                                    setErrors(prev => ({ ...prev, imageModel: "" }));
+                                                }}
+                                                disabled={isLoadingModels || !imageModels.length || !selectedProvider}
+                                            >
+                                                <SelectTrigger className="w-full">
+                                                    <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                                </SelectTrigger>
+                                                <SelectContent id="image-model">
+                                                    {imageModels.map((model) => (
+                                                        <SelectItem key={model.id} value={model.id}>
+                                                            {model.modelName}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                        </div>
                                     </div>
                                     <div className="pt-2">
                                         <Alert>
