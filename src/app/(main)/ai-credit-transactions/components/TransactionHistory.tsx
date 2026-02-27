@@ -142,28 +142,31 @@ export function TransactionHistory({
                 <TableHeader>
                   <TableRow>
                     <SortableHead
-                      label="Activity"
+                      label="Feature Used"
                       column="featureUsed"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
-                      label="Timestamp"
+                      label="Date & Time"
                       column="dateTime"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
                     <SortableHead
-                      label="User"
+                      label="Used By"
                       column="usedBy"
                       sortBy={sortBy}
                       sortDir={sortDir}
                       onSort={onSort ?? (() => { })}
                     />
+                    <TableHead className="text-left font-bold text-[#6B7280]">
+                      Model Used
+                    </TableHead>
                     <TableHead className="text-right font-bold text-[#6B7280]">
-                      Credits Used / Added 
+                      Consumption
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -174,6 +177,7 @@ export function TransactionHistory({
                         <TableCell><Skeleton className="h-5 w-32 rounded" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-28 rounded" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-24 rounded" /></TableCell>
+                        <TableCell><Skeleton className="h-5 w-20 rounded" /></TableCell>
                         <TableCell><Skeleton className="h-5 w-20 rounded" /></TableCell>
                       </TableRow>
                     ))
@@ -187,13 +191,30 @@ export function TransactionHistory({
                           {formatDateTime(t.dateTime)}
                         </TableCell>
                         <TableCell>{t.usedBy}</TableCell>
+                        <TableCell>
+                          {t.customKey ? (
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-white text-slate-700 border border-slate-200">
+                              External
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700">
+                              Platform
+                            </span>
+                          )}
+                        </TableCell>
                         <TableCell
-                          className={`text-right font-medium ${t.consumption >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-destructive"
+                          className={`text-right font-medium ${t.customKey
+                            ? "text-muted-foreground"
+                            : typeof t.consumption === 'number' && t.consumption >= 0
+                              ? "text-green-600 dark:text-green-400"
+                              : "text-destructive"
                             }`}
                         >
-                          {formatConsumption(t.consumption)}
+                          {t.customKey
+                            ? "-"
+                            : typeof t.consumption === 'number'
+                              ? formatConsumption(t.consumption)
+                              : t.consumption}
                         </TableCell>
                       </TableRow>
                     ))

@@ -72,7 +72,8 @@ export type TransactionHistoryItem = {
   featureUsed?: string;
   dateTime?: string;
   usedBy?: string;
-  consumption?: number;
+  consumption?: number | string;
+  customKey?: boolean;
   [key: string]: unknown;
 };
 
@@ -90,19 +91,20 @@ export type AICreditTransaction = {
   featureUsed: string;
   dateTime: string;
   usedBy: string;
-  consumption: number;
+  consumption: number | string;
+  customKey?: boolean;
 };
 
 function mapTransactionItem(item: TransactionHistoryItem, index: number): AICreditTransaction {
   const dt = item.dateTime ?? "";
-  const amount = item.consumption ?? 0;
   const feature = item.featureUsed ?? "Unknown";
   return {
     id: `${item.dateTime ?? ""}-${index}`,
     featureUsed: feature,
     dateTime: dt,
     usedBy: String(item.usedBy ?? "—"),
-    consumption: Number(amount),
+    consumption: item.consumption !== undefined ? item.consumption : 0,
+    customKey: item.customKey,
   };
 }
 
