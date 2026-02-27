@@ -963,16 +963,13 @@ export default function LessonEditor({
             }
 
             setIsDirty(false);
+            router.push(previewUrl);
         } catch (err: any) {
             toast({
                 variant: "destructive",
                 title: "Save failed",
                 description: err?.message || "Unable to save lesson.",
             });
-        } finally {
-            setTimeout(() => {
-                window.open(previewUrl, "_blank");
-            }, 4000);
         }
     };
 
