@@ -1430,11 +1430,11 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode" />
                   <Label htmlFor="enhance-mode">Enhance existing text</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode" />
+                  <RadioGroupItem aria-label="Generate new text using AI" value="generateTextAI" id="generate-mode" />
                   <Label htmlFor="generate-mode">
                     Generate new text using AI
                   </Label>
@@ -1683,6 +1683,7 @@ export default function BlockEditor({
                 Heading
               </Label>
               <TinyMCEEditor
+                id="heading-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
                 onEditorChange={(newValue) =>
@@ -1741,6 +1742,7 @@ export default function BlockEditor({
                 Heading
               </Label>
               <TinyMCEEditor
+                id="heading-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.heading || "")}
                 onEditorChange={(newValue) =>
@@ -1793,6 +1795,7 @@ export default function BlockEditor({
               <Label htmlFor="text-content">Text Content</Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="text-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.text || "")}
                   onEditorChange={(newValue) =>
@@ -1829,13 +1832,14 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-ht" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-ht" />
                   <Label htmlFor="enhance-mode-ht" className="text-label">
                     Enhance existing text
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem
+                    aria-label="Generate new text using AI"
                     value="generateTextAI"
                     id="generate-mode-ht"
                   />
@@ -2107,6 +2111,7 @@ export default function BlockEditor({
               </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="col1-text"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column1 || "")}
                   onEditorChange={(newValue) =>
@@ -2137,6 +2142,7 @@ export default function BlockEditor({
               </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="col2-text"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column2 || "")}
                   onEditorChange={(newValue) =>
@@ -2174,13 +2180,14 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-2col" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-2col" />
                   <Label htmlFor="enhance-mode-2col" className="text-label">
                     Enhance existing text
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem
+                    aria-label="Generate new content"
                     value="generateTextAI"
                     id="generate-mode-2col"
                   />
@@ -2340,6 +2347,7 @@ export default function BlockEditor({
               </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="col1-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column1 || "")}
                   onEditorChange={(newValue) =>
@@ -2370,6 +2378,7 @@ export default function BlockEditor({
               </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="col2-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column2 || "")}
                   onEditorChange={(newValue) =>
@@ -2400,6 +2409,7 @@ export default function BlockEditor({
               </Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="col3-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column3 || "")}
                   onEditorChange={(newValue) =>
@@ -2437,13 +2447,14 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-3col" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-3col" />
                   <Label htmlFor="enhance-mode-3col" className="text-label">
                     Enhance existing text
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem
+                    aria-label="Generate new content"
                     value="generateTextAI"
                     id="generate-mode-3col"
                   />
@@ -2608,6 +2619,7 @@ export default function BlockEditor({
               </div>
               <div className="prose max-w-none">
                 <TinyMCEEditor
+                  id="summary-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.summary || "")}
                   onEditorChange={(newValue) =>
@@ -2645,13 +2657,14 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-sum" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-sum" />
                   <Label htmlFor="enhance-mode-sum" className="text-label">
                     Enhance existing text
                   </Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem
+                    aria-label="Generate new text/summary"
                     value="generateTextAI"
                     id="generate-mode-sum"
                   />
@@ -2858,8 +2871,9 @@ export default function BlockEditor({
               })}
             </div>
             <div className="space-y-4 rounded-md border p-4">
-              <Label className="font-semibold">Text</Label>
+              <Label htmlFor="image-text-content" className="font-semibold">Text</Label>
               <TinyMCEEditor
+                id="image-text-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.text || "")}
                 onEditorChange={(newValue) =>
@@ -2895,11 +2909,11 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-img-text" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-img-text" />
                   <Label htmlFor="enhance-mode-img-text">Enhance existing text</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-img-text" />
+                  <RadioGroupItem aria-label="Generate new text using AI" value="generateTextAI" id="generate-mode-img-text" />
                   <Label htmlFor="generate-mode-img-text">
                     Generate new text using AI
                   </Label>
@@ -3080,8 +3094,9 @@ export default function BlockEditor({
               })}
             </div>
             <div className="space-y-4 rounded-md border p-4">
-              <Label className="font-semibold">Text</Label>
+              <Label htmlFor="video-text-content" className="font-semibold">Text</Label>
               <TinyMCEEditor
+                id="video-text-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.text || "")}
                 onEditorChange={(newValue) =>
@@ -3117,11 +3132,11 @@ export default function BlockEditor({
                 }
               >
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="enhanceText" id="enhance-mode-vid-text" />
+                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-vid-text" />
                   <Label htmlFor="enhance-mode-vid-text">Enhance existing text</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="generateTextAI" id="generate-mode-vid-text" />
+                  <RadioGroupItem aria-label="Generate new text using AI" value="generateTextAI" id="generate-mode-vid-text" />
                   <Label htmlFor="generate-mode-vid-text">
                     Generate new text using AI
                   </Label>

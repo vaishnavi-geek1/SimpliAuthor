@@ -196,7 +196,7 @@ export default function SettingsPage() {
 
                         <div className="space-y-6">
                             <div className="space-y-4 pt-2">
-                                <Label className="text-sm font-semibold">AI Model Source</Label>
+                                <div className="text-sm font-semibold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2">AI Model Source</div>
                                 <RadioGroup
                                     value={aiSource}
                                     onValueChange={(val) => {
@@ -229,10 +229,10 @@ export default function SettingsPage() {
                                                 }}
                                                 disabled={isLoadingProviders || !providers?.length}
                                             >
-                                                <SelectTrigger className="w-full">
+                                                <SelectTrigger className="w-full" id="ai-provider">
                                                     <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select AI Tool"} />
                                                 </SelectTrigger>
-                                                <SelectContent id="ai-provider">
+                                                <SelectContent>
                                                     {providers?.map((provider) => (
                                                         <SelectItem key={provider.id} value={provider.code}>
                                                             {provider.displayName}
@@ -282,10 +282,10 @@ export default function SettingsPage() {
                                                 }}
                                                 disabled={isLoadingModels || !textModels.length || !selectedProvider}
                                             >
-                                                <SelectTrigger className="w-full">
+                                                <SelectTrigger className="w-full" id="text-model">
                                                     <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
                                                 </SelectTrigger>
-                                                <SelectContent id="text-model">
+                                                <SelectContent>
                                                     {textModels.map((model) => (
                                                         <SelectItem key={model.id} value={model.id}>
                                                             {model.modelName}
@@ -311,10 +311,10 @@ export default function SettingsPage() {
                                                 }}
                                                 disabled={isLoadingModels || !imageModels.length || !selectedProvider}
                                             >
-                                                <SelectTrigger className="w-full">
+                                                <SelectTrigger className="w-full" id="image-model">
                                                     <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
                                                 </SelectTrigger>
-                                                <SelectContent id="image-model">
+                                                <SelectContent>
                                                     {imageModels.map((model) => (
                                                         <SelectItem key={model.id} value={model.id}>
                                                             {model.modelName}

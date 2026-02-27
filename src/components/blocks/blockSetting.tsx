@@ -7,6 +7,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetFooter,
+  SheetDescription,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -239,6 +240,9 @@ export default function BlockSettings({
       <SheetContent className="w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col">
         <SheetHeader className="mb-4">
           <SheetTitle>Block Settings</SheetTitle>
+          <SheetDescription className="sr-only">
+            Configure settings for the selected block.
+          </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto">
           {lesson && localBlock ? (

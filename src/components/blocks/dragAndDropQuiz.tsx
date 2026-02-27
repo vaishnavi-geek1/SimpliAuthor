@@ -75,6 +75,7 @@ const SortablePairItem = ({
 
             <div className="flex-1 space-y-1">
                 <Input
+                    aria-label={`Choice ${index + 1}`}
                     id={`draggable-${id}`}
                     name={`draggable-${id}`}
                     placeholder={`Choice ${index + 1}`}
@@ -98,6 +99,7 @@ const SortablePairItem = ({
             </div>
             <div className="flex-1 space-y-1">
                 <Input
+                    aria-label={`Match ${index + 1}`}
                     id={`target-${id}`}
                     name={`target-${id}`}
                     placeholder={`Match ${index + 1}`}

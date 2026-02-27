@@ -188,6 +188,7 @@ export default function SortableBlockItem({
 
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
           <Button
+            aria-label="Edit block"
             variant="ghost"
             size="icon"
             className="h-6 w-6 text-muted-foreground"
@@ -200,6 +201,7 @@ export default function SortableBlockItem({
           </Button>
           {block.type !== "title" && (
             <Button
+              aria-label="Delete block"
               variant="ghost"
               size="icon"
               className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"

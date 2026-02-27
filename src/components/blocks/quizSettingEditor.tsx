@@ -256,14 +256,14 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>Question Type</Label>
+                            <Label htmlFor={`quiz-type-${qIndex}`}>Question Type</Label>
                             <Select
                                 value={question.quizType || "single-choice"}
                                 onValueChange={(value: QuizQuestionType) =>
                                     handleQuestionChange(qIndex, "quizType", value)
                                 }
                             >
-                                <SelectTrigger>
+                                <SelectTrigger id={`quiz-type-${qIndex}`}>
                                     <SelectValue placeholder="Select type" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -285,10 +285,11 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                         question.quizType === "multiple-choice") &&
                         question?.options && (
                             <div className="space-y-2">
-                                <Label>Options</Label>
+                                <div className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Options</div>
                                 {question?.options.map((option, index) => (
                                     <div key={index} className="flex items-center gap-2 mb-2">
                                         <Textarea
+                                            aria-label={`Option ${index + 1}`}
                                             id={`option-${qIndex}-${index}`}
                                             name={`option-${qIndex}-${index}`}
                                             value={option}
@@ -327,7 +328,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     {question.quizType === "drag-and-drop" && (
                         <div className="space-y-4">
                             <div className=" flex items-center gap-1">
-                                <Label>Choices and Matches</Label>
+                                <div className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">Choices and Matches</div>
                                 <span className="text-xs text-muted-foreground">
                                     (Add upto 100 characters)
                                 </span>
@@ -382,7 +383,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     )}
                     {question?.quizType !== "drag-and-drop" && (
                         <div className="space-y-2">
-                            <Label>Correct Answer</Label>
+                            <Label htmlFor={`quiz-answer-${qIndex}`}>Correct Answer</Label>
                             {question.quizType === "single-choice" &&
                                 question?.options && (
                                     <Select
@@ -391,7 +392,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                                             handleAnswerChange(qIndex, value)
                                         }
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger id={`quiz-answer-${qIndex}`}>
                                             <SelectValue placeholder="Select correct answer" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -443,7 +444,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                                         handleAnswerChange(qIndex, value)
                                     }
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id={`quiz-answer-${qIndex}`}>
                                         <SelectValue placeholder="Select correct answer" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -454,6 +455,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                             )}
                             {question.quizType === "fill-in-the-blanks" && (
                                 <Textarea
+                                    aria-label="Correct answer"
                                     id={`fill-blank-${qIndex}`}
                                     name={`fill-blank-${qIndex}`}
                                     value={question.answer as string}

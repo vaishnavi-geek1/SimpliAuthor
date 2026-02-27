@@ -343,6 +343,7 @@ export default function AccordionEditor({
                         Description
                       </Label>
                       <TinyMCEEditor
+                        id={`description-${index}`}
                         tinymceScriptSrc="/tinymce/tinymce.min.js"
                         value={item.description || ""}
                         onEditorChange={(content) =>

@@ -225,6 +225,7 @@ export default function TabEditor({
                                                 Content
                                             </Label>
                                             <TinyMCEEditor
+                                                id={`tab-content-${index}`}
                                                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                 value={tab.content || ""}
                                                 onEditorChange={(content) => handleUpdateTab(index, "content", content)}

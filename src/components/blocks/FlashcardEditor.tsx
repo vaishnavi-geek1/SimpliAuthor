@@ -144,9 +144,9 @@ export default function FlashcardEditor({
 
     return (
         <div className="space-y-4">
-            <Label className="text-sm font-medium uppercase text-muted-foreground">
+            <div className="text-sm font-medium uppercase text-muted-foreground">
                 Flashcard
-            </Label>
+            </div>
 
 
 
