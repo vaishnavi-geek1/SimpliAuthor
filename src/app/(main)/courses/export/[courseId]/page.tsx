@@ -24,6 +24,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
     Select,
@@ -226,9 +227,10 @@ export default function CourseExportPage({
                                                 onValueChange={field.onChange}
                                                 defaultValue={field.value}
                                                 className="flex flex-col gap-4"
+                                                aria-label="Export Type Selection"
                                             >
                                                 <FormItem>
-                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                    <Label htmlFor="scorm-12" className="cursor-pointer font-normal block relative">
                                                         <Card
                                                             className={cn(
                                                                 "cursor-pointer transition-all hover:border-primary border",
@@ -240,6 +242,7 @@ export default function CourseExportPage({
                                                             <CardContent className="flex items-center gap-4 p-4">
                                                                 <FormControl>
                                                                     <RadioGroupItem
+                                                                        id="scorm-12"
                                                                         value="SCORM_1.2"
                                                                     />
                                                                 </FormControl>
@@ -254,11 +257,11 @@ export default function CourseExportPage({
                                                                 </div>
                                                             </CardContent>
                                                         </Card>
-                                                    </FormLabel>
+                                                    </Label>
                                                 </FormItem>
 
                                                 <FormItem>
-                                                    <FormLabel className="cursor-pointer font-normal block relative">
+                                                    <Label htmlFor="scorm-2004" className="cursor-pointer font-normal block relative">
                                                         <Card
                                                             className={cn(
                                                                 "cursor-pointer transition-all hover:border-primary border",
@@ -270,6 +273,7 @@ export default function CourseExportPage({
                                                             <CardContent className="flex items-center gap-4 p-4 ">
                                                                 <FormControl>
                                                                     <RadioGroupItem
+                                                                        id="scorm-2004"
                                                                         value="SCORM_2004"
                                                                     />
                                                                 </FormControl>
@@ -284,7 +288,7 @@ export default function CourseExportPage({
                                                                 </div>
                                                             </CardContent>
                                                         </Card>
-                                                    </FormLabel>
+                                                    </Label>
                                                 </FormItem>
                                             </RadioGroup>
                                         </FormControl>
@@ -307,12 +311,13 @@ export default function CourseExportPage({
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <FormLabel className="required text-black">SCORM Version</FormLabel>
+                                            <Label className="required text-black">SCORM Version</Label>
                                             <Input
                                                 disabled
                                                 value={
                                                     selectedVersion === "SCORM_1.2" ? "1.2" : "2004"
                                                 }
+                                                aria-label="SCORM Version"
                                                 className="bg-muted"
                                             />
                                         </div>
@@ -339,13 +344,13 @@ export default function CourseExportPage({
                                                 name="edition"
                                                 render={({ field }) => (
                                                     <FormItem>
-                                                        <FormLabel className="required text-black">Edition</FormLabel>
+                                                        <FormLabel htmlFor="edition-select" className="required text-black">Edition</FormLabel>
                                                         <Select
                                                             onValueChange={field.onChange}
                                                             defaultValue={field.value}
                                                         >
                                                             <FormControl>
-                                                                <SelectTrigger className="text-black">
+                                                                <SelectTrigger id="edition-select" aria-label="Edition" className="text-black">
                                                                     <SelectValue placeholder="Select edition" />
                                                                 </SelectTrigger>
                                                             </FormControl>
@@ -366,13 +371,13 @@ export default function CourseExportPage({
                                             name="reporting"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel className="required text-black">Reporting</FormLabel>
+                                                    <FormLabel htmlFor="reporting-select" className="required text-black">Reporting</FormLabel>
                                                     <Select
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
                                                     >
                                                         <FormControl>
-                                                            <SelectTrigger className="text-black">
+                                                            <SelectTrigger id="reporting-select" aria-label="Reporting" className="text-black">
                                                                 <SelectValue placeholder="Select reporting status" />
                                                             </SelectTrigger>
                                                         </FormControl>
@@ -395,18 +400,19 @@ export default function CourseExportPage({
                                         name="tracking"
                                         render={({ field }) => (
                                             <FormItem className="space-y-3">
-                                                <FormLabel className="text-black">Tracking</FormLabel>
+                                                <Label className="text-black">Tracking</Label>
                                                 <FormControl>
                                                     <RadioGroup
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
                                                         className="flex flex-col space-y-1"
+                                                        aria-label="Tracking method"
                                                     >
                                                         <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem value="completion" className="mt-2" />
+                                                                <RadioGroupItem id="tracking-completion" value="completion" className="mt-2" />
                                                             </FormControl>
-                                                            <FormLabel className="font-normal flex-1 flex items-start gap-2 text-black">
+                                                            <Label htmlFor="tracking-completion" className="font-normal flex-1 flex items-start gap-2 text-black">
                                                                 <span className="mt-1.5">Track using course completion</span>
                                                                 <div className="flex flex-col">
                                                                     <div className="flex items-center gap-2">
@@ -416,6 +422,7 @@ export default function CourseExportPage({
                                                                             render={({ field: scoreField }) => (
                                                                                 <Input
                                                                                     {...scoreField}
+                                                                                    aria-label="Completion score percentage"
                                                                                     className="w-16 h-8 text-start"
                                                                                     disabled={field.value !== 'completion'}
                                                                                     onInput={(e) => {
@@ -435,13 +442,13 @@ export default function CourseExportPage({
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                            </FormLabel>
+                                                            </Label>
                                                         </FormItem>
                                                         <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem value="quiz" disabled={!hasQuiz} className="mt-2" />
+                                                                <RadioGroupItem id="tracking-quiz" value="quiz" disabled={!hasQuiz} className="mt-2" />
                                                             </FormControl>
-                                                            <FormLabel className={cn("font-normal flex-1 flex items-start gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
+                                                            <Label htmlFor="tracking-quiz" className={cn("font-normal flex-1 flex items-start gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
                                                                 <span className="mt-1.5">Track using quiz result</span>
                                                                 <div className="flex flex-col">
                                                                     <div className="flex items-center gap-2">
@@ -451,6 +458,7 @@ export default function CourseExportPage({
                                                                             render={({ field: scoreField }) => (
                                                                                 <Input
                                                                                     {...scoreField}
+                                                                                    aria-label="Passing score percentage"
                                                                                     className="w-16 h-8 text-start"
                                                                                     disabled={field.value !== 'quiz'}
                                                                                     maxLength={3}
@@ -472,7 +480,7 @@ export default function CourseExportPage({
                                                                         </span>
                                                                     )}
                                                                 </div>
-                                                            </FormLabel>
+                                                            </Label>
                                                         </FormItem>
                                                     </RadioGroup>
                                                 </FormControl>
