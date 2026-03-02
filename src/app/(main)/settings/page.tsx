@@ -221,7 +221,7 @@ export default function SettingsPage() {
                                 <>
                                     <div className="grid md:grid-cols-2 gap-8">
                                         <div className="space-y-2">
-                                            <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool</Label>
+                                            <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool <span className="text-destructive">*</span></Label>
                                             <Select
                                                 value={selectedProvider}
                                                 onValueChange={(val) => {
@@ -245,7 +245,7 @@ export default function SettingsPage() {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="api-key" className="text-sm font-semibold">API Key</Label>
+                                            <Label htmlFor="api-key" className="text-sm font-semibold">API Key <span className="text-destructive">*</span></Label>
                                             <div className="relative">
                                                 <Input
                                                     id="api-key"
@@ -273,7 +273,7 @@ export default function SettingsPage() {
 
                                         <div className="space-y-2 pt-1">
                                             <Label htmlFor="text-model" className="text-sm font-semibold">
-                                                AI Course Generation & Text Enhancement
+                                                AI Course Generation & Text Enhancement <span className="text-destructive">*</span>
                                             </Label>
                                             <Select
                                                 value={selectedTextModel}
@@ -295,14 +295,16 @@ export default function SettingsPage() {
                                                 </SelectContent>
                                             </Select>
                                             {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
-                                            <p className="text-xs text-muted-foreground mt-2">
-                                                Best for long content and high-quality outputs.
-                                            </p>
+                                            {textModels.find(m => m.id === selectedTextModel)?.description && (
+                                                <p className="text-xs text-muted-foreground mt-2">
+                                                    {textModels.find(m => m.id === selectedTextModel)?.description}
+                                                </p>
+                                            )}
                                         </div>
 
                                         <div className="space-y-2 pt-1">
                                             <Label htmlFor="image-model" className="text-sm font-semibold">
-                                                AI Image Generation
+                                                AI Image Generation <span className="text-destructive">*</span>
                                             </Label>
                                             <Select
                                                 value={selectedImageModel}
@@ -324,6 +326,11 @@ export default function SettingsPage() {
                                                 </SelectContent>
                                             </Select>
                                             {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
+                                            {imageModels.find(m => m.id === selectedImageModel)?.description && (
+                                                <p className="text-xs text-muted-foreground mt-2">
+                                                    {imageModels.find(m => m.id === selectedImageModel)?.description}
+                                                </p>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="pt-2">
