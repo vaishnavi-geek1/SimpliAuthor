@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAiProviders, useAiModels, useWorkspaceAiConfig, useSaveWorkspaceAiConfig } from "@/hooks/use-ai-config";
+import { encryptApiKey, decryptApiKey } from "@/utils/decrypt";
 import { useCookie } from "@/hooks/use-cookie";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -56,7 +57,7 @@ export default function SettingsPage() {
             setAiSource(configDetails.source || "usePlatformAIKey");
             if (configDetails.source === "useCustomKey") {
                 setSelectedProvider(providerCode || "");
-                setApiKey(configDetails.openAIKey || "");
+                setApiKey(decryptApiKey(configDetails.openAIKey || ""));
 
                 if (configDetails.models) {
                     if (configDetails.models.TEXT) setSelectedTextModel(configDetails.models.TEXT);
@@ -104,7 +105,7 @@ export default function SettingsPage() {
             source: aiSource as "usePlatformAIKey" | "useCustomKey",
             models: modelsPayload,
             provider_code: selectedProvider,
-            openAIKey: apiKey
+            openAIKey: encryptApiKey(apiKey)
         }, {
             onSuccess: (res) => {
                 if (res && res.success !== false) {

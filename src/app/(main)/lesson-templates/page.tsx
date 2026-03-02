@@ -240,7 +240,7 @@ export default function LessonTemplatesPage() {
   const TemplateActions = ({ template }: { template: Template }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+        <Button aria-label="Actions" variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
@@ -366,8 +366,8 @@ export default function LessonTemplatesPage() {
           <h1 className="text-3xl font-bold">Lesson Templates ({templates.length})</h1>
           {/* View toggle */}
           <div className="flex items-center gap-1 rounded-md p-1">
-            <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-10 px-3"><LayoutGrid /></Button>
-            <Button variant={view === 'table' ? 'secondary' : 'outline'} size="sm" onClick={() => setView('table')} className="h-10 px-3"><List /></Button>
+            <Button aria-label="Grid view" variant={view === 'grid' ? 'secondary' : 'ghost'} size="sm" onClick={() => setView('grid')} className="h-10 px-3"><LayoutGrid /></Button>
+            <Button aria-label="List view" variant={view === 'table' ? 'secondary' : 'outline'} size="sm" onClick={() => setView('table')} className="h-10 px-3"><List /></Button>
           </div>
         </div>
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
@@ -376,6 +376,7 @@ export default function LessonTemplatesPage() {
             <Input
               id="search-templates"
               name="search"
+              aria-label="Search by name or description"
               placeholder="Search by name or description"
               className="pl-8"
               value={searchQuery}
