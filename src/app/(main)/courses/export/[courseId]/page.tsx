@@ -244,6 +244,7 @@ export default function CourseExportPage({
                                                                     <RadioGroupItem
                                                                         id="scorm-12"
                                                                         value="SCORM_1.2"
+                                                                        aria-label="SCORM 1.2"
                                                                     />
                                                                 </FormControl>
                                                                 <Box className={cn("w-8 h-8", field.value === "SCORM_1.2" ? "text-primary" : "text-black")} />
@@ -275,6 +276,7 @@ export default function CourseExportPage({
                                                                     <RadioGroupItem
                                                                         id="scorm-2004"
                                                                         value="SCORM_2004"
+                                                                        aria-label="SCORM 2004"
                                                                     />
                                                                 </FormControl>
                                                                 <Package className={cn("w-8 h-8", field.value === "SCORM_2004" ? "text-primary" : "text-black")} />
@@ -311,8 +313,9 @@ export default function CourseExportPage({
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
-                                            <Label className="required text-black">SCORM Version</Label>
+                                            <Label htmlFor="scorm-version" className="required text-black">SCORM Version</Label>
                                             <Input
+                                                id="scorm-version"
                                                 disabled
                                                 value={
                                                     selectedVersion === "SCORM_1.2" ? "1.2" : "2004"
@@ -344,13 +347,14 @@ export default function CourseExportPage({
                                                 name="edition"
                                                 render={({ field }) => (
                                                     <FormItem>
-                                                        <FormLabel htmlFor="edition-select" className="required text-black">Edition</FormLabel>
+                                                        <FormLabel className="required text-black">Edition</FormLabel>
                                                         <Select
                                                             onValueChange={field.onChange}
                                                             defaultValue={field.value}
+                                                            aria-label="Edition"
                                                         >
                                                             <FormControl>
-                                                                <SelectTrigger id="edition-select" aria-label="Edition" className="text-black">
+                                                                <SelectTrigger aria-label="Edition" className="text-black">
                                                                     <SelectValue placeholder="Select edition" />
                                                                 </SelectTrigger>
                                                             </FormControl>
@@ -371,13 +375,14 @@ export default function CourseExportPage({
                                             name="reporting"
                                             render={({ field }) => (
                                                 <FormItem>
-                                                    <FormLabel htmlFor="reporting-select" className="required text-black">Reporting</FormLabel>
+                                                    <FormLabel className="required text-black">Reporting</FormLabel>
                                                     <Select
                                                         onValueChange={field.onChange}
                                                         defaultValue={field.value}
+                                                        aria-label="Reporting status"
                                                     >
                                                         <FormControl>
-                                                            <SelectTrigger id="reporting-select" aria-label="Reporting" className="text-black">
+                                                            <SelectTrigger aria-label="Reporting status" className="text-black">
                                                                 <SelectValue placeholder="Select reporting status" />
                                                             </SelectTrigger>
                                                         </FormControl>
@@ -400,7 +405,7 @@ export default function CourseExportPage({
                                         name="tracking"
                                         render={({ field }) => (
                                             <FormItem className="space-y-3">
-                                                <Label className="text-black">Tracking</Label>
+                                                <div className="text-sm font-medium leading-none text-black">Tracking</div>
                                                 <FormControl>
                                                     <RadioGroup
                                                         onValueChange={field.onChange}
@@ -410,7 +415,7 @@ export default function CourseExportPage({
                                                     >
                                                         <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem id="tracking-completion" value="completion" className="mt-2" />
+                                                                <RadioGroupItem id="tracking-completion" value="completion" aria-label="Course completion" className="mt-2" />
                                                             </FormControl>
                                                             <Label htmlFor="tracking-completion" className="font-normal flex-1 flex items-start gap-2 text-black">
                                                                 <span className="mt-1.5">Track using course completion</span>
@@ -446,7 +451,7 @@ export default function CourseExportPage({
                                                         </FormItem>
                                                         <FormItem className="flex items-start space-x-3 space-y-0">
                                                             <FormControl>
-                                                                <RadioGroupItem id="tracking-quiz" value="quiz" disabled={!hasQuiz} className="mt-2" />
+                                                                <RadioGroupItem id="tracking-quiz" value="quiz" aria-label="Quiz result" disabled={!hasQuiz} className="mt-2" />
                                                             </FormControl>
                                                             <Label htmlFor="tracking-quiz" className={cn("font-normal flex-1 flex items-start gap-2 text-black", !hasQuiz && "text-muted-foreground")}>
                                                                 <span className="mt-1.5">Track using quiz result</span>
