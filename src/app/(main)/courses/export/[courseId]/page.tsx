@@ -136,6 +136,24 @@ export default function CourseExportPage({
         form.trigger(["completionScore", "passingScore"]);
     }, [tracking, form]);
 
+    useEffect(() => {
+        // Fix for WAVE accessibility checker: Add aria-labels to visually hidden native inputs created by Radix UI
+        const hideAria = () => {
+            const hiddenElements = document.querySelectorAll('input[aria-hidden="true"], select[aria-hidden="true"]');
+            hiddenElements.forEach((el) => {
+                if (!el.getAttribute("aria-label")) {
+                    el.setAttribute("aria-label", "Hidden system input");
+                }
+            });
+        };
+        // Run immediately and also set up an observer for dynamic Radix components
+        hideAria();
+        const observer = new MutationObserver(hideAria);
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        return () => observer.disconnect();
+    }, []);
+
     const onSubmit = async (data: FormValues) => {
         setIsExporting(true);
         try {
