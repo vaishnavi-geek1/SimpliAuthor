@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Info, Eye, EyeOff } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function SettingsPage() {
     const { toast } = useToast();
@@ -130,16 +131,16 @@ export default function SettingsPage() {
             </div>
 
             <Tabs defaultValue="ai" className="w-full">
-                <TabsList className="mb-6 h-10 w-auto bg-muted/50 p-1">
-                    {/* <TabsTrigger value="notifications" className="px-6 py-1.5 text-sm">
+                {/* <TabsList className="mb-6 h-10 w-auto bg-muted/50 p-1">
+                    <TabsTrigger value="notifications" className="px-6 py-1.5 text-sm">
                         Notification Settings
-                    </TabsTrigger> */}
+                    </TabsTrigger>
                     <TabsTrigger value="ai" className="px-6 py-1.5 text-sm">
                         AI Settings
                     </TabsTrigger>
-                </TabsList>
+                </TabsList> */}
 
-                <TabsContent value="notifications">
+                {/* <TabsContent value="notifications">
                     <div className="border rounded-xl p-6 md:p-8 bg-card text-card-foreground shadow-sm">
                         <div className="mb-6">
                             <h2 className="text-xl font-semibold tracking-tight">Notification Settings</h2>
@@ -184,20 +185,20 @@ export default function SettingsPage() {
                             </Button>
                         </div>
                     </div>
-                </TabsContent>
+                </TabsContent> */}
 
                 <TabsContent value="ai">
                     <div className="border rounded-xl p-6 md:p-8 bg-card text-card-foreground shadow-sm">
                         <div className="mb-8">
-                            <h2 className="text-lg font-semibold tracking-tight">AI Model Settings</h2>
+                            <h2 className="text-lg font-semibold tracking-tight">AI model settings</h2>
                             <p className="text-sm text-muted-foreground mt-1">
-                                Configure which AI model will be used for content generation.
+                                Choose which AI model will be used to generate course content and images.
                             </p>
                         </div>
 
                         <div className="space-y-6">
                             <div className="space-y-4 pt-2">
-                                <div className="text-sm font-semibold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2">AI Model Source</div>
+                                <div className="text-sm font-semibold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2">AI model source</div>
                                 <RadioGroup
                                     value={aiSource}
                                     onValueChange={(val) => {
@@ -208,11 +209,35 @@ export default function SettingsPage() {
                                 >
                                     <div className="flex items-center space-x-2">
                                         <RadioGroupItem value="usePlatformAIKey" id="platform" aria-label="Use Platform AI Model (Credits apply)" />
-                                        <Label htmlFor="platform" className="text-sm font-normal">Use Platform AI Model (Credits apply)</Label>
+                                        <div className="flex items-center gap-1.5">
+                                            <Label htmlFor="platform" className="text-sm font-normal">Use platform AI model (credits apply)</Label>
+                                            <TooltipProvider delayDuration={300}>
+                                                <Tooltip>
+                                                    <TooltipTrigger type="button" className="cursor-help">
+                                                        <Info className="h-4 w-4 text-muted-foreground" />
+                                                    </TooltipTrigger>
+                                                    <TooltipContent className="max-w-[300px]" side="top">
+                                                        <p>Use the AI models provided by the platform. Your AI credits will be used.</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </div>
                                     </div>
                                     <div className="flex items-center space-x-2">
                                         <RadioGroupItem value="useCustomKey" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
-                                        <Label htmlFor="own" className="text-sm font-normal">Use My Own OpenAI Model (External billing)</Label>
+                                        <div className="flex items-center gap-1.5">
+                                            <Label htmlFor="own" className="text-sm font-normal">Use my own OpenAI model (external billing)</Label>
+                                            <TooltipProvider delayDuration={300}>
+                                                <Tooltip>
+                                                    <TooltipTrigger type="button" className="cursor-help">
+                                                        <Info className="h-4 w-4 text-muted-foreground" />
+                                                    </TooltipTrigger>
+                                                    <TooltipContent className="max-w-[300px]" side="top">
+                                                        <p>Use your own OpenAI account by entering an API key. Charges will be billed directly to your OpenAI account.</p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </div>
                                     </div>
                                 </RadioGroup>
                             </div>
@@ -221,7 +246,7 @@ export default function SettingsPage() {
                                 <>
                                     <div className="grid md:grid-cols-2 gap-8">
                                         <div className="space-y-2">
-                                            <Label htmlFor="ai-provider" className="text-sm font-semibold">AI Tool <span className="text-destructive">*</span></Label>
+                                            <Label htmlFor="ai-provider" className="text-sm font-semibold">AI tool <span className="text-destructive">*</span></Label>
                                             <Select
                                                 value={selectedProvider}
                                                 onValueChange={(val) => {
@@ -245,11 +270,11 @@ export default function SettingsPage() {
                                         </div>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="api-key" className="text-sm font-semibold">API Key <span className="text-destructive">*</span></Label>
+                                            <Label htmlFor="api-key" className="text-sm font-semibold">API key <span className="text-destructive">*</span></Label>
                                             <div className="relative">
                                                 <Input
                                                     id="api-key"
-                                                    placeholder="sk-..."
+                                                    placeholder="Enter your OpenAI API key."
                                                     type={showApiKey ? "text" : "password"}
                                                     value={apiKey}
                                                     onChange={(e) => {
@@ -273,7 +298,7 @@ export default function SettingsPage() {
 
                                         <div className="space-y-2 pt-1">
                                             <Label htmlFor="text-model" className="text-sm font-semibold">
-                                                AI Course Generation & Text Enhancement <span className="text-destructive">*</span>
+                                                AI course generation & text enhancement <span className="text-destructive">*</span>
                                             </Label>
                                             <Select
                                                 value={selectedTextModel}
@@ -304,7 +329,7 @@ export default function SettingsPage() {
 
                                         <div className="space-y-2 pt-1">
                                             <Label htmlFor="image-model" className="text-sm font-semibold">
-                                                AI Image Generation <span className="text-destructive">*</span>
+                                                AI image generation <span className="text-destructive">*</span>
                                             </Label>
                                             <Select
                                                 value={selectedImageModel}
@@ -336,9 +361,9 @@ export default function SettingsPage() {
                                     <div className="pt-2">
                                         <Alert>
                                             <Info className="h-4 w-4" />
-                                            <AlertTitle>External Billing</AlertTitle>
+                                            <AlertTitle>External billing</AlertTitle>
                                             <AlertDescription>
-                                                When using your own OpenAI account, usage will be billed directly by OpenAI. Platform credits will not be consumed.
+                                                If you use your own OpenAI account, usage charges will be billed directly by OpenAI.
                                             </AlertDescription>
                                         </Alert>
                                     </div>
