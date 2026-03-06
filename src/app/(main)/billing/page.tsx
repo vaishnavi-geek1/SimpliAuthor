@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -47,6 +48,7 @@ import {
   updateBillingContact,
   type BillingContactResponse,
 } from "@/endpoints/billing";
+import { fetchOrgSubscription } from "@/endpoints/organization-subscription";
 import {
   DateRangePicker,
   type DateRangePickerValue,
@@ -91,6 +93,10 @@ export default function BillingPage() {
   const { toast } = useToast();
   const [savedContact, setSavedContact] = useState<BillingContact>(emptyContact);
   const [draftAlertEmails, setDraftAlertEmails] = useState<string[]>([]);
+  const [planName, setPlanName] = useState<string>("");
+  const [nextRenewalDate, setNextRenewalDate] = useState<string | null>(null);
+  const [isFreePlan, setIsFreePlan] = useState<boolean>(false);
+  const [canUpgrade, setCanUpgrade] = useState<boolean>(true);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [invoiceDateRange, setInvoiceDateRange] = useState<DateRangePickerValue | null>(null);
@@ -118,6 +124,28 @@ export default function BillingPage() {
       .catch((err) => {
         // eslint-disable-next-line no-console
         console.error("Failed to load billing contact", err);
+      });
+
+    fetchOrgSubscription()
+      .then((sub) => {
+        setPlanName(sub.planName);
+        setNextRenewalDate(sub.nextRenewalDate);
+        setIsFreePlan(sub.isFree);
+        setCanUpgrade(sub.canUpgrade);
+      })
+      .catch((err) => {
+        const status = (err as { status?: number } | undefined)?.status;
+        if (status === 403) {
+          toast({
+            title: "Access restricted",
+            description: "You are not authorized to view billing information.",
+            variant: "destructive",
+          });
+          router.replace("/");
+        } else {
+          // eslint-disable-next-line no-console
+          console.error("Failed to load subscription", err);
+        }
       });
   }, []);
 
@@ -235,14 +263,27 @@ export default function BillingPage() {
             </CardHeader>
             <CardContent className="pt-0 space-y-2">
               <div className="text-2xl font-semibold tracking-tight">
-                Bronze
+                {planName || "—"}
               </div>
               <p className="text-sm text-[#6B7280]">
-                Your plan renews next on July 15, 2024.
+                {isFreePlan
+                  ? "No renewal required."
+                  : nextRenewalDate
+                    ? `Your plan renews next on ${format(
+                        new Date(nextRenewalDate),
+                        "MMMM d, yyyy",
+                      )}.`
+                    : "Renewal date not available."}
               </p>
-              <Button variant="outline" className="mt-3">
-                Change Plan
-              </Button>
+              {canUpgrade && (
+                <Button
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => router.push("/subscriptions")}
+                >
+                  Change Plan
+                </Button>
+              )}
             </CardContent>
           </Card>
 
