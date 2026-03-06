@@ -65,17 +65,11 @@ export async function updateBillingContact(payload: BillingContactPayload) {
     .map((e) => e.trim())
     .filter(Boolean);
 
-  const [email1, email2, email3, email4, email5] = cleanedAlerts;
-
-  const body = {
+  const body: BillingContactPayload = {
     fullName: payload.fullName.trim(),
     email: payload.email.trim(),
     phone: payload.phone?.trim() || "",
-    email1: email1 ?? null,
-    email2: email2 ?? null,
-    email3: email3 ?? null,
-    email4: email4 ?? null,
-    email5: email5 ?? null,
+    alertEmails: cleanedAlerts.slice(0, 5),
   };
 
   const res = await apiPut<BillingContactResponse>(BILLING_CONTACT_PATH, body);
