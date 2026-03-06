@@ -149,6 +149,23 @@ export default function BillingPage() {
       });
   }, []);
 
+  const displayPlanName = (() => {
+    const trimmed = planName?.trim() ?? "";
+    if (!trimmed) return "FREEMIUM";
+
+    // Show all plan names in a consistent Title Case style.
+    // Examples:
+    // - "INDIVIDUAL" -> "Individual"
+    // - "FREEMIUM"   -> "Freemium"
+    // - "ENTERPRISE PLUS" -> "Enterprise Plus"
+    return trimmed
+      .toLowerCase()
+      .split(" ")
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  })();
+
   const openEditPanel = () => {
     billingForm.reset({
       fullName: savedContact.name,
@@ -253,32 +270,37 @@ export default function BillingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="pb-4 space-y-1.5">
+              <CardTitle
+                className="text-base font-semibold"
+                style={{ marginBottom: 0 }}
+              >
                 Current Plan
               </CardTitle>
               <CardDescription className="text-[#6B7280]">
                 Your organization&apos;s active subscription.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-0 space-y-2">
-              <div className="text-2xl font-semibold tracking-tight">
-                {planName || "—"}
+            <CardContent className="pt-0 space-y-3">
+              <div className="space-y-0.5">
+                <div className="text-2xl font-semibold tracking-tight">
+                  {displayPlanName}
+                </div>
+                <p className="text-sm text-[#6B7280]">
+                  {isFreePlan
+                    ? "No renewal required."
+                    : nextRenewalDate
+                      ? `Your plan renews next on ${format(
+                          new Date(nextRenewalDate),
+                          "MMMM d, yyyy",
+                        )}.`
+                      : "Renewal date not available."}
+                </p>
               </div>
-              <p className="text-sm text-[#6B7280]">
-                {isFreePlan
-                  ? "No renewal required."
-                  : nextRenewalDate
-                    ? `Your plan renews next on ${format(
-                        new Date(nextRenewalDate),
-                        "MMMM d, yyyy",
-                      )}.`
-                    : "Renewal date not available."}
-              </p>
               {canUpgrade && (
                 <Button
                   variant="outline"
-                  className="mt-3"
+                  className="mt-5"
                   onClick={() => router.push("/subscriptions")}
                 >
                   Change Plan
@@ -288,24 +310,26 @@ export default function BillingPage() {
           </Card>
 
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="pb-4 space-y-1.5">
+              <CardTitle
+                className="text-base font-semibold"
+                style={{ marginBottom: 0 }}
+              >
                 Billing Information
               </CardTitle>
               <CardDescription className="text-[#6B7280]">
                 The contact for your invoices.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-0 space-y-1">
-              <p className="text-sm font-medium text-foreground">{savedContact.name}</p>
-              <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
-              {savedContact.phone && (
-                <p className="text-sm text-muted-foreground">{savedContact.phone}</p>
-              )}
+            <CardContent className="pt-0 space-y-3">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-foreground">{savedContact.name}</p>
+                <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
+              </div>
               <Button
                 variant="outline"
                 size="sm"
-                className="mt-8"
+                className="mt-5"
                 onClick={openEditPanel}
               >
                 Update Information
@@ -314,15 +338,18 @@ export default function BillingPage() {
           </Card>
 
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">
+            <CardHeader className="pb-4 space-y-1.5">
+              <CardTitle
+                className="text-base font-semibold"
+                style={{ marginBottom: 0 }}
+              >
                 Payment Method
               </CardTitle>
               <CardDescription className="text-[#6B7280]">
                 The card used for payments.
               </CardDescription>
             </CardHeader>
-            <CardContent className="pt-0 space-y-2">
+            <CardContent className="pt-0 space-y-3">
               <div className="flex items-center gap-3 text-sm">
                 <div className="flex h-9 w-9 items-center justify-center rounded-md border bg-muted">
                   <CreditCard className="h-4 w-4" />
@@ -334,7 +361,7 @@ export default function BillingPage() {
                   </p>
                 </div>
               </div>
-              <Button variant="outline" size="sm" className="mt-3">
+              <Button variant="outline" size="sm" className="mt-5">
                 Update Payment
               </Button>
             </CardContent>
