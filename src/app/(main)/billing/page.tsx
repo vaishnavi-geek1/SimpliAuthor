@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,11 +29,24 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Eye, Download, Trash2, Plus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { mockInvoices } from "./billing-data";
+import {
+  fetchBillingContact,
+  updateBillingContact,
+  type BillingContactResponse,
+} from "@/endpoints/billing";
 import {
   DateRangePicker,
   type DateRangePickerValue,
@@ -43,45 +59,156 @@ type BillingContact = {
   alertEmails: string[];
 };
 
-const initialContact: BillingContact = {
-  name: "Charlie",
-  email: "charlie@solutions.com",
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
+const billingContactSchema = z.object({
+  fullName: z.string().min(1, "Full name is required"),
+  email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
+  phone: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || /^\d{10}$/.test(val),
+      "Phone number must be exactly 10 digits"
+    ),
+});
+
+type BillingFormValues = z.infer<typeof billingContactSchema>;
+
+const emptyContact: BillingContact = {
+  name: "",
+  email: "",
   phone: "",
-  alertEmails: ["name@example.com"],
+  alertEmails: [],
 };
 
 export default function BillingPage() {
   const router = useRouter();
-  const [contact, setContact] = useState<BillingContact>(initialContact);
+  const { toast } = useToast();
+  const [savedContact, setSavedContact] = useState<BillingContact>(emptyContact);
+  const [draftAlertEmails, setDraftAlertEmails] = useState<string[]>([]);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [invoiceDateRange, setInvoiceDateRange] = useState<DateRangePickerValue | null>(null);
 
+  const billingForm = useForm<BillingFormValues>({
+    resolver: zodResolver(billingContactSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+    },
+  });
+
+  useEffect(() => {
+    fetchBillingContact()
+      .then((data) => {
+        const loaded = {
+          name: data.fullName,
+          email: data.email,
+          phone: data.phone ?? "",
+          alertEmails: data.alertEmails ?? [],
+        };
+        setSavedContact(loaded);
+      })
+      .catch((err) => {
+        // eslint-disable-next-line no-console
+        console.error("Failed to load billing contact", err);
+      });
+  }, []);
+
+  const openEditPanel = () => {
+    billingForm.reset({
+      fullName: savedContact.name,
+      email: savedContact.email,
+      phone: savedContact.phone ?? "",
+    });
+    setDraftAlertEmails([...savedContact.alertEmails]);
+    setIsEditOpen(true);
+  };
+
   const handleAlertEmailChange = (index: number, value: string) => {
-    setContact((prev) => {
-      const next = [...prev.alertEmails];
+    setDraftAlertEmails((prev) => {
+      const next = [...prev];
       next[index] = value;
-      return { ...prev, alertEmails: next };
+      return next;
     });
   };
 
   const handleAddAlertEmail = () => {
-    setContact((prev) =>
-      prev.alertEmails.length >= 5
-        ? prev
-        : { ...prev, alertEmails: [...prev.alertEmails, ""] }
-    );
+    setDraftAlertEmails((prev) => {
+      if (prev.length >= 5) {
+        toast({
+          title: "Validation error",
+          description: "You can add up to 5 billing alert emails.",
+          variant: "destructive",
+        });
+        return prev;
+      }
+      return [...prev, ""];
+    });
   };
 
   const handleRemoveAlertEmail = (index: number) => {
-    setContact((prev) => ({
-      ...prev,
-      alertEmails: prev.alertEmails.filter((_, i) => i !== index),
-    }));
+    setDraftAlertEmails((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSaveBilling = () => {
-    // In a real app, persist changes via API here.
-    setIsEditOpen(false);
+  const onSubmitBilling = async (data: BillingFormValues) => {
+    const alertEmails = draftAlertEmails.map((e) => e.trim()).filter(Boolean);
+    const email = data.email.trim();
+
+    const allEmails = [email, ...alertEmails];
+    const duplicates = allEmails.filter((e, i) => allEmails.indexOf(e) !== i);
+    if (duplicates.length > 0) {
+      toast({
+        title: "Validation error",
+        description: "Duplicate emails are not allowed. Primary and alert emails must be unique.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const invalidAlertIndex = alertEmails.findIndex((e) => !isValidEmail(e));
+    if (invalidAlertIndex !== -1) {
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const res = await updateBillingContact({
+        fullName: data.fullName.trim(),
+        email,
+        phone: data.phone?.trim() ?? "",
+        alertEmails,
+      });
+      const responseData = (res as BillingContactResponse)?.data;
+      if (responseData) {
+        setSavedContact({
+          name: responseData.fullName ?? data.fullName,
+          email: responseData.email ?? email,
+          phone: responseData.phone ?? data.phone ?? "",
+          alertEmails: Array.isArray(responseData.alertEmails) ? responseData.alertEmails : alertEmails,
+        });
+      }
+      toast({
+        title: "Success",
+        description: "Billing contact details have been updated.",
+      });
+      setIsEditOpen(false);
+    } catch (err: unknown) {
+      const message = err && typeof err === "object" && "message" in err ? String((err as { message: string }).message) : "Failed to update billing contact. Please try again.";
+      toast({
+        title: "Error",
+        description: message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -129,16 +256,16 @@ export default function BillingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0 space-y-1">
-              <p className="text-sm font-medium text-foreground">{contact.name}</p>
-              <p className="text-sm text-[#6B7280]">{contact.email}</p>
-              {contact.phone && (
-                <p className="text-sm text-muted-foreground">{contact.phone}</p>
+              <p className="text-sm font-medium text-foreground">{savedContact.name}</p>
+              <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
+              {savedContact.phone && (
+                <p className="text-sm text-muted-foreground">{savedContact.phone}</p>
               )}
               <Button
                 variant="outline"
                 size="sm"
-                className="mt-3"
-                onClick={() => setIsEditOpen(true)}
+                className="mt-8"
+                onClick={openEditPanel}
               >
                 Update Information
               </Button>
@@ -260,105 +387,158 @@ export default function BillingPage() {
             </SheetDescription>
           </SheetHeader>
 
-          <div className="space-y-6 pr-1">
-            <section>
-              <h3 className="text-sm font-semibold text-foreground mb-3">
-                Billing Contact
-              </h3>
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <Label htmlFor="billing-name">Full Name</Label>
-                  <Input
-                    id="billing-name"
-                    value={contact.name}
-                    onChange={(e) =>
-                      setContact((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="billing-email">Email</Label>
-                  <Input
-                    id="billing-email"
-                    type="email"
-                    value={contact.email}
-                    onChange={(e) =>
-                      setContact((prev) => ({ ...prev, email: e.target.value }))
-                    }
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="billing-phone">Phone</Label>
-                  <Input
-                    id="billing-phone"
-                    value={contact.phone ?? ""}
-                    onChange={(e) =>
-                      setContact((prev) => ({ ...prev, phone: e.target.value }))
-                    }
-                  />
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <h3 className="text-sm font-semibold text-foreground mb-1">
-                Billing Alert Emails
-              </h3>
-              <p className="text-xs text-[#6B7280] mb-3">
-                Add up to 5 email addresses to receive payment notifications.
-              </p>
-              <div className="space-y-3">
-                {contact.alertEmails.map((email, index) => (
-                  <div key={index} className="flex items-center gap-2">
-                    <Input
-                      type="email"
-                      aria-label="Billing alert email"
-                      value={email}
-                      onChange={(e) =>
-                        handleAlertEmailChange(index, e.target.value)
-                      }
-                      placeholder="name@example.com"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => handleRemoveAlertEmail(index)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Remove email</span>
-                    </Button>
-                  </div>
-                ))}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="mt-3 flex items-center gap-2"
-                onClick={handleAddAlertEmail}
-                disabled={contact.alertEmails.length >= 5}
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-muted-foreground/40 text-muted-foreground">
-                  <Plus className="h-3 w-3" strokeWidth={2.5} />
-                </span>
-                <span>Add Email</span>
-              </Button>
-            </section>
-          </div>
-
-          <SheetFooter className="mt-8 sm:space-x-3 mb-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setIsEditOpen(false)}
+          <Form {...billingForm}>
+            <form
+              onSubmit={billingForm.handleSubmit(onSubmitBilling)}
+              noValidate
+              className="space-y-6 pr-1"
             >
-              Cancel
-            </Button>
-            <Button type="button" onClick={handleSaveBilling}>
-              Save Changes
-            </Button>
-          </SheetFooter>
+              <section>
+                <h3 className="text-sm font-semibold text-foreground mb-3">
+                  Billing Contact
+                </h3>
+                <div className="space-y-4">
+                  <FormField
+                    control={billingForm.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          Full Name{" "}
+                          <span className="text-red-700 font-semibold" aria-hidden="true">
+                            *
+                          </span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input id="billing-name" placeholder="John Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={billingForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          Email{" "}
+                          <span className="text-red-700 font-semibold" aria-hidden="true">
+                            *
+                          </span>
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            id="billing-email"
+                            type="text"
+                            inputMode="email"
+                            autoComplete="email"
+                            placeholder="name@example.com"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={billingForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input
+                            id="billing-phone"
+                            placeholder="Enter 10 digit phone number"
+                            inputMode="numeric"
+                            maxLength={10}
+                            {...field}
+                            onChange={(e) => {
+                              const onlyDigits = e.target.value.replace(/\D/g, "");
+                              field.onChange(onlyDigits);
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold text-foreground mb-1">
+                  Billing Alert Emails
+                </h3>
+                <p className="text-xs text-[#6B7280] mb-3">
+                  Add up to 5 email addresses to receive payment notifications.
+                </p>
+                <div className="space-y-3">
+                  {draftAlertEmails.map((email, index) => {
+                    const trimmed = email.trim();
+                    const isInvalid = trimmed.length > 0 && !isValidEmail(trimmed);
+                    return (
+                      <div key={index} className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <Input
+                            type="text"
+                            inputMode="email"
+                            autoComplete="email"
+                            aria-label="Billing alert email"
+                            value={email}
+                            onChange={(e) =>
+                              handleAlertEmailChange(index, e.target.value)
+                            }
+                            placeholder="name@example.com"
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive"
+                            onClick={() => handleRemoveAlertEmail(index)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Remove email</span>
+                          </Button>
+                        </div>
+                        {isInvalid && (
+                          <p className="text-xs text-destructive">
+                            Please enter a valid email address.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 flex items-center gap-2"
+                  onClick={handleAddAlertEmail}
+                >
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full border border-muted-foreground/40 text-muted-foreground">
+                    <Plus className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
+                  <span>Add Email</span>
+                </Button>
+              </section>
+
+              <SheetFooter className="mt-8 sm:space-x-3 mb-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving ? "Saving…" : "Save Changes"}
+                </Button>
+              </SheetFooter>
+            </form>
+          </Form>
         </SheetContent>
       </Sheet>
     </>

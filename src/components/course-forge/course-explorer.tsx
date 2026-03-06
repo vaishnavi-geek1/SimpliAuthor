@@ -516,7 +516,6 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {/* Billing menu item temporarily hidden at user request
       {isPresent("billing") && (
         <Link href="/billing" title="Billing">
           <Button
@@ -531,7 +530,7 @@ export function CourseExplorer() {
             {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
           </Button>
         </Link>
-      )} */}
+      )}
       {/* Branding menu item removed at user request */}
     </>
   );
