@@ -1,20 +1,60 @@
-"use client";
+ "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Download, Printer } from "lucide-react";
-import { getInvoiceById } from "../../billing-data";
+import { useToast } from "@/hooks/use-toast";
+import {
+  fetchOrgInvoiceById,
+  downloadInvoice,
+  type NormalizedInvoice,
+} from "@/store/feature/api/billing";
 
 export default function InvoicePreviewPage() {
   const router = useRouter();
   const params = useParams();
+  const { toast } = useToast();
   const invoiceId = Array.isArray(params.invoiceId)
     ? params.invoiceId[0]
     : params.invoiceId;
 
-  const invoice = typeof invoiceId === "string" ? getInvoiceById(invoiceId) : undefined;
+  const [invoice, setInvoice] = useState<NormalizedInvoice | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
+
+  useEffect(() => {
+    const loadInvoice = async () => {
+      if (typeof invoiceId !== "string") return;
+      setIsLoading(true);
+      try {
+        const data = await fetchOrgInvoiceById(invoiceId);
+        setInvoice(data);
+      } catch (error) {
+        console.error("Failed to load invoice", error);
+        let description = "Failed to load invoice details.";
+        if (error instanceof Error && error.message) {
+          try {
+            const parsed = JSON.parse(error.message);
+            description = parsed?.message ?? error.message;
+          } catch {
+            description = error.message;
+          }
+        }
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description,
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadInvoice();
+  }, [invoiceId, toast]);
 
   const handlePrint = () => {
     if (typeof window !== "undefined") {
@@ -22,10 +62,33 @@ export default function InvoicePreviewPage() {
     }
   };
 
-  const handleDownload = () => {
-    // Placeholder: integrate real PDF download when backend is available
-    if (typeof window !== "undefined") {
-      window.print();
+  const handleDownload = async () => {
+    if (typeof invoiceId !== "string") return;
+    try {
+      setIsDownloading(true);
+      await downloadInvoice(invoiceId);
+      toast({
+        title: "Success",
+        description: "Invoice downloaded successfully.",
+      });
+    } catch (error) {
+      console.error("Failed to download invoice", error);
+      let description = "Failed to download invoice. Please try again.";
+      if (error instanceof Error && error.message) {
+        try {
+          const parsed = JSON.parse(error.message);
+          description = parsed?.message ?? error.message;
+        } catch {
+          description = error.message;
+        }
+      }
+      toast({
+        variant: "destructive",
+        title: "Download Failed",
+        description,
+      });
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -52,9 +115,10 @@ export default function InvoicePreviewPage() {
           <Button
             onClick={handleDownload}
             className="flex items-center gap-2"
+            disabled={isDownloading}
           >
             <Download className="h-4 w-4" />
-            Download PDF
+            {isDownloading ? "Downloading..." : "Download PDF"}
           </Button>
         </div>
       </div>
@@ -73,7 +137,7 @@ export default function InvoicePreviewPage() {
                 Invoice
               </p>
               <p className="text-sm font-semibold text-[#6B7280]">
-                #{invoice?.number ?? "INV-001"}
+                #{invoice?.number ?? (typeof invoiceId === "string" ? invoiceId : "INV-001")}
               </p>
             </div>
           </div>
