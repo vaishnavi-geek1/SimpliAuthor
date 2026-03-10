@@ -583,7 +583,11 @@ export default function BillingPage() {
                           </span>
                         </FormLabel>
                         <FormControl>
-                          <Input id="billing-name" placeholder="John Doe" {...field} />
+                          <Input
+                            id="billing-name"
+                            placeholder="Enter full name"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -606,7 +610,7 @@ export default function BillingPage() {
                             type="text"
                             inputMode="email"
                             autoComplete="email"
-                            placeholder="name@example.com"
+                            placeholder="Enter email address"
                             {...field}
                           />
                         </FormControl>
@@ -663,7 +667,7 @@ export default function BillingPage() {
                             onChange={(e) =>
                               handleAlertEmailChange(index, e.target.value)
                             }
-                            placeholder="name@example.com"
+                            placeholder="Enter email address"
                           />
                           <Button
                             variant="ghost"
