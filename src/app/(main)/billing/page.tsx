@@ -109,6 +109,9 @@ export default function BillingPage() {
     },
   });
 
+  const primaryEmailValue =
+    billingForm.watch("email")?.trim().toLowerCase() ?? "";
+
   useEffect(() => {
     fetchBillingContact()
       .then((data) => {
@@ -204,9 +207,11 @@ export default function BillingPage() {
     const alertEmails = draftAlertEmails.map((e) => e.trim()).filter(Boolean);
     const email = data.email.trim();
 
-    const allEmails = [email, ...alertEmails];
-    const duplicates = allEmails.filter((e, i) => allEmails.indexOf(e) !== i);
-    if (duplicates.length > 0) {
+    const normalizedAll = [email, ...alertEmails].map((e) => e.toLowerCase());
+    const hasDuplicates = normalizedAll.some(
+      (e, i) => normalizedAll.indexOf(e) !== i,
+    );
+    if (hasDuplicates) {
       toast({
         title: "Validation error",
         description: "Duplicate emails are not allowed. Primary and alert emails must be unique.",
@@ -654,7 +659,21 @@ export default function BillingPage() {
                 <div className="space-y-3">
                   {draftAlertEmails.map((email, index) => {
                     const trimmed = email.trim();
-                    const isInvalid = trimmed.length > 0 && !isValidEmail(trimmed);
+                    const lower = trimmed.toLowerCase();
+
+                    const otherAlertsLower = draftAlertEmails
+                      .map((e, i) => (i === index ? null : e.trim().toLowerCase()))
+                      .filter((e): e is string => !!e);
+
+                    const isFormatInvalid =
+                      trimmed.length > 0 && !isValidEmail(trimmed);
+                    const isDuplicate =
+                      lower.length > 0 &&
+                      (lower === primaryEmailValue ||
+                        otherAlertsLower.includes(lower));
+
+                    const showError = isFormatInvalid || isDuplicate;
+
                     return (
                       <div key={index} className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -679,9 +698,11 @@ export default function BillingPage() {
                             <span className="sr-only">Remove email</span>
                           </Button>
                         </div>
-                        {isInvalid && (
+                        {showError && (
                           <p className="text-xs text-destructive">
-                            Please enter a valid email address.
+                            {isFormatInvalid
+                              ? "Please enter a valid email address."
+                              : "Duplicate email. This address is already added."}
                           </p>
                         )}
                       </div>
