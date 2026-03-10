@@ -329,3 +329,56 @@ export async function downloadInvoice(invoiceId: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Opens the invoice PDF in a new window and triggers the print dialog
+ * so the user can print the actual PDF (not the HTML page).
+ */
+export async function openInvoicePdfForPrint(invoiceId: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/organization-admin/invoices/download/${encodeURIComponent(
+      invoiceId,
+    )}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to load PDF (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const printWindow = window.open(url, "_blank", "noopener,noreferrer");
+
+  if (!printWindow) {
+    URL.revokeObjectURL(url);
+    throw new Error("Pop-up blocked. Please allow pop-ups to print the invoice.");
+  }
+
+  printWindow.onload = () => {
+    try {
+      printWindow.print();
+    } finally {
+      // Revoke after a delay so the opened window can render the PDF
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
+
+  // Fallback: trigger print after PDF has had time to load
+  setTimeout(() => {
+    try {
+      if (!printWindow.closed) {
+        printWindow.print();
+      }
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }, 800);
+}
+

@@ -422,14 +422,27 @@ export default function BillingPage() {
                 Review and download your past invoices.
               </CardDescription>
             </div>
-            <DateRangePicker
-              value={invoiceDateRange}
-              onChange={(range) => setInvoiceDateRange(range)}
-              placeholder="Pick a date"
-              numberOfMonths={1}
-              showApplyButton
-              className="w-full sm:w-auto h-10 sm:min-w-[260px] sm:w-[260px] md:min-w-[280px] md:w-[280px] justify-start gap-2 px-3 text-[#6B7280]"
-            />
+            <div className="flex justify-end gap-2 w-full sm:w-auto">
+              <DateRangePicker
+                value={invoiceDateRange}
+                onChange={(range) => setInvoiceDateRange(range)}
+                placeholder="All Records"
+                numberOfMonths={2}
+                showApplyButton
+                className="h-10 min-w-[240px] w-[240px] justify-start gap-2 px-3"
+              />
+              {(invoiceDateRange?.from || invoiceDateRange?.to) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="font-semibold"
+                  onClick={() => setInvoiceDateRange(null)}
+                >
+                  Show All
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="max-h-[50vh] sm:max-h-none overflow-y-auto pr-1">
