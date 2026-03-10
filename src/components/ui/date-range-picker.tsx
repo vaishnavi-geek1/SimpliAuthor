@@ -27,6 +27,8 @@ interface DateRangePickerProps {
   align?: "start" | "center" | "end";
   numberOfMonths?: number;
   showApplyButton?: boolean;
+  /** When true, shows a "Show all" button to clear the date range */
+  showClearOption?: boolean;
 }
 
 export function DateRangePicker({
@@ -37,6 +39,7 @@ export function DateRangePicker({
   align = "start",
   numberOfMonths = 2,
   showApplyButton = true,
+  showClearOption = false,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false);
   const [tempRange, setTempRange] = React.useState<DateRange | undefined>(
@@ -63,6 +66,12 @@ export function DateRangePicker({
         to: tempRange.to,
       });
     }
+    setOpen(false);
+  };
+
+  const handleShowAll = () => {
+    onChange(null);
+    setTempRange(undefined);
     setOpen(false);
   };
 
@@ -96,11 +105,23 @@ export function DateRangePicker({
           onSelect={handleSelect}
           numberOfMonths={numberOfMonths}
         />
-        {showApplyButton && (
-          <div className="border-t p-2">
-            <Button size="sm" className="w-full" onClick={handleApply}>
-              Apply
-            </Button>
+        {(showApplyButton || showClearOption) && (
+          <div className="border-t p-2 flex flex-col gap-1.5">
+            {showApplyButton && (
+              <Button size="sm" className="w-full" onClick={handleApply}>
+                Apply
+              </Button>
+            )}
+            {showClearOption && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="w-full text-muted-foreground"
+                onClick={handleShowAll}
+              >
+                Show all
+              </Button>
+            )}
           </div>
         )}
       </PopoverContent>

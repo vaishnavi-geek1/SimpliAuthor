@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   fetchOrgInvoiceById,
   downloadInvoice,
+  openInvoicePdfForPrint,
   type NormalizedInvoice,
 } from "@/store/feature/api/billing";
 
@@ -24,6 +25,7 @@ export default function InvoicePreviewPage() {
   const [invoice, setInvoice] = useState<NormalizedInvoice | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
+  const [isPrinting, setIsPrinting] = useState<boolean>(false);
 
   useEffect(() => {
     const loadInvoice = async () => {
@@ -56,9 +58,24 @@ export default function InvoicePreviewPage() {
     loadInvoice();
   }, [invoiceId, toast]);
 
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print();
+  const handlePrint = async () => {
+    if (typeof invoiceId !== "string") return;
+    try {
+      setIsPrinting(true);
+      await openInvoicePdfForPrint(invoiceId);
+    } catch (error) {
+      console.error("Failed to open PDF for print", error);
+      let description = "Failed to open invoice for printing.";
+      if (error instanceof Error && error.message) {
+        description = error.message;
+      }
+      toast({
+        variant: "destructive",
+        title: "Print failed",
+        description,
+      });
+    } finally {
+      setIsPrinting(false);
     }
   };
 
@@ -108,9 +125,10 @@ export default function InvoicePreviewPage() {
             variant="outline"
             onClick={handlePrint}
             className="flex items-center gap-2"
+            disabled={isPrinting}
           >
             <Printer className="h-4 w-4" />
-            Print
+            {isPrinting ? "Opening…" : "Print"}
           </Button>
           <Button
             onClick={handleDownload}
