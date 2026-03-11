@@ -41,30 +41,35 @@ export async function middleware(req: NextRequest) {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/validate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      if (!response.ok) {
+      if (response.status !== 200) {
         const loginUrl = new URL("/login", req.url);
         // loginUrl.searchParams.set("redirectTo", pathname);
         return NextResponse.redirect(loginUrl);
       }
-  
+
       // ✅ Valid token — get user data from response and update cookies
       const apiResponse = await response.json();
+
+      if (apiResponse?.status !== undefined && apiResponse.status !== 200) {
+        const loginUrl = new URL("/login", req.url);
+        return NextResponse.redirect(loginUrl);
+      }
       const res = NextResponse.next();
-      
+
       // Update user data cookies from API response if available
       if (apiResponse?.data) {
         const { valid, workspaceType, userEmail, userRole, userId, workspaceId } = apiResponse.data;
-        
+
         // Only proceed if token is valid
         if (!valid) {
           const loginUrl = new URL("/login", req.url);
           // loginUrl.searchParams.set("redirectTo", pathname);
           return NextResponse.redirect(loginUrl);
         }
-        
+
         // Update workspace data
         res.cookies.set("role", userRole, {
           path: "/",
@@ -90,11 +95,11 @@ export async function middleware(req: NextRequest) {
           maxAge: 60 * 60 * 24 * 7,
           sameSite: "lax",
         });
-        
+
         // Update user data (preserve existing firstName/lastName, update other fields)
         const existingUserDataCookie = req.cookies.get("userData")?.value;
         let existingUserData = null;
-        
+
         if (existingUserDataCookie) {
           try {
             existingUserData = JSON.parse(decodeURIComponent(existingUserDataCookie));
@@ -102,7 +107,7 @@ export async function middleware(req: NextRequest) {
             console.error("Failed to parse existing userData cookie", e);
           }
         }
-        
+
         const userData = {
           id: userId,
           tenantId: workspaceId,
@@ -120,7 +125,7 @@ export async function middleware(req: NextRequest) {
           sameSite: "lax",
         });
       }
-      
+
       return res;
     } catch (err) {
       console.error("Error validating token:", err);
@@ -129,10 +134,10 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
   }
-  
 
-   // ✅ Redirect logged-in users away from login/register/verification
-   if (token && ["/login", "/register", "/verification"].includes(pathname)) {
+
+  // ✅ Redirect logged-in users away from login/register/verification
+  if (token && ["/login", "/register", "/verification"].includes(pathname)) {
     return handleRoleRedirect(req, pathname, role, workspaceType);
   }
   // ✅ If visiting "/", redirect to dashboard
