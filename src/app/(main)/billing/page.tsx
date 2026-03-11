@@ -225,12 +225,32 @@ export default function BillingPage() {
       return;
     }
 
+    const trimmedFullName = data.fullName.trim();
+    const trimmedPhone = data.phone?.trim() ?? "";
+
+    const alertsChanged =
+      alertEmails.length !== savedContact.alertEmails.length ||
+      alertEmails.some(
+        (e, index) => e !== (savedContact.alertEmails[index] ?? ""),
+      );
+
+    const contactChanged =
+      trimmedFullName !== (savedContact.fullName ?? "") ||
+      email !== (savedContact.email ?? "") ||
+      trimmedPhone !== (savedContact.phone ?? "");
+
+    // If nothing actually changed, just close without calling the API.
+    if (!alertsChanged && !contactChanged) {
+      setIsEditOpen(false);
+      return;
+    }
+
     setIsSaving(true);
     try {
       const res = await updateBillingContact({
-        fullName: data.fullName.trim(),
+        fullName: trimmedFullName,
         email,
-        phone: data.phone?.trim() ?? "",
+        phone: trimmedPhone,
         alertEmails,
       });
       const responseData = (res as BillingContactResponse)?.data;
@@ -617,6 +637,11 @@ export default function BillingPage() {
                             autoComplete="email"
                             placeholder="Enter email address"
                             {...field}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                              }
+                            }}
                           />
                         </FormControl>
                         <FormMessage />
@@ -687,8 +712,14 @@ export default function BillingPage() {
                               handleAlertEmailChange(index, e.target.value)
                             }
                             placeholder="Enter email address"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                              }
+                            }}
                           />
                           <Button
+                            type="button"
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-destructive"
