@@ -183,6 +183,7 @@ export interface NormalizedInvoice {
   date: string;
   amount: string;
   status: string;
+  billingDetails?: string | null;
 }
 
 export interface FetchInvoicesParams {
@@ -244,12 +245,23 @@ export async function fetchOrgInvoices(
 
     const status = (inv.status ?? "PAID").toString().toLowerCase();
 
+    const billingDetailsRaw = (inv as any)?.billingDetails;
+    const billingDetailsValue =
+      typeof billingDetailsRaw === "string"
+        ? billingDetailsRaw
+        : billingDetailsRaw && typeof billingDetailsRaw === "object"
+        ? String(
+            (billingDetailsRaw as { email?: unknown }).email ?? "",
+          ) || null
+        : null;
+
     return {
       id,
       number,
       date,
       amount,
       status,
+      billingDetails: billingDetailsValue,
     };
   });
 
@@ -262,6 +274,8 @@ export async function fetchOrgInvoiceById(
   const res = await apiGet<OrgInvoiceRaw | { data?: OrgInvoiceRaw }>(
     `/organization-admin/invoices/${encodeURIComponent(invoiceId)}`,
   );
+  // eslint-disable-next-line no-console
+  console.log("Invoice preview full API response:", res);
   const raw: OrgInvoiceRaw =
     (res as any)?.data && typeof (res as any).data === "object"
       ? ((res as any).data as OrgInvoiceRaw)
@@ -280,12 +294,23 @@ export async function fetchOrgInvoiceById(
       : String(rawAmount);
   const status = (raw.status ?? "PAID").toString().toLowerCase();
 
+  const billingDetailsRaw = (raw as any)?.billingDetails;
+  const billingDetails =
+    typeof billingDetailsRaw === "string"
+      ? billingDetailsRaw
+      : billingDetailsRaw && typeof billingDetailsRaw === "object"
+      ? String(
+          (billingDetailsRaw as { email?: unknown }).email ?? "",
+        ) || null
+      : null;
+
   return {
     id: raw.id ?? invoiceId,
     number,
     date,
     amount,
     status,
+    billingDetails,
   };
 }
 

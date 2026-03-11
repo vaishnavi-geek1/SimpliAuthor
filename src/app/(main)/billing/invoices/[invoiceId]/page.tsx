@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Download, Printer } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useUser, useUserRole } from "@/hooks/use-cookie";
 import {
   fetchOrgInvoiceById,
   downloadInvoice,
@@ -18,6 +19,8 @@ export default function InvoicePreviewPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
+  const [user] = useUser();
+  const [userRole] = useUserRole();
   const invoiceId = Array.isArray(params.invoiceId)
     ? params.invoiceId[0]
     : params.invoiceId;
@@ -26,6 +29,18 @@ export default function InvoicePreviewPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
+
+  const organizationLogin: string =
+    (user as any)?.tenantId ||
+    (user as any)?.organizationName ||
+    "";
+
+  const userRoleLabel: string = userRole || "";
+
+  const billingDetailsLine: string =
+    (invoice?.billingDetails ?? null) ||
+    (user as any)?.email ||
+    "";
 
   useEffect(() => {
     const loadInvoice = async () => {
@@ -165,11 +180,21 @@ export default function InvoicePreviewPage() {
               <p className="text-base font-semibold text-foreground uppercase">
                 Bill To
               </p>
-              <p className="text-sm font-medium text-foreground">
-                Default Organization
-              </p>
-              <p className="text-sm text-muted-foreground">Admin User</p>
-              <p className="text-sm text-muted-foreground">admin@default.com</p>
+              {organizationLogin && (
+                <p className="text-sm font-medium text-foreground">
+                  {organizationLogin}
+                </p>
+              )}
+              {userRoleLabel && (
+                <p className="text-sm text-muted-foreground">
+                  {userRoleLabel}
+                </p>
+              )}
+              {billingDetailsLine && (
+                <p className="text-sm text-muted-foreground">
+                  {billingDetailsLine}
+                </p>
+              )}
             </div>
             <div className="space-y-1 md:text-right">
               <div className="flex md:justify-end gap-8 text-sm">
@@ -182,8 +207,8 @@ export default function InvoicePreviewPage() {
                   </p>
                 </div>
                 <div className="space-y-1 text-foreground">
-                  <p>{invoice?.date ?? "June 15, 2024"}</p>
-                  <p>June 30, 2024</p>
+                  <p>{invoice?.date ?? ""}</p>
+                  <p>{/* Due date intentionally left blank when not provided */}</p>
                 </div>
               </div>
             </div>
