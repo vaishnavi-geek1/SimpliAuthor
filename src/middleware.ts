@@ -44,6 +44,7 @@ export async function middleware(req: NextRequest) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
+
       if (response.status !== 200) {
         const loginUrl = new URL("/login", req.url);
         // loginUrl.searchParams.set("redirectTo", pathname);
@@ -53,7 +54,7 @@ export async function middleware(req: NextRequest) {
       // ✅ Valid token — get user data from response and update cookies
       const apiResponse = await response.json();
 
-      if (apiResponse?.status !== undefined && apiResponse.status !== 200) {
+      if (apiResponse.status !== 200) {
         const loginUrl = new URL("/login", req.url);
         return NextResponse.redirect(loginUrl);
       }
