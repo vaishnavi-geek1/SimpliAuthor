@@ -1,0 +1,384 @@
+import { apiGet, apiPut, API_BASE_URL } from "@/lib/api-client";
+import { getAuthTokenCookie } from "@/lib/auth";
+
+// ----------------------------
+// Billing contact
+// ----------------------------
+
+export interface BillingContact {
+  fullName: string;
+  email: string;
+  phone?: string;
+  alertEmails: string[];
+}
+
+export interface BillingContactPayload extends BillingContact {}
+
+export interface BillingContactResponse {
+  success: boolean;
+  data: {
+    fullName: string;
+    email: string;
+    phone?: string | null;
+    // Fixed alert email slots from backend
+    email1?: string | null;
+    email2?: string | null;
+    email3?: string | null;
+    email4?: string | null;
+    email5?: string | null;
+    // Optional future-proof array field
+    alertEmails?: string[] | null;
+  } | null;
+  message?: string;
+}
+
+const BILLING_CONTACT_PATH = "/organization-admin/billing-contact";
+
+export async function fetchBillingContact(): Promise<BillingContact> {
+  const res = await apiGet<BillingContactResponse>(BILLING_CONTACT_PATH);
+
+  const raw = res.data;
+
+  const fromArray = Array.isArray(raw?.alertEmails) ? raw!.alertEmails! : [];
+  const fromSlots = [
+    raw?.email1,
+    raw?.email2,
+    raw?.email3,
+    raw?.email4,
+    raw?.email5,
+  ].filter((e): e is string => typeof e === "string" && e.trim().length > 0);
+
+  const combined = [...fromArray, ...fromSlots];
+  const uniqueAlerts = Array.from(new Set(combined)).slice(0, 5);
+
+  return {
+    fullName: raw?.fullName ?? "",
+    email: raw?.email ?? "",
+    phone: raw?.phone ?? "",
+    alertEmails: uniqueAlerts,
+  };
+}
+
+export async function updateBillingContact(
+  payload: BillingContactPayload,
+): Promise<BillingContactResponse> {
+  const cleanedAlerts = (payload.alertEmails || [])
+    .map((e) => e.trim())
+    .filter(Boolean);
+
+  const body: BillingContactPayload = {
+    fullName: payload.fullName.trim(),
+    email: payload.email.trim(),
+    phone: payload.phone?.trim() || "",
+    alertEmails: cleanedAlerts.slice(0, 5),
+  };
+
+  const res = await apiPut<BillingContactResponse>(BILLING_CONTACT_PATH, body);
+
+  return res;
+}
+
+// ----------------------------
+// Subscription
+// ----------------------------
+
+export interface OrgSubscriptionRaw {
+  planName?: string;
+  name?: string;
+  displayName?: string;
+  isFreePlan?: boolean;
+  planType?: string;
+  billingType?: string;
+  nextBillingDate?: string | null;
+  renewalDate?: string | null;
+  expiryDate?: string | null;
+  canUpgrade?: boolean;
+  allowUpgrade?: boolean;
+  canChangePlan?: boolean;
+}
+
+export interface OrgSubscriptionResponse {
+  success?: boolean;
+  status?: number;
+  data?: OrgSubscriptionRaw;
+  message?: string;
+}
+
+export interface NormalizedOrgSubscription {
+  planName: string;
+  isFree: boolean;
+  nextRenewalDate: string | null;
+  canUpgrade: boolean;
+}
+
+export async function fetchOrgSubscription(): Promise<NormalizedOrgSubscription> {
+  const res = await apiGet<OrgSubscriptionResponse>(
+    "/organization-admin/subscription",
+  );
+  const raw: OrgSubscriptionRaw | undefined = res?.data;
+
+  const planName =
+    (raw?.planName ||
+      raw?.displayName ||
+      raw?.name ||
+      "Unknown plan") ?? "Unknown plan";
+
+  const planType = String(raw?.planType ?? raw?.billingType ?? "").toLowerCase();
+  const isFree =
+    raw?.isFreePlan === true ||
+    planType === "free" ||
+    planName.toLowerCase().includes("free");
+
+  const rawDate =
+    raw?.nextBillingDate ?? raw?.renewalDate ?? raw?.expiryDate ?? null;
+
+  const canUpgrade = Boolean(
+    raw?.canUpgrade ?? raw?.allowUpgrade ?? raw?.canChangePlan ?? false,
+  );
+
+  return {
+    planName,
+    isFree,
+    nextRenewalDate: rawDate || null,
+    canUpgrade,
+  };
+}
+
+// ----------------------------
+// Invoices
+// ----------------------------
+
+export interface OrgInvoiceRaw {
+  id?: string;
+  invoiceId?: string;
+  number?: string;
+  invoiceNumber?: string;
+  code?: string;
+  date?: string;
+  invoiceDate?: string;
+  createdAt?: string;
+  amount?: number | string;
+  totalAmount?: number | string;
+  total?: number | string;
+  status?: string;
+}
+
+export interface OrgInvoicesResponse {
+  success?: boolean;
+  status?: number;
+  data?: {
+    invoices?: OrgInvoiceRaw[];
+    count?: number;
+    totalElements?: number;
+    totalPages?: number;
+    currentPage?: number;
+  };
+  count?: number;
+  message?: string;
+}
+
+export interface NormalizedInvoice {
+  id: string;
+  number: string;
+  date: string;
+  amount: string;
+  status: string;
+}
+
+export interface FetchInvoicesParams {
+  fromDate?: string | null;
+  toDate?: string | null;
+  page?: number;
+  size?: number;
+}
+
+export async function fetchOrgInvoices(
+  params: FetchInvoicesParams,
+): Promise<{ items: NormalizedInvoice[]; total: number }> {
+  const search = new URLSearchParams();
+  if (params.fromDate) search.set("fromDate", params.fromDate);
+  if (params.toDate) search.set("toDate", params.toDate);
+  if (typeof params.page === "number") search.set("page", String(params.page));
+  if (typeof params.size === "number") search.set("size", String(params.size));
+
+  const path =
+    "/organization-admin/invoices" +
+    (Array.from(search.keys()).length ? `?${search.toString()}` : "");
+
+  const res = await apiGet<OrgInvoicesResponse>(path);
+
+  const rawData = res?.data;
+  const rawItems: OrgInvoiceRaw[] = Array.isArray(rawData?.invoices)
+    ? rawData!.invoices!
+    : [];
+
+  const total: number =
+    typeof rawData?.totalElements === "number"
+      ? rawData.totalElements
+      : typeof rawData?.count === "number"
+      ? rawData.count
+      : rawItems.length;
+
+  const items: NormalizedInvoice[] = rawItems.map((inv, index) => {
+    const id =
+      (inv.id ??
+        inv.invoiceId ??
+        inv.number ??
+        inv.invoiceNumber ??
+        inv.code ??
+        String(index)) ?? String(index);
+
+    const number =
+      inv.number ?? inv.invoiceNumber ?? inv.code ?? `INV-${index + 1}`;
+
+    const date =
+      inv.date ?? inv.invoiceDate ?? inv.createdAt ?? new Date().toISOString();
+
+    const rawAmount = inv.amount ?? inv.totalAmount ?? inv.total ?? 0;
+    const amountNumber =
+      typeof rawAmount === "string" ? Number(rawAmount) : Number(rawAmount);
+    const amount =
+      !Number.isNaN(amountNumber) && Number.isFinite(amountNumber)
+        ? `$${amountNumber.toFixed(2)}`
+        : String(rawAmount);
+
+    const status = (inv.status ?? "PAID").toString().toLowerCase();
+
+    return {
+      id,
+      number,
+      date,
+      amount,
+      status,
+    };
+  });
+
+  return { items, total };
+}
+
+export async function fetchOrgInvoiceById(
+  invoiceId: string,
+): Promise<NormalizedInvoice> {
+  const res = await apiGet<OrgInvoiceRaw | { data?: OrgInvoiceRaw }>(
+    `/organization-admin/invoices/${encodeURIComponent(invoiceId)}`,
+  );
+  const raw: OrgInvoiceRaw =
+    (res as any)?.data && typeof (res as any).data === "object"
+      ? ((res as any).data as OrgInvoiceRaw)
+      : (res as OrgInvoiceRaw);
+
+  const number =
+    raw.number ?? raw.invoiceNumber ?? raw.code ?? `INV-${invoiceId}`;
+  const date =
+    raw.date ?? raw.invoiceDate ?? raw.createdAt ?? new Date().toISOString();
+  const rawAmount = raw.amount ?? raw.totalAmount ?? raw.total ?? 0;
+  const amountNumber =
+    typeof rawAmount === "string" ? Number(rawAmount) : Number(rawAmount);
+  const amount =
+    !Number.isNaN(amountNumber) && Number.isFinite(amountNumber)
+      ? `$${amountNumber.toFixed(2)}`
+      : String(rawAmount);
+  const status = (raw.status ?? "PAID").toString().toLowerCase();
+
+  return {
+    id: raw.id ?? invoiceId,
+    number,
+    date,
+    amount,
+    status,
+  };
+}
+
+export async function downloadInvoice(invoiceId: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/organization-admin/invoices/download/${encodeURIComponent(
+      invoiceId,
+    )}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Download failed (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+
+  const contentDisposition = res.headers.get("Content-Disposition");
+  let filename: string | undefined;
+  if (contentDisposition) {
+    const match = contentDisposition.match(/filename="?(.+)"?/i);
+    if (match) {
+      filename = match[1];
+    }
+  }
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename || "invoice.pdf";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Opens the invoice PDF in a new window and triggers the print dialog
+ * so the user can print the actual PDF (not the HTML page).
+ */
+export async function openInvoicePdfForPrint(invoiceId: string): Promise<void> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `${API_BASE_URL}/api/organization-admin/invoices/download/${encodeURIComponent(
+      invoiceId,
+    )}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Failed to load PDF (${res.status})`);
+  }
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const printWindow = window.open(url, "_blank", "noopener,noreferrer");
+
+  if (!printWindow) {
+    URL.revokeObjectURL(url);
+    throw new Error("Pop-up blocked. Please allow pop-ups to print the invoice.");
+  }
+
+  printWindow.onload = () => {
+    try {
+      printWindow.print();
+    } finally {
+      // Revoke after a delay so the opened window can render the PDF
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
+
+  // Fallback: trigger print after PDF has had time to load
+  setTimeout(() => {
+    try {
+      if (!printWindow.closed) {
+        printWindow.print();
+      }
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }, 800);
+}
+

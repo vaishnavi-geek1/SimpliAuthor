@@ -42,24 +42,20 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Eye, Download, Trash2, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { mockInvoices } from "./billing-data";
 import {
   fetchBillingContact,
   updateBillingContact,
+  fetchOrgSubscription,
+  fetchOrgInvoices,
+  downloadInvoice,
+  type BillingContact,
   type BillingContactResponse,
-} from "@/endpoints/billing";
-import { fetchOrgSubscription } from "@/endpoints/organization-subscription";
+  type NormalizedInvoice,
+} from "@/store/feature/api/billing";
 import {
   DateRangePicker,
   type DateRangePickerValue,
 } from "@/components/ui/date-range-picker";
-
-type BillingContact = {
-  name: string;
-  email: string;
-  phone?: string;
-  alertEmails: string[];
-};
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -81,25 +77,28 @@ const billingContactSchema = z.object({
 
 type BillingFormValues = z.infer<typeof billingContactSchema>;
 
-const emptyContact: BillingContact = {
-  name: "",
-  email: "",
-  phone: "",
-  alertEmails: [],
-};
-
 export default function BillingPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [savedContact, setSavedContact] = useState<BillingContact>(emptyContact);
+  const [savedContact, setSavedContact] = useState<BillingContact>({
+    fullName: "",
+    email: "",
+    phone: "",
+    alertEmails: [],
+  });
   const [draftAlertEmails, setDraftAlertEmails] = useState<string[]>([]);
   const [planName, setPlanName] = useState<string>("");
   const [nextRenewalDate, setNextRenewalDate] = useState<string | null>(null);
   const [isFreePlan, setIsFreePlan] = useState<boolean>(false);
-  const [canUpgrade, setCanUpgrade] = useState<boolean>(true);
+  const [canUpgrade, setCanUpgrade] = useState<boolean>(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [invoiceDateRange, setInvoiceDateRange] = useState<DateRangePickerValue | null>(null);
+  const [invoices, setInvoices] = useState<NormalizedInvoice[]>([]);
+  const [invoicesTotal, setInvoicesTotal] = useState<number>(0);
+  const [invoicesPage] = useState<number>(0);
+  const [invoicesPageSize] = useState<number>(10);
+  const [isLoadingInvoices, setIsLoadingInvoices] = useState<boolean>(false);
 
   const billingForm = useForm<BillingFormValues>({
     resolver: zodResolver(billingContactSchema),
@@ -110,16 +109,18 @@ export default function BillingPage() {
     },
   });
 
+  const primaryEmailValue =
+    billingForm.watch("email")?.trim().toLowerCase() ?? "";
+
   useEffect(() => {
     fetchBillingContact()
       .then((data) => {
-        const loaded = {
-          name: data.fullName,
+        setSavedContact({
+          fullName: data.fullName,
           email: data.email,
           phone: data.phone ?? "",
           alertEmails: data.alertEmails ?? [],
-        };
-        setSavedContact(loaded);
+        });
       })
       .catch((err) => {
         // eslint-disable-next-line no-console
@@ -147,7 +148,7 @@ export default function BillingPage() {
           console.error("Failed to load subscription", err);
         }
       });
-  }, []);
+  }, [router, toast]);
 
   const displayPlanName = (() => {
     const trimmed = planName?.trim() ?? "";
@@ -168,7 +169,7 @@ export default function BillingPage() {
 
   const openEditPanel = () => {
     billingForm.reset({
-      fullName: savedContact.name,
+      fullName: savedContact.fullName,
       email: savedContact.email,
       phone: savedContact.phone ?? "",
     });
@@ -206,9 +207,11 @@ export default function BillingPage() {
     const alertEmails = draftAlertEmails.map((e) => e.trim()).filter(Boolean);
     const email = data.email.trim();
 
-    const allEmails = [email, ...alertEmails];
-    const duplicates = allEmails.filter((e, i) => allEmails.indexOf(e) !== i);
-    if (duplicates.length > 0) {
+    const normalizedAll = [email, ...alertEmails].map((e) => e.toLowerCase());
+    const hasDuplicates = normalizedAll.some(
+      (e, i) => normalizedAll.indexOf(e) !== i,
+    );
+    if (hasDuplicates) {
       toast({
         title: "Validation error",
         description: "Duplicate emails are not allowed. Primary and alert emails must be unique.",
@@ -233,7 +236,7 @@ export default function BillingPage() {
       const responseData = (res as BillingContactResponse)?.data;
       if (responseData) {
         setSavedContact({
-          name: responseData.fullName ?? data.fullName,
+          fullName: responseData.fullName ?? data.fullName,
           email: responseData.email ?? email,
           phone: responseData.phone ?? data.phone ?? "",
           alertEmails: Array.isArray(responseData.alertEmails) ? responseData.alertEmails : alertEmails,
@@ -255,6 +258,52 @@ export default function BillingPage() {
       setIsSaving(false);
     }
   };
+
+  useEffect(() => {
+    const loadInvoices = async () => {
+      setIsLoadingInvoices(true);
+      try {
+        const fromDate =
+          invoiceDateRange?.from
+            ? format(invoiceDateRange.from, "yyyy-MM-dd")
+            : null;
+        const toDate =
+          invoiceDateRange?.to
+            ? format(invoiceDateRange.to, "yyyy-MM-dd")
+            : null;
+
+        const { items, total } = await fetchOrgInvoices({
+          fromDate,
+          toDate,
+          page: invoicesPage,
+          size: invoicesPageSize,
+        });
+        setInvoices(items);
+        setInvoicesTotal(total);
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error("Failed to load invoices", err);
+        let description = "We were unable to load your invoice history.";
+        if (err instanceof Error && err.message) {
+          try {
+            const parsed = JSON.parse(err.message);
+            description = parsed?.message ?? err.message;
+          } catch {
+            description = err.message;
+          }
+        }
+        toast({
+          title: "Error loading invoices",
+          description,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoadingInvoices(false);
+      }
+    };
+
+    loadInvoices();
+  }, [invoiceDateRange, invoicesPage, invoicesPageSize, toast]);
 
   return (
     <>
@@ -323,7 +372,7 @@ export default function BillingPage() {
             </CardHeader>
             <CardContent className="pt-0 space-y-3">
               <div className="space-y-0.5">
-                <p className="text-sm font-medium text-foreground">{savedContact.name}</p>
+                <p className="text-sm font-medium text-foreground">{savedContact.fullName}</p>
                 <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
               </div>
               <Button
@@ -378,14 +427,27 @@ export default function BillingPage() {
                 Review and download your past invoices.
               </CardDescription>
             </div>
-            <DateRangePicker
-              value={invoiceDateRange}
-              onChange={(range) => setInvoiceDateRange(range)}
-              placeholder="Pick a date"
-              numberOfMonths={1}
-              showApplyButton
-              className="w-full sm:w-auto h-10 sm:min-w-[260px] sm:w-[260px] md:min-w-[280px] md:w-[280px] justify-start gap-2 px-3 text-[#6B7280]"
-            />
+            <div className="flex justify-end gap-2 w-full sm:w-auto">
+              <DateRangePicker
+                value={invoiceDateRange}
+                onChange={(range) => setInvoiceDateRange(range)}
+                placeholder="All Records"
+                numberOfMonths={2}
+                showApplyButton
+                className="h-10 min-w-[240px] w-[240px] justify-start gap-2 px-3"
+              />
+              {(invoiceDateRange?.from || invoiceDateRange?.to) && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="font-semibold"
+                  onClick={() => setInvoiceDateRange(null)}
+                >
+                  Show All
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="max-h-[50vh] sm:max-h-none overflow-y-auto pr-1">
@@ -400,45 +462,93 @@ export default function BillingPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockInvoices.map((invoice) => (
-                    <TableRow key={invoice.id}>
-                      <TableCell className="font-medium">
-                        {invoice.number}
-                      </TableCell>
-                      <TableCell>{invoice.date}</TableCell>
-                      <TableCell>{invoice.amount}</TableCell>
-                      <TableCell>
-                        <Badge
-                          className="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-800 border-0 dark:bg-green-900/30 dark:text-green-200"
-                        >
-                          Paid
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() =>
-                              router.push(`/billing/invoices/${invoice.id}`)
-                            }
-                          >
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">View invoice</span>
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                          >
-                            <Download className="h-4 w-4" />
-                            <span className="sr-only">Download invoice</span>
-                          </Button>
-                        </div>
+                  {isLoadingInvoices ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <TableRow key={`inv-skel-${i}`}>
+                        <TableCell><div className="h-4 w-24 rounded bg-muted animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 w-28 rounded bg-muted animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 w-20 rounded bg-muted animate-pulse" /></TableCell>
+                        <TableCell><div className="h-4 w-16 rounded bg-muted animate-pulse" /></TableCell>
+                        <TableCell />
+                      </TableRow>
+                    ))
+                  ) : invoices.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
+                        No invoices found for the selected period.
                       </TableCell>
                     </TableRow>
-                  ))}
+                  ) : (
+                    invoices.map((invoice) => (
+                      <TableRow key={invoice.id}>
+                        <TableCell className="font-medium">
+                          {invoice.number}
+                        </TableCell>
+                        <TableCell>
+                          {format(new Date(invoice.date), "dd MMM yyyy, h:mm a")}
+                        </TableCell>
+                        <TableCell>{invoice.amount}</TableCell>
+                        <TableCell>
+                          <Badge
+                            className="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-800 border-0 dark:bg-green-900/30 dark:text-green-200"
+                          >
+                            {invoice.status.toLowerCase() === "due"
+                              ? "Due"
+                              : "Paid"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() =>
+                                router.push(`/billing/invoices/${invoice.id}`)
+                              }
+                            >
+                              <Eye className="h-4 w-4" />
+                              <span className="sr-only">View invoice</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={async () => {
+                                try {
+                                  await downloadInvoice(invoice.id);
+                                  toast({
+                                    title: "Success",
+                                    description: "Invoice downloaded successfully.",
+                                  });
+                                } catch (error) {
+                                  console.error("Failed to download invoice", error);
+                                  let description =
+                                    "Failed to download invoice. Please try again.";
+                                  if (error instanceof Error && error.message) {
+                                    try {
+                                      const parsed = JSON.parse(error.message);
+                                      description = parsed?.message ?? error.message;
+                                    } catch {
+                                      description = error.message;
+                                    }
+                                  }
+                                  toast({
+                                    variant: "destructive",
+                                    title: "Download Failed",
+                                    description,
+                                  });
+                                }
+                              }}
+                            >
+                              <Download className="h-4 w-4" />
+                              <span className="sr-only">Download invoice</span>
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
@@ -478,7 +588,11 @@ export default function BillingPage() {
                           </span>
                         </FormLabel>
                         <FormControl>
-                          <Input id="billing-name" placeholder="John Doe" {...field} />
+                          <Input
+                            id="billing-name"
+                            placeholder="Enter full name"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -501,7 +615,7 @@ export default function BillingPage() {
                             type="text"
                             inputMode="email"
                             autoComplete="email"
-                            placeholder="name@example.com"
+                            placeholder="Enter email address"
                             {...field}
                           />
                         </FormControl>
@@ -545,7 +659,21 @@ export default function BillingPage() {
                 <div className="space-y-3">
                   {draftAlertEmails.map((email, index) => {
                     const trimmed = email.trim();
-                    const isInvalid = trimmed.length > 0 && !isValidEmail(trimmed);
+                    const lower = trimmed.toLowerCase();
+
+                    const otherAlertsLower = draftAlertEmails
+                      .map((e, i) => (i === index ? null : e.trim().toLowerCase()))
+                      .filter((e): e is string => !!e);
+
+                    const isFormatInvalid =
+                      trimmed.length > 0 && !isValidEmail(trimmed);
+                    const isDuplicate =
+                      lower.length > 0 &&
+                      (lower === primaryEmailValue ||
+                        otherAlertsLower.includes(lower));
+
+                    const showError = isFormatInvalid || isDuplicate;
+
                     return (
                       <div key={index} className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -558,7 +686,7 @@ export default function BillingPage() {
                             onChange={(e) =>
                               handleAlertEmailChange(index, e.target.value)
                             }
-                            placeholder="name@example.com"
+                            placeholder="Enter email address"
                           />
                           <Button
                             variant="ghost"
@@ -570,9 +698,11 @@ export default function BillingPage() {
                             <span className="sr-only">Remove email</span>
                           </Button>
                         </div>
-                        {isInvalid && (
+                        {showError && (
                           <p className="text-xs text-destructive">
-                            Please enter a valid email address.
+                            {isFormatInvalid
+                              ? "Please enter a valid email address."
+                              : "Duplicate email. This address is already added."}
                           </p>
                         )}
                       </div>
