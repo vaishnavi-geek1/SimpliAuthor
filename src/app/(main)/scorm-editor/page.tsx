@@ -322,6 +322,7 @@ export default function ScormEditorPage() {
     const [file, setFile] = useState<File | null>(null);
     const [progress, setProgress] = useState(0);
     const [courseName, setCourseName] = useState('');
+    const [selectedLessonId, setSelectedLessonId] = useState<string>('lesson1');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
 
@@ -525,29 +526,49 @@ export default function ScormEditorPage() {
                         <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio ({editableAudio.length})</TabsTrigger>
                     </TabsList>
                     <TabsContent value="content" className="pt-6">
-                        <Accordion type="single" collapsible className="w-full space-y-4" defaultValue="lesson1">
-                            {editableContent.map(lesson => (
-                                <AccordionItem value={lesson.id} key={lesson.id} className="border rounded-lg bg-card">
-                                    <AccordionTrigger className="p-4 text-lg font-semibold hover:no-underline">
-                                        {lesson.title}
-                                    </AccordionTrigger>
-                                    <AccordionContent className="p-4 pt-0 space-y-4">
-                                        {lesson.textBlocks.map(block => (
-                                            <div key={block.id} className="space-y-2">
-                                                <Label htmlFor={block.id} className="capitalize text-muted-foreground">{block.type}</Label>
-                                                <Textarea
-                                                    id={block.id}
-                                                    value={block.content}
-                                                    onChange={(e) => handleContentChange(lesson.id, block.id, e.target.value)}
-                                                    rows={block.type === 'paragraph' ? 4 : 1}
-                                                    className={block.type === 'heading' ? 'font-bold text-xl' : ''}
-                                                />
-                                            </div>
-                                        ))}
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                        </Accordion>
+                        <div className="flex gap-6 relative">
+                            {/* Lessons Sidebar */}
+                            <div className="w-1/4 min-w-[200px] border-r pr-4">
+                                <h3 className="font-semibold text-lg text-muted-foreground mb-4 px-2">Lessons</h3>
+                                <div className="space-y-1">
+                                    {editableContent.map(lesson => (
+                                        <button
+                                            key={lesson.id}
+                                            onClick={() => setSelectedLessonId(lesson.id)}
+                                            className={cn(
+                                                "w-full text-left px-4 py-3 rounded-md text-sm transition-colors font-medium border border-transparent",
+                                                selectedLessonId === lesson.id
+                                                    ? "bg-slate-100 text-slate-900 border-slate-200"
+                                                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                                            )}
+                                        >
+                                            {lesson.title}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Main Content Area */}
+                            <div className="flex-1 pl-2">
+                                {editableContent.find(l => l.id === selectedLessonId)?.textBlocks.map(block => (
+                                    <div key={block.id} className="space-y-2 mb-6 last:mb-0">
+                                        <Label htmlFor={block.id} className="text-muted-foreground text-sm font-medium">
+                                            {block.type === 'heading' ? 'Heading' : 'Paragraph'}
+                                        </Label>
+                                        <Textarea
+                                            id={block.id}
+                                            value={block.content}
+                                            onChange={(e) => handleContentChange(selectedLessonId, block.id, e.target.value)}
+                                            rows={block.type === 'paragraph' ? 4 : 1}
+                                            className={cn(
+                                                "min-h-[40px] resize-y",
+                                                block.type === 'heading' ? 'font-bold text-lg' : 'text-base'
+                                            )}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </TabsContent>
                     <TabsContent value="images" className="pt-6">
                         <Table>
