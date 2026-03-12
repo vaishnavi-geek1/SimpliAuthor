@@ -31,6 +31,8 @@ export default function InvoicePreviewPage() {
   const [isPrinting, setIsPrinting] = useState<boolean>(false);
 
   const organizationLogin: string =
+    invoice?.billingDetailsFull?.orgName ||
+    invoice?.billingDetailsFull?.name ||
     (user as any)?.tenantId ||
     (user as any)?.organizationName ||
     "";
@@ -38,6 +40,7 @@ export default function InvoicePreviewPage() {
   const userRoleLabel: string = userRole || "";
 
   const billingDetailsLine: string =
+    invoice?.billingDetailsFull?.email ||
     (invoice?.billingDetails ?? null) ||
     (user as any)?.email ||
     "";
@@ -162,7 +165,9 @@ export default function InvoicePreviewPage() {
             <div>
               <h1 className="text-2xl font-semibold mb-1">SimpliAuthor</h1>
               <p className="text-sm font-semibold text-[#6B7280]">
-                123 Learning Lane, Knowledge City, 98765
+                {invoice?.billingDetailsFull?.address
+                  ? invoice.billingDetailsFull.address
+                  : ""}
               </p>
             </div>
             <div className="text-right space-y-1">
@@ -170,7 +175,7 @@ export default function InvoicePreviewPage() {
                 Invoice
               </p>
               <p className="text-sm font-semibold text-[#6B7280]">
-                #{invoice?.number ?? (typeof invoiceId === "string" ? invoiceId : "INV-001")}
+                #{invoice?.number ?? (typeof invoiceId === "string" ? invoiceId : "")}
               </p>
             </div>
           </div>
@@ -202,9 +207,9 @@ export default function InvoicePreviewPage() {
                   <p className="text-base font-semibold text-foreground">
                     Invoice Date
                   </p>
-                  <p className="text-base font-semibold text-foreground">
+                  {/* <p className="text-base font-semibold text-foreground">
                     Due Date
-                  </p>
+                  </p> */}
                 </div>
                 <div className="space-y-1 text-foreground">
                   <p>{invoice?.date ?? ""}</p>

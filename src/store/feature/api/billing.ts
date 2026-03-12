@@ -177,13 +177,30 @@ export interface OrgInvoicesResponse {
   message?: string;
 }
 
+export interface NormalizedInvoiceBillingDetails {
+  address?: string | null;
+  name?: string | null;
+  orgName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}
+
 export interface NormalizedInvoice {
   id: string;
   number: string;
   date: string;
   amount: string;
   status: string;
+  /**
+   * A single-line summary value (typically an email) derived from billingDetails.
+   * Used in existing UIs that expect a string.
+   */
   billingDetails?: string | null;
+  /**
+   * Structured billing details object from the API when available.
+   * Used by the invoice preview page to show name, address, phone, etc.
+   */
+  billingDetailsFull?: NormalizedInvoiceBillingDetails | null;
 }
 
 export interface FetchInvoicesParams {
@@ -255,6 +272,31 @@ export async function fetchOrgInvoices(
           ) || null
         : null;
 
+    const billingDetailsFull: NormalizedInvoiceBillingDetails | null =
+      billingDetailsRaw && typeof billingDetailsRaw === "object"
+        ? {
+            address: String(
+              (billingDetailsRaw as { address?: unknown }).address ?? "",
+            ) || null,
+            name:
+              String(
+                (billingDetailsRaw as { name?: unknown }).name ?? "",
+              ) || null,
+            orgName:
+              String(
+                (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
+              ) || null,
+            email:
+              String(
+                (billingDetailsRaw as { email?: unknown }).email ?? "",
+              ) || null,
+            phone:
+              String(
+                (billingDetailsRaw as { phone?: unknown }).phone ?? "",
+              ) || null,
+          }
+        : null;
+
     return {
       id,
       number,
@@ -262,6 +304,7 @@ export async function fetchOrgInvoices(
       amount,
       status,
       billingDetails: billingDetailsValue,
+      billingDetailsFull,
     };
   });
 
@@ -304,6 +347,31 @@ export async function fetchOrgInvoiceById(
         ) || null
       : null;
 
+  const billingDetailsFull: NormalizedInvoiceBillingDetails | null =
+    billingDetailsRaw && typeof billingDetailsRaw === "object"
+      ? {
+          address: String(
+            (billingDetailsRaw as { address?: unknown }).address ?? "",
+          ) || null,
+          name:
+            String(
+              (billingDetailsRaw as { name?: unknown }).name ?? "",
+            ) || null,
+          orgName:
+            String(
+              (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
+            ) || null,
+          email:
+            String(
+              (billingDetailsRaw as { email?: unknown }).email ?? "",
+            ) || null,
+          phone:
+            String(
+              (billingDetailsRaw as { phone?: unknown }).phone ?? "",
+            ) || null,
+        }
+      : null;
+
   return {
     id: raw.id ?? invoiceId,
     number,
@@ -311,6 +379,7 @@ export async function fetchOrgInvoiceById(
     amount,
     status,
     billingDetails,
+    billingDetailsFull,
   };
 }
 
