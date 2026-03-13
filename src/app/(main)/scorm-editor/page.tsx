@@ -1,250 +1,3 @@
-// 'use client';
-
-// import { useState, useRef, useCallback } from 'react';
-// import { Card, CardContent } from '@/components/ui/card';
-// import { Button } from '@/components/ui/button';
-// import { UploadCloud, X, Download, FileArchive, Loader2, FileText, ImageIcon, Music } from 'lucide-react';
-// import { useToast } from '@/hooks/use-toast';
-// import { Input } from '@/components/ui/input';
-// import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
-// import { TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-// export default function ScormEditorPage() {
-//     const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-//     const [courseName, setCourseName] = useState('');
-//     const [status, setStatus] = useState<'upload' | 'analyzing' | 'editor'>('upload');
-//     const fileInputRef = useRef<HTMLInputElement>(null);
-//     const { toast } = useToast();
-
-//     // Editor form states
-//     const [heading, setHeading] = useState('What is SCORM?');
-//     const [paragraph, setParagraph] = useState('SCORM (Sharable Content Object Reference Model) is a set of technical standards for e-learning software products.');
-
-//     const MAX_FILE_SIZE_BYTES = 90 * 1024 * 1024; // 90MB
-
-//     const isAllowedFile = (file: File) => {
-//         const ext = file.name.split('.').pop()?.toLowerCase() || '';
-//         return file.size <= MAX_FILE_SIZE_BYTES && ext === 'zip';
-//     };
-
-//     const processSelectedFile = (files: File[]) => {
-//         const file = files[0];
-//         if (!file) return;
-
-//         if (!isAllowedFile(file)) {
-//             toast({
-//                 variant: 'destructive',
-//                 title: 'File rejected',
-//                 description: 'Please upload a valid .zip file under 90MB.',
-//             });
-//             return;
-//         }
-
-//         setUploadedFile(file);
-//         setCourseName(file.name.replace(/\.[^/.]+$/, ""));
-//     };
-
-//     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-//         const files = Array.from(e.target.files || []);
-//         processSelectedFile(files);
-//         if (e.target) {
-//             try { e.target.value = ''; } catch { }
-//         }
-//     };
-
-//     const handleRemoveFile = () => {
-//         setUploadedFile(null);
-//         setCourseName('');
-//     };
-
-//     const handleUploadAndAnalyze = () => {
-//         if (!uploadedFile || !courseName) {
-//             toast({
-//                 variant: 'destructive',
-//                 title: 'Missing information',
-//                 description: 'Please upload a file and provide a course name.',
-//             });
-//             return;
-//         }
-
-//         setStatus('analyzing');
-
-//         // Simulate analysis process
-//         setTimeout(() => {
-//             setStatus('editor');
-//         }, 3000);
-//     };
-
-//     const handleStartOver = () => {
-//         setStatus('upload');
-//         setUploadedFile(null);
-//         setCourseName('');
-//     }
-
-//     return (
-//         <div className=" p-4 md:p-8">
-//             <div className="text-center mb-8">
-//                 <h1 className="text-3xl font-bold">SCORM Editor</h1>
-//                 <p className="mt-2 text-muted-foreground">
-//                     Upload and edit content in your SCORM packages.
-//                 </p>
-//             </div>
-//             {status !== 'editor' && (
-//                 <Card className="mx-auto w-full md:w-[600px] shadow-sm">
-//                     <CardContent className="p-6">
-//                         {status === 'upload' && (
-//                             <div className="space-y-6">
-//                                 <div
-//                                     className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300"
-//                                     onClick={() => fileInputRef.current?.click()}
-//                                     onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
-//                                     onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); }}
-//                                     onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; }}
-//                                     onDrop={(e) => {
-//                                         e.preventDefault();
-//                                         e.stopPropagation();
-//                                         const files = Array.from(e.dataTransfer?.files || []);
-//                                         processSelectedFile(files);
-//                                     }}
-//                                 >
-//                                     <UploadCloud className="h-10 w-10 text-muted-foreground mb-4" />
-//                                     <p className="text-sm font-medium text-foreground">
-//                                         Drag and drop a ZIP file here, or click to browse
-//                                     </p>
-//                                     <p className="text-xs text-muted-foreground mt-2">
-//                                         Supported formats: Rise, Storyline, SCORM 1.2 / 2004
-//                                     </p>
-//                                     <Input
-//                                         ref={fileInputRef}
-//                                         type="file"
-//                                         accept=".zip"
-//                                         className="hidden"
-//                                         onChange={handleFileChange}
-//                                     />
-//                                 </div>
-
-//                                 <div className="space-y-4">
-//                                     {uploadedFile && (
-//                                         <>
-//                                             <div className="flex items-center justify-between p-3 border rounded-md bg-muted/30">
-//                                                 <div className="flex items-center gap-3">
-//                                                     <FileArchive className="h-5 w-5 text-primary" />
-//                                                     <div>
-//                                                         <p className="text-sm font-medium">{uploadedFile.name}</p>
-//                                                         <p className="text-xs text-muted-foreground">
-//                                                             {(uploadedFile.size / 1024).toFixed(2)} KB
-//                                                         </p>
-//                                                     </div>
-//                                                 </div>
-//                                                 <Button variant="ghost" size="icon" onClick={handleRemoveFile}>
-//                                                     <X className="h-4 w-4" />
-//                                                 </Button>
-//                                             </div>
-
-//                                             <div className="space-y-2">
-//                                                 <label className="text-sm font-medium">Course Name</label>
-//                                                 <Input
-//                                                     value={courseName}
-//                                                     onChange={(e) => setCourseName(e.target.value)}
-//                                                     placeholder="Enter course name"
-//                                                 />
-//                                             </div>
-//                                         </>
-
-//                                     )}
-//                                     <Button className="w-full" onClick={handleUploadAndAnalyze} disabled={!uploadedFile}>
-//                                         Upload and analyze
-//                                     </Button>
-//                                 </div>
-//                             </div>
-//                         )}
-
-//                         {status === 'analyzing' && (
-//                             <div className="flex flex-col items-center justify-center py-12 space-y-6">
-//                                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-//                                 <div className="text-center space-y-2">
-//                                     <h3 className="font-semibold text-lg">Analyzing your SCORM package...</h3>
-//                                     <p className="text-sm text-muted-foreground">Extracting content, images, and audio.</p>
-//                                 </div>
-//                                 <div className="w-full max-w-sm h-2 bg-secondary rounded-full overflow-hidden">
-//                                     <div className="h-full bg-primary w-1/3 animate-pulse rounded-full" />
-//                                 </div>
-//                             </div>
-//                         )}
-//                     </CardContent>
-//                 </Card>
-//             )}
-
-//             {status === 'editor' && (
-//                 <Card className="w-full mt-8 md:mt-0 shadow-sm">
-//                     <CardContent className="p-6">
-//                         <div className="flex justify-between items-start mb-6">
-//                             <div>
-//                                 <h2 className="text-xl font-bold">{courseName}</h2>
-//                                 <p className="text-sm text-muted-foreground">SCORM 1.2 package (detected from Articulate Rise)</p>
-//                             </div>
-//                             <div className="flex gap-2">
-//                                 <Button variant="outline" size="sm" onClick={handleStartOver}>
-//                                     Start Over
-//                                 </Button>
-//                                 <Button size="sm">
-//                                     <Download className="mr-2 h-4 w-4" />
-//                                     Export Course
-//                                 </Button>
-//                             </div>
-//                         </div>
-
-//                         <div className="flex gap-2 mb-6 border-b pb-4">
-//                             <TabsList>
-//                                 <TabsList className="grid w-full grid-cols-3">
-//                                     <TabsTrigger value="content"><FileText className="mr-2 h-4 w-4" /> Content</TabsTrigger>
-//                                     <TabsTrigger value="images"><ImageIcon className="mr-2 h-4 w-4" /> Images </TabsTrigger>
-//                                     <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio </TabsTrigger>
-//                                 </TabsList>
-//                             </TabsList>
-//                         </div>
-
-//                         {/* <Accordion type="single" collapsible defaultValue="intro" className="w-full">
-//                             <AccordionItem value="intro" className="border rounded-md px-4 mb-4">
-//                                 <AccordionTrigger className="hover:no-underline font-semibold">
-//                                     Introduction to SCORM
-//                                 </AccordionTrigger>
-//                                 <AccordionContent className="space-y-4 pt-4 pb-6">
-//                                     <div className="space-y-2">
-//                                         <label className="text-sm text-muted-foreground">Heading</label>
-//                                         <Input
-//                                             value={heading}
-//                                             onChange={(e) => setHeading(e.target.value)}
-//                                         />
-//                                     </div>
-//                                     <div className="space-y-2">
-//                                         <label className="text-sm text-muted-foreground">Paragraph</label>
-//                                         <textarea
-//                                             className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-//                                             value={paragraph}
-//                                             onChange={(e) => setParagraph(e.target.value)}
-//                                         />
-//                                     </div>
-//                                 </AccordionContent>
-//                             </AccordionItem>
-
-//                             <AccordionItem value="concepts" className="border rounded-md px-4">
-//                                 <AccordionTrigger className="hover:no-underline font-semibold">
-//                                     Key Concepts
-//                                 </AccordionTrigger>
-//                                 <AccordionContent>
-//                                     Content for key concepts...
-//                                 </AccordionContent>
-//                             </AccordionItem>
-//                         </Accordion> */}
-//                     </CardContent>
-//                 </Card>
-//             )}
-//         </div>
-//     );
-// }
-
-
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -291,6 +44,21 @@ export default function ScormEditorPage() {
     // Fetch slide content when a slide is selected
     const { data: slideData, isFetching: isFetchingSlide } = useScormEditorSlide(sessionId, selectedSlideId);
 
+    // Local editor state for blocks, mapped by slideId
+    const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
+
+    useEffect(() => {
+        if (selectedSlideId !== null && slideData?.data?.blocks) {
+            setLocalBlocks(prev => {
+                // Initialize local editable state if we don't already have it
+                if (!prev[selectedSlideId]) {
+                    return { ...prev, [selectedSlideId]: slideData.data.blocks };
+                }
+                return prev;
+            });
+        }
+    }, [slideData, selectedSlideId]);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
 
@@ -313,11 +81,6 @@ export default function ScormEditorPage() {
             setCourseName(selectedFile.name.replace(/\.zip$/i, ''));
         }
     };
-
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault();
-    };
-
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         const droppedFile = e.dataTransfer.files?.[0];
@@ -384,13 +147,18 @@ export default function ScormEditorPage() {
         setSessionId(null);
         setSlides([]);
         setSelectedSlideId(null);
+        setLocalBlocks({});
         setStep('upload');
     }
 
     const handleContentChange = (slideId: number, blockId: number, newContent: string) => {
-        // Here we could debounce and call an update API.
-        // For now, this just updates locally or requires a new state construct.
-        // We'll leave it as a no-op visually for now since the block state is derived directly from slideData query
+        setLocalBlocks(prev => {
+            const currentBlocks = prev[slideId] || [];
+            return {
+                ...prev,
+                [slideId]: currentBlocks.map(b => b.blockId === blockId ? { ...b, content: newContent } : b)
+            };
+        });
     }
 
     const handleExport = () => {
@@ -534,15 +302,14 @@ export default function ScormEditorPage() {
                                         <p className="text-muted-foreground text-sm mt-4">Loading slide blocks...</p>
                                     </div>
                                 ) : (
-                                    slideData?.data?.blocks?.map(block => (
+                                    (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => (
                                         <div key={block.blockId} className="space-y-2 mb-6 last:mb-0">
                                             <Label htmlFor={`block-${block.blockId}`} className="text-muted-foreground text-sm font-medium">
                                                 {block.type.toUpperCase()}
                                             </Label>
-                                            {/* Note: In a fully interactive version, this would be a controlled component saving to a local mapped state before hitting an update API */}
                                             <Textarea
                                                 id={`block-${block.blockId}`}
-                                                defaultValue={block.content}
+                                                value={block.content}
                                                 ref={(el) => {
                                                     if (el) {
                                                         el.style.height = 'auto';
