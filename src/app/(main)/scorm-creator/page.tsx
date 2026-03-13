@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Course, GeneratedLesson, Lesson, User } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +9,7 @@ import { UploadCloud, Loader2, FileArchive, CheckCircle, Info } from 'lucide-rea
 import { useToast } from '@/hooks/use-toast';
 import { useCookie } from '@/hooks/use-cookie';
 import { useRouter } from 'next/navigation';
-import { useScormConvert } from '@/hooks/use-scorm';
+import { useUploadScormPolling, useScormPollingStatus, useDownloadScormPolling } from '@/hooks/use-scorm';
 import {
     Select,
     SelectContent,
@@ -17,28 +17,77 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
 export default function ScormCreatorPage() {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
     const [courseTitle, setCourseTitle] = useState('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [jobId, setJobId] = useState<string | null>(null);
     const [generatedCourseId, setGeneratedCourseId] = useState<string | null>(null);
     const [selectedVersion, setSelectedVersion] = useState<'SCORM_1.2' | 'SCORM_2004_3rd' | 'SCORM_2004_4th'>('SCORM_1.2');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
     const [user] = useCookie<User | null>('userData', null);
     const router = useRouter();
-    const scormConvert = useScormConvert();
 
+    const uploadPolling = useUploadScormPolling();
+    const downloadPolling = useDownloadScormPolling();
+    const pollingQuery = useScormPollingStatus(jobId);
 
-    const MAX_FILE_SIZE_BYTES = 90 * 1024 * 1024; // 90MB
-    // Only allow PDF, PPTX, DOCX, and MP4
-    const ALLOWED_EXTENSIONS = ['pdf', 'pptx', 'mp4', 'docx'];
+    const pollStatus = pollingQuery.data?.data?.status;
+    const progressPercent = pollingQuery.data?.data?.progressPercent || 0;
+    const pollError = pollingQuery.data?.data?.errorMessage;
+
+    const processedJobIdRef = useRef<string | null>(null);
+
+    const handleDownloadScorm = async () => {
+        if (!jobId) return;
+
+        try {
+            const blob = await downloadPolling.mutateAsync(jobId);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const resultFileName = pollingQuery.data?.data?.resultFileName;
+            const defaultBaseName = (uploadedFiles[0]?.name || '').replace(/\.[^/.]+$/, '') || 'course';
+            a.download = resultFileName || `${defaultBaseName}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            toast({ title: 'Download complete', description: 'Your file has been downloaded successfully.' });
+
+            // Reset UI after download
+            setUploadedFiles([]);
+            setJobId(null);
+            setIsGenerating(false);
+            if (fileInputRef.current) {
+                try { fileInputRef.current.value = ''; } catch { }
+            }
+        } catch (error: any) {
+            const errorMsg = error?.message || 'Please try again.';
+            toast({ variant: 'destructive', title: 'Download failed', description: errorMsg });
+        }
+    };
+
+    useEffect(() => {
+        // Only run when we have a new jobId that has hit a terminal state
+        if (jobId && processedJobIdRef.current !== jobId) {
+            if (pollStatus === 'COMPLETED') {
+                processedJobIdRef.current = jobId;
+                setIsGenerating(false);
+                handleDownloadScorm();
+            } else if (pollStatus === 'FAILED') {
+                processedJobIdRef.current = jobId;
+                setIsGenerating(false);
+                toast({ variant: 'destructive', title: 'Conversion failed', description: pollError || 'An error occurred during conversion.' });
+                setJobId(null);
+            }
+        }
+    }, [pollStatus, pollError, toast, jobId, uploadedFiles, downloadPolling, pollingQuery.data?.data?.resultFileName]);
+
+    const MAX_FILE_SIZE_BYTES = 95 * 1024 * 1024; // 95MB Max
+    // Only allow PDF, PPT, PPTX, DOC, DOCX, and MP4
+    const ALLOWED_EXTENSIONS = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'mp4'];
 
     const isAllowedFile = (file: File) => {
         // FIX: Corrected syntax error here from previous version
@@ -48,12 +97,12 @@ export default function ScormCreatorPage() {
 
     const processSelectedFiles = (files: File[]) => {
         const validFiles = files.filter(isAllowedFile);
-        const allowedFormats = 'PDF, PPTX, DOCX, MP4';
+        const allowedFormats = 'PDF, PPT, PPTX, DOC, DOCX, MP4';
 
         if (validFiles.length !== files.length) {
             const rejected = files.filter(f => !isAllowedFile(f));
             const reason = rejected.some(f => f.size > MAX_FILE_SIZE_BYTES)
-                ? 'One or more files exceed 90MB.'
+                ? 'One or more files exceed 95MB.'
                 : `Unsupported format. Allowed: ${allowedFormats}.`;
             toast({ variant: 'destructive', title: 'Some files were rejected', description: reason });
         }
@@ -62,6 +111,7 @@ export default function ScormCreatorPage() {
 
         setUploadedFiles(validFiles);
         setGeneratedCourseId(null);
+        setJobId(null);
         if (validFiles.length > 0 && !courseTitle) {
             setCourseTitle(validFiles[0].name.replace(/\.[^/.]+$/, ""));
         }
@@ -85,8 +135,6 @@ export default function ScormCreatorPage() {
     };
 
 
-    const getUploadedBaseName = () => (uploadedFiles[0]?.name || '').replace(/\.[^/.]+$/, '');
-
     const handleGenerateCourse = async () => {
         if (uploadedFiles.length === 0) {
             toast({
@@ -99,6 +147,8 @@ export default function ScormCreatorPage() {
 
         try {
             setIsGenerating(true);
+            setJobId(null);
+
             let version: any = selectedVersion;
             let edition: string | undefined = undefined;
 
@@ -108,23 +158,13 @@ export default function ScormCreatorPage() {
                 if (selectedVersion === 'SCORM_2004_4th') edition = '4th';
             }
 
-            const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version, edition });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            const baseName = getUploadedBaseName() || 'course';
-            a.download = `${baseName}.zip`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-            toast({ title: 'SCORM package ready', description: 'Your download should start automatically.' });
-            // Clear selected files after successful generation
-            setUploadedFiles([]);
-            if (fileInputRef.current) {
-                try { fileInputRef.current.value = ''; } catch { }
+            const response = await uploadPolling.mutateAsync({ file: uploadedFiles[0], version, edition });
+
+            if (response.data?.jobId) {
+                setJobId(response.data.jobId);
             }
         } catch (error: any) {
+            setIsGenerating(false);
             let errorMsg = error?.message || 'Please try again.';
             try {
                 const parsed = JSON.parse(errorMsg);
@@ -137,55 +177,7 @@ export default function ScormCreatorPage() {
                 }
             } catch { }
             toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
-        } finally {
-            setIsGenerating(false);
         }
-    };
-
-    const handleDownloadScorm = async () => {
-        // New behavior: if a file is selected, call real API; fallback to legacy local export
-        if (uploadedFiles.length > 0) {
-            try {
-                setIsGenerating(true);
-                setIsGenerating(true);
-                let version: any = selectedVersion;
-                let edition: string | undefined = undefined;
-
-                if (selectedVersion.startsWith('SCORM_2004')) {
-                    version = 'SCORM_2004';
-                    if (selectedVersion === 'SCORM_2004_3rd') edition = '3rd';
-                    if (selectedVersion === 'SCORM_2004_4th') edition = '4th';
-                }
-
-                const blob = await scormConvert.mutateAsync({ file: uploadedFiles[0], version, edition });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                const baseName = getUploadedBaseName() || 'course';
-                a.download = `${baseName}.zip`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(url);
-            } catch (e: any) {
-                let errorMsg = e?.message || 'Please try again.';
-                try {
-                    const parsed = JSON.parse(errorMsg);
-                    if (parsed) {
-                        if (parsed.success === false && parsed.error) {
-                            errorMsg = parsed.error;
-                        } else if (parsed.message) {
-                            errorMsg = parsed.message;
-                        }
-                    }
-                } catch { }
-                toast({ variant: 'destructive', title: 'Conversion failed', description: errorMsg });
-            } finally {
-                setIsGenerating(false);
-            }
-            return;
-        }
-        if (!generatedCourseId) return;
     };
 
     const handleEditCourse = () => {
@@ -199,9 +191,24 @@ export default function ScormCreatorPage() {
         <div className="container-fluid mx-auto p-4 md:p-8 relative">
             {isGenerating && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
-                    <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl">
+                    <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl w-[320px]">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                        <p className="text-sm text-muted-foreground">Generating SCORM package ...</p>
+                        <p className="text-sm font-medium text-foreground">
+                            {pollStatus === 'PROCESSING' || pollStatus === 'QUEUED'
+                                ? `Converting... ${progressPercent}%`
+                                : 'Uploading file...'}
+                        </p>
+                        {(pollStatus === 'PROCESSING' || pollStatus === 'QUEUED') && (
+                            <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden mt-2 border">
+                                <div
+                                    className="bg-primary h-full transition-all duration-300 ease-out"
+                                    style={{ width: `${progressPercent}%` }}
+                                ></div>
+                            </div>
+                        )}
+                        <p className="text-xs text-muted-foreground text-center mt-2">
+                            Please wait while we convert your document into a SCORM package.
+                        </p>
                     </div>
                 </div>
             )}
@@ -211,7 +218,7 @@ export default function ScormCreatorPage() {
                 </h1>
                 {/* 3. UPDATED: Heading description reflects new allowed list */}
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-                    Instantly convert your documents (PDF, PPTX, DOCX, MP4) into a SCORM compliant course.
+                    Instantly convert your documents (PDF, PPT, PPTX, DOC, DOCX, MP4) into a SCORM compliant course.
                 </p>
             </div>
 
@@ -239,14 +246,14 @@ export default function ScormCreatorPage() {
                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
                         {/* 2. UPDATED: Visible text reflects new allowed list */}
                         <p className="text-xs text-muted-foreground text-center mt-2">
-                            🔒 100% Secure. Files are automatically deleted after processing. Supports .PDF, .PPTX, .DOCX, and .MP4 up to 90 MB.</p>
+                            🔒 100% Secure. Files are automatically deleted after processing. Supports .PDF, .PPT, .PPTX, .DOC, .DOCX, and .MP4 up to 95 MB.</p>
                         <Input
                             ref={fileInputRef}
                             id="file-upload"
                             type="file"
                             // 2. UPDATED: HTML accept attribute reflects new allowed list
                             // This is the best you can do to influence the native dialog's "Customised Files" option.
-                            accept=".pdf,.pptx,.docx,.mp4"
+                            accept=".pdf,.ppt,.pptx,.doc,.docx,.mp4"
                             multiple
                             className="hidden"
                             aria-label="Upload content file"
@@ -293,40 +300,34 @@ export default function ScormCreatorPage() {
                 <Button
                     size="lg"
                     onClick={handleGenerateCourse}
-                    disabled={isGenerating || uploadedFiles.length === 0}
+                    disabled={isGenerating || uploadedFiles.length === 0 || pollStatus === 'COMPLETED'}
                 >
                     {isGenerating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <FileArchive className="mr-2 h-5 w-5" />}
                     {isGenerating ? 'Converting to SCORM ...' : 'Convert to SCORM'}
                 </Button>
             </div>
 
-            {generatedCourseId && (
-                <Card className="max-w-2xl mx-auto mt-8 border-primary">
+            {pollStatus === 'COMPLETED' && (
+                <Card className="max-w-2xl mx-auto mt-8 border-primary" style={{ display: "none" }}>
                     <CardHeader className="text-center">
-                        <div className="mx-auto bg-green-100 rounded-full p-2 w-fit mb-2">
-                            <CheckCircle className="h-8 w-8 text-green-600" />
+                        <div className="mx-auto bg-green-100/50 rounded-full p-3 w-fit mb-4">
+                            <CheckCircle className="h-10 w-10 text-green-500" />
                         </div>
-                        <CardTitle>Course Generation Complete!</CardTitle>
-                        <CardDescription>Your SCORM package is ready for download.</CardDescription>
+                        <CardTitle className="text-2xl">Conversion Complete!</CardTitle>
+                        <CardDescription className="text-base text-muted-foreground mt-2">
+                            Your content has been successfully converted and is ready for download.
+                        </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex justify-center gap-4">
-                        <Button onClick={handleDownloadScorm}>Download SCORM (.zip)</Button>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="inline-block">
-                                        <Button variant="outline" onClick={handleEditCourse} disabled={isFreeUser}>
-                                            View/Edit Course
-                                        </Button>
-                                    </div>
-                                </TooltipTrigger>
-                                {isFreeUser && (
-                                    <TooltipContent>
-                                        <p className="flex items-center gap-2"><Info className="h-4 w-4" /> Upgrade to a paid plan to edit courses.</p>
-                                    </TooltipContent>
-                                )}
-                            </Tooltip>
-                        </TooltipProvider>
+                    <CardContent className="flex justify-center gap-4 py-6">
+                        <Button
+                            size="lg"
+                            className="w-full sm:w-auto px-8 gap-2"
+                            onClick={handleDownloadScorm}
+                            disabled={downloadPolling.isPending}
+                        >
+                            {downloadPolling.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileArchive className="h-5 w-5" />}
+                            {downloadPolling.isPending ? 'Downloading...' : 'Download SCORM (.zip)'}
+                        </Button>
                     </CardContent>
                 </Card>
             )}
