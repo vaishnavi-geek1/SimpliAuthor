@@ -405,26 +405,37 @@ export default function ScormEditorPage() {
         <Card className="max-w-2xl mx-auto">
             <CardContent className="p-8">
                 <div
-                    className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Upload SCORM package ZIP file. Drag and drop or press Enter or Space to browse."
+                    className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-300"
                     onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            fileInputRef.current?.click();
+                        }
+                    }}
                     onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; }}
                     onDrop={handleDrop}
                 >
-                    <UploadCloud className="h-10 w-10 text-muted-foreground mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" />
-                    <p className="text-sm font-medium text-foreground">
+                    <UploadCloud className="h-10 w-10 text-muted-foreground mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" aria-hidden="true" />
+                    <Label htmlFor="scorm-upload-input" className="text-sm font-medium text-foreground cursor-pointer">
                         Drag and drop a ZIP file here, or click to browse
-                    </p>
+                    </Label>
                     <p className="text-xs text-muted-foreground mt-2">
                         Supported formats: Rise, Storyline, SCORM 1.2 / 2004
                     </p>
                     <Input
+                        id="scorm-upload-input"
                         ref={fileInputRef}
                         type="file"
                         accept=".zip"
                         className="hidden"
                         onChange={handleFileChange}
+                        aria-label="Upload SCORM ZIP package"
                     />
                 </div>
 
@@ -438,8 +449,8 @@ export default function ScormEditorPage() {
                                     <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
                                 </div>
                             </div>
-                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={removeFile}>
-                                <X className="h-4 w-4" />
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={removeFile} aria-label="Remove uploaded file">
+                                <X className="h-4 w-4" aria-hidden="true" />
                             </Button>
                         </div>
                         <div className="mt-4 space-y-2">
@@ -462,8 +473,8 @@ export default function ScormEditorPage() {
 
     const renderAnalyzingStep = () => (
         <Card className="max-w-2xl mx-auto">
-            <CardContent className="p-8 text-center">
-                <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+            <CardContent className="p-8 text-center" role="status" aria-live="polite">
+                <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" aria-hidden="true" />
                 <p className="font-semibold text-lg">Analyzing your SCORM package...</p>
                 <p className="text-muted-foreground mb-4">Extracting content, images, and audio.</p>
             </CardContent>
@@ -501,8 +512,9 @@ export default function ScormEditorPage() {
                                         <button
                                             key={slide.slideId}
                                             onClick={() => setSelectedSlideId(slide.slideId)}
+                                            aria-pressed={selectedSlideId === slide.slideId}
                                             className={cn(
-                                                "w-full text-left px-4 py-3 rounded-md text-sm transition-colors font-medium border border-transparent",
+                                                "w-full text-left px-4 py-3 rounded-md text-sm transition-colors font-medium border border-transparent focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1",
                                                 selectedSlideId === slide.slideId
                                                     ? "bg-slate-100 text-slate-900 border-slate-200"
                                                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -612,12 +624,12 @@ export default function ScormEditorPage() {
     );
 
     return (
-        <div className="p-4 md:p-8">
+        <div className="p-4 md:p-8" role="main" aria-label="SCORM Editor Interface">
             <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl" id="editor-title">
                     SCORM Editor
                 </h1>
-                <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
+                <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground" aria-labelledby="editor-title">
                     Upload and edit content in your SCORM packages.
                 </p>
             </div>
