@@ -262,86 +262,41 @@ import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
+import { useUploadScormEditor, useScormEditorSlide } from '@/hooks/use-scorm';
+import { ScormEditorUploadResponse } from '@/store/feature/api/scorm';
+
 type EditorStep = 'upload' | 'analyzing' | 'editor';
 
-interface EditableTextBlock {
-    id: string;
-    type: 'heading' | 'paragraph';
-    content: string;
-}
-interface EditableLesson {
-    id: string;
+// Real data structures from API
+interface SlideMap {
+    slideId: number;
     title: string;
-    textBlocks: EditableTextBlock[];
+    htmlFileName: string;
 }
-interface EditableImage {
-    id: string;
-    name: string;
-    thumbnail: string;
-    size: number;
-}
-interface EditableAudio {
-    id: string;
-    name: string;
-    duration: string;
-}
-
-// Mock Data for the editor view
-const mockEditableContent: EditableLesson[] = [
-    {
-        id: 'lesson1', title: 'Introduction to SCORM',
-        textBlocks: [
-            { id: 'l1b1', type: 'heading', content: 'What is SCORM?' },
-            { id: 'l1b2', type: 'paragraph', content: 'SCORM (Sharable Content Object Reference Model) is a set of technical standards for e-learning software products.' },
-        ]
-    },
-    {
-        id: 'lesson2', title: 'Key Concepts',
-        textBlocks: [
-            { id: 'l2b1', type: 'heading', content: 'Packaging Content' },
-            { id: 'l2b2', type: 'paragraph', content: 'SCORM content is packaged in a self-contained .zip file called a Package Interchange File (PIF).' },
-            { id: 'l2b3', type: 'heading', content: 'Run-Time Communication' },
-            { id: 'l2b4', type: 'paragraph', content: 'The SCORM Run-Time Environment (RTE) API is used by content to communicate with the LMS.' },
-        ]
-    }
-];
-
-const mockEditableImages: EditableImage[] = [
-    { id: 'img1', name: 'scorm_logo.png', thumbnail: 'https://picsum.photos/seed/scorm-img1/100/100', size: 15000 },
-    { id: 'img2', name: 'diagram.jpg', thumbnail: 'https://picsum.photos/seed/scorm-img2/100/100', size: 120000 },
-];
-
-const mockEditableAudio: EditableAudio[] = [
-    { id: 'aud1', name: 'intro_narration.mp3', duration: '0:45' },
-    { id: 'aud2', name: 'conclusion.wav', duration: '1:12' },
-];
-
 
 export default function ScormEditorPage() {
     const [step, setStep] = useState<EditorStep>('upload');
     const [file, setFile] = useState<File | null>(null);
-    const [progress, setProgress] = useState(0);
     const [courseName, setCourseName] = useState('');
-    const [selectedLessonId, setSelectedLessonId] = useState<string>('lesson1');
+
+    // API state
+    const [sessionId, setSessionId] = useState<string | null>(null);
+    const [slides, setSlides] = useState<SlideMap[]>([]);
+
+    // Selection state - mapped by slideId (number)
+    const [selectedSlideId, setSelectedSlideId] = useState<number | null>(null);
+
+    const uploadEditor = useUploadScormEditor();
+
+    // Fetch slide content when a slide is selected
+    const { data: slideData, isFetching: isFetchingSlide } = useScormEditorSlide(sessionId, selectedSlideId);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
 
-    const [editableContent, setEditableContent] = useState<EditableLesson[]>([]);
-    const [editableImages, setEditableImages] = useState<EditableImage[]>([]);
-    const [editableAudio, setEditableAudio] = useState<EditableAudio[]>([]);
-
-    useEffect(() => {
-        if (progress >= 100 && step === 'analyzing') {
-            toast({
-                title: 'Analysis Complete',
-                description: `Ready to edit "${courseName}".`,
-            });
-            setEditableContent(mockEditableContent);
-            setEditableImages(mockEditableImages);
-            setEditableAudio(mockEditableAudio);
-            setStep('editor');
-        }
-    }, [progress, step, courseName, toast]);
+    // Still map these to avoid breaking the UI for the moment
+    const [editableImages, setEditableImages] = useState<any[]>([]);
+    const [editableAudio, setEditableAudio] = useState<any[]>([]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -356,7 +311,6 @@ export default function ScormEditorPage() {
             }
             setFile(selectedFile);
             setCourseName(selectedFile.name.replace(/\.zip$/i, ''));
-            setProgress(0);
         }
     };
 
@@ -378,11 +332,10 @@ export default function ScormEditorPage() {
             }
             setFile(droppedFile);
             setCourseName(droppedFile.name.replace(/\.zip$/i, ''));
-            setProgress(0);
         }
     };
 
-    const handleAnalyze = () => {
+    const handleAnalyze = async () => {
         if (!file || !courseName.trim()) {
             toast({
                 variant: 'destructive',
@@ -393,37 +346,51 @@ export default function ScormEditorPage() {
         }
 
         setStep('analyzing');
-        setProgress(0);
 
-        const interval = setInterval(() => {
-            setProgress(prev => {
-                const newProgress = prev + 10;
-                if (newProgress >= 100) {
-                    clearInterval(interval);
-                    return 100;
-                }
-                return newProgress;
+        try {
+            const response = await uploadEditor.mutateAsync(file);
+            setSessionId(response.data.sessionId);
+
+            if (response.data.courseStructure?.slides?.length > 0) {
+                setSlides(response.data.courseStructure.slides);
+                setSelectedSlideId(response.data.courseStructure.slides[0].slideId);
+
+                toast({
+                    title: 'Analysis Complete',
+                    description: `Ready to edit "${courseName}".`,
+                });
+                setStep('editor');
+            } else {
+                toast({
+                    variant: 'destructive',
+                    title: 'Failed to extract content',
+                    description: 'No slides were found in the uploaded SCORM package.',
+                });
+                setStep('upload');
+            }
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Upload Failed',
+                description: error.message || 'An error occurred during analysis.',
             });
-        }, 200);
+            setStep('upload');
+        }
     };
 
     const removeFile = () => {
         setFile(null);
         setCourseName('');
-        setProgress(0);
+        setSessionId(null);
+        setSlides([]);
+        setSelectedSlideId(null);
         setStep('upload');
     }
 
-    const handleContentChange = (lessonId: string, blockId: string, newContent: string) => {
-        setEditableContent(prev => prev.map(lesson => {
-            if (lesson.id === lessonId) {
-                return {
-                    ...lesson,
-                    textBlocks: lesson.textBlocks.map(block => block.id === blockId ? { ...block, content: newContent } : block)
-                }
-            }
-            return lesson;
-        }));
+    const handleContentChange = (slideId: number, blockId: number, newContent: string) => {
+        // Here we could debounce and call an update API.
+        // For now, this just updates locally or requires a new state construct.
+        // We'll leave it as a no-op visually for now since the block state is derived directly from slideData query
     }
 
     const handleExport = () => {
@@ -499,13 +466,12 @@ export default function ScormEditorPage() {
                 <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
                 <p className="font-semibold text-lg">Analyzing your SCORM package...</p>
                 <p className="text-muted-foreground mb-4">Extracting content, images, and audio.</p>
-                <Progress value={progress} className="w-full" />
             </CardContent>
         </Card>
     );
 
     const renderEditorStep = () => (
-        <Card className="max-w-6xl mx-auto">
+        <Card className="">
             <CardHeader>
                 <div className="flex justify-between items-center">
                     <div>
@@ -529,20 +495,20 @@ export default function ScormEditorPage() {
                         <div className="flex gap-6 relative">
                             {/* Lessons Sidebar */}
                             <div className="w-1/4 min-w-[200px] border-r pr-4">
-                                <h3 className="font-semibold text-lg text-muted-foreground mb-4 px-2">Lessons</h3>
+                                <h3 className="font-semibold text-lg text-muted-foreground mb-4 px-2">Files</h3>
                                 <div className="space-y-1">
-                                    {editableContent.map(lesson => (
+                                    {slides.map(slide => (
                                         <button
-                                            key={lesson.id}
-                                            onClick={() => setSelectedLessonId(lesson.id)}
+                                            key={slide.slideId}
+                                            onClick={() => setSelectedSlideId(slide.slideId)}
                                             className={cn(
                                                 "w-full text-left px-4 py-3 rounded-md text-sm transition-colors font-medium border border-transparent",
-                                                selectedLessonId === lesson.id
+                                                selectedSlideId === slide.slideId
                                                     ? "bg-slate-100 text-slate-900 border-slate-200"
                                                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                                             )}
                                         >
-                                            {lesson.title}
+                                            {slide.title || slide.htmlFileName || `Slide ${slide.slideId}`}
                                         </button>
                                     ))}
                                 </div>
@@ -550,23 +516,45 @@ export default function ScormEditorPage() {
 
                             {/* Main Content Area */}
                             <div className="flex-1 pl-2">
-                                {editableContent.find(l => l.id === selectedLessonId)?.textBlocks.map(block => (
-                                    <div key={block.id} className="space-y-2 mb-6 last:mb-0">
-                                        <Label htmlFor={block.id} className="text-muted-foreground text-sm font-medium">
-                                            {block.type === 'heading' ? 'Heading' : 'Paragraph'}
-                                        </Label>
-                                        <Textarea
-                                            id={block.id}
-                                            value={block.content}
-                                            onChange={(e) => handleContentChange(selectedLessonId, block.id, e.target.value)}
-                                            rows={block.type === 'paragraph' ? 4 : 1}
-                                            className={cn(
-                                                "min-h-[40px] resize-y",
-                                                block.type === 'heading' ? 'font-bold text-lg' : 'text-base'
-                                            )}
-                                        />
+                                {isFetchingSlide ? (
+                                    <div className="flex flex-col items-center justify-center py-12">
+                                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                        <p className="text-muted-foreground text-sm mt-4">Loading slide blocks...</p>
                                     </div>
-                                ))}
+                                ) : (
+                                    slideData?.data?.blocks?.map(block => (
+                                        <div key={block.blockId} className="space-y-2 mb-6 last:mb-0">
+                                            <Label htmlFor={`block-${block.blockId}`} className="text-muted-foreground text-sm font-medium">
+                                                {block.type.toUpperCase()}
+                                            </Label>
+                                            {/* Note: In a fully interactive version, this would be a controlled component saving to a local mapped state before hitting an update API */}
+                                            <Textarea
+                                                id={`block-${block.blockId}`}
+                                                defaultValue={block.content}
+                                                ref={(el) => {
+                                                    if (el) {
+                                                        el.style.height = 'auto';
+                                                        el.style.height = `${el.scrollHeight}px`;
+                                                    }
+                                                }}
+                                                onChange={(e) => {
+                                                    e.target.style.height = 'auto';
+                                                    e.target.style.height = `${e.target.scrollHeight}px`;
+                                                    handleContentChange(selectedSlideId!, block.blockId, e.target.value);
+                                                }}
+                                                className={cn(
+                                                    "min-h-[40px] resize-none overflow-hidden",
+                                                    block.type.includes('heading') ? 'font-bold text-lg' : 'text-base'
+                                                )}
+                                            />
+                                        </div>
+                                    ))
+                                )}
+                                {!isFetchingSlide && (!slideData?.data?.blocks || slideData.data.blocks.length === 0) && (
+                                    <div className="text-center py-12 text-muted-foreground">
+                                        No editable blocks found in this slide.
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </TabsContent>
@@ -624,7 +612,7 @@ export default function ScormEditorPage() {
     );
 
     return (
-        <div className="container mx-auto p-4 md:p-8">
+        <div className="p-4 md:p-8">
             <div className="text-center mb-12">
                 <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     SCORM Editor

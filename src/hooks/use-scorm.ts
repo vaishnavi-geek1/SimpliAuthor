@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { convertToScorm, uploadScormPolling, getScormPollingStatus, downloadScormPolling, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
+import { convertToScorm, uploadScormPolling, getScormPollingStatus, downloadScormPolling, uploadScormEditor, getScormEditorSlide, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
 
 export function useUploadScormPolling() {
   return useMutation({
@@ -38,6 +38,26 @@ export function useDownloadScormPolling() {
             return await downloadScormPolling(jobId);
         }
     });
+}
+
+export function useUploadScormEditor() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "upload"],
+    mutationFn: async (file: File) => {
+      return await uploadScormEditor(file);
+    },
+  });
+}
+
+export function useScormEditorSlide(sessionId: string | null, slideId: number | null) {
+  return useQuery({
+    queryKey: ["scorm", "editor", "slide", sessionId, slideId],
+    queryFn: async () => {
+      if (!sessionId || slideId === null) throw new Error("Missing sessionId or slideId");
+      return await getScormEditorSlide(sessionId, slideId);
+    },
+    enabled: !!sessionId && slideId !== null,
+  });
 }
 
 export function useScormConvert() {
