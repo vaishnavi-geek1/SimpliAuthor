@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useCreatePaymentSession } from "@/hooks/use-payment";
+import { useDashboardSummary } from "@/hooks/use-dashboard";
+import { X, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 
 
 export type TopUpAICreditsModalProps = {
@@ -35,6 +37,11 @@ export function TopUpAICreditsModal({
   const [isValidCoupon, setIsValidCoupon] = useState<boolean | null>(null);
   const { toast } = useToast();
 
+  const { data: dashboardSummary, isLoading: isLoadingSummary } = useDashboardSummary();
+  const currentBalance = dashboardSummary?.data?.subscription?.currentBalance ?? 0;
+  const isNegativeBalance = currentBalance < 0;
+  const outstandingAmountCents = isNegativeBalance ? Math.abs(currentBalance * 100) : 0;
+
   const presets = [500, 1000, 2500, 5000];
 
   const handleApplyCoupon = () => {
@@ -49,23 +56,34 @@ export function TopUpAICreditsModal({
     }
   };
 
-  const finalAmount = useMemo(() => {
-    const amount = selectedPreset ?? (parseFloat(customAmount) || 0);
-    return amount * (1 - discount);
-  }, [selectedPreset, customAmount, discount]);
+  const { totalCredits, baseAmountCents, payableAmount, savedAmount } = useMemo(() => {
+    const creditsFromCustom = parseFloat(customAmount) * 100 || 0;
+    const baseCredits = selectedPreset ?? creditsFromCustom;
+    const baseCents = baseCredits; // 1 credit = 1 cent
+    const discountCents = Math.round(baseCents * discount);
+    
+    return {
+      totalCredits: baseCredits,
+      baseAmountCents: baseCents,
+      payableAmount: baseCents - discountCents + outstandingAmountCents,
+      savedAmount: discountCents
+    };
+  }, [selectedPreset, customAmount, discount, outstandingAmountCents]);
 
   const { mutateAsync: createSession, isPending: isCreatingSession } = useCreatePaymentSession();
 
   const handleSubmit = async () => {
-    const amountToAdd = selectedPreset ?? parseFloat(customAmount);
+    const creditsFromCustom = parseFloat(customAmount) * 100;
+    const amountToAdd = selectedPreset ?? creditsFromCustom;
+    
     if (isNaN(amountToAdd) || amountToAdd < 500) {
-      toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Minimum top-up is 500 credits.' });
+      toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Minimum top-up is $5.00 (500 credits).' });
       return;
     }
 
     try {
       const response = await createSession({
-        amount: Math.round(finalAmount), // Credits to cents (as 1 credit = 1 cent)
+        amount: Math.round(payableAmount), // Cents to pay
         currency: "usd",
         productName: "Workspace Balance Top-up"
       });
@@ -95,8 +113,14 @@ export function TopUpAICreditsModal({
     setCustomAmount(e.target.value);
   }
 
-  const isBelowMinimum = (parseFloat(customAmount) || 0) > 0 && (parseFloat(customAmount) || 0) < 500;
-  const isCtaDisabled = isCreatingSession || (!selectedPreset && isBelowMinimum);
+  const isBelowMinimum = (parseFloat(customAmount) || 0) > 0 && (parseFloat(customAmount) || 0) < 5;
+  const isCtaDisabled = isCreatingSession || (!selectedPreset && (isBelowMinimum || !customAmount));
+
+  const handleRemoveCoupon = () => {
+    setCouponCode('');
+    setDiscount(0);
+    setIsValidCoupon(null);
+  }
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -108,6 +132,28 @@ export function TopUpAICreditsModal({
           </SheetDescription>
         </SheetHeader>
         <div className="py-6 space-y-6">
+          {dashboardSummary && (
+            <div className={`p-4 rounded-lg flex items-start gap-3 ${isNegativeBalance ? 'bg-orange-50' : 'bg-blue-50'}`}>
+              <div className="mt-0.5">
+                {isNegativeBalance ? (
+                  <AlertTriangle className="h-5 w-5 text-orange-600" />
+                ) : (
+                  <Info className="h-5 w-5 text-blue-600" />
+                )}
+              </div>
+              <div className="space-y-1">
+                <p className={`text-sm font-semibold ${isNegativeBalance ? 'text-orange-900' : 'text-blue-900'}`}>
+                  Current Balance: {isNegativeBalance ? '-' : ''}${Math.abs(currentBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                {isNegativeBalance && (
+                  <p className="text-sm text-orange-700">
+                    Your balance is negative. Please top up credits to continue using AI features.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label>Select Amount (100 credits = $1)</Label>
             <div className="grid grid-cols-2 gap-2">
@@ -119,43 +165,86 @@ export function TopUpAICreditsModal({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="custom-amount">Or Enter Custom Amount</Label>
-            <Input id="custom-amount" type="number" placeholder="e.g., 750" value={customAmount} onChange={handleCustomAmountChange} />
+            <Label htmlFor="custom-amount">Or Enter Custom Amount ($)</Label>
+            <Input id="custom-amount" type="number" placeholder="e.g., 10" value={customAmount} onChange={handleCustomAmountChange} />
             {isBelowMinimum && (
-              <p className="text-xs text-destructive">Minimum top-up is 500 credits.</p>
+              <p className="text-xs text-destructive">Minimum top-up is $5.00 (500 credits).</p>
             )}
           </div>
           <Separator />
           <div className="space-y-2">
             <Label htmlFor="coupon-code">Voucher or Coupon Code</Label>
-            <div className="flex gap-2">
-              <Input id="coupon-code" placeholder="Enter code" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
-              <Button variant="outline" onClick={handleApplyCoupon}>Apply</Button>
+            <div className="relative flex gap-2">
+              <div className="relative flex-1">
+                <Input 
+                  id="coupon-code" 
+                  placeholder="Enter code" 
+                  value={couponCode} 
+                  onChange={(e) => setCouponCode(e.target.value)} 
+                  disabled={isValidCoupon === true}
+                  className={isValidCoupon === true ? "pr-8" : ""}
+                />
+                {isValidCoupon === true && (
+                  <button 
+                    onClick={handleRemoveCoupon}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <Button 
+                variant={isValidCoupon === true ? "secondary" : "outline"} 
+                onClick={handleApplyCoupon}
+                disabled={isValidCoupon === true || !couponCode}
+              >
+                {isValidCoupon === true ? "Applied" : "Apply"}
+              </Button>
             </div>
+            {isValidCoupon === true && (
+              <p className="text-xs text-green-600 flex items-center gap-1 font-medium">
+                <CheckCircle2 className="h-3 w-3" />
+                {discount * 100}% discount applied! You saved ${(savedAmount / 100).toFixed(2)}
+              </p>
+            )}
             {isValidCoupon === false && <p className="text-xs text-destructive">Invalid coupon code.</p>}
           </div>
           <Separator />
           <div className="space-y-2 text-sm">
-            <h3 className="font-semibold">Summary</h3>
+            <h3 className="font-semibold text-base mb-2">Summary</h3>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Top-up Amount:</span>
-              <span>{(selectedPreset || parseFloat(customAmount) || 0).toLocaleString()} credits</span>
+              <span className="text-muted-foreground">Top-up Value:</span>
+              <span>${(baseAmountCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
-            {discount > 0 && (
+            
+            {savedAmount > 0 && (
               <div className="flex justify-between text-green-600">
-                <span >Discount ({discount * 100}%):</span>
-                <span>- {((selectedPreset || parseFloat(customAmount) || 0) * discount).toLocaleString()} credits</span>
+                <span>Discount ({discount * 100}%):</span>
+                <span>-${(savedAmount / 100).toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between font-bold text-base mt-2 pt-2 border-t">
-              <span>Credits to be Added:</span>
-              <span>{finalAmount.toLocaleString()} credits</span>
+
+            {isNegativeBalance && (
+              <div className="flex justify-between text-destructive">
+                <span>Outstanding Balance:</span>
+                <span>${Math.abs(currentBalance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              </div>
+            )}
+
+            <div className="flex justify-between font-semibold border-t pt-2 mt-1">
+              <span>Total to Pay:</span>
+              <span>${(payableAmount / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+
+            <div className="flex justify-between font-bold text-base mt-2 pt-2 border-t text-primary">
+              <span>Total Credits Added:</span>
+              <span>{totalCredits.toLocaleString()} credits</span>
             </div>
           </div>
         </div>
         <SheetFooter>
-          <Button className="w-full" onClick={handleSubmit} disabled={isCtaDisabled}>
-            {finalAmount > 0 ? `Proceed to Payment ($${(finalAmount / 100).toFixed(2)})` : "Confirm & Add Credits"}
+          <Button className="w-full h-11 text-base" onClick={handleSubmit} disabled={isCtaDisabled}>
+            {payableAmount > 0 ? `Proceed to Payment ($${(payableAmount / 100).toFixed(2)})` : "Confirm & Add Credits"}
           </Button>
         </SheetFooter>
       </SheetContent>
