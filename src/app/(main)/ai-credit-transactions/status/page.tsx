@@ -65,15 +65,15 @@ function PaymentStatusContent() {
           </CardDescription>
         </CardHeader>
         <CardContent className="mt-6 flex justify-center gap-3 pb-8">
-          <Button variant="outline" onClick={() => router.push("/billing")}>
-            Back to Billing
+          <Button variant="outline" onClick={() => router.push("/ai-credit-transactions")}>
+            Back to AI Credit Transactions
           </Button>
           {isSuccess ? (
-            <Button onClick={() => router.push("/")}>
-              View Dashboard
+            <Button onClick={() => router.push("/billing")}>
+              View Billing
             </Button>
           ) : (
-            <Button onClick={() => router.push("/billing")}>
+            <Button onClick={() => router.push("/ai-credit-transactions")}>
               Try Again
             </Button>
           )}
