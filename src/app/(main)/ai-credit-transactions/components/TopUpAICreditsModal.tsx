@@ -1,188 +1,148 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
-const PREDEFINED_AMOUNTS = [5, 10, 20, 50] as const;
-const MIN_AMOUNT = 5;
 
 export type TopUpAICreditsModalProps = {
-  open: boolean;
+  isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onProceedToPayment?: (amount: number, voucherCode?: string) => void | Promise<void>;
+  onTopUp: (amount: number, description: string) => void;
 };
 
 export function TopUpAICreditsModal({
-  open,
+  isOpen,
   onOpenChange,
-  onProceedToPayment,
+  onTopUp,
 }: TopUpAICreditsModalProps) {
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
-  const [customAmount, setCustomAmount] = useState("");
-  const [voucherCode, setVoucherCode] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
+  const [customAmount, setCustomAmount] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [isValidCoupon, setIsValidCoupon] = useState<boolean | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
 
-  const parsedCustom = customAmount ? parseFloat(customAmount) || 0 : 0;
-  const effectiveAmount = selectedAmount ?? parsedCustom;
-  const isValid = effectiveAmount >= MIN_AMOUNT;
-  const showMinAmountHint = customAmount !== "" && parsedCustom > 0 && parsedCustom < MIN_AMOUNT;
+  const presets = [500, 1000, 2500, 5000];
 
-  const handlePredefinedSelect = useCallback((amount: number) => {
-    setSelectedAmount(amount);
-    setCustomAmount("");
-    setValidationError(null);
-  }, []);
-
-  const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setCustomAmount(value);
-    setSelectedAmount(null);
-    setValidationError(null);
+  const handleApplyCoupon = () => {
+    if (couponCode.toLowerCase() === 'save10') {
+      setDiscount(0.1); // 10% discount
+      setIsValidCoupon(true);
+      toast({ title: 'Coupon Applied!', description: 'You get a 10% discount.' });
+    } else {
+      setDiscount(0);
+      setIsValidCoupon(false);
+      toast({ variant: 'destructive', title: 'Invalid Coupon', description: 'The entered coupon code is not valid.' });
+    }
   };
 
-  const handleProceed = useCallback(async () => {
-    if (effectiveAmount < MIN_AMOUNT) {
-      setValidationError(`Minimum top-up amount is $${MIN_AMOUNT}.`);
+  const finalAmount = useMemo(() => {
+    const amount = selectedPreset ?? (parseFloat(customAmount) || 0);
+    return amount * (1 - discount);
+  }, [selectedPreset, customAmount, discount]);
+
+  const handleSubmit = () => {
+    const amountToAdd = selectedPreset ?? parseFloat(customAmount);
+    if (isNaN(amountToAdd) || amountToAdd < 500) {
+      toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Minimum top-up is 500 credits.' });
       return;
     }
 
-    setValidationError(null);
     setIsProcessing(true);
-
-    try {
-      await onProceedToPayment?.(effectiveAmount, voucherCode || undefined);
-      onOpenChange(false);
-      setSelectedAmount(null);
-      setCustomAmount("");
-      setVoucherCode("");
-    } catch (err) {
-      setValidationError("Payment could not be initiated. Please try again.");
-    } finally {
+    setTimeout(() => { // Simulate network request
+      onTopUp(finalAmount, `Top-Up of ${amountToAdd} credits`);
       setIsProcessing(false);
-    }
-  }, [effectiveAmount, voucherCode, onProceedToPayment, onOpenChange]);
+      onOpenChange(false);
+    }, 1000);
+  };
 
-  const handleClose = useCallback(() => {
-    onOpenChange(false);
-    setSelectedAmount(null);
-    setCustomAmount("");
-    setVoucherCode("");
-    setValidationError(null);
-  }, [onOpenChange]);
+  const handlePresetSelect = (amount: number) => {
+    setSelectedPreset(amount);
+    setCustomAmount('');
+  }
+
+  const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSelectedPreset(null);
+    setCustomAmount(e.target.value);
+  }
+
+  const isBelowMinimum = (parseFloat(customAmount) || 0) > 0 && (parseFloat(customAmount) || 0) < 500;
+  const isCtaDisabled = isProcessing || (!selectedPreset && isBelowMinimum);
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Top Up AI Credits</DialogTitle>
-          <DialogDescription>
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>Top Up AI Credits</SheetTitle>
+          <SheetDescription>
             Add more credits to continue using AI features without interruption.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-5">
-          {/* Select Amount */}
-          <div>
-            <p className="mb-2 text-sm font-medium text-foreground">Select Amount</p>
+          </SheetDescription>
+        </SheetHeader>
+        <div className="py-6 space-y-6">
+          <div className="space-y-2">
+            <Label>Select Amount (100 credits = $1)</Label>
             <div className="grid grid-cols-2 gap-2">
-              {PREDEFINED_AMOUNTS.map((amount) => (
-                <Button
-                  key={amount}
-                  type="button"
-                  variant={selectedAmount === amount ? "default" : "outline"}
-                  className="h-11"
-                  onClick={() => handlePredefinedSelect(amount)}
-                  disabled={!!customAmount}
-                >
-                  ${amount}
+              {presets.map(p => (
+                <Button key={p} variant={selectedPreset === p ? 'default' : 'outline'} onClick={() => handlePresetSelect(p)}>
+                  {p.toLocaleString()} credits
                 </Button>
               ))}
             </div>
           </div>
-
-          {/* Or Enter Custom Amount */}
-          <div className="pb-4 border-b border-border">
-            <p className="mb-2 text-sm font-medium text-foreground">
-              Or Enter Custom Amount
-            </p>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                $
-              </span>
-              <Input
-                type="number"
-                min={MIN_AMOUNT}
-                step="0.01"
-                placeholder="Enter amount"
-                value={customAmount}
-                onChange={handleCustomAmountChange}
-                className="pl-7"
-                disabled={!!selectedAmount}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="custom-amount">Or Enter Custom Amount</Label>
+            <Input id="custom-amount" type="number" placeholder="e.g., 750" value={customAmount} onChange={handleCustomAmountChange} />
+            {isBelowMinimum && (
+              <p className="text-xs text-destructive">Minimum top-up is 500 credits.</p>
+            )}
           </div>
-
-          {/* Voucher or Coupon Code */}
-          <div className="pb-4 border-b border-border">
-            <p className="mb-2 text-sm font-medium text-foreground">
-              Voucher or Coupon Code
-            </p>
+          <Separator />
+          <div className="space-y-2">
+            <Label htmlFor="coupon-code">Voucher or Coupon Code</Label>
             <div className="flex gap-2">
-              <Input
-                placeholder="Enter code"
-                value={voucherCode}
-                onChange={(e) => setVoucherCode(e.target.value)}
-                className="flex-1"
-              />
-              <Button type="button" variant="outline" size="sm">
-                Apply
-              </Button>
+              <Input id="coupon-code" placeholder="Enter code" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} />
+              <Button variant="outline" onClick={handleApplyCoupon}>Apply</Button>
+            </div>
+            {isValidCoupon === false && <p className="text-xs text-destructive">Invalid coupon code.</p>}
+          </div>
+          <Separator />
+          <div className="space-y-2 text-sm">
+            <h3 className="font-semibold">Summary</h3>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Top-up Amount:</span>
+              <span>{(selectedPreset || parseFloat(customAmount) || 0).toLocaleString()} credits</span>
+            </div>
+            {discount > 0 && (
+              <div className="flex justify-between text-green-600">
+                <span >Discount ({discount * 100}%):</span>
+                <span>- {((selectedPreset || parseFloat(customAmount) || 0) * discount).toLocaleString()} credits</span>
+              </div>
+            )}
+            <div className="flex justify-between font-bold text-base mt-2 pt-2 border-t">
+              <span>Credits to be Added:</span>
+              <span>{finalAmount.toLocaleString()} credits</span>
             </div>
           </div>
-
-          {/* Validation Error / Hint */}
-          {(validationError || showMinAmountHint) && (
-            <p className="text-sm text-destructive">
-              {validationError ?? `Minimum top-up amount is $${MIN_AMOUNT}.`}
-            </p>
-          )}
-
-          {/* Summary */}
-          {isValid && (
-            <div className="space-y-3">
-              <p className="text-sm font-medium text-foreground">Summary</p>
-              <div className="space-y-3">
-                <div className="flex justify-between text-sm pb-3 border-b border-border">
-                  <span className="text-muted-foreground">Top-up Amount</span>
-                  <span className="font-medium">${effectiveAmount.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="font-bold text-muted-foreground">Credits to be Added</span>
-                  <span className="text-lg font-bold">${effectiveAmount.toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Proceed to Payment */}
-          <Button
-            className="w-full"
-            onClick={handleProceed}
-            disabled={!isValid || isProcessing}
-          >
-            {isProcessing ? "Processing…" : `Proceed to Payment ($${effectiveAmount >= MIN_AMOUNT ? effectiveAmount.toFixed(2) : "—"})`}
-          </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+        <SheetFooter>
+          <Button className="w-full" onClick={handleSubmit} disabled={isCtaDisabled}>
+            {finalAmount > 0 ? `Proceed to Payment ($${(finalAmount / 100).toFixed(2)})` : "Confirm & Add Credits"}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
