@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { DiamondPlus } from "lucide-react";
+import { Gem } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ConsumptionSummary,
@@ -15,6 +15,7 @@ import {
   type DateRange,
   type TransactionHistoryParams,
 } from "@/hooks/use-ai-credits";
+import { TopUpAICreditsModal } from "./components/TopUpAICreditsModal";
 
 export default function AICreditTransactionsPage() {
   const [dateRange, setDateRange] = useState<DateRange>(null);
@@ -33,6 +34,7 @@ export default function AICreditTransactionsPage() {
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteTransactionHistory(dateRange, txParams);
+  const [isTopUpSheetOpen, setIsTopUpSheetOpen] = useState(false);
 
   const transactions = txData?.pages.flatMap((page) => page.items) ?? [];
   // Only show full-page loading on initial load (no data yet). Sort/refetch keeps content visible.
@@ -53,8 +55,7 @@ export default function AICreditTransactionsPage() {
   };
 
   const handleTopUp = () => {
-    // Placeholder - integrate with payment/top-up flow when available
-    console.log("Top Up AI Credits clicked");
+    setIsTopUpSheetOpen(true)
   };
 
   const hasActiveFilter = !!dateRange?.from || !!dateRange?.to;
@@ -74,11 +75,10 @@ export default function AICreditTransactionsPage() {
             View how your AI credits are being used across features.
           </p>
         </div>
-        {/* Commented For Future USE */}
-        {/* <Button onClick={handleTopUp} className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90">
-          <DiamondPlus className="mr-2 h-4 w-4" />
+        <Button onClick={handleTopUp} variant="secondary">
+          <Gem className="mr-2 h-4 w-4" />
           Top Up AI Credits
-        </Button> */}
+        </Button>
       </div>
 
       {/* Filter section - below header, right-aligned */}
@@ -121,6 +121,15 @@ export default function AICreditTransactionsPage() {
           />
         </div>
       )}
+      {isTopUpSheetOpen && (
+        <TopUpAICreditsModal
+          isOpen={isTopUpSheetOpen}
+          onOpenChange={setIsTopUpSheetOpen}
+          onTopUp={handleTopUp}
+        />
+      )}
     </div>
+
+
   );
 }

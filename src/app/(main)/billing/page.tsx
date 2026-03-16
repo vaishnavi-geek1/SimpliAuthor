@@ -41,6 +41,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { CreditCard, Eye, Download, Trash2, Plus } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
   fetchBillingContact,
@@ -93,6 +94,8 @@ export default function BillingPage() {
   const [canUpgrade, setCanUpgrade] = useState<boolean>(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingContact, setIsLoadingContact] = useState<boolean>(true);
+  const [isLoadingSubscription, setIsLoadingSubscription] = useState<boolean>(true);
   const [invoiceDateRange, setInvoiceDateRange] = useState<DateRangePickerValue | null>(null);
   const [invoices, setInvoices] = useState<NormalizedInvoice[]>([]);
   const [invoicesTotal, setInvoicesTotal] = useState<number>(0);
@@ -125,6 +128,9 @@ export default function BillingPage() {
       .catch((err) => {
         // eslint-disable-next-line no-console
         console.error("Failed to load billing contact", err);
+      })
+      .finally(() => {
+        setIsLoadingContact(false);
       });
 
     fetchOrgSubscription()
@@ -147,6 +153,9 @@ export default function BillingPage() {
           // eslint-disable-next-line no-console
           console.error("Failed to load subscription", err);
         }
+      })
+      .finally(() => {
+        setIsLoadingSubscription(false);
       });
   }, [router, toast]);
 
@@ -351,29 +360,39 @@ export default function BillingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0 space-y-3">
-              <div className="space-y-0.5">
-                <div className="text-2xl font-semibold tracking-tight">
-                  {displayPlanName}
+              {isLoadingSubscription ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-8 w-32" />
+                  <Skeleton className="h-4 w-48" />
+                  <Skeleton className="h-9 w-28 mt-5" />
                 </div>
-                <p className="text-sm text-[#6B7280]">
-                  {isFreePlan
-                    ? "No renewal required."
-                    : nextRenewalDate
-                      ? `Your plan renews next on ${format(
-                          new Date(nextRenewalDate),
-                          "MMMM d, yyyy",
-                        )}.`
-                      : "Renewal date not available."}
-                </p>
-              </div>
-              {canUpgrade && (
-                <Button
-                  variant="outline"
-                  className="mt-5"
-                  onClick={() => router.push("/subscriptions")}
-                >
-                  Change Plan
-                </Button>
+              ) : (
+                <>
+                  <div className="space-y-0.5">
+                    <div className="text-2xl font-semibold tracking-tight">
+                      {displayPlanName}
+                    </div>
+                    <p className="text-sm text-[#6B7280]">
+                      {isFreePlan
+                        ? "No renewal required."
+                        : nextRenewalDate
+                          ? `Your plan renews next on ${format(
+                            new Date(nextRenewalDate),
+                            "MMMM d, yyyy",
+                          )}.`
+                          : "Renewal date not available."}
+                    </p>
+                  </div>
+                  {canUpgrade && (
+                    <Button
+                      variant="secondary"
+                      className="mt-5"
+                      onClick={() => router.push("/subscriptions")}
+                    >
+                      Change Plan
+                    </Button>
+                  )}
+                </>
               )}
             </CardContent>
           </Card>
@@ -391,18 +410,28 @@ export default function BillingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0 space-y-3">
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium text-foreground">{savedContact.fullName}</p>
-                <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-5"
-                onClick={openEditPanel}
-              >
-                Update Information
-              </Button>
+              {isLoadingContact ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-4 w-52" />
+                  <Skeleton className="h-9 w-36 mt-5" />
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-medium text-foreground">{savedContact.fullName}</p>
+                    <p className="text-sm text-[#6B7280]">{savedContact.email}</p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-5"
+                    onClick={openEditPanel}
+                  >
+                    Update Information
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
 
