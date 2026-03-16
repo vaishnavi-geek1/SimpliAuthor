@@ -10,6 +10,12 @@ export interface ScormPollingResponse {
   data: {
     jobId: string;
     status: string;
+    progressPercent?: number;
+    resultFileName?: string | null;
+    originalFileName?: string;
+    errorMessage?: string | null;
+    createdAt?: string;
+    completedAt?: string | null;
   };
   timestamp: string;
 }
