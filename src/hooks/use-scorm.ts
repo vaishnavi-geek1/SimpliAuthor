@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { convertToScorm, uploadScormPolling, getScormPollingStatus, downloadScormPolling, uploadScormEditor, getScormEditorSlide, getScormEditorMedia, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
+import { convertToScorm, uploadScormPolling, getScormPollingStatus, downloadScormPolling, uploadScormEditor, getScormEditorSlide, getScormEditorMedia, getScormEditorImages, uploadScormEditorMedia, saveScormEditorSlideBlocks, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
 
 export function useUploadScormPolling() {
   return useMutation({
@@ -71,6 +71,17 @@ export function useScormEditorMedia(sessionId: string | null) {
   });
 }
 
+export function useScormEditorImages(sessionId: string | null) {
+  return useQuery({
+    queryKey: ["scorm", "editor", "images", sessionId],
+    queryFn: async () => {
+      if (!sessionId) throw new Error("Missing sessionId");
+      return await getScormEditorImages(sessionId);
+    },
+    enabled: !!sessionId,
+  });
+}
+
 export function useScormConvert() {
   return useMutation({
     mutationKey: ["scorm", "convert"],
@@ -89,4 +100,28 @@ export function useExportCourse() {
   });
 }
 
+export function useUploadScormEditorMedia() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "media", "upload"],
+    mutationFn: async ({ sessionId, mediaId, file }: { sessionId: string; mediaId: string; file: File }) => {
+      return await uploadScormEditorMedia(sessionId, mediaId, file);
+    },
+  });
+}
 
+export function useSaveScormEditorSlideBlocks() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "slides", "save"],
+    mutationFn: async ({
+      sessionId,
+      slideId,
+      blocks,
+    }: {
+      sessionId: string;
+      slideId: number;
+      blocks: { blockId: number; type: string; content: string; displayType?: string }[];
+    }) => {
+      return await saveScormEditorSlideBlocks(sessionId, slideId, blocks);
+    },
+  });
+}

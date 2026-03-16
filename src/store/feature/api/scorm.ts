@@ -146,6 +146,7 @@ export interface ScormEditorSlideResponse {
       blockId: number;
       type: string;
       content: string;
+      displayType?: string;
     }[];
   };
   count: number;
@@ -307,3 +308,87 @@ export async function getScormEditorMedia(sessionId: string): Promise<ScormEdito
   return await res.json();
 }
 
+export interface ScormEditorImagesResponse {
+  success: boolean;
+  status: number;
+  data: string[];
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  details: { field: string; message: string }[];
+  message: string;
+}
+
+export async function getScormEditorImages(sessionId: string): Promise<ScormEditorImagesResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/images`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch images (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+export async function uploadScormEditorMedia(
+  sessionId: string,
+  mediaId: string,
+  file: File,
+): Promise<{ success: boolean; message?: string }> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const form = new FormData();
+  form.append('file', file);
+  form.append('mediaId', mediaId);
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/upload`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Upload failed (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+export async function saveScormEditorSlideBlocks(
+  sessionId: string,
+  slideId: number,
+  blocks: { blockId: number; type: string; content: string; displayType?: string }[]
+): Promise<{ success: boolean; message: string }> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/slides/${slideId}/blocks`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ blocks }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Failed to save blocks (${res.status})`);
+  }
+
+  return await res.json();
+}

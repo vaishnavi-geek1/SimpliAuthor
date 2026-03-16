@@ -1,22 +1,23 @@
 'use client';
 
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UploadCloud, Loader2, CheckCircle, Pencil, FileArchive, X, FileText, ImageIcon, Music, Download } from 'lucide-react';
+import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn, formatBytes } from '@/lib/utils';
-import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Textarea } from '@/components/ui/textarea';
-import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useQueryClient } from '@tanstack/react-query';
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia } from '@/hooks/use-scorm';
-import { ScormEditorUploadResponse } from '@/store/feature/api/scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useSaveScormEditorSlideBlocks } from '@/hooks/use-scorm';
+import AuthImage from './_components/AuthImage';
+import ReplaceImageSheet from './_components/ReplaceImageSheet';
+
+
 
 type EditorStep = 'upload' | 'analyzing' | 'editor';
 
@@ -44,8 +45,11 @@ export default function ScormEditorPage() {
     // Fetch slide content when a slide is selected
     const { data: slideData, isFetching: isFetchingSlide } = useScormEditorSlide(sessionId, selectedSlideId);
 
-    // Fetch media content when we have a session
-    const { data: mediaData, isFetching: isFetchingMedia } = useScormEditorMedia(sessionId);
+    // Fetch media content when we have a session (audio/video)
+    const { data: mediaData } = useScormEditorMedia(sessionId);
+
+    // Fetch images via dedicated images endpoint
+    const { data: imagesData, isFetching: isFetchingImages } = useScormEditorImages(sessionId);
 
     // Local editor state for blocks, mapped by slideId
     const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
@@ -64,23 +68,19 @@ export default function ScormEditorPage() {
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { toast } = useToast();
+    const queryClient = useQueryClient();
 
-    // Still map these to avoid breaking the UI for the moment
+    // Data mapped for the UI
     const [editableImages, setEditableImages] = useState<any[]>([]);
     const [editableAudio, setEditableAudio] = useState<any[]>([]);
 
+    // UI state for image replacement
+    const [replaceTarget, setReplaceTarget] = useState<{ id: string; name: string; mediaId: string; thumbnailSrc: string } | null>(null);
+    const [imageSizes, setImageSizes] = useState<Record<string, number>>({});
+
     useEffect(() => {
         if (mediaData?.success && mediaData?.data) {
-            const images = mediaData.data.images || [];
             const audio = mediaData.data.audio || [];
-
-            setEditableImages(images.map((imgUrl, index) => ({
-                id: `img-${index}`,
-                name: imgUrl.split('/').pop() || `image-${index}`,
-                thumbnail: imgUrl,
-                size: 0,
-            })));
-
             setEditableAudio(audio.map((audioUrl, index) => ({
                 id: `aud-${index}`,
                 name: audioUrl.split('/').pop() || `audio-${index}`,
@@ -88,6 +88,18 @@ export default function ScormEditorPage() {
             })));
         }
     }, [mediaData]);
+
+    useEffect(() => {
+        if (imagesData?.success && Array.isArray(imagesData.data) && sessionId) {
+            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+            setEditableImages(imagesData.data.map((imgUrl, index) => ({
+                id: `img-${index}`,
+                name: imgUrl.split('/').pop() || `image-${index}`,
+                mediaId: imgUrl,
+                thumbnail: `${baseUrl}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(imgUrl)}`,
+            })));
+        }
+    }, [imagesData, sessionId]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -171,6 +183,7 @@ export default function ScormEditorPage() {
         setSlides([]);
         setSelectedSlideId(null);
         setLocalBlocks({});
+        setImageSizes({});
         setStep('upload');
     }
 
@@ -183,6 +196,23 @@ export default function ScormEditorPage() {
             };
         });
     }
+
+    const { mutateAsync: saveBlocks, isPending: isSavingBlocks } = useSaveScormEditorSlideBlocks();
+
+    const handleSaveSlide = async () => {
+        if (!sessionId || selectedSlideId === null) return;
+        const blocks = localBlocks[selectedSlideId] || slideData?.data?.blocks || [];
+        if (blocks.length === 0) return;
+
+        try {
+            await saveBlocks({ sessionId, slideId: selectedSlideId, blocks });
+            toast({ title: "Slide saved", description: "Your changes have been persisted." });
+            // Optionally invalidate the slide query to ensure synced state
+            queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "slide", sessionId, selectedSlideId] });
+        } catch (err: any) {
+            toast({ variant: 'destructive', title: "Save failed", description: err.message || "Could not save slide." });
+        }
+    };
 
     const handleExport = () => {
         toast({ title: "Exporting...", description: "Repackaging your SCORM file." });
@@ -290,7 +320,7 @@ export default function ScormEditorPage() {
                 <Tabs defaultValue="content">
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="content"><FileText className="mr-2 h-4 w-4" /> Content</TabsTrigger>
-                        <TabsTrigger value="images"><ImageIcon className="mr-2 h-4 w-4" /> Images ({editableImages.length})</TabsTrigger>
+                        <TabsTrigger value="images"><ImageIcon className="mr-2 h-4 w-4" /> Images ({isFetchingImages ? '…' : editableImages.length})</TabsTrigger>
                         <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio ({editableAudio.length})</TabsTrigger>
                     </TabsList>
                     <TabsContent value="content" className="pt-6">
@@ -319,38 +349,65 @@ export default function ScormEditorPage() {
 
                             {/* Main Content Area */}
                             <div className="flex-1 pl-2">
+                                <div className="flex justify-between items-center mb-6">
+                                    <h3 className="font-semibold text-lg text-muted-foreground">Content Editor</h3>
+                                    {selectedSlideId !== null && (
+                                        <Button
+                                            size="sm"
+                                            onClick={handleSaveSlide}
+                                            disabled={isSavingBlocks || isFetchingSlide}
+                                        >
+                                            {isSavingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                                            Save Slide
+                                        </Button>
+                                    )}
+                                </div>
                                 {isFetchingSlide ? (
                                     <div className="flex flex-col items-center justify-center py-12">
                                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                         <p className="text-muted-foreground text-sm mt-4">Loading slide blocks...</p>
                                     </div>
                                 ) : (
-                                    (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => (
-                                        <div key={block.blockId} className="space-y-2 mb-6 last:mb-0">
-                                            <Label htmlFor={`block-${block.blockId}`} className="text-muted-foreground text-sm font-medium">
-                                                {block.type.toUpperCase()}
-                                            </Label>
-                                            <Textarea
-                                                id={`block-${block.blockId}`}
-                                                value={block.content}
-                                                ref={(el) => {
-                                                    if (el) {
-                                                        el.style.height = 'auto';
-                                                        el.style.height = `${el.scrollHeight}px`;
-                                                    }
-                                                }}
-                                                onChange={(e) => {
-                                                    e.target.style.height = 'auto';
-                                                    e.target.style.height = `${e.target.scrollHeight}px`;
-                                                    handleContentChange(selectedSlideId!, block.blockId, e.target.value);
-                                                }}
-                                                className={cn(
-                                                    "min-h-[40px] resize-none overflow-hidden",
-                                                    block.type.includes('heading') ? 'font-bold text-lg' : 'text-base'
-                                                )}
-                                            />
-                                        </div>
-                                    ))
+                                    <>
+                                        {(localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => (
+                                            <div key={block.blockId} className="space-y-2 mb-6 last:mb-0">
+                                                <Label htmlFor={`block-${block.blockId}`} className="text-muted-foreground text-sm font-medium">
+                                                    {block.type.toUpperCase()}
+                                                </Label>
+                                                <Textarea
+                                                    id={`block-${block.blockId}`}
+                                                    value={block.content}
+                                                    ref={(el) => {
+                                                        if (el) {
+                                                            el.style.height = 'auto';
+                                                            el.style.height = `${el.scrollHeight}px`;
+                                                        }
+                                                    }}
+                                                    onChange={(e) => {
+                                                        e.target.style.height = 'auto';
+                                                        e.target.style.height = `${e.target.scrollHeight}px`;
+                                                        handleContentChange(selectedSlideId!, block.blockId, e.target.value);
+                                                    }}
+                                                    className={cn(
+                                                        "min-h-[40px] resize-none overflow-hidden",
+                                                        block.type.includes('heading') ? 'font-bold text-lg' : 'text-base'
+                                                    )}
+                                                />
+                                            </div>
+                                        ))}
+
+                                        {selectedSlideId !== null && (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.length > 0 && (
+                                            <div className="mt-8 pt-6 border-t flex justify-start">
+                                                <Button
+                                                    onClick={handleSaveSlide}
+                                                    disabled={isSavingBlocks || isFetchingSlide}
+                                                >
+                                                    {isSavingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                                                    Save Slide
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </>
                                 )}
                                 {!isFetchingSlide && (!slideData?.data?.blocks || slideData.data.blocks.length === 0) && (
                                     <div className="text-center py-12 text-muted-foreground">
@@ -359,33 +416,60 @@ export default function ScormEditorPage() {
                                 )}
                             </div>
                         </div>
-                    </TabsContent>
-                    <TabsContent value="images" className="pt-6">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[100px]">Preview</TableHead>
-                                    <TableHead>Filename</TableHead>
-                                    <TableHead>Size</TableHead>
-                                    <TableHead className="text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {editableImages.map(image => (
-                                    <TableRow key={image.id}>
-                                        <TableCell>
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                                            <img src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${image.thumbnail}`} alt={image.name} width={60} height={60} className="rounded-md object-cover" />
-                                        </TableCell>
-                                        <TableCell className="font-medium">{image.name}</TableCell>
-                                        <TableCell>{formatBytes(image.size)}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Button variant="outline">Replace</Button>
-                                        </TableCell>
+                    </TabsContent>                    <TabsContent value="images" className="pt-6">
+                        {isFetchingImages ? (
+                            <div className="flex flex-col items-center justify-center py-12">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                                <p className="text-muted-foreground text-sm mt-3">Loading images...</p>
+                            </div>
+                        ) : editableImages.length === 0 ? (
+                            <div className="text-center py-12 text-muted-foreground text-sm">No images found in this SCORM package.</div>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[80px]">Preview</TableHead>
+                                        <TableHead>Filename</TableHead>
+                                        <TableHead>Size</TableHead>
+                                        <TableHead className="text-right">Action</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {editableImages.map(image => (
+                                        <TableRow key={image.id}>
+                                            <TableCell>
+                                                <AuthImage
+                                                    src={image.thumbnail}
+                                                    alt={image.name}
+                                                    width={60}
+                                                    height={60}
+                                                    className="rounded-md object-cover"
+                                                    onSizeLoaded={(size) => setImageSizes(prev => ({ ...prev, [image.id]: size }))}
+                                                />
+                                            </TableCell>
+                                            <TableCell className="font-medium text-sm">{image.name}</TableCell>
+                                            <TableCell className="text-sm text-muted-foreground">
+                                                {imageSizes[image.id] != null ? formatBytes(imageSizes[image.id]) : <span className="text-xs text-muted-foreground/50">—</span>}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setReplaceTarget({
+                                                        id: image.id,
+                                                        name: image.name,
+                                                        mediaId: image.mediaId,
+                                                        thumbnailSrc: image.thumbnail
+                                                    })}
+                                                >
+                                                    Replace
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
                     </TabsContent>
                     <TabsContent value="audio" className="pt-6">
                         <Table>
@@ -428,6 +512,15 @@ export default function ScormEditorPage() {
             {step === 'upload' && renderUploadStep()}
             {step === 'analyzing' && renderAnalyzingStep()}
             {step === 'editor' && renderEditorStep()}
+
+            <ReplaceImageSheet
+                sessionId={sessionId || ''}
+                target={replaceTarget}
+                onClose={() => setReplaceTarget(null)}
+                onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "images", sessionId] });
+                }}
+            />
         </div>
     );
 }
