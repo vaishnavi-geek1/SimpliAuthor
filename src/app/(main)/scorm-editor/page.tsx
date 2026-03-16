@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-import { useUploadScormEditor, useScormEditorSlide } from '@/hooks/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia } from '@/hooks/use-scorm';
 import { ScormEditorUploadResponse } from '@/store/feature/api/scorm';
 
 type EditorStep = 'upload' | 'analyzing' | 'editor';
@@ -44,6 +44,9 @@ export default function ScormEditorPage() {
     // Fetch slide content when a slide is selected
     const { data: slideData, isFetching: isFetchingSlide } = useScormEditorSlide(sessionId, selectedSlideId);
 
+    // Fetch media content when we have a session
+    const { data: mediaData, isFetching: isFetchingMedia } = useScormEditorMedia(sessionId);
+
     // Local editor state for blocks, mapped by slideId
     const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
 
@@ -65,6 +68,26 @@ export default function ScormEditorPage() {
     // Still map these to avoid breaking the UI for the moment
     const [editableImages, setEditableImages] = useState<any[]>([]);
     const [editableAudio, setEditableAudio] = useState<any[]>([]);
+
+    useEffect(() => {
+        if (mediaData?.success && mediaData?.data) {
+            const images = mediaData.data.images || [];
+            const audio = mediaData.data.audio || [];
+
+            setEditableImages(images.map((imgUrl, index) => ({
+                id: `img-${index}`,
+                name: imgUrl.split('/').pop() || `image-${index}`,
+                thumbnail: imgUrl,
+                size: 0,
+            })));
+
+            setEditableAudio(audio.map((audioUrl, index) => ({
+                id: `aud-${index}`,
+                name: audioUrl.split('/').pop() || `audio-${index}`,
+                duration: 'Unknown',
+            })));
+        }
+    }, [mediaData]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -351,7 +374,8 @@ export default function ScormEditorPage() {
                                 {editableImages.map(image => (
                                     <TableRow key={image.id}>
                                         <TableCell>
-                                            <Image src={image.thumbnail} alt={image.name} width={60} height={60} className="rounded-md object-cover" />
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={`${process.env.NEXT_PUBLIC_API_BASE_URL}${image.thumbnail}`} alt={image.name} width={60} height={60} className="rounded-md object-cover" />
                                         </TableCell>
                                         <TableCell className="font-medium">{image.name}</TableCell>
                                         <TableCell>{formatBytes(image.size)}</TableCell>
