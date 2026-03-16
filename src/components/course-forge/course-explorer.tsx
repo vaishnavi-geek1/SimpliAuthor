@@ -331,6 +331,41 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
+      {isPresent("scorm-editor") &&
+        (isVisible("scorm-editor") ? (
+          <Link href="/scorm-editor">
+            <Button
+              variant={getVariant("/scorm-editor")}
+              size="sm"
+              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+                }`}
+            >
+              <FileText className="h-5 w-5" />
+              {!isCollapsedDesktop && (
+                <span className="ml-2">SCORM Editor</span>
+              )}
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            variant={getVariant("/scorm-editor")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            disabled
+            title="SCORM Editor (Coming soon)"
+          >
+            <FileText className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>SCORM Editor</span>
+                <span className="text-[10px] italic text-muted-foreground">
+                  Coming soon
+                </span>
+              </span>
+            )}
+          </Button>
+        ))}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Link href="/asset-library" >

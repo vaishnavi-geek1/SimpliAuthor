@@ -113,6 +113,100 @@ export async function downloadScormPolling(jobId: string): Promise<Blob> {
   return await res.blob();
 }
 
+export interface ScormEditorUploadResponse {
+  success: boolean;
+  status: number;
+  data: {
+    sessionId: string;
+    tool: string;
+    status: string;
+    courseStructure: {
+      sessionId: string;
+      title: string;
+      slides: {
+        slideId: number;
+        title: string;
+        htmlFileName: string;
+      }[];
+    };
+  };
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  message: string;
+}
+
+export interface ScormEditorSlideResponse {
+  success: boolean;
+  status: number;
+  data: {
+    slideId: number;
+    blocks: {
+      blockId: number;
+      type: string;
+      content: string;
+    }[];
+  };
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  message: string;
+}
+
+export async function uploadScormEditor(file: File): Promise<ScormEditorUploadResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const form = new FormData();
+  form.append('file', file);
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/upload`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    let errorMsg = `Upload failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (data.error || data.message) errorMsg = data.error || data.message;
+    } catch {
+      const text = await res.text();
+      if (text) errorMsg = text;
+    }
+    throw new Error(errorMsg);
+  }
+
+  return await res.json();
+}
+
+export async function getScormEditorSlide(sessionId: string, slideId: number): Promise<ScormEditorSlideResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/slides/${slideId}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch slide (${res.status})`);
+  }
+
+  return await res.json();
+}
+
 export async function convertToScorm(file: File, version: ScormVersion, edition?: string): Promise<Blob> {
   const token = getAuthTokenCookie();
   if (!token) {
@@ -174,4 +268,42 @@ export async function exportCourse(courseId: string, options: ExportOptions): Pr
   return await res.blob();
 }
 
+export interface ScormEditorMediaResponse {
+  success: boolean;
+  status: number;
+  data: {
+    images: string[];
+    videos: string[];
+    audio: string[];
+  };
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  details: {
+    field: string;
+    message: string;
+  }[];
+  message: string;
+}
+
+export async function getScormEditorMedia(sessionId: string): Promise<ScormEditorMediaResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch media (${res.status})`);
+  }
+
+  return await res.json();
+}
 
