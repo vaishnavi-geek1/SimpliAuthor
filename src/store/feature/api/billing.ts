@@ -1,4 +1,4 @@
-import { apiGet, apiPut, API_BASE_URL } from "@/lib/api-client";
+import { apiGet, apiPut, apiPost, API_BASE_URL } from "@/lib/api-client";
 import { getAuthTokenCookie } from "@/lib/auth";
 
 // ----------------------------
@@ -73,7 +73,7 @@ export async function updateBillingContact(
     alertEmails: cleanedAlerts.slice(0, 5),
   };
 
-  const res = await apiPut<BillingContactResponse>(BILLING_CONTACT_PATH, body);
+  const res = await apiPut<BillingContactResponse>(BILLING_CONTACT_PATH, body as any);
 
   return res;
 }
@@ -474,5 +474,34 @@ export async function openInvoicePdfForPrint(invoiceId: string): Promise<void> {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   }, 800);
+}
+
+// ----------------------------
+// Payment
+// ----------------------------
+
+export interface CreatePaymentSessionPayload {
+  amount: number;
+  currency: string;
+  productName: string;
+}
+
+export interface CreatePaymentSessionResponse {
+  success: boolean;
+  status: number;
+  message: string;
+  data: {
+    url: string;
+  };
+  timestamp: string;
+}
+
+export async function createPaymentSession(
+  payload: CreatePaymentSessionPayload,
+): Promise<CreatePaymentSessionResponse> {
+  return await apiPost<CreatePaymentSessionResponse>(
+    "/payment/create-session",
+    payload as any,
+  );
 }
 

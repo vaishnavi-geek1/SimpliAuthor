@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { useCreatePaymentSession } from "@/hooks/use-payment";
 
 
 export type TopUpAICreditsModalProps = {
@@ -32,7 +33,6 @@ export function TopUpAICreditsModal({
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
   const [isValidCoupon, setIsValidCoupon] = useState<boolean | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
   const presets = [500, 1000, 2500, 5000];
@@ -54,19 +54,35 @@ export function TopUpAICreditsModal({
     return amount * (1 - discount);
   }, [selectedPreset, customAmount, discount]);
 
-  const handleSubmit = () => {
+  const { mutateAsync: createSession, isPending: isCreatingSession } = useCreatePaymentSession();
+
+  const handleSubmit = async () => {
     const amountToAdd = selectedPreset ?? parseFloat(customAmount);
     if (isNaN(amountToAdd) || amountToAdd < 500) {
       toast({ variant: 'destructive', title: 'Invalid Amount', description: 'Minimum top-up is 500 credits.' });
       return;
     }
 
-    setIsProcessing(true);
-    setTimeout(() => { // Simulate network request
-      onTopUp(finalAmount, `Top-Up of ${amountToAdd} credits`);
-      setIsProcessing(false);
-      onOpenChange(false);
-    }, 1000);
+    try {
+      const response = await createSession({
+        amount: Math.round(finalAmount), // Credits to cents (as 1 credit = 1 cent)
+        currency: "usd",
+        productName: "Workspace Balance Top-up"
+      });
+
+      if (response.success && response.data?.url) {
+        toast({ title: 'Redirecting...', description: 'Taking you to secure payment page.' });
+        window.location.href = response.data.url;
+      } else {
+        throw new Error(response.message || 'Failed to create payment session');
+      }
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Payment Error',
+        description: err.message || 'An unexpected error occurred while preparing payment.'
+      });
+    }
   };
 
   const handlePresetSelect = (amount: number) => {
@@ -80,11 +96,11 @@ export function TopUpAICreditsModal({
   }
 
   const isBelowMinimum = (parseFloat(customAmount) || 0) > 0 && (parseFloat(customAmount) || 0) < 500;
-  const isCtaDisabled = isProcessing || (!selectedPreset && isBelowMinimum);
+  const isCtaDisabled = isCreatingSession || (!selectedPreset && isBelowMinimum);
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md">
+      <SheetContent className="sm:max-w-md overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Top Up AI Credits</SheetTitle>
           <SheetDescription>
