@@ -39,15 +39,16 @@ export default function ScormCreatorPage() {
 
     const processedJobIdRef = useRef<string | null>(null);
 
-    const handleDownloadScorm = async () => {
-        if (!jobId) return;
+    const handleDownloadScorm = async (directJobId?: string, directResultFileName?: string | null) => {
+        const currentJobId = directJobId || jobId;
+        if (!currentJobId) return;
 
         try {
-            const blob = await downloadPolling.mutateAsync(jobId);
+            const blob = await downloadPolling.mutateAsync(currentJobId);
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            const resultFileName = pollingQuery.data?.data?.resultFileName;
+            const resultFileName = directResultFileName || pollingQuery.data?.data?.resultFileName;
             const defaultBaseName = (uploadedFiles[0]?.name || '').replace(/\.[^/.]+$/, '') || 'course';
             a.download = resultFileName || `${defaultBaseName}.zip`;
             document.body.appendChild(a);
@@ -66,15 +67,17 @@ export default function ScormCreatorPage() {
         } catch (error: any) {
             const errorMsg = error?.message || 'Please try again.';
             toast({ variant: 'destructive', title: 'Download failed', description: errorMsg });
+            setIsGenerating(false);
         }
     };
 
     useEffect(() => {
         // Only run when we have a new jobId that has hit a terminal state
+        console.log(jobId, processedJobIdRef.current, pollStatus)
         if (jobId && processedJobIdRef.current !== jobId) {
             if (pollStatus === 'COMPLETED') {
                 processedJobIdRef.current = jobId;
-                setIsGenerating(false);
+                // Do not set isGenerating(false) here, wait for the actual download to complete in memory
                 handleDownloadScorm();
             } else if (pollStatus === 'FAILED') {
                 processedJobIdRef.current = jobId;
@@ -161,7 +164,12 @@ export default function ScormCreatorPage() {
             const response = await uploadPolling.mutateAsync({ file: uploadedFiles[0], version, edition });
 
             if (response.data?.jobId) {
-                setJobId(response.data.jobId);
+                if (response.data.status === 'COMPLETED') {
+                    // Skip polling entirely and download right away
+                    await handleDownloadScorm(response.data.jobId, response.data.resultFileName);
+                } else {
+                    setJobId(response.data.jobId);
+                }
             }
         } catch (error: any) {
             setIsGenerating(false);
@@ -194,11 +202,13 @@ export default function ScormCreatorPage() {
                     <div className="flex flex-col items-center gap-3 p-6 rounded-lg border bg-card shadow-xl w-[320px]">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
                         <p className="text-sm font-medium text-foreground">
-                            {pollStatus === 'PROCESSING' || pollStatus === 'QUEUED'
-                                ? `Converting... ${progressPercent}%`
-                                : 'Uploading file...'}
+                            {downloadPolling.isPending || pollStatus === 'COMPLETED'
+                                ? 'Downloading package...'
+                                : pollStatus === 'PROCESSING' || pollStatus === 'QUEUED'
+                                    ? `Converting... ${progressPercent}%`
+                                    : 'Uploading file...'}
                         </p>
-                        {(pollStatus === 'PROCESSING' || pollStatus === 'QUEUED') && (
+                        {(pollStatus === 'PROCESSING' || pollStatus === 'QUEUED') && !downloadPolling.isPending && (
                             <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden mt-2 border">
                                 <div
                                     className="bg-primary h-full transition-all duration-300 ease-out"
@@ -322,7 +332,7 @@ export default function ScormCreatorPage() {
                         <Button
                             size="lg"
                             className="w-full sm:w-auto px-8 gap-2"
-                            onClick={handleDownloadScorm}
+                            onClick={() => handleDownloadScorm()}
                             disabled={downloadPolling.isPending}
                         >
                             {downloadPolling.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileArchive className="h-5 w-5" />}
