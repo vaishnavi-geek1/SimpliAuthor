@@ -435,7 +435,7 @@ export default function BillingPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          {/* <Card>
             <CardHeader className="pb-4 space-y-1.5">
               <CardTitle
                 className="text-base font-semibold"
@@ -463,7 +463,7 @@ export default function BillingPage() {
                 Update Payment
               </Button>
             </CardContent>
-          </Card>
+          </Card> */}
         </div>
 
         <Card>

@@ -327,7 +327,7 @@ export default function ScormEditorPage() {
                         <div className="flex gap-6 relative">
                             {/* Lessons Sidebar */}
                             <div className="w-1/4 min-w-[200px] border-r pr-4">
-                                <h3 className="font-semibold text-lg text-muted-foreground mb-4 px-2">Files</h3>
+                                <h3 className="font-semibold text-lg text-muted-foreground mb-4 px-2">Topics</h3>
                                 <div className="space-y-1">
                                     {slides.map(slide => (
                                         <button
@@ -349,16 +349,15 @@ export default function ScormEditorPage() {
 
                             {/* Main Content Area */}
                             <div className="flex-1 pl-2">
-                                <div className="flex justify-between items-center mb-6">
-                                    <h3 className="font-semibold text-lg text-muted-foreground">Content Editor</h3>
+                                <div className="flex justify-end items-center mb-6">
                                     {selectedSlideId !== null && (
                                         <Button
                                             size="sm"
                                             onClick={handleSaveSlide}
                                             disabled={isSavingBlocks || isFetchingSlide}
                                         >
-                                            {isSavingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                                            Save Slide
+                                            {isSavingBlocks ? "Saving..." : "Save"}
+
                                         </Button>
                                     )}
                                 </div>
@@ -397,13 +396,12 @@ export default function ScormEditorPage() {
                                         ))}
 
                                         {selectedSlideId !== null && (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.length > 0 && (
-                                            <div className="mt-8 pt-6 border-t flex justify-start">
+                                            <div className="mt-8 pt-6 border-t flex justify-end">
                                                 <Button
                                                     onClick={handleSaveSlide}
                                                     disabled={isSavingBlocks || isFetchingSlide}
                                                 >
-                                                    {isSavingBlocks ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                                                    Save Slide
+                                                    {isSavingBlocks ? "Saving..." : "Save"}
                                                 </Button>
                                             </div>
                                         )}
