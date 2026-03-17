@@ -68,13 +68,9 @@ function PaymentStatusContent() {
           <Button variant="outline" onClick={() => router.push("/ai-credit-transactions")}>
             Back to AI Credit Transactions
           </Button>
-          {isSuccess ? (
+          {isSuccess && (
             <Button onClick={() => router.push("/billing")}>
               View Billing
-            </Button>
-          ) : (
-            <Button onClick={() => router.push("/ai-credit-transactions")}>
-              Try Again
             </Button>
           )}
         </CardContent>
