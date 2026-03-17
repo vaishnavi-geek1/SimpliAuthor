@@ -32,9 +32,6 @@ export function TopUpAICreditsModal({
 }: TopUpAICreditsModalProps) {
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState('');
-  const [couponCode, setCouponCode] = useState('');
-  const [discount, setDiscount] = useState(0);
-  const [isValidCoupon, setIsValidCoupon] = useState<boolean | null>(null);
   const { toast } = useToast();
 
   const { data: dashboardSummary } = useDashboardSummary();
@@ -43,29 +40,17 @@ export function TopUpAICreditsModal({
 
   const presets = [10, 20, 50, 100];
 
-  const handleApplyCoupon = () => {
-    if (couponCode.toLowerCase() === 'save10') {
-      setDiscount(0.1); // 10% discount
-      setIsValidCoupon(true);
-      toast({ title: 'Coupon Applied!', description: 'You get a 10% discount.' });
-    } else {
-      setDiscount(0);
-      setIsValidCoupon(false);
-      toast({ variant: 'destructive', title: 'Invalid Coupon', description: 'The entered coupon code is not valid.' });
-    }
-  };
 
-  const { baseAmountCents, payableAmount, savedAmount } = useMemo(() => {
+
+  const { baseAmountCents, payableAmount } = useMemo(() => {
     const amountVal = (selectedPreset ?? parseFloat(customAmount)) || 0;
     const baseCents = Math.round(amountVal * 100);
-    const discountCents = Math.round(baseCents * discount);
 
     return {
       baseAmountCents: baseCents,
-      payableAmount: baseCents - discountCents,
-      savedAmount: discountCents
+      payableAmount: baseCents,
     };
-  }, [selectedPreset, customAmount, discount]);
+  }, [selectedPreset, customAmount]);
 
   const { mutateAsync: createSession, isPending: isCreatingSession } = useCreatePaymentSession();
 
@@ -106,18 +91,16 @@ export function TopUpAICreditsModal({
   }
 
   const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value !== '' && parseFloat(value) < 0) return;
     setSelectedPreset(null);
-    setCustomAmount(e.target.value);
+    setCustomAmount(value);
   }
 
-  const isBelowMinimum = (parseFloat(customAmount) || 0) > 0 && (parseFloat(customAmount) || 0) < 10;
-  const isCtaDisabled = isCreatingSession || (!selectedPreset && (isBelowMinimum || !customAmount));
+  const isBelowMinimum = customAmount !== '' && (parseFloat(customAmount) || 0) < 10;
+  const isCtaDisabled = isCreatingSession || (!selectedPreset && (isBelowMinimum || customAmount === ''));
 
-  const handleRemoveCoupon = () => {
-    setCouponCode('');
-    setDiscount(0);
-    setIsValidCoupon(null);
-  }
+
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -163,49 +146,12 @@ export function TopUpAICreditsModal({
           </div>
           <div className="space-y-2">
             <Label htmlFor="custom-amount">Or Enter Custom Amount ($)</Label>
-            <Input id="custom-amount" type="number" placeholder="e.g., 10" value={customAmount} onChange={handleCustomAmountChange} />
+            <Input id="custom-amount" type="number" min="0" placeholder="e.g. 10" value={customAmount} onChange={handleCustomAmountChange} />
             {isBelowMinimum && (
               <p className="text-xs text-destructive">Minimum top-up is $10.00.</p>
             )}
           </div>
-          <Separator />
-          <div className="space-y-2">
-            <Label htmlFor="coupon-code">Voucher or Coupon Code</Label>
-            <div className="relative flex gap-2">
-              <div className="relative flex-1">
-                <Input
-                  id="coupon-code"
-                  placeholder="Enter code"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value)}
-                  disabled={isValidCoupon === true}
-                  className={isValidCoupon === true ? "pr-8" : ""}
-                />
-                {isValidCoupon === true && (
-                  <button
-                    onClick={handleRemoveCoupon}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-              <Button
-                variant={isValidCoupon === true ? "secondary" : "outline"}
-                onClick={handleApplyCoupon}
-                disabled={isValidCoupon === true || !couponCode}
-              >
-                {isValidCoupon === true ? "Applied" : "Apply"}
-              </Button>
-            </div>
-            {isValidCoupon === true && (
-              <p className="text-xs text-green-600 flex items-center gap-1 font-medium">
-                <CheckCircle2 className="h-3 w-3" />
-                {discount * 100}% discount applied! You saved ${(savedAmount / 100).toFixed(2)}
-              </p>
-            )}
-            {isValidCoupon === false && <p className="text-xs text-destructive">Invalid coupon code.</p>}
-          </div>
+
           <Separator />
           <div className="space-y-2 text-sm">
             <h3 className="font-semibold text-base mb-2">Summary</h3>
@@ -214,12 +160,7 @@ export function TopUpAICreditsModal({
               <span>${(baseAmountCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
 
-            {savedAmount > 0 && (
-              <div className="flex justify-between text-green-600">
-                <span>Discount ({discount * 100}%):</span>
-                <span>-${(savedAmount / 100).toFixed(2)}</span>
-              </div>
-            )}
+
 
             <div className="flex justify-between font-semibold border-t pt-2 mt-1">
               <span>Total to Pay:</span>
