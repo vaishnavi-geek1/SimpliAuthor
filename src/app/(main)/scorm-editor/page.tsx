@@ -205,8 +205,8 @@ export default function ScormEditorPage() {
         if (blocks.length === 0) return;
 
         try {
-            await saveBlocks({ sessionId, slideId: selectedSlideId, blocks });
-            toast({ title: "Slide saved", description: "Your changes have been persisted." });
+            const response = await saveBlocks({ sessionId, slideId: selectedSlideId, blocks });
+            toast({ title: "Slide saved", description: response.message || "Your changes have been persisted." });
             // Optionally invalidate the slide query to ensure synced state
             queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "slide", sessionId, selectedSlideId] });
         } catch (err: any) {
