@@ -60,8 +60,11 @@ function SortableHead({
   className?: string;
 }) {
   const isActive = sortBy === column;
+  const sortState: "ascending" | "descending" | "none" =
+    isActive ? (sortDir === "asc" ? "ascending" : "descending") : "none";
+
   return (
-    <TableHead className={className}>
+    <TableHead className={className} aria-sort={sortState}>
       <button
         type="button"
         onClick={(e) => {
@@ -75,7 +78,8 @@ function SortableHead({
             onSort(column);
           }
         }}
-        className="group flex w-full items-center gap-1 py-3 text-left font-bold text-[#6B7280] hover:text-[#6B7280] cursor-pointer select-none bg-transparent border-0 px-0 min-w-0 focus:outline-none focus:ring-0"
+        className="group flex w-full items-center gap-1 py-3 text-left font-bold text-[#6B7280] hover:text-[#6B7280] cursor-pointer select-none bg-transparent border-0 px-0 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+        aria-label={`${label}, ${isActive ? `sorted ${sortDir === "asc" ? "ascending" : "descending"}` : "not sorted"}`}
       >
         {label}
         <span className={`transition-opacity ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-50"}`}>
@@ -139,6 +143,9 @@ export function TransactionHistory({
           <>
             <div className="overflow-x-auto rounded-md border">
               <Table>
+                <caption className="sr-only">
+                  AI credit transaction history listing feature used, date and time, user, model, and credit consumption.
+                </caption>
                 <TableHeader>
                   <TableRow>
                     <SortableHead
@@ -170,7 +177,7 @@ export function TransactionHistory({
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody aria-busy={isSorting}>
                   {isSorting ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <TableRow key={`skel-${i}`}>
