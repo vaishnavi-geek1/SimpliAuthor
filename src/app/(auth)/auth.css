@@ -252,7 +252,8 @@
 }
 
 .auth-footer .separator {
-  color: #d1d5db;
+  color: #444E5A;
+  background-color: #FFFFFF;
 }
 
 /* Mobile responsiveness */
