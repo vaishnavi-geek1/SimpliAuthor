@@ -53,9 +53,18 @@ export default function ScormEditorPage() {
 
     // Local editor state for blocks, mapped by slideId
     const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
+    const [initialBlocks, setInitialBlocks] = useState<Record<number, any[]>>({});
 
     useEffect(() => {
         if (selectedSlideId !== null && slideData?.data?.blocks) {
+            // Store initial blocks if we haven't already
+            setInitialBlocks(prev => {
+                if (!prev[selectedSlideId]) {
+                    return { ...prev, [selectedSlideId]: JSON.parse(JSON.stringify(slideData.data.blocks)) };
+                }
+                return prev;
+            });
+
             setLocalBlocks(prev => {
                 // Initialize local editable state if we don't already have it
                 if (!prev[selectedSlideId]) {
@@ -183,6 +192,7 @@ export default function ScormEditorPage() {
         setSlides([]);
         setSelectedSlideId(null);
         setLocalBlocks({});
+        setInitialBlocks({});
         setImageSizes({});
         setStep('upload');
     }
@@ -212,6 +222,20 @@ export default function ScormEditorPage() {
         } catch (err: any) {
             toast({ variant: 'destructive', title: "Save failed", description: err.message || "Could not save slide." });
         }
+    };
+
+    const handleResetSlide = () => {
+        if (selectedSlideId === null || !initialBlocks[selectedSlideId]) return;
+
+        setLocalBlocks(prev => ({
+            ...prev,
+            [selectedSlideId]: JSON.parse(JSON.stringify(initialBlocks[selectedSlideId]))
+        }));
+
+        toast({
+            title: "Changes Reset",
+            description: "Slide content has been reverted to its original state."
+        });
     };
 
     const handleExport = () => {
@@ -349,16 +373,26 @@ export default function ScormEditorPage() {
 
                             {/* Main Content Area */}
                             <div className="flex-1 pl-2">
-                                <div className="flex justify-end items-center mb-6">
+                                <div className="flex justify-end items-center mb-6 gap-2">
                                     {selectedSlideId !== null && (
-                                        <Button
-                                            size="sm"
-                                            onClick={handleSaveSlide}
-                                            disabled={isSavingBlocks || isFetchingSlide}
-                                        >
-                                            {isSavingBlocks ? "Saving..." : "Save"}
+                                        <>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={handleResetSlide}
+                                                disabled={isSavingBlocks || isFetchingSlide || !initialBlocks[selectedSlideId]}
+                                            >
+                                                Reset
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                onClick={handleSaveSlide}
+                                                disabled={isSavingBlocks || isFetchingSlide}
+                                            >
+                                                {isSavingBlocks ? "Saving..." : "Save"}
 
-                                        </Button>
+                                            </Button>
+                                        </>
                                     )}
                                 </div>
                                 {isFetchingSlide ? (
@@ -396,7 +430,14 @@ export default function ScormEditorPage() {
                                         ))}
 
                                         {selectedSlideId !== null && (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.length > 0 && (
-                                            <div className="mt-8 pt-6 border-t flex justify-end">
+                                            <div className="mt-8 pt-6 border-t flex justify-end gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    onClick={handleResetSlide}
+                                                    disabled={isSavingBlocks || isFetchingSlide || !initialBlocks[selectedSlideId!]}
+                                                >
+                                                    <RefreshCw className="mr-2 h-4 w-4" /> Reset
+                                                </Button>
                                                 <Button
                                                     onClick={handleSaveSlide}
                                                     disabled={isSavingBlocks || isFetchingSlide}
