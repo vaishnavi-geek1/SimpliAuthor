@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { Course, User, UserRole } from "@/types/course";
 // import * as db from "@/lib/db";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 // import { cn } from '@/lib/utils';
 import {
   AlertDialog,
@@ -61,6 +61,7 @@ export function CourseExplorer() {
   const [userRole] = useCookie<UserRole | null>("role", null);
   const [user] = useCookie<User | null>("userData", null);
   const pathname = usePathname();
+  const router = useRouter();
   const {
     data: menuData,
     isLoading: isMenuLoading,
@@ -108,17 +109,16 @@ export function CourseExplorer() {
       )}
       {isPresent("dashboard") &&
         (isVisible("dashboard") ? (
-          <Link href={getDashboardPath()}>
-            <Button
-              variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <LayoutDashboard className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Dashboard</span>}
-            </Button>
-          </Link>
+          <Button
+            variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push(getDashboardPath())}
+          >
+            <LayoutDashboard className="h-5 w-5" />
+            {!isCollapsedDesktop && <span className="ml-2">Dashboard</span>}
+          </Button>
         ) : (
           <Button
             variant={pathname === getDashboardPath() ? "secondary" : "ghost"}
@@ -142,17 +142,16 @@ export function CourseExplorer() {
         ))}
       {isPresent("courses") &&
         (isVisible("courses") ? (
-          <Link href="/courses">
-            <Button
-              variant={getVariant("/courses")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Book className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">Courses</span>}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/courses")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/courses")}
+          >
+            <Book className="h-5 w-5" />
+            {!isCollapsedDesktop && <span className="ml-2">Courses</span>}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/courses")}
@@ -176,20 +175,18 @@ export function CourseExplorer() {
         ))}
       {
         isPresent("course-templates") && (
-          // (isVisible("course-templates") ? (
-          <Link href="/templates">
-            <Button
-              variant={getVariant("/templates")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Library className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">Course Templates</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/templates")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/templates")}
+          >
+            <Library className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">Course Templates</span>
+            )}
+          </Button>
         )
         // ) : (
         //   <Button
@@ -214,33 +211,31 @@ export function CourseExplorer() {
         //   </Button>
       }
       {isPresent("lesson-templates") && (
-        <Link href="/lesson-templates">
-          <Button
-            variant={getVariant("/lesson-templates")}
-            size="sm"
-            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
-          >
-            <FilePlus className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2">Lesson Templates</span>
-            )}
-          </Button>
-        </Link>
+        <Button
+          variant={getVariant("/lesson-templates")}
+          size="sm"
+          className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+            }`}
+          onClick={() => router.push("/lesson-templates")}
+        >
+          <FilePlus className="h-5 w-5" />
+          {!isCollapsedDesktop && (
+            <span className="ml-2">Lesson Templates</span>
+          )}
+        </Button>
       )}
       {isPresent("ai-course-generator") &&
         (isVisible("ai-course-generator") ? (
-          <Link href="/generate-course-ai">
-            <Button
-              variant={getVariant("/generate-course-ai")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Wand2 className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">AI Course Generator</span>}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/generate-course-ai")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/generate-course-ai")}
+          >
+            <Wand2 className="h-5 w-5" />
+            {!isCollapsedDesktop && <span className="ml-2">AI Course Generator</span>}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/generate-course-ai")}
@@ -264,17 +259,16 @@ export function CourseExplorer() {
         ))}
       {isPresent("ai-credits") &&
         (isVisible("ai-credits") ? (
-          <Link href="/ai-credit-transactions">
-            <Button
-              variant={getVariant("/ai-credit-transactions")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Coins className="h-5 w-5" />
-              {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/ai-credit-transactions")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/ai-credit-transactions")}
+          >
+            <Coins className="h-5 w-5" />
+            {!isCollapsedDesktop && <span className="ml-2">AI Credit Transactions</span>}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/ai-credit-transactions")}
@@ -297,19 +291,18 @@ export function CourseExplorer() {
         ))}
       {isPresent("scorm-generator") &&
         (isVisible("scorm-generator") ? (
-          <Link href="/scorm-creator">
-            <Button
-              variant={getVariant("/scorm-creator")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <FileArchive className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">SCORM Converter</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/scorm-creator")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/scorm-creator")}
+          >
+            <FileArchive className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">SCORM Converter</span>
+            )}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/scorm-creator")}
@@ -333,19 +326,18 @@ export function CourseExplorer() {
         ))}
       {isPresent("scorm-editor") &&
         (isVisible("scorm-editor") ? (
-          <Link href="/scorm-editor">
-            <Button
-              variant={getVariant("/scorm-editor")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <FileText className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">SCORM Editor</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/scorm-editor")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/scorm-editor")}
+          >
+            <FileText className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">SCORM Editor</span>
+            )}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/scorm-editor")}
@@ -368,35 +360,33 @@ export function CourseExplorer() {
         ))}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
-          <Link href="/asset-library" >
-            <Button
-              variant={getVariant("/asset-library")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Folder className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">Asset Library</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/asset-library")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/asset-library")}
+          >
+            <Folder className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">Asset Library</span>
+            )}
+          </Button>
         ) : (
-          <Link href="/asset-library">
-            <Button
-              variant={getVariant("/asset-library")}
-              size="sm"
-              className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Folder className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2 flex flex-col items-start">
-                  <span>Asset Library</span>
-                </span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/asset-library")}
+            size="sm"
+            className={`w-full ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/asset-library")}
+          >
+            <Folder className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2 flex flex-col items-start">
+                <span>Asset Library</span>
+              </span>
+            )}
+          </Button>
         ))}
     </>
   );
@@ -445,19 +435,18 @@ export function CourseExplorer() {
         ))} */}
       {isPresent("user-management") &&
         (isVisible("user-management") ? (
-          <Link href="/user-management">
-            <Button
-              variant={getVariant("/user-management")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Users className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">User Management</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/user-management")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/user-management")}
+          >
+            <Users className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">User Management</span>
+            )}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/user-management")}
@@ -483,19 +472,18 @@ export function CourseExplorer() {
       {/* APPSETTINGS */}
       {isPresent("settings") &&
         (isVisible("settings") ? (
-          <Link href="/settings">
-            <Button
-              variant={getVariant("/settings")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Settings className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">App Settings</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/settings")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/settings")}
+          >
+            <Settings className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">App Settings</span>
+            )}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/settings")}
@@ -518,19 +506,18 @@ export function CourseExplorer() {
         ))}
       {isPresent("organization-details") &&
         (isVisible("organization-details") ? (
-          <Link href="/organization-details">
-            <Button
-              variant={getVariant("/organization-details")}
-              size="sm"
-              className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-                }`}
-            >
-              <Building className="h-5 w-5" />
-              {!isCollapsedDesktop && (
-                <span className="ml-2">Organization Details</span>
-              )}
-            </Button>
-          </Link>
+          <Button
+            variant={getVariant("/organization-details")}
+            size="sm"
+            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
+              }`}
+            onClick={() => router.push("/organization-details")}
+          >
+            <Building className="h-5 w-5" />
+            {!isCollapsedDesktop && (
+              <span className="ml-2">Organization Details</span>
+            )}
+          </Button>
         ) : (
           <Button
             variant={getVariant("/organization-details")}
@@ -552,19 +539,17 @@ export function CourseExplorer() {
           </Button>
         ))}
       {isPresent("billing") && (
-        <Link href="/billing" title="Billing">
-          <Button
-            variant={getVariant("/billing")}
-            size="sm"
-            className={`w-full rounded-none ${
-              isCollapsedDesktop ? "justify-center" : "justify-start"
+        <Button
+          variant={getVariant("/billing")}
+          size="sm"
+          className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
             }`}
-            title="Billing"
-          >
-            <CreditCard className="h-5 w-5" />
-            {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
-          </Button>
-        </Link>
+          title="Billing"
+          onClick={() => router.push("/billing")}
+        >
+          <CreditCard className="h-5 w-5" />
+          {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
+        </Button>
       )}
       {/* Branding menu item removed at user request */}
     </>
@@ -598,16 +583,15 @@ export function CourseExplorer() {
           <>
             {isPresent("dashboard") &&
               (isVisible("dashboard") ? (
-                <Link href="/super-admin">
-                  <Button
-                    variant={getVariant("/super-admin")}
-                    size="sm"
-                    className="w-full justify-start rounded-none"
-                  >
-                    <LayoutDashboard className="mr-2 h-4 w-4" />
-                    Dashboard
-                  </Button>
-                </Link>
+                <Button
+                  variant={getVariant("/super-admin")}
+                  size="sm"
+                  className="w-full justify-start rounded-none"
+                  onClick={() => router.push("/super-admin")}
+                >
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  Dashboard
+                </Button>
               ) : (
                 <Button
                   variant={getVariant("/super-admin")}
@@ -626,16 +610,15 @@ export function CourseExplorer() {
               ))}
             {isPresent("client-management") &&
               (isVisible("client-management") ? (
-                <Link href="/client-management">
-                  <Button
-                    variant={getVariant("/client-management")}
-                    size="sm"
-                    className="w-full justify-start rounded-none"
-                  >
-                    <Users className="mr-2 h-4 w-4" />
-                    Client Management
-                  </Button>
-                </Link>
+                <Button
+                  variant={getVariant("/client-management")}
+                  size="sm"
+                  className="w-full justify-start rounded-none"
+                  onClick={() => router.push("/client-management")}
+                >
+                  <Users className="mr-2 h-4 w-4" />
+                  Client Management
+                </Button>
               ) : (
                 <Button
                   variant={getVariant("/client-management")}
@@ -654,16 +637,15 @@ export function CourseExplorer() {
               ))}
             {isPresent("approvals") &&
               (isVisible("approvals") ? (
-                <Link href="/approvals">
-                  <Button
-                    variant={getVariant("/approvals")}
-                    size="sm"
-                    className="w-full justify-start rounded-none"
-                  >
-                    <CheckSquare className="mr-2 h-4 w-4" />
-                    Approvals
-                  </Button>
-                </Link>
+                <Button
+                  variant={getVariant("/approvals")}
+                  size="sm"
+                  className="w-full justify-start rounded-none"
+                  onClick={() => router.push("/approvals")}
+                >
+                  <CheckSquare className="mr-2 h-4 w-4" />
+                  Approvals
+                </Button>
               ) : (
                 <Button
                   variant={getVariant("/approvals")}
@@ -682,16 +664,15 @@ export function CourseExplorer() {
               ))}
             {isPresent("user-management") &&
               (isVisible("user-management") ? (
-                <Link href="/admin/user-management">
-                  <Button
-                    variant={getVariant("/admin/user-management")}
-                    size="sm"
-                    className="w-full justify-start rounded-none"
-                  >
-                    <Users className="mr-2 h-4 w-4" />
-                    User Management
-                  </Button>
-                </Link>
+                <Button
+                  variant={getVariant("/admin/user-management")}
+                  size="sm"
+                  className="w-full justify-start rounded-none"
+                  onClick={() => router.push("/admin/user-management")}
+                >
+                  <Users className="mr-2 h-4 w-4" />
+                  User Management
+                </Button>
               ) : (
                 <Button
                   variant={getVariant("/admin/user-management")}
