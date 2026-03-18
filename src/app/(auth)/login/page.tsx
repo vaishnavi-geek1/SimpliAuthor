@@ -120,7 +120,7 @@ export default function LoginPage() {
           </div>
         </header>
 
-        <main id="main-content" className="auth-content-area" style={{ overflow: "hidden" }}>
+        <main id="main-content" className="auth-content-area">
           <CardHeader>
             <CardTitle className="text-center">
               <h1 style={{ color: "#495057", fontSize: "1.53125rem" }}>Welcome!</h1>
