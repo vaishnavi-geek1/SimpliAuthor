@@ -382,7 +382,7 @@ export default function ScormEditorPage() {
                                                 onClick={handleResetSlide}
                                                 disabled={isSavingBlocks || isFetchingSlide || !initialBlocks[selectedSlideId]}
                                             >
-                                                Reset
+                                                <RefreshCw className="mr-2 h-4 w-4" /> Reset
                                             </Button>
                                             <Button
                                                 size="sm"
