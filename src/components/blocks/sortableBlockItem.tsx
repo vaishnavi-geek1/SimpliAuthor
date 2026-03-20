@@ -122,8 +122,18 @@ export default function SortableBlockItem({
         ref={setNodeRef}
         style={style}
         onClick={() => onSelectBlock(block.id)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelectBlock(block.id);
+          }
+        }}
+        tabIndex={0}
+        role="button"
+        aria-pressed={selectedBlockId === block.id}
+        aria-label={`Select ${block.type.replace(/-/g, " ")} block`}
         className={cn(
-          "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4",
+          "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           selectedBlockId === block.id
             ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
             : "hover:border-primary/50",
@@ -133,12 +143,15 @@ export default function SortableBlockItem({
         <div
           {...attributes}
           {...listeners}
+          aria-label="Drag to reorder block"
+          role="button"
+          tabIndex={-1}
           className={cn(
             "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground",
             block.type === "title" ? "invisible w-0" : "cursor-grab w-7"
           )}
         >
-          {block.type !== "title" && <GripVertical className="h-5 w-5" />}
+          {block.type !== "title" && <GripVertical className="h-5 w-5" aria-hidden="true" />}
         </div>
 
         <div className="flex-1">

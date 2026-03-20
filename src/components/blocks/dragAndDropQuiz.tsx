@@ -94,8 +94,11 @@ const SortablePairItem = ({
                 className="h-8 w-8 flex cursor-grab items-center justify-center active:cursor-grabbing text-muted-foreground hover:text-foreground touch-none self-start mt-1"
                 {...attributes}
                 {...listeners}
+                aria-label="Drag to reorder pair"
+                role="button"
+                tabIndex={-1}
             >
-                <GripVertical className="h-4 w-4" />
+                <GripVertical className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="flex-1 space-y-1">
                 <Input
@@ -120,8 +123,9 @@ const SortablePairItem = ({
                 className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive self-start mt-1"
                 disabled={!canRemove}
                 onClick={onRemove}
+                aria-label={`Remove Pair ${index + 1}`}
             >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
             </Button>
         </div>
     );

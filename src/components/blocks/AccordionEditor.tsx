@@ -43,6 +43,8 @@ export default function AccordionEditor({
 }) {
   const { toast } = useToast();
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [accordionStatus, setAccordionStatus] = useState("");
+
 
   const iconStyle = block.content?.iconStyle || "arrow-up-down";
   const iconPosition = block.content?.iconPosition || "left";
@@ -138,6 +140,7 @@ export default function AccordionEditor({
         items: [...items, newItem],
       },
     });
+    setAccordionStatus(`Accordion item ${items.length + 1} added.`);
   };
 
   const handleUpdateItem = (
@@ -188,6 +191,7 @@ export default function AccordionEditor({
         items: reindexedItems,
       },
     });
+    setAccordionStatus(`Accordion item ${deleteId + 1} deleted.`);
     setDeleteId(null);
   };
 
@@ -217,9 +221,12 @@ export default function AccordionEditor({
 
   return (
     <div className="space-y-4">
-      <Label htmlFor="accordion" className="text-sm font-medium uppercase text-muted-foreground">
-        Accordion
+      <Label htmlFor="accordion" className="text-sm font-medium uppercase text-label sr-only">
+        Accordion Configuration
       </Label>
+      <div className="sr-only" aria-live="polite">
+        {accordionStatus}
+      </div>
       <Input
         id="accordion"
         name="accordion"
@@ -297,11 +304,12 @@ export default function AccordionEditor({
                         type="button"
                         variant="ghost"
                         size="icon"
+                        aria-label={`Delete Item ${index + 1}`}
                         onClick={() => handleDeleteItem(index)}
                         disabled={items.length <= 1}
                         className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </Button>
                     </div>
 

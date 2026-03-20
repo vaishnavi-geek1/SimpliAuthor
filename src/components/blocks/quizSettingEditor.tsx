@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { QuizQuestion, QuizQuestionType, Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Trash2, PlusCircle } from "lucide-react";
@@ -19,6 +20,7 @@ interface QuizSettingEditorProps {
 }
 
 const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => {
+    const [quizStatus, setQuizStatus] = useState("");
     const quizContent: QuizQuestion[] = Array.isArray(block.content)
         ? block.content.map((q: any) => ({
             id: q.id || `q${Date.now() + Math.random()}`,
@@ -118,6 +120,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
         const newQuestion = { ...updatedContent[qIndex], options: newOptions };
         updatedContent[qIndex] = newQuestion;
         onBlockUpdate({ ...block, content: updatedContent });
+        setQuizStatus(`Option ${newOptions.length} added to question ${qIndex + 1}.`);
     };
 
     const handleRemoveOption = (qIndex: number, optIndex: number) => {
@@ -140,6 +143,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
 
         updatedContent[qIndex] = newQuestion;
         onBlockUpdate({ ...block, content: updatedContent });
+        setQuizStatus(`Option ${optIndex + 1} removed from question ${qIndex + 1}.`);
     };
 
     const handleMultiChoiceAnswerChange = (
@@ -218,11 +222,13 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
         // }
 
         onBlockUpdate({ ...block, content: [...quizContent, newQuestion] });
+        setQuizStatus(`Question ${quizContent.length + 1} added.`);
     };
 
     const handleRemoveQuestion = (qIndex: number) => {
         const updatedContent = quizContent.filter((_, index) => index !== qIndex);
         onBlockUpdate({ ...block, content: updatedContent });
+        setQuizStatus(`Question ${qIndex + 1} removed.`);
     };
 
     return (
@@ -232,14 +238,18 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                     key={question.id || qIndex}
                     className="space-y-4 rounded-md border p-4 relative"
                 >
+                    <div className="sr-only" aria-live="polite">
+                        {quizStatus}
+                    </div>
                     <Button
                         variant="ghost"
                         size="icon"
                         className="absolute top-2 right-2 h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => handleRemoveQuestion(qIndex)}
                         disabled={quizContent.length <= 1}
+                        aria-label={`Remove Question ${qIndex + 1}`}
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </Button>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2 col-span-2">
@@ -306,9 +316,10 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                                             size="icon"
                                             onClick={() => handleRemoveOption(qIndex, index)}
                                             disabled={(question.options?.length || 0) <= 1}
+                                            aria-label={`Remove Option ${index + 1} from question ${qIndex + 1}`}
                                             className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
                                         >
-                                            <Trash2 className="h-4 w-4" />
+                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                                         </Button>
                                     </div>
                                 ))}
