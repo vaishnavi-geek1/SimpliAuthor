@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { getLastTrigger } from "@/lib/focus-tracker"
 
 const Dialog = DialogPrimitive.Root
 
@@ -43,6 +44,17 @@ const DialogContent = React.forwardRef<
         className
       )}
       {...props}
+      onCloseAutoFocus={(e) => {
+        if (props.onCloseAutoFocus) return props.onCloseAutoFocus(e);
+
+        // If focus is lost to body because original trigger is gone
+        setTimeout(() => {
+          if (!document.activeElement || document.activeElement === document.body) {
+            const fallback = getLastTrigger();
+            if (fallback) fallback.focus();
+          }
+        }, 0);
+      }}
     >
       {children}
       <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">

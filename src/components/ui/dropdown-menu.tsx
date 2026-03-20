@@ -7,9 +7,23 @@ import { Check, ChevronRight, Circle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+import { setLastTrigger } from "@/lib/focus-tracker"
+
 const DropdownMenu = DropdownMenuPrimitive.Root
 
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
+const DropdownMenuTrigger = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
+>(({ onClick, ...props }, ref) => (
+  <DropdownMenuPrimitive.Trigger
+    {...props}
+    ref={ref}
+    onClick={(e) => {
+      setLastTrigger(e.currentTarget as HTMLElement);
+      onClick?.(e);
+    }}
+  />
+))
 
 const DropdownMenuGroup = DropdownMenuPrimitive.Group
 
