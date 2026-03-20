@@ -36,6 +36,8 @@ export default function TabEditor({
 }) {
     const { toast } = useToast();
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [tabStatus, setTabStatus] = useState("");
+
     const tabs =
         Array.isArray(block.content?.tabs) && block.content.tabs.length > 0
             ? block.content.tabs
@@ -105,6 +107,7 @@ export default function TabEditor({
                 tabs: [...tabs, newTab],
             },
         });
+        setTabStatus(`Tab ${tabs.length + 1} added.`);
     };
 
     const handleUpdateTab = (index: number, field: "title" | "content", value: string) => {
@@ -142,14 +145,18 @@ export default function TabEditor({
                 tabs: updatedTabs,
             },
         });
+        setTabStatus(`Tab ${deleteId + 1} deleted.`);
         setDeleteId(null);
     };
 
     return (
         <div className="space-y-4">
+            <div className="sr-only" aria-live="polite">
+                {tabStatus}
+            </div>
             <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium uppercase text-muted-foreground">
-                    Tabs
+                <Label className="text-sm font-medium uppercase text-label sr-only">
+                    Tabs Configuration
                 </Label>
             </div>
 
@@ -184,11 +191,12 @@ export default function TabEditor({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
+                                                aria-label={`Delete Tab ${index + 1}`}
                                                 onClick={() => handleDeleteTab(index)}
                                                 disabled={tabs.length <= 1}
                                                 className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                                             >
-                                                <Trash2 className="h-4 w-4" />
+                                                <Trash2 className="h-4 w-4" aria-hidden="true" />
                                             </Button>
                                         </div>
 

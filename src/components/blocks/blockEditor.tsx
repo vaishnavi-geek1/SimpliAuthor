@@ -147,6 +147,8 @@ export default function BlockEditor({
 
   const [pendingGenerateSummaryAction, setPendingGenerateSummaryAction] = useState<boolean>(false);
 
+  const [aiStatusMessage, setAiStatusMessage] = useState("");
+
   const updateAiState = (
     field: string | number | undefined,
     updates: Partial<AiColumnState>
@@ -357,6 +359,7 @@ export default function BlockEditor({
       const result = await generateAiText(payload as any);
       setAiPreviewText(result.text || "");
 
+      setAiStatusMessage(`AI preview is ready for ${effectiveMode === "generateTextAI" ? "generated" : "improved"} text.`);
       toast({
         title: "AI Preview Ready",
         description: `Your text has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
@@ -364,6 +367,7 @@ export default function BlockEditor({
       });
     } catch (error) {
       console.error("AI text enhancement failed:", error);
+      setAiStatusMessage("AI text enhancement failed.");
       toast({
         variant: "destructive",
         title: "AI Error",
@@ -1419,8 +1423,11 @@ export default function BlockEditor({
               </div>
             </div>
             <div className="space-y-4 rounded-md border bg-muted/50 p-4">
+              <div className="sr-only" aria-live="polite">
+                {aiStatusMessage}
+              </div>
               <h4 className="text-sm font-semibold flex items-center gap-2">
-                <Wand2 className="h-4 w-4" />
+                <Wand2 className="h-4 w-4" aria-hidden="true" />
                 AI Text Tools
               </h4>
               <RadioGroup

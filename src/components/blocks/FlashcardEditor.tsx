@@ -32,6 +32,7 @@ export default function FlashcardEditor({
     onBlockUpdate: (updatedBlock: Block) => void;
 }) {
     const [deleteId, setDeleteId] = React.useState<number | null>(null);
+    const [flashcardStatus, setFlashcardStatus] = React.useState("");
     const cards = Array.isArray(block.content?.cards)
         ? block.content.cards
         : (Array.isArray(block.content) ? block.content : []);
@@ -110,6 +111,7 @@ export default function FlashcardEditor({
                 cards: [...cards, newCard],
             },
         });
+        setFlashcardStatus(`Flashcard ${cards.length + 1} added.`);
     };
 
     const handleUpdateCard = (index: number, field: "front" | "back", value: string) => {
@@ -139,13 +141,17 @@ export default function FlashcardEditor({
                 cards: updatedCards,
             },
         });
+        setFlashcardStatus(`Flashcard ${deleteId + 1} deleted.`);
         setDeleteId(null);
     };
 
     return (
         <div className="space-y-4">
-            <div className="text-sm font-medium uppercase text-muted-foreground">
-                Flashcard
+            <div className="text-sm font-medium uppercase text-label sr-only">
+                Flashcard Configuration
+            </div>
+            <div className="sr-only" aria-live="polite">
+                {flashcardStatus}
             </div>
 
 
@@ -177,11 +183,12 @@ export default function FlashcardEditor({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
+                                            aria-label={`Delete Card ${index + 1}`}
                                             onClick={() => handleDeleteCard(index)}
                                             disabled={cards.length <= 1}
                                             className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
                                         >
-                                            <Trash2 className="h-4 w-4" />
+                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                                         </Button>
                                     </div>
 

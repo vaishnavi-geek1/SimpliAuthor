@@ -36,9 +36,12 @@ export function SortableItem({
             <div
                 {...attributes}
                 {...listeners}
+                aria-label="Drag to reorder"
+                role="button"
+                tabIndex={-1}
                 className="mt-4 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground"
             >
-                <GripVertical className="h-5 w-5" />
+                <GripVertical className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="flex-1 w-full min-w-0">
                 {children}
