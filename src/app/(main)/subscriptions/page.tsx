@@ -254,7 +254,7 @@ export default function SubscriptionsPage() {
                 </ul>
               </div>
             </div>
-            <div className="flex flex-col items-center justify-center text-blue-500 min-w-[100px]">
+            <div className="flex flex-col items-center justify-center text-[#0848AF] min-w-[100px]">
               <Gem className="h-12 w-12 mb-2" strokeWidth={1.5} />
               <span className="font-bold tracking-wider text-sm">ACTIVE</span>
             </div>
