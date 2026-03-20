@@ -135,8 +135,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import ImageLibrary from "../_components/ImageLibrary";
-import { AnyARecord } from "dns";
-import generateImageMetadata from "@/components/blocks/generateImageMetaData";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 120;
 const MAX_DESC_LENGTH = 1000;
