@@ -6,7 +6,10 @@ import { QueryProvider } from '@/components/QueryProvider';
 import AuthValidator from '@/lib/AuthValidator';
 
 export const metadata: Metadata = {
-  title: 'SimpliAuthor',
+  title: {
+    default: 'SimpliAuthor',
+    template: '%s | SimpliAuthor',
+  },
   description: 'AI-Powered Course Authoring Tool',
 };
 
