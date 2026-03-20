@@ -410,9 +410,11 @@ export default function CreateCourses({
               {...register("title")}
               placeholder="e.g. Introduction to Marketing"
               maxLength={MAX_TITLE_LENGTH}
+              aria-invalid={!!errors.title}
+              aria-describedby={errors.title ? "course-title-error" : undefined}
             />
             {errors.title && (
-              <p className="mt-1 text-sm text-red-600">
+              <p id="course-title-error" className="mt-1 text-sm text-red-600" role="alert">
                 {errors.title.message}
               </p>
             )}
@@ -435,9 +437,11 @@ export default function CreateCourses({
               placeholder="A brief summary of what this course is about."
               rows={10}
               maxLength={MAX_DESC_LENGTH}
+              aria-invalid={!!errors.description}
+              aria-describedby={errors.description ? "course-description-error" : undefined}
             />
             {errors.description && (
-              <p className="mt-1 text-sm text-red-600">
+              <p id="course-description-error" className="mt-1 text-sm text-red-600" role="alert">
                 {errors.description.message}
               </p>
             )}

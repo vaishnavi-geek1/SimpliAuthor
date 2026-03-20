@@ -1284,7 +1284,14 @@ export default function CourseDetailPage() {
                       : "Your module title"
                   }
                   maxLength={MAX_TITLE_LENGTH}
+                  aria-invalid={newItemTitle.length > MAX_TITLE_LENGTH}
+                  aria-describedby={(newItemTitle.length > MAX_TITLE_LENGTH) ? "item-title-error" : undefined}
                 />
+                {newItemTitle.length > MAX_TITLE_LENGTH && (
+                  <p id="item-title-error" className="mt-1 text-sm text-red-600" role="alert">
+                    Title cannot exceed {MAX_TITLE_LENGTH} characters.
+                  </p>
+                )}
               </div>
             )}
             {sheetState.type === "edit-course" && (
@@ -1307,7 +1314,14 @@ export default function CourseDetailPage() {
                   placeholder="A brief summary of your course."
                   rows={10}
                   maxLength={MAX_DESC_LENGTH}
+                  aria-invalid={newItemDescription.length > MAX_DESC_LENGTH}
+                  aria-describedby={newItemDescription.length > MAX_DESC_LENGTH ? "item-description-error" : undefined}
                 />
+                {newItemDescription.length > MAX_DESC_LENGTH && (
+                  <p id="item-description-error" className="mt-1 text-sm text-red-600" role="alert">
+                    Description cannot exceed {MAX_DESC_LENGTH} characters.
+                  </p>
+                )}
               </div>
             )}
             {sheetState.type === "edit-course" && (
@@ -1537,7 +1551,19 @@ export default function CourseDetailPage() {
                       onChange={(e) => setNewItemTitle(e.target.value)}
                       placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
+                      aria-invalid={!newItemTitle.trim() || newItemTitle.length > MAX_TITLE_LENGTH}
+                      aria-describedby={(!newItemTitle.trim()) ? "lesson-title-error" : (newItemTitle.length > MAX_TITLE_LENGTH) ? "lesson-title-length-error" : undefined}
                     />
+                    {!newItemTitle.trim() && (
+                      <p id="lesson-title-error" className="mt-1 text-sm text-red-600" role="alert">
+                        Lesson title is required.
+                      </p>
+                    )}
+                    {newItemTitle.length > MAX_TITLE_LENGTH && (
+                      <p id="lesson-title-length-error" className="mt-1 text-sm text-red-600" role="alert">
+                        Title cannot exceed {MAX_TITLE_LENGTH} characters.
+                      </p>
+                    )}
                   </div>
                 )}
 

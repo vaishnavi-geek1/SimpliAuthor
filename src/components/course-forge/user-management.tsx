@@ -983,9 +983,10 @@ export function UserManagement({
                               {...field}
                               id="user-firstname"
                               maxLength={100}
+                              aria-invalid={!!addForm.formState.errors.firstName}
                             />
                           </FormControl>
-                          <FormMessage className="errorMsg" />
+                          <FormMessage className="errorMsg" role="alert" />
                         </FormItem>
                       )}
                     />
@@ -998,6 +999,8 @@ export function UserManagement({
                           handleUserFormChange("firstName", e.target.value)
                         }
                         maxLength={100}
+                        aria-invalid={!!firstNameError}
+                        aria-describedby={firstNameError ? "firstName-error" : undefined}
                         className={
                           firstNameError
                             ? "border-destructive focus-visible:ring-destructive"
@@ -1005,7 +1008,7 @@ export function UserManagement({
                         }
                       />
                       {firstNameError && (
-                        <p className="text-sm text-red-700 mt-1">
+                        <p id="firstName-error" className="text-sm text-red-700 mt-1" role="alert">
                           {firstNameError}
                         </p>
                       )}
@@ -1027,9 +1030,10 @@ export function UserManagement({
                               {...field}
                               id="user-lastname"
                               maxLength={100}
+                              aria-invalid={!!addForm.formState.errors.lastName}
                             />
                           </FormControl>
-                          <FormMessage className="errorMsg" />
+                          <FormMessage className="errorMsg" role="alert" />
                         </FormItem>
                       )}
                     />
@@ -1042,6 +1046,8 @@ export function UserManagement({
                           handleUserFormChange("lastName", e.target.value)
                         }
                         maxLength={100}
+                        aria-invalid={!!lastNameError}
+                        aria-describedby={lastNameError ? "lastName-error" : undefined}
                         className={
                           lastNameError
                             ? "border-destructive focus-visible:ring-destructive"
@@ -1049,7 +1055,7 @@ export function UserManagement({
                         }
                       />
                       {lastNameError && (
-                        <p className="text-sm text-red-700 mt-1">
+                        <p id="lastName-error" className="text-sm text-red-700 mt-1" role="alert">
                           {lastNameError}
                         </p>
                       )}
@@ -1076,10 +1082,11 @@ export function UserManagement({
                               type="email"
                               maxLength={255}
                               className="pl-9"
+                              aria-invalid={!!addForm.formState.errors.email}
                             />
                           </div>
                         </FormControl>
-                        <FormMessage className="errorMsg" />
+                        <FormMessage className="errorMsg" role="alert" />
                       </FormItem>
                     )}
                   />
@@ -1094,6 +1101,8 @@ export function UserManagement({
                       }
                       maxLength={255}
                       disabled={userSheetState.mode === "edit"}
+                      aria-invalid={!!emailError}
+                      aria-describedby={emailError ? "email-error" : undefined}
                       title={
                         userSheetState.mode === "edit"
                           ? "Email cannot be changed"
@@ -1106,7 +1115,7 @@ export function UserManagement({
                       }
                     />
                     {emailError && (
-                      <p className="text-sm text-red-700 mt-1">{emailError}</p>
+                      <p id="email-error" className="text-sm text-red-700 mt-1" role="alert">{emailError}</p>
                     )}
                   </>
                 )}
@@ -1120,21 +1129,22 @@ export function UserManagement({
                     control={addForm.control}
                     name="phone"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            id="user-phone"
-                            type="tel"
-                            inputMode="numeric"
-                            maxLength={15}
-                            onChange={(e) =>
-                              field.onChange(e.target.value.replace(/\D/g, ""))
-                            }
-                          />
-                        </FormControl>
-                        <FormMessage className="errorMsg" />
-                      </FormItem>
+                        <FormItem>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              id="user-phone"
+                              type="tel"
+                              inputMode="numeric"
+                              maxLength={15}
+                              aria-invalid={!!addForm.formState.errors.phone}
+                              onChange={(e) =>
+                                field.onChange(e.target.value.replace(/\D/g, ""))
+                              }
+                            />
+                          </FormControl>
+                          <FormMessage className="errorMsg" role="alert" />
+                        </FormItem>
                     )}
                   />
                 ) : (
@@ -1148,6 +1158,8 @@ export function UserManagement({
                       value={userFormData.phone || ""}
                       onChange={handlePhoneInputChange}
                       onKeyDown={handlePhoneKeyDown}
+                      aria-invalid={!!phoneError}
+                      aria-describedby={phoneError ? "phone-error" : undefined}
                       className={
                         phoneError
                           ? "border-destructive focus-visible:ring-destructive"
@@ -1155,7 +1167,7 @@ export function UserManagement({
                       }
                     />
                     {phoneError && (
-                      <p className="text-sm text-red-700 mt-1">{phoneError}</p>
+                      <p id="phone-error" className="text-sm text-red-700 mt-1" role="alert">{phoneError}</p>
                     )}
                   </>
                 )}
@@ -1190,14 +1202,19 @@ export function UserManagement({
                       }
                     >
                       <SelectTrigger
+                        id="user-role-edit"
+                        aria-invalid={!!roleError}
+                        aria-describedby={roleError ? "role-error" : undefined}
                         className={
                           roleError
                             ? "border-destructive focus-visible:ring-destructive"
                             : ""
                         }
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
+                      />
+                      <SelectValue />
+                      {roleError && (
+                        <p id="role-error" className="text-sm text-red-700 mt-1" role="alert">{roleError}</p>
+                      )}
                       <SelectContent>
                         <SelectItem value="Author">Author</SelectItem>
                         <SelectItem value="Admin">Admin</SelectItem>
@@ -1240,14 +1257,19 @@ export function UserManagement({
                       }
                     >
                       <SelectTrigger
+                        id="user-status-edit"
+                        aria-invalid={!!statusError}
+                        aria-describedby={statusError ? "status-error" : undefined}
                         className={
                           statusError
                             ? "border-destructive focus-visible:ring-destructive"
                             : ""
                         }
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
+                      />
+                      <SelectValue />
+                      {statusError && (
+                        <p id="status-error" className="text-sm text-red-700 mt-1" role="alert">{statusError}</p>
+                      )}
                       <SelectContent>
                         <SelectItem value="Active">Active</SelectItem>
                         <SelectItem value="Suspended">Suspended</SelectItem>
