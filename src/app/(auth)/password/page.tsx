@@ -19,7 +19,7 @@ import { Mail } from 'lucide-react';
 
 // Define the Zod Schema for email validation (same style as register)
 const EmailSchema = z.object({
-  email: z.string().trim().email('Invalid email').max(255, 'Max 255 characters'),
+  email: z.string().trim().min(1, "Email is required").email('Invalid email').max(255, 'Max 255 characters'),
 });
 
 type FormData = z.infer<typeof EmailSchema>;

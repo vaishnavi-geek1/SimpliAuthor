@@ -132,7 +132,7 @@ export default function LoginPage() {
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="required">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -141,17 +141,19 @@ export default function LoginPage() {
                     placeholder="Enter email"
                     className="pl-9"
                     {...register("email")}
+                    aria-invalid={errors.email ? "true" : "false"}
+                    aria-describedby={errors.email ? "email-error" : undefined}
                   />
                 </div>
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p id="email-error" className="mt-1 text-sm text-red-600" role="alert">
                     {errors.email.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="required">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -160,6 +162,8 @@ export default function LoginPage() {
                     placeholder="Enter password"
                     className="pl-9 pr-9"
                     {...register("password")}
+                    aria-invalid={errors.password ? "true" : "false"}
+                    aria-describedby={errors.password ? "password-error" : undefined}
                   />
                   <button
                     type="button"
@@ -175,14 +179,14 @@ export default function LoginPage() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p id="password-error" className="mt-1 text-sm text-red-600" role="alert">
                     {errors.password.message}
                   </p>
                 )}
               </div>
 
               {errors.root && (
-                <p className="text-center text-sm text-red-600">
+                <p className="text-center text-sm text-red-600" aria-live="polite" role="alert">
                   {errors.root.message}
                 </p>
               )}

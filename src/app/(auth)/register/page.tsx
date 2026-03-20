@@ -86,7 +86,7 @@ But you can still register and start using the application today.`
   const RegisterSchema = z.object({
     firstName: z.string().trim().min(1, 'First name is required').max(100, 'Max 100 characters'),
     lastName: z.string().trim().min(1, 'Last name is required').max(100, 'Max 100 characters'),
-    email: z.string().trim().email('Invalid email').max(255, 'Max 255 characters'),
+    email: z.string().trim().min(1, "Email is required").email('Invalid email').max(255, 'Max 255 characters'),
     organizationName: z.string().trim().max(255, 'Max 255 characters').optional().or(z.literal('').transform(() => undefined)),
     address: z.string().trim().max(500, 'Max 500 characters').optional().or(z.literal('').transform(() => undefined)),
     zipCode: z.string().trim().max(6, 'Max 6 characters')
