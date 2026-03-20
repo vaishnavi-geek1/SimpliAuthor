@@ -5,6 +5,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { getLastTrigger } from "@/lib/focus-tracker"
 
 const AlertDialog = AlertDialogPrimitive.Root
 
@@ -40,6 +41,17 @@ const AlertDialogContent = React.forwardRef<
         className
       )}
       {...props}
+      onCloseAutoFocus={(e) => {
+        if (props.onCloseAutoFocus) return props.onCloseAutoFocus(e);
+
+        // If focus is lost to body because original trigger is gone
+        setTimeout(() => {
+          if (!document.activeElement || document.activeElement === document.body) {
+            const fallback = getLastTrigger();
+            if (fallback) fallback.focus();
+          }
+        }, 0);
+      }}
     />
   </AlertDialogPortal>
 ))
