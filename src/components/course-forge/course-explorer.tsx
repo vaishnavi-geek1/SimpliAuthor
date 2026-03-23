@@ -103,7 +103,7 @@ export function CourseExplorer() {
   const renderAuthorNav = () => (
     <>
       {!isFreeUser && !isCollapsedDesktop && (
-        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-slate-400 tracking-wider" style={{ color: "white" }}>
           Course Studio
         </h3>
       )}
@@ -394,7 +394,7 @@ export function CourseExplorer() {
   const renderTenantAdminNav = (): React.ReactNode => (
     <>
       {!isFreeUser && !isCollapsedDesktop && (
-        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+        <h3 className="px-3 py-3 text-xs font-semibold uppercase text-slate-400 tracking-wider">
           Settings
         </h3>
       )}
