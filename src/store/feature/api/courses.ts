@@ -12,6 +12,16 @@ export type CourseDto = {
   title: string;
   description?: string;
   status?: string;
+  language?: string;
+  createdBy?: string;
+  createdByName?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+  updatedByName?: string;
+  generatedByAI?: boolean;
+  profileImage?: string;
+  modules?: any[];
   [key: string]: unknown;
 };
 

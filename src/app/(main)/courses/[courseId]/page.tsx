@@ -135,6 +135,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import ImageLibrary from "../_components/ImageLibrary";
+import { setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 120;
 const MAX_DESC_LENGTH = 1000;
@@ -198,7 +199,7 @@ function SortableLessonItem({
   handleEditLesson: (id: string) => void;
   handleCloneLesson: (id: string) => void;
   handleSaveLessonAsTemplate: (id: string, title: string) => void;
-  confirmDeleteLesson: (lesson: Lesson) => void;
+  confirmDeleteLesson: (lesson: Lesson, e?: React.MouseEvent | React.KeyboardEvent) => void;
   module: any;
 }) {
   const {
@@ -209,6 +210,7 @@ function SortableLessonItem({
     transition,
     isDragging,
   } = useSortable({ id: lesson.id });
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -238,44 +240,52 @@ function SortableLessonItem({
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => handleEditLesson(lesson.id)}
+          onClick={(e) => {
+            setLastTrigger(e.currentTarget as HTMLElement);
+            handleEditLesson(lesson.id);
+          }}
           aria-label="Edit lesson"
         >
           <Pencil className="h-4 w-4" />
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Lesson actions">
+            <Button ref={triggerRef} variant="ghost" size="icon" aria-label="Lesson actions">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem
               className="text-black focus:text-black focus:bg-black/10"
-              onClick={() => handleCloneLesson(lesson.id)}
+              onClick={() => {
+                if (triggerRef.current) setLastTrigger(triggerRef.current);
+                handleCloneLesson(lesson.id);
+              }}
             >
               <Copy className="mr-2 h-4 w-4" /> Clone
             </DropdownMenuItem>
             <DropdownMenuItem
               className="text-black focus:text-black focus:bg-black/10"
-              onClick={() =>
+              onClick={() => {
+                if (triggerRef.current) setLastTrigger(triggerRef.current);
                 handleSaveLessonAsTemplate(
                   lesson.id,
                   lesson.title
-                )
-              }
+                );
+              }}
             >
               <Save className="mr-2 h-4 w-4" /> Save as Template
             </DropdownMenuItem>
             <DropdownMenuItem
               className="text-destructive focus:text-destructive focus:bg-destructive/10"
-              onClick={() =>
+              onClick={() => {
+                if (triggerRef.current) setLastTrigger(triggerRef.current);
                 confirmDeleteLesson({
                   ...lesson,
                   moduleId: module.id,
                   blocks: [],
                 } as Lesson)
-              }
+              }}
             >
               <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
@@ -303,7 +313,7 @@ function LessonSortableList({
   handleEditLesson: (id: string) => void;
   handleCloneLesson: (id: string) => void;
   handleSaveLessonAsTemplate: (id: string, title: string) => void;
-  confirmDeleteLesson: (lesson: Lesson) => void;
+  confirmDeleteLesson: (lesson: Lesson, e?: React.MouseEvent | React.KeyboardEvent) => void;
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -452,10 +462,12 @@ export default function CourseDetailPage() {
     router.push(`/editor/${lessonId}`);
   };
 
-  const confirmDeleteLesson = (lesson: any) => {
+  const confirmDeleteLesson = (lesson: any, e?: React.MouseEvent | React.KeyboardEvent) => {
+    if (e) setLastTrigger(e.currentTarget as HTMLElement);
     setLessonToDelete(lesson);
   };
-  const confirmDeleteModule = (module: any) => {
+  const confirmDeleteModule = (module: any, e?: React.MouseEvent | React.KeyboardEvent) => {
+    if (e) setLastTrigger(e.currentTarget as HTMLElement);
     setModuleToDelete(module);
   };
 
@@ -583,8 +595,10 @@ export default function CourseDetailPage() {
       description?: string;
       profileImage?: string;
       language?: string;
+      event?: React.MouseEvent | React.KeyboardEvent;
     }
   ) => {
+    if (context?.event) setLastTrigger(context.event.currentTarget as HTMLElement);
     setNewItemTitle(context?.title || "");
     setNewItemDescription(context?.description || "");
     setNewItemProfileImage(context?.profileImage || undefined);
@@ -1081,12 +1095,13 @@ export default function CourseDetailPage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() =>
+                  onClick={(e) =>
                     openSheet("edit-course", {
                       title: (apiCourse as any)?.title,
                       description: (apiCourse as any)?.description || "",
                       profileImage: (apiCourse as any)?.profileImage,
                       language: (apiCourse as any)?.language,
+                      event: e,
                     })
                   }
                   aria-label="Edit course"
@@ -1112,7 +1127,7 @@ export default function CourseDetailPage() {
             ({modules.length} {modules.length === 1 ? "Module" : "Modules"})
           </span>
         </h2>
-        <Button onClick={() => openSheet("add-module")} variant={"secondary"}>
+        <Button onClick={(e) => openSheet("add-module", { event: e })} variant={"secondary"}>
           <PlusCircle className="mr-2 h-4 w-4" />
           New Module
         </Button>
@@ -1145,6 +1160,7 @@ export default function CourseDetailPage() {
                     openSheet("edit-module", {
                       moduleId: module.id,
                       title: module.title,
+                      event: e,
                     });
                   }}
                   aria-label="Edit module"
@@ -1156,8 +1172,8 @@ export default function CourseDetailPage() {
                 variant="ghost"
                 size="icon"
                 className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
-                onClick={() =>
-                  confirmDeleteModule({ ...module, moduleId: module.id })
+                onClick={(e) =>
+                  confirmDeleteModule({ ...module, moduleId: module.id }, e)
                 }
                 aria-label="Delete module"
               >
@@ -1184,7 +1200,7 @@ export default function CourseDetailPage() {
                 variant="secondary"
                 size="sm"
                 className="mt-4"
-                onClick={() => openSheet("add-lesson", { moduleId: module.id })}
+                onClick={(e) => openSheet("add-lesson", { moduleId: module.id, event: e })}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Lesson
