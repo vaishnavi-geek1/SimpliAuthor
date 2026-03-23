@@ -62,6 +62,7 @@ import { Badge } from "@/components/ui/badge";
 import { Template } from "@/types/course";
 import { useTemplatesInfinite, useUpdateTemplate, useDeleteTemplate } from "@/hooks/use-templates";
 import { useRouter } from 'next/navigation';
+import { setLastTrigger } from "@/lib/focus-tracker";
 
 type ViewType = "grid" | "table";
 
@@ -205,6 +206,7 @@ export default function TemplatesPage() {
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
+            setLastTrigger(e.currentTarget as HTMLElement);
             openEditSheet(template);
           }}
         >
@@ -235,11 +237,20 @@ export default function TemplatesPage() {
           className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
         >
           <div
-            className="flex-grow cursor-pointer"
+            className="flex-grow cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-t-lg"
+            tabIndex={0}
+            role="button"
+            aria-label={`View details for ${template.name}`}
             onClick={(e) => {
               // Only navigate when clicks are not coming from action controls
               if (e.defaultPrevented) return;
               router.push(`/templates/${template.id}`);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                router.push(`/templates/${template.id}`);
+              }
             }}
           >
             <CardHeader>

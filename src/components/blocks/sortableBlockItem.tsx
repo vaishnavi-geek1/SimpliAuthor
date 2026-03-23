@@ -38,6 +38,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import RenderBlockPreview from "./renderBlockPreview";
 import AddBlockMenu from "./addBlockMenu";
+import { setLastTrigger } from "@/lib/focus-tracker";
 export const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
   text: Type,
@@ -121,10 +122,15 @@ export default function SortableBlockItem({
       <div
         ref={setNodeRef}
         style={style}
-        onClick={() => onSelectBlock(block.id)}
+        onClick={(e) => {
+          setLastTrigger(e.currentTarget as HTMLElement);
+          onSelectBlock(block.id);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
+            if (e.target !== e.currentTarget) return; // Don't trigger if a child (like a button) is focused
             e.preventDefault();
+            setLastTrigger(e.currentTarget as HTMLElement);
             onSelectBlock(block.id);
           }
         }}
@@ -199,7 +205,7 @@ export default function SortableBlockItem({
           </div>
         </div>
 
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 group-focus-within/block:opacity-100 transition-opacity">
           <Button
             aria-label="Edit block"
             variant="ghost"
@@ -207,6 +213,7 @@ export default function SortableBlockItem({
             className="h-6 w-6 text-muted-foreground"
             onClick={(e) => {
               e.stopPropagation();
+              setLastTrigger(e.currentTarget as HTMLElement);
               onSelectBlock(block.id);
             }}
           >
@@ -220,6 +227,7 @@ export default function SortableBlockItem({
               className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={(e) => {
                 e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
                 onRemoveBlock(block.id);
               }}
             >

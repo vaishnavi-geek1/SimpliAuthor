@@ -207,11 +207,32 @@ export default function CoursePreviewPage() {
     // Track active lesson by URL hash for sidepanel highlighting
     const [activeHash, setActiveHash] = useState<string>('');
     useEffect(() => {
-        const update = () => setActiveHash(window.location.hash);
+        const update = () => {
+            const hash = window.location.hash;
+            setActiveHash(hash);
+            if (hash) {
+                const element = document.getElementById(hash.substring(1));
+                if (element) {
+                    element.setAttribute('tabindex', '-1');
+                    element.focus({ preventScroll: true });
+                }
+            }
+        };
         update();
         window.addEventListener('hashchange', update);
         return () => window.removeEventListener('hashchange', update);
     }, []);
+
+    // Also focus heading on initial mount if no hash
+    useEffect(() => {
+        if (!window.location.hash && !loading && templateInfo) {
+            const heading = document.querySelector('h1');
+            if (heading) {
+                heading.setAttribute('tabindex', '-1');
+                heading.focus();
+            }
+        }
+    }, [loading, templateInfo]);
 
     const selectedModuleTitle = (() => {
         if (!templateInfo) return '';

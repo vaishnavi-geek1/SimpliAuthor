@@ -106,6 +106,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useTemplateById, useUpdateTemplate } from "@/hooks/use-templates";
+import { setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
@@ -229,10 +230,12 @@ export default function CourseDetailPage() {
     router.push(`/templates/editor/${lessonId}`);
   };
 
-  const confirmDeleteLesson = (lesson: any) => {
+  const confirmDeleteLesson = (lesson: any, e?: React.MouseEvent | React.KeyboardEvent) => {
+    if (e) setLastTrigger(e.currentTarget as HTMLElement);
     setLessonToDelete(lesson);
   };
-  const confirmDeleteModule = (module: any) => {
+  const confirmDeleteModule = (module: any, e?: React.MouseEvent | React.KeyboardEvent) => {
+    if (e) setLastTrigger(e.currentTarget as HTMLElement);
     setModuleToDelete(module);
   };
 
@@ -420,8 +423,10 @@ export default function CourseDetailPage() {
       description?: string;
       profileImage?: string;
       language?: string;
+      event?: React.MouseEvent | React.KeyboardEvent;
     }
   ) => {
+    if (context?.event) setLastTrigger(context.event.currentTarget as HTMLElement);
     setNewItemTitle(context?.title || "");
     setNewItemDescription(context?.description || "");
     setNewItemProfileImage(context?.profileImage || undefined);
@@ -549,7 +554,7 @@ export default function CourseDetailPage() {
             ({modules.length} {modules.length === 1 ? "Module" : "Modules"})
           </span>
         </h2>
-        <Button onClick={() => openSheet("add-module")} variant={"secondary"}>
+        <Button onClick={(e) => openSheet("add-module", { event: e })} variant={"secondary"}>
           <PlusCircle className="mr-2 h-4 w-4" />
           New Module
         </Button>
@@ -579,6 +584,7 @@ export default function CourseDetailPage() {
                     openSheet("edit-module", {
                       moduleId: module.id,
                       title: module.title,
+                      event: e,
                     });
                   }}
                 >
@@ -589,7 +595,7 @@ export default function CourseDetailPage() {
                 variant="ghost"
                 size="icon"
                 className="text-destructive focus:text-destructive focus:bg-destructive/10 hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => confirmDeleteModule({ ...module, moduleId: module.id })}
+                onClick={(e) => confirmDeleteModule({ ...module, moduleId: module.id }, e)}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -620,19 +626,19 @@ export default function CourseDetailPage() {
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="ghost" size="icon" aria-label="Lesson actions">
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                              onClick={() =>
+                              onClick={(e) =>
                                 confirmDeleteLesson({
                                   ...lesson,
                                   moduleId: module.id,
                                   blocks: [],
-                                } as Lesson)
+                                } as Lesson, e)
                               }
                             >
                               <Trash2 className="mr-2 h-4 w-4" /> Delete
@@ -652,7 +658,7 @@ export default function CourseDetailPage() {
                 variant="secondary"
                 size="sm"
                 className="mt-4"
-                onClick={() => openSheet("add-lesson", { moduleId: module.id })}
+                onClick={(e) => openSheet("add-lesson", { moduleId: module.id, event: e })}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Add Lesson
