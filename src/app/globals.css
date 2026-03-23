@@ -17,7 +17,7 @@ body {
 @layer base {
   :root {
     --background: 194, 39%, 95%;
-    /* --foreground: 258 87% 65%; */
+    --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
@@ -30,7 +30,7 @@ body {
     --secondary: 205 100% 40%;
     --secondary-foreground: 0 0% 100%;
     --muted: 0 0% 100%;
-    /* --muted-foreground:258 87% 65%; */
+    --muted-foreground: 215 19% 35%; /* Slate 600 for > 4.5:1 contrast */
     --accent: 0 0% 50%;
     /*--accent-foreground: 224 71.4% 4.1%;*/
     --accent-foreground: 215, 68%, 16%;
@@ -65,7 +65,7 @@ body {
     --color-text-tertiary: #666;
     --color-text-link: #007bff;
     --color-border-subtle: rgba(0, 0, 0, 0.05);
-    --gray: #64748b;
+    --gray: #475569; /* slate-600 */
 
     /*--dark-blue: #1e293b;*/
     --dark-blue: #02164b;
