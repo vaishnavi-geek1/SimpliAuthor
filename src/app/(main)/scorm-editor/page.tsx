@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useSaveScormEditorSlideBlocks } from '@/hooks/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor } from '@/hooks/use-scorm';
 import AuthImage from './_components/AuthImage';
 import ReplaceImageSheet from './_components/ReplaceImageSheet';
 
@@ -208,6 +208,9 @@ export default function ScormEditorPage() {
     }
 
     const { mutateAsync: saveBlocks, isPending: isSavingBlocks } = useSaveScormEditorSlideBlocks();
+    const { mutateAsync: exportSession, isPending: isExporting } = useExportScormEditor();
+    const { mutateAsync: downloadSession, isPending: isDownloading } = useDownloadScormEditor();
+
 
     const handleSaveSlide = async () => {
         if (!sessionId || selectedSlideId === null) return;
@@ -238,12 +241,30 @@ export default function ScormEditorPage() {
         });
     };
 
-    const handleExport = () => {
+    const handleExport = async () => {
+        if (!sessionId) return;
         toast({ title: "Exporting...", description: "Repackaging your SCORM file." });
-        setTimeout(() => {
+        try {
+            await exportSession(sessionId);
+            const blob = await downloadSession(sessionId);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${courseName || 'scorm-package'}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
             toast({ title: "Export Complete!", description: `${courseName}.zip has been downloaded.` });
-        }, 2000);
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: "Export Failed",
+                description: error.message || "An error occurred during export."
+            });
+        }
     };
+
 
 
     const renderUploadStep = () => (
@@ -336,7 +357,14 @@ export default function ScormEditorPage() {
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={removeFile}>Start Over</Button>
-                        <Button onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export Course</Button>
+                        <Button onClick={handleExport} disabled={isExporting || isDownloading}>
+                            {isExporting || isDownloading ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Download className="mr-2 h-4 w-4" />
+                            )}
+                            Export Course
+                        </Button>
                     </div>
                 </div>
             </CardHeader>

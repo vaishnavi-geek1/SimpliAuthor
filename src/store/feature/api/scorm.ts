@@ -392,3 +392,51 @@ export async function saveScormEditorSlideBlocks(
 
   return await res.json();
 }
+
+export interface ScormEditorExportResponse {
+  success: boolean;
+  status: number;
+  data: {
+    downloadUrl: string;
+  };
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  details: { field: string; message: string }[];
+  message: string;
+}
+
+export async function exportScormEditorSession(sessionId: string): Promise<ScormEditorExportResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/export`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Export failed (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+export async function downloadScormEditorSession(sessionId: string): Promise<Blob> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/download`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Download failed (${res.status})`);
+  }
+
+  return await res.blob();
+}

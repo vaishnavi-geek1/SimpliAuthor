@@ -1,7 +1,24 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { convertToScorm, uploadScormPolling, getScormPollingStatus, downloadScormPolling, uploadScormEditor, getScormEditorSlide, getScormEditorMedia, getScormEditorImages, uploadScormEditorMedia, saveScormEditorSlideBlocks, type ScormVersion, exportCourse, type ExportOptions } from "@/store/feature/api/scorm";
+import {
+  convertToScorm,
+  uploadScormPolling,
+  getScormPollingStatus,
+  downloadScormPolling,
+  uploadScormEditor,
+  getScormEditorSlide,
+  getScormEditorMedia,
+  getScormEditorImages,
+  uploadScormEditorMedia,
+  saveScormEditorSlideBlocks,
+  exportScormEditorSession,
+  downloadScormEditorSession,
+  type ScormVersion,
+  exportCourse,
+  type ExportOptions
+} from "@/store/feature/api/scorm";
+
 
 export function useUploadScormPolling() {
   return useMutation({
@@ -125,3 +142,22 @@ export function useSaveScormEditorSlideBlocks() {
     },
   });
 }
+
+export function useExportScormEditor() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "export"],
+    mutationFn: async (sessionId: string) => {
+      return await exportScormEditorSession(sessionId);
+    },
+  });
+}
+
+export function useDownloadScormEditor() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "download"],
+    mutationFn: async (sessionId: string) => {
+      return await downloadScormEditorSession(sessionId);
+    },
+  });
+}
+
