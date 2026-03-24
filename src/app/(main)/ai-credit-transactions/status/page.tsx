@@ -5,33 +5,67 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { paymentSuccess } from "../api/payment";
 
 function PaymentStatusContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const urlStatus = searchParams.get("status");
+  const sessionId = searchParams.get("session_id") ?? "";
 
   const [status, setStatus] = useState<"loading" | "success" | "failed">("loading");
   const [message, setMessage] = useState<string>("");
 
   useEffect(() => {
-    // Dummy delay to simulate processing so the user sees a loading state
-    const verifyPayment = () => {
-      if (urlStatus === "success") {
+    if (!sessionId) {
+      setStatus("failed");
+      setMessage("Missing session_id in URL.");
+      return;
+    }
+
+    // Prevent duplicate calls in React Strict Mode and re-mounts.
+    const cacheKey = `payment-success:${sessionId}`;
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached) as {
+          status: "success" | "failed";
+          message: string;
+        };
+        setStatus(parsed.status);
+        setMessage(parsed.message);
+        return;
+      } catch {
+        // ignore cache parse issues and continue with API call
+      }
+    }
+
+    const verifyPayment = async () => {
+      setStatus("loading");
+      setMessage("");
+
+      try {
+        const res = await paymentSuccess(sessionId);
+        const nextMessage = res.message ?? "Your payment was processed successfully.";
         setStatus("success");
-        setMessage("Your payment was processed successfully.");
-      } else if (urlStatus === "fail" || urlStatus === "failed") {
+        setMessage(nextMessage);
+
+        sessionStorage.setItem(
+          cacheKey,
+          JSON.stringify({ status: "success", message: nextMessage }),
+        );
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : "Your payment could not be processed. Please try again.";
+
         setStatus("failed");
-        setMessage("Your payment could not be processed. Please try again.");
-      } else {
-        setStatus("failed");
-        setMessage("Invalid or missing payment status information.");
+        setMessage(msg);
+
+        sessionStorage.setItem(cacheKey, JSON.stringify({ status: "failed", message: msg }));
       }
     };
 
-    const timer = setTimeout(verifyPayment, 1000);
-    return () => clearTimeout(timer);
-  }, [urlStatus]);
+    void verifyPayment();
+  }, [sessionId]);
 
   if (status === "loading") {
     return (
