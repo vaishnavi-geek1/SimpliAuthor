@@ -26,6 +26,7 @@ const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3.5rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+const SIDEBAR_MOBILE_BREAKPOINT = 1000
 
 type SidebarContext = {
   state: "expanded" | "collapsed"
@@ -68,8 +69,18 @@ const SidebarProvider = React.forwardRef<
     },
     ref
   ) => {
-    const isMobile = useIsMobile()
+    const [isMobile, setIsMobile] = React.useState(false)
     const [openMobile, setOpenMobile] = React.useState(false)
+
+    React.useEffect(() => {
+      const mql = window.matchMedia(`(max-width: ${SIDEBAR_MOBILE_BREAKPOINT - 1}px)`)
+      const onChange = () => {
+        setIsMobile(window.innerWidth < SIDEBAR_MOBILE_BREAKPOINT)
+      }
+      mql.addEventListener("change", onChange)
+      setIsMobile(window.innerWidth < SIDEBAR_MOBILE_BREAKPOINT)
+      return () => mql.removeEventListener("change", onChange)
+    }, [])
 
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
@@ -200,7 +211,7 @@ const Sidebar = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          'hidden h-full shrink-0 bg-sidebar text-white md:flex',
+          'hidden h-full shrink-0 bg-sidebar text-white min-[1000px]:flex',
           'transition-[width]',
           state === 'expanded' ? 'w-[--sidebar-width]' : (collapsible ? 'w-[--sidebar-width-icon]' : 'w-0'),
           className

@@ -13,9 +13,6 @@ export function AppFooter() {
               {' '}
               <span className="ml-4">Powered by <a href="#" className="underline text-white hover:text-slate-300 transition-colors">SimpliAuthor</a></span>
             </p>
-            <div className="w-full flex justify-center">
-              <div className="h-1 w-[60%] max-w-xl rounded-full bg-white/20" />
-            </div>
           </div>
         </div>
       </div>

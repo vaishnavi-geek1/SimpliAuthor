@@ -41,7 +41,7 @@ export default function MainAppLayout({ children }: { children: ReactNode }) {
           <Skeleton className="h-8 w-48" />
         </div>
         <div className="flex flex-1 overflow-hidden">
-          <Skeleton className="hidden w-64 border-r md:block" />
+          <Skeleton className="hidden w-64 border-r min-[1000px]:block" />
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex flex-col flex-1 min-h-0 overflow-auto">
               <div className="p-8">
