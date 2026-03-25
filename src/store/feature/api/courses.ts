@@ -67,7 +67,7 @@ export async function listCoursesPaged(
   if (params.createdBy) searchParams.set("createdBy", params.createdBy);
 
   const wrapper = await apiGet<ListCoursesResponse>(
-    `/courses?${searchParams.toString()}`
+    `/courses?${searchParams.toString().replace(/\+/g, "%20")}`
   );
   const items = Array.isArray(wrapper?.data) ? wrapper.data : [];
   return { items, total: wrapper?.count };

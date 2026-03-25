@@ -221,7 +221,7 @@ export async function fetchOrgInvoices(
 
   const path =
     "/organization-admin/invoices" +
-    (Array.from(search.keys()).length ? `?${search.toString()}` : "");
+    (Array.from(search.keys()).length ? `?${search.toString().replace(/\+/g, "%20")}` : "");
 
   const res = await apiGet<OrgInvoicesResponse>(path);
 

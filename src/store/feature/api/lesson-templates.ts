@@ -30,7 +30,7 @@ export async function listLessonTemplates(params?: LessonTemplatesQuery): Promis
   if (params?.query) search.set('query', params.query);
   if (params?.authorId) search.set('authorId', params.authorId);
   if (params?.sortBy) search.set('sortBy', params.sortBy);
-  const qs = search.toString();
+  const qs = search.toString().replace(/\+/g, '%20');
   const url = qs ? `/lesson-templates?${qs}` : '/lesson-templates';
   const res = await apiGet<ListLessonTemplatesWrapper | LessonTemplateDto[]>(url);
   if (Array.isArray(res)) return res as LessonTemplateDto[];
