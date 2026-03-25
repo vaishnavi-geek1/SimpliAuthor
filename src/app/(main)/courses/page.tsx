@@ -80,7 +80,6 @@ import {
 import { setLastTrigger } from "@/lib/focus-tracker";
 import CreateCourses from "./_components/CreateCourses";
 import ImageLibrary from "./_components/ImageLibrary";
-import { useInView } from "react-intersection-observer";
 import { useDebounce } from "@/hooks/use-debounce";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
@@ -457,8 +456,6 @@ export default function CoursesPage() {
 
   const [courseToDelete, setCourseToDelete] = useState<Course | null>(null);
 
-  const { ref, inView } = useInView();
-
   const sortBy = useMemo(() => sortKey.split(":")[0] || "createdAt", [sortKey]);
   const sortDir = useMemo(
     () => (sortKey.split(":")[1] as "asc" | "desc") || "desc",
@@ -486,12 +483,6 @@ export default function CoursesPage() {
 
   const coursesCount = (infinite as any)?.data?.pages?.[0]?.total || 0;
   const loading = infinite.isLoading || infinite.isFetching;
-
-  useEffect(() => {
-    if (inView && infinite.hasNextPage && !infinite.isFetchingNextPage) {
-      infinite.fetchNextPage();
-    }
-  }, [inView, infinite]);
 
   const filteredCourses = courses;
 
@@ -728,13 +719,13 @@ export default function CoursesPage() {
       )}
 
       {infinite.hasNextPage && (
-        <div className="flex justify-center mt-6" ref={ref}>
+        <div className="flex justify-center mt-6">
           <Button
             variant="outline"
             onClick={() => infinite.fetchNextPage()}
             disabled={infinite.isFetchingNextPage}
           >
-            {infinite.isFetchingNextPage ? "Loading more ..." : "Load more"}
+            {infinite.isFetchingNextPage ? "Loading…" : "Load More"}
           </Button>
         </div>
       )}
