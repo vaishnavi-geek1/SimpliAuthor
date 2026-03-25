@@ -436,6 +436,8 @@ export default function CourseDetailPage() {
   }>({ isOpen: false, type: 'warn', balance: 0 });
 
   const [pendingAction, setPendingAction] = useState<'GENERATE_IMAGE' | 'SAVE_COURSE' | null>(null);
+  const [titleError, setTitleError] = useState("");
+  const [descriptionError, setDescriptionError] = useState("");
 
   const modules = useMemo<PopulatedModule[]>(() => {
     if (!apiModules || apiModules.length === 0) return [];
@@ -623,6 +625,8 @@ export default function CourseDetailPage() {
     setSelectedAiImage(null);
     setActiveTab("upload");
     setSelectedTemplateId("none");
+    setTitleError("");
+    setDescriptionError("");
   };
 
   const handleSheetSubmit = async (e?: React.FormEvent | undefined, arg?: boolean | unknown) => {
@@ -633,28 +637,41 @@ export default function CourseDetailPage() {
     setIsSubmitting(true);
 
     // 3. Add Validation Logic
-    if (newItemTitle.length > MAX_TITLE_LENGTH) {
-      toast({
-        variant: "destructive",
-        title: "Title is too long",
-        description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`,
-      });
-      return;
+    setTitleError("");
+    setDescriptionError("");
+
+    let hasError = false;
+
+    // Title validation: Required for everything except add-lesson with template mode
+    const isTitleRequired = sheetState.type !== "add-lesson" || lessonMode === "scratch";
+
+    if (isTitleRequired && !newItemTitle.trim()) {
+      setTitleError("Title is required.");
+      hasError = true;
+    } else if (newItemTitle.length > MAX_TITLE_LENGTH) {
+      setTitleError(`Title cannot exceed ${MAX_TITLE_LENGTH} characters.`);
+      hasError = true;
     }
 
-    if (newItemDescription.length > MAX_DESC_LENGTH) {
-      toast({
-        variant: "destructive",
-        title: "Description is too long",
-        description: `Description cannot exceed ${MAX_DESC_LENGTH} characters.`,
-      });
+    if (sheetState.type === "edit-course") {
+      if (!newItemDescription.trim()) {
+        setDescriptionError("Description is required.");
+        hasError = true;
+      } else if (newItemDescription.length > MAX_DESC_LENGTH) {
+        setDescriptionError(`Description cannot exceed ${MAX_DESC_LENGTH} characters.`);
+        hasError = true;
+      }
+    }
+
+    if (hasError) {
+      setIsSubmitting(false);
       return;
     }
 
     try {
       switch (sheetState.type) {
         case "add-module":
-          if (typeof courseIdParam === "string" && newItemTitle.trim()) {
+          if (typeof courseIdParam === "string") {
             await createModuleMutation.mutateAsync({
               title: newItemTitle,
               description: "",
@@ -670,7 +687,7 @@ export default function CourseDetailPage() {
           }
           break;
         case "edit-module":
-          if (sheetState.moduleId && newItemTitle.trim()) {
+          if (sheetState.moduleId) {
             await updateModuleMutation.mutateAsync({
               id: sheetState.moduleId,
               payload: { title: newItemTitle } as any,
@@ -685,14 +702,6 @@ export default function CourseDetailPage() {
         case "add-lesson":
           if (sheetState.moduleId) {
             if (lessonMode === "scratch") {
-              if (!newItemTitle.trim()) {
-                toast({
-                  variant: "destructive",
-                  title: "Title is required",
-                  description: "Please enter a title for your lesson.",
-                });
-                return;
-              }
               const targetModule = modules.find(
                 (m) => m.id === sheetState.moduleId
               );
@@ -1291,18 +1300,32 @@ export default function CourseDetailPage() {
                 <Input
                   id="item-title"
                   value={newItemTitle}
-                  onChange={(e) => setNewItemTitle(e.target.value)}
+                  onChange={(e) => {
+                    setNewItemTitle(e.target.value);
+                    if (titleError) setTitleError("");
+                  }}
                   placeholder={
                     sheetState.type === "edit-course"
                       ? "Your course title"
                       : "Your module title"
                   }
                   maxLength={MAX_TITLE_LENGTH}
-                  aria-invalid={newItemTitle.length > MAX_TITLE_LENGTH}
-                  aria-describedby={(newItemTitle.length > MAX_TITLE_LENGTH) ? "item-title-error" : undefined}
+                  aria-invalid={!!titleError || newItemTitle.length > MAX_TITLE_LENGTH}
+                  aria-describedby={
+                    titleError
+                      ? "item-title-error"
+                      : newItemTitle.length > MAX_TITLE_LENGTH
+                        ? "item-title-length-error"
+                        : undefined
+                  }
                 />
-                {newItemTitle.length > MAX_TITLE_LENGTH && (
+                {titleError && (
                   <p id="item-title-error" className="mt-1 text-sm text-red-600" role="alert">
+                    {titleError}
+                  </p>
+                )}
+                {newItemTitle.length > MAX_TITLE_LENGTH && !titleError && (
+                  <p id="item-title-length-error" className="mt-1 text-sm text-red-600" role="alert">
                     Title cannot exceed {MAX_TITLE_LENGTH} characters.
                   </p>
                 )}
@@ -1324,15 +1347,29 @@ export default function CourseDetailPage() {
                 <Textarea
                   id="item-description"
                   value={newItemDescription}
-                  onChange={(e) => setNewItemDescription(e.target.value)}
+                  onChange={(e) => {
+                    setNewItemDescription(e.target.value);
+                    if (descriptionError) setDescriptionError("");
+                  }}
                   placeholder="A brief summary of your course."
                   rows={10}
                   maxLength={MAX_DESC_LENGTH}
-                  aria-invalid={newItemDescription.length > MAX_DESC_LENGTH}
-                  aria-describedby={newItemDescription.length > MAX_DESC_LENGTH ? "item-description-error" : undefined}
+                  aria-invalid={!!descriptionError || newItemDescription.length > MAX_DESC_LENGTH}
+                  aria-describedby={
+                    descriptionError
+                      ? "item-description-error"
+                      : newItemDescription.length > MAX_DESC_LENGTH
+                        ? "item-description-length-error"
+                        : undefined
+                  }
                 />
-                {newItemDescription.length > MAX_DESC_LENGTH && (
+                {descriptionError && (
                   <p id="item-description-error" className="mt-1 text-sm text-red-600" role="alert">
+                    {descriptionError}
+                  </p>
+                )}
+                {newItemDescription.length > MAX_DESC_LENGTH && !descriptionError && (
+                  <p id="item-description-length-error" className="mt-1 text-sm text-red-600" role="alert">
                     Description cannot exceed {MAX_DESC_LENGTH} characters.
                   </p>
                 )}
@@ -1562,18 +1599,27 @@ export default function CourseDetailPage() {
                     <Input
                       id="lesson-title"
                       value={newItemTitle}
-                      onChange={(e) => setNewItemTitle(e.target.value)}
+                      onChange={(e) => {
+                        setNewItemTitle(e.target.value);
+                        if (titleError) setTitleError("");
+                      }}
                       placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
-                      aria-invalid={!newItemTitle.trim() || newItemTitle.length > MAX_TITLE_LENGTH}
-                      aria-describedby={(!newItemTitle.trim()) ? "lesson-title-error" : (newItemTitle.length > MAX_TITLE_LENGTH) ? "lesson-title-length-error" : undefined}
+                      aria-invalid={!!titleError || newItemTitle.length > MAX_TITLE_LENGTH}
+                      aria-describedby={
+                        titleError
+                          ? "lesson-title-error"
+                          : newItemTitle.length > MAX_TITLE_LENGTH
+                            ? "lesson-title-length-error"
+                            : undefined
+                      }
                     />
-                    {!newItemTitle.trim() && (
+                    {titleError && (
                       <p id="lesson-title-error" className="mt-1 text-sm text-red-600" role="alert">
-                        Lesson title is required.
+                        {titleError}
                       </p>
                     )}
-                    {newItemTitle.length > MAX_TITLE_LENGTH && (
+                    {newItemTitle.length > MAX_TITLE_LENGTH && !titleError && (
                       <p id="lesson-title-length-error" className="mt-1 text-sm text-red-600" role="alert">
                         Title cannot exceed {MAX_TITLE_LENGTH} characters.
                       </p>
