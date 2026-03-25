@@ -174,6 +174,7 @@ export default function FileLibraryPage() {
   const [isUrlUploading, setIsUrlUploading] = useState(false);
 
   const [editFile, setEditFile] = useState<FileAsset | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [currentTag, setCurrentTag] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -344,11 +345,17 @@ export default function FileLibraryPage() {
 
   const handleSaveFile = async () => {
     if (!editFile) return;
+    setNameError(null);
+    if (!editFile.name.trim()) {
+      setNameError("File name is required");
+      return;
+    }
     toast({
       title: "File Updated",
       description: "Your changes have been saved.",
     });
     setEditFile(null);
+    setNameError(null);
     fetchFiles();
   };
 
@@ -700,7 +707,12 @@ export default function FileLibraryPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Sheet open={!!editFile} onOpenChange={() => setEditFile(null)}>
+      <Sheet open={!!editFile} onOpenChange={(open) => {
+        if (!open) {
+          setEditFile(null);
+          setNameError(null);
+        }
+      }}>
         <SheetContent>
           <SheetHeader>
             <SheetTitle>Edit File</SheetTitle>
@@ -715,10 +727,20 @@ export default function FileLibraryPage() {
                 <Input
                   id="fileName"
                   value={editFile.name}
-                  onChange={(e) =>
-                    setEditFile({ ...editFile, name: e.target.value })
-                  }
+                  onChange={(e) => {
+                    setEditFile({ ...editFile, name: e.target.value });
+                    if (nameError) setNameError(null);
+                  }}
+                  maxLength={255}
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? "file-name-error" : undefined}
+                  className={nameError ? "border-destructive focus-visible:ring-destructive" : ""}
                 />
+                {nameError && (
+                  <p id="file-name-error" className="text-sm text-red-700 font-semibold mt-1" role="alert">
+                    {nameError}
+                  </p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="fileTags">Tags</Label>

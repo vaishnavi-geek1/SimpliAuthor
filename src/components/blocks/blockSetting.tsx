@@ -32,16 +32,19 @@ export default function BlockSettings({
   isPending?: boolean;
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
       setLocalBlock(block);
+      setValidationError(null);
     }
   }, [block, isOpen]);
 
   const saveBlock = (silent: boolean = false) => {
     if (localBlock) {
+      setValidationError(null);
       if (localBlock.type === "flashcard") {
         const cards = Array.isArray((localBlock as any)?.content?.cards)
           ? (localBlock as any).content.cards
@@ -58,17 +61,10 @@ export default function BlockSettings({
 
         if (emptyIndexes.length > 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "Please fill all flashcards",
-              description: `Empty card(s): ${emptyIndexes
-                .map((i) => i + 1)
-                .join(", ")}.`,
-            });
+            setValidationError(`Empty card(s): ${emptyIndexes
+              .map((i) => i + 1)
+              .join(", ")}. Please fill all flashcards.`);
           }
-          // if silent (auto-save on close), we might still want to save valid parts or just abort?
-          // If invalid, we probably shouldn't save corrupted state over potential previous state.
-          // BUT, for "default items" case, they are valid.
           return false;
         }
       }
@@ -79,14 +75,8 @@ export default function BlockSettings({
           : [];
 
         if (items.length === 0) {
-          // Allow saving empty if it was already empty? No, we want defaults.
-          // If it sends defaults, length is > 0.
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "At least one item required",
-              description: "Accordion must have at least one item.",
-            });
+            setValidationError("At least one item required. Accordion must have at least one item.");
           }
           return false;
         }
@@ -100,13 +90,9 @@ export default function BlockSettings({
 
         if (invalidIndexes.length > 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "Please complete all accordion items",
-              description: `Each item must have a title and description. Check item(s): ${invalidIndexes
-                .map((i) => i + 1)
-                .join(", ")}.`,
-            });
+            setValidationError(`Each item must have a title and description. Check item(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`);
           }
           return false;
         }
@@ -119,11 +105,7 @@ export default function BlockSettings({
 
         if (tabs.length === 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "At least one tab required",
-              description: "Tab block must have at least one tab.",
-            });
+            setValidationError("At least one tab required. Tab block must have at least one tab.");
           }
           return false;
         }
@@ -137,13 +119,9 @@ export default function BlockSettings({
 
         if (invalidIndexes.length > 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "Please complete all tabs",
-              description: `Each tab must have a title and content. Check tab(s): ${invalidIndexes
-                .map((i) => i + 1)
-                .join(", ")}.`,
-            });
+            setValidationError(`Each tab must have a title and content. Check tab(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`);
           }
           return false;
         }
@@ -156,11 +134,7 @@ export default function BlockSettings({
 
         if (questions.length === 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "At least one question required",
-              description: "Quiz must have at least one question.",
-            });
+            setValidationError("At least one question required. Quiz must have at least one question.");
           }
           return false;
         }
@@ -200,13 +174,9 @@ export default function BlockSettings({
 
         if (invalidQuestions.length > 0) {
           if (!silent) {
-            toast({
-              variant: "destructive",
-              title: "Please complete all questions",
-              description: `Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
-                .map((i) => i + 1)
-                .join(", ")}.`,
-            });
+            setValidationError(`Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
+              .map((i) => i + 1)
+              .join(", ")}.`);
           }
           return false;
         }
@@ -244,6 +214,11 @@ export default function BlockSettings({
             Configure settings for the selected block.
           </SheetDescription>
         </SheetHeader>
+        {validationError && (
+          <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+            <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto">
           {lesson && localBlock ? (
             <BlockEditor

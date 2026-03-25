@@ -261,6 +261,7 @@ export default function GenerateCourseAiPage() {
     const [sessionId, setSessionId] = useState<string | null>(null);
 
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
+    const [editLessonError, setEditLessonError] = useState<string | null>(null);
     const [isDraggingFile, setIsDraggingFile] = useState(false);
 
     const [lowCreditState, setLowCreditState] = useState<{
@@ -824,6 +825,11 @@ export default function GenerateCourseAiPage() {
 
     const handleSaveLessonEdit = () => {
         if (!generatedOutline || !editingLesson) return;
+        setEditLessonError(null);
+        if (!editingLesson.title.trim()) {
+            setEditLessonError("Lesson title is required");
+            return;
+        }
         const newLessons = [...generatedOutline.lessons];
         newLessons[editingLesson.index] = { title: editingLesson.title, description: editingLesson.description };
         setGeneratedOutline({
@@ -1569,7 +1575,12 @@ export default function GenerateCourseAiPage() {
                 </SheetContent>
             </Sheet>
 
-            <Sheet open={!!editingLesson} onOpenChange={(open) => !open && setEditingLesson(null)}>
+            <Sheet open={!!editingLesson} onOpenChange={(open) => {
+                if (!open) {
+                    setEditingLesson(null);
+                    setEditLessonError(null);
+                }
+            }}>
                 <SheetContent>
                     <SheetHeader>
                         <SheetTitle>Edit Lesson Outline</SheetTitle>
@@ -1577,7 +1588,20 @@ export default function GenerateCourseAiPage() {
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="edit-lesson-title">Lesson Title</Label>
-                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} onChange={(e) => setEditingLesson(prev => prev && { ...prev, title: e.target.value })} />
+                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} 
+                                onChange={(e) => {
+                                    setEditingLesson(prev => prev && { ...prev, title: e.target.value });
+                                    if (editLessonError) setEditLessonError(null);
+                                }}
+                                aria-invalid={!!editLessonError}
+                                aria-describedby={editLessonError ? "edit-lesson-error" : undefined}
+                                className={editLessonError ? "border-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {editLessonError && (
+                                <p id="edit-lesson-error" className="text-sm text-red-700 font-semibold mt-1" role="alert">
+                                    {editLessonError}
+                                </p>
+                            )}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="edit-lesson-description">Lesson Description</Label>

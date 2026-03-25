@@ -186,6 +186,7 @@ export default function CourseDetailPage() {
   const [aiImagePrompt, setAiImagePrompt] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [titleError, setTitleError] = useState<string | null>(null);
 
   const { data: apiTemplate, isLoading: apiLoading } = useTemplateById(
     typeof templateIdParam === "string" ? templateIdParam : undefined
@@ -332,22 +333,27 @@ export default function CourseDetailPage() {
     e.preventDefault();
     if (!sheetState.type) return;
     if (isSubmitting || isGenerating) return;
-    setIsSubmitting(true);
+
+    // Reset error
+    setTitleError(null);
 
     // 3. Add Validation Logic
-    if (newItemTitle.length > MAX_TITLE_LENGTH) {
-      toast({
-        variant: "destructive",
-        title: "Title is too long",
-        description: `Title cannot exceed ${MAX_TITLE_LENGTH} characters.`,
-      });
+    if (!newItemTitle.trim()) {
+      setTitleError("Title is required");
       return;
     }
+
+    if (newItemTitle.length > MAX_TITLE_LENGTH) {
+      setTitleError(`Title cannot exceed ${MAX_TITLE_LENGTH} characters`);
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       switch (sheetState.type) {
         case "add-module":
-          if (typeof templateIdParam === "string" && newItemTitle.trim()) {
+          if (typeof templateIdParam === "string") {
             await createModuleMutation.mutateAsync({
               templateId: templateIdParam as string,
               payload: {
@@ -366,7 +372,7 @@ export default function CourseDetailPage() {
           }
           break;
         case "edit-module":
-          if (sheetState.moduleId && newItemTitle.trim()) {
+          if (sheetState.moduleId) {
             await updateModuleMutation.mutateAsync({
               id: sheetState.moduleId,
               payload: { title: newItemTitle } as any,
@@ -381,14 +387,6 @@ export default function CourseDetailPage() {
         case "add-lesson":
           if (sheetState.moduleId) {
             if (lessonMode === "scratch") {
-              if (!newItemTitle.trim()) {
-                toast({
-                  variant: "destructive",
-                  title: "Title is required",
-                  description: "Please enter a title for your lesson.",
-                });
-                return;
-              }
               const targetModule = modules.find((m) => m.id === sheetState.moduleId);
               const nextIndex = targetModule ? targetModule.lessons.length : 0;
               await createLessonMutation.mutateAsync({
@@ -436,6 +434,7 @@ export default function CourseDetailPage() {
       moduleId: context?.moduleId,
       ...context,
     });
+    setTitleError(null);
   };
 
   const closeSheet = () => {
@@ -448,6 +447,7 @@ export default function CourseDetailPage() {
     setLessonMode("scratch");
     setAiImagePrompt("");
     setSelectedTemplateId("none");
+    setTitleError(null);
   };
 
   const getSheetInfo = () => {
@@ -749,10 +749,21 @@ export default function CourseDetailPage() {
                 <Input
                   id="item-title"
                   value={newItemTitle}
-                  onChange={(e) => setNewItemTitle(e.target.value)}
+                  onChange={(e) => {
+                    setNewItemTitle(e.target.value);
+                    if (titleError) setTitleError(null);
+                  }}
                   placeholder={"Your module title"}
                   maxLength={MAX_TITLE_LENGTH}
+                  aria-invalid={!!titleError}
+                  aria-describedby={titleError ? "title-error" : undefined}
+                  className={titleError ? "border-destructive focus-visible:ring-destructive" : ""}
                 />
+                {titleError && (
+                  <p id="title-error" className="text-sm text-red-700 font-semibold mt-1" role="alert">
+                    {titleError}
+                  </p>
+                )}
               </div>
             )}
             {sheetState.type === "add-lesson" && (
@@ -801,10 +812,21 @@ export default function CourseDetailPage() {
                     <Input
                       id="lesson-title"
                       value={newItemTitle}
-                      onChange={(e) => setNewItemTitle(e.target.value)}
+                      onChange={(e) => {
+                        setNewItemTitle(e.target.value);
+                        if (titleError) setTitleError(null);
+                      }}
                       placeholder="e.g. Understanding Your Audience"
                       maxLength={MAX_TITLE_LENGTH}
+                      className={titleError ? "border-destructive focus-visible:ring-destructive" : ""}
+                      aria-invalid={!!titleError}
+                      aria-describedby={titleError ? "lesson-title-error" : undefined}
                     />
+                    {titleError && (
+                      <p id="lesson-title-error" className="text-sm text-red-700 font-semibold mt-1" role="alert">
+                        {titleError}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

@@ -277,7 +277,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           placeholder="Jane Doe"
                         />
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -299,7 +299,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -316,7 +316,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           placeholder="+1 555 123 4567"
                         />
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -339,7 +339,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                             <SelectItem value="Pending">Pending</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage className="errorMsg" />
+                        <FormMessage className="errorMsg" role="alert" />
                       </FormItem>
                     )}
                   />
@@ -361,7 +361,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                             <SelectItem value="Trial">Trial</SelectItem>
                           </SelectContent>
                         </Select>
-                        <FormMessage className="errorMsg" />
+                        <FormMessage className="errorMsg" role="alert" />
                       </FormItem>
                     )}
                   />
@@ -386,7 +386,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           placeholder="John Smith"
                         />
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -408,7 +408,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           />
                         </div>
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -425,7 +425,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           placeholder="+1 555 987 6543"
                         />
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -450,7 +450,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                           placeholder="e.g. Acme Corporation"
                         />
                       </FormControl>
-                      <FormMessage className="errorMsg" />
+                      <FormMessage className="errorMsg" role="alert" />
                     </FormItem>
                   )}
                 />
@@ -470,7 +470,7 @@ export function ClientFormSheet({ open, mode, client, onOpenChange }: Props) {
                             rows={3}
                           />
                         </FormControl>
-                        <FormMessage className="errorMsg" />
+                        <FormMessage className="errorMsg" role="alert" />
                       </FormItem>
                     )}
                   />

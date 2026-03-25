@@ -62,6 +62,7 @@ export default function LessonTemplatesPage() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'name_asc' | 'name_desc'>('newest');
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const { toast } = useToast();
   // Debounce search to limit API calls
@@ -133,11 +134,18 @@ export default function LessonTemplatesPage() {
   const closeSheet = () => {
     setIsSheetOpen(false);
     setTemplateToEdit(null);
+    setNameError(null);
   };
 
   const handleUpdateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!templateToEdit) return;
+
+    setNameError(null);
+    if (!templateToEdit.name.trim()) {
+      setNameError("Name is required");
+      return;
+    }
 
     // Debug: Log the template data to check ID
     //  console.log('Template to edit:', templateToEdit);
@@ -461,13 +469,22 @@ export default function LessonTemplatesPage() {
               <Input
                 id="template-name"
                 value={templateToEdit?.name || ''}
-                onChange={(e) =>
+                onChange={(e) => {
                   setTemplateToEdit(
                     (prev) => prev && { ...prev, name: e.target.value }
-                  )
-                }
-                required
+                  );
+                  if (nameError) setNameError(null);
+                }}
+                maxLength={255}
+                aria-invalid={!!nameError}
+                aria-describedby={nameError ? "name-error" : undefined}
+                className={nameError ? "border-destructive focus-visible:ring-destructive" : ""}
               />
+              {nameError && (
+                <p id="name-error" className="text-sm text-red-700 font-semibold mt-1" role="alert">
+                  {nameError}
+                </p>
+              )}
             </div>
             <div className="grid items-start gap-2">
               <Label htmlFor="template-description">Description</Label>

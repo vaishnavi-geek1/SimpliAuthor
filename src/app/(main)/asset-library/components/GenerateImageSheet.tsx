@@ -32,6 +32,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     const [sessionId, setSessionId] = useState<string>('');
     const [imageSize, setImageSize] = useState<"256x256" | "512x512" | "1024x1024">("512x512");
     const [numImages, setNumImages] = useState<string>("1");
+    const [validationError, setValidationError] = useState<string | null>(null);
     const { toast } = useToast();
 
     // Low Credit State
@@ -42,7 +43,11 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
     }>({ isOpen: false, type: 'warn', balance: 0 });
 
     const handleGenerate = async () => {
-        if (!prompt.trim()) return;
+        setValidationError(null);
+        if (!prompt.trim()) {
+            setValidationError('Prompt is required to generate an image.');
+            return;
+        }
 
         // Check Low Credit Status
         try {
@@ -200,6 +205,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
         setIsGenerating(false);
         setIsSaving(false);
         setPendingAction(null);
+        setValidationError(null);
         onOpenChange(false);
     };
 
@@ -212,7 +218,11 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                         Describe the image you want to create. The more detailed your prompt, the better the result.
                     </SheetDescription>
                 </SheetHeader>
-
+                {validationError && (
+                    <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+                        <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+                    </div>
+                )}
                 <div className="flex-1 py-6 space-y-6 overflow-y-auto">
                     <div className="space-y-2">
                         <Label htmlFor="prompt">Prompt</Label>

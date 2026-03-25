@@ -93,6 +93,7 @@ export default function SubscriptionsPage() {
   const { toast } = useToast();
   const [confirmationOpen, setConfirmationOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const requestChange = useRequestSubscriptionChange();
 
@@ -141,11 +142,7 @@ export default function SubscriptionsPage() {
   const handleRequestAccess = async () => {
     if (!selectedPlan || !user) return;
     if (!user.tenantId) {
-      toast({
-        variant: "destructive",
-        title: "Missing Workspace",
-        description: "No workspace found for your account.",
-      });
+      setWorkspaceError("No workspace found for your account. Please contact support.");
       return;
     }
     setIsSubmitting(true);
@@ -401,7 +398,12 @@ export default function SubscriptionsPage() {
 
       <Sheet
         open={!!selectedPlan}
-        onOpenChange={(open) => !open && setSelectedPlan(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedPlan(null);
+            setWorkspaceError(null);
+          }
+        }}
       >
         <SheetContent side="right" className="sm:max-w-md">
           <SheetHeader>
@@ -410,6 +412,11 @@ export default function SubscriptionsPage() {
               Confirm your selection to switch your subscription plan.
             </SheetDescription>
           </SheetHeader>
+          {workspaceError && (
+            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md" role="alert">
+              <p className="text-sm text-red-600 font-medium">{workspaceError}</p>
+            </div>
+          )}
           {selectedPlan && (
             <div className="py-8">
               <Card>

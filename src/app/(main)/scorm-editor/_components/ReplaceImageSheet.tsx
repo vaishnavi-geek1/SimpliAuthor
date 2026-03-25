@@ -177,7 +177,7 @@ export default function ReplaceImageSheet({
                             className="hidden"
                             onChange={e => { const f = e.target.files?.[0]; if (f) handleFileSelect(f); e.target.value = ''; }}
                         />
-                        {fileError && <p className="mt-1 text-xs text-destructive">{fileError}</p>}
+                        {fileError && <p className="mt-1 text-xs text-destructive" role="alert">{fileError}</p>}
                         {selectedFile && !fileError && (
                             <p className="mt-1 text-xs text-muted-foreground">{selectedFile.name} &bull; {formatBytes(selectedFile.size)}</p>
                         )}

@@ -257,12 +257,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                             <div className="space-y-2">
                                 <Label htmlFor="user-firstname" className="required">First Name</Label>
                                 <Input id="user-firstname" placeholder="First Name" {...form.register('firstName')} />
-                                {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1">{form.formState.errors.firstName.message as any}</p>}
+                                {form.formState.errors.firstName && <p className="text-sm errorMsg mt-1" role="alert">{form.formState.errors.firstName.message as any}</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="user-lastname" className="required">Last Name</Label>
                                 <Input id="user-lastname" placeholder="Last Name" {...form.register('lastName')} />
-                                {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1">{form.formState.errors.lastName.message as any}</p>}
+                                {form.formState.errors.lastName && <p className="text-sm errorMsg mt-1" role="alert">{form.formState.errors.lastName.message as any}</p>}
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -271,12 +271,12 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                 <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input id="user-email" type="email" disabled={mode === 'edit'} placeholder="Email" {...form.register('email')} className="pl-9" />
                             </div>
-                            {form.formState.errors.email && <p className="text-sm errorMsg mt-1">{form.formState.errors.email.message as any}</p>}
+                            {form.formState.errors.email && <p className="text-sm errorMsg mt-1" role="alert">{form.formState.errors.email.message as any}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="user-phone" className="required">Phone Number</Label>
                             <Input id="user-phone" placeholder="Phone Number" {...form.register('phone')} />
-                            {form.formState.errors.phone && <p className="text-sm errorMsg mt-1">{form.formState.errors.phone.message as any}</p>}
+                            {form.formState.errors.phone && <p className="text-sm errorMsg mt-1" role="alert">{form.formState.errors.phone.message as any}</p>}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
@@ -338,7 +338,7 @@ export default function UsersManagementSheet({ open, client, onOpenChange, start
                                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                     </button>
                                 </div>
-                                {form.formState.errors.password && (<p className="text-sm errorMsg mt-1">{form.formState.errors.password.message as any}</p>)}
+                                {form.formState.errors.password && (<p className="text-sm errorMsg mt-1" role="alert">{form.formState.errors.password.message as any}</p>)}
                                 {mode === "add" && (
                                     <div className="mt-2 space-y-1">
                                         {[

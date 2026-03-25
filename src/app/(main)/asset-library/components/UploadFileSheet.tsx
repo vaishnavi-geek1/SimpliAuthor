@@ -22,6 +22,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
     const [description, setDescription] = useState('');
     const [tags, setTags] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -44,8 +45,9 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
     };
 
     const handleSaveFile = async () => {
+        setValidationError(null);
         if (!file) {
-            toast({ variant: 'destructive', title: 'No file selected.' });
+            setValidationError('No file selected. Please click the area above to select a file.');
             return;
         }
 
@@ -142,6 +144,7 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
         setFile(null);
         setDescription('');
         setTags('');
+        setValidationError(null);
         onOpenChange(false);
     };
 
@@ -152,6 +155,11 @@ export const UploadFileSheet = ({ open, onOpenChange, onSave }: UploadFileSheetP
                     <SheetTitle>Upload a File</SheetTitle>
                     <SheetDescription>Add a new document or other file to your asset library.</SheetDescription>
                 </SheetHeader>
+                {validationError && (
+                    <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+                        <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+                    </div>
+                )}
                 <div className="py-6 space-y-4">
                     <div
                         className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02]"

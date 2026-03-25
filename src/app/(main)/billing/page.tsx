@@ -94,6 +94,7 @@ export default function BillingPage() {
   const [canUpgrade, setCanUpgrade] = useState<boolean>(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [duplicateEmailError, setDuplicateEmailError] = useState<string | null>(null);
   const [isLoadingContact, setIsLoadingContact] = useState<boolean>(true);
   const [isLoadingSubscription, setIsLoadingSubscription] = useState<boolean>(true);
   const [invoiceDateRange, setInvoiceDateRange] = useState<DateRangePickerValue | null>(null);
@@ -183,6 +184,7 @@ export default function BillingPage() {
       phone: savedContact.phone ?? "",
     });
     setDraftAlertEmails([...savedContact.alertEmails]);
+    setDuplicateEmailError(null);
     setIsEditOpen(true);
   };
 
@@ -217,15 +219,12 @@ export default function BillingPage() {
     const email = data.email.trim();
 
     const normalizedAll = [email, ...alertEmails].map((e) => e.toLowerCase());
+    setDuplicateEmailError(null);
     const hasDuplicates = normalizedAll.some(
       (e, i) => normalizedAll.indexOf(e) !== i,
     );
     if (hasDuplicates) {
-      toast({
-        title: "Validation error",
-        description: "Duplicate emails are not allowed. Primary and alert emails must be unique.",
-        variant: "destructive",
-      });
+      setDuplicateEmailError("Duplicate emails are not allowed. Primary and alert emails must be unique.");
       return;
     }
 
@@ -737,9 +736,10 @@ export default function BillingPage() {
                             autoComplete="email"
                             aria-label="Billing alert email"
                             value={email}
-                            onChange={(e) =>
-                              handleAlertEmailChange(index, e.target.value)
-                            }
+                            onChange={(e) => {
+                              handleAlertEmailChange(index, e.target.value);
+                              if (duplicateEmailError) setDuplicateEmailError(null);
+                            }}
                             placeholder="Enter email address"
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
@@ -781,6 +781,11 @@ export default function BillingPage() {
                   </span>
                   <span>Add Email</span>
                 </Button>
+                {duplicateEmailError && (
+                  <p className="text-sm text-red-700 font-semibold mt-4" role="alert">
+                    {duplicateEmailError}
+                  </p>
+                )}
               </section>
 
               <SheetFooter className="mt-8 sm:space-x-3 mb-4">

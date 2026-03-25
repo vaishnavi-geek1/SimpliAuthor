@@ -419,14 +419,6 @@ export function UserManagement({
           if (field === "status") setStatusError(e.message);
           if (field === "password") setPasswordError(e.message);
         });
-        const first = err.errors[0];
-        toast({
-          variant: "destructive",
-          title: "Fix validation errors",
-          description:
-            (first?.message ? `${first.message}. ` : "") +
-            "Please review the highlighted fields.",
-        });
         return;
       }
     }

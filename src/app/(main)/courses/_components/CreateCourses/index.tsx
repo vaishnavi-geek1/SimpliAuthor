@@ -91,6 +91,7 @@ export default function CreateCourses({
   const [n, setN] = useState<number>(1);
   const [selectedAiImage, setSelectedAiImage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("upload");
+  const [aiPromptError, setAiPromptError] = useState<string | null>(null);
 
   // Low Credit State
   const [lowCreditState, setLowCreditState] = useState<{
@@ -161,12 +162,9 @@ export default function CreateCourses({
   // Placeholder for AI image generation
   // AI image generation
   const handleGenerateImage = async () => {
+    setAiPromptError(null);
     if (!aiImagePrompt.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Prompt Required",
-        description: "Please enter a prompt to generate an image.",
-      });
+      setAiPromptError("Please enter a prompt to generate an image.");
       return;
     }
 
@@ -380,7 +378,9 @@ export default function CreateCourses({
         setGeneratedImages([]);
         setSelectedAiImage(null);
         setSelectedAiImage(null);
+        setSessionId("");
         setAiImagePrompt("");
+        setAiPromptError(null);
         setPendingAction(null);
         setPendingSubmitData(null);
       }}
@@ -510,6 +510,11 @@ export default function CreateCourses({
                       Generate Image
                     </TabsTrigger>
                   </TabsList>
+                  {aiPromptError && (
+                    <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md" role="alert">
+                      <p className="text-sm text-red-600 font-medium">{aiPromptError}</p>
+                    </div>
+                  )}
                   <TabsContent value="upload" className="pt-2">
                     <Button
                       type="button"

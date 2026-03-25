@@ -23,6 +23,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     const [description, setDescription] = useState('');
     const [tags, setTags] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -42,8 +43,9 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
     };
 
     const handleSaveFile = async () => {
+        setValidationError(null);
         if (!file) {
-            toast({ variant: 'destructive', title: 'No video selected.' });
+            setValidationError('No video selected. Please click the area above to select an MP4 video.');
             return;
         }
         const isMp4ByMime = file.type === 'video/mp4';
@@ -151,6 +153,7 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
         setPreviewUrl(null);
         setDescription('');
         setTags('');
+        setValidationError(null);
         onOpenChange(false);
     };
 
@@ -161,6 +164,11 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                     <SheetTitle>Upload a Video</SheetTitle>
                     <SheetDescription>Add a new video to your asset library.</SheetDescription>
                 </SheetHeader>
+                {validationError && (
+                    <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+                        <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+                    </div>
+                )}
                 <div className="py-6 space-y-4">
                     <div
                         className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video"

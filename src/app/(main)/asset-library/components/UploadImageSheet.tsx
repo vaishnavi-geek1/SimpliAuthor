@@ -26,6 +26,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
     const [altText, setAltText] = useState('');
     const [tags, setTags] = useState('');
     const [isUploading, setIsUploading] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
     const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -57,8 +58,9 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
     };
 
     const handleSaveFile = async () => {
+        setValidationError(null);
         if (!file) {
-            toast({ variant: 'destructive', title: 'No image selected.' });
+            setValidationError('No image selected. Please click the area above to select an image.');
             return;
         }
 
@@ -164,6 +166,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
         setDescription('');
         setAltText('');
         setTags('');
+        setValidationError(null);
         onOpenChange(false);
     };
 
@@ -174,6 +177,11 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     <SheetTitle>Upload an Image</SheetTitle>
                     <SheetDescription>Add a new image to your asset library.</SheetDescription>
                 </SheetHeader>
+                {validationError && (
+                    <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+                        <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+                    </div>
+                )}
                 <div className="py-6 space-y-4">
                     <div
                         className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video relative"
