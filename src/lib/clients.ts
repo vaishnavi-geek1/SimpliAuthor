@@ -37,7 +37,7 @@ export async function getAdminClients(params: AdminClientsParams = {}): Promise<
   if (typeof params.size === 'number') search.set("size", String(params.size));
   if (params.sortBy) search.set("sortBy", params.sortBy);
   if (params.sortDirection) search.set("sortDirection", params.sortDirection);
-  const path = `/admin/clients${search.toString() ? `?${search.toString().replace(/\+/g, "%20")}` : ""}`;
+  const path = `/admin/clients${search.toString() ? `?${search.toString()}` : ""}`;
   return apiGet<AdminClientsResponse>(path);
 }
 

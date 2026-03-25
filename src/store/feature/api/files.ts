@@ -228,7 +228,7 @@ export async function getFiles(
     params.append('generatedByAI', String(filters.generatedByAI));
   }
 
-  const url = `${API_BASE_URL}/api/files?${params.toString().replace(/\+/g, "%20")}`;
+  const url = `${API_BASE_URL}/api/files?${params.toString()}`;
   // console.log('Fetching files from:', url);
 
   const res = await fetch(url, {
@@ -268,7 +268,7 @@ export async function getFileDetails(fileId: string): Promise<FileDetailsRespons
   try {
     return await tryFetch(pathUrl);
   } catch (e) {
-    const queryUrl = `${API_BASE_URL}/api/files/details?${new URLSearchParams({ fileId }).toString().replace(/\+/g, "%20")}`;
+    const queryUrl = `${API_BASE_URL}/api/files/details?${new URLSearchParams({ fileId }).toString()}`;
     return await tryFetch(queryUrl);
   }
 }
@@ -327,7 +327,7 @@ export async function getContentTypes(pattern?: string): Promise<ContentTypeResp
   if (pattern) {
     params.append('pattern', pattern);
   }
-  const queryString = params.toString().replace(/\+/g, "%20");
+  const queryString = params.toString();
   const url = `${API_BASE_URL}/api/files/content-types${queryString ? `?${queryString}` : ''}`;
 
   const res = await fetch(url, {
@@ -414,7 +414,7 @@ export async function saveAiGeneratedImage(
   if (metadata?.description) params.append('description', metadata.description);
   if (metadata?.tag) params.append('tag', metadata.tag);
 
-  const url = `${API_BASE_URL}/api/files/upload?${params.toString().replace(/\+/g, "%20")}`;
+  const url = `${API_BASE_URL}/api/files/upload?${params.toString()}`;
 
   const res = await fetch(url, {
     method: 'POST',

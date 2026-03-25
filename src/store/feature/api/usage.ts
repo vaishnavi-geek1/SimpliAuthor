@@ -58,7 +58,7 @@ export async function getConsumptionSummary(
   if (endDate) search.set("endDate", endDate);
   if (workspaceId) search.set("workspaceId", workspaceId);
 
-  const path = `/usage/consumption-summary?${search.toString().replace(/\+/g, "%20")}`;
+  const path = `/usage/consumption-summary?${search.toString()}`;
   const res = await apiGet<{ data: ConsumptionSummaryResponse } | ConsumptionSummaryResponse>(path);
   const data =
     res && typeof res === "object" && "data" in res
@@ -121,7 +121,7 @@ export async function getTransactionHistory(
   search.set("sortBy", sortBy);
   search.set("sortDir", sortDir);
 
-  const path = `/usage/transaction-history?${search.toString().replace(/\+/g, "%20")}`;
+  const path = `/usage/transaction-history?${search.toString()}`;
   const res = await apiGet<TransactionHistoryResponse>(path);
   const data = res?.data;
   const list = Array.isArray(data?.items) ? data.items : [];

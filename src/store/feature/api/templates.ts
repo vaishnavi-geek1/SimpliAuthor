@@ -60,7 +60,7 @@ export async function listTemplatesPaged(params: ListTemplatesParams = {}): Prom
   if (authorId) qs.set('authorId', authorId);
   if (sortBy) qs.set('sortBy', sortBy);
 
-  const res = await apiGet<TemplatesApiSuccess | any>(`/course-templates?${qs.toString().replace(/\+/g, "%20")}`);
+  const res = await apiGet<TemplatesApiSuccess | any>(`/course-templates?${qs.toString()}`);
 
   const dataArray: any[] = Array.isArray((res as any)?.data) ? (res as any).data : (Array.isArray(res) ? res : []);
   const items = dataArray.map(mapToTemplateDto);

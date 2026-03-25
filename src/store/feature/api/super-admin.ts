@@ -51,7 +51,7 @@ export async function getSuperAdminUsers(params: GetSuperAdminUsersParams): Prom
     if (params.role) query.append('role', params.role);
     if (params.status) query.append('status', params.status);
 
-    return apiGet<SuperAdminUsersResponse>(`/super-admin/users?${query.toString().replace(/\+/g, '%20')}`);
+    return apiGet<SuperAdminUsersResponse>(`/super-admin/users?${query.toString()}`);
 }
 
 export type CreateSuperAdminUserPayload = {
