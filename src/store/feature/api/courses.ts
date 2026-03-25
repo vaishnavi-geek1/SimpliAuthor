@@ -34,6 +34,9 @@ export type ListCoursesParams = {
   size?: number;
   sortBy?: string;
   sortDir?: "asc" | "desc";
+  search?: string;
+  language?: string;
+  createdBy?: string;
 };
 
 type ListCoursesResponse = {
@@ -53,14 +56,18 @@ export async function listCoursesPaged(
     sortBy = "createdAt",
     sortDir = "desc",
   } = params;
-  const search = new URLSearchParams({
+  const searchParams = new URLSearchParams({
     page: String(page),
     size: String(size),
     sortBy,
     sortDir,
   });
+  if (params.search) searchParams.set("search", params.search);
+  if (params.language) searchParams.set("language", params.language);
+  if (params.createdBy) searchParams.set("createdBy", params.createdBy);
+
   const wrapper = await apiGet<ListCoursesResponse>(
-    `/courses?${search.toString()}`
+    `/courses?${searchParams.toString()}`
   );
   const items = Array.isArray(wrapper?.data) ? wrapper.data : [];
   return { items, total: wrapper?.count };

@@ -29,20 +29,24 @@ export function useCourseDetails(id: string | undefined) {
 }
 
 export function useCoursesInfinite(initialParams: Omit<ListCoursesParams, 'page'> & { size?: number } = {}) {
-  const size = initialParams.size ?? 10;
+  const size = initialParams.size ?? 12;
   const sortBy = initialParams.sortBy ?? 'createdAt';
   const sortDir = initialParams.sortDir ?? 'desc';
+  const search = initialParams.search;
+  const language = initialParams.language;
+  const createdBy = initialParams.createdBy;
+
   return useInfiniteQuery({
-    queryKey: [...COURSES_KEY, 'infinite', { size, sortBy, sortDir }],
+    queryKey: [...COURSES_KEY, 'infinite', { size, sortBy, sortDir, search, language, createdBy }],
     queryFn: async ({ pageParam = 0 }) => {
       const page = Number(pageParam) || 0;
-      const { items, total } = await listCoursesPaged({ page, size, sortBy, sortDir });
+      const { items, total } = await listCoursesPaged({ page, size, sortBy, sortDir, search, language, createdBy });
       return { items, total, page };
     },
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((acc, p) => acc + (p.items?.length ?? 0), 0);
-      const total = lastPage.total;
-      if (typeof total === 'number' && loaded >= total) return undefined;
+      const total = Number(lastPage.total);
+      if (!isNaN(total) && loaded >= total) return undefined;
       const count = lastPage.items?.length ?? 0;
       return count < size ? undefined : (lastPage.page + 1);
     },

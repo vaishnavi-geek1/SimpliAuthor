@@ -81,6 +81,7 @@ import { setLastTrigger } from "@/lib/focus-tracker";
 import CreateCourses from "./_components/CreateCourses";
 import ImageLibrary from "./_components/ImageLibrary";
 import { useInView } from "react-intersection-observer";
+import { useDebounce } from "@/hooks/use-debounce";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
@@ -464,7 +465,16 @@ export default function CoursesPage() {
     [sortKey]
   );
 
-  const infinite = useCoursesInfinite({ size: 12, sortBy, sortDir });
+  const debouncedSearch = useDebounce(searchQuery, 500);
+
+  const infinite = useCoursesInfinite({
+    size: 12,
+    sortBy,
+    sortDir,
+    search: debouncedSearch.trim() || undefined,
+    language: selectedLanguage !== "all" ? selectedLanguage : undefined,
+    createdBy: selectedCreator !== "all" ? selectedCreator : undefined,
+  });
   const deleteCourseMutation = useDeleteCourse();
   const cloneCourseMutation = useCloneCourse();
   const createCourseTemplateMutation = useCreateCourseTemplate();
@@ -483,22 +493,7 @@ export default function CoursesPage() {
     }
   }, [inView, infinite]);
 
-  const filteredCourses = useMemo(() => {
-    return courses.filter((course) => {
-      const searchMatch =
-        searchQuery.trim() === "" ||
-        course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (course.description &&
-          course.description.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const languageMatch =
-        selectedLanguage === "all" || course.language === selectedLanguage;
-      const creatorMatch =
-        selectedCreator === "all" || course.createdBy === selectedCreator;
-
-      return searchMatch && languageMatch && creatorMatch;
-    });
-  }, [courses, searchQuery, selectedLanguage, selectedCreator]);
+  const filteredCourses = courses;
 
   const uniqueLanguages = useMemo(() => {
     const languages = new Set<string>();
