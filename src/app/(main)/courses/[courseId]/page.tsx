@@ -791,8 +791,7 @@ export default function CourseDetailPage() {
         case "edit-course":
           if (
             apiCourse &&
-            typeof courseIdParam === "string" &&
-            newItemTitle.trim()
+            typeof courseIdParam === "string"
           ) {
 
             let finalProfileImageId = NewCourseProfileImageId;
