@@ -102,12 +102,14 @@ export default function DragAndDropQuiz({
     question,
     onAnswerChange,
     submitted,
-    userAnswers
+    userAnswers,
+    ariaLabelledBy
 }: {
     question: QuizQuestion;
     onAnswerChange: (matches: Record<string, string>) => void; // targetId -> itemId
     submitted: boolean;
     userAnswers?: Record<string, string>; // targetId -> itemId
+    ariaLabelledBy?: string;
 }) {
     const [matches, setMatches] = useState<Record<string, string>>(userAnswers || {});
 
@@ -199,7 +201,7 @@ export default function DragAndDropQuiz({
 
     return (
         <DndContext onDragEnd={handleDragEnd}>
-            <div className="flex gap-8 md:gap-12 mt-4">
+            <div className="flex gap-8 md:gap-12 mt-4" role={ariaLabelledBy ? "group" : undefined} aria-labelledby={ariaLabelledBy}>
                 {/* Left Column: Choices */}
                 <div className="space-y-4">
                     <h4 className="font-semibold text-sm text-foreground">Choices</h4>

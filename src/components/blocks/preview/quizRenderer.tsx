@@ -126,10 +126,10 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
             <div className="space-y-6">
                 {questions.map((q, index) => (
                     <div key={q.id}>
-                        <Label className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
+                        <Label id={`question-${q.id}`} className="font-semibold text-base block mb-4">{index + 1}. {q.question.replace('___', '______')}</Label>
 
                         {q.quizType === 'single-choice' && q.options &&
-                            <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
+                            <RadioGroup aria-labelledby={`question-${q.id}`} value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
@@ -146,7 +146,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                         }
 
                         {q.quizType === 'multiple-choice' && q.options &&
-                            <div className="space-y-2">
+                            <div className="space-y-2" role="group" aria-labelledby={`question-${q.id}`}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = (answers[q.id] as string[])?.includes(option);
                                     const isAnswerCorrect = (q.answer as string[])?.includes(option);
@@ -163,7 +163,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                         }
 
                         {q.quizType === 'true-false' && q.options &&
-                            <RadioGroup value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
+                            <RadioGroup aria-labelledby={`question-${q.id}`} value={answers[q.id] as string} onValueChange={(value) => handleAnswerChange(q.id, value)} disabled={submitted}>
                                 {q.options.map((option, optIndex) => {
                                     const isSelected = answers[q.id] === option;
                                     const isAnswerCorrect = q.answer === option;
@@ -180,7 +180,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                         }
 
                         {q.quizType === 'fill-in-the-blanks' &&
-                            <Input aria-label="Your answer" value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
+                            <Input aria-labelledby={`question-${q.id}`} aria-label="Your answer" value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
                         {q.quizType === 'drag-and-drop' &&
@@ -190,6 +190,7 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
                                 onAnswerChange={(matches) => setAnswers(prev => ({ ...prev, [q.id]: matches }))}
                                 submitted={submitted}
                                 userAnswers={answers[q.id] as unknown as Record<string, string>}
+                                ariaLabelledBy={`question-${q.id}`}
                             />
                         }
 
