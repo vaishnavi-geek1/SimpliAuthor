@@ -48,7 +48,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type ViewType = 'grid' | 'table';
 
@@ -304,7 +305,21 @@ export default function LessonTemplatesPage() {
               <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex items-start justify-between flex-grow">
-              <Badge variant="secondary" className="capitalize">{template.blockCount || 0} Blocks</Badge>
+              <button
+                type="button"
+                className={cn(
+                  badgeVariants({ variant: "secondary" }),
+                  "capitalize cursor-default",
+                )}
+                aria-label={`${template.blockCount || 0} blocks`}
+                onClick={(e) => {
+                  // Prevent triggering card navigation.
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                {template.blockCount || 0} Blocks
+              </button>
               <TemplateActions template={template} />
             </CardContent>
           </div>
@@ -339,7 +354,21 @@ export default function LessonTemplatesPage() {
             <TableCell className="font-medium">{template.name}</TableCell>
             <TableCell className="max-w-sm truncate">{template.description}</TableCell>
             <TableCell>
-              <Badge variant="secondary" className="capitalize">{template.blockCount || 0}</Badge>
+              <button
+                type="button"
+                className={cn(
+                  badgeVariants({ variant: "secondary" }),
+                  "capitalize cursor-default",
+                )}
+                aria-label={`${template.blockCount || 0} blocks`}
+                onClick={(e) => {
+                  // Prevent triggering row navigation.
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                {template.blockCount || 0}
+              </button>
             </TableCell>
             <TableCell className="text-right">
               <TemplateActions template={template} />
