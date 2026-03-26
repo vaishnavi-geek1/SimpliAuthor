@@ -239,7 +239,9 @@ export default function SortableBlockItem({
       <div
         className={cn(
           "h-8 flex items-center justify-center transition-opacity",
-          isDefaultState ? "opacity-100" : "opacity-0 group-hover/item:opacity-100"
+          isDefaultState
+            ? "opacity-100"
+            : "opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100"
         )}
       >
         <AddBlockMenu
