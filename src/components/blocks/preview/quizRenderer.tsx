@@ -16,7 +16,7 @@ import DragAndDropQuiz from '@/components/blocks/preview/dragAndDropQuiz';
 type AnswerState = Record<string, string | string[] | Record<string, string>>;
 
 export default function QuizRenderer({ questions }: { questions: QuizQuestion[] }) {
-    console.log(questions, 'questions');
+    // console.log(questions, 'questions');
     const [answers, setAnswers] = useState<AnswerState>({});
     const [submitted, setSubmitted] = useState(false);
 

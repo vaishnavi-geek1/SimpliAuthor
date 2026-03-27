@@ -12,7 +12,7 @@ export interface BillingContact {
   alertEmails: string[];
 }
 
-export interface BillingContactPayload extends BillingContact {}
+export interface BillingContactPayload extends BillingContact { }
 
 export interface BillingContactResponse {
   success: boolean;
@@ -234,8 +234,8 @@ export async function fetchOrgInvoices(
     typeof rawData?.totalElements === "number"
       ? rawData.totalElements
       : typeof rawData?.count === "number"
-      ? rawData.count
-      : rawItems.length;
+        ? rawData.count
+        : rawItems.length;
 
   const items: NormalizedInvoice[] = rawItems.map((inv, index) => {
     const id =
@@ -267,34 +267,34 @@ export async function fetchOrgInvoices(
       typeof billingDetailsRaw === "string"
         ? billingDetailsRaw
         : billingDetailsRaw && typeof billingDetailsRaw === "object"
-        ? String(
+          ? String(
             (billingDetailsRaw as { email?: unknown }).email ?? "",
           ) || null
-        : null;
+          : null;
 
     const billingDetailsFull: NormalizedInvoiceBillingDetails | null =
       billingDetailsRaw && typeof billingDetailsRaw === "object"
         ? {
-            address: String(
-              (billingDetailsRaw as { address?: unknown }).address ?? "",
+          address: String(
+            (billingDetailsRaw as { address?: unknown }).address ?? "",
+          ) || null,
+          name:
+            String(
+              (billingDetailsRaw as { name?: unknown }).name ?? "",
             ) || null,
-            name:
-              String(
-                (billingDetailsRaw as { name?: unknown }).name ?? "",
-              ) || null,
-            orgName:
-              String(
-                (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
-              ) || null,
-            email:
-              String(
-                (billingDetailsRaw as { email?: unknown }).email ?? "",
-              ) || null,
-            phone:
-              String(
-                (billingDetailsRaw as { phone?: unknown }).phone ?? "",
-              ) || null,
-          }
+          orgName:
+            String(
+              (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
+            ) || null,
+          email:
+            String(
+              (billingDetailsRaw as { email?: unknown }).email ?? "",
+            ) || null,
+          phone:
+            String(
+              (billingDetailsRaw as { phone?: unknown }).phone ?? "",
+            ) || null,
+        }
         : null;
 
     return {
@@ -318,7 +318,7 @@ export async function fetchOrgInvoiceById(
     `/organization-admin/invoices/${encodeURIComponent(invoiceId)}`,
   );
   // eslint-disable-next-line no-console
-  console.log("Invoice preview full API response:", res);
+  // console.log("Invoice preview full API response:", res);
   const raw: OrgInvoiceRaw =
     (res as any)?.data && typeof (res as any).data === "object"
       ? ((res as any).data as OrgInvoiceRaw)
@@ -342,34 +342,34 @@ export async function fetchOrgInvoiceById(
     typeof billingDetailsRaw === "string"
       ? billingDetailsRaw
       : billingDetailsRaw && typeof billingDetailsRaw === "object"
-      ? String(
+        ? String(
           (billingDetailsRaw as { email?: unknown }).email ?? "",
         ) || null
-      : null;
+        : null;
 
   const billingDetailsFull: NormalizedInvoiceBillingDetails | null =
     billingDetailsRaw && typeof billingDetailsRaw === "object"
       ? {
-          address: String(
-            (billingDetailsRaw as { address?: unknown }).address ?? "",
+        address: String(
+          (billingDetailsRaw as { address?: unknown }).address ?? "",
+        ) || null,
+        name:
+          String(
+            (billingDetailsRaw as { name?: unknown }).name ?? "",
           ) || null,
-          name:
-            String(
-              (billingDetailsRaw as { name?: unknown }).name ?? "",
-            ) || null,
-          orgName:
-            String(
-              (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
-            ) || null,
-          email:
-            String(
-              (billingDetailsRaw as { email?: unknown }).email ?? "",
-            ) || null,
-          phone:
-            String(
-              (billingDetailsRaw as { phone?: unknown }).phone ?? "",
-            ) || null,
-        }
+        orgName:
+          String(
+            (billingDetailsRaw as { orgName?: unknown }).orgName ?? "",
+          ) || null,
+        email:
+          String(
+            (billingDetailsRaw as { email?: unknown }).email ?? "",
+          ) || null,
+        phone:
+          String(
+            (billingDetailsRaw as { phone?: unknown }).phone ?? "",
+          ) || null,
+      }
       : null;
 
   return {
