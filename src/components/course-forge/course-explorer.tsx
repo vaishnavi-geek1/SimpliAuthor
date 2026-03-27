@@ -551,26 +551,7 @@ export function CourseExplorer() {
           <CreditCard className="h-5 w-5" />
           {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
         </Button>
-      ) : (
-        <Button
-          variant={getVariant("/billing")}
-          size="sm"
-          className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-            }`}
-          disabled
-          title="Billing (Coming soon)"
-        >
-          <CreditCard className="h-5 w-5" />
-          {!isCollapsedDesktop && (
-            <span className="ml-2 flex flex-col items-start">
-              <span>Billing</span>
-              <span className="text-[10px] italic text-muted-foreground">
-                Coming soon
-              </span>
-            </span>
-          )}
-        </Button>
-      )}
+      ) : null}
       {/* Branding menu item removed at user request */}
     </>
   );
