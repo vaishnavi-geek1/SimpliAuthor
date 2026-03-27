@@ -538,7 +538,8 @@ export function CourseExplorer() {
             )}
           </Button>
         ))}
-      {isPresent("billing") && (
+
+      {isPresent("billing") && (isVisible("billing")) ? (
         <Button
           variant={getVariant("/billing")}
           size="sm"
@@ -550,7 +551,7 @@ export function CourseExplorer() {
           <CreditCard className="h-5 w-5" />
           {!isCollapsedDesktop && <span className="ml-2">Billing</span>}
         </Button>
-      )}
+      ) : null}
       {/* Branding menu item removed at user request */}
     </>
   );
