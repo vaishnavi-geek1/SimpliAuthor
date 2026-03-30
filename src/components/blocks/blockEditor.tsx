@@ -1414,7 +1414,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "New text block. Edit this content.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1707,7 +1707,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "italic underline | bullist numlist",
+                  toolbar: "fontfamily fontsize | italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter heading here.",
                   content_style: `
                       body {
@@ -1766,7 +1766,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "italic underline | bullist numlist",
+                  toolbar: "fontfamily fontsize | italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter heading here.",
                   content_style: `
                       body {
@@ -1819,7 +1819,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter text content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2135,7 +2135,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2166,7 +2166,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2371,7 +2371,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2402,7 +2402,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2433,7 +2433,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter column 3 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2643,7 +2643,7 @@ export default function BlockEditor({
                     statusbar: false,
                     branding: false,
                     plugins: ["autolink", "lists"],
-                    toolbar: "bold italic underline | bullist numlist",
+                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter summary content here...",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; font-style: italic; }',
@@ -2897,7 +2897,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "bold italic underline | bullist numlist",
+                  toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter text content here.",
                   content_style:
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -3120,7 +3120,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "bold italic underline | bullist numlist",
+                  toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter text content here.",
                   content_style:
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
