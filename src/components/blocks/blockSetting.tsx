@@ -207,7 +207,16 @@ export default function BlockSettings({
         onOpenChange(open);
       }}
     >
-      <SheetContent className="w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col">
+      <SheetContent
+        className="w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col"
+        onInteractOutside={(e) => {
+          const target = e.target as Element;
+          const isTinyMce = target.closest('.tox-tinymce-aux') || target.closest('.tox');
+          if (isTinyMce) {
+            e.preventDefault();
+          }
+        }}
+      >
         <SheetHeader className="mb-4">
           <SheetTitle>Block Settings</SheetTitle>
           <SheetDescription className="sr-only">

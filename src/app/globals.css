@@ -307,3 +307,9 @@ body {
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+/* Fix for TinyMCE dropdowns inside Radix UI Dialog/Sheet */
+.tox-tinymce-aux {
+  pointer-events: auto !important;
+  z-index: 999999 !important;
+}
