@@ -995,14 +995,23 @@ export default function GenerateCourseAiPage() {
 
                                     <div
                                         className={cn(
-                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02]",
+                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                                             isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
                                         )}
                                         onClick={() => fileInputRef.current?.click()}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                fileInputRef.current?.click();
+                                            }
+                                        }}
                                         onDragOver={handleDragOver}
                                         onDragEnter={handleDragEnter}
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label="Upload documents. Press Enter or Space to choose files, or drag and drop files."
                                     >
                                         <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
                                         <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
