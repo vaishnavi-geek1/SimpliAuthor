@@ -66,9 +66,9 @@ export default function ProfilePage() {
       const data = await getProfile();
       setProfile(data);
       form.reset({
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phone: data.phoneNumber,
+        firstName: data.firstName || '',
+        lastName: data.lastName || '',
+        phone: data.phoneNumber || '',
       });
       // Fetch authenticated image if exists
       if (data.profileImage?.fileUrl) {
