@@ -1707,7 +1707,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "fontfamily fontsize | italic underline | forecolor backcolor | bullist numlist",
+                  toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter heading here.",
                   content_style: `
                       body {
@@ -1766,7 +1766,7 @@ export default function BlockEditor({
                   statusbar: false,
                   branding: false,
                   plugins: ["autolink", "lists"],
-                  toolbar: "fontfamily fontsize | italic underline | forecolor backcolor | bullist numlist",
+                  toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
                   placeholder: "Enter heading here.",
                   content_style: `
                       body {

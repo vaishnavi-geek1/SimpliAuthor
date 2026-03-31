@@ -245,7 +245,7 @@ export default function TabEditor({
                                                     statusbar: false,
                                                     branding: false,
                                                     plugins: ["autolink", "lists"],
-                                                    toolbar: "bold italic underline | bullist numlist",
+                                                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                                                     placeholder: "Content for this tab",
                                                     content_style:
                                                         'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
