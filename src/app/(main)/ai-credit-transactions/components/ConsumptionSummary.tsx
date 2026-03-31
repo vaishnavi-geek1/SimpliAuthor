@@ -42,25 +42,25 @@ export function ConsumptionSummary({ summary }: ConsumptionSummaryProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {byFeature.map((item) => (
             <div
               key={item.feature}
-              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"
+              className="flex flex-col items-start justify-between gap-2 rounded-lg border border-border bg-card p-4 md:flex-row md:items-center md:gap-3"
             >
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="text-sm font-medium text-muted-foreground break-words">
                 {getFeatureLabel(item.feature)}
               </p>
-              <p className="shrink-0 text-xl font-semibold text-destructive">
+              <p className="text-lg md:text-xl font-semibold text-destructive break-all text-right md:text-left">
                 {formatAmount(item.consumption)}
               </p>
             </div>
           ))}
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-primary bg-sky-100 p-4 dark:bg-sky-950/30">
-            <p className="text-sm font-bold text-black dark:text-white">
+          <div className="flex flex-col items-start justify-between gap-2 rounded-lg border border-primary bg-sky-100 p-4 dark:bg-sky-950/30 md:flex-row md:items-center md:gap-3">
+            <p className="text-sm font-bold text-black dark:text-white break-words">
               Total Consumption
             </p>
-            <p className="shrink-0 text-xl font-bold text-primary">
+            <p className="text-lg md:text-xl font-bold text-primary break-all text-right md:text-left">
               {formatAmount(totalConsumption)}
             </p>
           </div>
