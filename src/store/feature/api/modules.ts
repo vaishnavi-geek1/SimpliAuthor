@@ -34,7 +34,7 @@ export async function getModulesByCourseId(courseId: string): Promise<ModuleDto[
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const wrapper = await apiGet<ModulesByCourseResponse>(`/modules/course/${encodeURIComponent(courseId)}`);
+  const wrapper = await apiGet<ModulesByCourseResponse>(`/modules/course/${encodeURIComponent(courseId)}?size=10`);
   return Array.isArray((wrapper as any)?.data) ? (wrapper as any).data as ModuleDto[] : [];
 }
 export async function getModuleById(moduleId: string): Promise<ModuleDto> {

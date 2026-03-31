@@ -24,7 +24,7 @@ type ModuleWrapperResponse = { success: boolean; data: TemplateModuleDto };
 export async function getModulesByTemplateId(templateId: string): Promise<TemplateModuleDto[]> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
-  const wrapper = await apiGet<ModulesByTemplateResponse>(`/course-templates/${encodeURIComponent(templateId)}/modules`);
+  const wrapper = await apiGet<ModulesByTemplateResponse>(`/course-templates/${encodeURIComponent(templateId)}/modules?size=10`);
   return Array.isArray((wrapper as any)?.data) ? (wrapper as any).data as TemplateModuleDto[] : [];
 }
 
