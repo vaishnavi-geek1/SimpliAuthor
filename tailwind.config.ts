@@ -111,7 +111,43 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         marquee: 'marquee 25s linear infinite',
       },
+      typography: {
+        DEFAULT: {
+          css: {
+            'h1, h2, h3, h4, h5, h6, strong, b': {
+              color: 'hsl(var(--foreground))',
+            },
+            h1: {
+              fontSize: 'var(--font-size-h1, 2.5em)',
+              fontWeight: '800',
+            },
+            h2: {
+              fontSize: 'var(--font-size-h2, 2em)',
+              fontWeight: '700',
+            },
+            h3: {
+              fontSize: 'var(--font-size-h3, 1.75em)',
+              fontWeight: '600',
+            },
+            h4: {
+              fontSize: '1.5em',
+              fontWeight: '600',
+            },
+            h5: {
+              fontSize: '1.25em',
+              fontWeight: '600',
+            },
+            h6: {
+              fontSize: '1em',
+              fontWeight: '600',
+            },
+            a: {
+              color: 'hsl(var(--primary))',
+            },
+          },
+        },
+      },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
 } satisfies Config;
