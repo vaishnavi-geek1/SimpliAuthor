@@ -76,8 +76,21 @@ export default function ScormEditorPage() {
     }, [slideData, selectedSlideId]);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const isFileDialogActive = useRef(false);
     const { toast } = useToast();
     const queryClient = useQueryClient();
+
+    useEffect(() => {
+        const handleFocus = () => {
+            if (isFileDialogActive.current) {
+                setTimeout(() => {
+                    isFileDialogActive.current = false;
+                }, 500);
+            }
+        };
+        window.addEventListener('focus', handleFocus);
+        return () => window.removeEventListener('focus', handleFocus);
+    }, []);
 
     // Data mapped for the UI
     const [editableImages, setEditableImages] = useState<any[]>([]);
@@ -275,10 +288,16 @@ export default function ScormEditorPage() {
                     tabIndex={0}
                     aria-label="Upload SCORM package ZIP file. Drag and drop or press Enter or Space to browse."
                     className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-300"
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => {
+                        if (isFileDialogActive.current) return;
+                        isFileDialogActive.current = true;
+                        fileInputRef.current?.click();
+                    }}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
+                            if (isFileDialogActive.current) return;
+                            isFileDialogActive.current = true;
                             fileInputRef.current?.click();
                         }
                     }}
@@ -288,7 +307,7 @@ export default function ScormEditorPage() {
                     onDrop={handleDrop}
                 >
                     <UploadCloud className="h-10 w-10 text-muted-foreground mb-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary" aria-hidden="true" />
-                    <Label htmlFor="scorm-upload-input" className="text-sm font-medium text-foreground cursor-pointer">
+                    <Label className="text-sm font-medium text-foreground cursor-pointer pointer-events-none">
                         Drag and drop a ZIP file here, or click to browse
                     </Label>
                     <p className="text-xs text-muted-foreground mt-2">
@@ -302,6 +321,10 @@ export default function ScormEditorPage() {
                         className="hidden"
                         onChange={handleFileChange}
                         aria-label="Upload SCORM ZIP package"
+                        onClick={(e) => {
+                            (e.target as HTMLInputElement).value = '';
+                            e.stopPropagation();
+                        }}
                     />
                 </div>
 
@@ -341,7 +364,7 @@ export default function ScormEditorPage() {
         <Card className="max-w-2xl mx-auto">
             <CardContent className="p-8 text-center" role="status" aria-live="polite">
                 <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" aria-hidden="true" />
-                <p className="font-semibold text-lg">Analyzing your SCORM package...</p>
+                <p className="font-semibold text-lg">Analyzing your SCORM package.</p>
                 <p className="text-muted-foreground mb-4">Extracting content, images, and audio.</p>
             </CardContent>
         </Card>
@@ -568,7 +591,7 @@ export default function ScormEditorPage() {
     return (
         <div className="p-4 md:p-8" role="main" aria-label="SCORM Editor Interface">
             <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl" id="editor-title">
+                <h1 className="text-3xl font-bold">
                     SCORM Editor
                 </h1>
                 <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground" aria-labelledby="editor-title">
