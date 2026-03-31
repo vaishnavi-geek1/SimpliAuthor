@@ -19,7 +19,7 @@ type ModulesByCourseResponse = {
   count?: number;
 };
 export type ModuleCountDto = {
-  moduleCount:number
+  moduleCount: number
 };
 
 type ModulesCountByCourseResponse = {
@@ -34,7 +34,7 @@ export async function getModulesByCourseId(courseId: string): Promise<ModuleDto[
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  const wrapper = await apiGet<ModulesByCourseResponse>(`/modules/course/${encodeURIComponent(courseId)}?size=10`);
+  const wrapper = await apiGet<ModulesByCourseResponse>(`/modules/course/${encodeURIComponent(courseId)}?size=50`);
   return Array.isArray((wrapper as any)?.data) ? (wrapper as any).data as ModuleDto[] : [];
 }
 export async function getModuleById(moduleId: string): Promise<ModuleDto> {
@@ -64,7 +64,7 @@ export async function updateModule(id: string, payload: Partial<ModuleDto>): Pro
   if (!token) throw new Error('Not authenticated');
 
   return apiPut<ModuleDto>(`/modules/${encodeURIComponent(id)}`, payload);
-} 
+}
 export async function deleteModule(id: string): Promise<void> {
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
