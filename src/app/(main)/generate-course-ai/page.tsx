@@ -1250,7 +1250,7 @@ export default function GenerateCourseAiPage() {
                                             statusbar: false,
                                             branding: false,
                                             plugins: ["lists"],
-                                            toolbar: "bullist numlist",
+                                            toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                                             placeholder: "New text block. Edit this content.",
                                             content_style:
                                                 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1485,7 +1485,7 @@ export default function GenerateCourseAiPage() {
                                                     statusbar: false,
                                                     branding: false,
                                                     plugins: ["lists"],
-                                                    toolbar: "bullist numlist",
+                                                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                                                     placeholder: "New text block. Edit this content.",
                                                     content_style:
                                                         'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
