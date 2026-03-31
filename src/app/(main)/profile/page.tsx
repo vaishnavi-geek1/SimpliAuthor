@@ -200,7 +200,7 @@ export default function ProfilePage() {
               {/* Avatar and User Info Section */}
               <div className="flex items-center gap-6">
                 <div className="relative">
-                  <Avatar className="h-20 w-20 border-4 border-background shadow-sm">
+                  <Avatar className="h-20 w-20 border-4 border-slate-300 shadow-sm">
                     <AvatarImage
                       src={previewUrl || ""}
                       alt={
@@ -210,7 +210,7 @@ export default function ProfilePage() {
                       }
                       className="object-cover"
                     />
-                    <AvatarFallback className="text-2xl bg-muted">
+                    <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
                       {getInitials(form.getValues().firstName, form.getValues().lastName)}
                     </AvatarFallback>
                   </Avatar>
