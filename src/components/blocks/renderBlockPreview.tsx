@@ -626,30 +626,6 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-
-    case "audio": {
-      const audioUrl = (block.content as any)?.url || "";
-      return (
-        <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
-          <div className="w-10 h-10 rounded-full bg-emerald-600/10 flex items-center justify-center">
-            <Music className="w-5 h-5 text-emerald-600" />
-          </div>
-          <div className="flex-1">
-            <div className="text-sm font-medium">Audio Block</div>
-            {audioUrl ? (
-              <div className="text-xs text-muted-foreground truncate max-w-[200px]">
-                {audioUrl}
-              </div>
-            ) : (
-              <div className="text-xs text-muted-foreground">No audio selected</div>
-            )}
-          </div>
-          {audioUrl && (
-            <audio src={audioUrl} controls className="h-6 w-32" />
-          )}
-        </div>
-      );
-    }
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }

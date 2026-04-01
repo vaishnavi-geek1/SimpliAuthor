@@ -1184,13 +1184,6 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "audio":
-                newBlock = {
-                    id: newId,
-                    type: "audio",
-                    content: { url: "", fileId: "placeholder" },
-                };
-                break;
             case "quiz-single-choice":
                 newBlock = {
                     id: newId,
