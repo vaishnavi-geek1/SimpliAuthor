@@ -138,11 +138,11 @@ export default function LessonEditor({
             if (blocks.length === 0) {
                 const newId = () => `blk-${crypto.randomUUID()}`;
                 normalizedBlocks = [
-                    { id: newId(), type: "title", content: "Lesson Title" } as Block,
+                    { id: newId(), type: "title", content: "" } as Block,
                     {
                         id: newId(),
                         type: "text",
-                        content: "This is text block. Edit your lesson content here.",
+                        content: "",
                     } as Block,
                 ];
             } else {
@@ -529,7 +529,7 @@ export default function LessonEditor({
                     normalizedBlocks.unshift({
                         id: `blk-${crypto.randomUUID()}`,
                         type: "title",
-                        content: "Lesson Title",
+                        content: "",
                     });
                 }
             }
@@ -996,55 +996,55 @@ export default function LessonEditor({
 
         switch (type) {
             case "title":
-                newBlock = { id: newId, type: "title", content: "Lesson Title" };
+                newBlock = { id: newId, type: "title", content: "" };
                 break;
             case "text":
                 newBlock = {
                     id: newId,
                     type: "text",
-                    content: "This is text block. Edit your lesson content here.",
+                    content: "",
                 };
                 break;
             case "heading-text":
                 newBlock = {
                     id: newId,
                     type: "heading-text",
-                    content: { heading: "New Heading", text: "This is the supporting text." },
+                    content: { heading: "", text: "" },
                 };
                 break;
             case "heading-only":
                 newBlock = {
                     id: newId,
                     type: "heading-only",
-                    content: { heading: "New Heading" },
+                    content: { heading: "" },
                 };
                 break;
             case "quote":
                 newBlock = {
                     id: newId,
                     type: "quote",
-                    content: { text: "This is a new quote.", author: "Author" },
+                    content: { text: "", author: "" },
                 };
                 break;
             case "quote-large-text":
                 newBlock = {
                     id: newId,
                     type: "quote-large-text",
-                    content: { text: "This is a large quote.", author: "Author" },
+                    content: { text: "", author: "" },
                 };
                 break;
             case "quote-boxed":
                 newBlock = {
                     id: newId,
                     type: "quote-boxed",
-                    content: { text: "This is a boxed quote.", author: "Author" },
+                    content: { text: "", author: "" },
                 };
                 break;
             case "two-column-text":
                 newBlock = {
                     id: newId,
                     type: "two-column-text",
-                    content: { column1: "Column 1 text.", column2: "Column 2 text." },
+                    content: { column1: "", column2: "" },
                 };
                 break;
             case "three-column-text":
@@ -1052,9 +1052,9 @@ export default function LessonEditor({
                     id: newId,
                     type: "three-column-text",
                     content: {
-                        column1: "Column 1 text.",
-                        column2: "Column 2 text.",
-                        column3: "Column 3 text.",
+                        column1: "",
+                        column2: "",
+                        column3: "",
                     },
                 };
                 break;
@@ -1062,7 +1062,7 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "image",
-                    content: { url: "", alt: "Alt text for the image" },
+                    content: { url: "", alt: "" },
                 };
                 break;
             case "two-column-image":
@@ -1071,8 +1071,8 @@ export default function LessonEditor({
                     type: "two-column-image",
                     content: {
                         images: [
-                            { url: "", alt: "Alt text for the image1" },
-                            { url: "", alt: "Alt text for the image2" },
+                            { url: "", alt: "" },
+                            { url: "", alt: "" },
                         ],
                     },
                 };
@@ -1083,9 +1083,9 @@ export default function LessonEditor({
                     type: "three-column-image",
                     content: {
                         images: [
-                            { url: "", alt: "Alt text for the image1" },
-                            { url: "", alt: "Alt text for the image2" },
-                            { url: "", alt: "Alt text for the image3" },
+                            { url: "", alt: "" },
+                            { url: "", alt: "" },
+                            { url: "", alt: "" },
                         ],
                     },
                 };
@@ -1095,8 +1095,8 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-bottom",
                     content: {
-                        image: { url: "", alt: "Alt text for the image" },
-                        text: "Supporting text for the image above.",
+                        image: { url: "", alt: "" },
+                        text: "",
                     },
                 };
                 break;
@@ -1105,8 +1105,8 @@ export default function LessonEditor({
                     id: newId,
                     type: "text-image-bottom",
                     content: {
-                        text: "Introductory text for the image below.",
-                        image: { url: "", alt: "Alt text for the image" },
+                        text: "",
+                        image: { url: "", alt: "" },
                     },
                 };
                 break;
@@ -1115,8 +1115,8 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-right",
                     content: {
-                        image: { url: "", alt: "Alt text for the image" },
-                        text: "Text accompanying the image on the left.",
+                        image: { url: "", alt: "" },
+                        text: "",
                     },
                 };
                 break;
@@ -1125,8 +1125,8 @@ export default function LessonEditor({
                     id: newId,
                     type: "text-image-left",
                     content: {
-                        text: "Text accompanying the image on the right.",
-                        image: { url: "", alt: "Alt text for the image" },
+                        text: "",
+                        image: { url: "", alt: "" },
                     },
                 };
                 break;
@@ -1153,7 +1153,7 @@ export default function LessonEditor({
                     type: "video-text-bottom",
                     content: {
                         video: { url: "" },
-                        text: "Supporting text for the video above.",
+                        text: "",
                     },
                 };
                 break;
@@ -1162,7 +1162,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "text-video-bottom",
                     content: {
-                        text: "Introductory text for the video below.",
+                        text: "",
                         video: { url: "" },
                     },
                 };
@@ -1173,7 +1173,7 @@ export default function LessonEditor({
                     type: "video-text-right",
                     content: {
                         video: { url: "" },
-                        text: "Text accompanying the video on the left.",
+                        text: "",
                     },
                 };
                 break;
@@ -1182,7 +1182,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "text-video-left",
                     content: {
-                        text: "Text accompanying the image on the right.",
+                        text: "",
                         video: { url: "" },
                     },
                 };
@@ -1195,9 +1195,9 @@ export default function LessonEditor({
                         {
                             id: `q-${Date.now()}`,
                             quizType: "single-choice",
-                            question: "Your new question here",
-                            options: ["Option 1"],
-                            answer: "Option 1",
+                            question: "",
+                            options: [""],
+                            answer: "",
                         },
                     ],
                 };
@@ -1210,9 +1210,9 @@ export default function LessonEditor({
                         {
                             id: `q-${Date.now()}`,
                             quizType: "multiple-choice",
-                            question: "Your new question here",
-                            options: ["Option 1"],
-                            answer: ["Option 1"],
+                            question: "",
+                            options: [""],
+                            answer: [""],
                         },
                     ],
                 };
@@ -1225,7 +1225,7 @@ export default function LessonEditor({
                         {
                             id: `q-${Date.now()}`,
                             quizType: "true-false",
-                            question: "Your new question here",
+                            question: "",
                             options: ["True", "False"],
                             answer: "True",
                         },
@@ -1240,7 +1240,7 @@ export default function LessonEditor({
                         {
                             id: `q-${Date.now()}`,
                             quizType: "fill-in-the-blanks",
-                            question: "Your new question here",
+                            question: "",
                             options: [],
                             answer: "",
                         },
@@ -1255,9 +1255,9 @@ export default function LessonEditor({
                         {
                             id: `q-${Date.now()}`,
                             quizType: "drag-and-drop",
-                            question: "Match the following items",
-                            targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "Item 1" }],
-                            draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "Choice 1" }],
+                            question: "",
+                            targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "" }],
+                            draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "" }],
                             answerMappings: [],
                         },
                     ],
@@ -1268,7 +1268,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "summary",
                     content: {
-                        summary: "This is a summary block. Summarize the key takeaways.",
+                        summary: "",
                     },
                 };
                 break;
@@ -1279,8 +1279,8 @@ export default function LessonEditor({
                     content: {
                         cards: [
                             {
-                                back: "Definition 1",
-                                front: "Term 1",
+                                back: "",
+                                front: "",
                                 orderIndex: 0,
                             }
                         ]
@@ -1298,8 +1298,8 @@ export default function LessonEditor({
                             {
                                 id: `item-${newId}-0`,
                                 orderIndex: 0,
-                                description: "Accordion item content 1",
-                                title: "Accordion item title 1",
+                                description: "",
+                                title: "",
                                 iconPosition: "Left",
                                 iconStyle: "Arrow",
                             }
@@ -1314,8 +1314,8 @@ export default function LessonEditor({
                     content: {
                         tabs: Array.from({ length: 1 }).map((_, idx) => ({
                             id: `tab-${Date.now()}-${idx}`,
-                            title: `Tab ${idx + 1}`,
-                            content: `Content for ${idx + 1}`,
+                            title: ``,
+                            content: ``,
                         })),
                     },
                 };

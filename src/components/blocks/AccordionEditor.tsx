@@ -53,8 +53,8 @@ export default function AccordionEditor({
       ? block.content.items
       : Array.from({ length: 1 }).map((_, idx) => ({
         id: `item-${Math.random().toString(36).substr(2, 9)}-${idx}`,
-        title: `Accordion Item ${idx + 1}`,
-        description: `Description for ${idx + 1}`,
+        title: ``,
+        description: ``,
         orderIndex: idx,
       }));
 
@@ -127,8 +127,8 @@ export default function AccordionEditor({
 
     const newItem = {
       id: `item-${Math.random().toString(36).substr(2, 9)}`,
-      title: `Accordion Item ${items.length + 1}`,
-      description: `Description for ${items.length + 1}`,
+      title: ``,
+      description: ``,
       orderIndex: items.length,
     };
     onBlockUpdate({
@@ -366,6 +366,8 @@ export default function AccordionEditor({
                           branding: false,
                           plugins: ["autolink", "lists"],
                           toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                          font_family_formats:
+                            "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                           placeholder: "Item description",
                           content_style:
                             'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
