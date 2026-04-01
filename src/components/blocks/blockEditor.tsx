@@ -2829,14 +2829,19 @@ export default function BlockEditor({
           </div>
         );
       case "image":
-        return renderImageEditor({
-          alt: block.content.alt,
-          onAltChange: (val) =>
-            onBlockUpdate({
-              ...block,
-              content: { ...block.content, alt: val },
-            }),
-        });
+        return (
+          <div className="space-y-4 rounded-md border p-4">
+            <Label className="font-semibold required">Image</Label>
+            {renderImageEditor({
+              alt: block.content.alt,
+              onAltChange: (val) =>
+                onBlockUpdate({
+                  ...block,
+                  content: { ...block.content, alt: val },
+                }),
+            })}
+          </div>
+        );
       case "two-column-image":
       case "three-column-image":
         return (
@@ -2844,7 +2849,7 @@ export default function BlockEditor({
             {block.content.images.map(
               (img: { url: string; alt: string }, index: number) => (
                 <div key={index} className="space-y-4 rounded-md border p-4">
-                  <Label className="font-semibold">Image {index + 1}</Label>
+                  <Label className="font-semibold required">Image {index + 1}</Label>
                   {renderImageEditor({
                     field: index,
                     alt: img.alt,
@@ -3081,14 +3086,19 @@ export default function BlockEditor({
           <QuizSettingEditor block={block} onBlockUpdate={onBlockUpdate} />
         );
       case "video":
-        return renderVideoEditor({});
+        return (
+          <div className="space-y-4 rounded-md border p-4">
+            <Label className="font-semibold required">Video</Label>
+            {renderVideoEditor({})}
+          </div>
+        );
       case "two-column-video":
       case "three-column-video":
         return (
           <div className="space-y-6">
             {block.content.videos.map((vid: { url: string }, index: number) => (
               <div key={index} className="space-y-4 rounded-md border p-4">
-                <Label className="font-semibold">Video {index + 1}</Label>
+                <Label className="font-semibold required">Video {index + 1}</Label>
                 {renderVideoEditor({
                   field: index,
                 })}
