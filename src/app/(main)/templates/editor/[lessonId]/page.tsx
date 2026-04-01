@@ -60,7 +60,7 @@ export default function TemplateEditorPage() {
   return (
     <LessonEditor
       lessonId={String(lessonId)}
-      lessonTitle={lessonMeta?.title || "Loading ..."}
+      lessonTitle={lessonMeta?.title || "Title"}
       breadcrumbs={breadcrumbs}
       backUrl={`/templates/${course?.id || ""}`}
       backLabel="Back to Templates"
