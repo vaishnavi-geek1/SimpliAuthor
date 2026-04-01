@@ -1400,6 +1400,7 @@ export default function LessonEditor({
                     }
                 }
 
+                setIsSettingsOpen(false);
                 setIsDirty(true);
                 return { ...prev, blocks: updatedBlocks };
             });
