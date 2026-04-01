@@ -161,6 +161,15 @@ export interface OrgInvoiceRaw {
   totalAmount?: number | string;
   total?: number | string;
   status?: string;
+  items?: Array<{
+    description?: string;
+    amount?: number | string;
+    quantity?: number;
+    unitPrice?: number | string;
+  }>;
+  subTotal?: number | string;
+  subtotal?: number | string;
+  tax?: number | string;
 }
 
 export interface OrgInvoicesResponse {
@@ -201,6 +210,14 @@ export interface NormalizedInvoice {
    * Used by the invoice preview page to show name, address, phone, etc.
    */
   billingDetailsFull?: NormalizedInvoiceBillingDetails | null;
+  items?: Array<{
+    description: string;
+    quantity: number;
+    unitPrice: string;
+    total: string;
+  }>;
+  subtotal?: string;
+  tax?: string;
 }
 
 export interface FetchInvoicesParams {
@@ -372,6 +389,37 @@ export async function fetchOrgInvoiceById(
       }
       : null;
 
+  const formatMoney = (value: unknown, fallback: string = "$0.00") => {
+    const amountValue =
+      typeof value === "string" ? Number(value) : Number(value ?? NaN);
+    return !Number.isNaN(amountValue) && Number.isFinite(amountValue)
+      ? `$${amountValue.toFixed(2)}`
+      : fallback;
+  };
+
+  const rawItems = Array.isArray((raw as any)?.items) ? (raw as any).items : [];
+  const items = rawItems.map((item: any) => {
+    const quantity =
+      typeof item?.quantity === "number" && item.quantity > 0 ? item.quantity : 1;
+    const itemAmount =
+      item?.amount ?? item?.unitPrice ?? rawAmount ?? 0;
+    const unitPrice = formatMoney(itemAmount, amount);
+    const total = formatMoney(
+      (typeof itemAmount === "string" ? Number(itemAmount) : Number(itemAmount ?? 0)) * quantity,
+      unitPrice,
+    );
+
+    return {
+      description: String(item?.description ?? "Invoice item"),
+      quantity,
+      unitPrice,
+      total,
+    };
+  });
+
+  const subtotal = formatMoney((raw as any)?.subTotal ?? (raw as any)?.subtotal ?? rawAmount, amount);
+  const tax = formatMoney((raw as any)?.tax ?? 0, "$0.00");
+
   return {
     id: raw.id ?? invoiceId,
     number,
@@ -380,6 +428,9 @@ export async function fetchOrgInvoiceById(
     status,
     billingDetails,
     billingDetailsFull,
+    items,
+    subtotal,
+    tax,
   };
 }
 
