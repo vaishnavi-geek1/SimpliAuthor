@@ -136,7 +136,7 @@ export default function LessonEditor({
                     {
                         id: newId(),
                         type: "text",
-                        content: "Start typing your lesson content here...",
+                        content: "Start typing your lesson content here.",
                     } as Block,
                 ];
             } else {
@@ -661,21 +661,21 @@ export default function LessonEditor({
                 }
                 if (block.type.includes("two-column-image")) {
                     return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
-                           !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder";
+                        !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder";
                 }
                 if (block.type.includes("three-column-image")) {
                     return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
-                           !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder" ||
-                           !content.images?.[2]?.fileId || content.images?.[2]?.fileId === "placeholder";
+                        !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder" ||
+                        !content.images?.[2]?.fileId || content.images?.[2]?.fileId === "placeholder";
                 }
                 if (block.type.includes("two-column-video")) {
                     return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
-                           !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder";
+                        !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder";
                 }
                 if (block.type.includes("three-column-video")) {
                     return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
-                           !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder" ||
-                           !content.videos?.[2]?.fileId || content.videos?.[2]?.fileId === "placeholder";
+                        !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder" ||
+                        !content.videos?.[2]?.fileId || content.videos?.[2]?.fileId === "placeholder";
                 }
                 if (block.type.includes("image-text") || block.type.includes("text-image")) {
                     return !content.image?.fileId || content.image?.fileId === "placeholder";

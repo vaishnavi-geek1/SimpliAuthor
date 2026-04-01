@@ -60,7 +60,7 @@ export default function EditorPage() {
   return (
     <LessonEditor
       lessonId={String(lessonId)}
-      lessonTitle={lessonMeta?.title || "Loading ..."}
+      lessonTitle={lessonMeta?.title || "Title"}
       breadcrumbs={breadcrumbs}
       backUrl={`/courses/${course?.id || ""}`}
       backLabel="Back to Course"
