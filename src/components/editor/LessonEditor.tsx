@@ -747,13 +747,12 @@ export default function LessonEditor({
                         } as any;
                     case "text-image-bottom":
                         return {
-                            id: b.serverId,
+                            ...basePayload,
                             type: "TEXT_IMAGE_BOTTOM",
                             content: {
                                 text: b.content?.text || "",
                                 image: { altText: b.content?.image?.alt || "", fileId: b.content?.image?.fileId },
                             },
-                            orderIndex,
                         } as any;
                     case "image-text-right":
                         return {
@@ -947,12 +946,14 @@ export default function LessonEditor({
             };
 
             const updatePayload = lesson.blocks
-                .filter((b: any) => Boolean(b.serverId))
-                .map((b: any, idx) => makeBlockPayload(b, idx + 1, true));
+                .map((b, idx) => ({ block: b, order: idx + 1 }))
+                .filter(({ block }) => Boolean((block as any).serverId))
+                .map(({ block, order }) => makeBlockPayload(block, order, true));
 
             const createPayload = lesson.blocks
-                .filter((b: any) => !b.serverId)
-                .map((b: any, idx) => makeBlockPayload(b, idx + 1, false))
+                .map((b, idx) => ({ block: b, order: idx + 1 }))
+                .filter(({ block }) => !Boolean((block as any).serverId))
+                .map(({ block, order }) => makeBlockPayload(block, order, false))
                 .map(({ id, ...rest }) => rest) as any[];
 
             if (updatePayload.length > 0) {
