@@ -60,13 +60,7 @@ export default function LessonEditor({
     const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
     const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
 
-    useEffect(() => {
-        if (selectedBlockId) {
-            setIsSettingsOpen(true);
-            setPendingBlock(null);
-            setPendingBlockIndex(null);
-        }
-    }, [selectedBlockId]);
+
 
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
@@ -590,6 +584,7 @@ export default function LessonEditor({
 
             if (!plainHeading) {
                 setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
                 const blockType = block.type === "heading-only" ? "Heading Only" : "Heading with Text";
                 toast({
                     variant: "destructive",
@@ -612,6 +607,7 @@ export default function LessonEditor({
 
                     if (hasEmptyTarget || hasEmptyDraggable) {
                         setSelectedBlockId(block.id);
+                        setIsSettingsOpen(true);
                         toast({
                             variant: "destructive",
                             title: "Validation Error",
@@ -626,6 +622,7 @@ export default function LessonEditor({
                     const unmapped = draggableIds.some((dId: any) => !mappedItemIds.has(dId));
                     if (unmapped) {
                         setSelectedBlockId(block.id);
+                        setIsSettingsOpen(true);
                         toast({
                             variant: "destructive",
                             title: "Validation Error",
