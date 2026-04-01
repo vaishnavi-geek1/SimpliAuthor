@@ -1382,7 +1382,7 @@ export default function BlockEditor({
       case "title":
         return (
           <div className="space-y-2">
-            <Label htmlFor="title-content">Title</Label>
+            <Label htmlFor="title-content" className="required">Title</Label>
             <Textarea
               id="title-content"
               value={block.content}
@@ -1397,7 +1397,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="text-content">Text Content</Label>
+              <Label htmlFor="text-content" className="required">Text Content</Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   id="text-content"
@@ -1416,7 +1416,7 @@ export default function BlockEditor({
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     font_family_formats:
-                        "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
+                      "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "New text block. Edit this content.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1805,7 +1805,7 @@ export default function BlockEditor({
               />
             </div>
             <div>
-              <Label htmlFor="text-content">Text Content</Label>
+              <Label htmlFor="text-content" className="required">Text Content</Label>
               <div className="prose max-w-none">
                 <TinyMCEEditor
                   id="text-content"
@@ -2014,7 +2014,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="quote-text">Quote Text</Label>
+              <Label htmlFor="quote-text" className="required">Quote Text</Label>
               <Textarea
                 id="quote-text"
                 value={block.content.text}
@@ -2049,7 +2049,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="quote-large-text">Quote Large Text</Label>
+              <Label htmlFor="quote-large-text" className="required">Quote Large Text</Label>
               <Textarea
                 id="quote-large-text"
                 value={block.content.text}
@@ -2084,7 +2084,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="quote-boxed">Quote Boxed</Label>
+              <Label htmlFor="quote-boxed" className="required">Quote Boxed</Label>
               <Textarea
                 id="quote-boxed"
                 value={block.content.text}
@@ -2119,7 +2119,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="col1-text" className="text-label">
+              <Label htmlFor="col1-text" className="text-label required">
                 Column 1 Text
               </Label>
               <div className="prose max-w-none">
@@ -2150,7 +2150,7 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col2-text" className="text-label">
+              <Label htmlFor="col2-text" className="text-label required">
                 Column 2 Text
               </Label>
               <div className="prose max-w-none">
@@ -2355,7 +2355,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div>
-              <Label htmlFor="col1-text-3" className="text-label">
+              <Label htmlFor="col1-text-3" className="text-label required">
                 Column 1 Text
               </Label>
               <div className="prose max-w-none">
@@ -2386,7 +2386,7 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col2-text-3" className="text-label">
+              <Label htmlFor="col2-text-3" className="text-label required">
                 Column 2 Text
               </Label>
               <div className="prose max-w-none">
@@ -2417,7 +2417,7 @@ export default function BlockEditor({
               </div>
             </div>
             <div>
-              <Label htmlFor="col3-text-3" className="text-label">
+              <Label htmlFor="col3-text-3" className="text-label required">
                 Column 3 Text
               </Label>
               <div className="prose max-w-none">
@@ -2624,7 +2624,7 @@ export default function BlockEditor({
           <div className="space-y-4">
             <div>
               <div className="flex items-center  mb-2">
-                <Label htmlFor="summary-content" className="text-label">
+                <Label htmlFor="summary-content" className="text-label required">
                   Summary
                 </Label>
                 &nbsp;
@@ -2869,7 +2869,7 @@ export default function BlockEditor({
         return (
           <div className="space-y-6">
             <div className="space-y-4 rounded-md border p-4">
-              <Label className="font-semibold">Image</Label>
+              <Label className="font-semibold required">Image</Label>
               {renderImageEditor({
                 field: "image",
                 alt: block.content.image.alt,
@@ -2884,7 +2884,7 @@ export default function BlockEditor({
               })}
             </div>
             <div className="space-y-4 rounded-md border p-4">
-              <Label htmlFor="image-text-content" className="font-semibold">Text</Label>
+              <Label htmlFor="image-text-content" className="font-semibold required">Text</Label>
               <TinyMCEEditor
                 id="image-text-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2905,7 +2905,7 @@ export default function BlockEditor({
                   plugins: ["autolink", "lists"],
                   toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                   font_family_formats:
-                      "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
+                    "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                   placeholder: "Enter text content here.",
                   content_style:
                     'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -3103,13 +3103,13 @@ export default function BlockEditor({
         return (
           <div className="space-y-6">
             <div className="space-y-4 rounded-md border p-4">
-              <Label className="font-semibold">Video</Label>
+              <Label className="font-semibold required">Video</Label>
               {renderVideoEditor({
                 field: "video",
               })}
             </div>
             <div className="space-y-4 rounded-md border p-4">
-              <Label htmlFor="video-text-content" className="font-semibold">Text</Label>
+              <Label htmlFor="video-text-content" className="font-semibold required">Text</Label>
               <TinyMCEEditor
                 id="video-text-content"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"

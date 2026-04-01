@@ -42,9 +42,143 @@ export default function BlockSettings({
     }
   }, [block, isOpen]);
 
+  const htmlToPlainText = (html: string) => {
+    if (typeof window !== "undefined") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || "").trim();
+    }
+    return html.replace(/<[^>]*>/g, "").trim();
+  };
+
   const saveBlock = (silent: boolean = false) => {
     if (localBlock) {
       setValidationError(null);
+      const content = localBlock.content as any;
+
+      if (!silent) {
+        switch (localBlock.type) {
+          case "title":
+            if (!String(localBlock.content).trim()) {
+              setValidationError("Lesson Title cannot be empty.");
+              return false;
+            }
+            break;
+
+          case "text":
+            if (!htmlToPlainText(String(localBlock.content))) {
+              setValidationError("Text content required. Please enter some text.");
+              return false;
+            }
+            break;
+
+          case "heading-only":
+            if (!htmlToPlainText(content?.heading || "")) {
+              setValidationError("Heading is required.");
+              return false;
+            }
+            break;
+
+          case "heading-text":
+            if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both Heading and Text are required.");
+              return false;
+            }
+            break;
+
+          case "quote":
+          case "quote-large-text":
+          case "quote-boxed":
+            if (!htmlToPlainText(content?.text || "")) {
+              setValidationError("Quote text is required.");
+              return false;
+            }
+            break;
+
+          case "two-column-text":
+            if (!htmlToPlainText(content?.column1 || "") || !htmlToPlainText(content?.column2 || "")) {
+              setValidationError("Both columns must be filled.");
+              return false;
+            }
+            break;
+
+          case "three-column-text":
+            if (!htmlToPlainText(content?.column1 || "") || !htmlToPlainText(content?.column2 || "") || !htmlToPlainText(content?.column3 || "")) {
+              setValidationError("All three columns must be filled.");
+              return false;
+            }
+            break;
+
+          case "image":
+            if (!content?.fileId && !content?.url) {
+              setValidationError("Please select or upload an image.");
+              return false;
+            }
+            break;
+
+          case "two-column-image":
+            if (!content?.images?.[0]?.fileId || !content?.images?.[1]?.fileId) {
+              setValidationError("Two images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "three-column-image":
+            if (!content?.images?.[0]?.fileId || !content?.images?.[1]?.fileId || !content?.images?.[2]?.fileId) {
+              setValidationError("Three images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "image-text-bottom":
+          case "image-text-right":
+            if (!content?.image?.fileId || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both an image and text are required.");
+              return false;
+            }
+            break;
+
+          case "text-image-bottom":
+          case "text-image-left":
+            if (!htmlToPlainText(content?.text || "") || !content?.image?.fileId) {
+              setValidationError("Both text and an image are required.");
+              return false;
+            }
+            break;
+
+          case "video":
+            if (!content?.fileId && !content?.url) {
+              setValidationError("Please select or upload a video.");
+              return false;
+            }
+            break;
+
+          case "two-column-video":
+            if (!content?.videos?.[0]?.fileId || !content?.videos?.[1]?.fileId) {
+              setValidationError("Two videos are required for this block.");
+              return false;
+            }
+            break;
+
+          case "three-column-video":
+            if (!content?.videos?.[0]?.fileId || !content?.videos?.[1]?.fileId || !content?.videos?.[2]?.fileId) {
+              setValidationError("Three videos are required for this block.");
+              return false;
+            }
+            break;
+
+          case "video-text-bottom":
+          case "video-text-right":
+          case "text-video-bottom":
+          case "text-video-left":
+            if (!htmlToPlainText(content?.text || "") || (!content?.video?.fileId && !content?.video?.url)) {
+              setValidationError("Both video and text are required.");
+              return false;
+            }
+            break;
+        }
+      }
+
       if (localBlock.type === "flashcard") {
         const cards = Array.isArray((localBlock as any)?.content?.cards)
           ? (localBlock as any).content.cards
@@ -54,8 +188,8 @@ export default function BlockSettings({
 
         const emptyIndexes: number[] = [];
         cards.forEach((c: any, idx: number) => {
-          const frontEmpty = !String(c?.front ?? "").trim();
-          const backEmpty = !String(c?.back ?? "").trim();
+          const frontEmpty = !htmlToPlainText(c?.front ?? "");
+          const backEmpty = !htmlToPlainText(c?.back ?? "");
           if (frontEmpty || backEmpty) emptyIndexes.push(idx);
         });
 
@@ -84,7 +218,7 @@ export default function BlockSettings({
         const invalidIndexes: number[] = [];
         items.forEach((i: any, idx: number) => {
           const titleEmpty = !String(i?.title ?? "").trim();
-          const descEmpty = !String(i?.description ?? "").trim();
+          const descEmpty = !htmlToPlainText(i?.description ?? "");
           if (titleEmpty || descEmpty) invalidIndexes.push(idx);
         });
 
@@ -113,7 +247,7 @@ export default function BlockSettings({
         const invalidIndexes: number[] = [];
         tabs.forEach((t: any, idx: number) => {
           const titleEmpty = !String(t?.title ?? "").trim();
-          const contentEmpty = !String(t?.content ?? "").trim();
+          const contentEmpty = !htmlToPlainText(t?.content ?? "");
           if (titleEmpty || contentEmpty) invalidIndexes.push(idx);
         });
 
@@ -141,7 +275,7 @@ export default function BlockSettings({
 
         const invalidQuestions: number[] = [];
         questions.forEach((q: any, idx: number) => {
-          const questionEmpty = !String(q.question ?? "").trim();
+          const questionEmpty = !htmlToPlainText(q.question ?? "");
           let itemsEmpty = false;
 
           if (q.quizType === "drag-and-drop") {
@@ -162,7 +296,7 @@ export default function BlockSettings({
             }
           } else if (q.quizType === "single-choice" || q.quizType === "multiple-choice") {
             const options = Array.isArray(q.options) ? q.options : [];
-            if (options.some((o: string) => !String(o).trim())) {
+            if (options.length < 2 || options.some((o: string) => !String(o).trim())) {
               itemsEmpty = true;
             }
           }
