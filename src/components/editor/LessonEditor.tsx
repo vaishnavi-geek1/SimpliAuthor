@@ -634,6 +634,70 @@ export default function LessonEditor({
             }
         }
 
+        const imageVideoBlocks = lesson.blocks.filter((b) =>
+            [
+                "image",
+                "two-column-image",
+                "three-column-image",
+                "image-text-bottom",
+                "text-image-bottom",
+                "image-text-right",
+                "text-image-left",
+                "video",
+                "two-column-video",
+                "three-column-video",
+                "video-text-bottom",
+                "text-video-bottom",
+                "video-text-right",
+                "text-video-left",
+            ].includes(b.type)
+        );
+
+        for (const block of imageVideoBlocks) {
+            const hasMissingAsset = (content: any) => {
+                if (!content) return true;
+                if (block.type === "image" || block.type === "video") {
+                    return content.fileId === "placeholder" || !content.fileId;
+                }
+                if (block.type.includes("two-column-image")) {
+                    return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
+                           !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder";
+                }
+                if (block.type.includes("three-column-image")) {
+                    return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
+                           !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder" ||
+                           !content.images?.[2]?.fileId || content.images?.[2]?.fileId === "placeholder";
+                }
+                if (block.type.includes("two-column-video")) {
+                    return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
+                           !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder";
+                }
+                if (block.type.includes("three-column-video")) {
+                    return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
+                           !content.videos?.[1]?.fileId || content.videos?.[1]?.fileId === "placeholder" ||
+                           !content.videos?.[2]?.fileId || content.videos?.[2]?.fileId === "placeholder";
+                }
+                if (block.type.includes("image-text") || block.type.includes("text-image")) {
+                    return !content.image?.fileId || content.image?.fileId === "placeholder";
+                }
+                if (block.type.includes("video-text") || block.type.includes("text-video")) {
+                    return !content.video?.fileId || content.video?.fileId === "placeholder";
+                }
+                return false;
+            };
+
+            if (hasMissingAsset(block.content)) {
+                setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
+                toast({
+                    variant: "destructive",
+                    title: "Validation Error",
+                    description: `Please select a valid image or video for the ${block.type.replace(/-/g, " ")} block before saving.`,
+                });
+                return;
+            }
+        }
+
         try {
             const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
                 const basePayload = {
@@ -704,7 +768,7 @@ export default function LessonEditor({
                             type: "IMAGE",
                             content: {
                                 altText: b.content?.alt || "Alt text for the image",
-                                fileId: b.content?.fileId,
+                                ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
                             },
                         } as any;
                     case "two-column-image": {
@@ -714,8 +778,8 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "TWO_COLUMN_IMAGE",
                             content: {
-                                image1: { altText: img1?.alt || "", fileId: img1?.fileId },
-                                image2: { altText: img2?.alt || "", fileId: img2?.fileId },
+                                image1: { altText: img1?.alt || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
+                                image2: { altText: img2?.alt || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
                             },
                         } as any;
                     }
@@ -727,9 +791,9 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "THREE_COLUMN_IMAGE",
                             content: {
-                                image1: { altText: img1?.alt || "", fileId: img1?.fileId },
-                                image2: { altText: img2?.alt || "", fileId: img2?.fileId },
-                                image3: { altText: img3?.alt || "", fileId: img3?.fileId },
+                                image1: { altText: img1?.alt || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
+                                image2: { altText: img2?.alt || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
+                                image3: { altText: img3?.alt || "", ...(img3?.fileId && img3.fileId !== "placeholder" ? { fileId: img3.fileId } : {}) },
                             },
                         } as any;
                     }
@@ -738,7 +802,7 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "IMAGE_TEXT_BOTTOM",
                             content: {
-                                image: { altText: b.content?.image?.alt || "", fileId: b.content?.image?.fileId },
+                                image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                                 text: b.content?.text || "",
                             },
                         } as any;
@@ -748,7 +812,7 @@ export default function LessonEditor({
                             type: "TEXT_IMAGE_BOTTOM",
                             content: {
                                 text: b.content?.text || "",
-                                image: { altText: b.content?.image?.alt || "", fileId: b.content?.image?.fileId },
+                                image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                             },
                         } as any;
                     case "image-text-right":
@@ -756,7 +820,7 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "IMAGE_TEXT_RIGHT",
                             content: {
-                                image: { altText: b.content?.image?.alt || "", fileId: b.content?.image?.fileId },
+                                image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                                 text: b.content?.text || "",
                             },
                         } as any;
@@ -766,7 +830,7 @@ export default function LessonEditor({
                             type: "TEXT_IMAGE_LEFT",
                             content: {
                                 text: b.content?.text || "",
-                                image: { altText: b.content?.image?.alt || "", fileId: b.content?.image?.fileId },
+                                image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                             },
                         } as any;
                     case "video":
@@ -775,7 +839,7 @@ export default function LessonEditor({
                             type: "VIDEO",
                             content: {
                                 title: b.content?.title || "",
-                                fileId: b.content?.fileId,
+                                ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
                             },
                         };
                     case "two-column-video": {
@@ -785,8 +849,8 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "TWO_COLUMN_VIDEO",
                             content: {
-                                video1: { title: v1?.title || "", fileId: v1?.fileId },
-                                video2: { title: v2?.title || "", fileId: v2?.fileId },
+                                video1: { title: v1?.title || "", ...(v1?.fileId && v1.fileId !== "placeholder" ? { fileId: v1.fileId } : {}) },
+                                video2: { title: v2?.title || "", ...(v2?.fileId && v2.fileId !== "placeholder" ? { fileId: v2.fileId } : {}) },
                             },
                         } as any;
                     }
@@ -798,9 +862,9 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "THREE_COLUMN_VIDEO",
                             content: {
-                                video1: { title: v1?.title || "", fileId: v1?.fileId },
-                                video2: { title: v2?.title || "", fileId: v2?.fileId },
-                                video3: { title: v3?.title || "", fileId: v3?.fileId },
+                                video1: { title: v1?.title || "", ...(v1?.fileId && v1.fileId !== "placeholder" ? { fileId: v1.fileId } : {}) },
+                                video2: { title: v2?.title || "", ...(v2?.fileId && v2.fileId !== "placeholder" ? { fileId: v2.fileId } : {}) },
+                                video3: { title: v3?.title || "", ...(v3?.fileId && v3.fileId !== "placeholder" ? { fileId: v3.fileId } : {}) },
                             },
                         } as any;
                     }
@@ -809,7 +873,7 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "VIDEO_TEXT_BOTTOM",
                             content: {
-                                video: { title: b.content?.video?.title || "", fileId: b.content?.video?.fileId },
+                                video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                                 text: b.content?.text || "",
                             },
                         } as any;
@@ -819,7 +883,7 @@ export default function LessonEditor({
                             type: "TEXT_VIDEO_BOTTOM",
                             content: {
                                 text: b.content?.text || "",
-                                video: { title: b.content?.video?.title || "", fileId: b.content?.video?.fileId },
+                                video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                             },
                         } as any;
                     case "video-text-right":
@@ -827,7 +891,7 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "VIDEO_TEXT_RIGHT",
                             content: {
-                                video: { title: b.content?.video?.title || "", fileId: b.content?.video?.fileId },
+                                video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                                 text: b.content?.text || "",
                             },
                         } as any;
@@ -837,7 +901,7 @@ export default function LessonEditor({
                             type: "TEXT_VIDEO_LEFT",
                             content: {
                                 text: b.content?.text || "",
-                                video: { title: b.content?.video?.title || "", fileId: b.content?.video?.fileId },
+                                video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                             },
                         } as any;
                     case "quote":
@@ -1059,7 +1123,7 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "image",
-                    content: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                    content: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                 };
                 break;
             case "two-column-image":
@@ -1068,8 +1132,8 @@ export default function LessonEditor({
                     type: "two-column-image",
                     content: {
                         images: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         ],
                     },
                 };
@@ -1080,9 +1144,9 @@ export default function LessonEditor({
                     type: "three-column-image",
                     content: {
                         images: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         ],
                     },
                 };
@@ -1092,7 +1156,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-bottom",
                     content: {
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         text: "",
                     },
                 };
@@ -1103,7 +1167,7 @@ export default function LessonEditor({
                     type: "text-image-bottom",
                     content: {
                         text: "",
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                     },
                 };
                 break;
@@ -1112,7 +1176,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-right",
                     content: {
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         text: "",
                     },
                 };
@@ -1123,25 +1187,25 @@ export default function LessonEditor({
                     type: "text-image-left",
                     content: {
                         text: "",
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                     },
                 };
                 break;
             case "video":
-                newBlock = { id: newId, type: "video", content: { url: "/283431_tiny.mp4", fileId: "placeholder" } };
+                newBlock = { id: newId, type: "video", content: { url: "/283431_tiny.mp4", fileId: null } };
                 break;
             case "two-column-video":
                 newBlock = {
                     id: newId,
                     type: "two-column-video",
-                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }] },
+                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }] },
                 };
                 break;
             case "three-column-video":
                 newBlock = {
                     id: newId,
                     type: "three-column-video",
-                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }] },
+                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }] },
                 };
                 break;
             case "video-text-bottom":
@@ -1149,7 +1213,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "video-text-bottom",
                     content: {
-                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
+                        video: { url: "/283431_tiny.mp4", fileId: null },
                         text: "",
                     },
                 };
@@ -1160,7 +1224,7 @@ export default function LessonEditor({
                     type: "text-video-bottom",
                     content: {
                         text: "",
-                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
+                        video: { url: "/283431_tiny.mp4", fileId: null },
                     },
                 };
                 break;
@@ -1169,7 +1233,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "video-text-right",
                     content: {
-                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
+                        video: { url: "/283431_tiny.mp4", fileId: null },
                         text: "",
                     },
                 };
@@ -1180,7 +1244,7 @@ export default function LessonEditor({
                     type: "text-video-left",
                     content: {
                         text: "",
-                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
+                        video: { url: "/283431_tiny.mp4", fileId: null },
                     },
                 };
                 break;

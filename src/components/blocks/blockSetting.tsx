@@ -110,21 +110,24 @@ export default function BlockSettings({
             break;
 
           case "image":
-            if (!content?.fileId && !content?.url) {
+            if (!content?.fileId || content.fileId === "placeholder") {
               setValidationError("Please select or upload an image.");
               return false;
             }
             break;
 
           case "two-column-image":
-            if (!content?.images?.[0]?.fileId || !content?.images?.[1]?.fileId) {
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {
               setValidationError("Two images are required for this block.");
               return false;
             }
             break;
 
           case "three-column-image":
-            if (!content?.images?.[0]?.fileId || !content?.images?.[1]?.fileId || !content?.images?.[2]?.fileId) {
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+                !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder") {
               setValidationError("Three images are required for this block.");
               return false;
             }
@@ -132,7 +135,7 @@ export default function BlockSettings({
 
           case "image-text-bottom":
           case "image-text-right":
-            if (!content?.image?.fileId || !htmlToPlainText(content?.text || "")) {
+            if (!content?.image?.fileId || content.image.fileId === "placeholder" || !htmlToPlainText(content?.text || "")) {
               setValidationError("Both an image and text are required.");
               return false;
             }
@@ -140,28 +143,31 @@ export default function BlockSettings({
 
           case "text-image-bottom":
           case "text-image-left":
-            if (!htmlToPlainText(content?.text || "") || !content?.image?.fileId) {
+            if (!htmlToPlainText(content?.text || "") || !content?.image?.fileId || content.image.fileId === "placeholder") {
               setValidationError("Both text and an image are required.");
               return false;
             }
             break;
 
           case "video":
-            if (!content?.fileId && !content?.url) {
+            if (!content?.fileId || content.fileId === "placeholder") {
               setValidationError("Please select or upload a video.");
               return false;
             }
             break;
 
           case "two-column-video":
-            if (!content?.videos?.[0]?.fileId || !content?.videos?.[1]?.fileId) {
+            if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
+                !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder") {
               setValidationError("Two videos are required for this block.");
               return false;
             }
             break;
 
           case "three-column-video":
-            if (!content?.videos?.[0]?.fileId || !content?.videos?.[1]?.fileId || !content?.videos?.[2]?.fileId) {
+            if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
+                !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder" ||
+                !content?.videos?.[2]?.fileId || content.videos[2].fileId === "placeholder") {
               setValidationError("Three videos are required for this block.");
               return false;
             }
@@ -171,7 +177,7 @@ export default function BlockSettings({
           case "video-text-right":
           case "text-video-bottom":
           case "text-video-left":
-            if (!htmlToPlainText(content?.text || "") || (!content?.video?.fileId && !content?.video?.url)) {
+            if (!htmlToPlainText(content?.text || "") || !content?.video?.fileId || content.video.fileId === "placeholder") {
               setValidationError("Both video and text are required.");
               return false;
             }

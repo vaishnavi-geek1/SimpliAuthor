@@ -75,10 +75,10 @@ export default function AICreditTransactionsPage() {
             View how your AI credits are being used across features.
           </p>
         </div>
-        <Button onClick={handleTopUp} variant="secondary">
+        {/* <+Button onClick={handleTopUp} variant="secondary">
           <Gem className="mr-2 h-4 w-4" />
           Top Up AI Credits
-        </Button>
+        </Button> */}
       </div>
 
       {/* Filter section - below header, right-aligned */}
