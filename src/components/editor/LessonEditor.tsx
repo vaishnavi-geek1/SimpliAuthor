@@ -642,6 +642,7 @@ export default function LessonEditor({
                 const basePayload = {
                     id: b.serverId,
                     orderIndex,
+                    order: orderIndex,
                 };
 
                 switch (b.type) {
