@@ -132,11 +132,11 @@ export default function LessonEditor({
             if (blocks.length === 0) {
                 const newId = () => `blk-${crypto.randomUUID()}`;
                 normalizedBlocks = [
-                    { id: newId(), type: "title", content: "" } as Block,
+                    { id: newId(), type: "title", content: lessonTitle || "Untitled Lesson" } as Block,
                     {
                         id: newId(),
                         type: "text",
-                        content: "",
+                        content: "Start typing your lesson content here...",
                     } as Block,
                 ];
             } else {
