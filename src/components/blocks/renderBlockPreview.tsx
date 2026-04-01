@@ -40,15 +40,11 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "heading-text": {
-      let heading = block?.content?.heading || "";
-      if (!heading.includes("<strong>")) {
-        heading = `<p><strong>${heading.replace(/<[^>]*>?/gm, "")}</strong></p>`;
-      }
-      const safeHeading = DOMPurify.sanitize(heading);
+      const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       const textHtml = block?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);
       return (
-        <div>
+        <div className="font-bold">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHeading }}
@@ -62,13 +58,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "heading-only": {
-      let heading = block?.content?.heading || "";
-      if (!heading.includes("<strong>")) {
-        heading = `<p><strong>${heading.replace(/<[^>]*>?/gm, "")}</strong></p>`;
-      }
-      const safeHeading = DOMPurify.sanitize(heading);
+      const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       return (
-        <div className="space-y-4">
+        <div className="space-y-4 font-bold">
           <div
             className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
             dangerouslySetInnerHTML={{ __html: safeHeading }}

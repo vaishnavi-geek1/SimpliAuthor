@@ -313,3 +313,38 @@ body {
   pointer-events: auto !important;
   z-index: 999999 !important;
 }
+
+/* Explicit Heading Styles for Editor Canvas */
+.prose h1 { 
+  font-size: 2rem !important; 
+  line-height: 1.2 !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.5rem !important;
+  font-weight: 800 !important;
+}
+.prose h2 { 
+  font-size: 1.5rem !important; 
+  line-height: 1.3 !important;
+  margin-top: 0.8rem !important;
+  margin-bottom: 0.4rem !important;
+  font-weight: 700 !important;
+}
+.prose h3 { 
+  font-size: 1.25rem !important; 
+  line-height: 1.4 !important;
+  margin-top: 0.7rem !important;
+  margin-bottom: 0.35rem !important;
+  font-weight: 700 !important;
+}
+.prose h4 { 
+  font-size: 1.1rem !important; 
+  font-weight: 600 !important;
+}
+.prose h5 { 
+  font-size: 1rem !important; 
+  font-weight: 600 !important;
+}
+.prose h6 { 
+  font-size: 0.9rem !important; 
+  font-weight: 600 !important;
+}

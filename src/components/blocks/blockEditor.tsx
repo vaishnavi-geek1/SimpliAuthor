@@ -1717,11 +1717,13 @@ export default function BlockEditor({
                       body {
                         font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
                         font-size: 14px;
-                        font-weight: bold; /* ✅ All text appears bold */
                       }
-                      strong, b {
-                        font-weight: bold !important;
-                      }
+                      h1 { font-size: 2rem; font-weight: 800; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h2 { font-size: 1.5rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h3 { font-size: 1.25rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h4 { font-size: 1.1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h5 { font-size: 1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h6 { font-size: 0.9rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
                     `,
                   setup: (editor) => {
                     // ✅ Ensure every new input stays bold (for pasted text or new content)
@@ -1778,11 +1780,13 @@ export default function BlockEditor({
                       body {
                         font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
                         font-size: 14px;
-                        font-weight: bold; /* ✅ All text appears bold */
                       }
-                      strong, b {
-                        font-weight: bold !important;
-                      }
+                      h1 { font-size: 2rem; font-weight: 800; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h2 { font-size: 1.5rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h3 { font-size: 1.25rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h4 { font-size: 1.1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h5 { font-size: 1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h6 { font-size: 0.9rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
                     `,
                   setup: (editor) => {
                     // ✅ Ensure every new input stays bold (for pasted text or new content)
