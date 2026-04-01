@@ -410,25 +410,31 @@ export default function CoursePreviewPage() {
     }
 
     return (
-        <div className="bg-background min-h-screen">
+        <div className="bg-background w-full pb-24">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="flex-1 p-4 flex items-center">
-                    <nav className="text-sm text-muted-foreground flex items-center gap-2">
+                <div className="flex-1 p-4 flex items-start">
+                    <nav className="text-sm text-muted-foreground flex flex-wrap items-center gap-2 w-full min-w-0">
                         <Link href={`/courses/${courseInfo.course.id}`} className="hover:underline text-foreground">Course</Link>
                         <span>›</span>
-                        <a href={courseInfo.modules.length ? `#module-${courseInfo.modules.find(m => m.title === selectedModuleTitle)?.id || courseInfo.modules[0].id}` : '#'} className="hover:underline">
+                        <a
+                            href={courseInfo.modules.length ? `#module-${courseInfo.modules.find(m => m.title === selectedModuleTitle)?.id || courseInfo.modules[0].id}` : '#'}
+                            className="hover:underline break-words"
+                        >
                             {selectedModuleTitle || 'Module'}
                         </a>
                         {selectedLessonTitle && <>
                             <span>›</span>
-                            <a href={`#lesson-${courseInfo.modules.flatMap(m => m.lessons).find(l => l.title === selectedLessonTitle)?.id || ''}`} className="hover:underline">
+                            <a
+                                href={`#lesson-${courseInfo.modules.flatMap(m => m.lessons).find(l => l.title === selectedLessonTitle)?.id || ''}`}
+                                className="hover:underline break-words"
+                            >
                                 {selectedLessonTitle}
                             </a>
                         </>}
                     </nav>
                 </div>
                 <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
-                    <Button asChild variant="outline" size="sm" aria-label="Back to Course Details">
+                    <Button asChild variant="outline" size="sm" className="px-3 py-2 text-sm" aria-label="Back to Course Details">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Course Details
@@ -451,9 +457,9 @@ export default function CoursePreviewPage() {
                     </Button>
                 </div>
             </header>
-            <div className="px-4 flex gap-8">
-                <aside className="hidden md:block w-80 py-8 print:hidden">
-                    <div className="sticky top-24 space-y-4">
+            <div className="w-full px-2 sm:px-4 flex flex-col xl:flex-row gap-8">
+                <aside className="hidden xl:block w-80 py-8 print:hidden">
+                    <div className="space-y-4">
                         <div className='px-2'>
                             <h2 className="text-lg font-semibold text-muted-foreground tracking-wider uppercase">{courseInfo.course.title}</h2>
                             <p className="text-sm text-muted-foreground mt-2 mb-3">{selectedModuleTitle}</p>
@@ -517,7 +523,7 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 py-4 pb-6">
+                <main className="flex-1 min-w-0 w-full py-4 pb-12">
                     <div className="mb-6">
                         <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
                         <p className="text-base text-muted-foreground">{courseInfo.course.description}</p>
@@ -554,7 +560,7 @@ export default function CoursePreviewPage() {
                             window.location.hash = `#lesson-${target.id}`;
                         };
                         return (
-                            <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
+                            <div className="mt-6 z-30 border-t bg-muted/40">
                                 <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
                                     <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
                                         Previous Lesson
