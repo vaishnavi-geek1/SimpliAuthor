@@ -28,8 +28,7 @@ export default function InvoicePreviewPage() {
   const [invoice, setInvoice] = useState<NormalizedInvoice | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
-  const [isPrinting, setIsPrinting] = useState<boolean>(false);
-
+const [isPrinting, setIsPrinting] = useState<boolean>(false);
   const organizationLogin: string =
     invoice?.billingDetailsFull?.orgName ||
     invoice?.billingDetailsFull?.name ||
@@ -44,6 +43,18 @@ export default function InvoicePreviewPage() {
     (invoice?.billingDetails ?? null) ||
     (user as any)?.email ||
     "";
+
+  const invoiceItems =
+    invoice?.items && invoice.items.length > 0
+      ? invoice.items
+      : [
+          {
+            description: "Invoice item",
+            quantity: 1,
+            unitPrice: invoice?.amount ?? "$0.00",
+            total: invoice?.amount ?? "$0.00",
+          },
+        ];
 
   useEffect(() => {
     const loadInvoice = async () => {
@@ -164,11 +175,7 @@ export default function InvoicePreviewPage() {
           <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8">
             <div>
               <h1 className="text-2xl font-semibold mb-1">SimpliAuthor</h1>
-              <p className="text-sm font-semibold text-[#6B7280]">
-                {invoice?.billingDetailsFull?.address
-                  ? invoice.billingDetailsFull.address
-                  : ""}
-              </p>
+              
             </div>
             <div className="text-right space-y-1">
               <p className="text-xs tracking-[0.25em] uppercase text-muted-foreground">
@@ -190,11 +197,16 @@ export default function InvoicePreviewPage() {
                   {organizationLogin}
                 </p>
               )}
-              {userRoleLabel && (
+              {/* {userRoleLabel && (
                 <p className="text-sm text-muted-foreground">
                   {userRoleLabel}
                 </p>
-              )}
+              )} */}
+              <p className="text-sm text-muted-foreground">
+                {invoice?.billingDetailsFull?.address
+                  ? invoice.billingDetailsFull.address
+                  : ""}
+              </p>
               {billingDetailsLine && (
                 <p className="text-sm text-muted-foreground">
                   {billingDetailsLine}
@@ -204,15 +216,15 @@ export default function InvoicePreviewPage() {
             <div className="space-y-1 md:text-right">
               <div className="flex md:justify-end gap-8 text-sm">
                 <div className="space-y-1">
-                  <p className="text-base font-semibold text-foreground">
+                  <p className="text-base text-foreground">
                     Invoice Date
                   </p>
                   {/* <p className="text-base font-semibold text-foreground">
                     Due Date
                   </p> */}
                 </div>
-                <div className="space-y-1 text-foreground">
-                  <p>{invoice?.date ?? ""}</p>
+                <div className="space-y-1">
+                  <p className="text-base text-foreground">{invoice?.date ?? ""}</p>
                   <p>{/* Due date intentionally left blank when not provided */}</p>
                 </div>
               </div>
@@ -239,34 +251,34 @@ export default function InvoicePreviewPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-b">
-                    <td className="py-3">
-                      Silver Plan (Monthly)
-                    </td>
-                    <td className="py-3 text-right">1</td>
-                    <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
-                    <td className="py-3 text-right">{invoice?.amount ?? "$59.00"}</td>
-                  </tr>
+                  {invoiceItems.map((item, index) => (
+                    <tr className="border-b" key={`${item.description}-${index}`}>
+                      <td className="py-3">{item.description}</td>
+                      <td className="py-3 text-right">{item.quantity}</td>
+                      <td className="py-3 text-right">{item.unitPrice}</td>
+                      <td className="py-3 text-right">{item.total}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
 
             <div className="mt-6 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
               <div className="text-sm text-muted-foreground">
-                Thank you for your business!
+                
               </div>
               <div className="w-full md:w-64 space-y-1 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal:</span>
-                  <span>{invoice?.amount ?? "$59.00"}</span>
+                  <span>{invoice?.subtotal ?? invoice?.amount ?? "$0.00"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax (0%):</span>
-                  <span>$0.00</span>
+                  <span>{invoice?.tax ?? "$0.00"}</span>
                 </div>
                 <div className="flex justify-between font-semibold mt-1">
                   <span>Total:</span>
-                  <span>{invoice?.amount ?? "$59.00"}</span>
+                  <span>{invoice?.amount ?? "$0.00"}</span>
                 </div>
                 <div className="mt-3 flex justify-end">
                   <Badge
