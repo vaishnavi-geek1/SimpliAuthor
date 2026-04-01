@@ -12,6 +12,12 @@ import TabPreview from '../TabPreview';
 import AccordionPreview from '../AccordionPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
+
+const getSafeAltText = (alt?: string, fallback: string = "Lesson image") => {
+    const value = typeof alt === "string" ? alt.trim() : "";
+    return value.length > 0 ? value : fallback;
+};
+
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
         case 'title':
@@ -137,7 +143,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                             Loading image ...
                         </div>
                     ) : imageUrl ? (
-                        <Image src={imageUrl} alt={block.content.alt} fill className="object-contain" />
+                        <Image src={imageUrl} alt={getSafeAltText(block.content.alt, "Lesson image")} fill className="object-contain" />
                     ) : (
                         <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                     )}
@@ -160,7 +166,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                 // Main image when URL exists
                                 <Image
                                     src={img.url}
-                                    alt={img.alt || 'Image'}
+                                    alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)}
                                     fill
                                     className="object-contain"
                                 />
@@ -190,7 +196,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                     Loading image ...
                                 </div>
                             ) : img.url ? (
-                                <Image src={img.url} alt={img.alt} fill className="object-contain" />
+                                <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
                             ) : (
                                 <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                             )}
@@ -210,7 +216,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                 Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
                         ) : (
                             <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
@@ -237,7 +243,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                 Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
                         ) : (
                             <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
@@ -256,7 +262,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                 Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
                         ) : (
                             <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
@@ -283,7 +289,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                                 Loading image ...
                             </div>
                         ) : block.content.image?.url ? (
-                            <Image src={block.content.image.url} alt={block.content.image.alt} fill className="object-contain" />
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
                         ) : (
                             <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
                         )}
