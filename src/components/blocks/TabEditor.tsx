@@ -30,9 +30,11 @@ import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
 export default function TabEditor({
     block,
     onBlockUpdate,
+    showErrors = false,
 }: {
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
+    showErrors?: boolean;
 }) {
     const { toast } = useToast();
     const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -215,13 +217,13 @@ export default function TabEditor({
                                                 value={tab.title || ""}
                                                 onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
                                                 className={
-                                                    titleEmpty
+                                                    showErrors && titleEmpty
                                                         ? "border-destructive focus-visible:ring-destructive/30"
                                                         : ""
                                                 }
                                                 maxLength={50}
                                             />
-                                            {titleEmpty && (
+                                            {showErrors && titleEmpty && (
                                                 <p className="text-xs text-destructive">
                                                     Title is required.
                                                 </p>
@@ -253,7 +255,7 @@ export default function TabEditor({
                                                         'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                                                 }}
                                             />
-                                            {contentEmpty && (
+                                            {showErrors && contentEmpty && (
                                                 <p className="text-xs text-destructive">
                                                     Content is required.
                                                 </p>

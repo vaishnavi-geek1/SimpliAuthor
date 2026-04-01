@@ -17,9 +17,14 @@ import DragAndDropPairsEditor from "./dragAndDropQuiz";
 interface QuizSettingEditorProps {
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
+    showErrors?: boolean;
 }
 
-const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => {
+const QuizSettingEditor = ({
+    block,
+    onBlockUpdate,
+    showErrors = false,
+}: QuizSettingEditorProps) => {
     const [quizStatus, setQuizStatus] = useState("");
     const quizContent: QuizQuestion[] = Array.isArray(block.content)
         ? block.content.map((q: any) => ({
@@ -354,6 +359,7 @@ const QuizSettingEditor = ({ block, onBlockUpdate }: QuizSettingEditorProps) => 
                                         <DragAndDropPairsEditor
                                             targets={targets}
                                             draggables={draggables}
+                                            showErrors={showErrors}
                                             onChange={(newTargets, newDraggables) => {
                                                 const updatedQuestions = [...quizContent];
 

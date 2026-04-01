@@ -33,12 +33,14 @@ export default function BlockSettings({
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [showErrors, setShowErrors] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
       setLocalBlock(block);
       setValidationError(null);
+      setShowErrors(false);
     }
   }, [block, isOpen]);
 
@@ -332,6 +334,7 @@ export default function BlockSettings({
   };
 
   const handleApply = () => {
+    setShowErrors(true);
     saveBlock(false);
   };
 
@@ -376,6 +379,7 @@ export default function BlockSettings({
               onBlockUpdate={setLocalBlock}
               onLessonUpdate={onLessonUpdate}
               onUploadingChange={onUploadingChange}
+              showErrors={showErrors}
             />
           ) : (
             <div className="flex h-full items-center justify-center rounded-md border border-dashed p-8 text-center text-muted-foreground">

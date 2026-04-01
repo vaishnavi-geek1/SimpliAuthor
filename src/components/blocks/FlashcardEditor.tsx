@@ -27,9 +27,11 @@ import { SortableItem } from "@/components/ui/sortable-item";
 export default function FlashcardEditor({
     block,
     onBlockUpdate,
+    showErrors = false,
 }: {
     block: Block;
     onBlockUpdate: (updatedBlock: Block) => void;
+    showErrors?: boolean;
 }) {
     const [deleteId, setDeleteId] = React.useState<number | null>(null);
     const [flashcardStatus, setFlashcardStatus] = React.useState("");

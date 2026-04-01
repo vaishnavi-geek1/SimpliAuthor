@@ -26,6 +26,7 @@ interface DragAndDropPairsEditorProps {
         newTargets: { id: string; label: string; acceptsItemIds?: string[] }[],
         newDraggables: { id: string; label: string; content?: string }[]
     ) => void;
+    showErrors?: boolean;
 }
 
 const SortablePairItem = ({
@@ -37,6 +38,7 @@ const SortablePairItem = ({
     onDraggableChange,
     onRemove,
     canRemove,
+    showErrors = false,
 }: {
     id: string;
     index: number;
@@ -46,6 +48,7 @@ const SortablePairItem = ({
     onDraggableChange: (val: string) => void;
     onRemove: () => void;
     canRemove: boolean;
+    showErrors?: boolean;
 }) => {
     const {
         attributes,
@@ -82,9 +85,9 @@ const SortablePairItem = ({
                     value={draggable.label || ""}
                     onChange={(e) => onDraggableChange(e.target.value)}
                     maxLength={100}
-                    className={draggableEmpty ? "border-destructive focus-visible:ring-destructive/30" : ""}
+                    className={(showErrors && draggableEmpty) ? "border-destructive focus-visible:ring-destructive/30" : ""}
                 />
-                {draggableEmpty && (
+                {showErrors && draggableEmpty && (
                     <p className="text-xs text-destructive">
                         Choice text is required.
                     </p>
@@ -109,9 +112,9 @@ const SortablePairItem = ({
                     value={target.label || ""}
                     onChange={(e) => onTargetChange(e.target.value)}
                     maxLength={100}
-                    className={targetEmpty ? "border-destructive focus-visible:ring-destructive/30" : ""}
+                    className={(showErrors && targetEmpty) ? "border-destructive focus-visible:ring-destructive/30" : ""}
                 />
-                {targetEmpty && (
+                {showErrors && targetEmpty && (
                     <p className="text-xs text-destructive">
                         Match text is required.
                     </p>
@@ -135,6 +138,7 @@ export default function DragAndDropPairsEditor({
     targets,
     draggables,
     onChange,
+    showErrors = false,
 }: DragAndDropPairsEditorProps) {
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -205,6 +209,7 @@ export default function DragAndDropPairsEditor({
                             onDraggableChange={(val) => updateRow(idx, 'draggable', val)}
                             onRemove={() => removeRow(idx)}
                             canRemove={targets.length > 1}
+                            showErrors={showErrors}
                         />
                     ))}
                 </div>

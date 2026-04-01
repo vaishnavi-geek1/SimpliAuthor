@@ -37,9 +37,11 @@ import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
 export default function AccordionEditor({
   block,
   onBlockUpdate,
+  showErrors = false,
 }: {
   block: Block;
   onBlockUpdate: (updatedBlock: Block) => void;
+  showErrors?: boolean;
 }) {
   const { toast } = useToast();
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -330,13 +332,13 @@ export default function AccordionEditor({
                           handleUpdateItem(index, "title", e.target.value)
                         }
                         className={
-                          titleEmpty
+                          showErrors && titleEmpty
                             ? "border-destructive focus-visible:ring-destructive/30"
                             : ""
                         }
                         maxLength={100}
                       />
-                      {titleEmpty && (
+                      {showErrors && titleEmpty && (
                         <p className="text-xs text-destructive">
                           Title is required.
                         </p>
@@ -373,7 +375,7 @@ export default function AccordionEditor({
                             'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
                         }}
                       />
-                      {descEmpty && (
+                      {showErrors && descEmpty && (
                         <p className="text-xs text-destructive">
                           Description is required.
                         </p>

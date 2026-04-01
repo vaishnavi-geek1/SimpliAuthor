@@ -54,12 +54,14 @@ export default function BlockEditor({
   onBlockUpdate,
   onLessonUpdate,
   onUploadingChange,
+  showErrors = false,
 }: {
   lesson: Lesson;
   block: Block;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
   onUploadingChange?: (isUploading: boolean) => void;
+  showErrors?: boolean;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -3087,7 +3089,7 @@ export default function BlockEditor({
         );
       case "quiz":
         return (
-          <QuizSettingEditor block={block} onBlockUpdate={onBlockUpdate} />
+          <QuizSettingEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />
         );
       case "video":
         return (
@@ -3314,11 +3316,11 @@ export default function BlockEditor({
           </div>
         );
       case "flashcard":
-        return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} />;
+        return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       case "accordion":
-        return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} />;
+        return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       case "tabs":
-        return <TabEditor block={block} onBlockUpdate={onBlockUpdate} />;
+        return <TabEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">
