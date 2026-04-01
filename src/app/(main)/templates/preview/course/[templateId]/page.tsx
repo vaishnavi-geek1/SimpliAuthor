@@ -296,10 +296,10 @@ export default function CoursePreviewPage() {
     }
 
     return (
-        <div className="bg-background min-h-screen">
+        <div className="bg-background pb-24">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="flex-1 p-4 flex items-center">
-                    <nav className="text-sm text-muted-foreground flex items-center gap-2">
+                    <nav className="text-sm text-muted-foreground flex flex-wrap items-center gap-2">
                         <Link href={`/templates/${templateInfo.template.id}`} className="hover:underline text-foreground">Template</Link>
                         <span>›</span>
                         <a href={templateInfo.modules.length ? `#module-${templateInfo.modules.find(m => m.title === selectedModuleTitle)?.id || templateInfo.modules[0].id}` : '#'} className="hover:underline">
@@ -314,7 +314,7 @@ export default function CoursePreviewPage() {
                     </nav>
                 </div>
                 <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
-                    <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm" className="px-3 py-2 text-sm">
                         <Link href={`/templates/${templateInfo.template.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Template Details
@@ -322,9 +322,9 @@ export default function CoursePreviewPage() {
                     </Button>
                 </div>
             </header>
-            <div className="px-4 flex gap-8">
-                <aside className="hidden md:block w-80 py-8 print:hidden">
-                    <div className="sticky top-24 space-y-4">
+            <div className="px-4 flex flex-col xl:flex-row gap-8">
+                <aside className="hidden xl:block w-80 py-8 print:hidden">
+                    <div className="space-y-4">
                         <div className='px-2'>
                             <h2 className="text-lg font-semibold text-muted-foreground tracking-wider uppercase">{templateInfo.template.name}</h2>
                             <p className="text-sm text-muted-foreground mt-2 mb-3">{selectedModuleTitle}</p>
@@ -385,7 +385,7 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 py-4 pb-6">
+                <main className="flex-1 min-w-0 py-4 pb-12">
                     <div className="mb-6">
                         <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{templateInfo.template.name}</h1>
                         <p className="text-base text-muted-foreground">{templateInfo.template.description}</p>
@@ -422,7 +422,7 @@ export default function CoursePreviewPage() {
                             window.location.hash = `#lesson-${target.id}`;
                         };
                         return (
-                            <div className="sticky bottom-0 z-30 border-t bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
+                            <div className="mt-6 z-30 border-t bg-muted/40">
                                 <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
                                     <Button variant={"outline"} onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
                                         Previous Lesson
