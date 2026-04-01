@@ -639,10 +639,9 @@ export default function LessonEditor({
 
         try {
             const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
-                const orderKey = isUpdate ? 'order' : 'orderIndex';
                 const basePayload = {
                     id: b.serverId,
-                    [orderKey]: orderIndex,
+                    orderIndex,
                 };
 
                 switch (b.type) {
@@ -956,11 +955,11 @@ export default function LessonEditor({
                 .map(({ block, order }) => makeBlockPayload(block, order, false))
                 .map(({ id, ...rest }) => rest) as any[];
 
-            if (updatePayload.length > 0) {
-                await onUpdateBlocks(updatePayload);
-            }
             if (createPayload.length > 0) {
                 await onSaveBlocks(createPayload);
+            }
+            if (updatePayload.length > 0) {
+                await onUpdateBlocks(updatePayload);
             }
 
             setIsDirty(false);
