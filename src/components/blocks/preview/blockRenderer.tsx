@@ -127,10 +127,15 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 </div>
             );
         case 'summary':
+            const summaryHtml = block.content.summary || "";
+            const safeSummary = DOMPurify.sanitize(summaryHtml);
             return (
                 <div className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6">
                     <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
-                    <p className="text-muted-foreground">{block.content.summary}</p>
+                    <div
+                        className="prose prose-sm max-w-none italic text-muted-foreground break-words overflow-hidden"
+                        dangerouslySetInnerHTML={{ __html: safeSummary }}
+                    />
                 </div>
             );
         case 'image': {

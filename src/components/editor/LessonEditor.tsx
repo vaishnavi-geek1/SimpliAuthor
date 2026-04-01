@@ -1059,7 +1059,7 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "image",
-                    content: { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                    content: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                 };
                 break;
             case "two-column-image":
@@ -1068,8 +1068,8 @@ export default function LessonEditor({
                     type: "two-column-image",
                     content: {
                         images: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                         ],
                     },
                 };
@@ -1080,9 +1080,9 @@ export default function LessonEditor({
                     type: "three-column-image",
                     content: {
                         images: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "" },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                         ],
                     },
                 };
@@ -1092,7 +1092,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-bottom",
                     content: {
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                         text: "",
                     },
                 };
@@ -1103,7 +1103,7 @@ export default function LessonEditor({
                     type: "text-image-bottom",
                     content: {
                         text: "",
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                     },
                 };
                 break;
@@ -1112,7 +1112,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-text-right",
                     content: {
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                         text: "",
                     },
                 };
@@ -1123,25 +1123,25 @@ export default function LessonEditor({
                     type: "text-image-left",
                     content: {
                         text: "",
-                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "" },
+                        image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: "placeholder" },
                     },
                 };
                 break;
             case "video":
-                newBlock = { id: newId, type: "video", content: { url: "/283431_tiny.mp4" } };
+                newBlock = { id: newId, type: "video", content: { url: "/283431_tiny.mp4", fileId: "placeholder" } };
                 break;
             case "two-column-video":
                 newBlock = {
                     id: newId,
                     type: "two-column-video",
-                    content: { videos: [{ url: "/283431_tiny.mp4" }, { url: "/283431_tiny.mp4" }] },
+                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }] },
                 };
                 break;
             case "three-column-video":
                 newBlock = {
                     id: newId,
                     type: "three-column-video",
-                    content: { videos: [{ url: "/283431_tiny.mp4" }, { url: "/283431_tiny.mp4" }, { url: "/283431_tiny.mp4" }] },
+                    content: { videos: [{ url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }, { url: "/283431_tiny.mp4", fileId: "placeholder" }] },
                 };
                 break;
             case "video-text-bottom":
@@ -1149,7 +1149,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "video-text-bottom",
                     content: {
-                        video: { url: "/283431_tiny.mp4" },
+                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
                         text: "",
                     },
                 };
@@ -1160,7 +1160,7 @@ export default function LessonEditor({
                     type: "text-video-bottom",
                     content: {
                         text: "",
-                        video: { url: "/283431_tiny.mp4" },
+                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
                     },
                 };
                 break;
@@ -1169,7 +1169,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "video-text-right",
                     content: {
-                        video: { url: "/283431_tiny.mp4" },
+                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
                         text: "",
                     },
                 };
@@ -1180,8 +1180,15 @@ export default function LessonEditor({
                     type: "text-video-left",
                     content: {
                         text: "",
-                        video: { url: "/283431_tiny.mp4" },
+                        video: { url: "/283431_tiny.mp4", fileId: "placeholder" },
                     },
+                };
+                break;
+            case "audio":
+                newBlock = {
+                    id: newId,
+                    type: "audio",
+                    content: { url: "", fileId: "placeholder" },
                 };
                 break;
             case "quiz-single-choice":
@@ -1388,13 +1395,7 @@ export default function LessonEditor({
                 const updatedBlocks = prev.blocks.filter((b) => b.id !== blockToDelete.id);
 
                 if (selectedBlockId === blockToDelete.id) {
-                    const currentIndex = prev.blocks.findIndex((b) => b.id === blockToDelete.id);
-                    const newSelectedIndex = Math.max(0, currentIndex - 1);
-                    if (updatedBlocks.length > 0) {
-                        setSelectedBlockId(updatedBlocks[newSelectedIndex].id);
-                    } else {
-                        setSelectedBlockId(null);
-                    }
+                    setSelectedBlockId(null);
                 }
 
                 setIsSettingsOpen(false);
