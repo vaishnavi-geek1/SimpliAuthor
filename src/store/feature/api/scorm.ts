@@ -320,6 +320,30 @@ export interface ScormEditorImagesResponse {
   message: string;
 }
 
+export interface ScormEditorAudiosResponse {
+  success: boolean;
+  status: number;
+  data: string[];
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  details: { field: string; message: string }[];
+  message: string;
+}
+
+export interface ScormEditorAudiosResponse {
+  success: boolean;
+  status: number;
+  data: string[];
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  details: { field: string; message: string }[];
+  message: string;
+}
+
 export async function getScormEditorImages(sessionId: string): Promise<ScormEditorImagesResponse> {
   const token = getAuthTokenCookie();
   if (!token) {
@@ -335,6 +359,26 @@ export async function getScormEditorImages(sessionId: string): Promise<ScormEdit
 
   if (!res.ok) {
     throw new Error(`Failed to fetch images (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+export async function getScormEditorAudios(sessionId: string): Promise<ScormEditorAudiosResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/audios`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch audios (${res.status})`);
   }
 
   return await res.json();

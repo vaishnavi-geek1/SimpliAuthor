@@ -13,9 +13,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor } from '@/hooks/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor } from '@/hooks/use-scorm';
 import AuthImage from './_components/AuthImage';
+import AuthAudio from './_components/AuthAudio';
 import ReplaceImageSheet from './_components/ReplaceImageSheet';
+import ReplaceAudioSheet from './_components/ReplaceAudioSheet';
 
 
 
@@ -50,6 +52,9 @@ export default function ScormEditorPage() {
 
     // Fetch images via dedicated images endpoint
     const { data: imagesData, isFetching: isFetchingImages } = useScormEditorImages(sessionId);
+
+    // Fetch audios via dedicated audios endpoint
+    const { data: audiosData, isFetching: isFetchingAudios } = useScormEditorAudios(sessionId);
 
     // Local editor state for blocks, mapped by slideId
     const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
@@ -98,18 +103,21 @@ export default function ScormEditorPage() {
 
     // UI state for image replacement
     const [replaceTarget, setReplaceTarget] = useState<{ id: string; name: string; mediaId: string; thumbnailSrc: string } | null>(null);
+    const [replaceAudioTarget, setReplaceAudioTarget] = useState<{ id: string; name: string; mediaId: string } | null>(null);
     const [imageSizes, setImageSizes] = useState<Record<string, number>>({});
+    const [audioSizes, setAudioSizes] = useState<Record<string, number>>({});
+    const [audioDurations, setAudioDurations] = useState<Record<string, string>>({});
 
     useEffect(() => {
-        if (mediaData?.success && mediaData?.data) {
-            const audio = mediaData.data.audio || [];
-            setEditableAudio(audio.map((audioUrl, index) => ({
+        if (audiosData?.success && Array.isArray(audiosData.data) && sessionId) {
+            setEditableAudio(audiosData.data.map((audioUrl, index) => ({
                 id: `aud-${index}`,
                 name: audioUrl.split('/').pop() || `audio-${index}`,
+                mediaId: audioUrl,
                 duration: 'Unknown',
             })));
         }
-    }, [mediaData]);
+    }, [audiosData, sessionId]);
 
     useEffect(() => {
         if (imagesData?.success && Array.isArray(imagesData.data) && sessionId) {
@@ -396,7 +404,7 @@ export default function ScormEditorPage() {
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="content"><FileText className="mr-2 h-4 w-4" /> Content</TabsTrigger>
                         <TabsTrigger value="images"><ImageIcon className="mr-2 h-4 w-4" /> Images ({isFetchingImages ? '…' : editableImages.length})</TabsTrigger>
-                        <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio ({editableAudio.length})</TabsTrigger>
+                        <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio ({isFetchingAudios ? '…' : editableAudio.length})</TabsTrigger>
                     </TabsList>
                     <TabsContent value="content" className="pt-6">
                         <div className="flex gap-6 relative">
@@ -562,26 +570,60 @@ export default function ScormEditorPage() {
                         )}
                     </TabsContent>
                     <TabsContent value="audio" className="pt-6">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Filename</TableHead>
-                                    <TableHead>Duration</TableHead>
-                                    <TableHead className="text-right">Action</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {editableAudio.map(audio => (
-                                    <TableRow key={audio.id}>
-                                        <TableCell className="font-medium">{audio.name}</TableCell>
-                                        <TableCell>{audio.duration}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Button variant="outline">Replace</Button>
-                                        </TableCell>
+                        {isFetchingAudios ? (
+                            <div className="flex flex-col items-center justify-center py-12">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                                <p className="text-muted-foreground text-sm mt-3">Loading audio...</p>
+                            </div>
+                        ) : editableAudio.length === 0 ? (
+                            <div className="text-center py-12 text-muted-foreground text-sm">No audio found in this SCORM package.</div>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Filename</TableHead>
+                                        <TableHead>Duration</TableHead>
+                                        <TableHead>Size</TableHead>
+                                        <TableHead className="text-right">Action</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {editableAudio.map(audio => (
+                                        <TableRow key={audio.id}>
+                                            <TableCell className="font-medium text-sm">
+                                                <div className="flex items-center gap-2">
+                                                    <AuthAudio
+                                                        src={`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(audio.mediaId)}`}
+                                                        onSizeLoaded={(size) => setAudioSizes(prev => ({ ...prev, [audio.id]: size }))}
+                                                        onDurationLoaded={(dur) => setAudioDurations(prev => ({ ...prev, [audio.id]: dur }))}
+                                                    />
+                                                    <span>{audio.name}</span>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-sm">
+                                                {audioDurations[audio.id] || <span className="text-xs text-muted-foreground/50">—</span>}
+                                            </TableCell>
+                                            <TableCell className="text-sm text-muted-foreground">
+                                                {audioSizes[audio.id] != null ? formatBytes(audioSizes[audio.id]) : <span className="text-xs text-muted-foreground/50">—</span>}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setReplaceAudioTarget({
+                                                        id: audio.id,
+                                                        name: audio.name,
+                                                        mediaId: audio.mediaId
+                                                    })}
+                                                >
+                                                    Replace
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
                     </TabsContent>
                 </Tabs>
             </CardContent>
@@ -609,6 +651,15 @@ export default function ScormEditorPage() {
                 onClose={() => setReplaceTarget(null)}
                 onSuccess={() => {
                     queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "images", sessionId] });
+                }}
+            />
+
+            <ReplaceAudioSheet
+                sessionId={sessionId || ''}
+                target={replaceAudioTarget}
+                onClose={() => setReplaceAudioTarget(null)}
+                onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "audios", sessionId] });
                 }}
             />
         </div>

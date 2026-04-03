@@ -10,6 +10,7 @@ import {
   getScormEditorSlide,
   getScormEditorMedia,
   getScormEditorImages,
+  getScormEditorAudios,
   uploadScormEditorMedia,
   saveScormEditorSlideBlocks,
   exportScormEditorSession,
@@ -94,6 +95,17 @@ export function useScormEditorImages(sessionId: string | null) {
     queryFn: async () => {
       if (!sessionId) throw new Error("Missing sessionId");
       return await getScormEditorImages(sessionId);
+    },
+    enabled: !!sessionId,
+  });
+}
+
+export function useScormEditorAudios(sessionId: string | null) {
+  return useQuery({
+    queryKey: ["scorm", "editor", "audios", sessionId],
+    queryFn: async () => {
+      if (!sessionId) throw new Error("Missing sessionId");
+      return await getScormEditorAudios(sessionId);
     },
     enabled: !!sessionId,
   });
