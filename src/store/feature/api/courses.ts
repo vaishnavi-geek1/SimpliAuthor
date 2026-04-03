@@ -25,6 +25,25 @@ export type CourseDto = {
   [key: string]: unknown;
 };
 
+function mapToCourseDto(raw: any): CourseDto {
+  return {
+    id: String(raw?.id ?? raw?.courseId ?? raw?.uuid ?? ''),
+    title: String(raw?.title ?? raw?.name ?? raw?.courseName ?? 'Untitled Course'),
+    description: typeof raw?.description === 'string' ? raw.description : '',
+    status: typeof raw?.status === 'string' ? raw.status : undefined,
+    language: typeof raw?.language === 'string' ? raw.language : undefined,
+    createdBy: raw?.createdBy || undefined,
+    createdByName: raw?.createdByName || undefined,
+    createdAt: raw?.createdAt || raw?.created_at || undefined,
+    updatedAt: raw?.updatedAt || raw?.updated_at || undefined,
+    updatedBy: raw?.updatedBy || undefined,
+    updatedByName: raw?.updatedByName || undefined,
+    generatedByAI: !!raw?.generatedByAI,
+    profileImage: raw?.profileImage || undefined,
+    modules: Array.isArray(raw?.modules) ? raw.modules : undefined,
+  };
+}
+
 export async function listCourses(): Promise<CourseDto[]> {
   return apiGet<CourseDto[]>("/courses");
 }
@@ -83,7 +102,7 @@ type CourseByIdResponse = {
 export async function getCourseById(id: string): Promise<CourseDto | null> {
   const wrapper = await apiGet<CourseByIdResponse>(`/courses/${id}`);
   return wrapper && (wrapper as any).data
-    ? ((wrapper as any).data as CourseDto)
+    ? mapToCourseDto((wrapper as any).data)
     : null;
 }
 
@@ -121,9 +140,14 @@ export async function getCourseDetails(id: string): Promise<CourseDetailDto | nu
   if (!token) throw new Error("Not authenticated");
 
   const wrapper = await apiGet<CourseDetailsResponse>(`/courses/${encodeURIComponent(id)}/details`);
-  return wrapper && (wrapper as any).data
-    ? ((wrapper as any).data as CourseDetailDto)
-    : null;
+  if (wrapper && (wrapper as any).data) {
+    const data = (wrapper as any).data;
+    return {
+      ...mapToCourseDto(data),
+      modules: Array.isArray(data.modules) ? data.modules : [],
+    } as CourseDetailDto;
+  }
+  return null;
 }
 
 export async function createCourse(
