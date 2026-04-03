@@ -536,7 +536,7 @@ export default function CoursePreviewPage() {
                                 <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                     {lesson.blocks.map(block => (
-                                        <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
+                                        block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
                                     ))}
                                 </article>
                             ))}

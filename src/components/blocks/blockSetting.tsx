@@ -342,11 +342,6 @@ export default function BlockSettings({
     <Sheet
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) {
-          if (!isPending) {
-            saveBlock(true);
-          }
-        }
         onOpenChange(open);
       }}
     >
