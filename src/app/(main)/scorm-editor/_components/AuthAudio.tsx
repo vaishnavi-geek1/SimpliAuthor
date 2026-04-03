@@ -1,5 +1,5 @@
 import { getAuthTokenCookie } from "@/lib/auth";
-import { Play, Pause } from "lucide-react";
+import { Play, Pause, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -8,19 +8,23 @@ export default function AuthAudio({
   onSizeLoaded,
   onDurationLoaded,
   className,
+  variant = "compact",
 }: {
   src: string;
   onSizeLoaded?: (size: number) => void;
   onDurationLoaded?: (duration: string) => void;
   className?: string;
+  variant?: "compact" | "full";
 }) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!src) return;
     let revoked = false;
+    setIsLoading(true);
     const token = getAuthTokenCookie();
     fetch(src, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -38,11 +42,17 @@ export default function AuthAudio({
             const minutes = Math.floor(tempAudio.duration / 60);
             const seconds = Math.floor(tempAudio.duration % 60);
             onDurationLoaded?.(`${minutes}:${seconds.toString().padStart(2, "0")}`);
+            setIsLoading(false);
           };
+          
+          // Fallback if metadata takes too long or fails but blob is there
+          tempAudio.onerror = () => setIsLoading(false);
+        } else {
+          setIsLoading(false);
         }
       })
       .catch(() => {
-        /* silently fail */
+        setIsLoading(false);
       });
     return () => {
       revoked = true;
@@ -64,8 +74,29 @@ export default function AuthAudio({
     setIsPlaying(!isPlaying);
   };
 
+  if (isLoading) {
+    return (
+      <div className={`flex items-center justify-center p-2 ${className ?? ""}`}>
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
   if (!blobUrl) {
     return <div className={`h-8 w-8 rounded-full bg-muted animate-pulse ${className ?? ""}`} />;
+  }
+
+  if (variant === "full") {
+    return (
+      <div className={className}>
+        <audio
+          controls
+          className="w-full h-10"
+        >
+          <source src={blobUrl} />
+        </audio>
+      </div>
+    );
   }
 
   return (

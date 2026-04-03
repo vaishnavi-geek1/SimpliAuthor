@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/sheet";
 import { useUploadScormEditorMedia } from "@/hooks/use-scorm";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Music, RefreshCw, UploadCloud } from "lucide-react";
+import { Loader2, Music, UploadCloud } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AuthAudio from "./AuthAudio";
 import { Button } from "@/components/ui/button";
@@ -86,8 +86,8 @@ export default function ReplaceAudioSheet({
     <Sheet open={!!target} onOpenChange={(open) => !open && handleClose()}>
       <SheetContent className="sm:max-w-md flex flex-col overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" /> Replace Audio
+          <SheetTitle>
+            Replace Audio
           </SheetTitle>
           <SheetDescription>
             Upload a replacement for <span className="font-medium text-foreground">{target?.name}</span>.
@@ -102,6 +102,7 @@ export default function ReplaceAudioSheet({
               <p className="text-xs font-medium text-muted-foreground mb-2">Current Audio</p>
               <div className="rounded-md border bg-muted p-4">
                 <AuthAudio
+                  variant="full"
                   src={`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(
                     target.mediaId
                   )}`}
@@ -117,10 +118,9 @@ export default function ReplaceAudioSheet({
               role="button"
               tabIndex={0}
               className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 cursor-pointer transition-colors
-                ${
-                  fileError
-                    ? "border-destructive bg-destructive/5"
-                    : "border-border hover:border-primary/50 hover:bg-muted/40"
+                ${fileError
+                  ? "border-destructive bg-destructive/5"
+                  : "border-border hover:border-primary/50 hover:bg-muted/40"
                 }`}
               onClick={() => replaceInputRef.current?.click()}
               onDrop={handleDrop}

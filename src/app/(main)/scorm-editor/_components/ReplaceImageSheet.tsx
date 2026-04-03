@@ -120,8 +120,8 @@ export default function ReplaceImageSheet({
         <Sheet open={!!target} onOpenChange={open => !open && handleClose()}>
             <SheetContent className="sm:max-w-md flex flex-col overflow-y-auto">
                 <SheetHeader>
-                    <SheetTitle className="flex items-center gap-2">
-                        <RefreshCw className="h-4 w-4" /> Replace Image
+                    <SheetTitle>
+                        Replace Image
                     </SheetTitle>
                     <SheetDescription>
                         Upload a replacement for <span className="font-medium text-foreground">{target?.name}</span>.
