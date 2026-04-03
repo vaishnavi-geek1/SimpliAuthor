@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw } from 'lucide-react';
+import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn, formatBytes } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -228,6 +228,25 @@ export default function ScormEditorPage() {
         });
     }
 
+    const getBlockLabel = (type: string) => {
+        const t = type.toLowerCase();
+        if (t.includes('heading')) return 'Heading Text';
+        if (t.includes('text')) return 'Body Text';
+        if (t.includes('listitem')) return 'List Text';
+        return type.toUpperCase();
+    };
+
+    const handleRevertBlock = (slideId: number, blockId: number) => {
+        if (selectedSlideId === null) return;
+        const originalBlock = initialBlocks[selectedSlideId]?.find(b => b.blockId === blockId);
+        if (originalBlock) {
+            setLocalBlocks(prev => ({
+                ...prev,
+                [selectedSlideId]: prev[selectedSlideId].map(b => b.blockId === blockId ? { ...b, content: originalBlock.content } : b)
+            }));
+        }
+    };
+
     const { mutateAsync: saveBlocks, isPending: isSavingBlocks } = useSaveScormEditorSlideBlocks();
     const { mutateAsync: exportSession, isPending: isExporting } = useExportScormEditor();
     const { mutateAsync: downloadSession, isPending: isDownloading } = useDownloadScormEditor();
@@ -441,7 +460,7 @@ export default function ScormEditorPage() {
                                                 onClick={handleResetSlide}
                                                 disabled={isSavingBlocks || isFetchingSlide || !initialBlocks[selectedSlideId]}
                                             >
-                                                <RefreshCw className="mr-2 h-4 w-4" /> Reset
+                                                Reset All
                                             </Button>
                                             <Button
                                                 size="sm"
@@ -461,32 +480,65 @@ export default function ScormEditorPage() {
                                     </div>
                                 ) : (
                                     <>
-                                        {(localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => (
-                                            <div key={block.blockId} className="space-y-2 mb-6 last:mb-0">
-                                                <Label htmlFor={`block-${block.blockId}`} className="text-muted-foreground text-sm font-medium">
-                                                    {block.type.toUpperCase()}
-                                                </Label>
-                                                <Textarea
-                                                    id={`block-${block.blockId}`}
-                                                    value={block.content}
-                                                    ref={(el) => {
-                                                        if (el) {
-                                                            el.style.height = 'auto';
-                                                            el.style.height = `${el.scrollHeight}px`;
-                                                        }
-                                                    }}
-                                                    onChange={(e) => {
-                                                        e.target.style.height = 'auto';
-                                                        e.target.style.height = `${e.target.scrollHeight}px`;
-                                                        handleContentChange(selectedSlideId!, block.blockId, e.target.value);
-                                                    }}
-                                                    className={cn(
-                                                        "min-h-[40px] resize-none overflow-hidden",
-                                                        block.type.includes('heading') ? 'font-bold text-lg' : 'text-base'
-                                                    )}
-                                                />
-                                            </div>
-                                        ))}
+                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                                            {(localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => {
+                                                const originalBlock = initialBlocks[selectedSlideId!]?.find(b => b.blockId === block.blockId);
+                                                const isChanged = originalBlock && originalBlock.content !== block.content;
+
+                                                return (
+                                                    <Card
+                                                        key={block.blockId}
+                                                        className={cn(
+                                                            "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
+                                                            isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100"
+                                                        )}
+                                                    >
+                                                        <CardContent className="p-4 flex flex-col h-full">
+                                                            <div className="flex justify-between items-start mb-2">
+                                                                <Label htmlFor={`block-${block.blockId}`} className="text-slate-600 text-sm font-semibold pt-1">
+                                                                    {getBlockLabel(block.type)}
+                                                                </Label>
+                                                                {isChanged && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        className="h-8 w-8 text-rose-400 hover:text-rose-500 hover:bg-rose-50 -mt-1 -mr-1"
+                                                                        onClick={() => handleRevertBlock(selectedSlideId!, block.blockId)}
+                                                                    >
+                                                                        <RotateCcw className="h-4 w-4" />
+                                                                    </Button>
+                                                                )}
+                                                            </div>
+                                                            <Textarea
+                                                                id={`block-${block.blockId}`}
+                                                                value={block.content}
+                                                                ref={(el) => {
+                                                                    if (el) {
+                                                                        el.style.height = 'auto';
+                                                                        el.style.height = `${el.scrollHeight}px`;
+                                                                    }
+                                                                }}
+                                                                onChange={(e) => {
+                                                                    e.target.style.height = 'auto';
+                                                                    e.target.style.height = `${e.target.scrollHeight}px`;
+                                                                    handleContentChange(selectedSlideId!, block.blockId, e.target.value);
+                                                                }}
+                                                                className={cn(
+                                                                    "min-h-[40px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10",
+                                                                    "text-base"
+                                                                )}
+                                                            />
+                                                            {isChanged && originalBlock && (
+                                                                <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
+                                                                    <p className="text-xs font-semibold text-slate-400 mb-2">Original:</p>
+                                                                    <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">{originalBlock.content}</p>
+                                                                </div>
+                                                            )}
+                                                        </CardContent>
+                                                    </Card>
+                                                );
+                                            })}
+                                        </div>
 
                                         {selectedSlideId !== null && (localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.length > 0 && (
                                             <div className="mt-8 pt-6 border-t flex justify-end gap-2">
@@ -495,7 +547,7 @@ export default function ScormEditorPage() {
                                                     onClick={handleResetSlide}
                                                     disabled={isSavingBlocks || isFetchingSlide || !initialBlocks[selectedSlideId!]}
                                                 >
-                                                    <RefreshCw className="mr-2 h-4 w-4" /> Reset
+                                                    Reset All
                                                 </Button>
                                                 <Button
                                                     onClick={handleSaveSlide}
