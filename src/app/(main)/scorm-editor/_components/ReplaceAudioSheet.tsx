@@ -14,7 +14,7 @@ import AuthAudio from "./AuthAudio";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 
-const ACCEPTED_MIME = ["audio/mpeg", "audio/wav", "audio/mp3", "audio/ogg"];
+const ACCEPTED_MIME = ["audio/mpeg", "audio/mp3"];
 
 export default function ReplaceAudioSheet({
   sessionId,
@@ -46,7 +46,7 @@ export default function ReplaceAudioSheet({
   const handleFileSelect = useCallback((file: File) => {
     setFileError(null);
     if (!ACCEPTED_MIME.includes(file.type)) {
-      setFileError("Only MP3, WAV, and OGG files are accepted.");
+      setFileError("Only MP3 files are accepted.");
       return;
     }
     setSelectedFile(file);
@@ -91,7 +91,7 @@ export default function ReplaceAudioSheet({
           </SheetTitle>
           <SheetDescription>
             Upload a replacement for <span className="font-medium text-foreground">{target?.name}</span>.
-            Accepted formats: MP3, WAV, OGG.
+            Accepted formats: MP3 only.
           </SheetDescription>
         </SheetHeader>
 
@@ -141,7 +141,7 @@ export default function ReplaceAudioSheet({
                   <p className="text-sm text-muted-foreground text-center">
                     Drag &amp; drop or <span className="text-primary font-medium">click to browse</span>
                   </p>
-                  <p className="text-xs text-muted-foreground/70">MP3, WAV, OGG only</p>
+                  <p className="text-xs text-muted-foreground/70">MP3 only</p>
                 </>
               )}
             </div>
