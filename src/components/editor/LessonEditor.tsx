@@ -131,7 +131,7 @@ export default function LessonEditor({
             let normalizedBlocks: Block[];
             if (blocks.length === 0) {
                 normalizedBlocks = [
-                    { id: `blk-${crypto.randomUUID()}`, type: "title", content: lessonTitle || "Lesson Title" } as Block,
+                    { id: `blk-${crypto.randomUUID()}`, type: "title", content: "Lesson Title" } as Block,
                     { id: `blk-${crypto.randomUUID()}`, type: "text", content: "Start typing your lesson content here." } as Block,
                 ];
             } else {
@@ -147,7 +147,7 @@ export default function LessonEditor({
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "title",
-                                    content: typeof parsed?.text === "string" ? parsed.text : (lessonTitle || "Lesson Title"),
+                                    content: typeof parsed?.text === "string" ? parsed.text : "Lesson Title",
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
@@ -518,7 +518,7 @@ export default function LessonEditor({
                     normalizedBlocks.unshift({
                         id: `blk-${crypto.randomUUID()}`,
                         type: "title",
-                        content: lessonTitle || "",
+                        content: "Lesson Title",
                     });
                 }
             }
@@ -545,7 +545,7 @@ export default function LessonEditor({
             initializedRef.initialized = false;
             initializedRef.hash = null;
         };
-    }, [lessonId, serverBlocks, blocksLoading, lessonTitle]);
+    }, [lessonId, serverBlocks, blocksLoading]);
 
     useEffect(() => {
         try {
