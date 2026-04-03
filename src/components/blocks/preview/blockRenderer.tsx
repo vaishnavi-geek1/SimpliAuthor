@@ -21,7 +21,7 @@ const getSafeAltText = (alt?: string, fallback: string = "Lesson image") => {
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
     switch (block.type) {
         case 'title':
-            return <h1 className="text-4xl font-bold text-foreground mb-4 pb-2 border-b border-sky-500/70">{block.content}</h1>;
+            return <h1 className="text-xl font-bold text-foreground mb-4 pb-1 border-b border-sky-500/50">{block.content}</h1>;
         case 'text':
             const textHtmlText = block?.content || "";
             const safeHtmlText = DOMPurify.sanitize(textHtmlText);
