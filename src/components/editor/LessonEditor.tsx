@@ -130,14 +130,9 @@ export default function LessonEditor({
 
             let normalizedBlocks: Block[];
             if (blocks.length === 0) {
-                const newId = () => `blk-${crypto.randomUUID()}`;
                 normalizedBlocks = [
-                    { id: newId(), type: "title", content: lessonTitle || "Untitled Lesson" } as Block,
-                    {
-                        id: newId(),
-                        type: "text",
-                        content: "Start typing your lesson content here.",
-                    } as Block,
+                    { id: `blk-${crypto.randomUUID()}`, type: "title", content: lessonTitle || "Lesson Title" } as Block,
+                    { id: `blk-${crypto.randomUUID()}`, type: "text", content: "Start typing your lesson content here." } as Block,
                 ];
             } else {
                 normalizedBlocks = blocks
@@ -152,7 +147,7 @@ export default function LessonEditor({
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "title",
-                                    content: typeof parsed?.text === "string" ? parsed.text : "Lesson Title",
+                                    content: typeof parsed?.text === "string" ? parsed.text : (lessonTitle || "Lesson Title"),
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
@@ -523,7 +518,7 @@ export default function LessonEditor({
                     normalizedBlocks.unshift({
                         id: `blk-${crypto.randomUUID()}`,
                         type: "title",
-                        content: "",
+                        content: lessonTitle || "",
                     });
                 }
             }
@@ -550,7 +545,7 @@ export default function LessonEditor({
             initializedRef.initialized = false;
             initializedRef.hash = null;
         };
-    }, [lessonId, serverBlocks, blocksLoading]);
+    }, [lessonId, serverBlocks, blocksLoading, lessonTitle]);
 
     useEffect(() => {
         try {
