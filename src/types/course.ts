@@ -63,6 +63,7 @@ export interface Lesson {
   moduleId: string;
   title: string;
   blocks: Block[];
+  orderIndex: number;
 }
 
 export interface Module {
@@ -70,6 +71,7 @@ export interface Module {
   courseId: string;
   title: string;
   lessons: Pick<Lesson, 'id' | 'title'>[];
+  orderIndex: number;
 }
 
 export interface Course {

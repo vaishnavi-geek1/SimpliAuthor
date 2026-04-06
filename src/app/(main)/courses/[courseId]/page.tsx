@@ -445,12 +445,16 @@ export default function CourseDetailPage() {
       const lessonsResult = lessonsQueries[idx];
       const lessons = (lessonsResult?.data || []).map((l: any) => ({
         id: l.id,
+        moduleId: m.id,
         title: l.title,
-      }));
+        orderIndex: l.orderIndex,
+        blocks: l.blocks || [],
+      })) as Lesson[];
       return {
         id: m.id,
         courseId: m.courseId,
         title: m.title,
+        orderIndex: m.orderIndex,
         lessons,
       } as PopulatedModule;
     });
@@ -672,11 +676,15 @@ export default function CourseDetailPage() {
       switch (sheetState.type) {
         case "add-module":
           if (typeof courseIdParam === "string") {
+            const nextIndex = (apiModules && apiModules.length > 0)
+              ? Math.max(...apiModules.map((m: any) => m.orderIndex || 0)) + 1
+              : 0;
+
             await createModuleMutation.mutateAsync({
               title: newItemTitle,
               description: "",
               courseId: courseIdParam,
-              orderIndex: modules.length,
+              orderIndex: nextIndex,
               status: "DRAFT",
             } as any);
             toast({
@@ -705,7 +713,10 @@ export default function CourseDetailPage() {
               const targetModule = modules.find(
                 (m) => m.id === sheetState.moduleId
               );
-              const nextIndex = targetModule ? targetModule.lessons.length : 0;
+              const nextIndex = (targetModule && targetModule.lessons.length > 0)
+                ? Math.max(...targetModule.lessons.map((l: any) => l.orderIndex || 0)) + 1
+                : 0;
+
               const created = await createLessonMutation.mutateAsync({
                 title: newItemTitle,
                 description: "",

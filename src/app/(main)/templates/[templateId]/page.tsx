@@ -212,14 +212,19 @@ export default function CourseDetailPage() {
       const lessonsResult: any = (lessonsQueries as any)[idx];
       const lessons = (lessonsResult?.data || []).map((l: any) => ({
         id: l.id,
+        moduleId: m.id,
         title: l.title,
-      }));
+        orderIndex: l.orderIndex,
+        blocks: l.blocks || [],
+      })) as Lesson[];
       return {
         id: m.id,
+        courseId: "", // Template modules don't have a courseId, but the type requires it
         templateId: m.templateId,
         title: m.title,
+        orderIndex: m.orderIndex,
         lessons,
-      } as unknown as PopulatedModule;
+      } as PopulatedModule;
     });
   }, [apiModules, lessonsQueries]);
 
@@ -354,13 +359,17 @@ export default function CourseDetailPage() {
       switch (sheetState.type) {
         case "add-module":
           if (typeof templateIdParam === "string") {
+            const nextIndex = (apiModules && apiModules.length > 0)
+              ? Math.max(...apiModules.map((m: any) => m.orderIndex || 0)) + 1
+              : 0;
+
             await createModuleMutation.mutateAsync({
               templateId: templateIdParam as string,
               payload: {
                 title: newItemTitle,
                 description: "",
                 templateId: templateIdParam as string,
-                orderIndex: modules.length,
+                orderIndex: nextIndex,
                 status: "DRAFT",
               }
             });
@@ -388,7 +397,10 @@ export default function CourseDetailPage() {
           if (sheetState.moduleId) {
             if (lessonMode === "scratch") {
               const targetModule = modules.find((m) => m.id === sheetState.moduleId);
-              const nextIndex = targetModule ? targetModule.lessons.length : 0;
+              const nextIndex = (targetModule && targetModule.lessons.length > 0)
+                ? Math.max(...targetModule.lessons.map((l: any) => l.orderIndex || 0)) + 1
+                : 0;
+
               await createLessonMutation.mutateAsync({
                 moduleId: sheetState.moduleId,
                 payload: {
