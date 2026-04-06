@@ -146,7 +146,7 @@ export function TopUpAICreditsModal({
           </div>
           <div className="space-y-2">
             <Label htmlFor="custom-amount">Or Enter Custom Amount ($)</Label>
-            <Input id="custom-amount" type="number" min="0" placeholder="e.g. 10" value={customAmount} onChange={handleCustomAmountChange} />
+            <Input id="custom-amount" type="number" min="0" maxLength={7} placeholder="e.g. 10" value={customAmount} onChange={handleCustomAmountChange} />
             {isBelowMinimum && (
               <p className="text-xs text-destructive">Minimum top-up is $10.00.</p>
             )}
