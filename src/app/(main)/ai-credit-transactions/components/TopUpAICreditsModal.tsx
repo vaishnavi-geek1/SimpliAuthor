@@ -92,10 +92,13 @@ export function TopUpAICreditsModal({
 
   const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    if (value !== '' && parseFloat(value) < 0) return;
+
+    // Allow only digits and at most one decimal point
+    if (value !== "" && !/^\d*\.?\d*$/.test(value)) return;
+
     setSelectedPreset(null);
     setCustomAmount(value);
-  }
+  };
 
   const isBelowMinimum = customAmount !== '' && (parseFloat(customAmount) || 0) < 10;
   const isCtaDisabled = isCreatingSession || (!selectedPreset && (isBelowMinimum || customAmount === ''));
@@ -146,7 +149,17 @@ export function TopUpAICreditsModal({
           </div>
           <div className="space-y-2">
             <Label htmlFor="custom-amount">Or Enter Custom Amount ($)</Label>
-            <Input id="custom-amount" type="number" min="0" maxLength={7} placeholder="e.g. 10" value={customAmount} onChange={handleCustomAmountChange} />
+            <Input
+              id="custom-amount"
+              type="text"
+              inputMode="decimal"
+              pattern="[0-9]*\.?[0-9]*"
+              min="0"
+              maxLength={7}
+              placeholder="e.g. 10"
+              value={customAmount}
+              onChange={handleCustomAmountChange}
+            />
             {isBelowMinimum && (
               <p className="text-xs text-destructive">Minimum top-up is $10.00.</p>
             )}
