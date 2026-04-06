@@ -110,7 +110,7 @@ import { setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;
 
-type PopulatedModule = Module & { lessons: Lesson[] };
+type PopulatedModule = Omit<Module, "lessons"> & { lessons: Lesson[] };
 
 type SheetType = | "add-module" | "edit-module" | "add-lesson";
 
@@ -646,11 +646,7 @@ export default function CourseDetailPage() {
                             <DropdownMenuItem
                               className="text-destructive focus:text-destructive focus:bg-destructive/10"
                               onClick={(e) =>
-                                confirmDeleteLesson({
-                                  ...lesson,
-                                  moduleId: module.id,
-                                  blocks: [],
-                                } as Lesson, e)
+                                confirmDeleteLesson(lesson, e)
                               }
                             >
                               <Trash2 className="mr-2 h-4 w-4" /> Delete
