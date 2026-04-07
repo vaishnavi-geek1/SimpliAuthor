@@ -14,10 +14,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor } from '@/hooks/use-scorm';
-import AuthImage from './_components/AuthImage';
 import AuthAudio from './_components/AuthAudio';
+import AuthImage from './_components/AuthImage';
 import ReplaceImageSheet from './_components/ReplaceImageSheet';
 import ReplaceAudioSheet from './_components/ReplaceAudioSheet';
+import ScormTabEditor from './_components/ScormTabEditor';
+import ScormAccordionEditor from './_components/ScormAccordionEditor';
+import ScormFlashcardEditor from './_components/ScormFlashcardEditor';
 
 
 
@@ -218,12 +221,22 @@ export default function ScormEditorPage() {
         setStep('upload');
     }
 
-    const handleContentChange = (slideId: number, blockId: number, newContent: string) => {
+    const handleContentChange = (slideId: number, blockId: number, newContent: any) => {
         setLocalBlocks(prev => {
             const currentBlocks = prev[slideId] || [];
             return {
                 ...prev,
                 [slideId]: currentBlocks.map(b => b.blockId === blockId ? { ...b, content: newContent } : b)
+            };
+        });
+    }
+
+    const handleBlockUpdate = (slideId: number, blockId: number, updatedBlock: any) => {
+        setLocalBlocks(prev => {
+            const currentBlocks = prev[slideId] || [];
+            return {
+                ...prev,
+                [slideId]: currentBlocks.map(b => b.blockId === blockId ? updatedBlock : b)
             };
         });
     }
@@ -483,14 +496,64 @@ export default function ScormEditorPage() {
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                                             {(localBlocks[selectedSlideId!] || slideData?.data?.blocks || [])?.map((block: any) => {
                                                 const originalBlock = initialBlocks[selectedSlideId!]?.find(b => b.blockId === block.blockId);
-                                                const isChanged = originalBlock && originalBlock.content !== block.content;
+                                                const isChanged = JSON.stringify(originalBlock?.content) !== JSON.stringify(block.content);
+
+                                                const renderBlockEditor = () => {
+                                                    const type = block.type?.toLowerCase();
+                                                    if (type === 'tabs') {
+                                                        return (
+                                                            <ScormTabEditor
+                                                                block={block}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'accordion') {
+                                                        return (
+                                                            <ScormAccordionEditor
+                                                                block={block}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'flashcards') {
+                                                        return (
+                                                            <ScormFlashcardEditor
+                                                                block={block}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    return (
+                                                        <Textarea
+                                                            id={`block-${block.blockId}`}
+                                                            value={block.content}
+                                                            ref={(el) => {
+                                                                if (el) {
+                                                                    el.style.height = 'auto';
+                                                                    el.style.height = `${el.scrollHeight}px`;
+                                                                }
+                                                            }}
+                                                            onChange={(e) => {
+                                                                e.target.style.height = 'auto';
+                                                                e.target.style.height = `${e.target.scrollHeight}px`;
+                                                                handleContentChange(selectedSlideId!, block.blockId, e.target.value);
+                                                            }}
+                                                            className={cn(
+                                                                "min-h-[40px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10",
+                                                                "text-base"
+                                                            )}
+                                                        />
+                                                    );
+                                                }
 
                                                 return (
                                                     <Card
                                                         key={block.blockId}
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
-                                                            isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100"
+                                                            isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flashcards') ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">
@@ -509,29 +572,15 @@ export default function ScormEditorPage() {
                                                                     </Button>
                                                                 )}
                                                             </div>
-                                                            <Textarea
-                                                                id={`block-${block.blockId}`}
-                                                                value={block.content}
-                                                                ref={(el) => {
-                                                                    if (el) {
-                                                                        el.style.height = 'auto';
-                                                                        el.style.height = `${el.scrollHeight}px`;
-                                                                    }
-                                                                }}
-                                                                onChange={(e) => {
-                                                                    e.target.style.height = 'auto';
-                                                                    e.target.style.height = `${e.target.scrollHeight}px`;
-                                                                    handleContentChange(selectedSlideId!, block.blockId, e.target.value);
-                                                                }}
-                                                                className={cn(
-                                                                    "min-h-[40px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10",
-                                                                    "text-base"
-                                                                )}
-                                                            />
+                                                            {renderBlockEditor()}
                                                             {isChanged && originalBlock && (
                                                                 <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
-                                                                    <p className="text-xs font-semibold text-slate-400 mb-2">Original:</p>
-                                                                    <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">{originalBlock.content}</p>
+                                                                    <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
+                                                                    <div className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed max-h-[200px] overflow-auto">
+                                                                        {typeof originalBlock.content === 'string' 
+                                                                            ? originalBlock.content 
+                                                                            : "Initial complex data structure (Array/Object)"}
+                                                                    </div>
                                                                 </div>
                                                             )}
                                                         </CardContent>
