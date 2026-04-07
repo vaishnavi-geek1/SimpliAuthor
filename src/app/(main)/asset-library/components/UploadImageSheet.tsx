@@ -184,8 +184,17 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                 )}
                 <div className="py-6 space-y-4">
                     <div
-                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video relative"
+                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                         onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                fileInputRef.current?.click();
+                            }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        aria-label="Click or press enter to select an image"
                     >
                         {previewUrl ? (
                             <div className="relative w-full h-full">
@@ -207,21 +216,21 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="image-description">Description</Label>
-                        <Textarea id="image-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the image." />
+                        <Textarea id="image-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the image." className="focus-visible:ring-primary" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="image-alt">Alt Text</Label>
-                        <Input id="image-alt" value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Descriptive text for screen readers." />
+                        <Input id="image-alt" value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Descriptive text for screen readers." className="focus-visible:ring-primary" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="image-tags">Tags</Label>
-                        <Input id="image-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. marketing, product, banner" />
+                        <Input id="image-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. marketing, product, banner" className="focus-visible:ring-primary" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
                 <SheetFooter>
-                    <Button variant="outline" onClick={handleClose} disabled={isUploading}>Cancel</Button>
-                    <Button onClick={handleSaveFile} disabled={!file || isUploading}>
+                    <Button variant="outline" onClick={handleClose} disabled={isUploading} className="focus-visible:ring-primary">Cancel</Button>
+                    <Button onClick={handleSaveFile} disabled={!file || isUploading} className="focus-visible:ring-primary">
                         {isUploading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading ...
