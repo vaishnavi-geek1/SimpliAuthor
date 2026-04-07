@@ -191,9 +191,17 @@ export default function BlockEditor({
 
   // Keep a ref to the latest block to avoid async state clobbering (e.g. during uploads)
   const latestBlockRef = useRef<Block>(block);
+  const aiPreviewRef = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
     latestBlockRef.current = block;
   }, [block]);
+
+  useEffect(() => {
+    if (aiPreviewText !== null && aiPreviewRef.current) {
+      aiPreviewRef.current.focus();
+    }
+  }, [aiPreviewText]);
 
   // Load AI state for current block
   useEffect(() => {
@@ -1557,7 +1565,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1975,7 +1989,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2316,7 +2336,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2584,7 +2610,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2793,7 +2825,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -3046,7 +3084,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -3274,7 +3318,13 @@ export default function BlockEditor({
               {aiPreviewText !== null && (
                 <div className="space-y-4 pt-4">
                   <Separator />
-                  <h4 className="text-sm font-semibold">AI Preview</h4>
+                  <h4
+                    ref={aiPreviewRef}
+                    tabIndex={-1}
+                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
+                  >
+                    AI Preview
+                  </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
                     <TinyMCEEditor
                       tinymceScriptSrc="/tinymce/tinymce.min.js"

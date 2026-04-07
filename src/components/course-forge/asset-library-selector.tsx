@@ -83,6 +83,13 @@ const AssetSection = ({
   selectedAssetId: string | null;
   view: ViewType;
 }) => {
+  const handleKeyDown = (e: React.KeyboardEvent, asset: FileAsset) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onAssetClick(asset);
+    }
+  };
+
   if (assets.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
@@ -100,10 +107,14 @@ const AssetSection = ({
           <Card
             key={asset.id}
             className={cn(
-              "group cursor-pointer transition-all overflow-hidden",
+              "group cursor-pointer transition-all overflow-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none",
               selectedAssetId === asset.id && "ring-2 ring-primary"
             )}
             onClick={() => onAssetClick(asset)}
+            tabIndex={0}
+            role="button"
+            onKeyDown={(e) => handleKeyDown(e, asset)}
+            aria-label={`Select asset: ${asset.name}`}
           >
             <div className="relative aspect-square">
               {/* <Image
@@ -173,10 +184,14 @@ const AssetSection = ({
           <TableRow
             key={asset.id}
             className={cn(
-              "cursor-pointer",
+              "cursor-pointer focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
               selectedAssetId === asset.id && "bg-muted"
             )}
             onClick={() => onAssetClick(asset)}
+            tabIndex={0}
+            role="button"
+            onKeyDown={(e) => handleKeyDown(e, asset)}
+            aria-label={`Select asset: ${asset.name}`}
           >
             <TableCell>
               {asset.type?.startsWith?.("image/") ? (

@@ -151,9 +151,9 @@ export default function SortableBlockItem({
           {...listeners}
           aria-label="Drag to reorder block"
           role="button"
-          tabIndex={-1}
+          tabIndex={0}
           className={cn(
-            "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground",
+            "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:rounded-sm",
             block.type === "title" ? "invisible w-0" : "cursor-grab w-7"
           )}
         >
@@ -210,7 +210,7 @@ export default function SortableBlockItem({
             aria-label="Edit block"
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground"
+            className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
             onClick={(e) => {
               e.stopPropagation();
               setLastTrigger(e.currentTarget as HTMLElement);
@@ -224,7 +224,7 @@ export default function SortableBlockItem({
               aria-label="Delete block"
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="h-6 w-6 text-destructive hover:bg-destructive/10 hover:text-destructive focus-visible:ring-primary"
               onClick={(e) => {
                 e.stopPropagation();
                 setLastTrigger(e.currentTarget as HTMLElement);
@@ -247,7 +247,7 @@ export default function SortableBlockItem({
         <AddBlockMenu
           onAddBlock={(type) => onAddBlock(type, index + 1)}
           trigger={
-            <Button variant="ghost" size="sm" className="h-7 text-xs">
+            <Button variant="ghost" size="sm" className="h-7 text-xs focus-visible:ring-primary">
               <PlusCircle className="mr-2 h-4 w-4" />
               Insert block here
             </Button>

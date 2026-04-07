@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import DragAndDropPairsEditor from "./dragAndDropQuiz";
+import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
 
 interface QuizSettingEditorProps {
     block: Block;
@@ -26,6 +27,7 @@ const QuizSettingEditor = ({
     showErrors = false,
 }: QuizSettingEditorProps) => {
     const [quizStatus, setQuizStatus] = useState("");
+    const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
     const quizContent: QuizQuestion[] = Array.isArray(block.content)
         ? block.content.map((q: any) => ({
             id: q.id || `q${Date.now() + Math.random()}`,
@@ -231,9 +233,15 @@ const QuizSettingEditor = ({
     };
 
     const handleRemoveQuestion = (qIndex: number) => {
-        const updatedContent = quizContent.filter((_, index) => index !== qIndex);
+        setDeleteIndex(qIndex);
+    };
+
+    const confirmDelete = () => {
+        if (deleteIndex === null) return;
+        const updatedContent = quizContent.filter((_, index) => index !== deleteIndex);
         onBlockUpdate({ ...block, content: updatedContent });
-        setQuizStatus(`Question ${qIndex + 1} removed.`);
+        setQuizStatus(`Question ${deleteIndex + 1} removed.`);
+        setDeleteIndex(null);
     };
 
     return (
@@ -494,6 +502,13 @@ const QuizSettingEditor = ({
                     Add Question
                 </Button>
             </div>
+
+            <DeleteConfirmationModal
+                open={deleteIndex !== null}
+                onOpenChange={() => setDeleteIndex(null)}
+                onConfirm={confirmDelete}
+                itemType="question"
+            />
         </div>
     );
 };
