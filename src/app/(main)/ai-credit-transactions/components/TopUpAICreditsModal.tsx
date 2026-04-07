@@ -155,7 +155,7 @@ export function TopUpAICreditsModal({
               inputMode="decimal"
               pattern="[0-9]*\.?[0-9]*"
               min="0"
-              maxLength={7}
+              maxLength={6}
               placeholder="e.g. 10"
               value={customAmount}
               onChange={handleCustomAmountChange}
