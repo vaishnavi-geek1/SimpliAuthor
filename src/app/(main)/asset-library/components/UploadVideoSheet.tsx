@@ -171,8 +171,17 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                 )}
                 <div className="py-6 space-y-4">
                     <div
-                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video"
+                        className="group flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] aspect-video focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                         onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                fileInputRef.current?.click();
+                            }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        aria-label="Click or press enter to select an MP4 video"
                     >
                         {previewUrl ? (
                             <video src={previewUrl} controls className="w-full h-full rounded-md" />
@@ -193,17 +202,17 @@ export const UploadVideoSheet = ({ open, onOpenChange, onSave }: UploadVideoShee
                     <p className="text-xs text-muted-foreground">Only .mp4 files are allowed.</p>
                     <div className="space-y-2">
                         <Label htmlFor="video-upload-description">Description</Label>
-                        <Textarea id="video-upload-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the video." />
+                        <Textarea id="video-upload-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief description of the video." className="focus-visible:ring-primary" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="video-upload-tags">Tags</Label>
-                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. tutorial, demo, marketing" />
+                        <Input id="video-upload-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. tutorial, demo, marketing" className="focus-visible:ring-primary" />
                         <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
                     </div>
                 </div>
                 <SheetFooter>
-                    <Button variant="outline" onClick={handleClose} disabled={isUploading}>Cancel</Button>
-                    <Button onClick={handleSaveFile} disabled={!file || isUploading}>
+                    <Button variant="outline" onClick={handleClose} disabled={isUploading} className="focus-visible:ring-primary">Cancel</Button>
+                    <Button onClick={handleSaveFile} disabled={!file || isUploading} className="focus-visible:ring-primary">
                         {isUploading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Uploading ...
