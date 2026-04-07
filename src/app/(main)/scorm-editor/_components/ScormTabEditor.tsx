@@ -18,10 +18,11 @@ import { cn } from "@/lib/utils";
 
 interface ScormTabEditorProps {
     block: any;
+    originalBlock: any;
     onUpdate: (newContent: any) => void;
 }
 
-export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps) {
+export default function ScormTabEditor({ block, originalBlock, onUpdate }: ScormTabEditorProps) {
     const { toast } = useToast();
     const [activeTabIndex, setActiveTabIndex] = useState(0);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -29,6 +30,7 @@ export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps)
     const [tempTitle, setTempTitle] = useState("");
 
     const tabs = Array.isArray(block.content) ? block.content : [];
+    const originalTabs = Array.isArray(originalBlock?.content) ? originalBlock.content : [];
 
     const handleUpdateTab = (index: number, field: string, value: string) => {
         const updatedTabs = [...tabs];
@@ -52,6 +54,10 @@ export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps)
             setEditingTabIndex(null);
         }
     };
+
+    const currentTab = tabs[activeTabIndex];
+    const originalTab = originalTabs[activeTabIndex];
+    const isContentChanged = originalTab && currentTab && currentTab.description !== originalTab.description;
 
     return (
         <div className="space-y-6">
@@ -89,13 +95,13 @@ export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps)
             </div>
 
             {/* Content Area */}
-            {tabs[activeTabIndex] && (
+            {currentTab && (
                 <div className="pt-4">
                     <div className="grid grid-cols-1 gap-6">
                         <div className="space-y-2">
                             <Label className="text-sm font-medium">Content (HTML Support)</Label>
                             <Textarea
-                                value={tabs[activeTabIndex].description || ""}
+                                value={currentTab.description || ""}
                                 onChange={(e) => {
                                     e.target.style.height = "auto";
                                     e.target.style.height = `${e.target.scrollHeight}px`;
@@ -110,6 +116,15 @@ export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps)
                                 className="min-h-[150px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10 text-base font-mono"
                                 placeholder="Enter content here, tags will be visible."
                             />
+
+                            {isContentChanged && (
+                                <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
+                                    <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
+                                    <div className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed max-h-[200px] overflow-auto">
+                                        {originalTab.description}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -135,6 +150,13 @@ export default function ScormTabEditor({ block, onUpdate }: ScormTabEditorProps)
                                 {tempTitle.length}/100
                             </p>
                         </div>
+
+                        {editingTabIndex !== null && originalTabs[editingTabIndex] && tempTitle !== originalTabs[editingTabIndex].title && (
+                            <div className="p-3 bg-slate-50 rounded-md border border-slate-100">
+                                <p className="text-[10px] font-bold uppercase text-slate-400 mb-1">Original Title</p>
+                                <p className="text-sm text-slate-600">{originalTabs[editingTabIndex].title || `Tab ${editingTabIndex + 1}`}</p>
+                            </div>
+                        )}
                     </div>
                     <SheetFooter>
                         <Button variant="outline" onClick={() => setIsSheetOpen(false)}>

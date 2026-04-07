@@ -504,6 +504,7 @@ export default function ScormEditorPage() {
                                                         return (
                                                             <ScormTabEditor
                                                                 block={block}
+                                                                originalBlock={originalBlock}
                                                                 onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
                                                             />
                                                         );
@@ -512,6 +513,7 @@ export default function ScormEditorPage() {
                                                         return (
                                                             <ScormAccordionEditor
                                                                 block={block}
+                                                                originalBlock={originalBlock}
                                                                 onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
                                                             />
                                                         );
@@ -520,6 +522,7 @@ export default function ScormEditorPage() {
                                                         return (
                                                             <ScormFlashcardEditor
                                                                 block={block}
+                                                                originalBlock={originalBlock}
                                                                 onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
                                                             />
                                                         );
@@ -573,14 +576,12 @@ export default function ScormEditorPage() {
                                                                 )}
                                                             </div>
                                                             {renderBlockEditor()}
-                                                            {isChanged && originalBlock && (
+                                                            {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards'].includes(block.type?.toLowerCase()) && (
                                                                 <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
                                                                     <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
-                                                                    <div className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed max-h-[200px] overflow-auto">
-                                                                        {typeof originalBlock.content === 'string' 
-                                                                            ? originalBlock.content 
-                                                                            : "Initial complex data structure (Array/Object)"}
-                                                                    </div>
+                                                                    <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">
+                                                                        {originalBlock.content}
+                                                                    </p>
                                                                 </div>
                                                             )}
                                                         </CardContent>
