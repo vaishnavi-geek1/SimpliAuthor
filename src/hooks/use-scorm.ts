@@ -15,6 +15,7 @@ import {
   saveScormEditorSlideBlocks,
   exportScormEditorSession,
   downloadScormEditorSession,
+  previewScormEditorSession,
   type ScormVersion,
   exportCourse,
   type ExportOptions
@@ -173,3 +174,11 @@ export function useDownloadScormEditor() {
   });
 }
 
+export function usePreviewScormEditor() {
+  return useMutation({
+    mutationKey: ["scorm", "editor", "preview"],
+    mutationFn: async (sessionId: string) => {
+      return await previewScormEditorSession(sessionId);
+    },
+  });
+}

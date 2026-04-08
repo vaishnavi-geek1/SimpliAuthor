@@ -484,3 +484,32 @@ export async function downloadScormEditorSession(sessionId: string): Promise<Blo
 
   return await res.blob();
 }
+export interface ScormEditorPreviewResponse {
+  success: boolean;
+  status: number;
+  data: {
+    previewUrl: string;
+  };
+  count: number;
+  errorCode: string;
+  timestamp: string;
+  error: string;
+  message: string;
+}
+
+export async function previewScormEditorSession(sessionId: string): Promise<ScormEditorPreviewResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error('Not authenticated');
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/preview`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Preview failed (${res.status})`);
+  }
+
+  return await res.json();
+}

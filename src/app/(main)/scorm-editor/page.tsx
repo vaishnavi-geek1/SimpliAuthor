@@ -5,15 +5,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw, RotateCcw } from 'lucide-react';
+import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw, RotateCcw, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn, formatBytes } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor } from '@/hooks/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/hooks/use-scorm';
 import AuthAudio from './_components/AuthAudio';
 import AuthImage from './_components/AuthImage';
 import ReplaceImageSheet from './_components/ReplaceImageSheet';
@@ -44,6 +50,8 @@ export default function ScormEditorPage() {
 
     // Selection state - mapped by slideId (number)
     const [selectedSlideId, setSelectedSlideId] = useState<number | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     const uploadEditor = useUploadScormEditor();
 
@@ -263,6 +271,7 @@ export default function ScormEditorPage() {
     const { mutateAsync: saveBlocks, isPending: isSavingBlocks } = useSaveScormEditorSlideBlocks();
     const { mutateAsync: exportSession, isPending: isExporting } = useExportScormEditor();
     const { mutateAsync: downloadSession, isPending: isDownloading } = useDownloadScormEditor();
+    const { mutateAsync: previewSession, isPending: isPreviewing } = usePreviewScormEditor();
 
 
     const handleSaveSlide = async () => {
@@ -317,6 +326,22 @@ export default function ScormEditorPage() {
             });
         }
     };
+
+    const handlePreview = async () => {
+        if (!sessionId) return;
+        try {
+            const response = await previewSession(sessionId);
+            setPreviewUrl(response.data.previewUrl);
+            setIsPreviewOpen(true);
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: "Preview Failed",
+                description: error.message || "An error occurred while generating preview."
+            });
+        }
+    };
+
 
 
 
@@ -427,6 +452,14 @@ export default function ScormEditorPage() {
                                 <Download className="mr-2 h-4 w-4" />
                             )}
                             Export Course
+                        </Button>
+                        <Button variant="outline" onClick={handlePreview} disabled={isPreviewing || !sessionId}>
+                            {isPreviewing ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Eye className="mr-2 h-4 w-4" />
+                            )}
+                            Preview
                         </Button>
                     </div>
                 </div>
@@ -764,6 +797,28 @@ export default function ScormEditorPage() {
                     queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "audios", sessionId] });
                 }}
             />
+
+            <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+                <DialogContent className="max-w-6xl w-[95vw] h-[90vh] p-0 flex flex-col">
+                    <DialogHeader className="p-4 border-b flex-row justify-between items-center space-y-0">
+                        <DialogTitle>Preview: {courseName}</DialogTitle>
+                    </DialogHeader>
+                    <div className="flex-1 bg-white relative">
+                        {previewUrl ? (
+                            <iframe
+                                src={previewUrl}
+                                className="w-full h-full border-none"
+                                title="SCORM Preview"
+                            />
+                        ) : (
+                            <div className="flex items-center justify-center h-full">
+                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                            </div>
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
+
         </div>
     );
 }
