@@ -19,7 +19,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorMedia, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/hooks/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/hooks/use-scorm';
 import AuthAudio from './_components/AuthAudio';
 import AuthImage from './_components/AuthImage';
 import ReplaceImageSheet from './_components/ReplaceImageSheet';
@@ -57,9 +57,6 @@ export default function ScormEditorPage() {
 
     // Fetch slide content when a slide is selected
     const { data: slideData, isFetching: isFetchingSlide } = useScormEditorSlide(sessionId, selectedSlideId);
-
-    // Fetch media content when we have a session (audio/video)
-    const { data: mediaData } = useScormEditorMedia(sessionId);
 
     // Fetch images via dedicated images endpoint
     const { data: imagesData, isFetching: isFetchingImages } = useScormEditorImages(sessionId);

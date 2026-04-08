@@ -269,44 +269,6 @@ export async function exportCourse(courseId: string, options: ExportOptions): Pr
   return await res.blob();
 }
 
-export interface ScormEditorMediaResponse {
-  success: boolean;
-  status: number;
-  data: {
-    images: string[];
-    videos: string[];
-    audio: string[];
-  };
-  count: number;
-  errorCode: string;
-  timestamp: string;
-  error: string;
-  details: {
-    field: string;
-    message: string;
-  }[];
-  message: string;
-}
-
-export async function getScormEditorMedia(sessionId: string): Promise<ScormEditorMediaResponse> {
-  const token = getAuthTokenCookie();
-  if (!token) {
-    throw new Error('Not authenticated');
-  }
-
-  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media`, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch media (${res.status})`);
-  }
-
-  return await res.json();
-}
 
 export interface ScormEditorImagesResponse {
   success: boolean;
