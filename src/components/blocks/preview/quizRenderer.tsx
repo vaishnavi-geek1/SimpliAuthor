@@ -118,7 +118,12 @@ export default function QuizRenderer({ questions }: { questions: QuizQuestion[] 
     };
 
     return (
-        <div className="my-8 rounded-lg bg-muted/40 border-l-4 border-amber-500 p-6">
+        <div
+            tabIndex={0}
+            role="region"
+            aria-label="Quiz"
+            className="my-8 rounded-lg bg-muted/40 border-l-4 border-amber-500 p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 transition-all"
+        >
             <div className="mb-4">
                 <h3 className="text-lg font-semibold">Quiz Time!</h3>
                 <p className="text-sm text-muted-foreground">Test your knowledge with the questions below.</p>

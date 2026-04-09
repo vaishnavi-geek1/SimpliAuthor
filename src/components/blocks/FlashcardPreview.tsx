@@ -34,8 +34,17 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
                 return (
                     <div
                         key={card.id || index}
-                        className="perspective-1000 cursor-pointer h-64 w-64"
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`Flashcard ${index + 1}: ${isFlipped ? 'Back' : 'Front'}`}
+                        className="perspective-1000 cursor-pointer h-64 w-64 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-lg transition-all"
                         onClick={() => toggleCard(index)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                toggleCard(index);
+                            }
+                        }}
                     >
                         <div
                             className={cn(

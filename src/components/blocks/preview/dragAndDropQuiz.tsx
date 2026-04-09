@@ -23,7 +23,7 @@ function DraggableItem({ id, label, isDragDisabled, status }: { id: string; labe
             {...listeners}
             {...attributes}
             className={cn(
-                "flex items-center w-full max-w-[300px] min-h-[20px]  gap-3 p-4 items-stretch bg-white rounded-md border shadow-sm cursor-grab hover:border-primary transition-colors",
+                "flex items-center w-full max-w-[300px] min-h-[20px]  gap-3 p-4 items-stretch bg-white rounded-md border shadow-sm cursor-grab hover:border-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
                 "dark:bg-zinc-800 dark:border-zinc-700",
                 isDragDisabled && "cursor-default opacity-80",
                 isDragging && "border-secondary bg-secondary/5 cursor-grabbing"

@@ -114,7 +114,7 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                                                             // Optional: Scroll to active tab
                                                         }}
                                                         className={cn(
-                                                            "whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors -mb-[5px] flex-shrink-0",
+                                                            "whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors -mb-[5px] flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-inset",
                                                             activeTab === index
                                                                 ? "border-secondary text-secondary-foreground bg-secondary/50"
                                                                 : "border-transparent text-muted-foreground hover:text-white hover:bg-secondary/50"

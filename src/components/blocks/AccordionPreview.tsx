@@ -65,7 +65,7 @@ export default function AccordionPreview({
                         <button
                             onClick={() => toggleItem(index)}
                             className={cn(
-                                "w-full px-4 py-3 flex items-center gap-3 transition-colors text-white bg-secondary hover:bg-secondary/80",
+                                "w-full px-4 py-3 flex items-center gap-3 transition-colors text-white bg-secondary hover:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                                 item?.iconPosition !== "Left" && "justify-between"
                             )}
                         >

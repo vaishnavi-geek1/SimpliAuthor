@@ -130,7 +130,12 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             const summaryHtml = block.content.summary || "";
             const safeSummary = DOMPurify.sanitize(summaryHtml);
             return (
-                <div className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Lesson Summary"
+                    className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 transition-all"
+                >
                     <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
                     <div
                         className="prose prose-sm max-w-none italic text-muted-foreground break-words overflow-hidden"

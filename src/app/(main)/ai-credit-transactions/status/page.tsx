@@ -18,7 +18,7 @@ function PaymentStatusContent() {
   useEffect(() => {
     if (!sessionId) {
       setStatus("failed");
-      setMessage("Missing session_id in URL.");
+      setMessage("");
       return;
     }
 
