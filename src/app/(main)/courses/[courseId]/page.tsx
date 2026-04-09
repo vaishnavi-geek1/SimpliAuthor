@@ -135,7 +135,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import ImageLibrary from "../_components/ImageLibrary";
-import { setLastTrigger } from "@/lib/focus-tracker";
+import { getLastTrigger, setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 120;
 const MAX_DESC_LENGTH = 1000;
@@ -438,6 +438,7 @@ export default function CourseDetailPage() {
   const [pendingAction, setPendingAction] = useState<'GENERATE_IMAGE' | 'SAVE_COURSE' | null>(null);
   const [titleError, setTitleError] = useState("");
   const [descriptionError, setDescriptionError] = useState("");
+  const lastSheetTriggerRef = useRef<HTMLElement | null>(null);
 
   const modules = useMemo<PopulatedModule[]>(() => {
     if (!apiModules || apiModules.length === 0) return [];
@@ -604,7 +605,11 @@ export default function CourseDetailPage() {
       event?: React.MouseEvent | React.KeyboardEvent;
     }
   ) => {
-    if (context?.event) setLastTrigger(context.event.currentTarget as HTMLElement);
+    if (context?.event) {
+      const trigger = context.event.currentTarget as HTMLElement;
+      lastSheetTriggerRef.current = trigger;
+      setLastTrigger(trigger);
+    }
     setNewItemTitle(context?.title || "");
     setNewItemDescription(context?.description || "");
     setNewItemProfileImage(context?.profileImage || undefined);
@@ -1287,7 +1292,18 @@ export default function CourseDetailPage() {
         open={sheetState.open}
         onOpenChange={(open) => !open && closeSheet()}
       >
-        <SheetContent className="sm:max-w-lg overflow-y-auto">
+        <SheetContent
+          className="sm:max-w-lg overflow-y-auto"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            const focusTarget = lastSheetTriggerRef.current || getLastTrigger();
+            if (focusTarget && document.body.contains(focusTarget)) {
+              requestAnimationFrame(() => {
+                focusTarget.focus();
+              });
+            }
+          }}
+        >
           <SheetHeader>
             <SheetTitle>{sheetInfo.title}</SheetTitle>
             <SheetDescription>{sheetInfo.description}</SheetDescription>
