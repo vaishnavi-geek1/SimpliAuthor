@@ -580,20 +580,6 @@ export default function ScormEditorPage() {
                                                                         No image URL found
                                                                     </div>
                                                                 )}
-                                                                <div className="space-y-2">
-                                                                    <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                                                                        Alt Text (Accessibility)
-                                                                    </Label>
-                                                                    <Input
-                                                                        value={block.content?.alt || ""}
-                                                                        onChange={(e) => {
-                                                                            const newContent = { ...block.content, alt: e.target.value };
-                                                                            handleContentChange(selectedSlideId!, block.blockId, newContent);
-                                                                        }}
-                                                                        placeholder="Describe this image for screen readers..."
-                                                                        className="bg-white"
-                                                                    />
-                                                                </div>
                                                             </div>
                                                         );
                                                     }
@@ -620,43 +606,43 @@ export default function ScormEditorPage() {
                                                     );
                                                 }
 
-                                            return (
-                                            <Card
-                                                key={block.blockId}
-                                                className={cn(
-                                                    "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
-                                                    isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                    (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flashcards') ? "xl:col-span-2" : ""
-                                                )}
-                                            >
-                                                <CardContent className="p-4 flex flex-col h-full">
-                                                    <div className="flex justify-between items-start mb-2">
-                                                        <Label htmlFor={`block-${block.blockId}`} className="text-slate-600 text-sm font-semibold pt-1">
-                                                            {getBlockLabel(block.type)}
-                                                        </Label>
-                                                        {isChanged && (
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="h-8 w-8 text-rose-400 hover:text-rose-500 hover:bg-rose-50 -mt-1 -mr-1"
-                                                                onClick={() => handleRevertBlock(selectedSlideId!, block.blockId)}
-                                                            >
-                                                                <RotateCcw className="h-4 w-4" />
-                                                            </Button>
+                                                return (
+                                                    <Card
+                                                        key={block.blockId}
+                                                        className={cn(
+                                                            "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
+                                                            isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flashcards') ? "xl:col-span-2" : ""
                                                         )}
-                                                    </div>
-                                                    {renderBlockEditor()}
-                                                    {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards'].includes(block.type?.toLowerCase()) && (
-                                                        <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
-                                                            <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
-                                                            <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">
-                                                                {originalBlock.content}
-                                                            </p>
-                                                        </div>
-                                                    )}
-                                                </CardContent>
-                                            </Card>
-                                            );
+                                                    >
+                                                        <CardContent className="p-4 flex flex-col h-full">
+                                                            <div className="flex justify-between items-start mb-2">
+                                                                <Label htmlFor={`block-${block.blockId}`} className="text-slate-600 text-sm font-semibold pt-1">
+                                                                    {getBlockLabel(block.type)}
+                                                                </Label>
+                                                                {isChanged && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        className="h-8 w-8 text-rose-400 hover:text-rose-500 hover:bg-rose-50 -mt-1 -mr-1"
+                                                                        onClick={() => handleRevertBlock(selectedSlideId!, block.blockId)}
+                                                                    >
+                                                                        <RotateCcw className="h-4 w-4" />
+                                                                    </Button>
+                                                                )}
+                                                            </div>
+                                                            {renderBlockEditor()}
+                                                            {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards'].includes(block.type?.toLowerCase()) && (
+                                                                <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
+                                                                    <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
+                                                                    <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">
+                                                                        {originalBlock.content}
+                                                                    </p>
+                                                                </div>
+                                                            )}
+                                                        </CardContent>
+                                                    </Card>
+                                                );
                                             })}
                                         </div>
 
