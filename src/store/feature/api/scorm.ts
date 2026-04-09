@@ -464,7 +464,7 @@ export async function previewScormEditorSession(sessionId: string): Promise<Scor
   if (!token) throw new Error('Not authenticated');
 
   const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/preview`, {
-    method: 'POST',
+    method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
   });
 
