@@ -591,7 +591,7 @@ export default function CreateCourses({
                     {generatedImages.map((url, idx) => (
                       <div
                         key={idx}
-                        className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all ${selectedAiImage === url
+                        className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-offset-2 ${selectedAiImage === url
                           ? "border-primary ring-2 ring-primary ring-offset-2"
                           : "border-transparent hover:border-muted-foreground/50"
                           }`}
@@ -599,6 +599,16 @@ export default function CreateCourses({
                           setSelectedAiImage(url);
                           setNewCourseProfileImage(url);
                         }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedAiImage(url);
+                            setNewCourseProfileImage(url);
+                          }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`Select AI generated image ${idx + 1}`}
                       >
                         <Image
                           src={url}

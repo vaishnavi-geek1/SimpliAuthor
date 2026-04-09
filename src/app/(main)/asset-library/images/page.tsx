@@ -429,7 +429,20 @@ export default function ImagesPage() {
                                                         </TableCell>
                                                     </TableRow>
                                                 ) : uploadedImages.map(asset => (
-                                                    <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
+                                                    <TableRow
+                                                        key={asset.id}
+                                                        className="cursor-pointer hover:bg-muted/50"
+                                                        onClick={() => handleAssetClick(asset)}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                                e.preventDefault();
+                                                                handleAssetClick(asset);
+                                                            }
+                                                        }}
+                                                        tabIndex={0}
+                                                        role="button"
+                                                        aria-label={`View details for ${asset.name}`}
+                                                    >
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
                                                                 {isSvgAsset(asset) ? (
@@ -466,7 +479,20 @@ export default function ImagesPage() {
                                             <p>No uploaded images found matching your search.</p>
                                         </div>
                                     ) : uploadedImages.map(asset => (
-                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                        <div
+                                            key={asset.id}
+                                            className="group cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-lg"
+                                            onClick={() => handleAssetClick(asset)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    handleAssetClick(asset);
+                                                }
+                                            }}
+                                            tabIndex={0}
+                                            role="button"
+                                            aria-label={`View details for ${asset.name}`}
+                                        >
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 {isSvgAsset(asset) ? (
                                                     <img src={asset.url} alt={getImageAlt(asset)} className="absolute inset-0 w-full h-full object-contain" />
@@ -728,7 +754,20 @@ export default function ImagesPage() {
                                                         </TableCell>
                                                     </TableRow>
                                                 ) : aiImages.map(asset => (
-                                                    <TableRow key={asset.id} className="cursor-pointer hover:bg-muted/50" onClick={() => handleAssetClick(asset)}>
+                                                    <TableRow
+                                                        key={asset.id}
+                                                        className="cursor-pointer hover:bg-muted/50"
+                                                        onClick={() => handleAssetClick(asset)}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                                e.preventDefault();
+                                                                handleAssetClick(asset);
+                                                            }
+                                                        }}
+                                                        tabIndex={0}
+                                                        role="button"
+                                                        aria-label={`View details for ${asset.name}`}
+                                                    >
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
                                                                 <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" />
@@ -764,7 +803,20 @@ export default function ImagesPage() {
                                             <p>No AI generated images found matching your search.</p>
                                         </div>
                                     ) : aiImages.map(asset => (
-                                        <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
+                                        <div
+                                            key={asset.id}
+                                            className="group cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none rounded-lg"
+                                            onClick={() => handleAssetClick(asset)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    handleAssetClick(asset);
+                                                }
+                                            }}
+                                            tabIndex={0}
+                                            role="button"
+                                            aria-label={`View details for ${asset.name}`}
+                                        >
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" />
                                                 <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">

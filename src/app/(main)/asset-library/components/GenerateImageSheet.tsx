@@ -304,10 +304,19 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                     <div
                                         key={index}
                                         className={cn(
-                                            "relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all",
+                                            "relative aspect-square rounded-md overflow-hidden cursor-pointer border-2 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-offset-2",
                                             selectedImage === imgUrl ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent hover:border-muted-foreground/50"
                                         )}
                                         onClick={() => setSelectedImage(imgUrl)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                setSelectedImage(imgUrl);
+                                            }
+                                        }}
+                                        tabIndex={0}
+                                        role="button"
+                                        aria-label={`Select AI generated image ${index + 1}`}
                                     >
                                         <Image
                                             src={imgUrl}

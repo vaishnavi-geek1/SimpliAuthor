@@ -150,6 +150,7 @@ export default function BlockEditor({
   const [pendingGenerateSummaryAction, setPendingGenerateSummaryAction] = useState<boolean>(false);
 
   const [aiStatusMessage, setAiStatusMessage] = useState("");
+  const [focusedEditorId, setFocusedEditorId] = useState<string | null>(null);
 
   const updateAiState = (
     field: string | number | undefined,
@@ -1252,13 +1253,22 @@ export default function BlockEditor({
                 {state.generatedImages.map((url, idx) => (
                   <div
                     key={idx}
-                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 ${state.selectedImage === url
+                    className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-offset-2 ${state.selectedImage === url
                       ? "border-primary ring-2 ring-primary ring-offset-2"
                       : "border-transparent hover:border-muted-foreground/50"
                       }`}
                     onClick={() =>
                       updateAiState(opts.field, { selectedImage: url })
                     }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        updateAiState(opts.field, { selectedImage: url });
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`Select AI generated image ${idx + 1}`}
                   >
                     <img
                       src={url}
@@ -1408,7 +1418,7 @@ export default function BlockEditor({
           <div className="space-y-4">
             <div>
               <Label htmlFor="text-content" className="required">Text Content</Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "text-content" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="text-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -1416,6 +1426,8 @@ export default function BlockEditor({
                   onEditorChange={(newValue) =>
                     onBlockUpdate({ ...block, content: newValue })
                   }
+                  onFocus={() => setFocusedEditorId("text-content")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 300,
@@ -2148,7 +2160,7 @@ export default function BlockEditor({
               <Label htmlFor="col1-text" className="text-label required">
                 Column 1 Text
               </Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col1-text" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="col1-text"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2159,6 +2171,8 @@ export default function BlockEditor({
                       content: { ...block.content, column1: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("col1-text")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 250,
@@ -2179,7 +2193,7 @@ export default function BlockEditor({
               <Label htmlFor="col2-text" className="text-label required">
                 Column 2 Text
               </Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col2-text" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="col2-text"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2190,6 +2204,8 @@ export default function BlockEditor({
                       content: { ...block.content, column2: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("col2-text")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 250,
@@ -2390,7 +2406,7 @@ export default function BlockEditor({
               <Label htmlFor="col1-text-3" className="text-label required">
                 Column 1 Text
               </Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col1-text-3" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="col1-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2401,6 +2417,8 @@ export default function BlockEditor({
                       content: { ...block.content, column1: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("col1-text-3")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 200,
@@ -2421,7 +2439,7 @@ export default function BlockEditor({
               <Label htmlFor="col2-text-3" className="text-label required">
                 Column 2 Text
               </Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col2-text-3" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="col2-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2432,6 +2450,8 @@ export default function BlockEditor({
                       content: { ...block.content, column2: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("col2-text-3")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 200,
@@ -2452,7 +2472,7 @@ export default function BlockEditor({
               <Label htmlFor="col3-text-3" className="text-label required">
                 Column 3 Text
               </Label>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col3-text-3" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="col3-text-3"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2463,6 +2483,8 @@ export default function BlockEditor({
                       content: { ...block.content, column3: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("col3-text-3")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 200,
@@ -2668,7 +2690,7 @@ export default function BlockEditor({
                 &nbsp;
                 <span className="text-xs text-muted-foreground">(Max 500)</span>
               </div>
-              <div className="prose max-w-none">
+              <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "summary-content" && "ring-2 ring-primary ring-offset-2")}>
                 <TinyMCEEditor
                   id="summary-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -2679,6 +2701,8 @@ export default function BlockEditor({
                       content: { summary: newValue },
                     })
                   }
+                  onFocus={() => setFocusedEditorId("summary-content")}
+                  onBlur={() => setFocusedEditorId(null)}
                   init={{
                     license_key: "gpl",
                     height: 300,
