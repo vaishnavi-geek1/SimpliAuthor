@@ -61,7 +61,7 @@ import { Badge } from "@/components/ui/badge";
 import { Template } from "@/types/course";
 import { useTemplatesInfinite, useUpdateTemplate, useDeleteTemplate } from "@/hooks/use-templates";
 import { useRouter } from 'next/navigation';
-import { setLastTrigger } from "@/lib/focus-tracker";
+import { getLastTrigger, setLastTrigger } from "@/lib/focus-tracker";
 
 // --- SUB-COMPONENTS MOVED OUTSIDE TO PREVENT REMOUNTS ---
 
@@ -71,7 +71,7 @@ const TemplateActions = ({
   confirmDeleteTemplate 
 }: { 
   template: Template; 
-  openEditSheet: (t: Template) => void; 
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
   confirmDeleteTemplate: (t: Template, e?: React.MouseEvent | React.KeyboardEvent) => void;
 }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -85,6 +85,7 @@ const TemplateActions = ({
           size="icon"
           className="h-8 w-8"
           onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
           aria-label="Template actions"
         >
           <MoreHorizontal className="h-4 w-4" />
@@ -93,11 +94,11 @@ const TemplateActions = ({
       <DropdownMenuContent align="end">
         <DropdownMenuItem
           className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
-          onClick={(e) => {
+          onSelect={(e) => {
             e.preventDefault();
             e.stopPropagation();
             if (triggerRef.current) setLastTrigger(triggerRef.current);
-            openEditSheet(template);
+            openEditSheet(template, triggerRef.current);
           }}
         >
           <Pencil className="mr-2 h-4 w-4" />
@@ -105,7 +106,7 @@ const TemplateActions = ({
         </DropdownMenuItem>
         <DropdownMenuItem
           className="text-destructive focus:text-destructive focus:bg-destructive/10"
-          onClick={(e) => {
+          onSelect={(e) => {
             e.preventDefault();
             e.stopPropagation();
             if (triggerRef.current) setLastTrigger(triggerRef.current);
@@ -128,9 +129,11 @@ const TemplatesGrid = ({
 }: { 
   templates: Template[]; 
   router: any; 
-  openEditSheet: (t: Template) => void; 
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
   confirmDeleteTemplate: (t: Template) => void;
 }) => (
+  // Navigate to details only when the card container itself is activated,
+  // not when inner interactive controls (actions menu, buttons) are used.
   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     {templates.map((template) => (
       <Card
@@ -144,9 +147,11 @@ const TemplatesGrid = ({
           aria-label={`View details for ${template.name}`}
           onClick={(e) => {
             if (e.defaultPrevented) return;
+            if (e.target !== e.currentTarget) return;
             router.push(`/templates/${template.id}`);
           }}
           onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               router.push(`/templates/${template.id}`);
@@ -185,7 +190,7 @@ const TemplatesTable = ({
 }: { 
   templates: Template[]; 
   router: any; 
-  openEditSheet: (t: Template) => void; 
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
   confirmDeleteTemplate: (t: Template) => void;
 }) => (
   <Table>
@@ -250,6 +255,7 @@ export default function TemplatesPage() {
   const [templateToEdit, setTemplateToEdit] = useState<Template | null>(null);
   const [templateToDelete, setTemplateToDelete] = useState<Template | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
+  const renameTriggerRef = useRef<HTMLElement | null>(null);
   const { toast } = useToast();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -286,7 +292,10 @@ export default function TemplatesPage() {
     } as Template));
   }, [templatesInfinite.data]);
 
-  const openEditSheet = (template: Template) => {
+  const openEditSheet = (template: Template, triggerEl?: HTMLElement | null) => {
+    if (triggerEl) {
+      renameTriggerRef.current = triggerEl;
+    }
     setTemplateToEdit(template);
     setIsSheetOpen(true);
   };
@@ -448,15 +457,39 @@ export default function TemplatesPage() {
         </div>
       )}
 
-      <Sheet open={isSheetOpen} onOpenChange={closeSheet}>
-        <SheetContent className="sm:max-w-lg">
+      <Sheet open={isSheetOpen} onOpenChange={(open) => { if (!open) closeSheet(); }}>
+        <SheetContent
+          className="sm:max-w-lg"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            const focusTarget = renameTriggerRef.current || getLastTrigger();
+            if (focusTarget && document.body.contains(focusTarget)) {
+              focusTarget.focus();
+            }
+          }}
+        >
           <SheetHeader>
             <SheetTitle>Edit Template</SheetTitle>
             <SheetDescription>
               Update the name and description for this template.
             </SheetDescription>
           </SheetHeader>
-          <form onSubmit={handleUpdateTemplate} className="grid gap-6 py-6">
+          <form
+            onSubmit={handleUpdateTemplate}
+            onKeyDown={(e) => {
+              // Avoid accidental submit/close when users press Enter while tabbing through fields.
+              if (e.key !== "Enter") return;
+              const target = e.target as HTMLElement;
+              const isTextarea = target.tagName === "TEXTAREA";
+              const isSubmitButton =
+                target.tagName === "BUTTON" &&
+                (target as HTMLButtonElement).type === "submit";
+              if (!isTextarea && !isSubmitButton) {
+                e.preventDefault();
+              }
+            }}
+            className="grid gap-6 py-6"
+          >
             <div className="grid items-center gap-2">
               <Label htmlFor="template-name">Name</Label>
               <Input
