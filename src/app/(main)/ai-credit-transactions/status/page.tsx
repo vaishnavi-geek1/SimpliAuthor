@@ -94,9 +94,11 @@ function PaymentStatusContent() {
           <CardTitle className="text-2xl font-bold">
             {isSuccess ? "Payment Successful" : "Payment Failed"}
           </CardTitle>
-          <CardDescription className="text-base text-muted-foreground mt-2">
-            {message}
-          </CardDescription>
+          {message && (
+            <CardDescription className="text-base text-muted-foreground mt-2">
+              {message}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="mt-6 flex justify-center gap-3 pb-8">
           <Button variant="outline" onClick={() => router.push("/ai-credit-transactions")}>

@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 import { generateAiText } from "@/store/feature/api/ai-text";
+import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
