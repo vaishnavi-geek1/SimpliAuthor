@@ -35,6 +35,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu";
+import { setLastTrigger } from "@/lib/focus-tracker";
 export default function AddBlockMenu({
   onAddBlock,
   trigger,
@@ -44,9 +45,16 @@ export default function AddBlockMenu({
 }) {
   const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
   const defaultVideoAsset = "/283431_tiny.mp4";
+
+  const handleTriggerClick = (e: React.MouseEvent) => {
+    setLastTrigger(e.currentTarget as HTMLElement);
+  };
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild onClick={handleTriggerClick}>
+        {trigger}
+      </DropdownMenuTrigger>
       <DropdownMenuContent
         side="right"
         align="start"

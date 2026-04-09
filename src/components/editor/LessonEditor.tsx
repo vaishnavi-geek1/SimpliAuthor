@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
+import { getLastTrigger } from "@/lib/focus-tracker";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -59,6 +60,20 @@ export default function LessonEditor({
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
     const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
+    const prevSettingsOpen = useRef(isSettingsOpen);
+
+    useEffect(() => {
+        if (prevSettingsOpen.current && !isSettingsOpen) {
+            // Modal just closed, restore focus
+            const trigger = getLastTrigger();
+            if (trigger) {
+                setTimeout(() => {
+                    trigger.focus();
+                }, 100);
+            }
+        }
+        prevSettingsOpen.current = isSettingsOpen;
+    }, [isSettingsOpen]);
 
 
 
