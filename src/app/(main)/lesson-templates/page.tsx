@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -35,7 +36,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 // Input already imported above
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { LayoutGrid, List, MoreHorizontal, Trash2, AlertTriangle, Library, Pencil, FilePlus } from 'lucide-react';
+import { LayoutGrid, List, MoreHorizontal, Trash2, AlertTriangle, Library, Pencil, FilePlus, Eye } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AlertDialog,
@@ -258,6 +259,17 @@ export default function LessonTemplatesPage() {
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
+            router.push(`/lesson-templates/editor/${template.id}`);
+          }}
+          className="text-black focus:text-black focus:bg-black/10"
+        >
+          <Eye className="mr-2 h-4 w-4" />
+          Open
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
             openEditSheet(template);
           }}
           className="text-black focus:text-black focus:bg-black/10"
@@ -290,39 +302,45 @@ export default function LessonTemplatesPage() {
           className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
         >
           <div
-            className="flex-grow cursor-pointer"
+            className="flex-grow cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-t-lg"
+            tabIndex={0}
+            role="button"
+            aria-label={`View details for ${template.name}`}
             onClick={(e) => {
-              // Only navigate when clicks are not coming from action controls
               if (e.defaultPrevented) return;
               router.push(`/lesson-templates/editor/${template.id}`);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                router.push(`/lesson-templates/editor/${template.id}`);
+              }
             }}
           >
             <CardHeader>
               <div className="flex items-start justify-between">
                 <CardTitle className="truncate">{template.name}</CardTitle>
-
               </div>
               <CardDescription className="line-clamp-2 mt-1">{template.description}</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-start justify-between flex-grow">
-              <button
-                type="button"
-                className={cn(
-                  badgeVariants({ variant: "secondary" }),
-                  "capitalize cursor-default",
-                )}
-                aria-label={`${template.blockCount || 0} blocks`}
-                onClick={(e) => {
-                  // Prevent triggering card navigation.
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-              >
-                {template.blockCount || 0} Blocks
-              </button>
-              <TemplateActions template={template} />
-            </CardContent>
           </div>
+          <CardFooter className="flex items-center justify-between pt-0 px-6 pb-4">
+            <button
+              type="button"
+              className={cn(
+                badgeVariants({ variant: "secondary" }),
+                "capitalize cursor-default",
+              )}
+              aria-label={`${template.blockCount || 0} blocks`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              {template.blockCount || 0} Blocks
+            </button>
+            <TemplateActions template={template} />
+          </CardFooter>
         </Card>
       ))}
     </div>

@@ -44,6 +44,7 @@ import {
   AlertTriangle,
   Library,
   Pencil,
+  Eye,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -65,16 +66,17 @@ import { getLastTrigger, setLastTrigger } from "@/lib/focus-tracker";
 
 // --- SUB-COMPONENTS MOVED OUTSIDE TO PREVENT REMOUNTS ---
 
-const TemplateActions = ({ 
-  template, 
-  openEditSheet, 
-  confirmDeleteTemplate 
-}: { 
-  template: Template; 
-  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
+const TemplateActions = ({
+  template,
+  openEditSheet,
+  confirmDeleteTemplate
+}: {
+  template: Template;
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void;
   confirmDeleteTemplate: (t: Template, e?: React.MouseEvent | React.KeyboardEvent) => void;
 }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
   return (
     <DropdownMenu>
@@ -92,6 +94,17 @@ const TemplateActions = ({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
+          onSelect={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            router.push(`/templates/${template.id}`);
+          }}
+        >
+          <Eye className="mr-2 h-4 w-4" />
+          Open
+        </DropdownMenuItem>
         <DropdownMenuItem
           className="text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10"
           onSelect={(e) => {
@@ -121,19 +134,17 @@ const TemplateActions = ({
   );
 };
 
-const TemplatesGrid = ({ 
-  templates, 
-  router, 
-  openEditSheet, 
-  confirmDeleteTemplate 
-}: { 
-  templates: Template[]; 
-  router: any; 
-  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
+const TemplatesGrid = ({
+  templates,
+  router,
+  openEditSheet,
+  confirmDeleteTemplate
+}: {
+  templates: Template[];
+  router: any;
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void;
   confirmDeleteTemplate: (t: Template) => void;
 }) => (
-  // Navigate to details only when the card container itself is activated,
-  // not when inner interactive controls (actions menu, buttons) are used.
   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     {templates.map((template) => (
       <Card
@@ -147,11 +158,9 @@ const TemplatesGrid = ({
           aria-label={`View details for ${template.name}`}
           onClick={(e) => {
             if (e.defaultPrevented) return;
-            if (e.target !== e.currentTarget) return;
             router.push(`/templates/${template.id}`);
           }}
           onKeyDown={(e) => {
-            if (e.target !== e.currentTarget) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               router.push(`/templates/${template.id}`);
@@ -166,31 +175,31 @@ const TemplatesGrid = ({
               {template.description}
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex items-start justify-between flex-grow">
-            <Badge variant="secondary" className="capitalize">
-              {template.type}
-            </Badge>
-            <TemplateActions 
-              template={template} 
-              openEditSheet={openEditSheet} 
-              confirmDeleteTemplate={confirmDeleteTemplate} 
-            />
-          </CardContent>
         </div>
+        <CardFooter className="flex items-center justify-between pt-0 px-6 pb-4">
+          <Badge variant="secondary" className="capitalize">
+            {template.type}
+          </Badge>
+          <TemplateActions
+            template={template}
+            openEditSheet={openEditSheet}
+            confirmDeleteTemplate={confirmDeleteTemplate}
+          />
+        </CardFooter>
       </Card>
     ))}
   </div>
 );
 
-const TemplatesTable = ({ 
-  templates, 
-  router, 
-  openEditSheet, 
-  confirmDeleteTemplate 
-}: { 
-  templates: Template[]; 
-  router: any; 
-  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void; 
+const TemplatesTable = ({
+  templates,
+  router,
+  openEditSheet,
+  confirmDeleteTemplate
+}: {
+  templates: Template[];
+  router: any;
+  openEditSheet: (t: Template, triggerEl?: HTMLElement | null) => void;
   confirmDeleteTemplate: (t: Template) => void;
 }) => (
   <Table>
@@ -217,10 +226,10 @@ const TemplatesTable = ({
             </Badge>
           </TableCell>
           <TableCell className="text-right">
-            <TemplateActions 
-              template={template} 
-              openEditSheet={openEditSheet} 
-              confirmDeleteTemplate={confirmDeleteTemplate} 
+            <TemplateActions
+              template={template}
+              openEditSheet={openEditSheet}
+              confirmDeleteTemplate={confirmDeleteTemplate}
             />
           </TableCell>
         </TableRow>
@@ -267,11 +276,11 @@ export default function TemplatesPage() {
     return searchQuery;
   }, [searchQuery]);
 
-  const templatesInfinite = useTemplatesInfinite({ 
-    size: 12, 
-    query: searchQuery.trim() || undefined, 
-    authorId: authorFilter !== 'all' ? authorFilter : undefined, 
-    sortBy: sortOrder 
+  const templatesInfinite = useTemplatesInfinite({
+    size: 12,
+    query: searchQuery.trim() || undefined,
+    authorId: authorFilter !== 'all' ? authorFilter : undefined,
+    sortBy: sortOrder
   });
 
   const isLoading = templatesInfinite.isLoading || (templatesInfinite.isFetching && !templatesInfinite.data);
@@ -281,7 +290,7 @@ export default function TemplatesPage() {
   const templates = useMemo(() => {
     const pages = templatesInfinite.data?.pages ?? [];
     const items = pages.flatMap(p => p.items || []);
-    
+
     return items.map((t: any) => ({
       id: String(t.id),
       name: String(t.name),
@@ -315,10 +324,10 @@ export default function TemplatesPage() {
       return;
     }
     try {
-      const res = await updateTemplateMutation.mutateAsync({ 
-        id: templateToEdit.id, 
-        name: templateToEdit.name, 
-        description: templateToEdit.description 
+      const res = await updateTemplateMutation.mutateAsync({
+        id: templateToEdit.id,
+        name: templateToEdit.name,
+        description: templateToEdit.description
       });
       toast({ title: "Template Updated", description: (res as any)?.message || "Your changes have been saved." });
       templatesInfinite.refetch();
@@ -383,12 +392,12 @@ export default function TemplatesPage() {
         <div className="flex flex-wrap lg:flex-wrap xl:flex-nowrap items-center gap-2 w-full mt-4">
           <div className="relative flex-1 min-w-[220px] max-w-[420px]">
             <label htmlFor="search-templates" className="sr-only">Search Templates</label>
-            <Input 
-              id="search-templates" 
-              placeholder="Search by name or description" 
-              className="pl-8" 
-              value={searchQuery} 
-              onChange={(e) => setSearchQuery(e.target.value)} 
+            <Input
+              id="search-templates"
+              placeholder="Search by name or description"
+              className="pl-8"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </div>
@@ -430,18 +439,18 @@ export default function TemplatesPage() {
           </p>
         </div>
       ) : view === "grid" ? (
-        <TemplatesGrid 
-          templates={templates} 
-          router={router} 
-          openEditSheet={openEditSheet} 
-          confirmDeleteTemplate={confirmDeleteTemplate} 
+        <TemplatesGrid
+          templates={templates}
+          router={router}
+          openEditSheet={openEditSheet}
+          confirmDeleteTemplate={confirmDeleteTemplate}
         />
       ) : (
-        <TemplatesTable 
-          templates={templates} 
-          router={router} 
-          openEditSheet={openEditSheet} 
-          confirmDeleteTemplate={confirmDeleteTemplate} 
+        <TemplatesTable
+          templates={templates}
+          router={router}
+          openEditSheet={openEditSheet}
+          confirmDeleteTemplate={confirmDeleteTemplate}
         />
       )}
 

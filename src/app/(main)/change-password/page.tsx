@@ -133,6 +133,8 @@ export default function ResetPassword() {
                     type={showNewPassword ? "text" : "password"}
                     {...register("newPassword")}
                     disabled={changePassword.isPending}
+                    aria-invalid={!!errors.newPassword}
+                    aria-describedby={errors.newPassword ? "newPassword-error" : undefined}
                     className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                       ${errors.newPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                   />
@@ -150,7 +152,11 @@ export default function ResetPassword() {
                   </button>
                 </div>
                 {errors.newPassword && (
-                  <p className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400">
+                  <p 
+                    id="newPassword-error" 
+                    role="alert" 
+                    className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400"
+                  >
                     {errors.newPassword.message}
                   </p>
                 )}
@@ -177,6 +183,8 @@ export default function ResetPassword() {
                     type={showConfirmPassword ? "text" : "password"}
                     {...register("confirmPassword")}
                     disabled={changePassword.isPending}
+                    aria-invalid={!!errors.confirmPassword}
+                    aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
                     className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
                       ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white'}`}
                   />
@@ -193,8 +201,12 @@ export default function ResetPassword() {
                     )}
                   </button>
                 </div>
-                {errors.confirmPassword && watch('confirmPassword') && (
-                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {errors.confirmPassword && (
+                  <p 
+                    id="confirmPassword-error" 
+                    role="alert" 
+                    className="mt-1 text-sm text-red-600 dark:text-red-400 font-semibold"
+                  >
                     {errors.confirmPassword.message}
                   </p>
                 )}

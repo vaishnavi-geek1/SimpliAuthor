@@ -239,8 +239,17 @@ export default function ScormCreatorPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div
-                        className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02]"
+                        className="group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary hover:bg-primary/5 transition-all duration-300 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Upload content file. Click to upload or drag and drop"
                         onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                fileInputRef.current?.click();
+                            }
+                        }}
                         onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
                         onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); }}
                         onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; }}
