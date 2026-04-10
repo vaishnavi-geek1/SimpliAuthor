@@ -925,6 +925,7 @@ export default function GenerateCourseAiPage() {
             />
 
             {step === 1 && (
+                <>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-2 space-y-8">
                         <Card>
@@ -1171,21 +1172,22 @@ export default function GenerateCourseAiPage() {
                             maxUserTextChars={MAX_USER_TEXT_CHARS}
                         />
                     </div>
-                    <div className="lg:col-span-3 flex justify-end mt-8">
-                        <Button variant={"secondary"} onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
-                            {isLoadingMetadata ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Generating Metadata...
-                                </>
-                            ) : (
-                                <>
-                                    Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
-                                </>
-                            )}
-                        </Button>
-                    </div>
                 </div>
+                <div className="flex justify-end mt-8">
+                    <Button variant={"secondary"} onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
+                        {isLoadingMetadata ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Generating Metadata...
+                            </>
+                        ) : (
+                            <>
+                                Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                            </>
+                        )}
+                    </Button>
+                </div>
+                </>
             )}
 
             {step === 2 && (
