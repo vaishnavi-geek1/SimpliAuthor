@@ -51,8 +51,6 @@ export default function ScormEditorPage() {
 
     // Selection state - mapped by slideId (number)
     const [selectedSlideId, setSelectedSlideId] = useState<number | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     const uploadEditor = useUploadScormEditor();
 
@@ -330,8 +328,9 @@ export default function ScormEditorPage() {
         if (!sessionId) return;
         try {
             const response = await previewSession(sessionId);
-            setPreviewUrl(response.data.previewUrl);
-            setIsPreviewOpen(true);
+            if (response.data.previewUrl) {
+                window.open(response.data.previewUrl, "_blank")
+            }
         } catch (error: any) {
             toast({
                 variant: 'destructive',
@@ -820,27 +819,6 @@ export default function ScormEditorPage() {
                     queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "audios", sessionId] });
                 }}
             />
-
-            <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                <DialogContent className="max-w-6xl w-[95vw] h-[90vh] p-0 flex flex-col">
-                    <DialogHeader className="p-4 border-b flex-row justify-between items-center space-y-0">
-                        <DialogTitle>Preview: {courseName}</DialogTitle>
-                    </DialogHeader>
-                    <div className="flex-1 bg-white relative">
-                        {previewUrl ? (
-                            <iframe
-                                src={previewUrl}
-                                className="w-full h-full border-none"
-                                title="SCORM Preview"
-                            />
-                        ) : (
-                            <div className="flex items-center justify-center h-full">
-                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                            </div>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
 
         </div>
     );
