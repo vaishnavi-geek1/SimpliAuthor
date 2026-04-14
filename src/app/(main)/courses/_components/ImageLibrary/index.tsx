@@ -29,13 +29,13 @@ export default function ImageLibrary({
   const [selectedAsset, setSelectedAsset] = useState<FileAsset | null>(null);
   return (
     <Dialog open={isAssetLibraryOpen} onOpenChange={setIsAssetLibraryOpen}>
-      <DialogContent className="max-w-6xl h-[90vh]">
-        <DialogHeader>
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0 overflow-hidden gap-0">
+        <DialogHeader className="p-6 pb-2">
           <DialogTitle>
             {type === "video" ? "Select Video from Asset Library" : type === "document" ? "Select Document from Asset Library" : "Select Image from Asset Library"}
           </DialogTitle>
         </DialogHeader>
-        <div className="h-full overflow-hidden">
+        <div className="flex-1 overflow-hidden px-6">
           <AssetLibrarySelector
             onSelectImage={(image) => {
               setNewCourseAssetURL(image?.url || "");
@@ -46,7 +46,7 @@ export default function ImageLibrary({
             onSelectionChange={setSelectedAsset}
           />
         </div>
-        <DialogFooter>
+        <DialogFooter className="p-6 pt-2 border-t mt-auto">
           <div className="flex items-center gap-2">
             <Button
               onClick={() => {
