@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
 
 interface ScormFlashcardEditorProps {
     block: any;
     originalBlock: any;
-    onUpdate: (newContent: any) => void;
+    onUpdate: (updatedBlock: any) => void;
 }
 
 export default function ScormFlashcardEditor({ block, originalBlock, onUpdate }: ScormFlashcardEditorProps) {
@@ -27,81 +25,79 @@ export default function ScormFlashcardEditor({ block, originalBlock, onUpdate }:
 
     return (
         <div className="space-y-6">
-            {cards.length === 0 && (
-                <div className="text-center text-sm text-muted-foreground py-8 border border-dashed rounded-md">
-                    No flashcards found in this block.
-                </div>
-            )}
+            {cards.map((card: any, index: number) => {
+                const originalCard = originalCards[index];
+                const isFrontChanged = originalCard && card.front !== originalCard.front;
+                const isBackChanged = originalCard && card.back !== originalCard.back;
 
-            <div className="space-y-4">
-                {cards.map((card: any, index: number) => {
-                    const originalCard = originalCards[index];
-                    const isFrontChanged = originalCard && card.front !== originalCard.front;
-                    const isBackChanged = originalCard && card.back !== originalCard.back;
+                return (
+                    <div key={index} className="space-y-4 p-4 border rounded-lg bg-muted/20">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase text-muted-foreground mb-2">
+                            <span>Flashcard {index + 1}</span>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold">Front Side</Label>
+                                <Textarea
+                                    value={card.front || ""}
+                                    onChange={(e) => {
+                                        e.target.style.height = "auto";
+                                        e.target.style.height = `${e.target.scrollHeight}px`;
+                                        handleUpdateCard(index, "front", e.target.value);
+                                    }}
+                                    ref={(el) => {
+                                        if (el) {
+                                            el.style.height = "auto";
+                                            el.style.height = `${el.scrollHeight}px`;
+                                        }
+                                    }}
+                                    className={cn(
+                                        "min-h-[80px] resize-none overflow-hidden bg-white text-sm font-mono",
+                                        isFrontChanged && "border-primary/50 ring-1 ring-primary/10"
+                                    )}
+                                    placeholder="Front content"
+                                />
+                                {isFrontChanged && originalCard && (
+                                    <div className="mt-2 p-2 bg-slate-50 border rounded text-[11px] text-slate-500 whitespace-pre-wrap max-h-24 overflow-auto">
+                                        <span className="font-bold uppercase text-[9px] block mb-1">Original Front:</span>
+                                        {originalCard.front}
+                                    </div>
+                                )}
+                            </div>
 
-                    return (
-                        <Card key={`card-${index}`} className="border rounded-lg bg-muted/30 overflow-hidden shadow-none">
-                            <CardContent className="p-4">
-                                <div className="flex items-center gap-2 mb-3 text-xs font-bold uppercase text-muted-foreground">
-                                    <span>Flashcard {index + 1}</span>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-semibold text-primary/80">Front Side</Label>
-                                        <Textarea
-                                            value={card.front || ""}
-                                            onChange={(e) => {
-                                                e.target.style.height = "auto";
-                                                e.target.style.height = `${e.target.scrollHeight}px`;
-                                                handleUpdateCard(index, "front", e.target.value);
-                                            }}
-                                            ref={(el) => {
-                                                if (el) {
-                                                    el.style.height = "auto";
-                                                    el.style.height = `${el.scrollHeight}px`;
-                                                }
-                                            }}
-                                            className="min-h-[80px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10 text-base font-mono bg-white"
-                                            placeholder="Flashcard front content"
-                                        />
-                                        {isFrontChanged && (
-                                            <div className="mt-2 p-2 bg-slate-50/50 rounded border border-slate-100">
-                                                <p className="text-[10px] font-bold uppercase text-slate-400 mb-1">Original Front:</p>
-                                                <p className="text-xs text-slate-500 whitespace-pre-wrap">{originalCard.front}</p>
-                                            </div>
-                                        )}
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold">Back Side</Label>
+                                <Textarea
+                                    value={card.back || ""}
+                                    onChange={(e) => {
+                                        e.target.style.height = "auto";
+                                        e.target.style.height = `${e.target.scrollHeight}px`;
+                                        handleUpdateCard(index, "back", e.target.value);
+                                    }}
+                                    ref={(el) => {
+                                        if (el) {
+                                            el.style.height = "auto";
+                                            el.style.height = `${el.scrollHeight}px`;
+                                        }
+                                    }}
+                                    className={cn(
+                                        "min-h-[80px] resize-none overflow-hidden bg-white text-sm font-mono",
+                                        isBackChanged && "border-primary/50 ring-1 ring-primary/10"
+                                    )}
+                                    placeholder="Back content"
+                                />
+                                {isBackChanged && originalCard && (
+                                    <div className="mt-2 p-2 bg-slate-50 border rounded text-[11px] text-slate-500 whitespace-pre-wrap max-h-24 overflow-auto">
+                                        <span className="font-bold uppercase text-[9px] block mb-1">Original Back:</span>
+                                        {originalCard.back}
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-semibold text-primary/80">Back Side</Label>
-                                        <Textarea
-                                            value={card.back || ""}
-                                            onChange={(e) => {
-                                                e.target.style.height = "auto";
-                                                e.target.style.height = `${e.target.scrollHeight}px`;
-                                                handleUpdateCard(index, "back", e.target.value);
-                                            }}
-                                            ref={(el) => {
-                                                if (el) {
-                                                    el.style.height = "auto";
-                                                    el.style.height = `${el.scrollHeight}px`;
-                                                }
-                                            }}
-                                            className="min-h-[80px] resize-none overflow-hidden border-slate-200 focus:border-primary focus:ring-primary/10 text-base font-mono bg-white"
-                                            placeholder="Flashcard back content"
-                                        />
-                                        {isBackChanged && (
-                                            <div className="mt-2 p-2 bg-slate-50/50 rounded border border-slate-100">
-                                                <p className="text-[10px] font-bold uppercase text-slate-400 mb-1">Original Back:</p>
-                                                <p className="text-xs text-slate-500 whitespace-pre-wrap">{originalCard.back}</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
         </div>
     );
 }
