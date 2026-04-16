@@ -1,28 +1,47 @@
 import { lazy, ComponentType } from "react";
-import { BlockType } from "@/types/course";
+import { BlockType, Lesson, Block } from "@/types/course";
 
-export const BLOCK_EDITORS: InstanceType<any> = {
-  title: lazy(() => import("./title/TitleEditor")),
-  text: lazy(() => import("./text/TextEditor")),
-  subheading: lazy(() => import("./heading/HeadingEditor")),
-  "heading-only": lazy(() => import("./heading/HeadingEditor")),
-  "heading-text": lazy(() => import("./heading/HeadingEditor")),
-  quote: lazy(() => import("./quote/QuoteEditor")),
-  "quote-large-text": lazy(() => import("./quote/QuoteEditor")),
-  "quote-boxed": lazy(() => import("./quote/QuoteEditor")),
-  "quote-carousel": lazy(() => import("./quote-carousel/QuoteCarouselEditor")),
-  "two-column-text": lazy(() => import("./column/ColumnTextEditor")),
-  "three-column-text": lazy(() => import("./column/ColumnTextEditor")),
-  summary: lazy(() => import("./summary/SummaryEditor")),
-  video: lazy(() => import("./video/VideoEditor")),
-  image: lazy(() => import("./image/ImageBlockEditor")),
-  list: lazy(() => import("./list/ListEditor")),
-  quiz: lazy(() => import("./quiz/QuizEditor")),
-  timeline: lazy(() => import("./timeline/TimelineEditor")),
-  process: lazy(() => import("./process/ProcessEditor")),
-  accordion: lazy(() => import("./accordion/AccordionEditor")),
-  flashcard: lazy(() => import("./flashcard/FlashcardEditor")),
-  "image-carousel": lazy(() => import("./image-carousel/ImageCarouselEditor")),
+export interface BlockEditorProps {
+  block: Block;
+  onBlockUpdate: (updatedBlock: Block) => void;
+  showErrors?: boolean;
+  lesson?: Lesson;
+  onLessonUpdate?: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
+  onOpenImageLibrary?: (target?: any) => void;
+  onOpenVideoLibrary?: (target?: any) => void;
+  renderImageEditor?: (opts: any) => React.ReactNode;
+  renderVideoEditor?: (opts: any) => React.ReactNode;
+  // Shared AI state props for blocks that need them (managed by parent BlockEditor)
+  isLoading?: boolean;
+  aiPrompt?: string;
+  onAiPromptChange?: (v: string) => void;
+  onGenerateAiVideo?: () => void;
+}
+
+export type BlockEditorComponent = ComponentType<BlockEditorProps>;
+
+export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
+  title: lazy(() => import("./title/TitleEditor") as Promise<{ default: BlockEditorComponent }>),
+  text: lazy(() => import("./text/TextEditor") as Promise<{ default: BlockEditorComponent }>),
+  subheading: lazy(() => import("./heading/HeadingEditor") as Promise<{ default: BlockEditorComponent }>),
+  "heading-only": lazy(() => import("./heading/HeadingEditor") as Promise<{ default: BlockEditorComponent }>),
+  "heading-text": lazy(() => import("./heading/HeadingEditor") as Promise<{ default: BlockEditorComponent }>),
+  quote: lazy(() => import("./quote/QuoteEditor") as Promise<{ default: BlockEditorComponent }>),
+  "quote-large-text": lazy(() => import("./quote/QuoteEditor") as Promise<{ default: BlockEditorComponent }>),
+  "quote-boxed": lazy(() => import("./quote/QuoteEditor") as Promise<{ default: BlockEditorComponent }>),
+  "quote-carousel": lazy(() => import("./quote-carousel/QuoteCarouselEditor") as Promise<{ default: BlockEditorComponent }>),
+  "two-column-text": lazy(() => import("./column/ColumnTextEditor") as Promise<{ default: BlockEditorComponent }>),
+  "three-column-text": lazy(() => import("./column/ColumnTextEditor") as Promise<{ default: BlockEditorComponent }>),
+  summary: lazy(() => import("./summary/SummaryEditor") as Promise<{ default: BlockEditorComponent }>),
+  video: lazy(() => import("./video/VideoEditor") as Promise<{ default: BlockEditorComponent }>),
+  image: lazy(() => import("./image/ImageBlockEditor") as Promise<{ default: BlockEditorComponent }>),
+  list: lazy(() => import("./list/ListEditor") as Promise<{ default: BlockEditorComponent }>),
+  quiz: lazy(() => import("./quiz/QuizEditor") as Promise<{ default: BlockEditorComponent }>),
+  timeline: lazy(() => import("./timeline/TimelineEditor") as Promise<{ default: BlockEditorComponent }>),
+  process: lazy(() => import("./process/ProcessEditor") as Promise<{ default: BlockEditorComponent }>),
+  accordion: lazy(() => import("./accordion/AccordionEditor") as Promise<{ default: BlockEditorComponent }>),
+  flashcard: lazy(() => import("./flashcard/FlashcardEditor") as Promise<{ default: BlockEditorComponent }>),
+  "image-carousel": lazy(() => import("./image-carousel/ImageCarouselEditor") as Promise<{ default: BlockEditorComponent }>),
+  tabs: lazy(() => import("./tab/TabEditor") as Promise<{ default: BlockEditorComponent }>),
 };
-
-export type BlockEditorModule = { default: ComponentType<any> };
