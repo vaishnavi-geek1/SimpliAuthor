@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
 import * as React from "react";
-import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
+import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
 import {
     DndContext,
     closestCenter,

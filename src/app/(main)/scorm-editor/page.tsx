@@ -12,12 +12,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 
 import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/hooks/use-scorm';
 import AuthAudio from './_components/AuthAudio';

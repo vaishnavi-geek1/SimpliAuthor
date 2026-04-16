@@ -36,20 +36,18 @@ import {
   saveAiGeneratedImage,
 } from "@/store/feature/api/files";
 import { Loader2 } from "lucide-react";
-import { blockIcons } from "./sortableBlockItem";
+import { blockIcons } from "./common/SortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import generateImageMetadata from "./generateImageMetaData";
-import DragAndDropPairsEditor from "./dragAndDropQuiz";
-import FlashcardEditor from "./FlashcardEditor";
-import AccordionEditor from "./AccordionEditor";
-import TabEditor from "./TabEditor";
-import QuoteCarouselEditor from "./QuoteCarouselEditor";
-import ImageCarouselEditor from "./ImageCarouselEditor";
-import TimelineEditor from "./TimelineEditor";
-import ProcessEditor from "./ProcessEditor";
-import QuizSettingEditor from "./quizSettingEditor";
+import FlashcardEditor from "./editor/flashcard/FlashcardEditor";
+import AccordionEditor from "./editor/accordion/AccordionEditor";
+import TabEditor from "./editor/tab/TabEditor";
+import QuoteCarouselEditor from "./editor/quote-carousel/QuoteCarouselEditor";
+import ImageCarouselEditor from "./editor/image-carousel/ImageCarouselEditor";
+import TimelineEditor from "./editor/timeline/TimelineEditor";
+import ProcessEditor from "./editor/process/ProcessEditor";
+import QuizSettingEditor from "./editor/quiz/QuizSettingEditor";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 

@@ -12,8 +12,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import DragAndDropPairsEditor from "./dragAndDropQuiz";
-import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
+import DragAndDropPairsEditor from "./DragAndDropQuizEditor";
+import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
 
 interface QuizSettingEditorProps {
     block: Block;

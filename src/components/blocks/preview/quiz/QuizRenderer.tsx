@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { CheckCircle, XCircle } from 'lucide-react';
-import DragAndDropQuiz from '@/components/blocks/preview/dragAndDropQuiz';
+import DragAndDropQuiz from "./DragAndDropQuizPreview";
 
 
 type AnswerState = Record<string, string | string[] | Record<string, string>>;

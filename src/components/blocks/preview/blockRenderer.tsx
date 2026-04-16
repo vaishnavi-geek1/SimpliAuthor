@@ -7,8 +7,8 @@ import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
 
 
 import DOMPurify from "dompurify";
-import QuizRenderer from './quizRenderer';
-import FlashcardPreview from '../FlashcardPreview';
+import QuizRenderer from './quiz/QuizRenderer';
+import FlashcardPreview from './flashcard/FlashcardPreview';
 import {
     Carousel,
     CarouselContent,
@@ -16,10 +16,10 @@ import {
     CarouselNext,
     CarouselPrevious,
 } from "@/components/ui/carousel";
-import TabPreview from '../TabPreview';
-import AccordionPreview from '../AccordionPreview';
-import TimelinePreview from '../TimelinePreview';
-import ProcessPreview from '../ProcessPreview';
+import TabPreview from './tab/TabPreview';
+import AccordionPreview from './accordion/AccordionPreview';
+import TimelinePreview from './timeline/TimelinePreview';
+import ProcessPreview from './process/ProcessPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 

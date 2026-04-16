@@ -37,8 +37,8 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import RenderBlockPreview from "./renderBlockPreview";
-import AddBlockMenu from "./addBlockMenu";
+import RenderBlockPreview from "../renderBlockPreview";
+import AddBlockMenu from "../addBlockMenu";
 import { setLastTrigger } from "@/lib/focus-tracker";
 export const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
