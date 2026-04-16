@@ -249,6 +249,22 @@ export default function BlockSettings({
               return false;
             }
             break;
+
+          case "bar-chart":
+          case "line-chart":
+          case "pie-chart": {
+            const items = Array.isArray(content?.items) ? content.items : [];
+            if (items.length === 0) {
+              setValidationError("At least one chart item is required.");
+              return false;
+            }
+            const invalid = items.some((it: any) => !String(it?.label ?? "").trim() || !Number.isFinite(Number(it?.value)));
+            if (invalid) {
+              setValidationError("All chart items must have a label and a numeric value.");
+              return false;
+            }
+            break;
+          }
         }
       }
 

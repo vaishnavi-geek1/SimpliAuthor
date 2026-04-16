@@ -238,6 +238,39 @@ export default function PreviewPage() {
                                 content: { introduction, steps, summary },
                             } as Block;
                         }
+                        case 'BAR_CHART':
+                            return {
+                                id: b.id,
+                                type: 'bar-chart',
+                                content: {
+                                    title: parsed?.title || 'Chart Title',
+                                    itemsLabel: parsed?.itemsLabel || 'Items',
+                                    valuesLabel: parsed?.valuesLabel || 'Values',
+                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
+                                },
+                            } as Block;
+                        case 'LINE_CHART':
+                            return {
+                                id: b.id,
+                                type: 'line-chart',
+                                content: {
+                                    title: parsed?.title || 'Chart Title',
+                                    itemsLabel: parsed?.itemsLabel || 'Items',
+                                    valuesLabel: parsed?.valuesLabel || 'Values',
+                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
+                                },
+                            } as Block;
+                        case 'PIE_CHART':
+                            return {
+                                id: b.id,
+                                type: 'pie-chart',
+                                content: {
+                                    title: parsed?.title || 'Chart Title',
+                                    itemsLabel: parsed?.itemsLabel || 'Items',
+                                    valuesLabel: parsed?.valuesLabel || 'Values',
+                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
+                                },
+                            } as Block;
                         default:
                     }
                 });

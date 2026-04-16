@@ -25,6 +25,7 @@ import {
   List,
   Sparkles,
   LayoutGrid,
+  BarChart3,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -600,6 +601,40 @@ export default function AddBlockMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
 
+        </DropdownMenuSub>
+
+        {/* Charts Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+              Charts
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              {([
+                { type: "bar-chart", label: "Bar Chart" },
+                { type: "line-chart", label: "Line Chart" },
+                { type: "pie-chart", label: "Pie Chart" },
+              ] as const).map((opt) => (
+                <DropdownMenuItem
+                  key={opt.type}
+                  onClick={() => onAddBlock(opt.type)}
+                  className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+                >
+                  <div className="w-5 h-5 flex items-center justify-center">
+                    <BarChart3 className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium">{opt.label}</div>
+                  </div>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
         </DropdownMenuSub>
 
         {/* Summary Category */}

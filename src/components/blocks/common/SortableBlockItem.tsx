@@ -30,6 +30,7 @@ import {
   List,
   Folder,
   LayoutGrid,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -80,6 +81,9 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "image-carousel": GalleryHorizontal,
   timeline: GalleryVertical,
   process: List,
+  "bar-chart": BarChart3,
+  "line-chart": BarChart3,
+  "pie-chart": BarChart3,
 };
 
 export default function SortableBlockItem({
