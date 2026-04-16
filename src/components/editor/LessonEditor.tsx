@@ -406,7 +406,12 @@ export default function LessonEditor({
                                     type: "quote",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
-                                        author: typeof parsed?.author === "string" ? parsed.author : ""
+                                        author: typeof parsed?.author === "string" ? parsed.author : "",
+                                        image: parsed?.image?.fileId ? {
+                                            url: `${baseUrl}/api/files/${parsed.image.fileId}`,
+                                            fileId: parsed.image.fileId,
+                                            alt: parsed.image.altText || ""
+                                        } : undefined
                                     },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -417,7 +422,12 @@ export default function LessonEditor({
                                     type: "quote-large-text",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
-                                        author: typeof parsed?.author === "string" ? parsed.author : ""
+                                        author: typeof parsed?.author === "string" ? parsed.author : "",
+                                        image: parsed?.image?.fileId ? {
+                                            url: `${baseUrl}/api/files/${parsed.image.fileId}`,
+                                            fileId: parsed.image.fileId,
+                                            alt: parsed.image.altText || ""
+                                        } : undefined
                                     },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -428,10 +438,35 @@ export default function LessonEditor({
                                     type: "quote-boxed",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
-                                        author: typeof parsed?.author === "string" ? parsed.author : ""
+                                        author: typeof parsed?.author === "string" ? parsed.author : "",
+                                        image: parsed?.image?.fileId ? {
+                                            url: `${baseUrl}/api/files/${parsed.image.fileId}`,
+                                            fileId: parsed.image.fileId,
+                                            alt: parsed.image.altText || ""
+                                        } : undefined
                                     },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
+                            }
+                            case "QUOTE_CAROUSEL": {
+                                const qCont = Array.isArray(parsed?.quotes) ? parsed.quotes : [];
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "quote-carousel",
+                                    content: {
+                                        quotes: qCont.map((q: any) => ({
+                                            id: q.id || `quote-${crypto.randomUUID()}`,
+                                            text: q.text || "",
+                                            author: q.author || "",
+                                            image: q.image?.fileId ? {
+                                                url: `${baseUrl}/api/files/${q.image.fileId}`,
+                                                fileId: q.image.fileId,
+                                                alt: q.image.altText || ""
+                                            } : undefined
+                                        }))
+                                    },
+                                    serverId: b.id,
+                                } as any;
                             }
                             case "QUIZ": {
                                 let quizArray: any[] = [];
@@ -518,6 +553,89 @@ export default function LessonEditor({
                                     content: { tabs: sortedTabs },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
+                            }
+                            case "SUBHEADING": {
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "subheading",
+                                    content: {
+                                        heading: typeof parsed?.heading === "string" ? parsed.heading : "",
+                                        text: typeof parsed?.text === "string" ? parsed.text : "",
+                                    },
+                                    serverId: b.id,
+                                } as Block & { serverId?: string };
+                            }
+                            case "FOUR_COLUMN_IMAGE": {
+                                const imgs = [parsed?.image1, parsed?.image2, parsed?.image3, parsed?.image4];
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "four-column-image",
+                                    content: {
+                                        images: imgs.map(img => ({
+                                            url: img?.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
+                                            alt: img?.altText || "",
+                                            fileId: img?.fileId || null
+                                        }))
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "IMAGE_CAROUSEL": {
+                                const carouselImgs = Array.isArray(parsed?.images) ? parsed.images : [];
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "image-carousel",
+                                    content: {
+                                        images: carouselImgs.map((img: any) => ({
+                                            url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
+                                            alt: img.altText || "",
+                                            fileId: img.fileId || null
+                                        }))
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "TIMELINE": {
+                                const items = (parsed?.items || []).map((it: any) => ({
+                                    ...it,
+                                    media: it.media ? {
+                                        ...it.media,
+                                        url: it.media.fileId ? `${baseUrl}/api/files/${it.media.fileId}` : (it.media.url || '')
+                                    } : null
+                                }));
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "timeline",
+                                    content: { items },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "PROCESS": {
+                                const content = parsed || {};
+                                const introduction = content.introduction || { title: "Introduction", text: "", media: null };
+                                const summary = content.summary || { title: "Summary", text: "", media: null };
+                                const steps = (content.steps || []).map((step: any) => ({
+                                    ...step,
+                                    media: step.media ? {
+                                        ...step.media,
+                                        url: step.media.fileId ? `${baseUrl}/api/files/${step.media.fileId}` : (step.media.url || '')
+                                    } : null
+                                }));
+                                
+                                // Apply baseUrl to intro and summary media too
+                                if (introduction.media && introduction.media.fileId) {
+                                    introduction.media.url = `${baseUrl}/api/files/${introduction.media.fileId}`;
+                                }
+                                if (summary.media && summary.media.fileId) {
+                                    summary.media.url = `${baseUrl}/api/files/${summary.media.fileId}`;
+                                }
+
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "process",
+                                    content: { introduction, steps, summary },
+                                    serverId: b.id,
+                                } as any;
                             }
                             default:
                                 return {
@@ -649,6 +767,8 @@ export default function LessonEditor({
                 "image",
                 "two-column-image",
                 "three-column-image",
+                "four-column-image",
+                "image-carousel",
                 "image-text-bottom",
                 "text-image-bottom",
                 "image-text-right",
@@ -677,6 +797,16 @@ export default function LessonEditor({
                     return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
                         !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder" ||
                         !content.images?.[2]?.fileId || content.images?.[2]?.fileId === "placeholder";
+                }
+                if (block.type === "four-column-image") {
+                    return !content.images?.[0]?.fileId || content.images?.[0]?.fileId === "placeholder" ||
+                        !content.images?.[1]?.fileId || content.images?.[1]?.fileId === "placeholder" ||
+                        !content.images?.[2]?.fileId || content.images?.[2]?.fileId === "placeholder" ||
+                        !content.images?.[3]?.fileId || content.images?.[3]?.fileId === "placeholder";
+                }
+                if (block.type === "image-carousel") {
+                    if (!Array.isArray(content.images) || content.images.length < 2) return true;
+                    return content.images.some((img: any) => !img.fileId || img.fileId === "placeholder");
                 }
                 if (block.type.includes("two-column-video")) {
                     return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
@@ -921,6 +1051,10 @@ export default function LessonEditor({
                             content: {
                                 text: b.content?.text || "",
                                 author: b.content?.author || "",
+                                image: b.content?.image?.fileId ? {
+                                    fileId: b.content.image.fileId,
+                                    altText: b.content.image.alt || ""
+                                } : undefined
                             },
                         };
                     case "quote-large-text":
@@ -930,6 +1064,10 @@ export default function LessonEditor({
                             content: {
                                 text: b.content?.text || "",
                                 author: b.content?.author || "",
+                                image: b.content?.image?.fileId ? {
+                                    fileId: b.content.image.fileId,
+                                    altText: b.content.image.alt || ""
+                                } : undefined
                             },
                         };
                     case "quote-boxed":
@@ -939,8 +1077,29 @@ export default function LessonEditor({
                             content: {
                                 text: b.content?.text || "",
                                 author: b.content?.author || "",
+                                image: b.content?.image?.fileId ? {
+                                    fileId: b.content.image.fileId,
+                                    altText: b.content.image.alt || ""
+                                } : undefined
                             },
                         };
+                    case "quote-carousel": {
+                        const quotesArray = Array.isArray(b.content?.quotes) ? b.content.quotes : [];
+                        return {
+                            ...basePayload,
+                            type: "QUOTE_CAROUSEL",
+                            content: {
+                                quotes: quotesArray.map((q: any) => ({
+                                    text: q.text || "",
+                                    author: q.author || "",
+                                    image: q.image?.fileId ? {
+                                        fileId: q.image.fileId,
+                                        altText: q.image.alt || ""
+                                    } : undefined
+                                }))
+                            },
+                        } as any;
+                    }
                     case "quiz": {
                         const questions = Array.isArray(b.content) ? b.content : [];
                         const payloadArray = questions.map((q: any) => {
@@ -988,6 +1147,44 @@ export default function LessonEditor({
                             type: "HEADING_ONLY",
                             content: { heading: b.content?.heading || "" },
                         };
+                    case "four-column-image": {
+                        const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
+                        const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
+                        const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
+                        const img4 = Array.isArray(b.content?.images) ? b.content.images[3] : undefined;
+                        return {
+                            ...basePayload,
+                            type: "FOUR_COLUMN_IMAGE",
+                            content: {
+                                image1: { altText: img1?.alt || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
+                                image2: { altText: img2?.alt || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
+                                image3: { altText: img3?.alt || "", ...(img3?.fileId && img3.fileId !== "placeholder" ? { fileId: img3.fileId } : {}) },
+                                image4: { altText: img4?.alt || "", ...(img4?.fileId && img4.fileId !== "placeholder" ? { fileId: img4.fileId } : {}) },
+                            },
+                        } as any;
+                    }
+                    case "image-carousel": {
+                        const imgs = Array.isArray(b.content?.images) ? b.content.images : [];
+                        return {
+                            ...basePayload,
+                            type: "IMAGE_CAROUSEL",
+                            content: {
+                                images: imgs.map((img: any) => ({
+                                    altText: img.alt || "",
+                                    ...(img.fileId && img.fileId !== "placeholder" ? { fileId: img.fileId } : {})
+                                }))
+                            }
+                        } as any;
+                    }
+                    case "subheading":
+                        return {
+                            ...basePayload,
+                            type: "SUBHEADING",
+                            content: {
+                                text: b.content?.text || "",
+                                heading: b.content?.heading || "",
+                            },
+                        };
                     case "two-column-text":
                         return {
                             ...basePayload,
@@ -1007,6 +1204,54 @@ export default function LessonEditor({
                                 column3: b.content?.column3 || "",
                             },
                         };
+                    case "timeline": {
+                        const items = (b.content?.items || []).map((it: any) => ({
+                            ...it,
+                            media: it.media ? {
+                                type: it.media.type,
+                                url: it.media.url || '',
+                                ...(it.media.fileId && it.media.fileId !== 'placeholder' ? { fileId: it.media.fileId } : {})
+                            } : null
+                        }));
+                        return {
+                            ...basePayload,
+                            type: "TIMELINE",
+                            content: { items },
+                        };
+                    }
+                    case "process": {
+                        const content = b.content || {};
+                        const steps = (content.steps || []).map((step: any) => ({
+                            ...step,
+                            media: step.media ? {
+                                type: step.media.type,
+                                url: step.media.url || '',
+                                ...(step.media.fileId && step.media.fileId !== 'placeholder' ? { fileId: step.media.fileId } : {})
+                            } : null
+                        }));
+                        const introduction = content.introduction ? {
+                            ...content.introduction,
+                            media: content.introduction.media ? {
+                                type: content.introduction.media.type,
+                                url: content.introduction.media.url || '',
+                                ...(content.introduction.media.fileId && content.introduction.media.fileId !== 'placeholder' ? { fileId: content.introduction.media.fileId } : {})
+                            } : null
+                        } : null;
+                        const summary = content.summary ? {
+                            ...content.summary,
+                            media: content.summary.media ? {
+                                type: content.summary.media.type,
+                                url: content.summary.media.url || '',
+                                ...(content.summary.media.fileId && content.summary.media.fileId !== 'placeholder' ? { fileId: content.summary.media.fileId } : {})
+                            } : null
+                        } : null;
+
+                        return {
+                            ...basePayload,
+                            type: "PROCESS",
+                            content: { introduction, steps, summary },
+                        };
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -1111,6 +1356,17 @@ export default function LessonEditor({
                     content: { text: "", author: "" },
                 };
                 break;
+            case "quote-carousel":
+                newBlock = {
+                    id: newId,
+                    type: "quote-carousel",
+                    content: {
+                        quotes: [
+                            { id: `quote-${crypto.randomUUID()}`, text: "", author: "" }
+                        ]
+                    },
+                };
+                break;
             case "two-column-text":
                 newBlock = {
                     id: newId,
@@ -1159,6 +1415,39 @@ export default function LessonEditor({
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         ],
                     },
+                };
+                break;
+            case "four-column-image":
+                newBlock = {
+                    id: newId,
+                    type: "four-column-image",
+                    content: {
+                        images: [
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                        ],
+                    },
+                };
+                break;
+            case "image-carousel":
+                newBlock = {
+                    id: newId,
+                    type: "image-carousel",
+                    content: {
+                        images: [
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                        ],
+                    },
+                };
+                break;
+            case "subheading":
+                newBlock = {
+                    id: newId,
+                    type: "subheading",
+                    content: { heading: "", text: "" },
                 };
                 break;
             case "image-text-bottom":
@@ -1391,10 +1680,46 @@ export default function LessonEditor({
                     },
                 };
                 break;
+            case "timeline":
+                newBlock = {
+                    id: newId,
+                    type: "timeline",
+                    content: {
+                        items: [
+                            {
+                                id: `item-${crypto.randomUUID()}`,
+                                date: "",
+                                title: "",
+                                summary: "",
+                                media: null
+                            }
+                        ]
+                    },
+                };
+                break;
+            case "process":
+                newBlock = {
+                    id: newId,
+                    type: "process",
+                    content: {
+                        introduction: { title: "Introduction", text: "", media: null },
+                        steps: [
+                            {
+                                id: `step-${crypto.randomUUID()}`,
+                                title: "Step 1",
+                                text: "",
+                                media: null
+                            }
+                        ],
+                        summary: { title: "Summary", text: "", media: null }
+                    },
+                };
+                break;
             default:
                 return;
         }
 
+        console.log("Adding block:", type, index, newBlock!);
         setPendingBlock(newBlock!);
         setPendingBlockIndex(index);
         setIsSettingsOpen(true);

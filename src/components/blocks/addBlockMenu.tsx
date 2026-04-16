@@ -24,6 +24,7 @@ import {
   CreditCard,
   List,
   Sparkles,
+  LayoutGrid,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -135,6 +136,18 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("subheading")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Baseline className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Subheading</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                    <div className="font-bold text-gray-600">Subheading</div>
+                    <div className="text-gray-400">Paragraph ...</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
@@ -184,6 +197,32 @@ export default function AddBlockMenu({
                     <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
                     <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
                     <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("four-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <LayoutGrid className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Four Column Image</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
+                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("image-carousel")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <GalleryHorizontal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Image Carousel</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1 items-center justify-center">
+                    <ImageIcon className="h-4 w-4 opacity-50" />
+                    <span>Carousel</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -386,6 +425,18 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("quote-carousel")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <GalleryHorizontal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Quote Carousel</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1 items-center">
+                    <Quote className="h-3 w-3 opacity-50" />
+                    <span className="italic">Multiple Quotes...</span>
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
@@ -468,7 +519,7 @@ export default function AddBlockMenu({
               <div className="w-5 h-5 flex items-center justify-center">
                 <Sparkles className="h-4 w-4" />
               </div>
-              Interactive
+              Interactive Elements
             </div>
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
@@ -515,6 +566,34 @@ export default function AddBlockMenu({
                       <div className="text-[8px] px-1 text-gray-400">Tab 2</div>
                     </div>
                     <div className="h-4 bg-white rounded border"></div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("timeline")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <GalleryVertical className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Timeline</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-8 bg-gray-300 rounded-full"></div>
+                      <div className="flex-1 space-y-1">
+                        <div className="h-2 w-12 bg-gray-200 rounded"></div>
+                        <div className="h-3 w-full bg-gray-200 rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("process")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <GalleryHorizontal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Process</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
+                    <div className="h-4 bg-white rounded border flex items-center justify-center text-[10px] text-gray-400">Step 1 ... Step 2 ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>

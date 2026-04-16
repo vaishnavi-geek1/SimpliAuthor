@@ -1,15 +1,25 @@
-
 'use client';
 
 import Image from 'next/image';
 import { Block } from '@/types/course';
+import { cn } from "@/lib/utils";
+import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
 
 
 import DOMPurify from "dompurify";
-import QuizRenderer from './quizRenderer';
-import FlashcardPreview from '../FlashcardPreview';
-import TabPreview from '../TabPreview';
-import AccordionPreview from '../AccordionPreview';
+import QuizRenderer from './quiz/QuizRenderer';
+import FlashcardPreview from './flashcard/FlashcardPreview';
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from "@/components/ui/carousel";
+import TabPreview from './tab/TabPreview';
+import AccordionPreview from './accordion/AccordionPreview';
+import TimelinePreview from './timeline/TimelinePreview';
+import ProcessPreview from './process/ProcessPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -32,7 +42,23 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         dangerouslySetInnerHTML={{ __html: safeHtmlText }}
                     />
                 </div>
-
+            );
+        case 'subheading':
+            const subHeading = block?.content?.heading || "";
+            const safeSubHeading = DOMPurify.sanitize(subHeading);
+            const subTextHtml = block?.content?.text || "";
+            const safeSubTextHtml = DOMPurify.sanitize(subTextHtml);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground font-bold break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeSubHeading }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeSubTextHtml }}
+                    />
+                </div>
             );
         case 'heading-text':
             const heading = block?.content?.heading || "";
@@ -60,32 +86,84 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 </div>
             );
         case 'quote':
-            return (
-                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
-                    <p className="text-base italic">{block.content?.text || ''}</p>
-                    {block.content?.author && (
-                        <p className="text-sm text-muted-foreground mt-2">— {block.content.author}</p>
-                    )}
-                </div>
-            );
         case 'quote-large-text':
+        case 'quote-boxed': {
+            const qImgUrl = block.content?.image?.url;
             return (
-                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-6">
-                    <p className="text-2xl font-semibold italic">{block.content?.text || ''}</p>
-                    {block.content?.author && (
-                        <p className="text-base text-muted-foreground mt-4">— {block.content.author}</p>
-                    )}
+                <div className={cn(
+                    "my-6 rounded-lg bg-muted/40 p-4 border-l-4 border-emerald-600",
+                    block.type === 'quote-large-text' && "p-6",
+                    block.type === 'quote-boxed' && "border-4"
+                )}>
+                    <div className="flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-left">
+                        {qImgUrl && (
+                            <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-2 border-emerald-600/20">
+                                <Image src={qImgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
+                            </div>
+                        )}
+                        <div className="flex-1">
+                            <p className={cn(
+                                "italic",
+                                block.type === 'quote-large-text' ? "text-2xl font-semibold" : "text-base"
+                            )}>
+                                "{block.content?.text || ''}"
+                            </p>
+                            {block.content?.author && (
+                                <p className={cn(
+                                    "text-muted-foreground mt-2",
+                                    block.type === 'quote-large-text' ? "text-base mt-4" : "text-sm"
+                                )}>
+                                    — {block.content.author}
+                                </p>
+                            )}
+                        </div>
+                    </div>
                 </div>
             );
-        case 'quote-boxed':
+        }
+        case 'quote-carousel': {
+            const quotes = block.content?.quotes || [];
+            if (quotes.length === 0) return null;
             return (
-                <div className="my-6 rounded-lg bg-muted/40 border-4 border-emerald-600 p-6">
-                    <p className="text-base italic">{block.content?.text || ''}</p>
-                    {block.content?.author && (
-                        <p className="text-sm text-muted-foreground mt-2">— {block.content.author}</p>
-                    )}
+                <div className="my-10 px-12">
+                    <Carousel className="w-full max-w-4xl mx-auto">
+                        <CarouselContent>
+                            {quotes.map((q: any, i: number) => (
+                                <CarouselItem key={i}>
+                                    <div className="flex flex-col md:flex-row gap-8 items-center md:items-start p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
+                                        {q.image?.url && (
+                                            <div className="relative w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
+                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" />
+                                            </div>
+                                        )}
+                                        <div className="flex-1 text-center md:text-left">
+                                            <QuoteIcon className="h-10 w-10 text-emerald-600/20 mb-4 mx-auto md:mx-0" />
+                                            <p className="text-xl md:text-2xl font-medium italic leading-relaxed text-foreground">
+                                                "{q.text || ''}"
+                                            </p>
+                                            {q.author && (
+                                                <div className="mt-6 flex items-center justify-center md:justify-start gap-3">
+                                                    <div className="h-px w-8 bg-emerald-600/30" />
+                                                    <p className="text-base md:text-lg font-semibold text-emerald-700">
+                                                        {q.author}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        {quotes.length > 1 && (
+                            <>
+                                <CarouselPrevious className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselNext className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                            </>
+                        )}
+                    </Carousel>
                 </div>
             );
+        }
         case 'two-column-text':
             const column1 = block?.content?.column1 || "";
             const safeColumn1 = DOMPurify.sanitize(column1);
@@ -195,6 +273,59 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         }
 
+        case 'four-column-image':
+            const isLoadingFour = loadingIds.has(block.id);
+            return (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoadingFour ? (
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image ...
+                                </div>
+                            ) : img.url ? (
+                                <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
+                            ) : (
+                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'image-carousel': {
+            const carouselImages = block.content?.images || [];
+            if (carouselImages.length === 0) return null;
+            return (
+                <div className="my-10 px-12">
+                    <Carousel className="w-full max-w-4xl mx-auto">
+                        <CarouselContent>
+                            {carouselImages.map((img: any, i: number) => (
+                                <CarouselItem key={i}>
+                                    <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-emerald-600/10 group">
+                                        {img.url ? (
+                                            <Image src={img.url} alt={img.alt || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                                        ) : (
+                                            <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
+                                        )}
+                                        {img.alt && (
+                                            <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
+                                                <p className="text-sm font-medium">{img.alt}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        {carouselImages.length > 1 && (
+                            <>
+                                <CarouselPrevious className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselNext className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                            </>
+                        )}
+                    </Carousel>
+                </div>
+            );
+        }
         case 'three-column-image':
             const isLoading = loadingIds.has(block.id);
             return (
@@ -465,6 +596,10 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         case 'tabs':
             return <TabPreview tabs={block.content?.tabs || block.content || []} />;
+        case 'timeline':
+            return <TimelinePreview items={block.content?.items || []} />;
+        case 'process':
+            return <ProcessPreview content={block.content} />;
         default:
             return null;
     }

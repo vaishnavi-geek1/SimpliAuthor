@@ -1,7 +1,8 @@
 import DOMPurify from "dompurify";
 import Image from "next/image";
-import { ImageIcon, Video } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
+import { cn } from "@/lib/utils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -57,6 +58,26 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "subheading": {
+      const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
+      const textHtml = block?.content?.text || "";
+      const safeHtml = DOMPurify.sanitize(textHtml);
+      return (
+        <div className="font-bold">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+            dangerouslySetInnerHTML={{ __html: safeHeading }}
+          />
+          {textHtml && (
+            <div
+              className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 font-normal"
+              dangerouslySetInnerHTML={{ __html: safeHtml }}
+            />
+          )}
+        </div>
+      );
+    }
+
     case "heading-only": {
       const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       return (
@@ -69,50 +90,58 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
     case "quote":
-      return (
-        <blockquote className="pl-2 border-l-2">
-          <p
-            className="text-sm text-muted-foreground italic break-words overflow-hidden"
-            style={{
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-            }}
-          >
-            "{block.content.text}"
-          </p>
-        </blockquote>
-      );
     case "quote-large-text":
+    case "quote-boxed": {
+      const imgUrl = block.content?.image?.url;
       return (
-        <blockquote className="pl-2 border-l-2">
-          <p
-            className="text-2xl font-semibolds text-muted-foreground italic break-words overflow-hidden"
-            style={{
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-            }}
-          >
-            "{block.content.text}"
-          </p>
-        </blockquote>
+        <div className="flex gap-3 items-start">
+          {imgUrl && (
+            <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0">
+              <Image src={imgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
+            </div>
+          )}
+          <blockquote className="pl-2 border-l-2 flex-1">
+            <p
+              className={cn(
+                "text-muted-foreground italic break-words overflow-hidden",
+                block.type === "quote-large-text" ? "text-xl font-semibold" : "text-sm"
+              )}
+              style={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+              }}
+            >
+              "{block.content.text}"
+            </p>
+          </blockquote>
+        </div>
       );
-    case "quote-boxed":
+    }
+    case "quote-carousel": {
+      const quotes = block.content?.quotes || [];
+      const firstQuote = quotes[0] || {};
+      const imgUrl = firstQuote.image?.url;
       return (
-        <blockquote className="pl-2 border-l-2">
-          <p
-            className="text-base text-muted-foreground italic break-words overflow-hidden"
-            style={{
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-            }}
-          >
-            "{block.content.text}"
-          </p>
-        </blockquote>
+        <div className="flex gap-3 items-start">
+          {imgUrl ? (
+            <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0">
+              <Image src={imgUrl} alt={firstQuote.image?.alt || "Quote image"} fill className="object-cover" />
+            </div>
+          ) : (
+            <div className="w-12 h-12 rounded bg-muted/30 flex items-center justify-center flex-shrink-0">
+               <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
+            </div>
+          )}
+          <div className="flex-1 min-w-0">
+             <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{quotes.length} Quotes</p>
+             <p className="text-sm text-muted-foreground italic truncate">
+                "{firstQuote.text || 'Empty quote'}"
+             </p>
+          </div>
+        </div>
       );
+    }
     case "image": {
       const isImageLoading = loadingBlocks?.has(block.id);
       const imageUrl = (block as any)?.content?.url;
@@ -301,6 +330,55 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               )}
             </div>
           ))}
+        </div>
+      );
+    }
+
+    case "four-column-image": {
+      const imgs = Array.isArray((block as any)?.content?.images)
+        ? (block as any).content.images
+        : [];
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="grid grid-cols-4 gap-2 my-2">
+          {imgs.map((it: any, i: number) => (
+            <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
+              {isLoading ? (
+                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                  Loading image ...
+                </div>
+              ) : it?.url ? (
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill className="object-contain" />
+              ) : (
+                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    case "image-carousel": {
+      const images = (block as any)?.content?.images || [];
+      const firstImg = images[0] || {};
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="flex gap-3 items-start">
+          <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0 bg-muted/30">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px]" />
+            ) : firstImg?.url ? (
+              <Image src={firstImg.url} alt={firstImg.alt || "Carousel image"} fill className="object-cover" />
+            ) : (
+              <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+             <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{images.length} Images</p>
+             <p className="text-sm text-muted-foreground truncate">
+                {firstImg.alt || 'Image Carousel'}
+             </p>
+          </div>
         </div>
       );
     }
@@ -623,6 +701,24 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="text-sm text-muted-foreground">
           {tabs.length > 0 ? `${tabs.length} tab(s)` : "No tabs"}
+        </div>
+      );
+    }
+    case "process": {
+      const content = block.content || {};
+      const steps = Array.isArray(content.steps) ? content.steps : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          <p className="font-semibold text-primary/70 uppercase text-[10px] mb-1">Interactive Process</p>
+          <p>{steps.length + 2} slides (Intro + {steps.length} steps + Summary)</p>
+        </div>
+      );
+    }
+    case "timeline": {
+      const items = Array.isArray(block.content?.items) ? block.content.items : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {items.length > 0 ? `${items.length} timeline event(s)` : "No timeline events"}
         </div>
       );
     }

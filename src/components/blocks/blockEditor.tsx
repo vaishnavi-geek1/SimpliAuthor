@@ -36,16 +36,18 @@ import {
   saveAiGeneratedImage,
 } from "@/store/feature/api/files";
 import { Loader2 } from "lucide-react";
-import { blockIcons } from "./sortableBlockItem";
+import { blockIcons } from "./common/SortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import generateImageMetadata from "./generateImageMetaData";
-import DragAndDropPairsEditor from "./dragAndDropQuiz";
-import FlashcardEditor from "./FlashcardEditor";
-import AccordionEditor from "./AccordionEditor";
-import TabEditor from "./TabEditor";
-import QuizSettingEditor from "./quizSettingEditor";
+import FlashcardEditor from "./editor/flashcard/FlashcardEditor";
+import AccordionEditor from "./editor/accordion/AccordionEditor";
+import TabEditor from "./editor/tab/TabEditor";
+import QuoteCarouselEditor from "./editor/quote-carousel/QuoteCarouselEditor";
+import ImageCarouselEditor from "./editor/image-carousel/ImageCarouselEditor";
+import TimelineEditor from "./editor/timeline/TimelineEditor";
+import ProcessEditor from "./editor/process/ProcessEditor";
+import QuizSettingEditor from "./editor/quiz/QuizSettingEditor";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -92,6 +94,8 @@ export default function BlockEditor({
     | { type: "root" }
     | { type: "images"; index: number }
     | { type: "nestedImage" }
+    | { type: "carousel"; index: number }
+    | { type: "process"; subType: "intro" | "summary" | number }
     | null
   >(null);
   const [newAssetImage, setNewAssetImage] = useState<string>("");
@@ -129,7 +133,7 @@ export default function BlockEditor({
     balance: number;
   }>({ isOpen: false, type: 'warn', balance: 0 });
   const [pendingAiImageAction, setPendingAiImageAction] = useState<{
-    field: "image" | number | undefined;
+    field: string | number | undefined;
     prompt: string;
     size: "256x256" | "512x512" | "1024x1024";
   } | null>(null);
@@ -246,9 +250,33 @@ export default function BlockEditor({
       images[idx] = { ...(images[idx] || {}) };
       applyUrlAndId(images[idx]);
       contentClone.images = images;
+    } else if (imageLibraryTarget.type === "process") {
+      const sub = imageLibraryTarget.subType;
+      if (sub === 'intro') {
+        contentClone.introduction = { ...(contentClone.introduction || {}) };
+        applyUrlAndId(contentClone.introduction);
+      } else if (sub === 'summary') {
+        contentClone.summary = { ...(contentClone.summary || {}) };
+        applyUrlAndId(contentClone.summary);
+      } else if (typeof sub === 'number') {
+        const steps = Array.isArray(contentClone.steps) ? [...contentClone.steps] : [];
+        steps[sub] = { ...(steps[sub] || {}) };
+        applyUrlAndId(steps[sub]);
+        contentClone.steps = steps;
+      }
     } else if (imageLibraryTarget.type === "nestedImage") {
       contentClone.image = { ...(contentClone.image || {}) };
       applyUrlAndId(contentClone.image);
+    } else if (imageLibraryTarget.type === "carousel") {
+      const idx = imageLibraryTarget.index;
+      const quotes = Array.isArray(contentClone.quotes)
+        ? [...contentClone.quotes]
+        : [];
+      if (quotes[idx]) {
+        quotes[idx] = { ...quotes[idx], image: { ...(quotes[idx].image || {}) } };
+        applyUrlAndId(quotes[idx].image);
+        contentClone.quotes = quotes;
+      }
     }
     onBlockUpdate({ ...latest, content: contentClone });
     // reset transient selection state
@@ -945,7 +973,7 @@ export default function BlockEditor({
 
 
   const handleGenerateAiImage = async (
-    field: "image" | number | undefined
+    field: string | number | undefined
   ) => {
     const state = getAiState(field);
     if (!state.prompt.trim()) {
@@ -977,7 +1005,7 @@ export default function BlockEditor({
     executeGenerateAiImageInternal(field);
   };
 
-  const executeGenerateAiImageInternal = async (field: "image" | number | undefined) => {
+  const executeGenerateAiImageInternal = async (field: string | number | undefined) => {
     const state = getAiState(field);
     updateAiState(field, {
       isGenerating: true,
@@ -1034,7 +1062,7 @@ export default function BlockEditor({
 
 
 
-  const handleSaveAiImage = async (field: "image" | number | undefined) => {
+  const handleSaveAiImage = async (field: string | number | undefined) => {
     const state = getAiState(field);
     if (!state.selectedImage) return;
 
@@ -1086,6 +1114,17 @@ export default function BlockEditor({
           fileId: uploaded.fileId || uploaded.id,
         };
         newContent.images = images;
+      } else if (typeof field === "string" && field.startsWith("carousel-")) {
+        const idx = parseInt(field.split("-")[1]);
+        const quotes = Array.isArray(newContent.quotes) ? [...newContent.quotes] : [];
+        if (quotes[idx]) {
+          quotes[idx].image = {
+            ...(quotes[idx].image || {}),
+            url: finalUrl,
+            fileId: uploaded.fileId || uploaded.id,
+          };
+        }
+        newContent.quotes = quotes;
       } else {
         // Root level image (e.g. basic image block)
         newContent = {
@@ -1114,7 +1153,7 @@ export default function BlockEditor({
   };
 
   const renderImageEditor = (opts: {
-    field?: "image" | number;
+    field?: "image" | string | number; // Support string for "carousel-N"
     alt: string;
     onAltChange: (val: string) => void;
   }) => {
@@ -1124,6 +1163,9 @@ export default function BlockEditor({
       currentImageUrl = block.content.image?.url || "";
     } else if (typeof opts.field === "number") {
       currentImageUrl = block.content.images?.[opts.field]?.url || "";
+    } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
+      const idx = parseInt(opts.field.split("-")[1]);
+      currentImageUrl = block.content.quotes?.[idx]?.image?.url || "";
     } else {
       currentImageUrl = block.content?.url || "";
     }
@@ -1162,6 +1204,9 @@ export default function BlockEditor({
                   setImageLibraryTarget({ type: "nestedImage" });
                 } else if (typeof opts.field === "number") {
                   setImageLibraryTarget({ type: "images", index: opts.field });
+                } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
+                  const idx = parseInt(opts.field.split("-")[1]);
+                  setImageLibraryTarget({ type: "carousel", index: idx });
                 } else {
                   setImageLibraryTarget({ type: "root" });
                 }
@@ -1713,6 +1758,90 @@ export default function BlockEditor({
             </div> */}
           </div>
         );
+      case "subheading":
+        return (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="subheading-content" className="required">
+                Subheading
+              </Label>
+              <TinyMCEEditor
+                id="subheading-content"
+                tinymceScriptSrc="/tinymce/tinymce.min.js"
+                value={String(block.content.heading || "")}
+                onEditorChange={(newValue) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...block.content, heading: newValue },
+                  })
+                }
+                init={{
+                  license_key: "gpl",
+                  height: 150,
+                  max_height: 150,
+                  menubar: false,
+                  statusbar: false,
+                  branding: false,
+                  plugins: ["autolink", "lists"],
+                  toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
+                  block_formats: 'Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+                  forced_root_block: 'h2',
+                  placeholder: "Enter subheading here.",
+                  content_style: `
+                      body {
+                        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+                        font-size: 14px;
+                      }
+                      h2 { font-size: 1.5rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h3 { font-size: 1.25rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h4 { font-size: 1.1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h5 { font-size: 1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h6 { font-size: 0.9rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                    `,
+                  setup: (editor) => {
+                    editor.on("init", () => {
+                      editor.execCommand("Bold", false, null);
+                    });
+                    editor.on("BeforeSetContent", (e) => {
+                      if (e.content && !e.content.includes("<strong>") && !e.content.includes("<b>")) {
+                        e.content = `<strong>${e.content}</strong>`;
+                      }
+                    });
+                  },
+                }}
+              />
+            </div>
+            <div>
+              <Label htmlFor="subheading-text" className="required">
+                Text
+              </Label>
+              <TinyMCEEditor
+                id="subheading-text"
+                tinymceScriptSrc="/tinymce/tinymce.min.js"
+                value={String(block.content.text || "")}
+                onEditorChange={(newValue) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...block.content, text: newValue },
+                  })
+                }
+                init={{
+                  license_key: "gpl",
+                  height: 200,
+                  max_height: 200,
+                  menubar: false,
+                  statusbar: false,
+                  branding: false,
+                  plugins: ["autolink", "lists"],
+                  toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                  placeholder: "Enter text content here.",
+                  content_style:
+                    'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                }}
+              />
+            </div>
+          </div>
+        );
       case "heading-only":
         return (
           <div className="space-y-4">
@@ -2050,8 +2179,41 @@ export default function BlockEditor({
           </div>
         );
       case "quote":
+      case "quote-large-text":
+      case "quote-boxed":
         return (
           <div className="space-y-4">
+            <div className="space-y-4 rounded-md border p-4">
+              <Label className="font-semibold required">Author Image</Label>
+              {renderImageEditor({
+                field: "image",
+                alt: block.content.image?.alt || "",
+                onAltChange: (val) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: {
+                      ...block.content,
+                      image: { ...(block.content.image || {}), alt: val },
+                    },
+                  }),
+              })}
+              {block.content.image?.url && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full text-destructive"
+                  onClick={() =>
+                    onBlockUpdate({
+                      ...block,
+                      content: { ...block.content, image: undefined },
+                    })
+                  }
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Remove Image
+                </Button>
+              )}
+            </div>
             <div>
               <Label htmlFor="quote-text" className="required">Quote Text</Label>
               <Textarea
@@ -2084,75 +2246,18 @@ export default function BlockEditor({
             </div>
           </div>
         );
-      case "quote-large-text":
+      case "quote-carousel":
         return (
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="quote-large-text" className="required">Quote Large Text</Label>
-              <Textarea
-                id="quote-large-text"
-                value={block.content.text}
-                onChange={(e) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...block.content, text: e.target.value },
-                  })
-                }
-                rows={4}
-                placeholder='"The journey of a thousand miles begins with a single step."'
-              />
-            </div>
-            <div>
-              <Label htmlFor="quote-author">Author</Label>
-              <Textarea
-                id="quote-author"
-                value={block.content.author}
-                onChange={(e) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...block.content, author: e.target.value },
-                  })
-                }
-                placeholder="Lao Tzu"
-                rows={1}
-              />
-            </div>
-          </div>
-        );
-      case "quote-boxed":
-        return (
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="quote-boxed" className="required">Quote Boxed</Label>
-              <Textarea
-                id="quote-boxed"
-                value={block.content.text}
-                onChange={(e) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...block.content, text: e.target.value },
-                  })
-                }
-                rows={4}
-                placeholder='"The journey of a thousand miles begins with a single step."'
-              />
-            </div>
-            <div>
-              <Label htmlFor="quote-author">Author</Label>
-              <Textarea
-                id="quote-author"
-                value={block.content.author}
-                onChange={(e) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...block.content, author: e.target.value },
-                  })
-                }
-                placeholder="Lao Tzu"
-                rows={1}
-              />
-            </div>
-          </div>
+          <QuoteCarouselEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            showErrors={showErrors}
+            onOpenImageLibrary={(index) => {
+              setImageLibraryTarget({ type: "carousel", index });
+              setOpenImageLibrayModal(true);
+            }}
+            renderImageEditor={renderImageEditor}
+          />
         );
       case "two-column-text":
         return (
@@ -2913,6 +3018,7 @@ export default function BlockEditor({
         );
       case "two-column-image":
       case "three-column-image":
+      case "four-column-image":
         return (
           <div className="space-y-6">
             {block.content.images.map(
@@ -2935,6 +3041,15 @@ export default function BlockEditor({
               )
             )}
           </div>
+        );
+      case "image-carousel":
+        return (
+          <ImageCarouselEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            showErrors={showErrors}
+            renderImageEditor={renderImageEditor}
+          />
         );
       case "image-text-bottom":
       case "text-image-bottom":
@@ -3404,6 +3519,30 @@ export default function BlockEditor({
         return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       case "tabs":
         return <TabEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "timeline":
+        return (
+          <TimelineEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            showErrors={showErrors}
+            onOpenImageLibrary={(index) => {
+              setImageLibraryTarget({ type: "carousel", index }); // Reusing carousel target for index-based selection
+              setOpenImageLibrayModal(true);
+            }}
+          />
+        );
+      case "process":
+        return (
+          <ProcessEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            showErrors={showErrors}
+            onOpenImageLibrary={(subType) => {
+              setImageLibraryTarget({ type: "process", subType: subType as any });
+              setOpenImageLibrayModal(true);
+            }}
+          />
+        );
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

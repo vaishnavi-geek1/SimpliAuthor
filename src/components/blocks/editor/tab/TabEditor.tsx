@@ -25,7 +25,7 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
 import { useToast } from "@/hooks/use-toast";
-import { DeleteConfirmationModal } from "./DeleteConfirmationModal";
+import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
 
 export default function TabEditor({
     block,

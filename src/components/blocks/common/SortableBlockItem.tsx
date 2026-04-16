@@ -29,6 +29,7 @@ import {
   CreditCard,
   List,
   Folder,
+  LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -36,17 +37,19 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import RenderBlockPreview from "./renderBlockPreview";
-import AddBlockMenu from "./addBlockMenu";
+import RenderBlockPreview from "../renderBlockPreview";
+import AddBlockMenu from "../addBlockMenu";
 import { setLastTrigger } from "@/lib/focus-tracker";
 export const blockIcons: Record<BlockType, React.ElementType> = {
   title: Type,
   text: Type,
+  summary: FileText,
   "heading-text": Pilcrow,
   "heading-only": Pilcrow,
   quote: Quote,
   "quote-large-text": Quote,
   "quote-boxed": Quote,
+  "quote-carousel": GalleryHorizontal,
   "two-column-text": Columns,
   "three-column-text": Baseline,
   image: ImageIcon,
@@ -69,10 +72,14 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "quiz-multiple-choice": HelpCircle,
   "quiz-fill-in-the-blanks": HelpCircle,
   "quiz-drag-and-drop": HelpCircle,
-  summary: FileText,
   flashcard: CreditCard,
   accordion: List,
   tabs: Folder,
+  subheading: Baseline,
+  "four-column-image": LayoutGrid,
+  "image-carousel": GalleryHorizontal,
+  timeline: GalleryVertical,
+  process: List,
 };
 
 export default function SortableBlockItem({

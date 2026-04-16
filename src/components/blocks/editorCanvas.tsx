@@ -1,7 +1,7 @@
 import { Lesson, Block, BlockType } from "@/types/course";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy, useSortable, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import SortableBlockItem from "./sortableBlockItem";
+import SortableBlockItem from "./common/SortableBlockItem";
 
 export default function EditorCanvas({
   lesson,

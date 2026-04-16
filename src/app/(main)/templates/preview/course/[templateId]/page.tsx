@@ -135,11 +135,19 @@ export default function CoursePreviewPage() {
                                 return { id: b.id, type: 'text-video-left', content: { text: parsed?.text || '', video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : '', title: vid.title || '', fileId: vid.fileId } } } as unknown as Block;
                             }
                             case 'QUOTE':
-                                return { id: b.id, type: 'quote', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
+                                return { id: b.id, type: 'quote', content: { text: parsed?.text || '', author: parsed?.author || '', image: parsed?.image ? { ...parsed.image, url: parsed.image.fileId ? `${baseUrl}/api/files/${parsed.image.fileId}` : (parsed.image.url || '') } : undefined } } as Block;
                             case 'QUOTE_LARGE_TEXT':
-                                return { id: b.id, type: 'quote-large-text', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
+                                return { id: b.id, type: 'quote-large-text', content: { text: parsed?.text || '', author: parsed?.author || '', image: parsed?.image ? { ...parsed.image, url: parsed.image.fileId ? `${baseUrl}/api/files/${parsed.image.fileId}` : (parsed.image.url || '') } : undefined } } as Block;
                             case 'QUOTE_BOXED':
-                                return { id: b.id, type: 'quote-boxed', content: { text: parsed?.text || '', author: parsed?.author || '' } } as Block;
+                                return { id: b.id, type: 'quote-boxed', content: { text: parsed?.text || '', author: parsed?.author || '', image: parsed?.image ? { ...parsed.image, url: parsed.image.fileId ? `${baseUrl}/api/files/${parsed.image.fileId}` : (parsed.image.url || '') } : undefined } } as Block;
+                            case 'QUOTE_CAROUSEL': {
+                                const quotes = (parsed?.quotes || []).map((q: any) => ({
+                                    text: q.text || '',
+                                    author: q.author || '',
+                                    image: q.image ? { ...q.image, url: q.image.fileId ? `${baseUrl}/api/files/${q.image.fileId}` : (q.image.url || '') } : undefined
+                                }));
+                                return { id: b.id, type: 'quote-carousel', content: { quotes } } as Block;
+                            }
                             case 'QUIZ': {
                                 let questions: any[] = [];
                                 if (Array.isArray(parsed)) {
@@ -173,10 +181,71 @@ export default function CoursePreviewPage() {
                                 return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
                             case 'ACCORDION':
                                 return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
+                            case 'SUBHEADING':
+                                return { id: b.id, type: 'subheading', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
                             case 'TAB':
                                 return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                             case 'TABS':
                                 return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
+                            case 'FOUR_COLUMN_IMAGE': {
+                                const img1 = parsed?.image1 || {};
+                                const img2 = parsed?.image2 || {};
+                                const img3 = parsed?.image3 || {};
+                                const img4 = parsed?.image4 || {};
+                                return {
+                                    id: b.id,
+                                    type: 'four-column-image',
+                                    content: {
+                                        images: [
+                                            { url: img1.fileId ? `${baseUrl}/api/files/${img1.fileId}` : '', alt: img1.altText || '', fileId: img1.fileId },
+                                            { url: img2.fileId ? `${baseUrl}/api/files/${img2.fileId}` : '', alt: img2.altText || '', fileId: img2.fileId },
+                                            { url: img3.fileId ? `${baseUrl}/api/files/${img3.fileId}` : '', alt: img3.altText || '', fileId: img3.fileId },
+                                            { url: img4.fileId ? `${baseUrl}/api/files/${img4.fileId}` : '', alt: img4.altText || '', fileId: img4.fileId }
+                                        ]
+                                    }
+                                } as unknown as Block;
+                            }
+                            case 'IMAGE_CAROUSEL': {
+                                const images = (parsed?.images || []).map((img: any) => ({
+                                    url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : (img.url || ''),
+                                    alt: img.altText || img.alt || '',
+                                    fileId: img.fileId
+                                }));
+                                return { id: b.id, type: 'image-carousel', content: { images } } as Block;
+                            }
+                            case 'TIMELINE': {
+                                const items = (parsed?.items || []).map((it: any) => ({
+                                    ...it,
+                                    media: it.media ? {
+                                        ...it.media,
+                                        url: it.media.fileId ? `${baseUrl}/api/files/${it.media.fileId}` : (it.media.url || '')
+                                    } : null
+                                }));
+                                return { id: b.id, type: 'timeline', content: { items } } as Block;
+                            }
+                            case 'PROCESS': {
+                                const content = parsed || {};
+                                const introduction = content.introduction || { title: "Introduction", text: "", media: null };
+                                const summary = content.summary || { title: "Summary", text: "", media: null };
+                                const steps = (content.steps || []).map((step: any) => ({
+                                    ...step,
+                                    media: step.media ? {
+                                        ...step.media,
+                                        url: step.media.fileId ? `${baseUrl}/api/files/${step.media.fileId}` : (step.media.url || '')
+                                    } : null
+                                }));
+                                if (introduction.media && introduction.media.fileId) {
+                                    introduction.media.url = `${baseUrl}/api/files/${introduction.media.fileId}`;
+                                }
+                                if (summary.media && summary.media.fileId) {
+                                    summary.media.url = `${baseUrl}/api/files/${summary.media.fileId}`;
+                                }
+                                return {
+                                    id: b.id,
+                                    type: 'process',
+                                    content: { introduction, steps, summary },
+                                } as Block;
+                            }
                             default:
                                 return { id: b.id, type: 'text', content: '' } as Block;
                         }
