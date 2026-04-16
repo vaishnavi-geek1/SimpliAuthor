@@ -12,6 +12,10 @@ export type BlockType =
   | 'quote'
   | 'quote-large-text'
   | 'quote-boxed'
+  | 'quote-carousel'
+  | 'subheading'
+  | 'four-column-image'
+  | 'image-carousel'
   | 'two-column-text'
   | 'three-column-text'
   | 'two-column-image'
@@ -33,7 +37,9 @@ export type BlockType =
   | 'quiz-drag-and-drop'
   | 'flashcard'
   | 'accordion'
-  | 'tabs';
+  | 'tabs'
+  | 'timeline'
+  | 'process';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

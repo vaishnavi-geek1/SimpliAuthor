@@ -81,9 +81,31 @@ export default function BlockSettings({
             }
             break;
 
+          case "subheading":
+            if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both Subheading and Text are required.");
+              return false;
+            }
+            break;
+
           case "heading-text":
             if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
               setValidationError("Both Heading and Text are required.");
+              return false;
+            }
+            break;
+
+          case "quote-carousel":
+            if (!content?.quotes || content.quotes.length === 0) {
+              setValidationError("At least one quote is required.");
+              return false;
+            }
+            if (content.quotes.some((q: any) => !q.text?.trim())) {
+              setValidationError("All quotes must have text.");
+              return false;
+            }
+            if (content.quotes.some((q: any) => !q.image?.url)) {
+              setValidationError("All quotes must have an author image.");
               return false;
             }
             break;
@@ -93,6 +115,10 @@ export default function BlockSettings({
           case "quote-boxed":
             if (!htmlToPlainText(content?.text || "")) {
               setValidationError("Quote text is required.");
+              return false;
+            }
+            if (!content?.image?.url) {
+              setValidationError("Author image is required.");
               return false;
             }
             break;
@@ -131,6 +157,27 @@ export default function BlockSettings({
                 !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
                 !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder") {
               setValidationError("Three images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "four-column-image":
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+                !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder" ||
+                !content?.images?.[3]?.fileId || content.images[3].fileId === "placeholder") {
+              setValidationError("Four images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "image-carousel":
+            if (!content?.images || content.images.length < 2) {
+              setValidationError("At least two images are required for an image carousel.");
+              return false;
+            }
+            if (content.images.some((img: any) => !img.fileId || img.fileId === "placeholder")) {
+              setValidationError("All carousel items must have a valid image.");
               return false;
             }
             break;
@@ -181,6 +228,24 @@ export default function BlockSettings({
           case "text-video-left":
             if (!htmlToPlainText(content?.text || "") || !content?.video?.fileId || content.video.fileId === "placeholder") {
               setValidationError("Both video and text are required.");
+              return false;
+            }
+            break;
+
+          case "timeline":
+            if (!content?.items || content.items.length === 0) {
+              setValidationError("At least one timeline event is required.");
+              return false;
+            }
+            if (content.items.some((it: any) => !it.date?.trim() || !it.title?.trim())) {
+              setValidationError("All timeline events must have a date and a title.");
+              return false;
+            }
+            break;
+
+          case "process":
+            if (!content?.steps || content.steps.length === 0) {
+              setValidationError("At least one intermediate step is required.");
               return false;
             }
             break;
