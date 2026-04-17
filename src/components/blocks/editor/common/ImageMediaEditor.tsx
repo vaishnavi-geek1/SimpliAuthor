@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Library, Sparkles, Loader2, CheckCircle2, Trash2 } from "lucide-react";
 import { AiImageState } from "@/hooks/useBlockMedia";
+import { cn } from "@/lib/utils";
 
 interface ImageMediaEditorProps {
   currentImageUrl: string;
@@ -19,6 +20,7 @@ interface ImageMediaEditorProps {
   onSaveAiImage: () => void;
   onRemoveImage?: () => void;
   label?: string;
+  isCircular?: boolean;
 }
 
 export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
@@ -32,17 +34,21 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
   onSaveAiImage,
   onRemoveImage,
   label = "Image",
+  isCircular = false,
 }) => {
   return (
     <div className="space-y-4">
       {currentImageUrl && (
         <div className="space-y-2">
           <Label>{label} Preview</Label>
-          <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted group">
+          <div className={cn(
+            "relative overflow-hidden border bg-muted group mt-2",
+            isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
+          )}>
             <img
               src={currentImageUrl}
               alt={alt || "Preview"}
-              className="w-full h-full object-contain"
+              className={cn("w-full h-full", isCircular ? "object-cover" : "object-contain")}
             />
             {onRemoveImage && (
               <Button

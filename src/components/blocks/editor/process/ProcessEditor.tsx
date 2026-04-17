@@ -31,6 +31,7 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
+  DragOverlay,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -87,13 +88,20 @@ export default function ProcessEditor({
   }, [block.id]);
 
 
+  const [activeId, setActiveId] = useState<string | null>(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  const handleDragStart = (event: any) => {
+    setActiveId(event.active.id);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    setActiveId(null);
     if (over && active.id !== over.id) {
       const oldIndex = steps.findIndex((it: any) => it.id === active.id);
       const newIndex = steps.findIndex((it: any) => it.id === over.id);
@@ -111,6 +119,10 @@ export default function ProcessEditor({
         content: newItems,
       });
     }
+  };
+
+  const handleDragCancel = () => {
+    setActiveId(null);
   };
 
 
@@ -250,6 +262,7 @@ export default function ProcessEditor({
                 branding: false,
                 plugins: ["autolink", "lists", "link"],
                 toolbar: "bold italic underline | bullist numlist | link",
+                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                 placeholder: "Introduce the process...",
                 content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
               }}
@@ -263,62 +276,101 @@ export default function ProcessEditor({
       {/* Steps - SORTABLE */}
       <div className="space-y-4">
         <h3 className="font-bold text-xs uppercase text-muted-foreground tracking-wider px-1">Intermediate Steps</h3>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
           <SortableContext items={steps.map((s: any) => s.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-4">
               {steps.map((step: any, index: number) => (
                 <SortableItem key={step.id} id={step.id}>
-                  <div className="border rounded-lg p-5 space-y-4 bg-muted/20 relative group">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
-                        <h3 className="font-bold text-xs uppercase text-muted-foreground">Step {index + 1}</h3>
+                  {step.id === activeId ? (
+                    <div className="border border-dashed rounded-lg p-5 bg-muted/5 min-h-[150px] flex items-center justify-center text-muted-foreground italic text-sm">
+                      Reordering Step...
+                    </div>
+                  ) : (
+                    <div className="border rounded-lg p-5 space-y-4 bg-muted/20 relative group">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
+                          <h3 className="font-bold text-xs uppercase text-muted-foreground">Step {index + 1}</h3>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteStep(step.id)}
+                          disabled={steps.length <= 1}
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteStep(step.id)}
-                        disabled={steps.length <= 1}
-                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase font-semibold">Title</Label>
+                        <Input
+                          value={step.title}
+                          onChange={(e) => handleUpdateItem(step.id, 'title', e.target.value)}
+                          placeholder="Step Title"
+                          className="font-semibold"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase font-semibold">Description</Label>
+                        <div className="rounded-md border bg-background overflow-hidden min-h-[120px]">
+                          <TinyMCEEditor
+                            id={`step-desc-${step.id}`}
+                            tinymceScriptSrc="/tinymce/tinymce.min.js"
+                            value={step.description || ""}
+                            onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
+                            init={{
+                              license_key: "gpl",
+                              height: 150,
+                              menubar: false,
+                              statusbar: false,
+                              branding: false,
+                              plugins: ["autolink", "lists", "link"],
+                              toolbar: "bold italic underline | bullist numlist | link",
+                              font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
+                              placeholder: "Describe this step...",
+                              content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
+                            }}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <Input
-                      value={step.title}
-                      onChange={(e) => handleUpdateItem(step.id, 'title', e.target.value)}
-                      placeholder="Step Title"
-                      className="font-semibold"
-                    />
-                    <div className="rounded-md border bg-background overflow-hidden min-h-[120px]">
-                      <TinyMCEEditor
-                        id={`step-desc-${step.id}`}
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={step.description || ""}
-                        onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
-                        init={{
-                          license_key: "gpl",
-                          height: 150,
-                          menubar: false,
-                          statusbar: false,
-                          branding: false,
-                          plugins: ["autolink", "lists", "link"],
-                          toolbar: "bold italic underline | bullist numlist | link",
-                          placeholder: "Describe this step...",
-                          content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-                        }}
-                      />
-                    </div>
-                    {/* Media Dropdown Commented Out
-                    {renderMediaDropdown(step.id, step.media)}
-                    */}
-                  </div>
-
-
+                  )}
                 </SortableItem>
               ))}
             </div>
           </SortableContext>
+
+          <DragOverlay adjustScale={false}>
+            {activeId ? (
+              (() => {
+                const activeStep = steps.find((s: any) => s.id === activeId);
+                return activeStep ? (
+                  <div className="border rounded-lg p-5 space-y-4 bg-background shadow-2xl opacity-95 border-primary/50 cursor-grabbing w-full">
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <h3 className="font-bold text-xs uppercase text-primary">Moving Step</h3>
+                      <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="text-sm font-bold text-primary">{activeStep.title || "Untitled Step"}</div>
+                      {activeStep.description && (
+                        <div
+                          className="text-[11px] text-muted-foreground line-clamp-3 italic bg-muted/30 p-2 rounded border"
+                          dangerouslySetInnerHTML={{ __html: activeStep.description }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ) : null;
+              })()
+            ) : null}
+          </DragOverlay>
         </DndContext>
         <Button
           type="button"
@@ -367,6 +419,7 @@ export default function ProcessEditor({
                 branding: false,
                 plugins: ["autolink", "lists", "link"],
                 toolbar: "bold italic underline | bullist numlist | link",
+                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                 placeholder: "Summarize the outcome...",
                 content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
               }}

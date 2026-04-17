@@ -5,6 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { ImageMediaEditor } from "../common/ImageMediaEditor";
 import { useBlockMedia } from "@/hooks/useBlockMedia";
+import { saveAiGeneratedImage } from "@/store/feature/api/files";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuoteWithBgImageEditorProps {
   block: Block;
@@ -18,12 +20,61 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
   onOpenImageLibrary,
 }) => {
   const { getAiState, updateAiState, handleGenerateAiImage } = useBlockMedia();
+  const { toast } = useToast();
 
   const handleUpdate = (updates: any) => {
     onBlockUpdate({
       ...block,
       content: { ...block.content, ...updates },
     });
+  };
+
+  const handleSaveAiImage = async (field: "avatar" | "background") => {
+    const aiField = field === "avatar" ? "avatar" : "background";
+    const state = getAiState(aiField);
+    if (!state.selectedImage) return;
+
+    updateAiState(aiField, { isSaving: true });
+    try {
+      const uploaded = await saveAiGeneratedImage(
+        state.selectedImage,
+        state.prompt,
+        state.sessionId || ""
+      );
+      const finalUrl = uploaded.url || state.selectedImage;
+
+      if (field === "avatar") {
+        handleUpdate({
+          avatar: {
+            ...(block.content.avatar || {}),
+            url: finalUrl,
+            fileId: uploaded.fileId || uploaded.id,
+          },
+        });
+      } else {
+        handleUpdate({
+          bgImage: {
+            ...(block.content.bgImage || {}),
+            url: finalUrl,
+            fileId: uploaded.fileId || uploaded.id,
+          },
+        });
+      }
+
+      toast({
+        title: "Image Saved",
+        description: "AI image saved and applied successfully.",
+      });
+    } catch (error) {
+      console.error("Failed to save AI image:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the AI image.",
+      });
+    } finally {
+      updateAiState(aiField, { isSaving: false });
+    }
   };
 
   return (
@@ -56,13 +107,14 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           <h4 className="text-sm font-semibold text-primary">Author Avatar</h4>
           <ImageMediaEditor
             currentImageUrl={block.content.avatar?.url || ""}
-            alt={block.content.author || "Avatar"}
+            alt={block.content.avatar?.alt || ""}
+            isCircular={true}
             onAltChange={(val) => handleUpdate({ avatar: { ...block.content.avatar, alt: val } })}
             onOpenLibrary={() => onOpenImageLibrary({ type: "avatar" })}
             aiState={getAiState("avatar")}
             onUpdateAiState={(updates) => updateAiState("avatar", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("avatar")}
-            onSaveAiImage={() => { }} // Controlled by parent if needed, but here we can handle internal
+            onSaveAiImage={() => handleSaveAiImage("avatar")}
             onRemoveImage={() => handleUpdate({ avatar: { url: "", fileId: null } })}
           />
         </div>
@@ -71,13 +123,13 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           <h4 className="text-sm font-semibold text-primary">Background Image</h4>
           <ImageMediaEditor
             currentImageUrl={block.content.bgImage?.url || ""}
-            alt="Background"
-            onAltChange={() => { }}
+            alt={block.content.bgImage?.alt || ""}
+            onAltChange={(val) => handleUpdate({ bgImage: { ...block.content.bgImage, alt: val } })}
             onOpenLibrary={() => onOpenImageLibrary({ type: "bgImage" })}
             aiState={getAiState("background")}
             onUpdateAiState={(updates) => updateAiState("background", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("background")}
-            onSaveAiImage={() => { }}
+            onSaveAiImage={() => handleSaveAiImage("background")}
             onRemoveImage={() => handleUpdate({ bgImage: { url: "", fileId: null } })}
           />
         </div>

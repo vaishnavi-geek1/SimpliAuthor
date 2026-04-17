@@ -103,6 +103,8 @@ export default function BlockEditor({
     | { type: "nestedImage" }
     | { type: "carousel"; index: number }
     | { type: "process"; subType: "intro" | "summary" | number }
+    | { type: "avatar" }
+    | { type: "bgImage" }
     | null
   >(null);
   const [newAssetImage, setNewAssetImage] = useState<string>("");
@@ -292,6 +294,12 @@ export default function BlockEditor({
         applyUrlAndId(quotes[idx].image);
         contentClone.quotes = quotes;
       }
+    } else if (imageLibraryTarget.type === "avatar") {
+      contentClone.avatar = { ...(contentClone.avatar || {}) };
+      applyUrlAndId(contentClone.avatar);
+    } else if (imageLibraryTarget.type === "bgImage") {
+      contentClone.bgImage = { ...(contentClone.bgImage || {}) };
+      applyUrlAndId(contentClone.bgImage);
     }
     onBlockUpdate({ ...latest, content: contentClone });
     // reset transient selection state
@@ -1187,6 +1195,7 @@ export default function BlockEditor({
     field?: "image" | string | number; // Support string for "carousel-N"
     alt: string;
     onAltChange: (val: string) => void;
+    isCircular?: boolean;
   }) => {
     // Get the current image URL based on the field type
     let currentImageUrl = "";
@@ -1209,11 +1218,14 @@ export default function BlockEditor({
         {currentImageUrl && (
           <div className="space-y-2">
             <Label htmlFor="image">Current Image</Label>
-            <div className="relative w-full aspect-video rounded-md overflow-hidden border bg-muted">
+            <div className={cn(
+              "relative overflow-hidden border bg-muted mt-2",
+              opts.isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
+            )}>
               <img
                 src={currentImageUrl}
                 alt={opts.alt || "Preview"}
-                className="w-full h-full object-contain"
+                className={cn("w-full h-full", opts.isCircular ? "object-cover" : "object-contain")}
                 id="image"
               />
             </div>
@@ -2170,10 +2182,11 @@ export default function BlockEditor({
         return (
           <div className="space-y-4">
             <div className="space-y-4 rounded-md border p-4">
-              <Label className="font-semibold required">Author Image</Label>
+              <Label className="font-semibold text-muted-foreground uppercase text-[10px]">Author Image</Label>
               {renderImageEditor({
                 field: "image",
                 alt: block.content.image?.alt || "",
+                isCircular: true,
                 onAltChange: (val) =>
                   onBlockUpdate({
                     ...block,
@@ -2274,6 +2287,7 @@ export default function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2307,6 +2321,7 @@ export default function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2520,6 +2535,7 @@ export default function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2553,6 +2569,7 @@ export default function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2586,6 +2603,7 @@ export default function BlockEditor({
                     branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 3 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',

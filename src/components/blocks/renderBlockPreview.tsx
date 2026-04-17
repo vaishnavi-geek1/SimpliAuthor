@@ -1,3 +1,4 @@
+import { useState } from "react";
 import DOMPurify from "dompurify";
 import {
   ResponsiveContainer,
@@ -14,7 +15,7 @@ import {
   Tooltip,
 } from "recharts";
 import Image from "next/image";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
@@ -125,78 +126,55 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "quote-boxed": {
       const imgUrl = block.content?.image?.url;
       return (
-        <div className="flex gap-3 items-start">
+        <div className="flex flex-col items-center gap-4 text-center py-2 px-4">
           {imgUrl && (
-            <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 border bg-muted">
               <Image src={imgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
             </div>
           )}
-          <blockquote className="pl-2 border-l-2 flex-1">
+          <div className="space-y-3 max-w-xl">
             <p
               className={cn(
-                "text-muted-foreground italic break-words overflow-hidden",
+                "italic text-muted-foreground break-words",
                 block.type === "quote-large-text" ? "text-xl font-semibold" : "text-sm"
               )}
-              style={{
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-              }}
             >
-              "{block.content.text}"
+              "{block.content.text || 'Quote text...'}"
             </p>
-          </blockquote>
+            {block.content.author && (
+              <p className="text-xs font-medium text-foreground">
+                - {block.content.author}
+              </p>
+            )}
+          </div>
         </div>
       );
     }
     case "quote-carousel": {
-      const quotes = block.content?.quotes || [];
-      const firstQuote = quotes[0] || {};
-      const imgUrl = firstQuote.image?.url;
-      return (
-        <div className="flex gap-3 items-start">
-          {imgUrl ? (
-            <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0">
-              <Image src={imgUrl} alt={firstQuote.image?.alt || "Quote image"} fill className="object-cover" />
-            </div>
-          ) : (
-            <div className="w-12 h-12 rounded bg-muted/30 flex items-center justify-center flex-shrink-0">
-              <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
-            </div>
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{quotes.length} Quotes</p>
-            <p className="text-sm text-muted-foreground italic truncate">
-              "{firstQuote.text || 'Empty quote'}"
-            </p>
-          </div>
-        </div>
-      );
+      return <QuoteCarouselPreview quotes={block.content?.quotes || []} />;
     }
     case "quote-bg-image": {
       const avatarUrl = block.content?.avatar?.url;
       const bgUrl = block.content?.bgImage?.url;
       return (
-        <div className="relative rounded overflow-hidden min-h-[100px] flex items-center p-3 border">
+        <div className="relative rounded overflow-hidden min-h-[150px] flex items-center justify-center p-6 border">
           {bgUrl && (
             <Image src={bgUrl} alt="Background" fill className="object-cover opacity-20" />
           )}
-          <div className="relative z-10 flex gap-3 items-center w-full">
-            {avatarUrl ? (
-              <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border border-emerald-500/30">
+          <div className="relative z-10 flex flex-col items-center gap-3 w-full text-center">
+            {avatarUrl && (
+              <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border border-emerald-500/30 bg-muted">
                 <Image src={avatarUrl} alt={block.content.author || "Avatar"} fill className="object-cover" />
               </div>
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-muted/30 flex items-center justify-center flex-shrink-0 border border-dashed">
-                <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
-              </div>
             )}
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground italic truncate">
-                "{block.content.quote || 'Empty quote'}"
+            <div className="space-y-2 max-w-lg">
+              <p className="text-sm text-muted-foreground italic break-words">
+                "{block.content.quote || 'Quote text...'}"
               </p>
               {block.content.author && (
-                <p className="text-[10px] font-bold text-emerald-600 mt-0.5 truncate">— {block.content.author}</p>
+                <p className="text-[10px] font-medium text-foreground">
+                  - {block.content.author}
+                </p>
               )}
             </div>
           </div>
@@ -959,4 +937,91 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }
+}
+
+function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  if (!Array.isArray(quotes) || quotes.length === 0) {
+    return (
+      <div className="flex items-center justify-center p-8 border rounded-lg bg-muted/20 italic text-muted-foreground text-sm">
+        <QuoteIcon className="h-4 w-4 mr-2 opacity-50" />
+        No quotes added yet
+      </div>
+    );
+  }
+
+  const currentQuote = quotes[activeIndex] || quotes[0];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center px-2">
+        <p className="text-[10px] font-bold uppercase text-emerald-600">
+          Quote {activeIndex + 1} of {quotes.length}
+        </p>
+        <div className="flex gap-1.5 focus:outline-none">
+          {quotes.map((_: any, i: number) => (
+            <button
+              key={i}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex(i);
+              }}
+              className={cn(
+                "w-1.5 h-1.5 rounded-full transition-all focus:outline-none",
+                i === activeIndex ? "bg-emerald-600 w-3" : "bg-emerald-600/20"
+              )}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="relative group border rounded-xl p-6 bg-muted/5 min-h-[200px] flex flex-col justify-center transition-all hover:bg-muted/10">
+        {/* Navigation Arrows */}
+        {quotes.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : quotes.length - 1));
+              }}
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none"
+            >
+              <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex((prev) => (prev < quotes.length - 1 ? prev + 1 : 0));
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none"
+            >
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+          </>
+        )}
+
+        <div className="flex flex-col items-center gap-4 text-center">
+          {currentQuote.image?.url && (
+            <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 border-2 border-background shadow-md bg-muted">
+              <Image src={currentQuote.image.url} alt={currentQuote.image.alt || "Quote image"} fill className="object-cover" />
+            </div>
+          )}
+          <div className="space-y-3 max-w-xl px-8">
+            <p className="text-sm italic text-muted-foreground break-words leading-relaxed">
+              "{currentQuote.text || 'Quote text...'}"
+            </p>
+            {currentQuote.author && (
+              <p className="text-[10px] font-semibold text-foreground tracking-tight">
+                - {currentQuote.author}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
