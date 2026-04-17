@@ -40,6 +40,85 @@ import {
   DropdownMenuPortal,
 } from "@/components/ui/dropdown-menu";
 import { setLastTrigger } from "@/lib/focus-tracker";
+
+const chartPreviewSeed = [
+  { label: "Item 1", value: 42 },
+  { label: "Item 2", value: 81 },
+  { label: "Item 3", value: 17 },
+  { label: "Item 4", value: 64 },
+  { label: "Item 5", value: 82 },
+];
+
+const chartPalette = ["#f97316", "#fb923c", "#fdba74", "#f59e0b", "#fcd34d"];
+
+function ChartMiniPreview({ type }: { type: "bar-chart" | "line-chart" | "pie-chart" }) {
+  const data = chartPreviewSeed;
+  const maxValue = Math.max(...data.map((d) => d.value), 1);
+
+  if (type === "bar-chart") {
+    return (
+      <div className="h-12 flex items-end gap-1">
+        {data.map((d, idx) => (
+          <div
+            key={d.label}
+            className="flex-1 rounded-sm"
+            style={{
+              height: `${Math.max(10, Math.round((d.value / maxValue) * 100))}%`,
+              backgroundColor: chartPalette[idx % chartPalette.length],
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (type === "line-chart") {
+    const points = data
+      .map((d, idx) => {
+        const x = (idx / (data.length - 1)) * 100;
+        const y = 100 - (d.value / maxValue) * 100;
+        return `${x},${y}`;
+      })
+      .join(" ");
+
+    return (
+      <svg viewBox="0 0 100 100" className="h-12 w-full overflow-visible">
+        <polyline
+          fill="none"
+          stroke="#f97316"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          points={points}
+        />
+        {data.map((d, idx) => {
+          const cx = (idx / (data.length - 1)) * 100;
+          const cy = 100 - (d.value / maxValue) * 100;
+          return <circle key={d.label} cx={cx} cy={cy} r="4" fill="#f97316" />;
+        })}
+      </svg>
+    );
+  }
+
+  const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
+  let cumulative = 0;
+  const segments = data.map((d, idx) => {
+    const start = (cumulative / total) * 360;
+    cumulative += d.value;
+    const end = (cumulative / total) * 360;
+    return `${chartPalette[idx % chartPalette.length]} ${start}deg ${end}deg`;
+  });
+
+  return (
+    <div className="flex items-center justify-center">
+      <div
+        className="h-12 w-12 rounded-full"
+        style={{ background: `conic-gradient(${segments.join(", ")})` }}
+      />
+    </div>
+  );
+}
+
 export default function AddBlockMenu({
   onAddBlock,
   trigger,
@@ -694,6 +773,9 @@ export default function AddBlockMenu({
                   </div>
                   <div className="flex-1">
                     <div className="font-medium">{opt.label}</div>
+                    <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                      <ChartMiniPreview type={opt.type} />
+                    </div>
                   </div>
                 </DropdownMenuItem>
               ))}
