@@ -115,6 +115,7 @@ const ColumnTextEditor: React.FC<ColumnTextEditorProps> = ({
                 branding: false,
                 plugins: ["autolink", "lists"],
                 toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                 placeholder: `Enter column ${i} content...`,
                 content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
               }}

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { ImageMediaEditor } from "../common/ImageMediaEditor";
 import { useBlockMedia } from "@/hooks/useBlockMedia";
+import { saveAiGeneratedImage } from "@/store/feature/api/files";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuoteEditorProps {
   block: Block;
@@ -19,7 +21,48 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
   onOpenImageLibrary,
 }) => {
   const { getAiState, updateAiState, handleGenerateAiImage } = useBlockMedia();
+  const { toast } = useToast();
   const aiState = getAiState("author-image");
+
+  const handleSaveAiImage = async () => {
+    if (!aiState.selectedImage) return;
+
+    updateAiState("author-image", { isSaving: true });
+    try {
+      const uploaded = await saveAiGeneratedImage(
+        aiState.selectedImage,
+        aiState.prompt,
+        aiState.sessionId || ""
+      );
+      const finalUrl = uploaded.url || aiState.selectedImage;
+
+      onBlockUpdate({
+        ...block,
+        content: {
+          ...block.content,
+          image: {
+            ...(block.content.image || {}),
+            url: finalUrl,
+            fileId: uploaded.fileId || uploaded.id,
+          },
+        },
+      });
+
+      toast({
+        title: "Image Saved",
+        description: "AI image saved and applied successfully.",
+      });
+    } catch (error) {
+      console.error("Failed to save AI image:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the AI image.",
+      });
+    } finally {
+      updateAiState("author-image", { isSaving: false });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -28,6 +71,7 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
         <ImageMediaEditor
           currentImageUrl={block.content.image?.url || ""}
           alt={block.content.image?.alt || ""}
+          isCircular={true}
           onAltChange={(val) =>
             onBlockUpdate({
               ...block,
@@ -41,10 +85,7 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
           aiState={aiState}
           onUpdateAiState={(updates) => updateAiState("author-image", updates)}
           onGenerateAiImage={() => handleGenerateAiImage("author-image")}
-          onSaveAiImage={() => {
-            // Logic for saving AI image to block content
-            // Usually involves a file service call, similar to BlockEditor logic
-          }}
+          onSaveAiImage={handleSaveAiImage}
           onRemoveImage={block.content.image?.url ? () => 
             onBlockUpdate({
               ...block,

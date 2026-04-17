@@ -55,6 +55,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
               branding: false,
               plugins: ["autolink", "lists"],
               toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
+              font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
               block_formats: isSubheading 
                 ? 'Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6'
                 : 'Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
@@ -106,6 +107,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
                 branding: false,
                 plugins: ["autolink", "lists"],
                 toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                 placeholder: "Enter additional text here...",
                 content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
               }}

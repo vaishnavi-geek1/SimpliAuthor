@@ -23,6 +23,7 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
+  DragOverlay,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -86,6 +87,8 @@ export default function AccordionEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [block.id]);
 
+  const [activeId, setActiveId] = useState<string | null>(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -97,8 +100,13 @@ export default function AccordionEditor({
     })
   );
 
+  const handleDragStart = (event: any) => {
+    setActiveId(event.active.id);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    setActiveId(null);
     if (over && active.id !== over.id) {
       const oldIndex = items.findIndex((item: any) => item.id === active.id);
       const newIndex = items.findIndex((item: any) => item.id === over.id);
@@ -115,6 +123,10 @@ export default function AccordionEditor({
         },
       });
     }
+  };
+
+  const handleDragCancel = () => {
+    setActiveId(null);
   };
 
   const handleAddItem = () => {
@@ -282,7 +294,9 @@ export default function AccordionEditor({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
       >
         <SortableContext
           items={items.map((i: any) => i.id)}
@@ -295,98 +309,128 @@ export default function AccordionEditor({
 
               return (
                 <SortableItem key={item.id || index} id={item.id}>
-                  <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-sm">
-                          Item {index + 1}
-                        </h3>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete Item ${index + 1}`}
-                        onClick={() => handleDeleteItem(index)}
-                        disabled={items.length <= 1}
-                        className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </Button>
+                  {item.id === activeId ? (
+                    <div className="border border-dashed rounded-lg p-4 bg-muted/5 min-h-[150px] flex items-center justify-center text-muted-foreground italic text-sm">
+                      Reordering {item.title || `Item ${index + 1}`}...
                     </div>
+                  ) : (
+                    <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-sm">
+                            Item {index + 1}
+                          </h3>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete Item ${index + 1}`}
+                          onClick={() => handleDeleteItem(index)}
+                          disabled={items.length <= 1}
+                          className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
 
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <Label htmlFor={`title-${index}`} className="text-sm">
-                          Title
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <Label htmlFor={`title-${index}`} className="text-sm">
+                            Title
+                          </Label>
+                          <span className="text-xs text-muted-foreground">
+                            {(item.title || "").length}/100
+                          </span>
+                        </div>
+                        <Input
+                          id={`title-${index}`}
+                          placeholder="Item title"
+                          value={item.title || ""}
+                          onChange={(e) =>
+                            handleUpdateItem(index, "title", e.target.value)
+                          }
+                          className={
+                            showErrors && titleEmpty
+                              ? "border-destructive focus-visible:ring-destructive/30"
+                              : ""
+                          }
+                          maxLength={100}
+                        />
+                        {showErrors && titleEmpty && (
+                          <p className="text-xs text-destructive">
+                            Title is required.
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor={`description-${index}`}
+                          className="text-sm"
+                        >
+                          Description
                         </Label>
-                        <span className="text-xs text-muted-foreground">
-                          {(item.title || "").length}/100
-                        </span>
+                        <TinyMCEEditor
+                          id={`description-${item.id}`}
+                          tinymceScriptSrc="/tinymce/tinymce.min.js"
+                          value={item.description || ""}
+                          onEditorChange={(content) =>
+                            handleUpdateItem(index, "description", content)
+                          }
+                          init={{
+                            license_key: "gpl",
+                            height: 200,
+                            max_height: 300,
+                            menubar: false,
+                            statusbar: false,
+                            branding: false,
+                            plugins: ["autolink", "lists"],
+                            toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                            font_family_formats:
+                              "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
+                            placeholder: "Item description",
+                            content_style:
+                              'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                          }}
+                        />
+                        {showErrors && descEmpty && (
+                          <p className="text-xs text-destructive">
+                            Description is required.
+                          </p>
+                        )}
                       </div>
-                      <Input
-                        id={`title-${index}`}
-                        placeholder="Item title"
-                        value={item.title || ""}
-                        onChange={(e) =>
-                          handleUpdateItem(index, "title", e.target.value)
-                        }
-                        className={
-                          showErrors && titleEmpty
-                            ? "border-destructive focus-visible:ring-destructive/30"
-                            : ""
-                        }
-                        maxLength={100}
-                      />
-                      {showErrors && titleEmpty && (
-                        <p className="text-xs text-destructive">
-                          Title is required.
-                        </p>
-                      )}
                     </div>
-
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor={`description-${index}`}
-                        className="text-sm"
-                      >
-                        Description
-                      </Label>
-                      <TinyMCEEditor
-                        id={`description-${index}`}
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
-                        value={item.description || ""}
-                        onEditorChange={(content) =>
-                          handleUpdateItem(index, "description", content)
-                        }
-                        init={{
-                          license_key: "gpl",
-                          height: 200,
-                          max_height: 300,
-                          menubar: false,
-                          statusbar: false,
-                          branding: false,
-                          plugins: ["autolink", "lists"],
-                          toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                          font_family_formats:
-                            "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                          placeholder: "Item description",
-                          content_style:
-                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                        }}
-                      />
-                      {showErrors && descEmpty && (
-                        <p className="text-xs text-destructive">
-                          Description is required.
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  )}
                 </SortableItem>
               );
             })}
           </div>
         </SortableContext>
+
+        <DragOverlay adjustScale={false}>
+          {activeId ? (
+            (() => {
+              const activeItem = items.find((it: any) => it.id === activeId);
+              return activeItem ? (
+                <div className="border rounded-lg p-4 space-y-3 bg-background shadow-2xl opacity-90 border-primary/50 cursor-grabbing w-full">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-semibold text-sm text-primary">Moving Item</h3>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="text-sm font-semibold">{activeItem.title || "Untitled Item"}</div>
+                    {activeItem.description && (
+                      <div
+                        className="text-xs text-muted-foreground line-clamp-3 italic bg-muted/20 p-2 rounded"
+                        dangerouslySetInnerHTML={{ __html: activeItem.description }}
+                      />
+                    )}
+                  </div>
+                </div>
+              ) : null;
+            })()
+          ) : null}
+        </DragOverlay>
       </DndContext>
       <div className="flex items-center gap-4">
         <Button

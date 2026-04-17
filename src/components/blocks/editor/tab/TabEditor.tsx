@@ -16,6 +16,7 @@ import {
     useSensor,
     useSensors,
     DragEndEvent,
+    DragOverlay,
 } from "@dnd-kit/core";
 import {
     arrayMove,
@@ -63,15 +64,26 @@ export default function TabEditor({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [block.id]);
 
+    const [activeId, setActiveId] = useState<string | null>(null);
+
     const sensors = useSensors(
-        useSensor(PointerSensor),
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        }),
         useSensor(KeyboardSensor, {
             coordinateGetter: sortableKeyboardCoordinates,
         })
     );
 
+    const handleDragStart = (event: any) => {
+        setActiveId(event.active.id);
+    };
+
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
+        setActiveId(null);
         if (over && active.id !== over.id) {
             const oldIndex = tabs.findIndex((item: any) => item.id === active.id);
             const newIndex = tabs.findIndex((item: any) => item.id === over.id);
@@ -85,6 +97,10 @@ export default function TabEditor({
                 },
             });
         }
+    };
+
+    const handleDragCancel = () => {
+        setActiveId(null);
     };
 
     const handleAddTab = () => {
@@ -171,7 +187,9 @@ export default function TabEditor({
             <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
+                onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
+                onDragCancel={handleDragCancel}
             >
                 <SortableContext
                     items={tabs.map((t: any) => t.id)}
@@ -184,89 +202,119 @@ export default function TabEditor({
 
                             return (
                                 <SortableItem key={tab.id || index} id={tab.id}>
-                                    <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <h3 className="font-semibold text-sm">Tab {index + 1}</h3>
-                                            </div>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="icon"
-                                                aria-label={`Delete Tab ${index + 1}`}
-                                                onClick={() => handleDeleteTab(index)}
-                                                disabled={tabs.length <= 1}
-                                                className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                            </Button>
+                                    {tab.id === activeId ? (
+                                        <div className="border border-dashed rounded-lg p-4 bg-muted/5 min-h-[150px] flex items-center justify-center text-muted-foreground italic text-sm">
+                                            Reordering {tab.title || `Tab ${index + 1}`}...
                                         </div>
+                                    ) : (
+                                        <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <h3 className="font-semibold text-sm">Tab {index + 1}</h3>
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    aria-label={`Delete Tab ${index + 1}`}
+                                                    onClick={() => handleDeleteTab(index)}
+                                                    disabled={tabs.length <= 1}
+                                                    className="h-7 w-7 text-destructive hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+                                                >
+                                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                                </Button>
+                                            </div>
 
-                                        <div className="space-y-2">
-                                            <div className="flex justify-between items-center">
-                                                <Label htmlFor={`tab-title-${index}`} className="text-sm">
-                                                    Title
+                                            <div className="space-y-2">
+                                                <div className="flex justify-between items-center">
+                                                    <Label htmlFor={`tab-title-${index}`} className="text-sm">
+                                                        Title
+                                                    </Label>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {(tab.title || "").length}/50
+                                                    </span>
+                                                </div>
+                                                <Input
+                                                    id={`tab-title-${index}`}
+                                                    placeholder="Tab Title"
+                                                    value={tab.title || ""}
+                                                    onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
+                                                    className={
+                                                        showErrors && titleEmpty
+                                                            ? "border-destructive focus-visible:ring-destructive/30"
+                                                            : ""
+                                                    }
+                                                    maxLength={50}
+                                                />
+                                                {showErrors && titleEmpty && (
+                                                    <p className="text-xs text-destructive">
+                                                        Title is required.
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="space-y-2">
+                                                <Label htmlFor={`tab-content-${index}`} className="text-sm">
+                                                    Content
                                                 </Label>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {(tab.title || "").length}/50
-                                                </span>
+                                                <TinyMCEEditor
+                                                    id={`tab-content-${tab.id}`}
+                                                    tinymceScriptSrc="/tinymce/tinymce.min.js"
+                                                    value={tab.content || ""}
+                                                    onEditorChange={(content) => handleUpdateTab(index, "content", content)}
+                                                    init={{
+                                                        license_key: "gpl",
+                                                        height: 200,
+                                                        max_height: 300,
+                                                        menubar: false,
+                                                        statusbar: false,
+                                                        branding: false,
+                                                        plugins: ["autolink", "lists"],
+                                                        toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
+                                                        font_family_formats:
+                                                            "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
+                                                        placeholder: "Content for this tab",
+                                                        content_style:
+                                                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
+                                                    }}
+                                                />
+                                                {showErrors && contentEmpty && (
+                                                    <p className="text-xs text-destructive">
+                                                        Content is required.
+                                                    </p>
+                                                )}
                                             </div>
-                                            <Input
-                                                id={`tab-title-${index}`}
-                                                placeholder="Tab Title"
-                                                value={tab.title || ""}
-                                                onChange={(e) => handleUpdateTab(index, "title", e.target.value)}
-                                                className={
-                                                    showErrors && titleEmpty
-                                                        ? "border-destructive focus-visible:ring-destructive/30"
-                                                        : ""
-                                                }
-                                                maxLength={50}
-                                            />
-                                            {showErrors && titleEmpty && (
-                                                <p className="text-xs text-destructive">
-                                                    Title is required.
-                                                </p>
-                                            )}
                                         </div>
-
-                                        <div className="space-y-2">
-                                            <Label htmlFor={`tab-content-${index}`} className="text-sm">
-                                                Content
-                                            </Label>
-                                            <TinyMCEEditor
-                                                id={`tab-content-${index}`}
-                                                tinymceScriptSrc="/tinymce/tinymce.min.js"
-                                                value={tab.content || ""}
-                                                onEditorChange={(content) => handleUpdateTab(index, "content", content)}
-                                                init={{
-                                                    license_key: "gpl",
-                                                    height: 200,
-                                                    max_height: 300,
-                                                    menubar: false,
-                                                    statusbar: false,
-                                                    branding: false,
-                                                    plugins: ["autolink", "lists"],
-                                                    toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats:
-                        "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                                                    placeholder: "Content for this tab",
-                                                    content_style:
-                                                        'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                                                }}
-                                            />
-                                            {showErrors && contentEmpty && (
-                                                <p className="text-xs text-destructive">
-                                                    Content is required.
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
+                                    )}
                                 </SortableItem>
                             );
                         })}
                     </div>
                 </SortableContext>
+
+                <DragOverlay adjustScale={false}>
+                    {activeId ? (
+                        (() => {
+                            const activeTab = tabs.find((t: any) => t.id === activeId);
+                            return activeTab ? (
+                                <div className="border rounded-lg p-4 space-y-3 bg-background shadow-2xl opacity-90 border-primary/50 cursor-grabbing w-full">
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="font-semibold text-sm text-primary">Moving Tab</h3>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="text-sm font-semibold">{activeTab.title || "Untitled Tab"}</div>
+                                        {activeTab.content && (
+                                            <div
+                                                className="text-xs text-muted-foreground line-clamp-3 italic bg-muted/20 p-2 rounded"
+                                                dangerouslySetInnerHTML={{ __html: activeTab.content }}
+                                            />
+                                        )}
+                                    </div>
+                                </div>
+                            ) : null;
+                        })()
+                    ) : null}
+                </DragOverlay>
             </DndContext>
 
             <div className="flex items-center gap-4">

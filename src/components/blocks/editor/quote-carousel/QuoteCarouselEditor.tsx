@@ -35,6 +35,7 @@ interface QuoteCarouselEditorProps {
     field?: "image" | string | number;
     alt: string;
     onAltChange: (val: string) => void;
+    isCircular?: boolean;
   }) => React.ReactNode;
 }
 
@@ -161,10 +162,11 @@ export default function QuoteCarouselEditor({
 
                   {/* Image Section */}
                   <div className="space-y-4">
-                    <Label className="text-xs uppercase text-muted-foreground font-semibold required">Author Image</Label>
+                    <Label className="text-xs uppercase text-muted-foreground font-semibold">Author Image</Label>
                     {renderImageEditor({
                       field: `carousel-${index}`,
                       alt: quote.image?.alt || "",
+                      isCircular: true,
                       onAltChange: (val) => handleUpdateQuote(index, "image", { ...(quote.image || {}), alt: val }),
                     })}
                     {quote.image?.url && (
