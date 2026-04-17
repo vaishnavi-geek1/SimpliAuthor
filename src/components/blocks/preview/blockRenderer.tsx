@@ -675,9 +675,10 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'tabs':
             return <TabPreview tabs={block.content?.tabs || block.content || []} />;
         case 'timeline':
-            return <TimelinePreview items={block.content?.items || []} />;
+            return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
         case 'process':
-            return <ProcessPreview content={block.content} />;
+            return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} />;
+
         case 'bar-chart':
         case 'line-chart':
         case 'pie-chart':

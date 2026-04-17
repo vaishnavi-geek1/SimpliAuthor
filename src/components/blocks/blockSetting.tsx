@@ -232,23 +232,30 @@ export default function BlockSettings({
             }
             break;
 
-          case "timeline":
-            if (!content?.items || content.items.length === 0) {
+          case "timeline": {
+            const timelineItems = Array.isArray(content) ? content : [];
+            if (timelineItems.length === 0) {
               setValidationError("At least one timeline event is required.");
               return false;
             }
-            if (content.items.some((it: any) => !it.date?.trim() || !it.title?.trim())) {
+            if (timelineItems.some((it: any) => !String(it.date || "").trim() || !String(it.title || "").trim())) {
               setValidationError("All timeline events must have a date and a title.");
               return false;
             }
             break;
+          }
 
-          case "process":
-            if (!content?.steps || content.steps.length === 0) {
+
+          case "process": {
+            const processItems = Array.isArray(content) ? content : [];
+            const steps = processItems.filter((it: any) => it.type === 'step');
+            if (steps.length === 0) {
               setValidationError("At least one intermediate step is required.");
               return false;
             }
             break;
+          }
+
 
           case "bar-chart":
           case "line-chart":

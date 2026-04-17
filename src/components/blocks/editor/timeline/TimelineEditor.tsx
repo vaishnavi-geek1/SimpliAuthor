@@ -18,8 +18,10 @@ import {
   MoreVertical,
   ChevronDown
 } from "lucide-react";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
 import {
   DndContext,
+
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -60,25 +62,23 @@ export default function TimelineEditor({
   const { toast } = useToast();
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const items = Array.isArray(block.content?.items) && block.content.items.length > 0
-    ? block.content.items
+  const items = Array.isArray(block.content) && block.content.length > 0
+    ? block.content
     : [{
         id: `item-${Math.random().toString(36).substr(2, 9)}`,
         date: "",
         title: "",
-        summary: "",
-        orderIndex: 0,
+        description: "",
+        orderIndex: 1,
         media: null
       }];
 
+
   useEffect(() => {
-    if (!Array.isArray(block.content?.items) || block.content.items.length === 0) {
+    if (!Array.isArray(block.content) || block.content.length === 0) {
       onBlockUpdate({
         ...block,
-        content: {
-          ...block.content,
-          items,
-        },
+        content: items,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,14 +101,12 @@ export default function TimelineEditor({
       const oldIndex = items.findIndex((item: any) => item.id === active.id);
       const newIndex = items.findIndex((item: any) => item.id === over.id);
       const newItems = arrayMove(items, oldIndex, newIndex);
-      const reindexedItems = newItems.map((item: any, index: number) => ({ ...item, orderIndex: index }));
+      const reindexedItems = newItems.map((item: any, index: number) => ({ ...item, orderIndex: index + 1 }));
+
 
       onBlockUpdate({
         ...block,
-        content: {
-          ...block.content,
-          items: reindexedItems,
-        },
+        content: reindexedItems,
       });
     }
   };
@@ -118,16 +116,14 @@ export default function TimelineEditor({
       id: `item-${Math.random().toString(36).substr(2, 9)}`,
       date: "",
       title: "",
-      summary: "",
-      orderIndex: items.length,
+      description: "",
+      orderIndex: items.length + 1,
+
       media: null
     };
     onBlockUpdate({
       ...block,
-      content: {
-        ...block.content,
-        items: [...items, newItem],
-      },
+      content: [...items, newItem],
     });
   };
 
@@ -136,10 +132,7 @@ export default function TimelineEditor({
     updatedItems[index] = { ...updatedItems[index], [field]: value };
     onBlockUpdate({
       ...block,
-      content: {
-        ...block.content,
-        items: updatedItems,
-      },
+      content: updatedItems,
     });
   };
 
@@ -160,14 +153,12 @@ export default function TimelineEditor({
     const updatedItems = items.filter((_: any, i: number) => i !== deleteId);
     const reindexedItems = updatedItems.map((item: any, idx: number) => ({
       ...item,
-      orderIndex: idx,
+      orderIndex: idx + 1,
     }));
+
     onBlockUpdate({
       ...block,
-      content: {
-        ...block.content,
-        items: reindexedItems,
-      },
+      content: reindexedItems,
     });
     setDeleteId(null);
   };
@@ -227,69 +218,34 @@ export default function TimelineEditor({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor={`summary-${index}`} className="text-xs uppercase font-semibold">Summary</Label>
-                    <Textarea
-                      id={`summary-${index}`}
-                      placeholder="Provide some details about this event..."
-                      value={item.summary || ""}
-                      onChange={(e) => handleUpdateItem(index, "summary", e.target.value)}
-                      rows={3}
-                    />
-                  </div>
-
-                  {/* Media Section Based on User Request */}
-                  <div className="pt-4 border-t space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <Label className="text-xs uppercase font-bold">Media</Label>
-                        <p className="text-[11px] text-muted-foreground">Upload an image or video file, or embed something from the web.</p>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-8 group-hover:border-primary/30 border border-transparent">
-                            <ImageIcon className="h-4 w-4 mr-2" />
-                            <ChevronDown className="h-3 w-3 opacity-50" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56">
-                          <DropdownMenuItem onClick={() => toast({ title: "Local Upload", description: "This will trigger local file picker." })}>
-                            <Upload className="mr-2 h-4 w-4" />
-                            <span>Upload media</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => toast({ title: "AI Generation", description: "Coming soon to timeline!" })}>
-                            <Sparkles className="mr-2 h-4 w-4" />
-                            <span>Generate with AI</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onOpenImageLibrary?.(index)}>
-                            <Library className="mr-2 h-4 w-4" />
-                            <span>Search Content Library</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => toast({ title: "Web Link", description: "This will open a URL input." })}>
-                            <Globe className="mr-2 h-4 w-4" />
-                            <span>Embed from web</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                    <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold">Description</Label>
+                    <div className="rounded-md border bg-background overflow-hidden min-h-[150px]">
+                      <TinyMCEEditor
+                        id={`description-${index}`}
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={item.description || ""}
+                        onEditorChange={(newValue) => handleUpdateItem(index, "description", newValue)}
+                        init={{
+                          license_key: "gpl",
+                          height: 200,
+                          menubar: false,
+                          statusbar: false,
+                          branding: false,
+                          plugins: ["autolink", "lists", "link"],
+                          toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist | link",
+                          placeholder: "Provide some details about this event...",
+                          content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
+                        }}
+                      />
                     </div>
-
-                    {item.media?.url && (
-                      <div className="relative aspect-video rounded-md overflow-hidden bg-black/5 border">
-                        {item.media.type === 'video' ? (
-                          <video src={item.media.url} className="w-full h-full object-cover" controls />
-                        ) : (
-                          <img src={item.media.url} alt="Preview" className="w-full h-full object-contain" />
-                        )}
-                        <Button
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => handleUpdateItem(index, "media", null)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
                   </div>
+
+                  {/* Media Section Commented Out for Now
+                  <div className="pt-4 border-t space-y-4">
+                    ...
+                  </div>
+                  */}
+
                 </div>
               </SortableItem>
             ))}

@@ -773,23 +773,25 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
     case "process": {
-      const content = block.content || {};
-      const steps = Array.isArray(content.steps) ? content.steps : [];
+      const items = Array.isArray(block.content) ? block.content : [];
+      const steps = items.filter((it: any) => it.type === 'step');
       return (
         <div className="text-sm text-muted-foreground">
           <p className="font-semibold text-primary/70 uppercase text-[10px] mb-1">Interactive Process</p>
-          <p>{steps.length + 2} slides (Intro + {steps.length} steps + Summary)</p>
+          <p>{items.length} slides ({steps.length} steps + Intro/Summary)</p>
         </div>
       );
     }
+
     case "timeline": {
-      const items = Array.isArray(block.content?.items) ? block.content.items : [];
+      const items = Array.isArray(block.content) ? block.content : [];
       return (
         <div className="text-sm text-muted-foreground">
           {items.length > 0 ? `${items.length} timeline event(s)` : "No timeline events"}
         </div>
       );
     }
+
     case "bar-chart":
     case "line-chart":
     case "pie-chart": {
