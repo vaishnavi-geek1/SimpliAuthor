@@ -90,6 +90,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "bar-chart": BarChart3,
   "line-chart": BarChart3,
   "pie-chart": BarChart3,
+  list: List,
+  "bulleted-list": List,
+  "checkbox-list": List,
+  "number-list": List,
   announcement: Megaphone,
   "callout-note": Info,
 };

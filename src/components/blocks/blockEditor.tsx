@@ -48,6 +48,7 @@ import TimelineEditor from "./editor/timeline/TimelineEditor";
 import ProcessEditor from "./editor/process/ProcessEditor";
 import QuizSettingEditor from "./editor/quiz/QuizSettingEditor";
 import ChartEditor from "./editor/chart/ChartEditor";
+import ListEditor from "./editor/list/ListEditor";
 import QuoteWithBgImageEditor from "./editor/quote/QuoteWithBgImageEditor";
 import TableBlockEditor from "./editor/table/TableBlockEditor";
 import AnnouncementEditor from "./editor/announcement/AnnouncementEditor";
@@ -3614,6 +3615,11 @@ export default function BlockEditor({
       case "line-chart":
       case "pie-chart":
         return <ChartEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "list":
+      case "bulleted-list":
+      case "checkbox-list":
+      case "number-list":
+        return <ListEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "quote-bg-image":
         return (
           <QuoteWithBgImageEditor
