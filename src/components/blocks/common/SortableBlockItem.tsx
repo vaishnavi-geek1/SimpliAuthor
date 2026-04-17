@@ -83,6 +83,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   tabs: Folder,
   subheading: Baseline,
   "subheading-with-paragraph": Baseline,
+  "paragraph-with-subheading": Baseline,
   "four-column-image": LayoutGrid,
   "image-carousel": GalleryHorizontal,
   timeline: GalleryVertical,

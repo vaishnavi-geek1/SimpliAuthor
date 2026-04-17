@@ -73,7 +73,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "subheading":
-    case "subheading-with-paragraph": {
+    case "subheading-with-paragraph":
+    case "paragraph-with-subheading": {
       const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       const textHtml = block?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);

@@ -61,7 +61,11 @@ export default function PreviewPage() {
                         case 'HEADING_ONLY':
                             return { id: b.id, type: 'heading-only', content: { heading: parsed?.heading || '' } } as Block;
                         case 'TEXT':
-                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                            if (parsed?.subheading) {
+                                return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed.subheading, text: parsed.text || '' } } as Block;
+                            }
+                            const textContent = typeof parsed === 'string' ? parsed : (parsed?.text || '');
+                            return { id: b.id, type: 'text', content: textContent } as Block;
                         case 'TWO_COLUMN_TEXT':
                             return { id: b.id, type: 'two-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '' } } as Block;
                         case 'THREE_COLUMN_TEXT':
@@ -175,6 +179,8 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
                         case 'SUBHEADING':
                             return { id: b.id, type: 'subheading', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                        case 'PARAGRAPH_WITH_SUBHEADING':
+                            return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || '', text: parsed?.text || '' } } as Block;
                         case 'TAB':
                             return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                         case 'TABS':
@@ -206,36 +212,44 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'image-carousel', content: { images } } as Block;
                         }
                         case 'TIMELINE': {
-                            const items = (parsed?.items || []).map((it: any) => ({
+                            const items = (parsed?.items || (Array.isArray(parsed) ? parsed : [])).map((it: any) => ({
                                 ...it,
                                 media: it.media ? {
                                     ...it.media,
                                     url: it.media.fileId ? `${baseUrl}/api/files/${it.media.fileId}` : (it.media.url || '')
                                 } : null
                             }));
-                            return { id: b.id, type: 'timeline', content: { items } } as Block;
+                            return { id: b.id, type: 'timeline', content: items } as Block;
                         }
                         case 'PROCESS': {
-                            const content = parsed || {};
-                            const introduction = content.introduction || { title: "Introduction", text: "", media: null };
-                            const summary = content.summary || { title: "Summary", text: "", media: null };
-                            const steps = (content.steps || []).map((step: any) => ({
-                                ...step,
-                                media: step.media ? {
-                                    ...step.media,
-                                    url: step.media.fileId ? `${baseUrl}/api/files/${step.media.fileId}` : (step.media.url || '')
+                            let processItems: any[] = [];
+                            if (Array.isArray(parsed)) {
+                                processItems = parsed;
+                            } else if (parsed && typeof parsed === 'object') {
+                                // Handle legacy structure
+                                const intro = parsed.introduction || { title: "Introduction", text: "", isHidden: false, type: 'intro' };
+                                const summary = parsed.summary || { title: "Summary", text: "", isHidden: false, type: 'summary' };
+                                const steps = (parsed.steps || []).map((s: any) => ({ ...s, type: 'step' }));
+
+                                processItems = [
+                                    { ...intro, type: 'intro', id: 'intro', orderIndex: 1 },
+                                    ...steps.map((s: any, i: number) => ({ ...s, orderIndex: i + 2 })),
+                                    { ...summary, type: 'summary', id: 'summary', orderIndex: steps.length + 2 }
+                                ];
+                            }
+
+                            const normalizedItems = processItems.map((item: any) => ({
+                                ...item,
+                                media: item.media ? {
+                                    ...item.media,
+                                    url: item.media.fileId ? `${baseUrl}/api/files/${item.media.fileId}` : (item.media.url || '')
                                 } : null
                             }));
-                            if (introduction.media && introduction.media.fileId) {
-                                introduction.media.url = `${baseUrl}/api/files/${introduction.media.fileId}`;
-                            }
-                            if (summary.media && summary.media.fileId) {
-                                summary.media.url = `${baseUrl}/api/files/${summary.media.fileId}`;
-                            }
+
                             return {
                                 id: b.id,
                                 type: 'process',
-                                content: { introduction, steps, summary },
+                                content: normalizedItems,
                             } as Block;
                         }
                         case 'BAR_CHART':
@@ -272,6 +286,7 @@ export default function PreviewPage() {
                                 },
                             } as Block;
                         default:
+                            return { id: b.id, type: 'text', content: '' } as Block;
                     }
                 });
                 const lesson: Lesson = { id: lessonId, moduleId: meta?.moduleId || 'unknown', title: meta?.title || '', blocks: normalizedBlocks } as any;
