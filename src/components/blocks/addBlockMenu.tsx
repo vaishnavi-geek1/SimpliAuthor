@@ -26,6 +26,8 @@ import {
   Sparkles,
   LayoutGrid,
   BarChart3,
+  Megaphone,
+  Info,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -145,7 +147,41 @@ export default function AddBlockMenu({
                   <div className="font-medium">Subheading</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     <div className="font-bold text-gray-600">Subheading</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("subheading-with-paragraph")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Baseline className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Subheading with Paragraph</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                    <div className="font-bold text-gray-600">Subheading</div>
                     <div className="text-gray-400">Paragraph ...</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("announcement")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Megaphone className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Announcement</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 text-center border-y border-gray-300">
+                    <span className="font-bold">Important Message</span>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("callout-note")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Info className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Announcement Note</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-orange-50 border border-orange-200 rounded p-1 flex items-center gap-1">
+                    <Info className="h-2 w-2 text-orange-500" />
+                    <span className="text-[8px]">Important note content...</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -438,6 +474,18 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("quote-bg-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Quote className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Quote with Background</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 relative overflow-hidden h-12 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-gray-300 opacity-50" />
+                    <div className="relative font-serif italic text-center z-10 text-[10px]">"Inspiring quote over image"</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
@@ -595,6 +643,22 @@ export default function AddBlockMenu({
                   <div className="font-medium">Process</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
                     <div className="h-4 bg-white rounded border flex items-center justify-center text-[10px] text-gray-400">Step 1 ... Step 2 ...</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("table")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <LayoutGrid className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Table</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-3 gap-0.5 border border-gray-200">
+                    <div className="bg-gray-300 h-3 border border-gray-200" />
+                    <div className="bg-gray-300 h-3 border border-gray-200" />
+                    <div className="bg-gray-300 h-3 border border-gray-200" />
+                    <div className="bg-white h-3 border border-gray-200" />
+                    <div className="bg-white h-3 border border-gray-200" />
+                    <div className="bg-white h-3 border border-gray-200" />
                   </div>
                 </div>
               </DropdownMenuItem>

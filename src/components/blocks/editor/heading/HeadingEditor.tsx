@@ -24,8 +24,8 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
   const { state, actions, refs } = useBlockAi({ block, onBlockUpdate });
 
   const isHeadingOnly = block.type === "heading-only";
-  const isSubheading = block.type === "subheading";
-  const hasText = block.type === "heading-text" || isSubheading;
+  const isSubheading = block.type === "subheading" || block.type === "subheading-with-paragraph";
+  const hasText = block.type === "heading-text" || block.type === "subheading-with-paragraph";
 
   return (
     <div className="space-y-4">

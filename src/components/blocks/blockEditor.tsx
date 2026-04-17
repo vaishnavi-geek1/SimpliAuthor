@@ -12,7 +12,6 @@ import {
   Library,
   CheckCircle2,
 } from "lucide-react";
-
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -49,6 +48,10 @@ import TimelineEditor from "./editor/timeline/TimelineEditor";
 import ProcessEditor from "./editor/process/ProcessEditor";
 import QuizSettingEditor from "./editor/quiz/QuizSettingEditor";
 import ChartEditor from "./editor/chart/ChartEditor";
+import QuoteWithBgImageEditor from "./editor/quote/QuoteWithBgImageEditor";
+import TableBlockEditor from "./editor/table/TableBlockEditor";
+import AnnouncementEditor from "./editor/announcement/AnnouncementEditor";
+import CalloutNoteEditor from "./editor/callout/CalloutNoteEditor";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -157,6 +160,14 @@ export default function BlockEditor({
 
   const [aiStatusMessage, setAiStatusMessage] = useState("");
   const [focusedEditorId, setFocusedEditorId] = useState<string | null>(null);
+
+  const handleEditorFocus = (id: string) => {
+    setFocusedEditorId(id);
+  };
+
+  const handleEditorBlur = () => {
+    setFocusedEditorId(null);
+  };
 
   const updateAiState = (
     field: string | number | undefined,
@@ -1812,12 +1823,67 @@ export default function BlockEditor({
                 }}
               />
             </div>
+          </div>
+        );
+      case "subheading-with-paragraph":
+        return (
+          <div className="space-y-4">
             <div>
-              <Label htmlFor="subheading-text" className="required">
+              <Label htmlFor="subheading-cp-content" className="required">
+                Subheading
+              </Label>
+              <TinyMCEEditor
+                id="subheading-cp-content"
+                tinymceScriptSrc="/tinymce/tinymce.min.js"
+                value={String(block.content.heading || "")}
+                onEditorChange={(newValue) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...block.content, heading: newValue },
+                  })
+                }
+                init={{
+                  license_key: "gpl",
+                  height: 150,
+                  max_height: 150,
+                  menubar: false,
+                  statusbar: false,
+                  branding: false,
+                  plugins: ["autolink", "lists"],
+                  toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
+                  block_formats: 'Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
+                  forced_root_block: 'h2',
+                  placeholder: "Enter subheading here.",
+                  content_style: `
+                      body {
+                        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+                        font-size: 14px;
+                      }
+                      h2 { font-size: 1.5rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h3 { font-size: 1.25rem; font-weight: 700; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h4 { font-size: 1.1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h5 { font-size: 1rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                      h6 { font-size: 0.9rem; font-weight: 600; margin-top: 0.5em; margin-bottom: 0.5em; }
+                    `,
+                  setup: (editor) => {
+                    editor.on("init", () => {
+                      editor.execCommand("Bold", false, null);
+                    });
+                    editor.on("BeforeSetContent", (e) => {
+                      if (e.content && !e.content.includes("<strong>") && !e.content.includes("<b>")) {
+                        e.content = `<strong>${e.content}</strong>`;
+                      }
+                    });
+                  },
+                }}
+              />
+            </div>
+            <div>
+              <Label htmlFor="subheading-cp-text" className="required">
                 Text
               </Label>
               <TinyMCEEditor
-                id="subheading-text"
+                id="subheading-cp-text"
                 tinymceScriptSrc="/tinymce/tinymce.min.js"
                 value={String(block.content.text || "")}
                 onEditorChange={(newValue) =>
@@ -3548,6 +3614,44 @@ export default function BlockEditor({
       case "line-chart":
       case "pie-chart":
         return <ChartEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "quote-bg-image":
+        return (
+          <QuoteWithBgImageEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            onOpenImageLibrary={(target) => {
+              setImageLibraryTarget(target);
+              setOpenImageLibrayModal(true);
+            }}
+          />
+        );
+      case "table":
+        return (
+          <TableBlockEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "announcement":
+        return (
+          <AnnouncementEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            focusedEditorId={focusedEditorId}
+            onFocus={handleEditorFocus}
+            onBlur={handleEditorBlur}
+          />
+        );
+      case "callout-note":
+        return (
+          <CalloutNoteEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            focusedEditorId={focusedEditorId}
+            onFocus={handleEditorFocus}
+            onBlur={handleEditorBlur}
+          />
+        );
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

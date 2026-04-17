@@ -14,6 +14,9 @@ export type BlockType =
   | 'quote-boxed'
   | 'quote-carousel'
   | 'subheading'
+  | 'subheading-with-paragraph'
+  | 'quote-bg-image'
+  | 'table'
   | 'four-column-image'
   | 'image-carousel'
   | 'two-column-text'
@@ -42,7 +45,9 @@ export type BlockType =
   | 'line-chart'
   | 'pie-chart'
   | 'timeline'
-  | 'process';
+  | 'process'
+  | 'announcement'
+  | 'callout-note';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

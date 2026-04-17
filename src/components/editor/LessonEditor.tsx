@@ -1498,7 +1498,37 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "subheading",
+                    content: { heading: "" },
+                };
+                break;
+            case "subheading-with-paragraph":
+                newBlock = {
+                    id: newId,
+                    type: "subheading-with-paragraph",
                     content: { heading: "", text: "" },
+                };
+                break;
+            case "quote-bg-image":
+                newBlock = {
+                    id: newId,
+                    type: "quote-bg-image",
+                    content: {
+                        quote: "",
+                        author: "",
+                        avatar: { url: "", fileId: null },
+                        bgImage: { url: "", fileId: null }
+                    },
+                };
+                break;
+            case "table":
+                newBlock = {
+                    id: newId,
+                    type: "table",
+                    content: {
+                        hasHeader: true,
+                        columns: ["Column 1", "Column 2"],
+                        rows: [["", ""], ["", ""]]
+                    },
                 };
                 break;
             case "image-text-bottom":
@@ -1784,6 +1814,20 @@ export default function LessonEditor({
                         ],
                         summary: { title: "Summary", text: "", media: null }
                     },
+                };
+                break;
+            case "announcement":
+                newBlock = {
+                    id: newId,
+                    type: "announcement",
+                    content: "<p>Announcement text goes here... It will be centered in the preview.</p>",
+                };
+                break;
+            case "callout-note":
+                newBlock = {
+                    id: newId,
+                    type: "callout-note",
+                    content: "<p>Important note goes here...</p>",
                 };
                 break;
             default:

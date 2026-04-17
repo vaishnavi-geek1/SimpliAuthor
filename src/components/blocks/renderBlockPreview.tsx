@@ -14,7 +14,7 @@ import {
   Tooltip,
 } from "recharts";
 import Image from "next/image";
-import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
@@ -72,7 +72,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
-    case "subheading": {
+    case "subheading":
+    case "subheading-with-paragraph": {
       const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       const textHtml = block?.content?.text || "";
       const safeHtml = DOMPurify.sanitize(textHtml);
@@ -144,14 +145,44 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </div>
           ) : (
             <div className="w-12 h-12 rounded bg-muted/30 flex items-center justify-center flex-shrink-0">
-               <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
+              <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
             </div>
           )}
           <div className="flex-1 min-w-0">
-             <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{quotes.length} Quotes</p>
-             <p className="text-sm text-muted-foreground italic truncate">
-                "{firstQuote.text || 'Empty quote'}"
-             </p>
+            <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{quotes.length} Quotes</p>
+            <p className="text-sm text-muted-foreground italic truncate">
+              "{firstQuote.text || 'Empty quote'}"
+            </p>
+          </div>
+        </div>
+      );
+    }
+    case "quote-bg-image": {
+      const avatarUrl = block.content?.avatar?.url;
+      const bgUrl = block.content?.bgImage?.url;
+      return (
+        <div className="relative rounded overflow-hidden min-h-[100px] flex items-center p-3 border">
+          {bgUrl && (
+            <Image src={bgUrl} alt="Background" fill className="object-cover opacity-20" />
+          )}
+          <div className="relative z-10 flex gap-3 items-center w-full">
+            {avatarUrl ? (
+              <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border border-emerald-500/30">
+                <Image src={avatarUrl} alt={block.content.author || "Avatar"} fill className="object-cover" />
+              </div>
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-muted/30 flex items-center justify-center flex-shrink-0 border border-dashed">
+                <QuoteIcon className="h-4 w-4 text-muted-foreground/50" />
+              </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-muted-foreground italic truncate">
+                "{block.content.quote || 'Empty quote'}"
+              </p>
+              {block.content.author && (
+                <p className="text-[10px] font-bold text-emerald-600 mt-0.5 truncate">— {block.content.author}</p>
+              )}
+            </div>
           </div>
         </div>
       );
@@ -170,6 +201,29 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           ) : (
             <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
           )}
+        </div>
+      );
+    }
+    case "table": {
+      const columns = block.content?.columns || [];
+      const rows = block.content?.rows || [];
+      return (
+        <div className="rounded border bg-muted/10 overflow-hidden my-2">
+          <div className="bg-muted/30 p-1 flex gap-0.5">
+            {columns.map((col: string, i: number) => (
+              <div key={i} className="flex-1 h-3 bg-muted/50 rounded-sm text-[8px] flex items-center px-1 truncate font-bold">{col}</div>
+            ))}
+          </div>
+          <div className="p-1 space-y-0.5">
+            {rows.slice(0, 3).map((row: string[], i: number) => (
+              <div key={i} className="flex gap-0.5">
+                {columns.map((_: any, j: number) => (
+                  <div key={j} className="flex-1 h-3 bg-white/50 border border-black/5 rounded-sm" />
+                ))}
+              </div>
+            ))}
+            {rows.length > 3 && <div className="text-[8px] text-center text-muted-foreground italic">+{rows.length - 3} more rows</div>}
+          </div>
         </div>
       );
     }
@@ -388,10 +442,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             )}
           </div>
           <div className="flex-1 min-w-0">
-             <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{images.length} Images</p>
-             <p className="text-sm text-muted-foreground truncate">
-                {firstImg.alt || 'Image Carousel'}
-             </p>
+            <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{images.length} Images</p>
+            <p className="text-sm text-muted-foreground truncate">
+              {firstImg.alt || 'Image Carousel'}
+            </p>
           </div>
         </div>
       );
@@ -790,6 +844,29 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </ResponsiveContainer>
           </div>
           <p>{items.length} item(s)</p>
+        </div>
+      );
+    }
+    case "announcement": {
+      const safeHtml = DOMPurify.sanitize(block.content || "");
+      return (
+        <div className="py-2 border-y border-gray-200 text-center italic">
+          <div
+            className="prose prose-sm max-w-none text-muted-foreground break-words"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
+        </div>
+      );
+    }
+    case "callout-note": {
+      const safeHtml = DOMPurify.sanitize(block.content || "");
+      return (
+        <div className="p-2 rounded border border-orange-200 bg-orange-50 flex gap-2 items-center">
+          <Info className="h-4 w-4 text-orange-500 flex-shrink-0" />
+          <div
+            className="prose prose-xs max-w-none text-orange-800 break-words"
+            dangerouslySetInnerHTML={{ __html: safeHtml }}
+          />
         </div>
       );
     }
