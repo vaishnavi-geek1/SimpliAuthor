@@ -596,47 +596,64 @@ export default function LessonEditor({
                                 } as any;
                             }
                             case "TIMELINE": {
-                                const items = (parsed?.items || []).map((it: any) => ({
+                                let timelineItems: any[] = [];
+                                if (Array.isArray(parsed)) {
+                                    timelineItems = parsed;
+                                } else if (parsed?.items && Array.isArray(parsed.items)) {
+                                    timelineItems = parsed.items;
+                                }
+
+                                const normalizedItems = timelineItems.map((it: any, i: number) => ({
                                     ...it,
+                                    orderIndex: i + 1,
                                     media: it.media ? {
                                         ...it.media,
                                         url: it.media.fileId ? `${baseUrl}/api/files/${it.media.fileId}` : (it.media.url || '')
                                     } : null
                                 }));
+
+
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "timeline",
-                                    content: { items },
+                                    content: normalizedItems,
                                     serverId: b.id,
                                 } as any;
                             }
                             case "PROCESS": {
-                                const content = parsed || {};
-                                const introduction = content.introduction || { title: "Introduction", text: "", media: null };
-                                const summary = content.summary || { title: "Summary", text: "", media: null };
-                                const steps = (content.steps || []).map((step: any) => ({
-                                    ...step,
-                                    media: step.media ? {
-                                        ...step.media,
-                                        url: step.media.fileId ? `${baseUrl}/api/files/${step.media.fileId}` : (step.media.url || '')
-                                    } : null
-                                }));
-                                
-                                // Apply baseUrl to intro and summary media too
-                                if (introduction.media && introduction.media.fileId) {
-                                    introduction.media.url = `${baseUrl}/api/files/${introduction.media.fileId}`;
+                                let processItems: any[] = [];
+                                if (Array.isArray(parsed)) {
+                                    processItems = parsed;
+                                } else if (parsed && typeof parsed === 'object') {
+                                    // Handle legacy structure
+                                    const intro = parsed.introduction || { title: "Introduction", text: "", isHidden: false };
+                                    const summary = parsed.summary || { title: "Summary", text: "", isHidden: false };
+                                    const steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+
+                                    processItems = [
+                                        { ...intro, type: 'intro', id: 'intro', orderIndex: 1 },
+                                        ...steps.map((s: any, i: number) => ({ ...s, type: 'step', orderIndex: i + 2 })),
+                                        { ...summary, type: 'summary', id: 'summary', orderIndex: steps.length + 2 }
+                                    ];
+
                                 }
-                                if (summary.media && summary.media.fileId) {
-                                    summary.media.url = `${baseUrl}/api/files/${summary.media.fileId}`;
-                                }
+
+                                const normalizedItems = processItems.map((it: any) => {
+                                    const item = { ...it };
+                                    if (item.media && item.media.fileId) {
+                                        item.media.url = `${baseUrl}/api/files/${item.media.fileId}`;
+                                    }
+                                    return item;
+                                });
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "process",
-                                    content: { introduction, steps, summary },
+                                    content: normalizedItems,
                                     serverId: b.id,
                                 } as any;
                             }
+
                             case "BAR_CHART":
                             case "LINE_CHART":
                             case "PIE_CHART": {
@@ -1231,7 +1248,8 @@ export default function LessonEditor({
                             },
                         };
                     case "timeline": {
-                        const items = (b.content?.items || []).map((it: any) => ({
+                        const items = Array.isArray(b.content) ? b.content : [];
+                        const payloadItems = items.map((it: any) => ({
                             ...it,
                             media: it.media ? {
                                 type: it.media.type,
@@ -1242,42 +1260,28 @@ export default function LessonEditor({
                         return {
                             ...basePayload,
                             type: "TIMELINE",
-                            content: { items },
+                            content: payloadItems,
                         };
                     }
+
                     case "process": {
-                        const content = b.content || {};
-                        const steps = (content.steps || []).map((step: any) => ({
-                            ...step,
-                            media: step.media ? {
-                                type: step.media.type,
-                                url: step.media.url || '',
-                                ...(step.media.fileId && step.media.fileId !== 'placeholder' ? { fileId: step.media.fileId } : {})
+                        const items = Array.isArray(b.content) ? b.content : [];
+                        const payloadItems = items.map((item: any) => ({
+                            ...item,
+                            media: item.media ? {
+                                type: item.media.type,
+                                url: item.media.url || '',
+                                ...(item.media.fileId && item.media.fileId !== 'placeholder' ? { fileId: item.media.fileId } : {})
                             } : null
                         }));
-                        const introduction = content.introduction ? {
-                            ...content.introduction,
-                            media: content.introduction.media ? {
-                                type: content.introduction.media.type,
-                                url: content.introduction.media.url || '',
-                                ...(content.introduction.media.fileId && content.introduction.media.fileId !== 'placeholder' ? { fileId: content.introduction.media.fileId } : {})
-                            } : null
-                        } : null;
-                        const summary = content.summary ? {
-                            ...content.summary,
-                            media: content.summary.media ? {
-                                type: content.summary.media.type,
-                                url: content.summary.media.url || '',
-                                ...(content.summary.media.fileId && content.summary.media.fileId !== 'placeholder' ? { fileId: content.summary.media.fileId } : {})
-                            } : null
-                        } : null;
 
                         return {
                             ...basePayload,
                             type: "PROCESS",
-                            content: { introduction, steps, summary },
+                            content: payloadItems,
                         };
                     }
+
                     case "bar-chart":
                     case "line-chart":
                     case "pie-chart": {
@@ -1785,35 +1789,29 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "timeline",
-                    content: {
-                        items: [
-                            {
-                                id: `item-${crypto.randomUUID()}`,
-                                date: "",
-                                title: "",
-                                summary: "",
-                                media: null
-                            }
-                        ]
-                    },
+                    content: [
+                        {
+                            id: `item-${crypto.randomUUID()}`,
+                            orderIndex: 1,
+                            date: "",
+                            title: "",
+                            description: "",
+                            media: null
+                        }
+
+                    ]
                 };
                 break;
             case "process":
                 newBlock = {
                     id: newId,
                     type: "process",
-                    content: {
-                        introduction: { title: "Introduction", text: "", media: null },
-                        steps: [
-                            {
-                                id: `step-${crypto.randomUUID()}`,
-                                title: "Step 1",
-                                text: "",
-                                media: null
-                            }
-                        ],
-                        summary: { title: "Summary", text: "", media: null }
-                    },
+                    content: [
+                        { id: 'intro', type: 'intro', title: "Introduction", description: "", isHidden: false, orderIndex: 1 },
+                        { id: `step-${crypto.randomUUID()}`, type: 'step', title: "Step 1", description: "", media: null, orderIndex: 2 },
+                        { id: 'summary', type: 'summary', title: "Summary", description: "", isHidden: false, orderIndex: 3 }
+
+                    ]
                 };
                 break;
             case "announcement":

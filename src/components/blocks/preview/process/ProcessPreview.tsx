@@ -8,8 +8,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import DOMPurify from "dompurify";
 
 interface ProcessItem {
+  type: 'intro' | 'step' | 'summary';
   title: string;
-  text: string;
+  description: string;
+  isHidden?: boolean;
   media?: {
     type: "image" | "video" | "web";
     url: string;
@@ -17,22 +19,27 @@ interface ProcessItem {
 }
 
 interface ProcessPreviewProps {
-  content: {
-    introduction: ProcessItem;
-    steps: ProcessItem[];
-    summary: ProcessItem;
-  };
+  content: ProcessItem[];
 }
 
+
 export default function ProcessPreview({ content }: ProcessPreviewProps) {
-  const { introduction, steps, summary } = content;
-  const slides = [introduction, ...steps, summary];
+  const items = Array.isArray(content) ? content : [];
+  const slides = items.filter(item => !item.isHidden);
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [direction, setDirection] = useState(0);
+
+  if (slides.length === 0) return null;
+
 
   const totalSlides = slides.length;
   const isLastSlide = currentSlide === totalSlides - 1;
   const isFirstSlide = currentSlide === 0;
+
+  const stepsCount = slides.filter(s => s.type === 'step').length;
+  const currentStepIndex = slides.slice(0, currentSlide + 1).filter(s => s.type === 'step').length;
+
 
   const paginate = (newDirection: number) => {
     const nextSlide = currentSlide + newDirection;
@@ -66,14 +73,15 @@ export default function ProcessPreview({ content }: ProcessPreviewProps) {
       {/* Progress Header */}
       <div className="bg-muted/30 px-6 py-4 border-b flex items-center justify-between">
         <div className="flex items-center gap-2">
-          {isFirstSlide && <span className="text-[10px] font-bold uppercase text-primary bg-primary/10 px-2 py-0.5 rounded">Intro</span>}
-          {isLastSlide && <span className="text-[10px] font-bold uppercase text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Summary</span>}
-          {!isFirstSlide && !isLastSlide && <span className="text-[10px] font-bold uppercase text-muted-foreground border px-2 py-0.5 rounded">Step {currentSlide} of {steps.length}</span>}
+          {activeItem.type === 'intro' && <span className="text-[10px] font-bold uppercase text-primary bg-primary/10 px-2 py-0.5 rounded">Intro</span>}
+          {activeItem.type === 'summary' && <span className="text-[10px] font-bold uppercase text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Summary</span>}
+          {activeItem.type === 'step' && <span className="text-[10px] font-bold uppercase text-muted-foreground border px-2 py-0.5 rounded">Step {currentStepIndex} of {stepsCount}</span>}
         </div>
         <div className="text-xs font-medium text-muted-foreground">
           {currentSlide + 1} / {totalSlides}
         </div>
       </div>
+
 
       {/* Slide Content */}
       <div className="flex-1 relative overflow-hidden flex flex-col">
@@ -93,40 +101,32 @@ export default function ProcessPreview({ content }: ProcessPreviewProps) {
           >
             <div className="space-y-4">
               <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                {activeItem?.title || (isFirstSlide ? "Introduction" : isLastSlide ? "Summary" : `Step ${currentSlide}`)}
+                {activeItem?.title || (activeItem.type === 'intro' ? "Introduction" : activeItem.type === 'summary' ? "Summary" : `Step ${currentStepIndex}`)}
               </h2>
-              {activeItem?.text && (
-                <div 
+              {activeItem?.description && (
+                <div
                   className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(activeItem.text) }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(activeItem.description) }}
                 />
               )}
             </div>
 
+
+            {/* Media Section Commented Out
             {activeItem?.media?.url && (
               <div className="relative flex-1 min-h-[200px] rounded-lg overflow-hidden bg-black/5 border border-black/5">
-                {activeItem.media.type === 'video' ? (
-                  <video 
-                    src={activeItem.media.url} 
-                    controls 
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <img 
-                    src={activeItem.media.url} 
-                    alt={activeItem.title} 
-                    className="w-full h-full object-contain"
-                  />
-                )}
+                ...
               </div>
             )}
+            */}
+
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Progress Bar */}
       <div className="h-1 bg-muted w-full relative">
-        <motion.div 
+        <motion.div
           className="h-full bg-primary"
           initial={false}
           animate={{ width: `${((currentSlide + 1) / totalSlides) * 100}%` }}
@@ -147,8 +147,8 @@ export default function ProcessPreview({ content }: ProcessPreviewProps) {
 
         <div className="flex gap-1">
           {slides.map((_, idx) => (
-            <div 
-              key={idx} 
+            <div
+              key={idx}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300",
                 currentSlide === idx ? "w-6 bg-primary" : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50 cursor-pointer"
@@ -162,8 +162,8 @@ export default function ProcessPreview({ content }: ProcessPreviewProps) {
         </div>
 
         {isLastSlide ? (
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={() => {
               setDirection(-1);
               setCurrentSlide(0);

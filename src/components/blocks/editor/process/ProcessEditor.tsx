@@ -16,10 +16,15 @@ import {
   Sparkles,
   Library,
   ChevronDown,
-  GripVertical
+  GripVertical,
+  Eye,
+  EyeOff
 } from "lucide-react";
+import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import { Switch } from "@/components/ui/switch";
 import {
   DndContext,
+
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -60,26 +65,27 @@ export default function ProcessEditor({
   const { toast } = useToast();
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const content = block.content || {
-    introduction: { title: "Introduction", text: "", media: null },
-    steps: [{ id: `step-${crypto.randomUUID()}`, title: "Step 1", text: "", media: null }],
-    summary: { title: "Summary", text: "", media: null }
-  };
+  const items = Array.isArray(block.content) && block.content.length > 0
+    ? block.content
+    : [
+      { id: 'intro', type: 'intro', title: 'Introduction', description: '', isHidden: false, orderIndex: 1 },
+      { id: `step-${crypto.randomUUID()}`, type: 'step', title: 'Step 1', description: '', isHidden: false, orderIndex: 2 },
+      { id: 'summary', type: 'summary', title: 'Summary', description: '', isHidden: false, orderIndex: 3 }
+    ];
 
-  const { introduction, steps, summary } = content;
+  const introduction = items.find((it: any) => it.type === 'intro') || { type: 'intro', title: 'Introduction', description: '', isHidden: false, orderIndex: 1 };
+  const summary = items.find((it: any) => it.type === 'summary') || { type: 'summary', title: 'Summary', description: '', isHidden: false, orderIndex: items.length + 1 };
+  const steps = items.filter((it: any) => it.type === 'step');
 
   useEffect(() => {
-    if (!block.content || !block.content.introduction) {
+    if (!Array.isArray(block.content) || block.content.length === 0) {
       onBlockUpdate({
         ...block,
-        content: {
-          introduction: { title: "Introduction", text: "", media: null },
-          steps: [{ id: `step-${crypto.randomUUID()}`, title: "Step 1", text: "", media: null }],
-          summary: { title: "Summary", text: "", media: null }
-        },
+        content: items,
       });
     }
   }, [block.id]);
+
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -92,26 +98,29 @@ export default function ProcessEditor({
       const oldIndex = steps.findIndex((it: any) => it.id === active.id);
       const newIndex = steps.findIndex((it: any) => it.id === over.id);
       const newSteps = arrayMove(steps, oldIndex, newIndex);
+
+      // Rebuild items array: Intro + Moving Steps + Summary
+      const newItems = [
+        introduction,
+        ...newSteps,
+        summary
+      ].map((item, idx) => ({ ...item, orderIndex: idx + 1 }));
+
       onBlockUpdate({
         ...block,
-        content: { ...content, steps: newSteps },
+        content: newItems,
       });
     }
   };
 
-  const handleUpdateField = (section: 'introduction' | 'summary' | number, field: string, value: any) => {
-    const newContent = { ...content };
-    if (section === 'introduction') {
-      newContent.introduction = { ...newContent.introduction, [field]: value };
-    } else if (section === 'summary') {
-      newContent.summary = { ...newContent.summary, [field]: value };
-    } else {
-      const newSteps = [...steps];
-      newSteps[section] = { ...newSteps[section], [field]: value };
-      newContent.steps = newSteps;
-    }
-    onBlockUpdate({ ...block, content: newContent });
+
+  const handleUpdateItem = (id: string, field: string, value: any) => {
+    const newItems = items.map((item: any) =>
+      item.id === id ? { ...item, [field]: value } : item
+    );
+    onBlockUpdate({ ...block, content: newItems });
   };
+
 
   const handleAddStep = () => {
     if (steps.length >= 10) {
@@ -120,15 +129,27 @@ export default function ProcessEditor({
     }
     const newStep = {
       id: `step-${crypto.randomUUID()}`,
+      type: 'step',
       title: `Step ${steps.length + 1}`,
-      text: "",
-      media: null
+      description: "",
+      isHidden: false,
+      media: null,
+      orderIndex: items.length // Temporary, will be reindexed on save
     };
+
+    const newItems = [
+      introduction,
+      ...steps,
+      newStep,
+      summary
+    ].map((item, idx) => ({ ...item, orderIndex: idx + 1 }));
+
     onBlockUpdate({
       ...block,
-      content: { ...content, steps: [...steps, newStep] },
+      content: newItems,
     });
   };
+
 
   const handleDeleteStep = (id: string) => {
     if (steps.length <= 1) {
@@ -140,15 +161,18 @@ export default function ProcessEditor({
 
   const confirmDelete = () => {
     if (!deleteId) return;
-    const newSteps = steps.filter((s: any) => s.id !== deleteId);
+    const newItems = items.filter((s: any) => s.id !== deleteId)
+      .map((item: any, idx: number) => ({ ...item, orderIndex: idx + 1 }));
+
     onBlockUpdate({
       ...block,
-      content: { ...content, steps: newSteps },
+      content: newItems,
     });
     setDeleteId(null);
   };
 
-  const renderMediaDropdown = (section: 'introduction' | 'summary' | number, currentMedia: any) => (
+
+  const renderMediaDropdown = (id: string, currentMedia: any) => (
     <div className="pt-4 border-t space-y-4">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
@@ -163,7 +187,7 @@ export default function ProcessEditor({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem onClick={() => onOpenImageLibrary?.(section === 'introduction' ? 'intro' : section === 'summary' ? 'summary' : section)}>
+            <DropdownMenuItem onClick={() => onOpenImageLibrary?.(id)}>
               <Library className="mr-2 h-4 w-4" />
               <span>Search Content Library</span>
             </DropdownMenuItem>
@@ -178,7 +202,7 @@ export default function ProcessEditor({
             variant="destructive"
             size="icon"
             className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={() => handleUpdateField(section, "media", null)}
+            onClick={() => handleUpdateItem(id, "media", null)}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -187,30 +211,54 @@ export default function ProcessEditor({
     </div>
   );
 
+
   return (
     <div className="space-y-8">
       {/* Introduction - PINNED */}
-      <div className="border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20">
-        <h3 className="font-bold text-xs uppercase text-primary tracking-wider">01. Introduction (Pinned)</h3>
+      <div className={cn("border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20", introduction.isHidden && "opacity-60")}>
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">01. Introduction (Pinned)</h3>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-medium text-muted-foreground mr-1">{introduction.isHidden ? 'Hidden' : 'Visible'}</span>
+            <Switch
+              checked={!introduction.isHidden}
+              onCheckedChange={(checked) => handleUpdateItem('intro', 'isHidden', !checked)}
+            />
+          </div>
+        </div>
         <div className="space-y-2">
           <Label className="text-xs uppercase font-semibold">Title</Label>
-          <Input 
-            value={introduction.title} 
-            onChange={(e) => handleUpdateField('introduction', 'title', e.target.value)}
+          <Input
+            value={introduction.title}
+            onChange={(e) => handleUpdateItem('intro', 'title', e.target.value)}
             placeholder="Introduction Title"
           />
         </div>
         <div className="space-y-2">
           <Label className="text-xs uppercase font-semibold">Description</Label>
-          <Textarea 
-            value={introduction.text} 
-            onChange={(e) => handleUpdateField('introduction', 'text', e.target.value)}
-            placeholder="Introduce the process..."
-            rows={3}
-          />
+          <div className="rounded-md border bg-background overflow-hidden">
+            <TinyMCEEditor
+              id="intro-desc"
+              tinymceScriptSrc="/tinymce/tinymce.min.js"
+              value={introduction.description || ""}
+              onEditorChange={(newValue) => handleUpdateItem('intro', 'description', newValue)}
+              init={{
+                license_key: "gpl",
+                height: 180,
+                menubar: false,
+                statusbar: false,
+                branding: false,
+                plugins: ["autolink", "lists", "link"],
+                toolbar: "bold italic underline | bullist numlist | link",
+                placeholder: "Introduce the process...",
+                content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
+              }}
+            />
+          </div>
         </div>
-        {renderMediaDropdown('introduction', introduction.media)}
+        {/* Media Block Commented Out */}
       </div>
+
 
       {/* Steps - SORTABLE */}
       <div className="space-y-4">
@@ -236,19 +284,37 @@ export default function ProcessEditor({
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <Input 
-                      value={step.title} 
-                      onChange={(e) => handleUpdateField(index, 'title', e.target.value)}
+                    <Input
+                      value={step.title}
+                      onChange={(e) => handleUpdateItem(step.id, 'title', e.target.value)}
                       placeholder="Step Title"
                       className="font-semibold"
                     />
-                    <Textarea 
-                      value={step.text} 
-                      onChange={(e) => handleUpdateField(index, 'text', e.target.value)}
-                      placeholder="Describe this step..."
-                    />
-                    {renderMediaDropdown(index, step.media)}
+                    <div className="rounded-md border bg-background overflow-hidden min-h-[120px]">
+                      <TinyMCEEditor
+                        id={`step-desc-${step.id}`}
+                        tinymceScriptSrc="/tinymce/tinymce.min.js"
+                        value={step.description || ""}
+                        onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
+                        init={{
+                          license_key: "gpl",
+                          height: 150,
+                          menubar: false,
+                          statusbar: false,
+                          branding: false,
+                          plugins: ["autolink", "lists", "link"],
+                          toolbar: "bold italic underline | bullist numlist | link",
+                          placeholder: "Describe this step...",
+                          content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
+                        }}
+                      />
+                    </div>
+                    {/* Media Dropdown Commented Out
+                    {renderMediaDropdown(step.id, step.media)}
+                    */}
                   </div>
+
+
                 </SortableItem>
               ))}
             </div>
@@ -266,27 +332,50 @@ export default function ProcessEditor({
       </div>
 
       {/* Summary - PINNED */}
-      <div className="border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20">
-        <h3 className="font-bold text-xs uppercase text-primary tracking-wider">Final. Summary (Pinned)</h3>
+      <div className={cn("border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20", summary.isHidden && "opacity-60")}>
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">Final. Summary (Pinned)</h3>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-medium text-muted-foreground mr-1">{summary.isHidden ? 'Hidden' : 'Visible'}</span>
+            <Switch
+              checked={!summary.isHidden}
+              onCheckedChange={(checked) => handleUpdateItem('summary', 'isHidden', !checked)}
+            />
+          </div>
+        </div>
         <div className="space-y-2">
           <Label className="text-xs uppercase font-semibold">Title</Label>
-          <Input 
-            value={summary.title} 
-            onChange={(e) => handleUpdateField('summary', 'title', e.target.value)}
+          <Input
+            value={summary.title}
+            onChange={(e) => handleUpdateItem('summary', 'title', e.target.value)}
             placeholder="Summary Title"
           />
         </div>
         <div className="space-y-2">
           <Label className="text-xs uppercase font-semibold">Description</Label>
-          <Textarea 
-            value={summary.text} 
-            onChange={(e) => handleUpdateField('summary', 'text', e.target.value)}
-            placeholder="Summarize the outcome..."
-            rows={3}
-          />
+          <div className="rounded-md border bg-background overflow-hidden">
+            <TinyMCEEditor
+              id="summary-desc"
+              tinymceScriptSrc="/tinymce/tinymce.min.js"
+              value={summary.description || ""}
+              onEditorChange={(newValue) => handleUpdateItem('summary', 'description', newValue)}
+              init={{
+                license_key: "gpl",
+                height: 180,
+                menubar: false,
+                statusbar: false,
+                branding: false,
+                plugins: ["autolink", "lists", "link"],
+                toolbar: "bold italic underline | bullist numlist | link",
+                placeholder: "Summarize the outcome...",
+                content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
+              }}
+            />
+          </div>
         </div>
-        {renderMediaDropdown('summary', summary.media)}
+        {/* Media Block Commented Out */}
       </div>
+
 
       <DeleteConfirmationModal
         open={deleteId !== null}

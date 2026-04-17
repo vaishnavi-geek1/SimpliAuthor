@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import DOMPurify from "dompurify";
+import { motion } from "framer-motion";
 
 interface TimelineItem {
   id: string;
   date: string;
   title: string;
-  summary: string;
+  description: string;
   media?: {
     type: 'upload' | 'ai' | 'library' | 'web';
     url?: string;
@@ -23,65 +23,81 @@ export default function TimelinePreview({ items }: { items: TimelineItem[] }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="relative space-y-8 my-8 px-4">
-      {/* Vertical Line */}
-      <div className="absolute left-[21px] top-4 bottom-4 w-0.5 bg-gradient-to-b from-emerald-600 via-emerald-400 to-transparent opacity-30 hidden md:block" />
-
-      {items.map((item, index) => (
-        <div key={item.id || index} className="relative flex flex-col md:flex-row gap-6 group">
-          {/* Connector Point */}
-          <div className="absolute left-[14px] top-6 w-4 h-4 rounded-full border-2 border-emerald-600 bg-background z-10 hidden md:block group-hover:scale-125 transition-transform duration-300" />
+    <div className="relative max-w-6xl mx-auto my-12 px-4 overflow-hidden">
+      {/* Central Line (Desktop) / Left Line (Mobile) */}
+      <div className="absolute left-8 md:left-1/2 top-4 bottom-4 w-1 bg-gradient-to-b from-transparent via-emerald-500/30 to-transparent transform -translate-x-1/2 hidden sm:block" />
+      
+      <div className="space-y-12 md:space-y-0 relative">
+        {items.map((item, index) => {
+          const isEven = index % 2 === 0;
           
-          {/* Content Card */}
-          <div className="flex-1 ml-0 md:ml-12 p-6 rounded-xl bg-muted/30 border-l-4 border-emerald-600 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
-              <span className="inline-block px-3 py-1 rounded-full bg-emerald-600/10 text-emerald-700 text-xs font-bold uppercase tracking-wider">
-                {item.date || "Event Date"}
-              </span>
-              <h3 className="text-xl font-bold text-foreground">
-                {item.title || "Untitled Event"}
-              </h3>
-            </div>
-
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="flex-1 space-y-4">
-                <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                  {item.summary || "No description provided."}
-                </p>
-
-                {item.media?.type === 'web' && item.media?.url && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-4 border-emerald-600/20 text-emerald-700 hover:bg-emerald-600/5 hover:border-emerald-600"
-                    onClick={() => window.open(item.media?.url, '_blank')}
-                  >
-                    Show More
-                    <ExternalLink className="ml-2 h-3 w-3" />
-                  </Button>
-                )}
+          return (
+            <motion.div 
+              key={item.id || index}
+              initial={{ opacity: 0, x: isEven ? -50 : 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              className={cn(
+                "relative flex flex-col md:flex-row items-center justify-between w-full md:mb-16",
+                isEven ? "md:flex-row-reverse" : ""
+              )}
+            >
+              {/* Vertical spacing for alternating layout on desktop */}
+              <div className="hidden md:block w-[45%]" />
+              
+              {/* Connector Dot */}
+              <div className="absolute left-4 md:left-1/2 top-6 md:top-1/2 w-8 h-8 rounded-full bg-white border-4 border-emerald-600 shadow-xl z-20 transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-110">
+                 <div className="absolute inset-1 rounded-full bg-emerald-100 animate-pulse" />
               </div>
 
-              {item.media?.url && (item.media.type !== 'web') && (
-                <div className="w-full lg:w-72 flex-shrink-0">
-                  <div className="relative aspect-video rounded-lg overflow-hidden border bg-background shadow-inner">
-                    {item.media.type === 'video' ? (
-                      <video src={item.media.url} className="w-full h-full object-cover" controls />
-                    ) : (
-                      <Image
-                        src={item.media.url}
-                        alt={item.media.alt || "Timeline media"}
-                        fill
-                        className="object-contain"
+              {/* Card Container */}
+              <div className={cn(
+                "w-full md:w-[45%] pl-12 md:pl-0 group",
+                isEven ? "md:text-right" : "md:text-left"
+              )}>
+                <div className={cn(
+                  "relative p-6 rounded-2xl bg-white border border-emerald-100 shadow-lg hover:shadow-2xl hover:border-emerald-200 transition-all duration-500 overflow-hidden",
+                  "before:absolute before:inset-0 before:bg-gradient-to-br before:from-emerald-50/50 before:to-transparent before:opacity-0 hover:before:opacity-100 before:transition-opacity"
+                )}>
+                  {/* Glassmorphism accent */}
+                  <div className="absolute -top-24 -right-24 w-48 h-48 bg-emerald-50 rounded-full blur-3xl opacity-50 group-hover:opacity-80 transition-opacity" />
+                  
+                  <div className="relative z-10 space-y-3">
+                    {/* 1. Date (As requested: Option 1) */}
+                    <div className={cn(
+                       "inline-flex items-center px-3 py-1 rounded-full bg-emerald-600/10 text-emerald-700 text-[10px] font-bold uppercase tracking-widest",
+                       isEven ? "md:flex-row-reverse md:ml-auto" : ""
+                    )}>
+                      {item.date || "Event Date"}
+                    </div>
+
+                    {/* 2. Title */}
+                    <h3 className="text-xl md:text-2xl font-black text-foreground tracking-tight leading-tight group-hover:text-emerald-700 transition-colors">
+                      {item.title || "Untitled Event"}
+                    </h3>
+
+                    {/* 3. Description */}
+                    {item.description && (
+                      <div 
+                        className="prose prose-sm max-w-none text-muted-foreground leading-relaxed break-words font-medium [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.description) }}
                       />
                     )}
+                    {!item.description && <p className="text-muted-foreground/50 italic text-sm">No description provided for this milestone.</p>}
                   </div>
+                  
+                  {/* Subtle directional arrow for desktop */}
+                  <div className={cn(
+                    "hidden md:block absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white border-b border-r border-emerald-100 rotate-[135deg] transform",
+                    isEven ? "-right-2 -rotate-45" : "-left-2 rotate-[135deg]"
+                  )} />
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      ))}
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
     </div>
   );
 }
