@@ -1,4 +1,18 @@
 import DOMPurify from "dompurify";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  LineChart,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+} from "recharts";
 import Image from "next/image";
 import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
@@ -719,6 +733,63 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="text-sm text-muted-foreground">
           {items.length > 0 ? `${items.length} timeline event(s)` : "No timeline events"}
+        </div>
+      );
+    }
+    case "bar-chart":
+    case "line-chart":
+    case "pie-chart": {
+      const items = Array.isArray((block as any)?.content?.items) ? (block as any).content.items : [];
+      const title = (block as any)?.content?.title || "Chart";
+      const chartData = items.map((it: any, idx: number) => ({
+        name: String(it?.label ?? `Item ${idx + 1}`),
+        value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
+      }));
+      const palette = [
+        "hsl(var(--chart-1))",
+        "hsl(var(--chart-2))",
+        "hsl(var(--chart-3))",
+        "hsl(var(--chart-4))",
+        "hsl(var(--chart-5))",
+      ];
+
+      return (
+        <div className="text-sm text-muted-foreground space-y-2">
+          <p className="font-semibold text-primary/70 uppercase text-[10px]">
+            {block.type.replace(/-/g, " ")}
+          </p>
+          <p className="truncate font-medium text-foreground">{title}</p>
+          <div className="h-44 w-full rounded-md border bg-muted/20 p-2">
+            <ResponsiveContainer width="100%" height="100%">
+              {block.type === "bar-chart" ? (
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Bar dataKey="value" fill={palette[0]} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              ) : block.type === "line-chart" ? (
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={2} dot />
+                </LineChart>
+              ) : (
+                <PieChart>
+                  <Tooltip />
+                  <Pie data={chartData} dataKey="value" nameKey="name" outerRadius={52}>
+                    {chartData.map((_: any, index: number) => (
+                      <Cell key={`cell-${index}`} fill={palette[index % palette.length]} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+          <p>{items.length} item(s)</p>
         </div>
       );
     }

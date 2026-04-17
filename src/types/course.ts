@@ -38,6 +38,9 @@ export type BlockType =
   | 'flashcard'
   | 'accordion'
   | 'tabs'
+  | 'bar-chart'
+  | 'line-chart'
+  | 'pie-chart'
   | 'timeline'
   | 'process';
 

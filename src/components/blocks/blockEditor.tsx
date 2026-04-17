@@ -48,6 +48,7 @@ import ImageCarouselEditor from "./editor/image-carousel/ImageCarouselEditor";
 import TimelineEditor from "./editor/timeline/TimelineEditor";
 import ProcessEditor from "./editor/process/ProcessEditor";
 import QuizSettingEditor from "./editor/quiz/QuizSettingEditor";
+import ChartEditor from "./editor/chart/ChartEditor";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -3543,6 +3544,10 @@ export default function BlockEditor({
             }}
           />
         );
+      case "bar-chart":
+      case "line-chart":
+      case "pie-chart":
+        return <ChartEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

@@ -20,6 +20,7 @@ import TabPreview from './tab/TabPreview';
 import AccordionPreview from './accordion/AccordionPreview';
 import TimelinePreview from './timeline/TimelinePreview';
 import ProcessPreview from './process/ProcessPreview';
+import ChartPreview from './chart/ChartPreview';
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -600,6 +601,10 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             return <TimelinePreview items={block.content?.items || []} />;
         case 'process':
             return <ProcessPreview content={block.content} />;
+        case 'bar-chart':
+        case 'line-chart':
+        case 'pie-chart':
+            return <ChartPreview type={block.type} content={block.content} />;
         default:
             return null;
     }

@@ -44,4 +44,7 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   flashcard: lazy(() => import("./flashcard/FlashcardEditor") as Promise<{ default: BlockEditorComponent }>),
   "image-carousel": lazy(() => import("./image-carousel/ImageCarouselEditor") as Promise<{ default: BlockEditorComponent }>),
   tabs: lazy(() => import("./tab/TabEditor") as Promise<{ default: BlockEditorComponent }>),
+  "bar-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
+  "line-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
+  "pie-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
 };

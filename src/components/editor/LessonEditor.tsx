@@ -637,6 +637,32 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
+                            case "BAR_CHART":
+                            case "LINE_CHART":
+                            case "PIE_CHART": {
+                                const chartType =
+                                    b.type === "BAR_CHART"
+                                        ? "bar-chart"
+                                        : b.type === "LINE_CHART"
+                                            ? "line-chart"
+                                            : "pie-chart";
+                                const items = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: chartType,
+                                    content: {
+                                        title: parsed?.title || "Chart Title",
+                                        itemsLabel: parsed?.itemsLabel || "Items",
+                                        valuesLabel: parsed?.valuesLabel || "Values",
+                                        items: items.map((it: any, idx: number) => ({
+                                            id: it?.id || `chart-item-${crypto.randomUUID()}-${idx}`,
+                                            label: it?.label ?? it?.name ?? "",
+                                            value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
+                                        })),
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1252,6 +1278,31 @@ export default function LessonEditor({
                             content: { introduction, steps, summary },
                         };
                     }
+                    case "bar-chart":
+                    case "line-chart":
+                    case "pie-chart": {
+                        const typeMap: Record<string, string> = {
+                            "bar-chart": "BAR_CHART",
+                            "line-chart": "LINE_CHART",
+                            "pie-chart": "PIE_CHART",
+                        };
+                        const items = Array.isArray(b.content?.items) ? b.content.items : [];
+                        return {
+                            ...basePayload,
+                            type: typeMap[b.type] || "BAR_CHART",
+                            content: {
+                                title: b.content?.title || "Chart Title",
+                                itemsLabel: b.content?.itemsLabel || "Items",
+                                valuesLabel: b.content?.valuesLabel || "Values",
+                                items: items.map((it: any, idx: number) => ({
+                                    id: it?.id || `chart-item-${Date.now()}-${idx}`,
+                                    label: it?.label || "",
+                                    value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
+                                    orderIndex: idx + 1,
+                                })),
+                            },
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -1677,6 +1728,26 @@ export default function LessonEditor({
                             title: ``,
                             content: ``,
                         })),
+                    },
+                };
+                break;
+            case "bar-chart":
+            case "line-chart":
+            case "pie-chart":
+                newBlock = {
+                    id: newId,
+                    type,
+                    content: {
+                        title: "Chart Title",
+                        itemsLabel: "Items",
+                        valuesLabel: "Values",
+                        items: [
+                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 1", value: 42 },
+                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 2", value: 81 },
+                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 3", value: 17 },
+                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 4", value: 64 },
+                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 5", value: 82 },
+                        ],
                     },
                 };
                 break;
