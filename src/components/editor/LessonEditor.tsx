@@ -680,6 +680,34 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
+                            case "LIST": {
+                                const items = Array.isArray(parsed?.items)
+                                    ? parsed.items
+                                    : (Array.isArray(parsed) ? parsed : []);
+                                const normalizedListType = String(parsed?.listType || parsed?.style || "").toLowerCase();
+                                const blockType =
+                                    normalizedListType === "checkbox"
+                                        ? "checkbox-list"
+                                        : normalizedListType === "number" || normalizedListType === "numbered"
+                                            ? "number-list"
+                                            : normalizedListType === "bullet" || normalizedListType === "bulleted"
+                                                ? "bulleted-list"
+                                                : "list";
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: blockType,
+                                    content: items
+                                        .map((it: any) => {
+                                            if (typeof it === "string") return it;
+                                            if (typeof it?.listItem === "string") return it.listItem;
+                                            if (typeof it?.content === "string") return it.content;
+                                            if (typeof it?.text === "string") return it.text;
+                                            return "";
+                                        })
+                                        .filter((item: string) => item.trim().length > 0),
+                                    serverId: b.id,
+                                } as any;
+                            }
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1307,6 +1335,33 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "list":
+                    case "bulleted-list":
+                    case "checkbox-list":
+                    case "number-list": {
+                        const items = Array.isArray(b.content)
+                            ? b.content
+                            : Array.isArray(b.content?.items)
+                                ? b.content.items
+                                : [];
+                        const listType =
+                            b.type === "checkbox-list"
+                                ? "checkbox"
+                                : b.type === "number-list"
+                                    ? "number"
+                                    : "bullet";
+                        return {
+                            ...basePayload,
+                            type: "LIST",
+                            content: {
+                                listType,
+                                items: items.map((item: any, idx: number) => ({
+                                    orderIndex: idx + 1,
+                                    listItem: typeof item === "string" ? item : String(item ?? ""),
+                                })),
+                            },
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -1782,6 +1837,24 @@ export default function LessonEditor({
                             { id: `chart-item-${crypto.randomUUID()}`, label: "Item 4", value: 64 },
                             { id: `chart-item-${crypto.randomUUID()}`, label: "Item 5", value: 82 },
                         ],
+                    },
+                };
+                break;
+            case "list":
+            case "bulleted-list":
+            case "checkbox-list":
+            case "number-list":
+                newBlock = {
+                    id: newId,
+                    type: type === "list" ? "list" : type,
+                    content: {
+                        listType:
+                            type === "checkbox-list"
+                                ? "checkbox"
+                                : type === "number-list"
+                                    ? "number"
+                                    : "bullet",
+                        items: [""],
                     },
                 };
                 break;

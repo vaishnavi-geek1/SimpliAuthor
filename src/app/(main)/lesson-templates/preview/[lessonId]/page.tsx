@@ -271,6 +271,29 @@ export default function PreviewPage() {
                                     items: Array.isArray(parsed?.items) ? parsed.items : [],
                                 },
                             } as Block;
+                        case 'LIST': {
+                            const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+                            const normalizedListType = String(parsed?.listType || parsed?.style || '').toLowerCase();
+                            const blockType =
+                                normalizedListType === 'checkbox'
+                                    ? 'checkbox-list'
+                                    : normalizedListType === 'number' || normalizedListType === 'numbered'
+                                        ? 'number-list'
+                                        : normalizedListType === 'bullet' || normalizedListType === 'bulleted'
+                                            ? 'bulleted-list'
+                                            : 'list';
+                            return {
+                                id: b.id,
+                                type: blockType,
+                                content: {
+                                    listType: normalizedListType || 'bullet',
+                                    items: listItems.map((it: any) => {
+                                        if (typeof it === 'string') return it;
+                                        return String(it?.listItem ?? it?.content ?? it?.text ?? '');
+                                    }).filter((item: string) => item.trim().length > 0),
+                                },
+                            } as Block;
+                        }
                         default:
                     }
                 });

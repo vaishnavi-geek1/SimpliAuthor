@@ -38,6 +38,24 @@ const getSafeAltText = (alt?: string, fallback: string = "Lesson image") => {
 };
 
 export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
+    const normalizeListItems = (raw: any): string[] => {
+        if (Array.isArray(raw)) {
+            return raw
+                .map((item: any) => {
+                    if (typeof item === "string") return item;
+                    if (typeof item?.listItem === "string") return item.listItem;
+                    if (typeof item?.content === "string") return item.content;
+                    if (typeof item?.text === "string") return item.text;
+                    return "";
+                })
+                .filter((item: string) => item.trim().length > 0);
+        }
+        if (Array.isArray(raw?.items)) {
+            return normalizeListItems(raw.items);
+        }
+        return [];
+    };
+
     switch (block.type) {
         case 'title':
             return <h1 className="text-xl font-bold text-foreground mb-4 pb-1 border-b border-sky-500/50">{block.content}</h1>;
@@ -683,6 +701,69 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'line-chart':
         case 'pie-chart':
             return <ChartPreview type={block.type} content={block.content} />;
+        case 'list':
+        case 'bulleted-list':
+        case 'checkbox-list':
+        case 'number-list': {
+            const items = normalizeListItems(block.content);
+            const normalizedListType = String((block as any)?.content?.listType || "").toLowerCase();
+            const renderMode =
+                block.type === "checkbox-list"
+                    ? "checkbox"
+                    : block.type === "number-list"
+                        ? "number"
+                        : block.type === "bulleted-list"
+                            ? "bullet"
+                            : normalizedListType === "checkbox"
+                                ? "checkbox"
+                                : normalizedListType === "number" || normalizedListType === "numbered"
+                                    ? "number"
+                                    : "bullet";
+            if (items.length === 0) {
+                return (
+                    <div className="my-6 rounded-lg bg-muted/30 border-l-4 border-emerald-600 p-4 text-sm text-muted-foreground">
+                        No list items available.
+                    </div>
+                );
+            }
+            return (
+                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    {renderMode === "checkbox" ? (
+                        <div className="space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <div key={`${block.id}-list-${index}`} className="flex items-start gap-2">
+                                    <input type="checkbox" disabled className="mt-1 h-4 w-4 rounded border-gray-300" />
+                                    <div
+                                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    ) : renderMode === "number" ? (
+                        <ol className="list-decimal pl-5 space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <li
+                                    key={`${block.id}-list-${index}`}
+                                    className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                />
+                            ))}
+                        </ol>
+                    ) : (
+                        <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <li
+                                    key={`${block.id}-list-${index}`}
+                                    className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            );
+        }
         case "announcement": {
             const safeHtml = DOMPurify.sanitize(block.content || "");
             return (

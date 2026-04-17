@@ -22,6 +22,21 @@ const defaultVideoAsset = "/283431_tiny.mp4";
 
 export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
   if (!block) return null;
+  const normalizeListItems = (raw: any): string[] => {
+    if (Array.isArray(raw)) {
+      return raw
+        .map((item: any) => {
+          if (typeof item === "string") return item;
+          if (typeof item?.listItem === "string") return item.listItem;
+          if (typeof item?.content === "string") return item.content;
+          if (typeof item?.text === "string") return item.text;
+          return "";
+        })
+        .filter((item: string) => item.trim().length > 0);
+    }
+    if (Array.isArray(raw?.items)) return normalizeListItems(raw.items);
+    return [];
+  };
 
   switch (block.type) {
     case "title": {
@@ -846,6 +861,74 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </ResponsiveContainer>
           </div>
           <p>{items.length} item(s)</p>
+        </div>
+      );
+    }
+    case "list":
+    case "bulleted-list":
+    case "checkbox-list":
+    case "number-list": {
+      const items = normalizeListItems(block.content);
+      const normalizedListType = String((block as any)?.content?.listType || "").toLowerCase();
+      const renderMode =
+        block.type === "checkbox-list"
+          ? "checkbox"
+          : block.type === "number-list"
+            ? "number"
+            : block.type === "bulleted-list"
+              ? "bullet"
+              : normalizedListType === "checkbox"
+                ? "checkbox"
+                : normalizedListType === "number" || normalizedListType === "numbered"
+                  ? "number"
+                  : "bullet";
+      return (
+        <div className="space-y-1.5">
+          <p className="font-semibold text-primary/70 uppercase text-[10px]">
+            {renderMode === "checkbox" ? "Checkbox list" : renderMode === "number" ? "Number list" : "Bulleted list"}
+          </p>
+          {items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No list items</p>
+          ) : (
+            <>
+              {renderMode === "checkbox" ? (
+                <div className="space-y-1">
+                  {items.slice(0, 3).map((item, index) => (
+                    <div key={`${block.id}-list-preview-${index}`} className="flex items-start gap-2">
+                      <span className="mt-1 inline-block h-3 w-3 rounded-sm border border-muted-foreground/50" />
+                      <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : renderMode === "number" ? (
+                <ol className="list-decimal pl-4 space-y-1">
+                  {items.slice(0, 3).map((item, index) => (
+                    <li
+                      key={`${block.id}-list-preview-${index}`}
+                      className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                    />
+                  ))}
+                </ol>
+              ) : (
+                <ul className="list-disc pl-4 space-y-1">
+                  {items.slice(0, 3).map((item, index) => (
+                    <li
+                      key={`${block.id}-list-preview-${index}`}
+                      className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                    />
+                  ))}
+                </ul>
+              )}
+              {items.length > 3 && (
+                <p className="text-xs text-muted-foreground">+{items.length - 3} more item(s)</p>
+              )}
+            </>
+          )}
         </div>
       );
     }

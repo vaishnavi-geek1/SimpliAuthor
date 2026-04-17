@@ -23,6 +23,8 @@ import {
   ChevronsDownUp,
   CreditCard,
   List,
+  ListOrdered,
+  CheckSquare2,
   Sparkles,
   LayoutGrid,
   BarChart3,
@@ -131,6 +133,76 @@ export default function AddBlockMenu({
 
   const handleTriggerClick = (e: React.MouseEvent) => {
     setLastTrigger(e.currentTarget as HTMLElement);
+  };
+
+  const ChartMenuPreview = ({ kind }: { kind: "bar-chart" | "line-chart" | "pie-chart" }) => {
+    if (kind === "bar-chart") {
+      return (
+        <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200">
+          <div className="h-10 flex items-end gap-1">
+            <div className="w-2 bg-amber-300 rounded-sm h-4" />
+            <div className="w-2 bg-amber-400 rounded-sm h-7" />
+            <div className="w-2 bg-amber-500 rounded-sm h-3" />
+            <div className="w-2 bg-amber-400 rounded-sm h-6" />
+            <div className="w-2 bg-amber-300 rounded-sm h-8" />
+          </div>
+        </div>
+      );
+    }
+    if (kind === "line-chart") {
+      return (
+        <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200">
+          <svg viewBox="0 0 100 36" className="w-full h-10">
+            <path d="M2 30 L24 20 L45 25 L68 10 L98 14" fill="none" stroke="#f59e0b" strokeWidth="2" />
+            <circle cx="24" cy="20" r="1.8" fill="#f59e0b" />
+            <circle cx="45" cy="25" r="1.8" fill="#f59e0b" />
+            <circle cx="68" cy="10" r="1.8" fill="#f59e0b" />
+          </svg>
+        </div>
+      );
+    }
+    return (
+      <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 flex items-center justify-center">
+        <div className="h-10 w-10 rounded-full" style={{ background: "conic-gradient(#fbbf24 0 35%, #f59e0b 35% 70%, #fde68a 70% 100%)" }} />
+      </div>
+    );
+  };
+
+  const ListMenuPreview = ({ kind }: { kind: "bulleted-list" | "checkbox-list" | "number-list" }) => {
+    if (kind === "checkbox-list") {
+      return (
+        <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 space-y-1.5">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="flex items-center gap-2">
+              <span className="h-3 w-3 rounded-sm border border-gray-400 bg-white" />
+              <span className="h-2 w-full bg-gray-300 rounded" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (kind === "number-list") {
+      return (
+        <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 space-y-1.5">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold text-gray-500 w-3">{n}.</span>
+              <span className="h-2 w-full bg-gray-300 rounded" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 space-y-1.5">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-gray-500" />
+            <span className="h-2 w-full bg-gray-300 rounded" />
+          </div>
+        ))}
+      </div>
+    );
   };
 
   return (
@@ -779,6 +851,43 @@ export default function AddBlockMenu({
                   </div>
                 </DropdownMenuItem>
               ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <List className="h-4 w-4" />
+              </div>
+              Lists
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              {([
+                { type: "bulleted-list", label: "Bulleted List", icon: List },
+                { type: "checkbox-list", label: "Checkbox List", icon: CheckSquare2 },
+                { type: "number-list", label: "Number List", icon: ListOrdered },
+              ] as const).map((opt) => {
+                const Icon = opt.icon;
+                return (
+                  <DropdownMenuItem
+                    key={opt.type}
+                    onClick={() => onAddBlock(opt.type)}
+                    className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
+                  >
+                    <div className="w-5 h-5 flex items-center justify-center">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium">{opt.label}</div>
+                      <ListMenuPreview kind={opt.type} />
+                    </div>
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
