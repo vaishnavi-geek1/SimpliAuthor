@@ -119,32 +119,38 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             const qImgUrl = block.content?.image?.url;
             return (
                 <div className={cn(
-                    "my-6 rounded-lg bg-muted/40 p-4 border-l-4 border-emerald-600",
-                    block.type === 'quote-large-text' && "p-6",
-                    block.type === 'quote-boxed' && "border-4"
+                    "my-10 rounded-2xl bg-muted/30 p-8 md:p-12 border transition-all duration-300",
+                    block.type === 'quote-boxed' 
+                        ? "border-emerald-600/30 shadow-md" 
+                        : "border-emerald-600/10 border-l-8 border-l-emerald-600 shadow-sm",
+                    "flex flex-col items-center text-center gap-8"
                 )}>
-                    <div className="flex flex-col md:flex-row gap-6 items-center md:items-start text-center md:text-left">
-                        {qImgUrl && (
-                            <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-2 border-emerald-600/20">
-                                <Image src={qImgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
+                    {qImgUrl && (
+                        <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
+                            <Image src={qImgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
+                        </div>
+                    )}
+                    <div className="max-w-4xl space-y-6">
+                        <QuoteIcon className="h-12 w-12 text-emerald-600/10 mx-auto" />
+                        <p className={cn(
+                            "italic text-foreground leading-relaxed",
+                            block.type === 'quote-large-text' 
+                                ? "text-2xl md:text-4xl font-bold tracking-tight" 
+                                : "text-xl md:text-2xl font-medium"
+                        )}>
+                            "{block.content?.text || ''}"
+                        </p>
+                        {block.content?.author && (
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="h-1 w-12 bg-emerald-600/20 rounded-full" />
+                                <p className={cn(
+                                    "font-semibold text-emerald-700 tracking-wide uppercase",
+                                    block.type === 'quote-large-text' ? "text-lg" : "text-base"
+                                )}>
+                                    {block.content.author}
+                                </p>
                             </div>
                         )}
-                        <div className="flex-1">
-                            <p className={cn(
-                                "italic",
-                                block.type === 'quote-large-text' ? "text-2xl font-semibold" : "text-base"
-                            )}>
-                                "{block.content?.text || ''}"
-                            </p>
-                            {block.content?.author && (
-                                <p className={cn(
-                                    "text-muted-foreground mt-2",
-                                    block.type === 'quote-large-text' ? "text-base mt-4" : "text-sm"
-                                )}>
-                                    — {block.content.author}
-                                </p>
-                            )}
-                        </div>
                     </div>
                 </div>
             );
