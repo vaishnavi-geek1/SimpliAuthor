@@ -53,7 +53,9 @@ import QuoteWithBgImageEditor from "./editor/quote/QuoteWithBgImageEditor";
 import TableBlockEditor from "./editor/table/TableBlockEditor";
 import AnnouncementEditor from "./editor/announcement/AnnouncementEditor";
 import CalloutNoteEditor from "./editor/callout/CalloutNoteEditor";
+import { AiTextTools } from "./editor/common/AiTextTools";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
+
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
 export default function BlockEditor({
@@ -337,9 +339,13 @@ export default function BlockEditor({
     if (
       ![
         "text",
+        "heading-only",
+        "subheading",
+        "subheading-with-paragraph",
         "heading-text",
         "summary",
         "image-text-bottom",
+
         "text-image-bottom",
         "image-text-right",
         "text-image-left",
@@ -356,7 +362,8 @@ export default function BlockEditor({
         ? editingBlock.content
         : editingBlock.type === "summary"
           ? editingBlock.content.summary
-          : editingBlock.content.text;
+          : editingBlock.content.text || "";
+
     const isTextEmpty = !currentText?.trim();
     const isPromptEmpty = !aiPrompt.trim();
 
@@ -397,22 +404,27 @@ export default function BlockEditor({
     setIsLoading(true);
     setAiPreviewText(null);
 
+    // Smart Context: If we're in a heading/subheading block, include the heading as context
+    const headingContext = editingBlock.content?.heading ? `The current heading/subheading is: "${htmlToPlainText(editingBlock.content.heading)}". ` : "";
+    const contextText = `${headingContext}${aiPrompt || currentText || ""}`;
+
     try {
       const payload = {
-        prompt: aiPrompt || "",
+        prompt: aiPrompt || (editingBlock.content?.heading ? `Generate content for the paragraph based on the heading: ${htmlToPlainText(editingBlock.content.heading)}` : ""),
         userText: effectiveMode === "enhanceText" ? currentText : undefined,
-        context: aiPrompt || currentText || "",
+        context: contextText,
         wordCount: wordCount,
         tone: tone || undefined,
         audience: audience || undefined,
         instructions: instructions || undefined,
-        aiTextMode: effectiveMode, // Pass the effective mode based on radio button selection
+        aiTextMode: effectiveMode,
       };
 
       const result = await generateAiText(payload as any);
       setAiPreviewText(result.text || "");
 
       setAiStatusMessage(`AI preview is ready for ${effectiveMode === "generateTextAI" ? "generated" : "improved"} text.`);
+
       toast({
         title: "AI Preview Ready",
         description: `Your text has been ${effectiveMode === "generateTextAI" ? "generated" : "improved"
@@ -443,12 +455,18 @@ export default function BlockEditor({
     let updatedBlock: Block;
     if (latest.type === "text") {
       updatedBlock = { ...latest, content: safeHtml } as Block;
-    } else if (latest.type === "heading-text") {
+    } else if (
+      latest.type === "heading-text" ||
+      latest.type === "subheading" ||
+      latest.type === "subheading-with-paragraph" ||
+      latest.type === "heading-only"
+    ) {
       updatedBlock = {
         ...latest,
         content: { ...(latest.content || {}), text: safeHtml },
       } as Block;
     } else if (latest.type === "summary") {
+
       updatedBlock = {
         ...latest,
         content: { ...(latest.content || {}), summary: safeHtml },
@@ -1481,7 +1499,7 @@ export default function BlockEditor({
                 <TinyMCEEditor
                   id="text-content"
                   tinymceScriptSrc="/tinymce/tinymce.min.js"
-                  value={String(block.content || "")}
+                  value={typeof block.content === 'string' ? block.content : (block.content?.text || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({ ...block, content: newValue })
                   }
@@ -1824,9 +1842,30 @@ export default function BlockEditor({
                 }}
               />
             </div>
+            <AiTextTools
+              isLoading={isLoading}
+              aiUsageMode={aiUsageMode}
+              onUsageModeChange={setAiUsageMode}
+              prompt={aiPrompt}
+              onPromptChange={setAiPrompt}
+              tone={tone}
+              onToneChange={setTone}
+              audience={audience}
+              onAudienceChange={setAudience}
+              instructions={instructions}
+              onInstructionsChange={setInstructions}
+              onAction={() => handleTextEnhancement()}
+              aiPreviewText={aiPreviewText}
+              onDiscardPreview={() => setAiPreviewText(null)}
+              onAcceptPreview={handleAcceptAiPreview}
+              aiStatusMessage={aiStatusMessage}
+              aiPreviewRef={aiPreviewRef}
+            />
           </div>
         );
+
       case "subheading-with-paragraph":
+      case "paragraph-with-subheading":
         return (
           <div className="space-y-4">
             <div>
@@ -1908,8 +1947,28 @@ export default function BlockEditor({
                 }}
               />
             </div>
+            <AiTextTools
+              isLoading={isLoading}
+              aiUsageMode={aiUsageMode}
+              onUsageModeChange={setAiUsageMode}
+              prompt={aiPrompt}
+              onPromptChange={setAiPrompt}
+              tone={tone}
+              onToneChange={setTone}
+              audience={audience}
+              onAudienceChange={setAudience}
+              instructions={instructions}
+              onInstructionsChange={setInstructions}
+              onAction={() => handleTextEnhancement()}
+              aiPreviewText={aiPreviewText}
+              onDiscardPreview={() => setAiPreviewText(null)}
+              onAcceptPreview={handleAcceptAiPreview}
+              aiStatusMessage={aiStatusMessage}
+              aiPreviewRef={aiPreviewRef}
+            />
           </div>
         );
+
       case "heading-only":
         return (
           <div className="space-y-4">
@@ -1971,8 +2030,28 @@ export default function BlockEditor({
                 }}
               />
             </div>
+            <AiTextTools
+              isLoading={isLoading}
+              aiUsageMode={aiUsageMode}
+              onUsageModeChange={setAiUsageMode}
+              prompt={aiPrompt}
+              onPromptChange={setAiPrompt}
+              tone={tone}
+              onToneChange={setTone}
+              audience={audience}
+              onAudienceChange={setAudience}
+              instructions={instructions}
+              onInstructionsChange={setInstructions}
+              onAction={() => handleTextEnhancement()}
+              aiPreviewText={aiPreviewText}
+              onDiscardPreview={() => setAiPreviewText(null)}
+              onAcceptPreview={handleAcceptAiPreview}
+              aiStatusMessage={aiStatusMessage}
+              aiPreviewRef={aiPreviewRef}
+            />
           </div>
         );
+
       case "heading-text":
         return (
           <div className="space-y-4">
@@ -2063,188 +2142,27 @@ export default function BlockEditor({
                 />
               </div>
             </div>
-            <div className="space-y-4 rounded-md border bg-muted/50 p-4">
-              <h4 className="text-sm font-semibold flex items-center gap-2">
-                <Wand2 className="h-4 w-4" />
-                AI Content Generation
-              </h4>
-              <RadioGroup
-                value={aiUsageMode}
-                onValueChange={(v: "enhanceText" | "generateTextAI") =>
-                  setAiUsageMode(v)
-                }
-              >
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem aria-label="Enhance existing text" value="enhanceText" id="enhance-mode-ht" />
-                  <Label htmlFor="enhance-mode-ht" className="text-label">
-                    Enhance existing text
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem
-                    aria-label="Generate new text using AI"
-                    value="generateTextAI"
-                    id="generate-mode-ht"
-                  />
-                  <Label htmlFor="generate-mode-ht" className="text-label">
-                    Generate new text using AI
-                  </Label>
-                </div>
-              </RadioGroup>
-
-              {aiUsageMode === "generateTextAI" && (
-                <div className="space-y-2">
-                  <Label htmlFor="ai-prompt-ht" className="text-label">
-                    AI Prompt
-                  </Label>
-                  <span className="text-xs text-muted-foreground float-right">
-                    {aiPrompt?.length || 0}/200
-                  </span>
-                  <Textarea
-                    id="ai-prompt-ht"
-                    placeholder='e.g. "Explain the theory of relativity in simple terms"'
-                    value={aiPrompt}
-                    onChange={(e) => setAiPrompt(e.target.value)}
-                    rows={2}
-                    maxLength={200}
-                  />
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="tone-select-ht" className="text-label">
-                    Tone
-                  </Label>
-                  <Select value={tone} onValueChange={setTone}>
-                    <SelectTrigger id="tone-select-ht">
-                      <SelectValue placeholder="Professional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Professional">Professional</SelectItem>
-                      <SelectItem value="Casual">Casual</SelectItem>
-                      <SelectItem value="Straightforward">
-                        Straightforward
-                      </SelectItem>
-                      <SelectItem value="Friendly">Friendly</SelectItem>
-                      <SelectItem value="Formal">Formal</SelectItem>
-                      <SelectItem value="Conversational">
-                        Conversational
-                      </SelectItem>
-                      <SelectItem value="Authoritative">
-                        Authoritative
-                      </SelectItem>
-                      <SelectItem value="Empathetic">Empathetic</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="audience-select-ht" className="text-label">
-                    Target Audience
-                  </Label>
-                  <Select value={audience} onValueChange={setAudience}>
-                    <SelectTrigger id="audience-select-ht">
-                      <SelectValue placeholder="General Audience" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="General Audience">
-                        General Audience
-                      </SelectItem>
-                      <SelectItem value="Beginners">Beginners</SelectItem>
-                      <SelectItem value="Senior Marketing Manager">
-                        Senior Marketing Manager
-                      </SelectItem>
-                      <SelectItem value="Technical Audience">
-                        Technical Audience
-                      </SelectItem>
-                      <SelectItem value="C-Level Executive">
-                        C-Level Executive
-                      </SelectItem>
-                      <SelectItem value="Students">Students</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ai-instructions-ht" className="text-label">
-                  Additional Instructions (optional)
-                </Label>
-                <Textarea
-                  id="ai-instructions-ht"
-                  placeholder='e.g. "Use bullet points and keep it concise"'
-                  value={instructions}
-                  onChange={(e) => setInstructions(e.target.value)}
-                  rows={2}
-                />
-              </div>
-              <Button
-                variant={"secondary"}
-                onClick={() => handleTextEnhancement()}
-                disabled={
-                  isLoading ||
-                  (aiUsageMode === "enhanceText"
-                    ? !block.content?.text?.trim()
-                    : !aiPrompt.trim())
-                }
-                className="w-full"
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                {isLoading
-                  ? "Processing..."
-                  : aiUsageMode === "generateTextAI"
-                    ? "Generate with AI"
-                    : "Enhance with AI"}
-              </Button>
-
-              {aiPreviewText !== null && (
-                <div className="space-y-4 pt-4">
-                  <Separator />
-                  <h4
-                    ref={aiPreviewRef}
-                    tabIndex={-1}
-                    className="text-sm font-semibold outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-sm"
-                  >
-                    AI Preview
-                  </h4>
-                  <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
-                      value={aiPreviewText}
-                      disabled={true}
-                      init={{
-                        license_key: "gpl",
-                        height: 300,
-                        max_height: 400,
-                        menubar: false,
-                        toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
-                        content_style:
-                          'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
-                      }}
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAiPreviewText(null)}
-                    >
-                      Discard
-                    </Button>
-                    <Button
-                      variant={"secondary"}
-                      size="sm"
-                      onClick={handleAcceptAiPreview}
-                    >
-                      Accept & Apply
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
+            <AiTextTools
+              isLoading={isLoading}
+              aiUsageMode={aiUsageMode}
+              onUsageModeChange={setAiUsageMode}
+              prompt={aiPrompt}
+              onPromptChange={setAiPrompt}
+              tone={tone}
+              onToneChange={setTone}
+              audience={audience}
+              onAudienceChange={setAudience}
+              instructions={instructions}
+              onInstructionsChange={setInstructions}
+              onAction={() => handleTextEnhancement()}
+              aiPreviewText={aiPreviewText}
+              onDiscardPreview={() => setAiPreviewText(null)}
+              onAcceptPreview={handleAcceptAiPreview}
+              aiStatusMessage={aiStatusMessage}
+              aiPreviewRef={aiPreviewRef}
+            />
           </div>
+
         );
       case "quote":
       case "quote-large-text":

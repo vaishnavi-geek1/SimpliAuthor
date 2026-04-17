@@ -15,6 +15,7 @@ export type BlockType =
   | 'quote-carousel'
   | 'subheading'
   | 'subheading-with-paragraph'
+  | 'paragraph-with-subheading'
   | 'quote-bg-image'
   | 'table'
   | 'four-column-image'
