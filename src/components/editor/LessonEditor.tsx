@@ -965,13 +965,13 @@ export default function LessonEditor({
                         return {
                             ...basePayload,
                             type: "TITLE",
-                            content: { text: String(b.content) },
+                            content: { text: typeof b.content === "string" ? b.content : (b.content?.text || "") },
                         };
                     case "text":
                         return {
                             ...basePayload,
                             type: "TEXT",
-                            content: { text: String(b.content) },
+                            content: { text: typeof b.content === "string" ? b.content : (b.content?.text || "") },
                         };
                     case "image":
                         return {
@@ -1254,6 +1254,16 @@ export default function LessonEditor({
                             content: {
                                 text: b.content?.text || "",
                                 heading: b.content?.heading || "",
+                            },
+                        };
+                    case "subheading-with-paragraph":
+                    case "paragraph-with-subheading":
+                        return {
+                            ...basePayload,
+                            type: "PARAGRAPH_WITH_SUBHEADING",
+                            content: {
+                                text: b.content?.text || "",
+                                subheading: b.content?.heading || "",
                             },
                         };
                     case "two-column-text":

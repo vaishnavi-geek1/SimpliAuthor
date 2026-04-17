@@ -61,7 +61,11 @@ export default function PreviewPage() {
                         case 'HEADING_ONLY':
                             return { id: b.id, type: 'heading-only', content: { heading: parsed?.heading || '' } } as Block;
                         case 'TEXT':
-                            return { id: b.id, type: 'text', content: parsed?.text || '' } as Block;
+                            if (parsed?.subheading) {
+                                return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed.subheading, text: parsed.text || '' } } as Block;
+                            }
+                            const textContent = typeof parsed === 'string' ? parsed : (parsed?.text || '');
+                            return { id: b.id, type: 'text', content: textContent } as Block;
                         case 'TWO_COLUMN_TEXT':
                             return { id: b.id, type: 'two-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '' } } as Block;
                         case 'THREE_COLUMN_TEXT':
@@ -177,6 +181,8 @@ export default function PreviewPage() {
                         }
                         case 'SUBHEADING':
                             return { id: b.id, type: 'subheading', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                        case 'PARAGRAPH_WITH_SUBHEADING':
+                            return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || '', text: parsed?.text || '' } } as Block;
                         case 'TAB': {
                             const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
                             return { id: b.id, type: 'tabs', content: { tabs } } as Block;
