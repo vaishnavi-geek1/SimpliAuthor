@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
-import { ImageIcon, Video, Quote as QuoteIcon } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info } from "lucide-react";
 
 
 import DOMPurify from "dompurify";
@@ -21,6 +21,14 @@ import AccordionPreview from './accordion/AccordionPreview';
 import TimelinePreview from './timeline/TimelinePreview';
 import ProcessPreview from './process/ProcessPreview';
 import ChartPreview from './chart/ChartPreview';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -45,6 +53,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 </div>
             );
         case 'subheading':
+        case 'subheading-with-paragraph':
             const subHeading = block?.content?.heading || "";
             const safeSubHeading = DOMPurify.sanitize(subHeading);
             const subTextHtml = block?.content?.text || "";
@@ -162,6 +171,74 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                             </>
                         )}
                     </Carousel>
+                </div>
+            );
+        }
+        case 'quote-bg-image': {
+            const bgUrl = block.content?.bgImage?.url;
+            const avatarUrl = block.content?.avatar?.url;
+            return (
+                <div className="my-10 relative rounded-3xl overflow-hidden min-h-[400px] flex items-center justify-center p-8 shadow-2xl group">
+                    {bgUrl ? (
+                        <Image src={bgUrl} alt="Background" fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
+                    )}
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
+
+                    <div className="relative z-10 max-w-2xl w-full bg-white/10 backdrop-blur-md border border-white/20 p-8 md:p-12 rounded-2xl shadow-xl text-center">
+                        <QuoteIcon className="h-12 w-12 text-emerald-400/50 mb-6 mx-auto" />
+                        <p className="text-2xl md:text-3xl font-serif italic text-white leading-tight">
+                            "{block.content?.quote || ''}"
+                        </p>
+
+                        <div className="mt-8 flex flex-col items-center">
+                            {avatarUrl && (
+                                <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-400 mb-3 shadow-lg">
+                                    <Image src={avatarUrl} alt={block.content.author || "Author"} fill className="object-cover" />
+                                </div>
+                            )}
+                            {block.content?.author && (
+                                <p className="text-lg font-bold text-emerald-400 tracking-tight">
+                                    {block.content.author}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        case 'table': {
+            const columns = block.content?.columns || [];
+            const rows = block.content?.rows || [];
+            const hasHeader = block.content?.hasHeader !== false;
+
+            return (
+                <div className="my-8 rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+                    <Table>
+                        {hasHeader && (
+                            <TableHeader className="bg-muted/50">
+                                <TableRow>
+                                    {columns.map((col: string, i: number) => (
+                                        <TableHead key={i} className="font-bold text-primary">
+                                            {col}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            </TableHeader>
+                        )}
+                        <TableBody>
+                            {rows.map((row: string[], i: number) => (
+                                <TableRow key={i} className="hover:bg-muted/30 transition-colors">
+                                    {row.map((cell: string, j: number) => (
+                                        <TableCell key={j} className="text-sm">
+                                            {cell}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </div>
             );
         }
@@ -605,6 +682,35 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'line-chart':
         case 'pie-chart':
             return <ChartPreview type={block.type} content={block.content} />;
+        case "announcement": {
+            const safeHtml = DOMPurify.sanitize(block.content || "");
+            return (
+                <div className="my-10 py-10 border-y-2 border-gray-100 bg-gray-50/10 relative overflow-hidden">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-emerald-500/5 blur-3xl rounded-full" />
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-40 h-40 bg-sky-500/5 blur-3xl rounded-full" />
+                    <div
+                        className="prose prose-lg max-w-none text-foreground text-center font-medium italic break-words relative z-10 mx-auto max-w-2xl px-4"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                </div>
+            );
+        }
+        case "callout-note": {
+            const safeHtml = DOMPurify.sanitize(block.content || "");
+            return (
+                <div className="mb-6 p-6 rounded-xl border-2 border-amber-200 bg-amber-50/50 flex gap-6 items-center shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div className="flex-shrink-0">
+                        <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-200 shadow-inner">
+                            <Info className="h-7 w-7" />
+                        </div>
+                    </div>
+                    <div
+                        className="prose prose-sm max-w-none text-amber-900 font-medium break-words leading-relaxed"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                </div>
+            );
+        }
         default:
             return null;
     }

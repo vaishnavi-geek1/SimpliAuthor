@@ -28,9 +28,12 @@ import {
   Pencil,
   CreditCard,
   List,
-  Folder,
+  Sparkles,
   LayoutGrid,
   BarChart3,
+  Megaphone,
+  Info,
+  Folder,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -50,10 +53,12 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   quote: Quote,
   "quote-large-text": Quote,
   "quote-boxed": Quote,
+  "quote-bg-image": Quote,
   "quote-carousel": GalleryHorizontal,
   "two-column-text": Columns,
   "three-column-text": Baseline,
   image: ImageIcon,
+  table: LayoutGrid,
   "two-column-image": GalleryHorizontal,
   "three-column-image": GalleryVertical,
   "image-text-bottom": ChevronsDownUp,
@@ -77,6 +82,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   accordion: List,
   tabs: Folder,
   subheading: Baseline,
+  "subheading-with-paragraph": Baseline,
   "four-column-image": LayoutGrid,
   "image-carousel": GalleryHorizontal,
   timeline: GalleryVertical,
@@ -84,6 +90,8 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "bar-chart": BarChart3,
   "line-chart": BarChart3,
   "pie-chart": BarChart3,
+  announcement: Megaphone,
+  "callout-note": Info,
 };
 
 export default function SortableBlockItem({
