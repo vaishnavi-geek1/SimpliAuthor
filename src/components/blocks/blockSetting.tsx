@@ -184,11 +184,11 @@ export default function BlockSettings({
             break;
 
           case "image-carousel":
-            if (!content?.images || content.images.length < 2) {
+            if (!content?.items || content.items.length < 2) {
               setValidationError("At least two images are required for an image carousel.");
               return false;
             }
-            if (content.images.some((img: any) => !img.fileId || img.fileId === "placeholder")) {
+            if (content.items.some((img: any) => !img.fileId || img.fileId === "placeholder")) {
               setValidationError("All carousel items must have a valid image.");
               return false;
             }

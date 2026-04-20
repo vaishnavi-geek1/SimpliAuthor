@@ -44,17 +44,17 @@ export default function ImageCarouselEditor({
   const { toast } = useToast();
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
-  const images = Array.isArray(block?.content?.images) ? block.content.images : [];
+  const carouselItems = Array.isArray(block?.content?.items) ? block.content.items : [];
 
   useEffect(() => {
-    if (!Array.isArray(block.content?.images) || block.content.images.length === 0) {
+    if (!Array.isArray(block.content?.items) || block.content.items.length === 0) {
       onBlockUpdate({
         ...block,
         content: {
           ...block.content,
-          images: [
-            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
-            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+          items: [
+            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 1 },
+            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 2 },
           ],
         },
       });
@@ -70,20 +70,23 @@ export default function ImageCarouselEditor({
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
-      const oldIndex = images.findIndex((img: any) => img.id === active.id || img.url === active.id);
-      const newIndex = images.findIndex((img: any) => img.id === over.id || img.url === over.id);
+      const oldIndex = carouselItems.findIndex((img: any) => img.id === active.id || img.url === active.id);
+      const newIndex = carouselItems.findIndex((img: any) => img.id === over.id || img.url === over.id);
       if (oldIndex !== -1 && newIndex !== -1) {
-        const newImages = arrayMove(images, oldIndex, newIndex);
+        const newImages = arrayMove(carouselItems, oldIndex, newIndex).map((img, idx) => ({
+          ...(img as object),
+          orderIndex: idx + 1
+        }));
         onBlockUpdate({
           ...block,
-          content: { ...block.content, images: newImages },
+          content: { ...block.content, items: newImages },
         });
       }
     }
   };
 
   const handleAddImage = () => {
-    if (images.length >= 10) {
+    if (carouselItems.length >= 10) {
       toast({
         variant: "destructive",
         title: "Maximum images reached",
@@ -97,24 +100,25 @@ export default function ImageCarouselEditor({
       url: "/polar-lights-5858656_1280.jpg",
       alt: "",
       fileId: null,
+      orderIndex: carouselItems.length + 1,
     };
     onBlockUpdate({
       ...block,
-      content: { ...block.content, images: [...images, newImage] },
+      content: { ...block.content, items: [...carouselItems, newImage] },
     });
   };
 
   const handleUpdateImage = (index: number, val: string) => {
-    const newImages = [...images];
-    newImages[index] = { ...newImages[index], alt: val };
+    const newItems = [...carouselItems];
+    newItems[index] = { ...newItems[index], alt: val };
     onBlockUpdate({
       ...block,
-      content: { ...block.content, images: newImages },
+      content: { ...block.content, items: newItems },
     });
   };
 
   const handleDeleteImage = (index: number) => {
-    if (images.length <= 2) {
+    if (carouselItems.length <= 2) {
       toast({
         variant: "destructive",
         title: "Minimum images required",
@@ -127,10 +131,15 @@ export default function ImageCarouselEditor({
 
   const confirmDelete = () => {
     if (deleteIndex === null) return;
-    const newImages = images.filter((_: any, i: number) => i !== deleteIndex);
+    const newImages = carouselItems
+      .filter((_: any, i: number) => i !== deleteIndex)
+      .map((img: any, idx: number) => ({
+        ...(img as object),
+        orderIndex: idx + 1
+      }));
     onBlockUpdate({
       ...block,
-      content: { ...block.content, images: newImages },
+      content: { ...block.content, items: newImages },
     });
     setDeleteIndex(null);
   };
@@ -138,9 +147,9 @@ export default function ImageCarouselEditor({
   return (
     <div className="space-y-4">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={images.map((img: any) => img.id || img.url)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={carouselItems.map((img: any) => img.id || img.url)} strategy={verticalListSortingStrategy}>
           <div className="space-y-4">
-            {images.map((img: any, index: number) => (
+            {carouselItems.map((img: any, index: number) => (
               <SortableItem key={img.id || index} id={img.id || img.url}>
                 <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
                   <div className="flex items-center justify-between">
@@ -179,13 +188,13 @@ export default function ImageCarouselEditor({
           variant="outline"
           size="sm"
           onClick={handleAddImage}
-          disabled={images.length >= 10}
+          disabled={carouselItems.length >= 10}
           className="h-9"
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Add Image
         </Button>
-        {images.length >= 10 && (
+        {carouselItems.length >= 10 && (
           <span className="text-xs text-muted-foreground">Maximum 10 images allowed.</span>
         )}
       </div>

@@ -269,6 +269,38 @@ export default function BlockEditor({
       images[idx] = { ...(images[idx] || {}) };
       applyUrlAndId(images[idx]);
       contentClone.images = images;
+    } else if (imageLibraryTarget.type === "carousel") {
+      const idx = imageLibraryTarget.index;
+      if (latest.type === "image-carousel") {
+        const items = Array.isArray(contentClone.items) ? [...contentClone.items] : [];
+        if (items[idx]) {
+          items[idx] = { ...(items[idx] || {}) };
+          applyUrlAndId(items[idx]);
+          contentClone.items = items;
+        }
+      } else if (latest.type === "quote-carousel") {
+        const quotes = Array.isArray(contentClone.quotes) ? [...contentClone.quotes] : [];
+        if (quotes[idx]) {
+          quotes[idx] = { ...quotes[idx], image: { ...(quotes[idx].image || {}) } };
+          applyUrlAndId(quotes[idx].image);
+          contentClone.quotes = quotes;
+        }
+      } else {
+        // Fallback for other blocks using "carousel" target type (e.g., timeline)
+        const items = Array.isArray(contentClone) ? [...contentClone] : (Array.isArray(contentClone.images) ? [...contentClone.images] : []);
+        if (items[idx]) {
+          items[idx] = { ...(items[idx] || {}) };
+          applyUrlAndId(items[idx]);
+          if (Array.isArray(contentClone)) {
+            onBlockUpdate({ ...latest, content: items });
+            setImageLibraryTarget(null);
+            setNewAssetImage("");
+            setNewAssetImageId("");
+            return;
+          }
+          contentClone.images = items;
+        }
+      }
     } else if (imageLibraryTarget.type === "process") {
       const sub = imageLibraryTarget.subType;
       if (sub === 'intro') {
@@ -286,16 +318,6 @@ export default function BlockEditor({
     } else if (imageLibraryTarget.type === "nestedImage") {
       contentClone.image = { ...(contentClone.image || {}) };
       applyUrlAndId(contentClone.image);
-    } else if (imageLibraryTarget.type === "carousel") {
-      const idx = imageLibraryTarget.index;
-      const quotes = Array.isArray(contentClone.quotes)
-        ? [...contentClone.quotes]
-        : [];
-      if (quotes[idx]) {
-        quotes[idx] = { ...quotes[idx], image: { ...(quotes[idx].image || {}) } };
-        applyUrlAndId(quotes[idx].image);
-        contentClone.quotes = quotes;
-      }
     } else if (imageLibraryTarget.type === "avatar") {
       contentClone.avatar = { ...(contentClone.avatar || {}) };
       applyUrlAndId(contentClone.avatar);
@@ -1204,7 +1226,13 @@ export default function BlockEditor({
     if (opts.field === "image") {
       currentImageUrl = block.content.image?.url || "";
     } else if (typeof opts.field === "number") {
-      currentImageUrl = block.content.images?.[opts.field]?.url || "";
+      if (block.type === "image-carousel") {
+        currentImageUrl = block.content.items?.[opts.field]?.url || "";
+      } else if (Array.isArray(block.content)) {
+        currentImageUrl = block.content[opts.field]?.url || block.content[opts.field]?.media?.url || "";
+      } else {
+        currentImageUrl = block.content.images?.[opts.field]?.url || "";
+      }
     } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
       const idx = parseInt(opts.field.split("-")[1]);
       currentImageUrl = block.content.quotes?.[idx]?.image?.url || "";
@@ -1248,7 +1276,10 @@ export default function BlockEditor({
                 if (opts.field === "image") {
                   setImageLibraryTarget({ type: "nestedImage" });
                 } else if (typeof opts.field === "number") {
-                  setImageLibraryTarget({ type: "images", index: opts.field });
+                  setImageLibraryTarget({
+                    type: block.type === "image-carousel" ? "carousel" : "images",
+                    index: opts.field
+                  });
                 } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
                   const idx = parseInt(opts.field.split("-")[1]);
                   setImageLibraryTarget({ type: "carousel", index: idx });

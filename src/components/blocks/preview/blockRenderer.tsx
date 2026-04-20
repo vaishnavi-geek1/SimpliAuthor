@@ -395,30 +395,30 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 </div>
             );
         case 'image-carousel': {
-            const carouselImages = block.content?.images || [];
-            if (carouselImages.length === 0) return null;
+            const carouselItems = Array.isArray(block.content?.items) ? block.content.items : (Array.isArray(block.content?.images) ? block.content.images : []);
+            if (carouselItems.length === 0) return null;
             return (
                 <div className="my-10 px-12">
                     <Carousel className="w-full max-w-4xl mx-auto">
                         <CarouselContent>
-                            {carouselImages.map((img: any, i: number) => (
+                            {carouselItems.map((img: any, i: number) => (
                                 <CarouselItem key={i}>
                                     <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-emerald-600/10 group">
                                         {img.url ? (
-                                            <Image src={img.url} alt={img.alt || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                                            <Image src={img.url} alt={img.alt || img.altText || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
                                         ) : (
                                             <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
                                         )}
-                                        {img.alt && (
+                                        { (img.alt || img.altText) && (
                                             <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
-                                                <p className="text-sm font-medium">{img.alt}</p>
+                                                <p className="text-sm font-medium">{img.alt || img.altText}</p>
                                             </div>
                                         )}
                                     </div>
                                 </CarouselItem>
                             ))}
                         </CarouselContent>
-                        {carouselImages.length > 1 && (
+                        {carouselItems.length > 1 && (
                             <>
                                 <CarouselPrevious className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
                                 <CarouselNext className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />

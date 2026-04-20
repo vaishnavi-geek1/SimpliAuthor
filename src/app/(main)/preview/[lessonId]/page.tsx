@@ -206,12 +206,14 @@ export default function PreviewPage() {
                             } as unknown as Block;
                         }
                         case 'IMAGE_CAROUSEL': {
-                            const images = (parsed?.images || []).map((img: any) => ({
+                            const rawItems = parsed?.items || parsed?.images || [];
+                            const items = rawItems.map((img: any, idx: number) => ({
                                 url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : (img.url || ''),
-                                alt: img.altText || img.alt || '',
-                                fileId: img.fileId
+                                altText: img.altText || img.alt || '',
+                                fileId: img.fileId,
+                                orderIndex: img.orderIndex || idx + 1
                             }));
-                            return { id: b.id, type: 'image-carousel', content: { images } } as Block;
+                            return { id: b.id, type: 'image-carousel', content: { items } } as Block;
                         }
                         case 'TIMELINE': {
                             const items = (parsed?.items || (Array.isArray(parsed) ? parsed : [])).map((it: any) => ({

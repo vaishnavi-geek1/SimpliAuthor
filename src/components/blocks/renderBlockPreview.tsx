@@ -422,7 +422,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "image-carousel": {
-      return <ImageCarouselPreview images={block.content?.images || []} />;
+      return <ImageCarouselPreview items={block.content?.items || []} />;
     }
 
     case "image-text-bottom": {
@@ -1035,10 +1035,11 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
   );
 }
 
-function ImageCarouselPreview({ images }: { images: any[] }) {
+function ImageCarouselPreview({ items = [] }: { items: any[] }) {
+  console.log("items", items);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  if (!Array.isArray(images) || images.length === 0) {
+  if (!Array.isArray(items) || items.length === 0) {
     return (
       <div className="flex items-center justify-center p-8 border rounded-lg bg-muted/20 italic text-muted-foreground text-sm">
         <ImageIcon className="h-4 w-4 mr-2 opacity-50" />
@@ -1047,16 +1048,18 @@ function ImageCarouselPreview({ images }: { images: any[] }) {
     );
   }
 
-  const currentImage = images[activeIndex] || images[0];
+  const currentImage = items[activeIndex] || items[0];
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "";
+  const imageUrl = currentImage.url || (currentImage.fileId ? `${baseUrl}/api/files/${currentImage.fileId}` : "");
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center px-2">
         <p className="text-[10px] font-bold uppercase text-emerald-600">
-          Image {activeIndex + 1} of {images.length}
+          Image {activeIndex + 1} of {items.length}
         </p>
         <div className="flex gap-1.5 focus:outline-none">
-          {images.map((_: any, i: number) => (
+          {items.map((_: any, i: number) => (
             <button
               key={i}
               type="button"
@@ -1075,13 +1078,13 @@ function ImageCarouselPreview({ images }: { images: any[] }) {
 
       <div className="relative group border rounded-xl overflow-hidden aspect-video bg-muted/5 transition-all hover:bg-muted/10">
         {/* Navigation Arrows */}
-        {images.length > 1 && (
+        {items.length > 1 && (
           <>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setActiveIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : items.length - 1));
               }}
               className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
             >
@@ -1091,7 +1094,7 @@ function ImageCarouselPreview({ images }: { images: any[] }) {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setActiveIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
+                setActiveIndex((prev) => (prev < items.length - 1 ? prev + 1 : 0));
               }}
               className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
             >
@@ -1101,10 +1104,10 @@ function ImageCarouselPreview({ images }: { images: any[] }) {
         )}
 
         <div className="relative w-full h-full">
-          {currentImage.url ? (
+          {imageUrl ? (
             <Image
-              src={currentImage.url}
-              alt={currentImage.alt || `Image ${activeIndex + 1}`}
+              src={imageUrl}
+              alt={currentImage.alt || currentImage.altText || `Image ${activeIndex + 1}`}
               fill
               className="object-contain"
             />
@@ -1117,10 +1120,10 @@ function ImageCarouselPreview({ images }: { images: any[] }) {
             />
           )}
         </div>
-        
-        {currentImage.alt && (
+
+        {(currentImage.alt || currentImage.altText) && (
           <div className="absolute bottom-0 left-0 right-0 bg-black/40 backdrop-blur-[2px] p-2">
-            <p className="text-white text-[10px] text-center truncate">{currentImage.alt}</p>
+            <p className="text-white text-[10px] text-center truncate">{currentImage.alt || currentImage.altText}</p>
           </div>
         )}
       </div>

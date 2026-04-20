@@ -592,15 +592,16 @@ export default function LessonEditor({
                                 } as any;
                             }
                             case "IMAGE_CAROUSEL": {
-                                const carouselImgs = Array.isArray(parsed?.images) ? parsed.images : [];
+                                const carouselItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed?.images) ? parsed.images : []);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "image-carousel",
                                     content: {
-                                        images: carouselImgs.map((img: any) => ({
-                                            url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
-                                            alt: img.altText || "",
-                                            fileId: img.fileId || null
+                                        items: carouselItems.map((img: any, idx: number) => ({
+                                            url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : (img.url || ""),
+                                            alt: img.altText || img.alt || "",
+                                            fileId: img.fileId || null,
+                                            orderIndex: img.orderIndex || idx + 1
                                         }))
                                     },
                                     serverId: b.id,
@@ -888,8 +889,8 @@ export default function LessonEditor({
                         !content.images?.[3]?.fileId || content.images?.[3]?.fileId === "placeholder";
                 }
                 if (block.type === "image-carousel") {
-                    if (!Array.isArray(content.images) || content.images.length < 2) return true;
-                    return content.images.some((img: any) => !img.fileId || img.fileId === "placeholder");
+                    if (!Array.isArray(content.items) || content.items.length < 2) return true;
+                    return content.items.some((img: any) => !img.fileId || img.fileId === "placeholder");
                 }
                 if (block.type.includes("two-column-video")) {
                     return !content.videos?.[0]?.fileId || content.videos?.[0]?.fileId === "placeholder" ||
@@ -1247,14 +1248,16 @@ export default function LessonEditor({
                         } as any;
                     }
                     case "image-carousel": {
-                        const imgs = Array.isArray(b.content?.images) ? b.content.images : [];
+                        const items = Array.isArray(b.content?.items) ? b.content.items : [];
                         return {
                             ...basePayload,
                             type: "IMAGE_CAROUSEL",
                             content: {
-                                images: imgs.map((img: any) => ({
-                                    altText: img.alt || "",
-                                    ...(img.fileId && img.fileId !== "placeholder" ? { fileId: img.fileId } : {})
+                                items: items.map((img: any, idx: number) => ({
+                                    url: img.url || "",
+                                    altText: img.alt || img.altText || "",
+                                    ...(img.fileId && img.fileId !== "placeholder" ? { fileId: img.fileId } : {}),
+                                    orderIndex: idx + 1
                                 }))
                             }
                         } as any;
@@ -1568,9 +1571,9 @@ export default function LessonEditor({
                     id: newId,
                     type: "image-carousel",
                     content: {
-                        images: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
+                        items: [
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 1 },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 2 },
                         ],
                     },
                 };
