@@ -186,6 +186,17 @@ export default function LessonEditor({
                                 } as Block & { serverId?: string };
                             }
                             case "TEXT": {
+                                if (parsed?.subheading) {
+                                    return {
+                                        id: b.id || `blk-${crypto.randomUUID()}`,
+                                        type: "subheading-with-paragraph",
+                                        content: {
+                                            heading: parsed.subheading,
+                                            text: typeof parsed.text === "string" ? parsed.text : ""
+                                        },
+                                        serverId: b.id,
+                                    } as Block & { serverId?: string };
+                                }
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "text",
@@ -559,7 +570,7 @@ export default function LessonEditor({
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "subheading",
                                     content: {
-                                        heading: typeof parsed?.heading === "string" ? parsed.heading : "",
+                                        heading: typeof parsed?.subheading === "string" ? parsed.subheading : (typeof parsed?.heading === "string" ? parsed.heading : ""),
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
                                     },
                                     serverId: b.id,
@@ -1252,8 +1263,7 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "SUBHEADING",
                             content: {
-                                text: b.content?.text || "",
-                                heading: b.content?.heading || "",
+                                subheading: b.content?.heading || "",
                             },
                         };
                     case "subheading-with-paragraph":

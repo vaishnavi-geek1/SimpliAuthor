@@ -72,7 +72,7 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         case 'subheading':
         case 'subheading-with-paragraph':
-            const subHeading = block?.content?.heading || "";
+            const subHeading = block?.content?.subheading || block?.content?.heading || "";
             const safeSubHeading = DOMPurify.sanitize(subHeading);
             const subTextHtml = block?.content?.text || "";
             const safeSubTextHtml = DOMPurify.sanitize(subTextHtml);

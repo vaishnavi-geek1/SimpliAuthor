@@ -180,7 +180,7 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'accordion', content: { items } } as Block;
                         }
                         case 'SUBHEADING':
-                            return { id: b.id, type: 'subheading', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                            return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                         case 'PARAGRAPH_WITH_SUBHEADING':
                             return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || '', text: parsed?.text || '' } } as Block;
                         case 'TAB': {
