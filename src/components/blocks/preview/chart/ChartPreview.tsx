@@ -54,7 +54,7 @@ export default function ChartPreview({
           ) : (
             <PieChart>
               <Tooltip />
-              <Pie data={data} dataKey="value" nameKey="name" outerRadius={90}>
+              <Pie data={data} dataKey="value" nameKey="name" outerRadius={120}>
                 {data.map((_, i) => (
                   <Cell key={i} fill={colors[i % colors.length]} />
                 ))}
