@@ -126,9 +126,20 @@ export default function ProcessEditor({
   };
 
 
+  const stripHtml = (html: string) => {
+    const tmp = document.createElement("DIV");
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || "";
+  };
+
   const handleUpdateItem = (id: string, field: string, value: any) => {
+    let finalValue = value;
+
+    // Enforce limits
+    if (field === "title" && value.length > 100) finalValue = value.substring(0, 100);
+
     const newItems = items.map((item: any) =>
-      item.id === id ? { ...item, [field]: value } : item
+      item.id === id ? { ...item, [field]: finalValue } : item
     );
     onBlockUpdate({ ...block, content: newItems });
   };
@@ -239,16 +250,30 @@ export default function ProcessEditor({
           </div>
         </div>
         <div className="space-y-2">
-          <Label className="text-xs uppercase font-semibold">Title</Label>
+          <div className="flex justify-between items-center">
+            <Label className="text-xs uppercase font-semibold required">Title</Label>
+            <span className={cn("text-[10px]", introduction.title?.length > 100 ? "text-destructive" : "text-muted-foreground")}>
+              {introduction.title?.length || 0} / 100
+            </span>
+          </div>
           <Input
             value={introduction.title}
             onChange={(e) => handleUpdateItem('intro', 'title', e.target.value)}
             placeholder="Introduction Title"
+            className={cn(showErrors && !introduction.isHidden && !introduction.title?.trim() && "border-destructive focus-visible:ring-destructive")}
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs uppercase font-semibold">Description</Label>
-          <div className="rounded-md border bg-background overflow-hidden">
+          <div className="flex justify-between items-center">
+            <Label className="text-xs uppercase font-semibold required">Description</Label>
+            <span className={cn("text-[10px]", stripHtml(introduction.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
+              {stripHtml(introduction.description || "").length} / 1000
+            </span>
+          </div>
+          <div className={cn(
+            "rounded-md border bg-background overflow-hidden",
+            showErrors && !introduction.isHidden && !stripHtml(introduction.description || "") && "border-destructive ring-1 ring-destructive"
+          )}>
             <TinyMCEEditor
               id="intro-desc"
               tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -309,17 +334,30 @@ export default function ProcessEditor({
                         </Button>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs uppercase font-semibold">Title</Label>
+                        <div className="flex justify-between items-center">
+                          <Label className="text-xs uppercase font-semibold required">Title</Label>
+                          <span className={cn("text-[10px]", step.title?.length > 100 ? "text-destructive" : "text-muted-foreground")}>
+                            {step.title?.length || 0} / 100
+                          </span>
+                        </div>
                         <Input
                           value={step.title}
                           onChange={(e) => handleUpdateItem(step.id, 'title', e.target.value)}
                           placeholder="Step Title"
-                          className="font-semibold"
+                          className={cn("font-semibold", showErrors && !step.title?.trim() && "border-destructive focus-visible:ring-destructive")}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs uppercase font-semibold">Description</Label>
-                        <div className="rounded-md border bg-background overflow-hidden min-h-[120px]">
+                        <div className="flex justify-between items-center">
+                          <Label className="text-xs uppercase font-semibold required">Description</Label>
+                          <span className={cn("text-[10px]", stripHtml(step.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
+                            {stripHtml(step.description || "").length} / 1000
+                          </span>
+                        </div>
+                        <div className={cn(
+                          "rounded-md border bg-background overflow-hidden min-h-[120px]",
+                          showErrors && !stripHtml(step.description || "") && "border-destructive ring-1 ring-destructive"
+                        )}>
                           <TinyMCEEditor
                             id={`step-desc-${step.id}`}
                             tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -396,16 +434,30 @@ export default function ProcessEditor({
           </div>
         </div>
         <div className="space-y-2">
-          <Label className="text-xs uppercase font-semibold">Title</Label>
+          <div className="flex justify-between items-center">
+            <Label className="text-xs uppercase font-semibold required">Title</Label>
+            <span className={cn("text-[10px]", summary.title?.length > 100 ? "text-destructive" : "text-muted-foreground")}>
+              {summary.title?.length || 0} / 100
+            </span>
+          </div>
           <Input
             value={summary.title}
             onChange={(e) => handleUpdateItem('summary', 'title', e.target.value)}
             placeholder="Summary Title"
+            className={cn(showErrors && !summary.isHidden && !summary.title?.trim() && "border-destructive focus-visible:ring-destructive")}
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs uppercase font-semibold">Description</Label>
-          <div className="rounded-md border bg-background overflow-hidden">
+          <div className="flex justify-between items-center">
+            <Label className="text-xs uppercase font-semibold required">Description</Label>
+            <span className={cn("text-[10px]", stripHtml(summary.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
+              {stripHtml(summary.description || "").length} / 1000
+            </span>
+          </div>
+          <div className={cn(
+            "rounded-md border bg-background overflow-hidden",
+            showErrors && !summary.isHidden && !stripHtml(summary.description || "") && "border-destructive ring-1 ring-destructive"
+          )}>
             <TinyMCEEditor
               id="summary-desc"
               tinymceScriptSrc="/tinymce/tinymce.min.js"
