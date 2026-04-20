@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 
-export default function FlashcardPreview({ cards }: { cards: any[] }) {
+export default function FlashCardsGridPreview({ cards }: { cards: any[] }) {
     const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
 
     const toggleCard = (index: number) => {
@@ -22,7 +22,7 @@ export default function FlashcardPreview({ cards }: { cards: any[] }) {
     if (!cards || cards.length === 0) {
         return (
             <div className="text-center text-muted-foreground py-8">
-                No flashcards to display
+                No cards to display
             </div>
         );
     }

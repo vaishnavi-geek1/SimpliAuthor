@@ -39,7 +39,8 @@ import { blockIcons } from "./common/SortableBlockItem";
 import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import FlashcardEditor from "./editor/flashcard/FlashcardEditor";
+import FlashCardsGridEditor from "./editor/flash_cards_grid/FlashCardsGridEditor";
+import FlashCardsStackEditor from "./editor/flash_cards_stack/FlashCardsStackEditor";
 import AccordionEditor from "./editor/accordion/AccordionEditor";
 import TabEditor from "./editor/tab/TabEditor";
 import QuoteCarouselEditor from "./editor/quote-carousel/QuoteCarouselEditor";
@@ -2900,8 +2901,10 @@ export default function BlockEditor({
             </div>
           </div>
         );
-      case "flashcard":
-        return <FlashcardEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "flash_cards_grid":
+        return <FlashCardsGridEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "flash_cards_stack":
+        return <FlashCardsStackEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       case "accordion":
         return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
       case "tabs":

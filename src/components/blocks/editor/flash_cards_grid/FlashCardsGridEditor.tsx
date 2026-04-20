@@ -24,7 +24,7 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
 
-export default function FlashcardEditor({
+export default function FlashCardsGridEditor({
     block,
     onBlockUpdate,
     showErrors = false,
@@ -150,7 +150,7 @@ export default function FlashcardEditor({
     return (
         <div className="space-y-4">
             <div className="text-sm font-medium uppercase text-label sr-only">
-                Flashcard Configuration
+                Flashcards Grid Configuration
             </div>
             <div className="sr-only" aria-live="polite">
                 {flashcardStatus}
@@ -262,7 +262,7 @@ export default function FlashcardEditor({
                 open={deleteId !== null}
                 onOpenChange={() => setDeleteId(null)}
                 onConfirm={confirmDelete}
-                itemType="flashcard"
+                itemType="flash_cards_grid"
             />
         </div>
     );

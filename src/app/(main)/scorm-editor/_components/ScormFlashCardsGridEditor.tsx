@@ -4,13 +4,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-interface ScormFlashcardEditorProps {
+interface ScormFlashCardsGridEditorProps {
     block: any;
     originalBlock: any;
     onUpdate: (updatedBlock: any) => void;
 }
 
-export default function ScormFlashcardEditor({ block, originalBlock, onUpdate }: ScormFlashcardEditorProps) {
+export default function ScormFlashCardsGridEditor({ block, originalBlock, onUpdate }: ScormFlashCardsGridEditorProps) {
     const cards = Array.isArray(block.content) ? block.content : [];
     const originalCards = Array.isArray(originalBlock?.content) ? originalBlock.content : [];
 

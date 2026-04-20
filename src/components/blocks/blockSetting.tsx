@@ -316,7 +316,7 @@ export default function BlockSettings({
         }
       }
 
-      if (localBlock.type === "flashcard") {
+      if (localBlock.type === "flash_cards_grid") {
         const cards = Array.isArray((localBlock as any)?.content?.cards)
           ? (localBlock as any).content.cards
           : Array.isArray((localBlock as any)?.content)
@@ -334,7 +334,7 @@ export default function BlockSettings({
           if (!silent) {
             setValidationError(`Empty card(s): ${emptyIndexes
               .map((i) => i + 1)
-              .join(", ")}. Please fill all flashcards.`);
+              .join(", ")}. Please fill all flash cards.`);
           }
           return false;
         }

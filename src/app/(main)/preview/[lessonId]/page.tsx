@@ -171,9 +171,15 @@ export default function PreviewPage() {
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
-                        case 'FLASH_CARDS': {
+                        case 'FLASH_CARDS': 
+                        case 'FLASHCARD':
+                        case 'FLASH_CARDS_GRID': {
                             const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
-                            return { id: b.id, type: 'flashcard', content: { cards } } as Block;
+                            return { id: b.id, type: 'flash_cards_grid', content: { cards } } as Block;
+                        }
+                        case 'FLASH_CARDS_STACK': {
+                            const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                            return { id: b.id, type: 'flash_cards_stack', content: { cards } } as Block;
                         }
                         case 'ACCORDION': {
                             const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
