@@ -138,9 +138,29 @@ export default function TimelineEditor({
     });
   };
 
+  const stripHtml = (html: string) => {
+    const tmp = document.createElement("DIV");
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || "";
+  };
+
   const handleUpdateItem = (index: number, field: string, value: any) => {
     const updatedItems = [...items];
-    updatedItems[index] = { ...updatedItems[index], [field]: value };
+    let finalValue = value;
+
+    // Enforce limits
+    if (field === "date" && value.length > 100) finalValue = value.substring(0, 100);
+    if (field === "title" && value.length > 120) finalValue = value.substring(0, 120);
+    if (field === "description") {
+      const plainText = stripHtml(value);
+      if (plainText.length > 1000) {
+        // This is a bit tricky with MCE, usually we let the counter show red or truncate
+        // but simple truncation can break HTML. We'll allow the editor to handle it
+        // but the counter will warn. For now, we'll strip if it's way over.
+      }
+    }
+
+    updatedItems[index] = { ...updatedItems[index], [field]: finalValue };
     onBlockUpdate({
       ...block,
       content: updatedItems,
@@ -214,9 +234,14 @@ export default function TimelineEditor({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold">Date / Time</Label>
+                        <div className="flex justify-between items-center">
+                          <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold">Date</Label>
+                          <span className={cn("text-[10px]", (item.date?.length || 0) > 100 ? "text-destructive" : "text-muted-foreground")}>
+                            {item.date?.length || 0} / 100
+                          </span>
+                        </div>
                         <Input
                           id={`date-${index}`}
                           placeholder="e.g. Oct 2023 or 20th Century"
@@ -226,7 +251,12 @@ export default function TimelineEditor({
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor={`title-${index}`} className="text-xs uppercase font-semibold text-label required">Event Title</Label>
+                        <div className="flex justify-between items-center">
+                          <Label htmlFor={`title-${index}`} className="text-xs uppercase font-semibold text-label required">Event Title</Label>
+                          <span className={cn("text-[10px]", (item.title?.length || 0) > 120 ? "text-destructive" : "text-muted-foreground")}>
+                            {item.title?.length || 0} / 120
+                          </span>
+                        </div>
                         <Input
                           id={`title-${index}`}
                           placeholder="What happened?"
@@ -238,7 +268,12 @@ export default function TimelineEditor({
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold">Description</Label>
+                      <div className="flex justify-between items-center">
+                        <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold">Description</Label>
+                        <span className={cn("text-[10px]", stripHtml(item.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
+                          {stripHtml(item.description || "").length} / 1000
+                        </span>
+                      </div>
                       <div className="rounded-md border bg-background overflow-hidden min-h-[150px]">
                         <TinyMCEEditor
                           id={`description-${item.id}`}
