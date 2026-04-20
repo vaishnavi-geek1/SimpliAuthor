@@ -5,10 +5,16 @@ import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Trash2, PlusCircle } from "lucide-react";
+import { Trash2, PlusCircle, ArrowUp, ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  DEFAULT_CHART_COLORS,
+  resolveChartColor,
+  MAX_CHART_ITEMS,
+  MAX_CHART_ITEM_TITLE_LENGTH,
+} from "../../chart/chartUtils";
 
-type ChartItem = { id: string; label: string; value: number };
+type ChartItem = { id: string; label: string; value: number; color?: string };
 
 const ensureChartContent = (block: Block) => {
   const c = (block.content && typeof block.content === "object") ? block.content : {};
@@ -17,6 +23,7 @@ const ensureChartContent = (block: Block) => {
     id: String(it?.id || `chart-item-${Date.now()}-${idx}`),
     label: String(it?.label ?? ""),
     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
+    color: typeof it?.color === "string" ? it.color : DEFAULT_CHART_COLORS[idx % DEFAULT_CHART_COLORS.length],
   }));
 
   return {
@@ -64,14 +71,20 @@ export default function ChartEditor({
   };
 
   const items: ChartItem[] = content.items;
-  const maxItems = 10;
+  const maxItems = MAX_CHART_ITEMS;
+  const isPie = block.type === "pie-chart";
 
   const addItem = () => {
     if (items.length >= maxItems) return;
     updateContent({
       items: [
         ...items,
-        { id: `chart-item-${crypto.randomUUID()}`, label: `Item ${items.length + 1}`, value: 0 },
+        {
+          id: `chart-item-${crypto.randomUUID()}`,
+          label: `Item ${items.length + 1}`,
+          value: isPie ? 10 : 0,
+          color: DEFAULT_CHART_COLORS[items.length % DEFAULT_CHART_COLORS.length],
+        },
       ],
     });
   };
@@ -79,7 +92,17 @@ export default function ChartEditor({
   const deleteItem = (id: string) => {
     const next = items.filter((i) => i.id !== id);
     updateContent({
-      items: next.length > 0 ? next : [{ id: `chart-item-${crypto.randomUUID()}`, label: "Item 1", value: 0 }],
+      items:
+        next.length > 0
+          ? next
+          : [
+              {
+                id: `chart-item-${crypto.randomUUID()}`,
+                label: "Item 1",
+                value: 0,
+                color: DEFAULT_CHART_COLORS[0],
+              },
+            ],
     });
   };
 
@@ -87,6 +110,16 @@ export default function ChartEditor({
     updateContent({
       items: items.map((i) => (i.id === id ? { ...i, ...patch } : i)),
     });
+  };
+
+  const moveItem = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= items.length) return;
+    const nextItems = [...items];
+    const current = nextItems[index];
+    nextItems[index] = nextItems[nextIndex];
+    nextItems[nextIndex] = current;
+    updateContent({ items: nextItems });
   };
 
   return (
@@ -132,7 +165,7 @@ export default function ChartEditor({
         <div className="text-sm font-medium text-muted-foreground">{content.itemsLabel}</div>
         <div className="text-sm font-medium text-muted-foreground">{content.valuesLabel}</div>
 
-        {items.map((it) => {
+        {items.map((it, index) => {
           const labelEmpty = !String(it.label || "").trim();
           const valueInvalid = !Number.isFinite(Number(it.value));
 
@@ -140,13 +173,47 @@ export default function ChartEditor({
             <React.Fragment key={it.id}>
               <div className="flex items-center gap-2">
                 <Input
-                  value={it.label}
-                  onChange={(e) => updateItem(it.id, { label: e.target.value })}
+                  value={String(it.label || "").slice(0, MAX_CHART_ITEM_TITLE_LENGTH)}
+                  onChange={(e) =>
+                    updateItem(it.id, { label: e.target.value.slice(0, MAX_CHART_ITEM_TITLE_LENGTH) })
+                  }
                   placeholder="Item label"
+                  maxLength={MAX_CHART_ITEM_TITLE_LENGTH}
                   className={cn(
                     showErrors && labelEmpty ? "border-destructive focus-visible:ring-destructive/30" : ""
                   )}
                 />
+                {isPie && (
+                  <Input
+                    type="color"
+                    value={resolveChartColor(it.color, index)}
+                    onChange={(e) => updateItem(it.id, { color: e.target.value })}
+                    className="h-9 w-12 p-1"
+                    aria-label="Slice color"
+                  />
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9"
+                  onClick={() => moveItem(index, -1)}
+                  disabled={index === 0}
+                  aria-label="Move item up"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9"
+                  onClick={() => moveItem(index, 1)}
+                  disabled={index === items.length - 1}
+                  aria-label="Move item down"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
                 <Button
                   type="button"
                   variant="ghost"
