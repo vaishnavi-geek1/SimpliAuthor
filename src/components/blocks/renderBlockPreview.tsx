@@ -830,7 +830,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               ) : (
                 <PieChart>
                   <Tooltip />
-                  <Pie data={chartData} dataKey="value" nameKey="name" outerRadius={52}>
+                  <Pie data={chartData} dataKey="value" nameKey="name" outerRadius={68}>
                     {chartData.map((_: any, index: number) => (
                       <Cell key={`cell-${index}`} fill={palette[index % palette.length]} />
                     ))}
