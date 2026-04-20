@@ -8,7 +8,8 @@ import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info } from "lucide-re
 
 import DOMPurify from "dompurify";
 import QuizRenderer from './quiz/QuizRenderer';
-import FlashcardPreview from './flashcard/FlashcardPreview';
+import FlashCardsGridPreview from './flash_cards_grid/FlashCardsGridPreview';
+import FlashCardsStackPreview from './flash_cards_stack/FlashCardsStackPreview';
 import {
     Carousel,
     CarouselContent,
@@ -688,8 +689,10 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
             );
         case 'quiz':
             return <QuizRenderer questions={block.content} />;
-        case 'flashcard':
-            return <FlashcardPreview cards={block.content?.cards || block.content || []} />;
+        case 'flash_cards_grid':
+            return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} />;
+        case 'flash_cards_stack':
+            return <FlashCardsStackPreview cards={block.content?.cards || block.content || []} />;
         case 'accordion':
             return (
                 <AccordionPreview

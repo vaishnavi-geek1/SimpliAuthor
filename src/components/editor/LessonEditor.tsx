@@ -518,11 +518,22 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
-                            case "FLASH_CARDS": {
+                            case "FLASH_CARDS_GRID":
+                            case "FLASH_CARDS":
+                            case "FLASHCARD": {
                                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "flashcard",
+                                    type: "flash_cards_grid",
+                                    content: { cards },
+                                    serverId: b.id,
+                                } as Block & { serverId?: string };
+                            }
+                            case "FLASH_CARDS_STACK": {
+                                const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "flash_cards_stack",
                                     content: { cards },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -931,11 +942,19 @@ export default function LessonEditor({
                 };
 
                 switch (b.type) {
-                    case "flashcard": {
+                    case "flash_cards_grid": {
                         const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
                         return {
                             ...basePayload,
-                            type: "FLASH_CARDS",
+                            type: "FLASH_CARDS_GRID",
+                            content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
+                        } as any;
+                    }
+                    case "flash_cards_stack": {
+                        const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
+                        return {
+                            ...basePayload,
+                            type: "FLASH_CARDS_STACK",
                             content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
                         } as any;
                     }
@@ -1797,13 +1816,30 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "flashcard":
+            case "flash_cards_grid":
                 newBlock = {
                     id: newId,
-                    type: "flashcard",
+                    type: "flash_cards_grid",
                     content: {
                         cards: [
                             {
+                                id: `card-${Date.now()}`,
+                                back: "",
+                                front: "",
+                                orderIndex: 0,
+                            }
+                        ]
+                    },
+                };
+                break;
+            case "flash_cards_stack":
+                newBlock = {
+                    id: newId,
+                    type: "flash_cards_stack",
+                    content: {
+                        cards: [
+                            {
+                                id: `card-${Date.now()}`,
                                 back: "",
                                 front: "",
                                 orderIndex: 0,

@@ -721,11 +721,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
-    case "flashcard": {
+    case "flash_cards_grid": {
       const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
       return (
         <div className="text-sm text-muted-foreground">
-          {cards.length > 0 ? `${cards.length} flashcard(s)` : "No flashcards"}
+          {cards.length > 0 ? `${cards.length} flash card(s)` : "No flash cards"}
+        </div>
+      );
+    }
+
+    case "flash_cards_stack": {
+      const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
+      return (
+        <div className="text-sm text-muted-foreground">
+          {cards.length > 0 ? `${cards.length} flash card(s)` : "No flash cards"}
         </div>
       );
     }

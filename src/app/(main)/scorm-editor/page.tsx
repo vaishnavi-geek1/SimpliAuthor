@@ -20,7 +20,7 @@ import ReplaceImageSheet from './_components/ReplaceImageSheet';
 import ReplaceAudioSheet from './_components/ReplaceAudioSheet';
 import ScormTabEditor from './_components/ScormTabEditor';
 import ScormAccordionEditor from './_components/ScormAccordionEditor';
-import ScormFlashcardEditor from './_components/ScormFlashcardEditor';
+import ScormFlashCardsGridEditor from './_components/ScormFlashCardsGridEditor';
 
 
 
@@ -543,9 +543,9 @@ export default function ScormEditorPage() {
                                                             />
                                                         );
                                                     }
-                                                    if (type === 'flashcards') {
+                                                    if (type === 'flash_cards_grid' || type === 'flash_cards_stack' || type === 'flashcards') {
                                                         return (
-                                                            <ScormFlashcardEditor
+                                                            <ScormFlashCardsGridEditor
                                                                 block={block}
                                                                 originalBlock={originalBlock}
                                                                 onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
@@ -605,7 +605,7 @@ export default function ScormEditorPage() {
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
                                                             isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flashcards') ? "xl:col-span-2" : ""
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards') ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">
@@ -625,7 +625,7 @@ export default function ScormEditorPage() {
                                                                 )}
                                                             </div>
                                                             {renderBlockEditor()}
-                                                            {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards'].includes(block.type?.toLowerCase()) && (
+                                                            {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards', 'flash_cards_grid'].includes(block.type?.toLowerCase()) && (
                                                                 <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
                                                                     <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
                                                                     <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">

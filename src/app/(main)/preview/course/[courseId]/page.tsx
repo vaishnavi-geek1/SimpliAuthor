@@ -180,7 +180,11 @@ export default function CoursePreviewPage() {
                                             return { id: b.id, type: 'quiz', content: questions } as Block;
                                         }
                                         case 'FLASH_CARDS':
-                                            return { id: b.id, type: 'flashcard', content: parsed || {} } as Block;
+                                        case 'FLASHCARD':
+                                        case 'FLASH_CARDS_GRID':
+                                            return { id: b.id, type: 'flash_cards_grid', content: parsed || {} } as Block;
+                                        case 'FLASH_CARDS_STACK':
+                                            return { id: b.id, type: 'flash_cards_stack', content: parsed || {} } as Block;
                                         case 'ACCORDION':
                                             return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
                                         case 'SUBHEADING':
