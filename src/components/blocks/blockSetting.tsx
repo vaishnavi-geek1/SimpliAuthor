@@ -11,6 +11,10 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import {
+  MAX_CHART_ITEMS,
+  MAX_CHART_ITEM_TITLE_LENGTH,
+} from "./chart/chartUtils";
 
 export default function BlockSettings({
   lesson,
@@ -265,9 +269,18 @@ export default function BlockSettings({
               setValidationError("At least one chart item is required.");
               return false;
             }
-            const invalid = items.some((it: any) => !String(it?.label ?? "").trim() || !Number.isFinite(Number(it?.value)));
+            if (items.length > MAX_CHART_ITEMS) {
+              setValidationError(`Maximum ${MAX_CHART_ITEMS} chart items are allowed.`);
+              return false;
+            }
+            const invalid = items.some(
+              (it: any) =>
+                !String(it?.label ?? "").trim() ||
+                String(it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH ||
+                !Number.isFinite(Number(it?.value))
+            );
             if (invalid) {
-              setValidationError("All chart items must have a label and a numeric value.");
+              setValidationError(`All chart items must have a title (1-${MAX_CHART_ITEM_TITLE_LENGTH} chars) and a numeric value.`);
               return false;
             }
             break;
