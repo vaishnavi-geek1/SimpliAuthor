@@ -237,7 +237,7 @@ export default function TimelineEditor({
                     <div className="grid grid-cols-1 gap-4">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold">Date</Label>
+                          <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold required">Date</Label>
                           <span className={cn("text-[10px]", (item.date?.length || 0) > 100 ? "text-destructive" : "text-muted-foreground")}>
                             {item.date?.length || 0} / 100
                           </span>
@@ -247,7 +247,7 @@ export default function TimelineEditor({
                           placeholder="e.g. Oct 2023 or 20th Century"
                           value={item.date || ""}
                           onChange={(e) => handleUpdateItem(index, "date", e.target.value)}
-                          className={cn(showErrors && !item.date && "border-destructive")}
+                          className={cn(showErrors && !item.date && "border-destructive focus-visible:ring-destructive")}
                         />
                       </div>
                       <div className="space-y-2">
@@ -269,12 +269,15 @@ export default function TimelineEditor({
 
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold">Description</Label>
+                        <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold required">Description</Label>
                         <span className={cn("text-[10px]", stripHtml(item.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
                           {stripHtml(item.description || "").length} / 1000
                         </span>
                       </div>
-                      <div className="rounded-md border bg-background overflow-hidden min-h-[150px]">
+                      <div className={cn(
+                        "rounded-md border bg-background overflow-hidden min-h-[150px]",
+                        showErrors && !stripHtml(item.description || "") && "border-destructive ring-1 ring-destructive"
+                      )}>
                         <TinyMCEEditor
                           id={`description-${item.id}`}
                           tinymceScriptSrc="/tinymce/tinymce.min.js"

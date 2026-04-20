@@ -246,19 +246,39 @@ export default function BlockSettings({
               setValidationError("At least one timeline event is required.");
               return false;
             }
-            if (timelineItems.some((it: any) => !String(it.date || "").trim() || !String(it.title || "").trim())) {
-              setValidationError("All timeline events must have a date and a title.");
+            if (timelineItems.some((it: any) => !String(it.date || "").trim() || !String(it.title || "").trim() || !htmlToPlainText(it.description || ""))) {
+              setValidationError("All timeline events must have a date, title, and description.");
               return false;
             }
             break;
           }
 
-
           case "process": {
             const processItems = Array.isArray(content) ? content : [];
+            const intro = processItems.find((it: any) => it.type === 'intro');
+            const summary = processItems.find((it: any) => it.type === 'summary');
             const steps = processItems.filter((it: any) => it.type === 'step');
+
             if (steps.length === 0) {
               setValidationError("At least one intermediate step is required.");
+              return false;
+            }
+
+            // Validate Intro (if visible)
+            if (intro && !intro.isHidden && (!String(intro.title || "").trim() || !htmlToPlainText(intro.description || ""))) {
+              setValidationError("Introduction must have a title and description.");
+              return false;
+            }
+
+            // Validate Steps (always visible)
+            if (steps.some((s: any) => !String(s.title || "").trim() || !htmlToPlainText(s.description || ""))) {
+              setValidationError("All process steps must have a title and description.");
+              return false;
+            }
+
+            // Validate Summary (if visible)
+            if (summary && !summary.isHidden && (!String(summary.title || "").trim() || !htmlToPlainText(summary.description || ""))) {
+              setValidationError("Summary must have a title and description.");
               return false;
             }
             break;
