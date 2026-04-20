@@ -82,6 +82,14 @@ export default function BlockSettings({
             break;
 
           case "subheading":
+            if (!htmlToPlainText(content?.heading || "")) {
+              setValidationError("Subheading is required.");
+              return false;
+            }
+            break;
+
+          case "subheading-with-paragraph":
+          case "paragraph-with-subheading":
             if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
               setValidationError("Both Subheading and Text are required.");
               return false;

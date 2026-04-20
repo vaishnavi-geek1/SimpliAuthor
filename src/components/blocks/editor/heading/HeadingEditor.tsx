@@ -23,10 +23,9 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
 }) => {
   const { state, actions, refs } = useBlockAi({ block, onBlockUpdate });
 
-  const isHeadingOnly = block.type === "heading-only";
-  const isSubheading = block.type === "subheading" || block.type === "subheading-with-paragraph";
-  const hasText = block.type === "heading-text" || block.type === "subheading-with-paragraph";
-
+  const type = block.type?.toLowerCase();
+  const isSubheading = type === "subheading" || type === "subheading-with-paragraph" || type === "paragraph-with-subheading";
+  const hasText = type === "heading-text" || type === "subheading-with-paragraph" || type === "paragraph-with-subheading";
   return (
     <div className="space-y-4">
       <div>
@@ -56,7 +55,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
               plugins: ["autolink", "lists"],
               toolbar: "blocks fontfamily | italic underline | forecolor backcolor | bullist numlist",
               font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-              block_formats: isSubheading 
+              block_formats: isSubheading
                 ? 'Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6'
                 : 'Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
               forced_root_block: isSubheading ? 'h2' : 'h1',
@@ -116,7 +115,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
         </div>
       )}
 
-      {!isHeadingOnly && (
+      {hasText && (
         <AiTextTools
           isLoading={state.isLoading}
           aiUsageMode={state.aiUsageMode}

@@ -186,9 +186,9 @@ export default function CoursePreviewPage() {
                             case 'ACCORDION':
                                 return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
                             case 'SUBHEADING':
-                                return { id: b.id, type: 'subheading', content: { heading: parsed?.heading || '', text: parsed?.text || '' } } as Block;
+                                return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                             case 'PARAGRAPH_WITH_SUBHEADING':
-                                return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || '', text: parsed?.text || '' } } as Block;
+                                return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                             case 'TAB':
                                 return { id: b.id, type: 'tabs', content: parsed || {} } as Block;
                             case 'TABS':
