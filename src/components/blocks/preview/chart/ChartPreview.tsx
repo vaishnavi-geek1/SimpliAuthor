@@ -49,7 +49,7 @@ export default function ChartPreview({
               <XAxis dataKey="name" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={2} dot />
+              <Line type="linear" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={2} dot />
             </LineChart>
           ) : (
             <PieChart>
