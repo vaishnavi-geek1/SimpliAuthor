@@ -825,7 +825,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={2} dot />
+                  <Line type="linear" dataKey="value" stroke={palette[0]} strokeWidth={2} dot />
                 </LineChart>
               ) : (
                 <PieChart>
