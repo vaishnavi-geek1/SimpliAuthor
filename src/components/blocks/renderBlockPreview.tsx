@@ -421,28 +421,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
 
     case "image-carousel": {
-      const images = (block as any)?.content?.images || [];
-      const firstImg = images[0] || {};
-      const isLoading = loadingBlocks?.has(block.id);
-      return (
-        <div className="flex gap-3 items-start">
-          <div className="relative w-12 h-12 rounded overflow-hidden flex-shrink-0 bg-muted/30">
-            {isLoading ? (
-              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px]" />
-            ) : firstImg?.url ? (
-              <Image src={firstImg.url} alt={firstImg.alt || "Carousel image"} fill className="object-cover" />
-            ) : (
-              <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold uppercase text-emerald-600 mb-1">{images.length} Images</p>
-            <p className="text-sm text-muted-foreground truncate">
-              {firstImg.alt || 'Image Carousel'}
-            </p>
-          </div>
-        </div>
-      );
+      return <ImageCarouselPreview images={block.content?.images || []} />;
     }
 
     case "image-text-bottom": {
@@ -1021,6 +1000,99 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ImageCarouselPreview({ images }: { images: any[] }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  if (!Array.isArray(images) || images.length === 0) {
+    return (
+      <div className="flex items-center justify-center p-8 border rounded-lg bg-muted/20 italic text-muted-foreground text-sm">
+        <ImageIcon className="h-4 w-4 mr-2 opacity-50" />
+        No images added yet
+      </div>
+    );
+  }
+
+  const currentImage = images[activeIndex] || images[0];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center px-2">
+        <p className="text-[10px] font-bold uppercase text-emerald-600">
+          Image {activeIndex + 1} of {images.length}
+        </p>
+        <div className="flex gap-1.5 focus:outline-none">
+          {images.map((_: any, i: number) => (
+            <button
+              key={i}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex(i);
+              }}
+              className={cn(
+                "w-1.5 h-1.5 rounded-full transition-all focus:outline-none",
+                i === activeIndex ? "bg-emerald-600 w-3" : "bg-emerald-600/20"
+              )}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="relative group border rounded-xl overflow-hidden aspect-video bg-muted/5 transition-all hover:bg-muted/10">
+        {/* Navigation Arrows */}
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
+              }}
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
+            >
+              <ChevronLeft className="h-4 w-4 text-muted-foreground" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
+            >
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+          </>
+        )}
+
+        <div className="relative w-full h-full">
+          {currentImage.url ? (
+            <Image
+              src={currentImage.url}
+              alt={currentImage.alt || `Image ${activeIndex + 1}`}
+              fill
+              className="object-contain"
+            />
+          ) : (
+            <Image
+              src={defaultImageAsset}
+              alt="Default image"
+              fill
+              className="object-contain"
+            />
+          )}
+        </div>
+        
+        {currentImage.alt && (
+          <div className="absolute bottom-0 left-0 right-0 bg-black/40 backdrop-blur-[2px] p-2">
+            <p className="text-white text-[10px] text-center truncate">{currentImage.alt}</p>
+          </div>
+        )}
       </div>
     </div>
   );
