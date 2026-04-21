@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from "react";
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
@@ -30,6 +31,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -38,7 +40,22 @@ const getSafeAltText = (alt?: string, fallback: string = "Lesson image") => {
     return value.length > 0 ? value : fallback;
 };
 
-export default function BlockRenderer({ block, loadingIds }: { block: Block, loadingIds: Set<string> }) {
+export default function BlockRenderer({
+    block,
+    loadingIds,
+    stepNumber,
+    onMarkComplete,
+    checkpointEnabled = true,
+    onCheckpointContinue,
+}: {
+    block: Block,
+    loadingIds: Set<string>,
+    stepNumber?: number,
+    onMarkComplete?: (blockId: string) => void,
+    checkpointEnabled?: boolean,
+    onCheckpointContinue?: (blockId: string) => void,
+}) {
+    const [checkedItems, setCheckedItems] = useState<Record<string, Set<number>>>({});
     const normalizeListItems = (raw: any): string[] => {
         if (Array.isArray(raw)) {
             return raw
@@ -58,6 +75,29 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
     };
 
     switch (block.type) {
+        case "section-break":
+            return <div className="my-8 h-px w-full bg-border" />;
+        case "step-marker":
+            return (
+                <div className="my-6 inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                    Step {stepNumber || 1}
+                </div>
+            );
+        case "spacing":
+            return <div className="h-10 md:h-12" />;
+        case "checkpoint": {
+            const completionType = String(block.content?.completionType || "none");
+            return (
+                <div className="my-8 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm font-medium text-amber-900 mb-3">
+                        Checkpoint ({completionType.replace(/-/g, " ")})
+                    </p>
+                    <Button disabled={!checkpointEnabled} onClick={() => onCheckpointContinue?.(block.id)}>
+                        Continue
+                    </Button>
+                </div>
+            );
+        }
         case 'title':
             return <h1 className="text-xl font-bold text-foreground mb-4 pb-1 border-b border-sky-500/50">{block.content}</h1>;
         case 'text':
@@ -421,8 +461,8 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         </CarouselContent>
                         {carouselItems.length > 1 && (
                             <>
-                                <CarouselPrevious className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
-                                <CarouselNext className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselPrevious onClick={() => onMarkComplete?.(block.id)} className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselNext onClick={() => onMarkComplete?.(block.id)} className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
                             </>
                         )}
                     </Carousel>
@@ -550,9 +590,9 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         </div>
                     )}
                     {block.content.url ? (
-                        <video src={block.content.url} controls className="w-full h-full rounded-lg object-contain" />
+                        <video src={block.content.url} controls onEnded={() => onMarkComplete?.(block.id)} className="w-full h-full rounded-lg object-contain" />
                     ) : (
-                        <video src={defaultVideoAsset} controls className="w-full h-full rounded-lg object-contain" />
+                        <video src={defaultVideoAsset} controls onEnded={() => onMarkComplete?.(block.id)} className="w-full h-full rounded-lg object-contain" />
                     )}
                 </div>
             );
@@ -688,23 +728,24 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                 </div>
             );
         case 'quiz':
-            return <QuizRenderer questions={block.content} />;
+            return <QuizRenderer questions={block.content} onComplete={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_grid':
-            return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} />;
+            return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_stack':
-            return <FlashCardsStackPreview cards={block.content?.cards || block.content || []} />;
+            return <FlashCardsStackPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'accordion':
             return (
                 <AccordionPreview
                     items={block.content || []}
+                    onInteraction={() => onMarkComplete?.(block.id)}
                 />
             );
         case 'tabs':
-            return <TabPreview tabs={block.content?.tabs || block.content || []} />;
+            return <TabPreview tabs={block.content?.tabs || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'timeline':
             return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
         case 'process':
-            return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} />;
+            return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} onComplete={() => onMarkComplete?.(block.id)} />;
 
         case 'bar-chart':
         case 'line-chart':
@@ -741,7 +782,22 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
                         <div className="space-y-2 text-muted-foreground">
                             {items.map((item, index) => (
                                 <div key={`${block.id}-list-${index}`} className="flex items-start gap-2">
-                                    <input type="checkbox" disabled className="mt-1 h-4 w-4 rounded border-gray-300" />
+                                    <input
+                                        type="checkbox"
+                                        checked={checkedItems[block.id]?.has(index) || false}
+                                        onChange={(e) => {
+                                            setCheckedItems((prev) => {
+                                                const next = { ...prev };
+                                                const current = new Set(next[block.id] || []);
+                                                if (e.target.checked) current.add(index);
+                                                else current.delete(index);
+                                                next[block.id] = current;
+                                                if (current.size === items.length) onMarkComplete?.(block.id);
+                                                return next;
+                                            });
+                                        }}
+                                        className="mt-1 h-4 w-4 rounded border-gray-300"
+                                    />
                                     <div
                                         className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
                                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}

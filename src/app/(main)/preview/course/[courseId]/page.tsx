@@ -34,6 +34,24 @@ export default function CoursePreviewPage() {
     const [courseInfo, setCourseInfo] = useState<CourseInfo | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
+    const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
+    const [passedCheckpoints, setPassedCheckpoints] = useState<Set<string>>(new Set());
+    const TRACKABLE_BLOCK_TYPES = new Set([
+        "image-carousel",
+        "checkbox-list",
+        "audio",
+        "video",
+        "accordion",
+        "tabs",
+        "labeled-graphics",
+        "process",
+        "sorting-activities",
+        "flash_cards_grid",
+        "flash_cards_stack",
+        "knowledge-check",
+        "scenario",
+        "quiz",
+    ]);
     const [isExporting, setIsExporting] = useState(false);
 
 
@@ -260,6 +278,14 @@ export default function CoursePreviewPage() {
                                                 content: normalizedItems,
                                             } as Block;
                                         }
+                                        case 'SECTION_BREAK':
+                                            return { id: b.id, type: 'section-break', content: {} } as Block;
+                                        case 'STEP_MARKER':
+                                            return { id: b.id, type: 'step-marker', content: {} } as Block;
+                                        case 'SPACING':
+                                            return { id: b.id, type: 'spacing', content: {} } as Block;
+                                        case 'CHECKPOINT':
+                                            return { id: b.id, type: 'checkpoint', content: { completionType: parsed?.completionType || 'none' } } as Block;
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;
                                     }
@@ -622,9 +648,41 @@ export default function CoursePreviewPage() {
                             {module.lessons.map((lesson, lessonIndex) => (
                                 <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                     <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
-                                    {lesson.blocks.map(block => (
-                                        block.type !== 'title' && <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
-                                    ))}
+                                    {lesson.blocks
+                                        .slice(0, (() => {
+                                            const idx = lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
+                                            return idx >= 0 ? idx + 1 : lesson.blocks.length;
+                                        })())
+                                        .map((block) => {
+                                        const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+                                        const completionType = String(block.content?.completionType || "none");
+                                        const previous = globalIndex > 0 ? lesson.blocks[globalIndex - 1] : null;
+                                        const trackableAbove = lesson.blocks
+                                            .slice(0, Math.max(globalIndex, 0))
+                                            .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
+                                        const checkpointEnabled =
+                                            block.type !== "checkpoint"
+                                                ? true
+                                                : completionType === "none"
+                                                    ? true
+                                                    : completionType === "complete-previous"
+                                                        ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
+                                                        : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
+                                        block.type !== 'title' && (
+                                            <BlockRenderer
+                                                key={block.id}
+                                                block={block}
+                                                loadingIds={loadingIds}
+                                                stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                                onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                                checkpointEnabled={checkpointEnabled}
+                                                onCheckpointContinue={(id) => {
+                                                    if (!checkpointEnabled) return;
+                                                    setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                                }}
+                                            />
+                                        )
+                                    )})}
                                 </article>
                             ))}
                         </section>

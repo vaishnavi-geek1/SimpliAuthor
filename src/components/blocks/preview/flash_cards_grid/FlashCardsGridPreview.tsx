@@ -4,10 +4,11 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 
-export default function FlashCardsGridPreview({ cards }: { cards: any[] }) {
+export default function FlashCardsGridPreview({ cards, onInteraction }: { cards: any[]; onInteraction?: () => void }) {
     const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
 
     const toggleCard = (index: number) => {
+        onInteraction?.();
         setFlippedCards((prev) => {
             const newSet = new Set(prev);
             if (newSet.has(index)) {

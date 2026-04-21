@@ -53,7 +53,11 @@ export type BlockType =
   | 'timeline'
   | 'process'
   | 'announcement'
-  | 'callout-note';
+  | 'callout-note'
+  | 'section-break'
+  | 'step-marker'
+  | 'spacing'
+  | 'checkpoint';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

@@ -28,6 +28,24 @@ export default function PreviewPage() {
     const [lessonInfo, setLessonInfo] = useState<LessonInfo | null>(null);
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
     const [loading, setLoading] = useState(true);
+    const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
+    const [passedCheckpoints, setPassedCheckpoints] = useState<Set<string>>(new Set());
+    const TRACKABLE_BLOCK_TYPES = new Set([
+        "image-carousel",
+        "checkbox-list",
+        "audio",
+        "video",
+        "accordion",
+        "tabs",
+        "labeled-graphics",
+        "process",
+        "sorting-activities",
+        "flash_cards_grid",
+        "flash_cards_stack",
+        "knowledge-check",
+        "scenario",
+        "quiz",
+    ]);
 
     const fetchLessonData = useCallback(async () => {
         if (typeof lessonId === 'string') {
@@ -310,6 +328,14 @@ export default function PreviewPage() {
                                 },
                             } as Block;
                         }
+                        case 'SECTION_BREAK':
+                            return { id: b.id, type: 'section-break', content: {} } as Block;
+                        case 'STEP_MARKER':
+                            return { id: b.id, type: 'step-marker', content: {} } as Block;
+                        case 'SPACING':
+                            return { id: b.id, type: 'spacing', content: {} } as Block;
+                        case 'CHECKPOINT':
+                            return { id: b.id, type: 'checkpoint', content: { completionType: parsed?.completionType || 'none' } } as Block;
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
                     }
@@ -564,9 +590,40 @@ export default function PreviewPage() {
                 </div>
             </header>
             <main className="p-4 sm:p-6 md:p-8">
-                {lessonInfo.lesson.blocks.map(block => (
-                    <BlockRenderer key={block.id} block={block} loadingIds={loadingIds} />
-                ))}
+                {lessonInfo.lesson.blocks
+                    .slice(0, (() => {
+                        const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
+                        return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
+                    })())
+                    .map((block, index) => {
+                    const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
+                    const completionType = String(block.content?.completionType || "none");
+                    const previous = globalIndex > 0 ? lessonInfo.lesson.blocks[globalIndex - 1] : null;
+                    const trackableAbove = lessonInfo.lesson.blocks
+                        .slice(0, Math.max(globalIndex, 0))
+                        .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
+                    const checkpointEnabled =
+                        block.type !== "checkpoint"
+                            ? true
+                            : completionType === "none"
+                                ? true
+                                : completionType === "complete-previous"
+                                    ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
+                                    : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
+                    return (
+                    <BlockRenderer
+                        key={block.id}
+                        block={block}
+                        loadingIds={loadingIds}
+                        stepNumber={lessonInfo.lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                        onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                        checkpointEnabled={checkpointEnabled}
+                        onCheckpointContinue={(id) => {
+                            if (!checkpointEnabled) return;
+                            setPassedCheckpoints((prev) => new Set(prev).add(id));
+                        }}
+                    />
+                )})}
             </main>
         </div>
     );

@@ -2980,6 +2980,65 @@ export default function BlockEditor({
             onBlur={handleEditorBlur}
           />
         );
+      case "section-break":
+        return <p className="text-sm text-muted-foreground">Section Break adds a horizontal divider in preview.</p>;
+      case "step-marker":
+        return <p className="text-sm text-muted-foreground">Step Marker number is auto-generated from lesson order.</p>;
+      case "spacing":
+        return <p className="text-sm text-muted-foreground">Spacing inserts vertical whitespace between blocks.</p>;
+      case "checkpoint": {
+        const currentIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+        const blocksAbove = lesson.blocks.slice(0, Math.max(currentIndex, 0));
+        const supportedTypes = new Set([
+          "image-carousel",
+          "checkbox-list",
+          "audio",
+          "video",
+          "accordion",
+          "tabs",
+          "labeled-graphics",
+          "process",
+          "sorting-activities",
+          "flash_cards_grid",
+          "flash_cards_stack",
+          "knowledge-check",
+          "scenario",
+          "quiz",
+        ]);
+        const previous = currentIndex > 0 ? lesson.blocks[currentIndex - 1] : null;
+        const previousValid = Boolean(previous && supportedTypes.has(previous.type));
+        const anyAboveValid = blocksAbove.some((b) => supportedTypes.has(b.type));
+        const completionType = String(block.content?.completionType || "none");
+        return (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Control progression with completion prerequisites.</p>
+            <div className="space-y-2">
+              <Label>Completion Type</Label>
+              <Select
+                value={completionType}
+                onValueChange={(value) =>
+                  onBlockUpdate({ ...block, content: { ...(block.content || {}), completionType: value } })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select rule" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None</SelectItem>
+                  <SelectItem value="complete-previous" disabled={!previousValid}>Complete Block Directly Above</SelectItem>
+                  <SelectItem value="complete-all-above" disabled={!anyAboveValid}>Complete All Blocks Above</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {completionType === "complete-previous" && !previousValid && (
+              <p className="text-xs text-red-600">No valid trackable block directly above this checkpoint.</p>
+            )}
+            {completionType === "complete-all-above" && !anyAboveValid && (
+              <p className="text-xs text-red-600">No valid trackable blocks above this checkpoint.</p>
+            )}
+          </div>
+        );
+      }
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">

@@ -22,7 +22,7 @@ import { resolveChartColor } from "./chart/chartUtils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
-export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>) {
+export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>, stepNumber?: number) {
   if (!block) return null;
   const normalizeListItems = (raw: any): string[] => {
     if (Array.isArray(raw)) {
@@ -952,6 +952,23 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "section-break":
+      return <div className="my-2 h-px w-full bg-gray-300" />;
+    case "step-marker":
+      return (
+        <div className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+          Step {stepNumber || 1}
+        </div>
+      );
+    case "spacing":
+      return <div className="h-8" />;
+    case "checkpoint":
+      return (
+        <div className="flex items-center justify-between rounded border border-amber-200 bg-amber-50 p-2">
+          <span className="text-xs text-amber-700">Checkpoint</span>
+          <span className="text-[10px] px-2 py-1 rounded bg-orange-500 text-white">Continue</span>
+        </div>
+      );
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }

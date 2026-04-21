@@ -30,6 +30,10 @@ import {
   BarChart3,
   Megaphone,
   Info,
+  SeparatorHorizontal,
+  Milestone,
+  MoveVertical,
+  Flag,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -901,6 +905,62 @@ export default function AddBlockMenu({
                   </DropdownMenuItem>
                 );
               })}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+
+        {/* Layout & Flow Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <SeparatorHorizontal className="h-4 w-4" />
+              </div>
+              Layout & Flow
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuItem onClick={() => onAddBlock("section-break")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <SeparatorHorizontal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Section Break</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                    <div className="h-px bg-gray-400 w-full" />
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("step-marker")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Milestone className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Step Marker</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 font-medium">Step 1</div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("spacing")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <MoveVertical className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Spacing</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 h-7" />
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("checkpoint")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Flag className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Checkpoint</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
+                    Continue after completion
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
