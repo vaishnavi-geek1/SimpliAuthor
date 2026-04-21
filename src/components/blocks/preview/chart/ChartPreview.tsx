@@ -60,8 +60,8 @@ export default function ChartPreview({
       )}
       {isPie && (
         pieData.length > 0 ? (
-          <div className="mt-2 grid grid-cols-1 lg:grid-cols-[420px_240px] gap-3 lg:gap-4 items-center justify-center">
-            <div className="h-[360px] w-full min-w-0 lg:w-[420px]">
+          <div className="mt-2 grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-6 items-center justify-items-start">
+            <div className="h-[450px] w-full min-w-0 lg:w-[500px]">
               <ResponsiveContainer>
                 <PieChart>
                   <Tooltip formatter={(value: any, _name: any, payload: any) => [String(value), payload?.payload?.name || "Item"]} />
@@ -69,7 +69,10 @@ export default function ChartPreview({
                     data={pieData}
                     dataKey="value"
                     nameKey="name"
-                    outerRadius={145}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={180}
+                    innerRadius={0}
                     label={({ value }) => `${value}`}
                     labelLine={false}
                   >
@@ -80,11 +83,16 @@ export default function ChartPreview({
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="w-full max-w-[240px] max-h-[360px] overflow-y-auto pr-1 space-y-3">
+            <div className="w-full max-w-[300px] max-h-[450px] overflow-y-auto pr-2 space-y-4 py-4">
               {pieLegendData.map((item: any, i: number) => (
-                <div key={item.id || i} className="flex items-center gap-3 text-sm text-foreground font-medium leading-5">
-                  <span className="inline-block h-4 w-4 rounded-[3px] shrink-0" style={{ backgroundColor: item.color }} />
-                  <span className="break-words whitespace-normal" title={item.name}>{truncate(item.name, 40)}</span>
+                <div key={item.id || i} className="flex items-center gap-4 text-sm text-foreground font-semibold leading-5 group transition-all">
+                  <span 
+                    className="inline-block h-5 w-5 rounded-sm shrink-0 shadow-sm border border-black/5" 
+                    style={{ backgroundColor: item.color }} 
+                  />
+                  <span className="break-words whitespace-normal group-hover:text-primary transition-colors" title={item.name}>
+                    {truncate(item.name, 50)}
+                  </span>
                 </div>
               ))}
             </div>
