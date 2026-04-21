@@ -97,12 +97,15 @@ export function ChartItemRow({
         </div>
 
         <Input
+          type="number"
           inputMode="numeric"
-          value={String(value)}
+          min={isPie ? 0 : undefined}
+          value={value}
           onChange={(e) => {
             const v = e.target.value;
             const next = v === "" ? 0 : Number(v);
-            onUpdate({ value: Number.isFinite(next) ? next : 0 });
+            const finalValue = isPie ? Math.max(0, next) : next;
+            onUpdate({ value: Number.isFinite(finalValue) ? finalValue : 0 });
           }}
           placeholder="0"
           className={cn(
