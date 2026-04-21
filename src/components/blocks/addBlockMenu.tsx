@@ -172,8 +172,8 @@ export default function AddBlockMenu({
     );
   };
 
-  const ListMenuPreview = ({ kind }: { kind: "bulleted-list" | "checkbox-list" | "number-list" }) => {
-    if (kind === "checkbox-list") {
+  const ListMenuPreview = ({ kind }: { kind: "BULLETED_LIST" | "CHECKBOX_LIST" | "NUMBERED_LIST" | "bulleted-list" | "checkbox-list" | "number-list" }) => {
+    if (kind === "checkbox-list" || kind === "CHECKBOX_LIST") {
       return (
         <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 space-y-1.5">
           {[1, 2, 3].map((n) => (
@@ -185,7 +185,7 @@ export default function AddBlockMenu({
         </div>
       );
     }
-    if (kind === "number-list") {
+    if (kind === "number-list" || kind === "NUMBERED_LIST") {
       return (
         <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 space-y-1.5">
           {[1, 2, 3].map((n) => (
@@ -895,9 +895,9 @@ export default function AddBlockMenu({
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
               {([
-                { type: "bulleted-list", label: "Bulleted List", icon: List },
-                { type: "checkbox-list", label: "Checkbox List", icon: CheckSquare2 },
-                { type: "number-list", label: "Number List", icon: ListOrdered },
+                { type: "BULLETED_LIST", label: "Bulleted List", icon: List },
+                { type: "CHECKBOX_LIST", label: "Checkbox List", icon: CheckSquare2 },
+                { type: "NUMBERED_LIST", label: "Number List", icon: ListOrdered },
               ] as const).map((opt) => {
                 const Icon = opt.icon;
                 return (

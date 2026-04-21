@@ -11,48 +11,56 @@ interface ListEditorProps {
 }
 
 const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
-  const listTypeFromBlock =
-    block.type === "checkbox-list"
-      ? "checkbox"
-      : block.type === "number-list"
-        ? "number"
-        : "bullet";
-
-  const currentItems = Array.isArray(block.content)
-    ? block.content
-    : Array.isArray(block.content?.items)
-      ? block.content.items
-      : [];
-
-  const updateList = (items: string[]) => {
-    const hasObjectShape =
-      block.content && typeof block.content === "object" && !Array.isArray(block.content);
-    if (hasObjectShape) {
-      onBlockUpdate({
-        ...block,
-        content: {
-          ...block.content,
-          listType: block.content?.listType || listTypeFromBlock,
-          items,
-        },
-      });
-      return;
+  // Normalize items to { text: string, orderIndex: number }
+  const normalizeItems = (content: any): { text: string, orderIndex: number }[] => {
+    let items: any[] = [];
+    if (Array.isArray(content)) {
+      items = content;
+    } else if (content && typeof content === "object" && Array.isArray(content.items)) {
+      items = content.items;
     }
-    onBlockUpdate({ ...block, content: items });
+
+    return items.map((item, index) => {
+      if (typeof item === "string") {
+        return { text: item, orderIndex: index + 1 };
+      }
+      return {
+        text: item.text || "",
+        orderIndex: item.orderIndex || index + 1,
+      };
+    });
+  };
+
+  const currentItems = normalizeItems(block.content);
+
+  const updateList = (items: { text: string, orderIndex: number }[]) => {
+    // Determine the type: if it's already uppercase, keep it; otherwise check lowercase and convert or default to BULLETED_LIST
+    let newType = block.type;
+    if (block.type === "bulleted-list" || block.type === "list") newType = "BULLETED_LIST";
+    else if (block.type === "number-list") newType = "NUMBERED_LIST";
+    else if (block.type === "checkbox-list") newType = "CHECKBOX_LIST";
+
+    onBlockUpdate({
+      ...block,
+      type: newType,
+      content: {
+        items: items.map((item, idx) => ({ ...item, orderIndex: idx + 1 })),
+      },
+    });
   };
 
   const updateItem = (index: number, value: string) => {
     const newItems = [...currentItems];
-    newItems[index] = value;
+    newItems[index] = { ...newItems[index], text: value };
     updateList(newItems);
   };
 
   const addItem = () => {
-    updateList([...currentItems, ""]);
+    updateList([...currentItems, { text: "", orderIndex: currentItems.length + 1 }]);
   };
 
   const removeItem = (index: number) => {
-    const newItems = currentItems.filter((_: string, i: number) => i !== index);
+    const newItems = currentItems.filter((_, i: number) => i !== index);
     updateList(newItems);
   };
 
@@ -60,11 +68,11 @@ const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
     <div className="space-y-4">
       <Label className="font-semibold required">List Items</Label>
       <div className="space-y-2">
-        {currentItems.map((item: string, index: number) => (
+        {currentItems.map((item, index: number) => (
           <div key={index} className="flex gap-2 items-center">
             <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
             <Input
-              value={item}
+              value={item.text}
               onChange={(e) => updateItem(index, e.target.value)}
               placeholder={`Item ${index + 1}`}
             />

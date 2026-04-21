@@ -882,15 +882,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "list":
     case "bulleted-list":
     case "checkbox-list":
-    case "number-list": {
+    case "number-list":
+    case "BULLETED_LIST":
+    case "CHECKBOX_LIST":
+    case "NUMBERED_LIST": {
       const items = normalizeListItems(block.content);
       const normalizedListType = String((block as any)?.content?.listType || "").toLowerCase();
       const renderMode =
-        block.type === "checkbox-list"
+        block.type === "checkbox-list" || block.type === "CHECKBOX_LIST"
           ? "checkbox"
-          : block.type === "number-list"
+          : block.type === "number-list" || block.type === "NUMBERED_LIST"
             ? "number"
-            : block.type === "bulleted-list"
+            : block.type === "bulleted-list" || block.type === "BULLETED_LIST"
               ? "bullet"
               : normalizedListType === "checkbox"
                 ? "checkbox"

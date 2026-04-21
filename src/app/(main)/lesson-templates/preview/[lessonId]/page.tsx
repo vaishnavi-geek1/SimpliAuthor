@@ -295,25 +295,28 @@ export default function PreviewPage() {
                                 type: 'pie-chart',
                                 content: normalizeChartContent(parsed),
                             } as Block;
+                        case 'BULLETED_LIST':
+                        case 'NUMBERED_LIST':
+                        case 'CHECKBOX_LIST':
                         case 'LIST': {
                             const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
                             const normalizedListType = String(parsed?.listType || parsed?.style || '').toLowerCase();
                             const blockType =
-                                normalizedListType === 'checkbox'
+                                b.type === 'CHECKBOX_LIST' || normalizedListType === 'checkbox'
                                     ? 'checkbox-list'
-                                    : normalizedListType === 'number' || normalizedListType === 'numbered'
+                                    : b.type === 'NUMBERED_LIST' || normalizedListType === 'number' || normalizedListType === 'numbered'
                                         ? 'number-list'
-                                        : normalizedListType === 'bullet' || normalizedListType === 'bulleted'
+                                        : b.type === 'BULLETED_LIST' || normalizedListType === 'bullet' || normalizedListType === 'bulleted'
                                             ? 'bulleted-list'
-                                            : 'list';
+                                            : 'bulleted-list';
                             return {
                                 id: b.id,
                                 type: blockType,
                                 content: {
-                                    listType: normalizedListType || 'bullet',
+                                    listType: normalizedListType || (b.type === 'NUMBERED_LIST' ? 'number' : (b.type === 'CHECKBOX_LIST' ? 'checkbox' : 'bullet')),
                                     items: listItems.map((it: any) => {
                                         if (typeof it === 'string') return it;
-                                        return String(it?.listItem ?? it?.content ?? it?.text ?? '');
+                                        return String(it?.text ?? it?.listItem ?? it?.content ?? '');
                                     }).filter((item: string) => item.trim().length > 0),
                                 },
                             } as Block;
