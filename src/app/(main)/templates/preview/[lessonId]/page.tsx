@@ -13,6 +13,7 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 interface LessonInfo {
     lesson: Lesson;
@@ -258,34 +259,19 @@ export default function PreviewPage() {
                             return {
                                 id: b.id,
                                 type: 'bar-chart',
-                                content: {
-                                    title: parsed?.title || 'Chart Title',
-                                    itemsLabel: parsed?.itemsLabel || 'Items',
-                                    valuesLabel: parsed?.valuesLabel || 'Values',
-                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                },
+                                content: normalizeChartContent(parsed),
                             } as Block;
                         case 'LINE_CHART':
                             return {
                                 id: b.id,
                                 type: 'line-chart',
-                                content: {
-                                    title: parsed?.title || 'Chart Title',
-                                    itemsLabel: parsed?.itemsLabel || 'Items',
-                                    valuesLabel: parsed?.valuesLabel || 'Values',
-                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                },
+                                content: normalizeChartContent(parsed),
                             } as Block;
                         case 'PIE_CHART':
                             return {
                                 id: b.id,
                                 type: 'pie-chart',
-                                content: {
-                                    title: parsed?.title || 'Chart Title',
-                                    itemsLabel: parsed?.itemsLabel || 'Items',
-                                    valuesLabel: parsed?.valuesLabel || 'Values',
-                                    items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                },
+                                content: normalizeChartContent(parsed),
                             } as Block;
                         case 'LIST': {
                             const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);

@@ -709,6 +709,9 @@ export default function BlockRenderer({ block, loadingIds }: { block: Block, loa
         case 'bar-chart':
         case 'line-chart':
         case 'pie-chart':
+        case 'BAR_CHART':
+        case 'LINE_CHART':
+        case 'PIE_CHART':
             return <ChartPreview type={block.type} content={block.content} />;
         case 'list':
         case 'bulleted-list':
