@@ -49,12 +49,17 @@ export default function QuoteCarouselEditor({
   const { toast } = useToast();
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
-  const quotes = Array.isArray(block?.content?.quotes) && block.content.quotes.length > 0
+  const quotes = Array.isArray(block?.content?.quotes) && block.content.quotes.length >= 2
     ? block.content.quotes
-    : [{ id: `quote-${Math.random().toString(36).substr(2, 9)}`, text: "", author: "" }];
+    : Array.isArray(block?.content?.quotes) && block.content.quotes.length === 1
+      ? [...block.content.quotes, { id: `quote-${Math.random().toString(36).substr(2, 9)}`, text: "", author: "" }]
+      : [
+          { id: `quote-${Math.random().toString(36).substr(2, 9)}`, text: "", author: "" },
+          { id: `quote-${Math.random().toString(36).substr(2, 9)}`, text: "", author: "" }
+        ];
 
   useEffect(() => {
-    if (!Array.isArray(block.content?.quotes) || block.content.quotes.length === 0) {
+    if (!Array.isArray(block.content?.quotes) || block.content.quotes.length < 2) {
       onBlockUpdate({
         ...block,
         content: {
@@ -115,11 +120,11 @@ export default function QuoteCarouselEditor({
   };
 
   const handleDeleteQuote = (index: number) => {
-    if (quotes.length <= 1) {
+    if (quotes.length <= 2) {
       toast({
         variant: "destructive",
-        title: "At least one quote required",
-        description: "Carousel must have at least one quote.",
+        title: "At least two quotes required",
+        description: "Carousel must have at least two quotes.",
       });
       return;
     }

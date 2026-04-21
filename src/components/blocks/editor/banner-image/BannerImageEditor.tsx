@@ -9,12 +9,14 @@ interface BannerImageEditorProps {
   onBlockUpdate: (updatedBlock: Block) => void;
   onOpenImageLibrary: (target?: any) => void;
   renderImageEditor?: (opts: any) => React.ReactNode;
+  showErrors?: boolean;
 }
 
 const BannerImageEditor: React.FC<BannerImageEditorProps> = ({
   block,
   onBlockUpdate,
   renderImageEditor,
+  showErrors = false,
 }) => {
   const content = block.content || { image: { altText: "", fileId: "", url: "" }, caption: "" };
   const image = content.image || { altText: "", fileId: "", url: "" };
@@ -37,7 +39,9 @@ const BannerImageEditor: React.FC<BannerImageEditorProps> = ({
       {renderImageEditor && renderImageEditor({
         field: "image",
         alt: image.altText || "",
-        onAltChange: (val: string) => updateImage({ altText: val })
+        onAltChange: (val: string) => updateImage({ altText: val }),
+        required: true,
+        showErrors: showErrors
       })}
 
       <div className="space-y-2 pt-2 border-t">
