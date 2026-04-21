@@ -574,21 +574,22 @@ export default function CoursePreviewPage() {
                                                     : completionType === "complete-previous"
                                                         ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
                                                         : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
-                                        block.type !== 'title' && (
-                                            <BlockRenderer
-                                                key={block.id}
-                                                block={block}
-                                                loadingIds={loadingIds}
-                                                stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                                                onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                                                checkpointEnabled={checkpointEnabled}
-                                                onCheckpointContinue={(id) => {
-                                                    if (!checkpointEnabled) return;
-                                                    setPassedCheckpoints((prev) => new Set(prev).add(id));
-                                                }}
-                                            />
-                                        )
-                                    )})}
+                                            if (block.type === 'title') return null;
+                                            return (
+                                                <BlockRenderer
+                                                    key={block.id}
+                                                    block={block}
+                                                    loadingIds={loadingIds}
+                                                    stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                                    checkpointEnabled={checkpointEnabled}
+                                                    onCheckpointContinue={(id) => {
+                                                        if (!checkpointEnabled) return;
+                                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                                    }}
+                                                />
+                                            );
+                                        })}
                                 </article>
                             ))}
                         </section>
