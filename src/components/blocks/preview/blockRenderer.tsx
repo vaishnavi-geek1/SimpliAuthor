@@ -23,6 +23,7 @@ import AccordionPreview from './accordion/AccordionPreview';
 import TimelinePreview from './timeline/TimelinePreview';
 import ProcessPreview from './process/ProcessPreview';
 import ChartPreview from './chart/ChartPreview';
+import BannerImagePreview from './banner-image/BannerImagePreview';
 import {
     Table,
     TableBody,
@@ -861,6 +862,8 @@ export default function BlockRenderer({
                 </div>
             );
         }
+        case 'BANNER_IMAGE':
+            return <BannerImagePreview content={block.content} />;
         default:
             return null;
     }

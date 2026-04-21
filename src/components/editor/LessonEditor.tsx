@@ -752,6 +752,22 @@ export default function LessonEditor({
                                     content: { completionType: parsed?.completionType || "none" },
                                     serverId: b.id,
                                 } as any;
+                            case "BANNER_IMAGE": {
+                                const img = parsed?.image || {};
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "BANNER_IMAGE",
+                                    content: {
+                                        image: {
+                                            url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
+                                            altText: img.altText || "",
+                                            fileId: img.fileId
+                                        },
+                                        caption: parsed?.caption || ""
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1450,6 +1466,20 @@ export default function LessonEditor({
                             type: "CHECKPOINT",
                             content: { completionType: b.content?.completionType || "none" },
                         } as any;
+                    case "BANNER_IMAGE": {
+                        const img = b.content?.image || {};
+                        return {
+                            ...basePayload,
+                            type: "BANNER_IMAGE",
+                            content: {
+                                image: {
+                                    altText: img.altText || "",
+                                    ...(img.fileId && img.fileId !== "placeholder" ? { fileId: img.fileId } : {})
+                                },
+                                caption: b.content?.caption || "",
+                            },
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -1626,6 +1656,16 @@ export default function LessonEditor({
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         ],
+                    },
+                };
+                break;
+            case "BANNER_IMAGE":
+                newBlock = {
+                    id: newId,
+                    type: "BANNER_IMAGE",
+                    content: {
+                        image: { url: "/polar-lights-5858656_1280.jpg", altText: "", fileId: null },
+                        caption: "",
                     },
                 };
                 break;
