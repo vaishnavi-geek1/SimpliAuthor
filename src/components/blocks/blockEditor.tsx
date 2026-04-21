@@ -2945,6 +2945,9 @@ export default function BlockEditor({
       case "bulleted-list":
       case "checkbox-list":
       case "number-list":
+      case "BULLETED_LIST":
+      case "CHECKBOX_LIST":
+      case "NUMBERED_LIST":
         return <ListEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "quote-bg-image":
         return (
@@ -2996,6 +2999,7 @@ export default function BlockEditor({
         const supportedTypes = new Set([
           "image-carousel",
           "checkbox-list",
+          "CHECKBOX_LIST",
           "audio",
           "video",
           "accordion",

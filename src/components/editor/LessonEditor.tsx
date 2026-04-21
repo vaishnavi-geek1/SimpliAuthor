@@ -696,31 +696,41 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "LIST": {
+                            case "BULLETED_LIST":
+                            case "NUMBERED_LIST":
+                            case "CHECKBOX_LIST":
+                            case "LIST":
+                            case "bulleted-list":
+                            case "checkbox-list":
+                            case "number-list":
+                            case "list": {
                                 const items = Array.isArray(parsed?.items)
                                     ? parsed.items
                                     : (Array.isArray(parsed) ? parsed : []);
                                 const normalizedListType = String(parsed?.listType || parsed?.style || "").toLowerCase();
+                                
                                 const blockType =
-                                    normalizedListType === "checkbox"
-                                        ? "checkbox-list"
-                                        : normalizedListType === "number" || normalizedListType === "numbered"
-                                            ? "number-list"
-                                            : normalizedListType === "bullet" || normalizedListType === "bulleted"
-                                                ? "bulleted-list"
-                                                : "list";
+                                    b.type === "CHECKBOX_LIST" || b.type === "checkbox-list" || normalizedListType === "checkbox"
+                                        ? "CHECKBOX_LIST"
+                                        : b.type === "NUMBERED_LIST" || b.type === "number-list" || normalizedListType === "number" || normalizedListType === "numbered"
+                                            ? "NUMBERED_LIST"
+                                            : "BULLETED_LIST";
+
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: blockType,
-                                    content: items
-                                        .map((it: any) => {
-                                            if (typeof it === "string") return it;
-                                            if (typeof it?.listItem === "string") return it.listItem;
-                                            if (typeof it?.content === "string") return it.content;
-                                            if (typeof it?.text === "string") return it.text;
-                                            return "";
-                                        })
-                                        .filter((item: string) => item.trim().length > 0),
+                                    content: {
+                                        items: items
+                                            .map((it: any, idx: number) => {
+                                                let text = "";
+                                                if (typeof it === "string") text = it;
+                                                else if (typeof it?.listItem === "string") text = it.listItem;
+                                                else if (typeof it?.content === "string") text = it.content;
+                                                else if (typeof it?.text === "string") text = it.text;
+                                                return { text, orderIndex: idx + 1 };
+                                            })
+                                            .filter((item: any) => item.text.trim().length > 0)
+                                    },
                                     serverId: b.id,
                                 } as any;
                             }
@@ -1418,26 +1428,31 @@ export default function LessonEditor({
                     case "list":
                     case "bulleted-list":
                     case "checkbox-list":
-                    case "number-list": {
+                    case "number-list":
+                    case "BULLETED_LIST":
+                    case "CHECKBOX_LIST":
+                    case "NUMBERED_LIST": {
                         const items = Array.isArray(b.content)
                             ? b.content
                             : Array.isArray(b.content?.items)
                                 ? b.content.items
                                 : [];
-                        const listType =
-                            b.type === "checkbox-list"
-                                ? "checkbox"
-                                : b.type === "number-list"
-                                    ? "number"
-                                    : "bullet";
+                        const typeMap: Record<string, string> = {
+                            "checkbox-list": "CHECKBOX_LIST",
+                            "CHECKBOX_LIST": "CHECKBOX_LIST",
+                            "number-list": "NUMBERED_LIST",
+                            "NUMBERED_LIST": "NUMBERED_LIST",
+                            "bulleted-list": "BULLETED_LIST",
+                            "BULLETED_LIST": "BULLETED_LIST",
+                            "list": "BULLETED_LIST",
+                        };
                         return {
                             ...basePayload,
-                            type: "LIST",
+                            type: typeMap[b.type] || "BULLETED_LIST",
                             content: {
-                                listType,
                                 items: items.map((item: any, idx: number) => ({
                                     orderIndex: idx + 1,
-                                    listItem: typeof item === "string" ? item : String(item ?? ""),
+                                    text: typeof item === "string" ? item : String(item?.text ?? item?.listItem ?? item ?? ""),
                                 })),
                             },
                         } as any;
@@ -1989,16 +2004,18 @@ export default function LessonEditor({
             case "bulleted-list":
             case "checkbox-list":
             case "number-list":
+            case "BULLETED_LIST":
+            case "CHECKBOX_LIST":
+            case "NUMBERED_LIST":
                 newBlock = {
                     id: newId,
-                    type: type === "list" ? "list" : type,
+                    type:
+                        type === "list" || type === "BULLETED_LIST" || type === "bulleted-list"
+                            ? "BULLETED_LIST"
+                            : type === "checkbox-list" || type === "CHECKBOX_LIST"
+                                ? "CHECKBOX_LIST"
+                                : "NUMBERED_LIST",
                     content: {
-                        listType:
-                            type === "checkbox-list"
-                                ? "checkbox"
-                                : type === "number-list"
-                                    ? "number"
-                                    : "bullet",
                         items: [""],
                     },
                 };

@@ -316,10 +316,30 @@ export default function BlockSettings({
             }
             break;
           }
+
+          case "list":
+          case "bulleted-list":
+          case "checkbox-list":
+          case "number-list":
+          case "BULLETED_LIST":
+          case "CHECKBOX_LIST":
+          case "NUMBERED_LIST": {
+            const items = Array.isArray(content?.items) ? content.items : Array.isArray(content) ? content : [];
+            if (items.length === 0) {
+              setValidationError("At least one list item is required.");
+              return false;
+            }
+            if (items.some((it: any) => !String(typeof it === "string" ? it : it.text || "").trim())) {
+              setValidationError("All list items must have text.");
+              return false;
+            }
+            break;
+          }
           case "checkpoint": {
             const supportedTypes = new Set([
               "image-carousel",
               "checkbox-list",
+              "CHECKBOX_LIST",
               "audio",
               "video",
               "accordion",
