@@ -775,16 +775,23 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "BAR_CHART":
+    case "LINE_CHART":
+    case "PIE_CHART":
     case "bar-chart":
     case "line-chart":
     case "pie-chart": {
       const items = Array.isArray((block as any)?.content?.items) ? (block as any).content.items : [];
-      const title = (block as any)?.content?.title || "Chart";
-      const chartData = items.map((it: any, idx: number) => ({
-        name: String(it?.label ?? `Item ${idx + 1}`),
-        value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
-        color: resolveChartColor(it?.color, idx),
-      }));
+      const chartTitle = (block as any)?.content?.chartTitle || (block as any)?.content?.title || "Chart";
+      const chartData = items
+        .map((it: any, idx: number) => ({
+          name: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`),
+          value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
+          color: resolveChartColor(it?.color, idx),
+          orderIndex: Number(it?.orderIndex || idx + 1),
+        }))
+        .sort((a: any, b: any) => a.orderIndex - b.orderIndex);
+
       const pieData = chartData.filter((d: any) => d.value > 0);
       const palette = [
         "hsl(var(--chart-1))",
@@ -794,13 +801,16 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         "hsl(var(--chart-5))",
       ];
 
+      const isPie = block.type === "PIE_CHART" || block.type === "pie-chart";
+      const isBar = block.type === "BAR_CHART" || block.type === "bar-chart";
+
       return (
         <div className="text-sm text-muted-foreground space-y-2">
           <p className="font-semibold text-primary/70 uppercase text-[10px]">
-            {block.type.replace(/-/g, " ")}
+            {block.type.replace(/-/g, " ").replace(/_/g, " ")}
           </p>
-          <p className="truncate font-medium text-foreground">{title}</p>
-          {block.type === "pie-chart" ? (
+          <p className="truncate font-medium text-foreground">{chartTitle}</p>
+          {isPie ? (
             <div className="min-h-56 w-full rounded-md border bg-muted/20 p-4">
               {pieData.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-4 items-center justify-items-start h-52">
@@ -808,12 +818,12 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Tooltip />
-                        <Pie 
-                          data={pieData} 
-                          dataKey="value" 
-                          nameKey="name" 
-                          cx="50%" 
-                          cy="50%" 
+                        <Pie
+                          data={pieData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
                           outerRadius={95}
                           innerRadius={0}
                         >
@@ -845,7 +855,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           ) : (
             <div className="h-64 w-full rounded-md border bg-muted/20 p-4">
               <ResponsiveContainer width="100%" height="100%">
-                {block.type === "bar-chart" ? (
+                {isBar ? (
                   <BarChart data={chartData} margin={{ left: -20, top: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
                     <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />

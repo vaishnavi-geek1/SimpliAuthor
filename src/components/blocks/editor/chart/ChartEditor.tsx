@@ -27,29 +27,30 @@ import {
 } from "../../chart/chartUtils";
 import { ChartItemRow } from "./ChartItemRow";
 
-type ChartItem = { id: string; label: string; value: number; color?: string };
+type ChartItem = { id: string; title: string; value: number; color?: string; orderIndex: number };
 
 const ensureChartContent = (block: Block) => {
   const c = (block.content && typeof block.content === "object") ? block.content : {};
   const items = Array.isArray(c.items) ? c.items : [];
   const normalizedItems: ChartItem[] = items.map((it: any, idx: number) => ({
     id: String(it?.id || `chart-item-${Date.now()}-${idx}`),
-    label: String(it?.label ?? ""),
+    title: String(it?.title ?? it?.label ?? it?.name ?? ""),
     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
     color: typeof it?.color === "string" ? it.color : DEFAULT_CHART_COLORS[idx % DEFAULT_CHART_COLORS.length],
+    orderIndex: Number.isFinite(it?.orderIndex) ? it.orderIndex : idx + 1,
   }));
 
   return {
-    title: typeof c.title === "string" ? c.title : "Chart Title",
-    itemsLabel: typeof c.itemsLabel === "string" ? c.itemsLabel : "Items",
-    valuesLabel: typeof c.valuesLabel === "string" ? c.valuesLabel : "Values",
+    chartTitle: typeof c.chartTitle === "string" ? c.chartTitle : (typeof c.title === "string" ? c.title : "Chart Title"),
+    xAxisLabel: typeof c.xAxisLabel === "string" ? c.xAxisLabel : (typeof c.itemsLabel === "string" ? c.itemsLabel : "Items"),
+    yAxisLabel: typeof c.yAxisLabel === "string" ? c.yAxisLabel : (typeof c.valuesLabel === "string" ? c.valuesLabel : "Values"),
     items:
       normalizedItems.length > 0
         ? normalizedItems
         : [
-            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 1", value: 42 },
-            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 2", value: 81 },
-            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 3", value: 17 },
+            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 1", value: 42, orderIndex: 1 },
+            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 2", value: 81, orderIndex: 2 },
+            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 3", value: 17, orderIndex: 3 },
           ],
   };
 };
@@ -66,7 +67,11 @@ export default function ChartEditor({
   const content = React.useMemo(() => ensureChartContent(block), [block]);
 
   React.useEffect(() => {
-    if (!block.content || typeof block.content !== "object" || !Array.isArray((block.content as any).items)) {
+    const raw = block.content || {};
+    const hasLegacyFields = 'title' in raw || 'itemsLabel' in raw || 'valuesLabel' in raw;
+    const hasLegacyItems = Array.isArray(raw.items) && raw.items.some((it: any) => 'label' in it);
+    
+    if (!block.content || typeof block.content !== "object" || !Array.isArray((block.content as any).items) || hasLegacyFields || hasLegacyItems) {
       onBlockUpdate({ ...block, content });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,7 +89,7 @@ export default function ChartEditor({
 
   const items: ChartItem[] = content.items;
   const maxItems = MAX_CHART_ITEMS;
-  const isPie = block.type === "pie-chart";
+  const isPie = block.type === "PIE_CHART" || block.type === "pie-chart";
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -98,7 +103,11 @@ export default function ChartEditor({
     if (over && active.id !== over.id) {
       const oldIndex = items.findIndex((i) => i.id === active.id);
       const newIndex = items.findIndex((i) => i.id === over.id);
-      updateContent({ items: arrayMove(items, oldIndex, newIndex) });
+      const reordered = arrayMove(items, oldIndex, newIndex).map((item, idx) => ({
+        ...item,
+        orderIndex: idx + 1,
+      }));
+      updateContent({ items: reordered });
     }
   };
 
@@ -109,16 +118,19 @@ export default function ChartEditor({
         ...items,
         {
           id: `chart-item-${crypto.randomUUID()}`,
-          label: `Item ${items.length + 1}`,
+          title: `Item ${items.length + 1}`,
           value: isPie ? 10 : 0,
           color: DEFAULT_CHART_COLORS[items.length % DEFAULT_CHART_COLORS.length],
+          orderIndex: items.length + 1,
         },
       ],
     });
   };
 
   const deleteItem = (id: string) => {
-    const next = items.filter((i) => i.id !== id);
+    const next = items
+      .filter((i) => i.id !== id)
+      .map((item, idx) => ({ ...item, orderIndex: idx + 1 }));
     updateContent({
       items:
         next.length > 0
@@ -126,9 +138,10 @@ export default function ChartEditor({
           : [
               {
                 id: `chart-item-${crypto.randomUUID()}`,
-                label: "Item 1",
+                title: "Item 1",
                 value: 0,
                 color: DEFAULT_CHART_COLORS[0],
+                orderIndex: 1,
               },
             ],
     });
@@ -148,8 +161,8 @@ export default function ChartEditor({
         </Label>
         <Input
           id="chart-title"
-          value={content.title}
-          onChange={(e) => updateContent({ title: e.target.value })}
+          value={content.chartTitle}
+          onChange={(e) => updateContent({ chartTitle: e.target.value })}
           placeholder="Chart Title"
           className="h-10 text-base font-medium border-primary/20 focus-visible:ring-primary/30"
         />
@@ -162,8 +175,8 @@ export default function ChartEditor({
           </Label>
           <Input
             id="chart-items-label"
-            value={content.itemsLabel}
-            onChange={(e) => updateContent({ itemsLabel: e.target.value })}
+            value={content.xAxisLabel}
+            onChange={(e) => updateContent({ xAxisLabel: e.target.value })}
             placeholder="Items"
             className="h-9 border-primary/20"
           />
@@ -174,8 +187,8 @@ export default function ChartEditor({
           </Label>
           <Input
             id="chart-values-label"
-            value={content.valuesLabel}
-            onChange={(e) => updateContent({ valuesLabel: e.target.value })}
+            value={content.yAxisLabel}
+            onChange={(e) => updateContent({ yAxisLabel: e.target.value })}
             placeholder="Values"
             className="h-9 border-primary/20"
           />
@@ -186,8 +199,8 @@ export default function ChartEditor({
         <div className="flex items-center gap-3 px-2">
           <div className="w-10 shrink-0" /> {/* Spacer for grip handle */}
           <div className="flex-1 grid grid-cols-2 gap-3 px-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            <div>{content.itemsLabel}</div>
-            <div>{content.valuesLabel}</div>
+            <div>{content.xAxisLabel}</div>
+            <div>{content.yAxisLabel}</div>
           </div>
           <div className="w-8 shrink-0" /> {/* Spacer for delete button */}
         </div>
@@ -204,7 +217,7 @@ export default function ChartEditor({
                   key={it.id}
                   id={it.id}
                   index={index}
-                  label={it.label}
+                  title={it.title}
                   value={it.value}
                   color={it.color}
                   isPie={isPie}

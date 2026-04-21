@@ -13,12 +13,12 @@ import { MAX_CHART_ITEM_TITLE_LENGTH, resolveChartColor } from "../../chart/char
 interface ChartItemRowProps {
   id: string;
   index: number;
-  label: string;
+  title: string;
   value: number;
   color?: string;
   isPie: boolean;
   showErrors: boolean;
-  onUpdate: (patch: Partial<{ label: string; value: number; color: string }>) => void;
+  onUpdate: (patch: Partial<{ title: string; value: number; color: string }>) => void;
   onDelete: () => void;
   isOnlyItem: boolean;
 }
@@ -26,7 +26,7 @@ interface ChartItemRowProps {
 export function ChartItemRow({
   id,
   index,
-  label,
+  title,
   value,
   color,
   isPie,
@@ -50,7 +50,7 @@ export function ChartItemRow({
     zIndex: isDragging ? 10 : 1,
   };
 
-  const labelEmpty = !String(label || "").trim();
+  const labelEmpty = !String(title || "").trim();
   const valueInvalid = !Number.isFinite(Number(value));
 
   return (
@@ -76,11 +76,11 @@ export function ChartItemRow({
       <div className="flex-1 grid grid-cols-2 gap-3">
         <div className="flex items-center gap-2">
           <Input
-            value={String(label || "").slice(0, MAX_CHART_ITEM_TITLE_LENGTH)}
+            value={String(title || "").slice(0, MAX_CHART_ITEM_TITLE_LENGTH)}
             onChange={(e) =>
-              onUpdate({ label: e.target.value.slice(0, MAX_CHART_ITEM_TITLE_LENGTH) })
+              onUpdate({ title: e.target.value.slice(0, MAX_CHART_ITEM_TITLE_LENGTH) })
             }
-            placeholder="Item label"
+            placeholder="Item title"
             maxLength={MAX_CHART_ITEM_TITLE_LENGTH}
             className={cn(
               "h-9",

@@ -3,9 +3,7 @@
 import * as React from "react";
 import { BarChart, Bar, CartesianGrid, XAxis, YAxis, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Tooltip } from "recharts";
 import { cn } from "@/lib/utils";
-import { DEFAULT_CHART_COLORS, MAX_CHART_ITEM_TITLE_LENGTH, resolveChartColor } from "../../chart/chartUtils";
-
-type ChartKind = "bar-chart" | "line-chart" | "pie-chart";
+import { DEFAULT_CHART_COLORS, MAX_CHART_ITEM_TITLE_LENGTH, resolveChartColor, type ChartKind } from "../../chart/chartUtils";
 
 export default function ChartPreview({
   type,
@@ -16,25 +14,27 @@ export default function ChartPreview({
   content: any;
   className?: string;
 }) {
-  const title = typeof content?.title === "string" ? content.title : "Chart";
+  const chartTitle = typeof content?.chartTitle === "string" ? content.chartTitle : (typeof content?.title === "string" ? content.title : "Chart");
   const items = Array.isArray(content?.items) ? content.items : [];
   const data = items
     .map((it: any, idx: number) => ({
       id: String(it?.id || `chart-item-${idx}`),
-      name: String(it?.label ?? `Item ${idx + 1}`).trim(),
+      name: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`).trim(),
       value: Number(it?.value),
       color: resolveChartColor(it?.color || DEFAULT_CHART_COLORS[idx % DEFAULT_CHART_COLORS.length], idx),
+      orderIndex: Number(it?.orderIndex || idx + 1),
     }))
-    .filter((it: any) => it.name.length > 0 && it.name.length <= MAX_CHART_ITEM_TITLE_LENGTH && Number.isFinite(it.value));
+    .filter((it: any) => it.name.length > 0 && it.name.length <= MAX_CHART_ITEM_TITLE_LENGTH && Number.isFinite(it.value))
+    .sort((a: any, b: any) => a.orderIndex - b.orderIndex);
 
   const pieData = data.filter((it: any) => it.value > 0);
   const pieLegendData = data;
   const truncate = (s: string, max = 28) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-  const isPie = type === "pie-chart";
+  const isPie = type === "PIE_CHART" || type === "pie-chart";
 
   return (
     <div className={cn("my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4", className)}>
-      <div className="text-center font-semibold mb-4">{title}</div>
+      <div className="text-center font-semibold mb-4">{chartTitle}</div>
       {!isPie && (
         <div className="w-full h-64">
           <ResponsiveContainer>
@@ -86,9 +86,9 @@ export default function ChartPreview({
             <div className="w-full max-w-[300px] max-h-[450px] overflow-y-auto pr-2 space-y-4 py-4">
               {pieLegendData.map((item: any, i: number) => (
                 <div key={item.id || i} className="flex items-center gap-4 text-sm text-foreground font-semibold leading-5 group transition-all">
-                  <span 
-                    className="inline-block h-5 w-5 rounded-sm shrink-0 shadow-sm border border-black/5" 
-                    style={{ backgroundColor: item.color }} 
+                  <span
+                    className="inline-block h-5 w-5 rounded-sm shrink-0 shadow-sm border border-black/5"
+                    style={{ backgroundColor: item.color }}
                   />
                   <span className="break-words whitespace-normal group-hover:text-primary transition-colors" title={item.name}>
                     {truncate(item.name, 50)}
