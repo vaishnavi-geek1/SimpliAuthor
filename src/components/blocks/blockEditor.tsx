@@ -1222,6 +1222,8 @@ export default function BlockEditor({
     alt: string;
     onAltChange: (val: string) => void;
     isCircular?: boolean;
+    required?: boolean;
+    showErrors?: boolean;
   }) => {
     // Get the current image URL based on the field type
     let currentImageUrl = "";
@@ -1411,12 +1413,13 @@ export default function BlockEditor({
           </TabsContent>
         </Tabs>
         <div className="space-y-2 pt-4">
-          <Label htmlFor="alt-text">Alt Text</Label>
+          <Label htmlFor="alt-text" className={cn(opts.required && "after:content-['*'] after:ml-0.5 after:text-destructive")}>Alt Text</Label>
           <Input
             value={opts.alt}
             onChange={(e) => opts.onAltChange(e.target.value)}
             placeholder="Descriptive text for the image"
             id="alt-text"
+            className={cn(opts.showErrors && opts.required && !opts.alt && "border-destructive")}
           />
         </div>
         {state.selectedImage && (
@@ -3050,7 +3053,7 @@ export default function BlockEditor({
               setOpenImageLibrayModal(true);
             }}
             renderImageEditor={renderImageEditor}
-          // renderVideoEditor={renderVideoEditor}
+            showErrors={showErrors}
           />
         );
       default:
