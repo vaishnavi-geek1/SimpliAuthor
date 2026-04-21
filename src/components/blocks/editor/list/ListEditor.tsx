@@ -83,7 +83,7 @@ const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
         variant="outline"
         size="sm"
         onClick={addItem}
-        className="w-full mt-2"
+        className="mt-2"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Item

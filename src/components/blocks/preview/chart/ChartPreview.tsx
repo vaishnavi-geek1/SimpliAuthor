@@ -38,7 +38,7 @@ export default function ChartPreview({
       {!isPie && (
         <div className="w-full h-64">
           <ResponsiveContainer>
-            {type === "bar-chart" ? (
+            {type === "bar-chart" || type === "BAR_CHART" ? (
               <BarChart data={data}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" tick={{ fontSize: 12 }} />
