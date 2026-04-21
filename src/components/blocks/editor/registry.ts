@@ -51,6 +51,9 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   "bar-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
   "line-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
   "pie-chart": lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
+  BAR_CHART: lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
+  LINE_CHART: lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
+  PIE_CHART: lazy(() => import("./chart/ChartEditor") as Promise<{ default: BlockEditorComponent }>),
   announcement: lazy(() => import("./announcement/AnnouncementEditor") as Promise<{ default: BlockEditorComponent }>),
   "callout-note": lazy(() => import("./callout/CalloutNoteEditor") as Promise<{ default: BlockEditorComponent }>),
 };

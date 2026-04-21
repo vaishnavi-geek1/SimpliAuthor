@@ -23,6 +23,7 @@ import {
 import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
 import { getLastTrigger } from "@/lib/focus-tracker";
+import { normalizeChartContent } from "@/components/blocks/chart/chartUtils";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -686,21 +687,12 @@ export default function LessonEditor({
                                         : b.type === "LINE_CHART"
                                             ? "line-chart"
                                             : "pie-chart";
-                                const items = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+                                // Use centralized normalization to handle both old and new schemas
+                                const normalizedChart = normalizeChartContent(parsed);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: chartType,
-                                    content: {
-                                        title: parsed?.title || "Chart Title",
-                                        itemsLabel: parsed?.itemsLabel || "Items",
-                                        valuesLabel: parsed?.valuesLabel || "Values",
-                                        items: items.map((it: any, idx: number) => ({
-                                            id: it?.id || `chart-item-${crypto.randomUUID()}-${idx}`,
-                                            label: it?.label ?? it?.name ?? "",
-                                            value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
-                                            color: typeof it?.color === "string" ? it.color : undefined,
-                                        })),
-                                    },
+                                    content: normalizedChart,
                                     serverId: b.id,
                                 } as any;
                             }
@@ -1394,15 +1386,15 @@ export default function LessonEditor({
                             ...basePayload,
                             type: typeMap[b.type] || "BAR_CHART",
                             content: {
-                                title: b.content?.title || "Chart Title",
-                                itemsLabel: b.content?.itemsLabel || "Items",
-                                valuesLabel: b.content?.valuesLabel || "Values",
+                                chartTitle: b.content?.chartTitle || b.content?.title || "Chart Title",
+                                xAxisLabel: b.content?.xAxisLabel || b.content?.itemsLabel || "Items",
+                                yAxisLabel: b.content?.yAxisLabel || b.content?.valuesLabel || "Values",
                                 items: items.map((it: any, idx: number) => ({
                                     id: it?.id || `chart-item-${Date.now()}-${idx}`,
-                                    label: it?.label || "",
+                                    title: it?.title || it?.label || "",
                                     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
                                     ...(typeof it?.color === "string" && it.color.trim().length > 0 ? { color: it.color } : {}),
-                                    orderIndex: idx + 1,
+                                    orderIndex: it.orderIndex || idx + 1,
                                 })),
                             },
                         } as any;
@@ -1940,15 +1932,15 @@ export default function LessonEditor({
                     id: newId,
                     type,
                     content: {
-                        title: "Chart Title",
-                        itemsLabel: "Items",
-                        valuesLabel: "Values",
+                        chartTitle: "Chart Title",
+                        xAxisLabel: "Items",
+                        yAxisLabel: "Values",
                         items: [
-                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 1", value: 42, color: "hsl(var(--chart-1))" },
-                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 2", value: 81, color: "hsl(var(--chart-2))" },
-                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 3", value: 17, color: "hsl(var(--chart-3))" },
-                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 4", value: 64, color: "hsl(var(--chart-4))" },
-                            { id: `chart-item-${crypto.randomUUID()}`, label: "Item 5", value: 82, color: "hsl(var(--chart-5))" },
+                            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 1", value: 42, color: "hsl(var(--chart-1))", orderIndex: 1 },
+                            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 2", value: 81, color: "hsl(var(--chart-2))", orderIndex: 2 },
+                            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 3", value: 17, color: "hsl(var(--chart-3))", orderIndex: 3 },
+                            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 4", value: 64, color: "hsl(var(--chart-4))", orderIndex: 4 },
+                            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 5", value: 82, color: "hsl(var(--chart-5))", orderIndex: 5 },
                         ],
                     },
                 };

@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useExportCourse } from '@/hooks/use-scorm';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
 import { cn } from '@/lib/utils';
+import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type TemplateModule = { id: string; title: string; templateId: string; lessons: PreviewLesson[] };
@@ -292,34 +293,19 @@ export default function CoursePreviewPage() {
                                 return {
                                     id: b.id,
                                     type: 'bar-chart',
-                                    content: {
-                                        title: parsed?.title || 'Chart Title',
-                                        itemsLabel: parsed?.itemsLabel || 'Items',
-                                        valuesLabel: parsed?.valuesLabel || 'Values',
-                                        items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                    },
+                                    content: normalizeChartContent(parsed),
                                 } as Block;
                             case 'LINE_CHART':
                                 return {
                                     id: b.id,
                                     type: 'line-chart',
-                                    content: {
-                                        title: parsed?.title || 'Chart Title',
-                                        itemsLabel: parsed?.itemsLabel || 'Items',
-                                        valuesLabel: parsed?.valuesLabel || 'Values',
-                                        items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                    },
+                                    content: normalizeChartContent(parsed),
                                 } as Block;
                             case 'PIE_CHART':
                                 return {
                                     id: b.id,
                                     type: 'pie-chart',
-                                    content: {
-                                        title: parsed?.title || 'Chart Title',
-                                        itemsLabel: parsed?.itemsLabel || 'Items',
-                                        valuesLabel: parsed?.valuesLabel || 'Values',
-                                        items: Array.isArray(parsed?.items) ? parsed.items : [],
-                                    },
+                                    content: normalizeChartContent(parsed),
                                 } as Block;
                             case 'LIST': {
                                 const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);

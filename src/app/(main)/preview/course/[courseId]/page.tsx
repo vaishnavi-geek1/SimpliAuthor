@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type PreviewModule = { id: string; title: string; courseId: string; lessons: PreviewLesson[] };
@@ -278,14 +279,47 @@ export default function CoursePreviewPage() {
                                                 content: normalizedItems,
                                             } as Block;
                                         }
-                                        case 'SECTION_BREAK':
-                                            return { id: b.id, type: 'section-break', content: {} } as Block;
-                                        case 'STEP_MARKER':
-                                            return { id: b.id, type: 'step-marker', content: {} } as Block;
-                                        case 'SPACING':
-                                            return { id: b.id, type: 'spacing', content: {} } as Block;
-                                        case 'CHECKPOINT':
-                                            return { id: b.id, type: 'checkpoint', content: { completionType: parsed?.completionType || 'none' } } as Block;
+                                        case 'BAR_CHART':
+                                            return {
+                                                id: b.id,
+                                                type: 'bar-chart',
+                                                content: normalizeChartContent(parsed),
+                                            } as Block;
+                                        case 'LINE_CHART':
+                                            return {
+                                                id: b.id,
+                                                type: 'line-chart',
+                                                content: normalizeChartContent(parsed),
+                                            } as Block;
+                                        case 'PIE_CHART':
+                                            return {
+                                                id: b.id,
+                                                type: 'pie-chart',
+                                                content: normalizeChartContent(parsed),
+                                            } as Block;
+                                        case 'LIST': {
+                                            const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+                                            const normalizedListType = String(parsed?.listType || parsed?.style || '').toLowerCase();
+                                            const blockType =
+                                                normalizedListType === 'checkbox'
+                                                    ? 'checkbox-list'
+                                                    : normalizedListType === 'number' || normalizedListType === 'numbered'
+                                                        ? 'number-list'
+                                                        : normalizedListType === 'bullet' || normalizedListType === 'bulleted'
+                                                            ? 'bulleted-list'
+                                                            : 'list';
+                                            return {
+                                                id: b.id,
+                                                type: blockType,
+                                                content: {
+                                                    listType: normalizedListType || 'bullet',
+                                                    items: listItems.map((it: any) => {
+                                                        if (typeof it === 'string') return it;
+                                                        return String(it?.listItem ?? it?.content ?? it?.text ?? '');
+                                                    }).filter((item: string) => item.trim().length > 0),
+                                                },
+                                            } as Block;
+                                        }
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;
                                     }
@@ -654,35 +688,38 @@ export default function CoursePreviewPage() {
                                             return idx >= 0 ? idx + 1 : lesson.blocks.length;
                                         })())
                                         .map((block) => {
-                                        const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
-                                        const completionType = String(block.content?.completionType || "none");
-                                        const previous = globalIndex > 0 ? lesson.blocks[globalIndex - 1] : null;
-                                        const trackableAbove = lesson.blocks
-                                            .slice(0, Math.max(globalIndex, 0))
-                                            .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
-                                        const checkpointEnabled =
-                                            block.type !== "checkpoint"
-                                                ? true
-                                                : completionType === "none"
+                                            const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+                                            const completionType = String(block.content?.completionType || "none");
+                                            const previous = globalIndex > 0 ? lesson.blocks[globalIndex - 1] : null;
+                                            const trackableAbove = lesson.blocks
+                                                .slice(0, Math.max(globalIndex, 0))
+                                                .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
+                                            const checkpointEnabled =
+                                                block.type !== "checkpoint"
                                                     ? true
-                                                    : completionType === "complete-previous"
-                                                        ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
-                                                        : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
-                                        block.type !== 'title' && (
-                                            <BlockRenderer
-                                                key={block.id}
-                                                block={block}
-                                                loadingIds={loadingIds}
-                                                stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                                                onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                                                checkpointEnabled={checkpointEnabled}
-                                                onCheckpointContinue={(id) => {
-                                                    if (!checkpointEnabled) return;
-                                                    setPassedCheckpoints((prev) => new Set(prev).add(id));
-                                                }}
-                                            />
-                                        )
-                                    )})}
+                                                    : completionType === "none"
+                                                        ? true
+                                                        : completionType === "complete-previous"
+                                                            ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
+                                                            : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
+
+                                            if (block.type === "title") return null;
+
+                                            return (
+                                                <BlockRenderer
+                                                    key={block.id}
+                                                    block={block}
+                                                    loadingIds={loadingIds}
+                                                    stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                                    checkpointEnabled={checkpointEnabled}
+                                                    onCheckpointContinue={(id) => {
+                                                        if (!checkpointEnabled) return;
+                                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                                    }}
+                                                />
+                                            );
+                                        })}
                                 </article>
                             ))}
                         </section>

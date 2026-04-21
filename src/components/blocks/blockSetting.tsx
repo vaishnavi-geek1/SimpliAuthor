@@ -289,6 +289,9 @@ export default function BlockSettings({
           }
 
 
+          case "BAR_CHART":
+          case "LINE_CHART":
+          case "PIE_CHART":
           case "bar-chart":
           case "line-chart":
           case "pie-chart": {
@@ -303,8 +306,8 @@ export default function BlockSettings({
             }
             const invalid = items.some(
               (it: any) =>
-                !String(it?.label ?? "").trim() ||
-                String(it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH ||
+                !String(it?.title ?? it?.label ?? "").trim() ||
+                String(it?.title ?? it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH ||
                 !Number.isFinite(Number(it?.value))
             );
             if (invalid) {

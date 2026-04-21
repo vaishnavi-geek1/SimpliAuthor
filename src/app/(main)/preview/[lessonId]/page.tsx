@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 interface LessonInfo {
     lesson: Lesson;
@@ -289,6 +290,47 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'spacing', content: {} } as Block;
                         case 'CHECKPOINT':
                             return { id: b.id, type: 'checkpoint', content: { completionType: parsed?.completionType || 'none' } } as Block;
+                        case 'BAR_CHART':
+                            return {
+                                id: b.id,
+                                type: 'bar-chart',
+                                content: normalizeChartContent(parsed),
+                            } as Block;
+                        case 'LINE_CHART':
+                            return {
+                                id: b.id,
+                                type: 'line-chart',
+                                content: normalizeChartContent(parsed),
+                            } as Block;
+                        case 'PIE_CHART':
+                            return {
+                                id: b.id,
+                                type: 'pie-chart',
+                                content: normalizeChartContent(parsed),
+                            } as Block;
+                        case 'LIST': {
+                            const listItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+                            const normalizedListType = String(parsed?.listType || parsed?.style || '').toLowerCase();
+                            const blockType =
+                                normalizedListType === 'checkbox'
+                                    ? 'checkbox-list'
+                                    : normalizedListType === 'number' || normalizedListType === 'numbered'
+                                        ? 'number-list'
+                                        : normalizedListType === 'bullet' || normalizedListType === 'bulleted'
+                                            ? 'bulleted-list'
+                                            : 'list';
+                            return {
+                                id: b.id,
+                                type: blockType,
+                                content: {
+                                    listType: normalizedListType || 'bullet',
+                                    items: listItems.map((it: any) => {
+                                        if (typeof it === 'string') return it;
+                                        return String(it?.listItem ?? it?.content ?? it?.text ?? '');
+                                    }).filter((item: string) => item.trim().length > 0),
+                                },
+                            } as Block;
+                        }
 
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
