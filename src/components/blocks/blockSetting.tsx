@@ -316,6 +316,37 @@ export default function BlockSettings({
             }
             break;
           }
+          case "checkpoint": {
+            const supportedTypes = new Set([
+              "image-carousel",
+              "checkbox-list",
+              "audio",
+              "video",
+              "accordion",
+              "tabs",
+              "labeled-graphics",
+              "process",
+              "sorting-activities",
+              "flash_cards_grid",
+              "flash_cards_stack",
+              "knowledge-check",
+              "scenario",
+              "quiz",
+            ]);
+            const completionType = String(content?.completionType || "none");
+            const currentIndex = lesson?.blocks.findIndex((b) => b.id === localBlock.id) ?? -1;
+            const blocksAbove = currentIndex > 0 ? lesson?.blocks.slice(0, currentIndex) : [];
+            const previous = currentIndex > 0 ? lesson?.blocks[currentIndex - 1] : null;
+            if (completionType === "complete-previous" && !(previous && supportedTypes.has(previous.type))) {
+              setValidationError("Complete Block Directly Above requires a valid trackable block immediately above.");
+              return false;
+            }
+            if (completionType === "complete-all-above" && !blocksAbove?.some((b) => supportedTypes.has(b.type))) {
+              setValidationError("Complete All Blocks Above requires at least one valid trackable block above.");
+              return false;
+            }
+            break;
+          }
         }
       }
 

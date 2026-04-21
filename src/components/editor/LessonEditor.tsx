@@ -724,6 +724,34 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
+                            case "SECTION_BREAK":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "section-break",
+                                    content: {},
+                                    serverId: b.id,
+                                } as any;
+                            case "STEP_MARKER":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "step-marker",
+                                    content: {},
+                                    serverId: b.id,
+                                } as any;
+                            case "SPACING":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "spacing",
+                                    content: {},
+                                    serverId: b.id,
+                                } as any;
+                            case "CHECKPOINT":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "checkpoint",
+                                    content: { completionType: parsed?.completionType || "none" },
+                                    serverId: b.id,
+                                } as any;
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1398,6 +1426,30 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "section-break":
+                        return {
+                            ...basePayload,
+                            type: "SECTION_BREAK",
+                            content: {},
+                        } as any;
+                    case "step-marker":
+                        return {
+                            ...basePayload,
+                            type: "STEP_MARKER",
+                            content: {},
+                        } as any;
+                    case "spacing":
+                        return {
+                            ...basePayload,
+                            type: "SPACING",
+                            content: {},
+                        } as any;
+                    case "checkpoint":
+                        return {
+                            ...basePayload,
+                            type: "CHECKPOINT",
+                            content: { completionType: b.content?.completionType || "none" },
+                        } as any;
                     default:
                         return {
                             ...basePayload,
@@ -1953,6 +2005,18 @@ export default function LessonEditor({
                     type: "callout-note",
                     content: "<p>Important note goes here...</p>",
                 };
+                break;
+            case "section-break":
+                newBlock = { id: newId, type: "section-break", content: {} };
+                break;
+            case "step-marker":
+                newBlock = { id: newId, type: "step-marker", content: {} };
+                break;
+            case "spacing":
+                newBlock = { id: newId, type: "spacing", content: {} };
+                break;
+            case "checkpoint":
+                newBlock = { id: newId, type: "checkpoint", content: { completionType: "none" } };
                 break;
             default:
                 return;

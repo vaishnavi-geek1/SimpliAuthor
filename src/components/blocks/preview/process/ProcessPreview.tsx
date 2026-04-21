@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,10 +20,11 @@ interface ProcessItem {
 
 interface ProcessPreviewProps {
   content: ProcessItem[];
+  onComplete?: () => void;
 }
 
 
-export default function ProcessPreview({ content }: ProcessPreviewProps) {
+export default function ProcessPreview({ content, onComplete }: ProcessPreviewProps) {
   const items = Array.isArray(content) ? content : [];
   const slides = items.filter(item => !item.isHidden);
 
@@ -35,6 +36,10 @@ export default function ProcessPreview({ content }: ProcessPreviewProps) {
 
   const totalSlides = slides.length;
   const isLastSlide = currentSlide === totalSlides - 1;
+  useEffect(() => {
+    if (isLastSlide) onComplete?.();
+  }, [isLastSlide, onComplete]);
+
   const isFirstSlide = currentSlide === 0;
 
   const stepsCount = slides.filter(s => s.type === 'step').length;

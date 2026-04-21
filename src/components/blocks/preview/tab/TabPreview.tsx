@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import DOMPurify from "dompurify";
 
 
-export default function TabPreview({ tabs }: { tabs: any[] }) {
+export default function TabPreview({ tabs, onInteraction }: { tabs: any[]; onInteraction?: () => void }) {
     const [activeTab, setActiveTab] = useState(0);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [showLeftArrow, setShowLeftArrow] = useState(false);
@@ -111,6 +111,7 @@ export default function TabPreview({ tabs }: { tabs: any[] }) {
                                                         key={tab.id || index}
                                                         onClick={() => {
                                                             setActiveTab(index);
+                                                            onInteraction?.();
                                                             // Optional: Scroll to active tab
                                                         }}
                                                         className={cn(

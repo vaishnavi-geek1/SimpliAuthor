@@ -9,16 +9,19 @@ import DOMPurify from "dompurify";
 
 interface AccordionPreviewProps {
     items: any[]
+    onInteraction?: () => void
 }
 
 export default function AccordionPreview({
     items,
+    onInteraction,
 }: AccordionPreviewProps) {
     const itemsData = (items as any).items || items;
     const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
     const toggleItem = (index: number) => {
         setExpandedIndex((prev) => (prev === index ? null : index));
+        onInteraction?.();
     };
 
     const getIcon = (isExpanded: boolean) => {

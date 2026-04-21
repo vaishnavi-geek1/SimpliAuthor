@@ -34,6 +34,10 @@ import {
   Megaphone,
   Info,
   Folder,
+  SeparatorHorizontal,
+  Milestone,
+  MoveVertical,
+  Flag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -101,6 +105,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "number-list": List,
   announcement: Megaphone,
   "callout-note": Info,
+  "section-break": SeparatorHorizontal,
+  "step-marker": Milestone,
+  "spacing": MoveVertical,
+  "checkpoint": Flag,
 };
 
 export default function SortableBlockItem({
@@ -111,6 +119,7 @@ export default function SortableBlockItem({
   onBlockUpdate,
   selectedBlockId,
   index,
+  stepNumber,
   loadingBlocks,
   totalBlocks,
 }: {
@@ -121,6 +130,7 @@ export default function SortableBlockItem({
   onBlockUpdate: (updatedBlock: Block) => void;
   selectedBlockId: string | null;
   index: number;
+  stepNumber?: number;
   loadingBlocks?: Set<string>;
   totalBlocks?: number;
 }) {
@@ -228,7 +238,7 @@ export default function SortableBlockItem({
               </div>
               // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
             ) : (
-              RenderBlockPreview(block, loadingBlocks)
+              RenderBlockPreview(block, loadingBlocks, stepNumber)
             )}
           </div>
         </div>

@@ -17,7 +17,7 @@ import {
     type CarouselApi,
 } from "@/components/ui/carousel";
 
-export default function FlashCardsStackPreview({ cards }: { cards: any[] }) {
+export default function FlashCardsStackPreview({ cards, onInteraction }: { cards: any[]; onInteraction?: () => void }) {
     const [api, setApi] = React.useState<CarouselApi>();
     const [current, setCurrent] = React.useState(0);
     const [flippedCards, setFlippedCards] = useState<Set<number>>(new Set());
@@ -37,6 +37,7 @@ export default function FlashCardsStackPreview({ cards }: { cards: any[] }) {
     }, [api]);
 
     const toggleCard = (index: number) => {
+        onInteraction?.();
         setFlippedCards((prev) => {
             const newSet = new Set(prev);
             if (newSet.has(index)) {
