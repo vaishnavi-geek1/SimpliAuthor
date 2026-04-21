@@ -99,6 +99,10 @@ export default function CoursePreviewPage() {
                                 return { id: b.id, type: 'three-column-text', content: { column1: parsed?.column1 || '', column2: parsed?.column2 || '', column3: parsed?.column3 || '' } } as Block;
                             case 'SUMMARY':
                                 return { id: b.id, type: 'summary', content: { summary: parsed?.text || '' } } as Block;
+                            case 'BANNER_IMAGE': {
+                                const img = parsed?.image || {};
+                                return { id: b.id, type: 'BANNER_IMAGE', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', altText: img.altText || '', fileId: img.fileId }, caption: parsed?.caption || '' } } as unknown as Block;
+                            }
                             case 'IMAGE':
                                 return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
                             case 'TWO_COLUMN_IMAGE': {
@@ -570,21 +574,22 @@ export default function CoursePreviewPage() {
                                                     : completionType === "complete-previous"
                                                         ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
                                                         : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
-                                        block.type !== 'title' && (
-                                            <BlockRenderer
-                                                key={block.id}
-                                                block={block}
-                                                loadingIds={loadingIds}
-                                                stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                                                onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                                                checkpointEnabled={checkpointEnabled}
-                                                onCheckpointContinue={(id) => {
-                                                    if (!checkpointEnabled) return;
-                                                    setPassedCheckpoints((prev) => new Set(prev).add(id));
-                                                }}
-                                            />
-                                        )
-                                    )})}
+                                            if (block.type === 'title') return null;
+                                            return (
+                                                <BlockRenderer
+                                                    key={block.id}
+                                                    block={block}
+                                                    loadingIds={loadingIds}
+                                                    stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                                    checkpointEnabled={checkpointEnabled}
+                                                    onCheckpointContinue={(id) => {
+                                                        if (!checkpointEnabled) return;
+                                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                                    }}
+                                                />
+                                            );
+                                        })}
                                 </article>
                             ))}
                         </section>

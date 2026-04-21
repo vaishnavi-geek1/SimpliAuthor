@@ -109,6 +109,7 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "step-marker": Milestone,
   "spacing": MoveVertical,
   "checkpoint": Flag,
+  BANNER_IMAGE: ImageIcon,
 };
 
 export default function SortableBlockItem({

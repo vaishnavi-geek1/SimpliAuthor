@@ -60,7 +60,8 @@ export type BlockType =
   | 'section-break'
   | 'step-marker'
   | 'spacing'
-  | 'checkpoint';
+  | 'checkpoint'
+  | 'BANNER_IMAGE';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

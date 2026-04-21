@@ -987,6 +987,31 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <span className="text-[10px] px-2 py-1 rounded bg-orange-500 text-white">Continue</span>
         </div>
       );
+    case "BANNER_IMAGE": {
+      const img = block.content?.image || {};
+      const isLoading = loadingBlocks?.has(block.id);
+      return (
+        <div className="space-y-2">
+          <p className="font-semibold text-primary/70 uppercase text-[10px]">Banner Image</p>
+          <div className="relative aspect-[21/9] rounded-md overflow-hidden bg-muted/30">
+            {isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
+                Loading ...
+              </div>
+            ) : img.url ? (
+              <Image src={img.url} alt={img.altText || "Banner"} fill className="object-cover" />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">
+                No image selected
+              </div>
+            )}
+          </div>
+          {block.content?.caption && (
+            <p className="text-[10px] text-muted-foreground italic truncate">{block.content.caption}</p>
+          )}
+        </div>
+      );
+    }
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }

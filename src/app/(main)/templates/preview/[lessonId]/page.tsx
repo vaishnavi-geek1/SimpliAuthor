@@ -105,6 +105,10 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'quote-carousel', content: { quotes } } as Block;
                         }
+                        case 'BANNER_IMAGE': {
+                            const img = parsed?.image || {};
+                            return { id: b.id, type: 'BANNER_IMAGE', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', altText: img.altText || '', fileId: img.fileId }, caption: parsed?.caption || '' } } as unknown as Block;
+                        }
                         case 'IMAGE':
                             return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
                         case 'TWO_COLUMN_IMAGE': {

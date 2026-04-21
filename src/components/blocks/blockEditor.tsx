@@ -58,6 +58,7 @@ import { AiTextTools } from "./editor/common/AiTextTools";
 import { getLowCreditStatus } from '@/store/feature/api/usage';
 import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
+import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
 
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -3039,6 +3040,19 @@ export default function BlockEditor({
           </div>
         );
       }
+      case "BANNER_IMAGE":
+        return (
+          <BannerImageEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            onOpenImageLibrary={(target) => {
+              setImageLibraryTarget(target || { type: "nestedImage" });
+              setOpenImageLibrayModal(true);
+            }}
+            renderImageEditor={renderImageEditor}
+          // renderVideoEditor={renderVideoEditor}
+          />
+        );
       default:
         return (
           <p className="text-sm text-muted-foreground text-center py-8">
