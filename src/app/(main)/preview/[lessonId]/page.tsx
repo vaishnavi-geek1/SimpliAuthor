@@ -244,6 +244,27 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'image-carousel', content: { items } } as Block;
                         }
+                        case 'LABELED_GRAPHICS': {
+                            const markers = (parsed?.markers || []).map((marker: any) => ({
+                                ...marker,
+                                media: marker.media ? {
+                                    ...marker.media,
+                                    url: marker.media.fileId ? `${baseUrl}/api/files/${marker.media.fileId}` : (marker.media.url || '')
+                                } : null
+                            }));
+                            return {
+                                id: b.id,
+                                type: 'labeled-graphics',
+                                content: {
+                                    image: { 
+                                        url: parsed?.image?.fileId ? `${baseUrl}/api/files/${parsed.image.fileId}` : (parsed?.image?.url || ''),
+                                        altText: parsed?.image?.altText || '',
+                                        fileId: parsed?.image?.fileId 
+                                    },
+                                    markers
+                                }
+                            } as Block;
+                        }
                         case 'TIMELINE': {
                             const items = (parsed?.items || (Array.isArray(parsed) ? parsed : [])).map((it: any) => ({
                                 ...it,

@@ -59,6 +59,7 @@ import { getLowCreditStatus } from '@/store/feature/api/usage';
 import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
+import LabeledGraphicEditor from "./editor/labeled-graphics/LabeledGraphicEditor";
 
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -217,7 +218,8 @@ export default function BlockEditor({
   };
 
   // Keep a ref to the latest block to avoid async state clobbering (e.g. during uploads)
-  const latestBlockRef = useRef<Block>(block);
+  const latestBlockRef = useRef(block);
+  const currentMarkerIdRef = useRef<string | null>(null);
   const aiPreviewRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -317,6 +319,26 @@ export default function BlockEditor({
         applyUrlAndId(steps[sub]);
         contentClone.steps = steps;
       }
+    } else if (imageLibraryTarget.type === "nestedImage" && latest.type === "labeled-graphics") {
+      // Check if it's a marker image or the base image
+      const markerId = currentMarkerIdRef.current;
+      if (markerId && markerId !== "image") {
+         const markers = Array.isArray(contentClone.markers) ? [...contentClone.markers] : [];
+         const idx = markers.findIndex((m: any) => m.id === markerId);
+         if (idx !== -1) {
+            markers[idx] = { 
+              ...markers[idx], 
+              media: { ...(markers[idx].media || { type: "image" }) } 
+            };
+            applyUrlAndId(markers[idx].media);
+            contentClone.markers = markers;
+         }
+      } else {
+         // Base image
+         contentClone.image = { ...(contentClone.image || {}) };
+         applyUrlAndId(contentClone.image);
+      }
+      currentMarkerIdRef.current = null;
     } else if (imageLibraryTarget.type === "nestedImage") {
       contentClone.image = { ...(contentClone.image || {}) };
       applyUrlAndId(contentClone.image);
@@ -1240,6 +1262,10 @@ export default function BlockEditor({
     } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
       const idx = parseInt(opts.field.split("-")[1]);
       currentImageUrl = block.content.quotes?.[idx]?.image?.url || "";
+    } else if (typeof opts.field === "string" && opts.field.startsWith("marker-")) {
+      const markerId = opts.field.replace("marker-", "");
+      currentMarkerIdRef.current = markerId; // We need to store this for the library callback
+      currentImageUrl = block.content.markers?.find((m: any) => m.id === markerId)?.media?.url || "";
     } else {
       currentImageUrl = block.content?.url || "";
     }
@@ -1287,6 +1313,8 @@ export default function BlockEditor({
                 } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
                   const idx = parseInt(opts.field.split("-")[1]);
                   setImageLibraryTarget({ type: "carousel", index: idx });
+                } else if (typeof opts.field === "string" && opts.field.startsWith("marker-")) {
+                  setImageLibraryTarget({ type: "nestedImage" });
                 } else {
                   setImageLibraryTarget({ type: "root" });
                 }
@@ -3050,6 +3078,19 @@ export default function BlockEditor({
       case "BANNER_IMAGE":
         return (
           <BannerImageEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            onOpenImageLibrary={(target) => {
+              setImageLibraryTarget(target || { type: "nestedImage" });
+              setOpenImageLibrayModal(true);
+            }}
+            renderImageEditor={renderImageEditor}
+            showErrors={showErrors}
+          />
+        );
+      case "labeled-graphics":
+        return (
+          <LabeledGraphicEditor 
             block={block}
             onBlockUpdate={onBlockUpdate}
             onOpenImageLibrary={(target) => {

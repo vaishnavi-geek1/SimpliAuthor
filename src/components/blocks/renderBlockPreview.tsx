@@ -19,6 +19,7 @@ import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, Che
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
+import LabeledGraphicPreview from "./preview/labeled-graphics/LabeledGraphicPreview";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -1015,6 +1016,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "labeled-graphics":
+      return <LabeledGraphicPreview block={block} />;
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }
