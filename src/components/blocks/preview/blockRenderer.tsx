@@ -775,6 +775,11 @@ export default function BlockRenderer({
                 </div>
             );
         case 'quiz':
+        case 'quiz-single-choice':
+        case 'quiz-multiple-choice':
+        case 'quiz-true-false':
+        case 'quiz-fill-in-the-blanks':
+        case 'quiz-drag-and-drop':
             return <QuizRenderer questions={block.content} onComplete={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_grid':
             return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;

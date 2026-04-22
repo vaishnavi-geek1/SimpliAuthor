@@ -26,6 +26,7 @@ export default function BlockSettings({
   onLessonUpdate,
   onUploadingChange,
   isPending = false,
+  pendingInsertIndex = null,
 }: {
   lesson: Lesson | null;
   block: Block | null;
@@ -35,6 +36,7 @@ export default function BlockSettings({
   onLessonUpdate: (updatedLesson: Lesson) => void;
   onUploadingChange?: (isUploading: boolean) => void;
   isPending?: boolean;
+  pendingInsertIndex?: number | null;
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -348,7 +350,13 @@ export default function BlockSettings({
               return false;
             }
             const completionType = String(content?.completionType || "none");
-            const currentIndex = lesson?.blocks.findIndex((b) => b.id === localBlock.id) ?? -1;
+            const resolvedIndex = lesson?.blocks.findIndex((b) => b.id === localBlock.id) ?? -1;
+            const currentIndex =
+              resolvedIndex >= 0
+                ? resolvedIndex
+                : typeof pendingInsertIndex === "number"
+                  ? pendingInsertIndex
+                  : -1;
             const blocksAbove = currentIndex > 0 ? lesson?.blocks.slice(0, currentIndex) : [];
             const previous = currentIndex > 0 ? lesson?.blocks[currentIndex - 1] : null;
             if (completionType === "complete-previous" && !(previous && isTrackableBlockType(previous.type))) {
@@ -552,6 +560,7 @@ export default function BlockSettings({
               onLessonUpdate={onLessonUpdate}
               onUploadingChange={onUploadingChange}
               showErrors={showErrors}
+              pendingInsertIndex={pendingInsertIndex}
             />
           ) : (
             <div className="flex h-full items-center justify-center rounded-md border border-dashed p-8 text-center text-muted-foreground">

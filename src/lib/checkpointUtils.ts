@@ -2,6 +2,7 @@ import type { Block } from "@/types/course";
 
 /** Block types that can fulfill checkpoint completion requirements */
 export const TRACKABLE_BLOCK_TYPES = new Set<string>([
+  "carousel",
   "image-carousel",
   "checkbox-list",
   "audio",
@@ -11,11 +12,17 @@ export const TRACKABLE_BLOCK_TYPES = new Set<string>([
   "labeled-graphics",
   "process",
   "sorting-activities",
-  "flash_cards_grid",
-  "flash_cards_stack",
+  "flash-cards-grid",
+  "flash-cards-stack",
+  "flashcards",
   "knowledge-check",
   "scenario",
   "quiz",
+  "quiz-single-choice",
+  "quiz-multiple-choice",
+  "quiz-true-false",
+  "quiz-fill-in-the-blanks",
+  "quiz-drag-and-drop",
 ]);
 
 export const DEFAULT_CHECKPOINT_BUTTON_LABEL = "Continue";
@@ -104,7 +111,11 @@ export function writeCheckpointPersisted(
 }
 
 export function isTrackableBlockType(type: string): boolean {
-  return TRACKABLE_BLOCK_TYPES.has(type);
+  const normalized = String(type || "")
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, "-");
+  return TRACKABLE_BLOCK_TYPES.has(normalized);
 }
 
 export function isCheckpointButtonEnabled(
@@ -119,12 +130,12 @@ export function isCheckpointButtonEnabled(
   const previous = globalIndex > 0 ? lessonBlocks[globalIndex - 1] : null;
   const trackableAbove = lessonBlocks
     .slice(0, Math.max(globalIndex, 0))
-    .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
+    .filter((b) => isTrackableBlockType(b.type));
 
   if (c.completionType === "none") return true;
   if (c.completionType === "complete-previous") {
     return Boolean(
-      previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id)
+      previous && isTrackableBlockType(previous.type) && completedBlocks.has(previous.id)
     );
   }
   if (c.completionType === "complete-all-above") {

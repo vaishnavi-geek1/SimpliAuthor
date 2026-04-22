@@ -70,6 +70,7 @@ export default function BlockEditor({
   onLessonUpdate,
   onUploadingChange,
   showErrors = false,
+  pendingInsertIndex,
 }: {
   lesson: Lesson;
   block: Block;
@@ -77,6 +78,7 @@ export default function BlockEditor({
   onLessonUpdate: (updatedLesson: Lesson) => void;
   onUploadingChange?: (isUploading: boolean) => void;
   showErrors?: boolean;
+  pendingInsertIndex?: number | null;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -2995,7 +2997,13 @@ export default function BlockEditor({
       case "spacing":
         return <p className="text-sm text-muted-foreground">Spacing inserts vertical whitespace between blocks.</p>;
       case "checkpoint": {
-        const currentIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+        const resolvedIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+        const currentIndex =
+          resolvedIndex >= 0
+            ? resolvedIndex
+            : typeof pendingInsertIndex === "number"
+              ? pendingInsertIndex
+              : -1;
         const blocksAbove = lesson.blocks.slice(0, Math.max(currentIndex, 0));
         const previous = currentIndex > 0 ? lesson.blocks[currentIndex - 1] : null;
         const previousValid = Boolean(previous && isTrackableBlockType(previous.type));

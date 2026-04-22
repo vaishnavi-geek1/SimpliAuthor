@@ -2329,6 +2329,7 @@ export default function LessonEditor({
                     onLessonUpdate={handleLessonUpdate}
                     onUploadingChange={setIsUploading}
                     isPending={!!pendingBlock}
+                    pendingInsertIndex={pendingBlockIndex}
                 />
                 <AlertDialog
                     open={!!blockToDelete}
