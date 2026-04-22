@@ -60,6 +60,7 @@ import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
 import LabeledGraphicEditor from "./editor/labeled-graphics/LabeledGraphicEditor";
+import { isTrackableBlockType } from "@/lib/checkpointUtils";
 
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -70,6 +71,7 @@ export default function BlockEditor({
   onLessonUpdate,
   onUploadingChange,
   showErrors = false,
+  pendingInsertIndex,
 }: {
   lesson: Lesson;
   block: Block;
@@ -77,6 +79,7 @@ export default function BlockEditor({
   onLessonUpdate: (updatedLesson: Lesson) => void;
   onUploadingChange?: (isUploading: boolean) => void;
   showErrors?: boolean;
+  pendingInsertIndex?: number | null;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -3022,34 +3025,77 @@ export default function BlockEditor({
       case "spacing":
         return <p className="text-sm text-muted-foreground">Spacing inserts vertical whitespace between blocks.</p>;
       case "checkpoint": {
-        const currentIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+        const resolvedIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+        const currentIndex =
+          resolvedIndex >= 0
+            ? resolvedIndex
+            : typeof pendingInsertIndex === "number"
+              ? pendingInsertIndex
+              : -1;
         const blocksAbove = lesson.blocks.slice(0, Math.max(currentIndex, 0));
-        const supportedTypes = new Set([
-          "image-carousel",
-          "checkbox-list",
-          "CHECKBOX_LIST",
-          "audio",
-          "video",
-          "accordion",
-          "tabs",
-          "labeled-graphics",
-          "process",
-          "sorting-activities",
-          "flash_cards_grid",
-          "flash_cards_stack",
-          "knowledge-check",
-          "scenario",
-          "quiz",
-        ]);
         const previous = currentIndex > 0 ? lesson.blocks[currentIndex - 1] : null;
-        const previousValid = Boolean(previous && supportedTypes.has(previous.type));
-        const anyAboveValid = blocksAbove.some((b) => supportedTypes.has(b.type));
+        const previousValid = Boolean(previous && isTrackableBlockType(previous.type));
+        const anyAboveValid = blocksAbove.some((b) => isTrackableBlockType(b.type));
         const completionType = String(block.content?.completionType || "none");
+        const labelText = String(block.content?.labelText ?? block.content?.buttonLabel ?? "");
+        const hintText = String(block.content?.hintText ?? "");
+        const trackProgress = Boolean(block.content?.trackProgress);
         return (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">Control progression with completion prerequisites.</p>
             <div className="space-y-2">
-              <Label>Completion Type</Label>
+              <Label htmlFor="checkpoint-label">Label text</Label>
+              <Input
+                id="checkpoint-label"
+                value={labelText}
+                placeholder="Continue"
+                onChange={(e) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...(block.content || {}), labelText: e.target.value },
+                  })
+                }
+              />
+              <p className="text-xs text-muted-foreground">Shown on the Continue button in preview.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="checkpoint-hint">Hint text</Label>
+              <Textarea
+                id="checkpoint-hint"
+                value={hintText}
+                rows={3}
+                placeholder="Optional instructions for the learner"
+                onChange={(e) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...(block.content || {}), hintText: e.target.value },
+                  })
+                }
+              />
+            </div>
+            <div className="flex items-start gap-2 rounded-md border border-muted p-3">
+              <Checkbox
+                id="checkpoint-persist"
+                checked={trackProgress}
+                onCheckedChange={(v) =>
+                  onBlockUpdate({
+                    ...block,
+                    content: { ...(block.content || {}), trackProgress: v === true },
+                  })
+                }
+              />
+              <div className="space-y-0.5">
+                <Label htmlFor="checkpoint-persist" className="text-sm font-medium cursor-pointer">
+                  Remember progress (this device)
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  When enabled, completed blocks and passed checkpoints for this lesson are stored locally so
+                  a refresh can restore them.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Completion type</Label>
               <Select
                 value={completionType}
                 onValueChange={(value) =>
@@ -3061,11 +3107,21 @@ export default function BlockEditor({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">None</SelectItem>
-                  <SelectItem value="complete-previous" disabled={!previousValid}>Complete Block Directly Above</SelectItem>
-                  <SelectItem value="complete-all-above" disabled={!anyAboveValid}>Complete All Blocks Above</SelectItem>
+                  <SelectItem value="complete-previous" disabled={!previousValid}>
+                    Complete block directly above
+                  </SelectItem>
+                  <SelectItem value="complete-all-above" disabled={!anyAboveValid}>
+                    Complete all blocks above
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
+            {previous && !previousValid && (
+              <p className="text-xs text-amber-700">
+                The block above ({String(previous.type).replace(/-/g, " ")}) is not a supported interactive type for
+                checkpoint completion.
+              </p>
+            )}
             {completionType === "complete-previous" && !previousValid && (
               <p className="text-xs text-red-600">No valid trackable block directly above this checkpoint.</p>
             )}

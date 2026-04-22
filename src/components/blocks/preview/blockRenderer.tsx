@@ -33,6 +33,11 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import {
+  getCheckpointButtonText,
+  normalizeCheckpointContent,
+} from "@/lib/checkpointUtils";
+import { Badge } from "@/components/ui/badge";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -46,7 +51,7 @@ export default function BlockRenderer({
     loadingIds,
     stepNumber,
     onMarkComplete,
-    checkpointEnabled = true,
+    checkpointEnabled,
     onCheckpointContinue,
 }: {
     block: Block,
@@ -80,22 +85,63 @@ export default function BlockRenderer({
             return <div className="my-8 h-px w-full bg-border" />;
         case "step-marker":
             return (
-                <div className="my-6 inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
-                    Step {stepNumber || 1}
+                <div className="my-8 flex w-full items-center gap-3 text-emerald-900">
+                    <div className="h-px flex-1 bg-emerald-200/90" />
+                    <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 shadow-sm">
+                        <Badge
+                            variant="outline"
+                            className="h-7 min-w-7 rounded-full border-emerald-300 bg-white px-2 py-0 text-xs font-bold text-emerald-700"
+                        >
+                            {stepNumber || 1}
+                        </Badge>
+                        <span className="text-sm font-semibold tracking-wide">Step</span>
+                    </div>
+                    <div className="h-px flex-1 bg-emerald-200/90" />
                 </div>
             );
         case "spacing":
             return <div className="h-10 md:h-12" />;
         case "checkpoint": {
-            const completionType = String(block.content?.completionType || "none");
+            const c = normalizeCheckpointContent(block.content);
+            const canContinue = checkpointEnabled === true;
+            const buttonText = getCheckpointButtonText(c);
+            const safeHint = c.hintText
+                ? DOMPurify.sanitize(c.hintText)
+                : "";
             return (
-                <div className="my-8 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                    <p className="text-sm font-medium text-amber-900 mb-3">
-                        Checkpoint ({completionType.replace(/-/g, " ")})
-                    </p>
-                    <Button disabled={!checkpointEnabled} onClick={() => onCheckpointContinue?.(block.id)}>
-                        Continue
-                    </Button>
+                <div className="my-6 sm:my-8 w-full min-w-0 max-w-3xl mx-auto">
+                    <div
+                        className="rounded-xl border border-amber-200/80 bg-amber-50/90 shadow-sm 
+                        flex flex-col overflow-hidden
+                        sm:static sticky bottom-3 z-20
+                    "
+                    >
+                        {safeHint ? (
+                            <div className="p-3 sm:p-4 pb-0 sm:pb-2 min-w-0 max-sm:max-h-[min(50vh,14rem)] max-sm:overflow-y-auto">
+                                <div
+                                    className="prose prose-sm max-w-none text-amber-900/90 break-words [&_p]:my-1"
+                                    dangerouslySetInnerHTML={{ __html: safeHint }}
+                                />
+                            </div>
+                        ) : null}
+                        <div
+                            className="p-3 sm:p-4 border-t border-amber-200/60 bg-amber-50/95
+                            flex flex-col sm:flex-row sm:justify-end sm:items-center gap-2"
+                        >
+                            <Button
+                                type="button"
+                                className="w-full min-h-11 sm:min-h-9 sm:min-w-[min(100%,10rem)] shrink-0"
+                                disabled={!canContinue}
+                                aria-disabled={!canContinue}
+                                onClick={() => {
+                                    if (!canContinue) return;
+                                    onCheckpointContinue?.(block.id);
+                                }}
+                            >
+                                {buttonText}
+                            </Button>
+                        </div>
+                    </div>
                 </div>
             );
         }
@@ -729,6 +775,11 @@ export default function BlockRenderer({
                 </div>
             );
         case 'quiz':
+        case 'quiz-single-choice':
+        case 'quiz-multiple-choice':
+        case 'quiz-true-false':
+        case 'quiz-fill-in-the-blanks':
+        case 'quiz-drag-and-drop':
             return <QuizRenderer questions={block.content} onComplete={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_grid':
             return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
