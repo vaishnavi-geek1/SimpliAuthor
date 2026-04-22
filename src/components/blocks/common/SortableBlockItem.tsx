@@ -142,6 +142,7 @@ export default function SortableBlockItem({
   loadingBlocks?: Set<string>;
   totalBlocks?: number;
 }) {
+  const HIDE_EDIT_ICON_TYPES = new Set<BlockType>(["section-break", "step-marker", "spacing"]);
   const {
     attributes,
     listeners,
@@ -158,6 +159,7 @@ export default function SortableBlockItem({
   };
 
   const Icon = blockIcons[block.type] || Type;
+  const shouldShowEditIcon = !HIDE_EDIT_ICON_TYPES.has(block.type);
 
   // Determine if the "Insert block here" button should be visible by default
   // This applies only when there are exactly 2 blocks (Title + Text) and we are at the second block (index 1)
@@ -252,19 +254,21 @@ export default function SortableBlockItem({
         </div>
 
         <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover/block:opacity-100 group-focus-within/block:opacity-100 transition-opacity">
-          <Button
-            aria-label="Edit block"
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLastTrigger(e.currentTarget as HTMLElement);
-              onSelectBlock(block.id);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
+          {shouldShowEditIcon && (
+            <Button
+              aria-label="Edit block"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
+                onSelectBlock(block.id);
+              }}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          )}
           {block.type !== "title" && (
             <Button
               aria-label="Delete block"
