@@ -49,10 +49,10 @@ export default function ChartPreview({
             ) : (
               <LineChart data={data}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} padding={{ left: 30, right: 30 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Line type="linear" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={2} dot />
+                <Line type="linear" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} />
               </LineChart>
             )}
           </ResponsiveContainer>
