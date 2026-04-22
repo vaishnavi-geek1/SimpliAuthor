@@ -19,6 +19,7 @@ import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, Che
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
+import { Badge } from "@/components/ui/badge";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -977,19 +978,44 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return <div className="my-2 h-px w-full bg-gray-300" />;
     case "step-marker":
       return (
-        <div className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
-          Step {stepNumber || 1}
+        <div className="my-1 flex w-full items-center gap-2 text-emerald-800">
+          <div className="h-px flex-1 bg-emerald-200/80" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 shadow-sm">
+            <Badge
+              variant="outline"
+              className="h-5 min-w-5 rounded-full border-emerald-300 bg-white px-1 py-0 text-[10px] font-bold text-emerald-700"
+            >
+              {stepNumber || 1}
+            </Badge>
+            <span className="text-xs font-semibold tracking-wide">Step</span>
+          </div>
+          <div className="h-px flex-1 bg-emerald-200/80" />
         </div>
       );
     case "spacing":
       return <div className="h-8" />;
-    case "checkpoint":
+    case "checkpoint": {
+      const raw = block.content;
+      const labelFrom =
+        typeof raw?.labelText === "string" && raw.labelText.trim()
+          ? raw.labelText.trim()
+          : typeof raw?.buttonLabel === "string" && String(raw.buttonLabel).trim()
+            ? String(raw.buttonLabel).trim()
+            : "Continue";
       return (
-        <div className="flex items-center justify-between rounded border border-amber-200 bg-amber-50 p-2">
-          <span className="text-xs text-amber-700">Checkpoint</span>
-          <span className="text-[10px] px-2 py-1 rounded bg-orange-500 text-white">Continue</span>
+        <div className="min-w-0 max-w-md rounded border border-amber-200 bg-amber-50 p-2 space-y-1">
+          {typeof raw?.hintText === "string" && raw.hintText.trim() ? (
+            <p className="text-[10px] text-amber-800/90 line-clamp-2 break-words">{raw.hintText}</p>
+          ) : null}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] text-amber-700 font-medium">Checkpoint</span>
+            <span className="text-[10px] px-2 py-1 rounded bg-orange-500 text-white shrink-0">
+              {labelFrom}
+            </span>
+          </div>
         </div>
       );
+    }
     case "BANNER_IMAGE": {
       const img = block.content?.image || {};
       const isLoading = loadingBlocks?.has(block.id);

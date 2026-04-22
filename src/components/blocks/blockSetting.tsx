@@ -15,6 +15,7 @@ import {
   MAX_CHART_ITEMS,
   MAX_CHART_ITEM_TITLE_LENGTH,
 } from "./chart/chartUtils";
+import { isTrackableBlockType } from "@/lib/checkpointUtils";
 
 export default function BlockSettings({
   lesson,
@@ -336,33 +337,26 @@ export default function BlockSettings({
             break;
           }
           case "checkpoint": {
-            const supportedTypes = new Set([
-              "image-carousel",
-              "checkbox-list",
-              "CHECKBOX_LIST",
-              "audio",
-              "video",
-              "accordion",
-              "tabs",
-              "labeled-graphics",
-              "process",
-              "sorting-activities",
-              "flash_cards_grid",
-              "flash_cards_stack",
-              "knowledge-check",
-              "scenario",
-              "quiz",
-            ]);
+            const labelText = String(content?.labelText ?? content?.buttonLabel ?? "");
+            const hintText = String(content?.hintText ?? "");
+            if (labelText.length > 200) {
+              setValidationError("Label text must be 200 characters or fewer.");
+              return false;
+            }
+            if (hintText.length > 2000) {
+              setValidationError("Hint text must be 2000 characters or fewer.");
+              return false;
+            }
             const completionType = String(content?.completionType || "none");
             const currentIndex = lesson?.blocks.findIndex((b) => b.id === localBlock.id) ?? -1;
             const blocksAbove = currentIndex > 0 ? lesson?.blocks.slice(0, currentIndex) : [];
             const previous = currentIndex > 0 ? lesson?.blocks[currentIndex - 1] : null;
-            if (completionType === "complete-previous" && !(previous && supportedTypes.has(previous.type))) {
-              setValidationError("Complete Block Directly Above requires a valid trackable block immediately above.");
+            if (completionType === "complete-previous" && !(previous && isTrackableBlockType(previous.type))) {
+              setValidationError("Complete block directly above requires a supported interactive block immediately above.");
               return false;
             }
-            if (completionType === "complete-all-above" && !blocksAbove?.some((b) => supportedTypes.has(b.type))) {
-              setValidationError("Complete All Blocks Above requires at least one valid trackable block above.");
+            if (completionType === "complete-all-above" && !blocksAbove?.some((b) => isTrackableBlockType(b.type))) {
+              setValidationError("Complete all blocks above requires at least one supported interactive block above.");
               return false;
             }
             break;
