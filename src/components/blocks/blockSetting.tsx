@@ -15,6 +15,7 @@ import {
   MAX_CHART_ITEMS,
   MAX_CHART_ITEM_TITLE_LENGTH,
 } from "./chart/chartUtils";
+import { cn } from "@/lib/utils";
 import { isTrackableBlockType } from "@/lib/checkpointUtils";
 
 export default function BlockSettings({
@@ -161,7 +162,7 @@ export default function BlockSettings({
 
           case "two-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
-                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {
               setValidationError("Two images are required for this block.");
               return false;
             }
@@ -169,8 +170,8 @@ export default function BlockSettings({
 
           case "three-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
-                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
-                !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder") {
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+              !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder") {
               setValidationError("Three images are required for this block.");
               return false;
             }
@@ -178,9 +179,9 @@ export default function BlockSettings({
 
           case "four-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
-                !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
-                !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder" ||
-                !content?.images?.[3]?.fileId || content.images[3].fileId === "placeholder") {
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+              !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder" ||
+              !content?.images?.[3]?.fileId || content.images[3].fileId === "placeholder") {
               setValidationError("Four images are required for this block.");
               return false;
             }
@@ -222,7 +223,7 @@ export default function BlockSettings({
 
           case "two-column-video":
             if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
-                !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder") {
+              !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder") {
               setValidationError("Two videos are required for this block.");
               return false;
             }
@@ -230,8 +231,8 @@ export default function BlockSettings({
 
           case "three-column-video":
             if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
-                !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder" ||
-                !content?.videos?.[2]?.fileId || content.videos[2].fileId === "placeholder") {
+              !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder" ||
+              !content?.videos?.[2]?.fileId || content.videos[2].fileId === "placeholder") {
               setValidationError("Three videos are required for this block.");
               return false;
             }
@@ -531,7 +532,10 @@ export default function BlockSettings({
       }}
     >
       <SheetContent
-        className="w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col"
+        className={cn(
+          "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
+          block?.type === "labeled-graphics" && "sm:max-w-2xl lg:max-w-5xl"
+        )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
           const isTinyMce = target.closest('.tox-tinymce-aux') || target.closest('.tox');

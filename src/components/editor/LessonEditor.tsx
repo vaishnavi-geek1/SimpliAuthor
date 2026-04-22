@@ -763,6 +763,30 @@ export default function LessonEditor({
                                     content: { ...parsed, ...normalizeCheckpointContent(parsed) },
                                     serverId: b.id,
                                 } as any;
+                             case "LABELED_GRAPHICS": {
+                                const markers = Array.isArray(parsed?.markers) ? parsed.markers : [];
+                                const normalizedMarkers = markers.map((m: any) => ({
+                                    ...m,
+                                    id: m.id || `marker-${crypto.randomUUID()}`,
+                                    media: m.media?.fileId ? {
+                                        ...m.media,
+                                        url: `${baseUrl}/api/files/${m.media.fileId}`
+                                    } : m.media
+                                }));
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "labeled-graphics",
+                                    content: {
+                                        image: parsed?.image?.fileId ? {
+                                            url: `${baseUrl}/api/files/${parsed.image.fileId}`,
+                                            fileId: parsed.image.fileId,
+                                            altText: parsed.image.altText || ""
+                                        } : parsed?.image || {},
+                                        markers: normalizedMarkers
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
                             case "BANNER_IMAGE": {
                                 const img = parsed?.image || {};
                                 return {
@@ -1501,6 +1525,27 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "labeled-graphics": {
+                        const markers = Array.isArray(b.content?.markers) ? b.content.markers : [];
+                        return {
+                            ...basePayload,
+                            type: "LABELED_GRAPHICS",
+                            content: {
+                                image: {
+                                    altText: b.content?.image?.altText || "",
+                                    ...(b.content?.image?.fileId && b.content?.image?.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {})
+                                },
+                                markers: markers.map((m: any) => ({
+                                    ...m,
+                                    media: m.media?.fileId ? {
+                                        fileId: m.media.fileId,
+                                        altText: m.media.altText || "",
+                                        type: m.media.type || "image"
+                                    } : null
+                                }))
+                            },
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -2087,6 +2132,16 @@ export default function LessonEditor({
                         labelText: "",
                         hintText: "",
                         trackProgress: false,
+                    },
+                };
+                break;
+            case "labeled-graphics":
+                newBlock = {
+                    id: newId,
+                    type: "labeled-graphics",
+                    content: {
+                        image: { url: "/polar-lights-5858656_1280.jpg", altText: "", fileId: null },
+                        markers: []
                     },
                 };
                 break;
