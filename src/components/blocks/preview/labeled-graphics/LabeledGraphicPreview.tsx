@@ -41,24 +41,30 @@ const MARKER_STYLES: Record<string, any> = {
   down: { icon: ChevronDown },
 };
 
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+
 const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) => {
   const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null);
-  const content = block.content || { image: {}, markers: [] };
-  const image = content.image || {};
+  const content = block.content || { backgroundImage: {}, markers: [] };
+  const backgroundImage = content.backgroundImage || content.image || {};
   const markers = content.markers || [];
 
   const getMarkerIcon = (marker: any) => {
-    const style = MARKER_STYLES[marker.style];
+    const iconId = marker.icon || marker.style || "plus";
+    const style = MARKER_STYLES[iconId];
     if (style && style.icon) {
       const Icon = style.icon;
       return <Icon className="h-4 w-4" />;
     }
-    // If it's a number style (0-9)
-    if (/^[0-9]$/.test(marker.style)) {
-      return <span className="text-xs font-bold">{marker.style}</span>;
+    // If it's a number style (01-09, 00)
+    if (/^[0-9]{2}$/.test(iconId)) {
+      const num = iconId === "00" ? "0" : iconId.startsWith("0") ? iconId.slice(1) : iconId;
+      return <span className="text-xs font-bold">{num}</span>;
     }
     return <Plus className="h-4 w-4" />;
   };
+
+  const bgUrl = backgroundImage.url || (backgroundImage.fileId ? `${baseUrl}/api/files/${backgroundImage.fileId}` : "");
 
   const handleNavigate = (direction: "prev" | "next") => {
     const currentIndex = markers.findIndex((m: any) => m.id === activeMarkerId);
@@ -76,10 +82,10 @@ const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) 
   return (
     <div className="w-full max-w-5xl mx-auto py-8 px-4">
       <div className="relative rounded-xl overflow-hidden border bg-muted shadow-lg">
-        {image.url ? (
+        {bgUrl ? (
           <img 
-            src={image.url} 
-            alt={image.altText || "Labeled Graphic"} 
+            src={bgUrl} 
+            alt={backgroundImage.altText || "Labeled Graphic"} 
             className="w-full h-auto block select-none"
           />
         ) : (
@@ -116,11 +122,11 @@ const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) 
             >
               <div className="flex flex-col">
                 {/* Marker Image */}
-                {marker.media?.url && (
+                {(marker.media?.image?.url || marker.media?.url || (marker.media?.image?.fileId || marker.media?.fileId)) && (
                   <div className="w-full aspect-video overflow-hidden">
                     <img 
-                      src={marker.media.url} 
-                      alt={marker.media.altText || marker.title} 
+                      src={marker.media.image?.url || marker.media.url || (marker.media.image?.fileId || marker.media.fileId ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` : "")} 
+                      alt={marker.media.image?.altText || marker.media.altText || marker.title} 
                       className="w-full h-full object-cover"
                     />
                   </div>

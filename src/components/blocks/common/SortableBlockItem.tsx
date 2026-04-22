@@ -114,6 +114,8 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "spacing": MoveVertical,
   "checkpoint": Flag,
   "labeled-graphics": Target,
+  LABELED_GRAPHIC: Target,
+  LABELED_GRAPHICS: Target,
   BANNER_IMAGE: ImageIcon,
 };
 
