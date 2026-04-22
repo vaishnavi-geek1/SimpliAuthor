@@ -21,7 +21,6 @@ import { generateAiText } from "@/store/feature/api/ai-text";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -3011,7 +3010,6 @@ export default function BlockEditor({
         const completionType = String(block.content?.completionType || "none");
         const labelText = String(block.content?.labelText ?? block.content?.buttonLabel ?? "");
         const hintText = String(block.content?.hintText ?? "");
-        const trackProgress = Boolean(block.content?.trackProgress);
         return (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">Control progression with completion prerequisites.</p>
@@ -3036,7 +3034,7 @@ export default function BlockEditor({
                 id="checkpoint-hint"
                 value={hintText}
                 rows={3}
-                placeholder="Optional instructions for the learner"
+                placeholder="Finish required activities above to continue."
                 onChange={(e) =>
                   onBlockUpdate({
                     ...block,
@@ -3044,27 +3042,6 @@ export default function BlockEditor({
                   })
                 }
               />
-            </div>
-            <div className="flex items-start gap-2 rounded-md border border-muted p-3">
-              <Checkbox
-                id="checkpoint-persist"
-                checked={trackProgress}
-                onCheckedChange={(v) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...(block.content || {}), trackProgress: v === true },
-                  })
-                }
-              />
-              <div className="space-y-0.5">
-                <Label htmlFor="checkpoint-persist" className="text-sm font-medium cursor-pointer">
-                  Remember progress (this device)
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  When enabled, completed blocks and passed checkpoints for this lesson are stored locally so
-                  a refresh can restore them.
-                </p>
-              </div>
             </div>
             <div className="space-y-2">
               <Label>Completion type</Label>
@@ -3079,27 +3056,15 @@ export default function BlockEditor({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">None</SelectItem>
-                  <SelectItem value="complete-previous" disabled={!previousValid}>
+                  <SelectItem value="complete-previous">
                     Complete block directly above
                   </SelectItem>
-                  <SelectItem value="complete-all-above" disabled={!anyAboveValid}>
+                  <SelectItem value="complete-all-above">
                     Complete all blocks above
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            {previous && !previousValid && (
-              <p className="text-xs text-amber-700">
-                The block above ({String(previous.type).replace(/-/g, " ")}) is not a supported interactive type for
-                checkpoint completion.
-              </p>
-            )}
-            {completionType === "complete-previous" && !previousValid && (
-              <p className="text-xs text-red-600">No valid trackable block directly above this checkpoint.</p>
-            )}
-            {completionType === "complete-all-above" && !anyAboveValid && (
-              <p className="text-xs text-red-600">No valid trackable blocks above this checkpoint.</p>
-            )}
           </div>
         );
       }

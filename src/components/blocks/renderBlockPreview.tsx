@@ -980,15 +980,12 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="my-1 flex w-full items-center gap-2 text-emerald-800">
           <div className="h-px flex-1 bg-emerald-200/80" />
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-1 shadow-sm">
-            <Badge
-              variant="outline"
-              className="h-5 min-w-5 rounded-full border-emerald-300 bg-white px-1 py-0 text-[10px] font-bold text-emerald-700"
-            >
-              {stepNumber || 1}
-            </Badge>
-            <span className="text-xs font-semibold tracking-wide">Step</span>
-          </div>
+          <Badge
+            variant="outline"
+            className="h-6 min-w-6 rounded-full border-emerald-300 bg-emerald-50 px-1 py-0 text-[10px] font-bold text-emerald-700 shadow-sm"
+          >
+            {stepNumber || 1}
+          </Badge>
           <div className="h-px flex-1 bg-emerald-200/80" />
         </div>
       );

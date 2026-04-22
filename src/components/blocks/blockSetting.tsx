@@ -523,6 +523,12 @@ export default function BlockSettings({
     saveBlock(false);
   };
 
+  useEffect(() => {
+    if (validationError) {
+      setValidationError(null);
+    }
+  }, [localBlock]);
+
   return (
     <Sheet
       open={isOpen}
@@ -572,7 +578,11 @@ export default function BlockSettings({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button variant={"secondary"} onClick={handleApply}>
+          <Button
+            variant={"secondary"}
+            onClick={handleApply}
+            disabled={isPending && Boolean(validationError)}
+          >
             {isPending ? "Add Block" : "Update"}
           </Button>
         </SheetFooter>

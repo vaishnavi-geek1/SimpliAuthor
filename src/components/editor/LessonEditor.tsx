@@ -2085,7 +2085,7 @@ export default function LessonEditor({
                     content: {
                         completionType: "none",
                         labelText: "",
-                        hintText: "",
+                        hintText: "Finish required activities above to continue.",
                         trackProgress: false,
                     },
                 };

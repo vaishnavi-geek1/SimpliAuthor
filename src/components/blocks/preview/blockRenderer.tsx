@@ -87,15 +87,12 @@ export default function BlockRenderer({
             return (
                 <div className="my-8 flex w-full items-center gap-3 text-emerald-900">
                     <div className="h-px flex-1 bg-emerald-200/90" />
-                    <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 shadow-sm">
-                        <Badge
-                            variant="outline"
-                            className="h-7 min-w-7 rounded-full border-emerald-300 bg-white px-2 py-0 text-xs font-bold text-emerald-700"
-                        >
-                            {stepNumber || 1}
-                        </Badge>
-                        <span className="text-sm font-semibold tracking-wide">Step</span>
-                    </div>
+                    <Badge
+                        variant="outline"
+                        className="h-8 min-w-8 rounded-full border-emerald-300 bg-emerald-50 px-2 py-0 text-xs font-bold text-emerald-700 shadow-sm"
+                    >
+                        {stepNumber || 1}
+                    </Badge>
                     <div className="h-px flex-1 bg-emerald-200/90" />
                 </div>
             );
