@@ -24,6 +24,7 @@ import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
 import { getLastTrigger } from "@/lib/focus-tracker";
 import { normalizeChartContent } from "@/components/blocks/chart/chartUtils";
+import { normalizeCheckpointContent } from "@/lib/checkpointUtils";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -759,7 +760,7 @@ export default function LessonEditor({
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "checkpoint",
-                                    content: { completionType: parsed?.completionType || "none" },
+                                    content: { ...parsed, ...normalizeCheckpointContent(parsed) },
                                     serverId: b.id,
                                 } as any;
                             case "BANNER_IMAGE": {
@@ -1479,7 +1480,12 @@ export default function LessonEditor({
                         return {
                             ...basePayload,
                             type: "CHECKPOINT",
-                            content: { completionType: b.content?.completionType || "none" },
+                            content: {
+                                completionType: b.content?.completionType || "none",
+                                labelText: b.content?.labelText ?? b.content?.buttonLabel ?? "",
+                                hintText: b.content?.hintText ?? "",
+                                trackProgress: Boolean(b.content?.trackProgress),
+                            },
                         } as any;
                     case "BANNER_IMAGE": {
                         const img = b.content?.image || {};
@@ -2073,13 +2079,44 @@ export default function LessonEditor({
                 newBlock = { id: newId, type: "spacing", content: {} };
                 break;
             case "checkpoint":
-                newBlock = { id: newId, type: "checkpoint", content: { completionType: "none" } };
+                newBlock = {
+                    id: newId,
+                    type: "checkpoint",
+                    content: {
+                        completionType: "none",
+                        labelText: "",
+                        hintText: "",
+                        trackProgress: false,
+                    },
+                };
                 break;
             default:
                 return;
         }
 
         console.log("Adding block:", type, index, newBlock!);
+
+        const shouldBypassSlideout =
+            type === "section-break" ||
+            type === "step-marker" ||
+            type === "spacing";
+
+        if (shouldBypassSlideout) {
+            setLesson((prevLesson) => {
+                if (!prevLesson) return null;
+                const updatedBlocks = [...prevLesson.blocks];
+                updatedBlocks.splice(index, 0, newBlock!);
+                return { ...prevLesson, blocks: updatedBlocks };
+            });
+            setIsDirty(true);
+            setSelectedBlockId(newBlock!.id);
+            toast({
+                title: "Block Added",
+                description: "New block has been added to the lesson.",
+            });
+            return;
+        }
+
         setPendingBlock(newBlock!);
         setPendingBlockIndex(index);
         setIsSettingsOpen(true);
@@ -2292,6 +2329,7 @@ export default function LessonEditor({
                     onLessonUpdate={handleLessonUpdate}
                     onUploadingChange={setIsUploading}
                     isPending={!!pendingBlock}
+                    pendingInsertIndex={pendingBlockIndex}
                 />
                 <AlertDialog
                     open={!!blockToDelete}

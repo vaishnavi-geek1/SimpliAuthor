@@ -16,6 +16,14 @@ import { useExportCourse } from '@/hooks/use-scorm';
 import BlockRenderer from '@/components/blocks/preview/blockRenderer';
 import { cn } from '@/lib/utils';
 import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import {
+    normalizeCheckpointContent,
+    isCheckpointButtonEnabled,
+    shouldPersistCheckpointProgressForModules,
+    readCheckpointPersisted,
+    writeCheckpointPersisted,
+    getTemplateCourseCheckpointStorageKey,
+} from '@/lib/checkpointUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type TemplateModule = { id: string; title: string; templateId: string; lessons: PreviewLesson[] };
@@ -35,22 +43,7 @@ export default function CoursePreviewPage() {
     const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
     const [completedBlocks, setCompletedBlocks] = useState<Set<string>>(new Set());
     const [passedCheckpoints, setPassedCheckpoints] = useState<Set<string>>(new Set());
-    const TRACKABLE_BLOCK_TYPES = new Set([
-        "image-carousel",
-        "checkbox-list",
-        "audio",
-        "video",
-        "accordion",
-        "tabs",
-        "labeled-graphics",
-        "process",
-        "sorting-activities",
-        "flash_cards_grid",
-        "flash_cards_stack",
-        "knowledge-check",
-        "scenario",
-        "quiz",
-    ]);
+    const [progressRestored, setProgressRestored] = useState(false);
     const isExporting = Boolean(exportCourseMutation?.isPending);
     // Use aggregated template preview
     const { data: templateData, isLoading: previewLoading } = useTemplatePreview(typeof templateId === 'string' ? (templateId as string) : undefined);
@@ -292,7 +285,11 @@ export default function CoursePreviewPage() {
                             case 'SPACING':
                                 return { id: b.id, type: 'spacing', content: {} } as Block;
                             case 'CHECKPOINT':
-                                return { id: b.id, type: 'checkpoint', content: { completionType: parsed?.completionType || 'none' } } as Block;
+                                return {
+                                    id: b.id,
+                                    type: 'checkpoint',
+                                    content: { ...parsed, ...normalizeCheckpointContent(parsed) },
+                                } as Block;
                             case 'BAR_CHART':
                                 return {
                                     id: b.id,
@@ -348,6 +345,44 @@ export default function CoursePreviewPage() {
         setLoading(false);
         settemplateInfo({ template, modules });
     }, [templateData]);
+
+    useEffect(() => {
+        if (typeof templateId !== "string") return;
+        setCompletedBlocks(new Set());
+        setPassedCheckpoints(new Set());
+        setProgressRestored(false);
+    }, [templateId]);
+
+    useEffect(() => {
+        if (
+            typeof templateId !== "string" ||
+            !templateInfo?.template?.id ||
+            templateInfo.template.id !== templateId
+        ) {
+            return;
+        }
+        if (!shouldPersistCheckpointProgressForModules(templateInfo.modules)) {
+            setProgressRestored(true);
+            return;
+        }
+        const p = readCheckpointPersisted(getTemplateCourseCheckpointStorageKey(templateId));
+        if (p) {
+            setCompletedBlocks(new Set(p.completedBlockIds));
+            setPassedCheckpoints(new Set(p.passedCheckpointIds));
+        }
+        setProgressRestored(true);
+    }, [templateId, templateInfo?.template?.id]);
+
+    useEffect(() => {
+        if (typeof templateId !== "string") return;
+        if (!progressRestored) return;
+        if (!templateInfo?.template?.id || templateInfo.template.id !== templateId) return;
+        if (!shouldPersistCheckpointProgressForModules(templateInfo.modules)) return;
+        writeCheckpointPersisted(getTemplateCourseCheckpointStorageKey(templateId), {
+            completedBlockIds: [...completedBlocks],
+            passedCheckpointIds: [...passedCheckpoints],
+        });
+    }, [progressRestored, completedBlocks, passedCheckpoints, templateId, templateInfo?.template?.id]);
 
 
     const handleDownloadXapi = async () => {
@@ -564,19 +599,11 @@ export default function CoursePreviewPage() {
                                         })())
                                         .map((block) => {
                                         const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
-                                        const completionType = String(block.content?.completionType || "none");
-                                        const previous = globalIndex > 0 ? lesson.blocks[globalIndex - 1] : null;
-                                        const trackableAbove = lesson.blocks
-                                            .slice(0, Math.max(globalIndex, 0))
-                                            .filter((b) => TRACKABLE_BLOCK_TYPES.has(b.type));
-                                        const checkpointEnabled =
-                                            block.type !== "checkpoint"
-                                                ? true
-                                                : completionType === "none"
-                                                    ? true
-                                                    : completionType === "complete-previous"
-                                                        ? Boolean(previous && TRACKABLE_BLOCK_TYPES.has(previous.type) && completedBlocks.has(previous.id))
-                                                        : trackableAbove.length > 0 && trackableAbove.every((b) => completedBlocks.has(b.id));
+                                        const checkpointEnabled = isCheckpointButtonEnabled(
+                                            block,
+                                            lesson.blocks,
+                                            completedBlocks
+                                        );
                                             if (block.type === 'title') return null;
                                             return (
                                                 <BlockRenderer
