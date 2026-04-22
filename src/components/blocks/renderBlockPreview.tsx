@@ -1042,6 +1042,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "LABELED_GRAPHIC":
+    case "LABELED_GRAPHICS":
     case "labeled-graphics":
       return <LabeledGraphicPreview block={block} />;
     default:

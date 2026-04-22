@@ -322,24 +322,33 @@ export default function BlockEditor({
         applyUrlAndId(steps[sub]);
         contentClone.steps = steps;
       }
-    } else if (imageLibraryTarget.type === "nestedImage" && latest.type === "labeled-graphics") {
+    } else if (imageLibraryTarget.type === "nestedImage" && (latest.type === "labeled-graphics" || latest.type === "LABELED_GRAPHIC")) {
       // Check if it's a marker image or the base image
       const markerId = currentMarkerIdRef.current;
-      if (markerId && markerId !== "image") {
+      if (markerId && markerId !== "image" && markerId !== "backgroundImage") {
          const markers = Array.isArray(contentClone.markers) ? [...contentClone.markers] : [];
          const idx = markers.findIndex((m: any) => m.id === markerId);
          if (idx !== -1) {
             markers[idx] = { 
               ...markers[idx], 
-              media: { ...(markers[idx].media || { type: "image" }) } 
+              media: { 
+                ...(markers[idx].media || { type: "image" }),
+                type: "image",
+                image: { ...(markers[idx].media?.image || {}) }
+              } 
             };
-            applyUrlAndId(markers[idx].media);
+            applyUrlAndId(markers[idx].media.image);
             contentClone.markers = markers;
          }
       } else {
          // Base image
-         contentClone.image = { ...(contentClone.image || {}) };
-         applyUrlAndId(contentClone.image);
+         if (contentClone.backgroundImage) {
+           contentClone.backgroundImage = { ...(contentClone.backgroundImage || {}) };
+           applyUrlAndId(contentClone.backgroundImage);
+         } else {
+           contentClone.image = { ...(contentClone.image || {}) };
+           applyUrlAndId(contentClone.image);
+         }
       }
       currentMarkerIdRef.current = null;
     } else if (imageLibraryTarget.type === "nestedImage") {
@@ -1306,7 +1315,7 @@ export default function BlockEditor({
               variant="outline"
               className="w-full"
               onClick={() => {
-                if (opts.field === "image") {
+                if (opts.field === "image" || opts.field === "backgroundImage") {
                   setImageLibraryTarget({ type: "nestedImage" });
                 } else if (typeof opts.field === "number") {
                   setImageLibraryTarget({
@@ -3144,6 +3153,8 @@ export default function BlockEditor({
             showErrors={showErrors}
           />
         );
+      case "LABELED_GRAPHIC":
+      case "LABELED_GRAPHICS":
       case "labeled-graphics":
         return (
           <LabeledGraphicEditor 

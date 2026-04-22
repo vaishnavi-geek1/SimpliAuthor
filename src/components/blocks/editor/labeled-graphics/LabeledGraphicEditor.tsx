@@ -61,16 +61,16 @@ const MARKER_STYLES = [
   { id: "right", icon: ChevronRight },
   { id: "up", icon: ChevronUp },
   { id: "down", icon: ChevronDown },
-  { id: "0", label: "0" },
-  { id: "1", label: "1" },
-  { id: "2", label: "2" },
-  { id: "3", label: "3" },
-  { id: "4", label: "4" },
-  { id: "5", label: "5" },
-  { id: "6", label: "6" },
-  { id: "7", label: "7" },
-  { id: "8", label: "8" },
-  { id: "9", label: "9" },
+  { id: "01", label: "1" },
+  { id: "02", label: "2" },
+  { id: "03", label: "3" },
+  { id: "04", label: "4" },
+  { id: "05", label: "5" },
+  { id: "06", label: "6" },
+  { id: "07", label: "7" },
+  { id: "08", label: "8" },
+  { id: "09", label: "9" },
+  { id: "00", label: "0" },
 ];
 
 const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
@@ -82,8 +82,8 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
   const [draggingMarkerId, setDraggingMarkerId] = useState<string | null>(null);
-  const content = block.content || { image: {}, markers: [] };
-  const image = content.image || {};
+  const content = block.content || { backgroundImage: {}, markers: [] };
+  const backgroundImage = content.backgroundImage || content.image || {};
   const markers = content.markers || [];
 
   const sensors = useSensors(
@@ -114,8 +114,8 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
       description: "",
       x,
       y,
-      style: "plus",
-      media: null,
+      icon: "plus",
+      media: { type: "none" },
     };
 
     const newMarkers = [...markers, newMarker];
@@ -186,7 +186,8 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
   const selectedMarker = markers.find((m: any) => m.id === selectedMarkerId);
 
   const getMarkerIcon = (marker: any) => {
-    const style = MARKER_STYLES.find(s => s.id === marker.style);
+    const iconId = marker.icon || marker.style || "plus";
+    const style = MARKER_STYLES.find(s => s.id === iconId);
     if (!style) return <Plus className="h-4 w-4" />;
     if (style.icon) {
       const Icon = style.icon;
@@ -201,9 +202,9 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
       <div className="space-y-4 border-b pb-6">
         <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">Background Image</Label>
         {renderImageEditor && renderImageEditor({
-          field: "image",
-          alt: image.altText || "",
-          onAltChange: (val: string) => updateContent({ image: { ...image, altText: val } }),
+          field: "backgroundImage",
+          alt: backgroundImage.altText || "",
+          onAltChange: (val: string) => updateContent({ backgroundImage: { ...backgroundImage, altText: val } }),
           required: true,
           showErrors: showErrors
         })}
@@ -220,10 +221,10 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
             className="relative w-full rounded-lg overflow-hidden border bg-muted cursor-crosshair group/board"
             onClick={handleImageClick}
           >
-            {image.url ? (
+            {backgroundImage.url ? (
               <img
-                src={image.url}
-                alt={image.altText || "Base Image"}
+                src={backgroundImage.url}
+                alt={backgroundImage.altText || "Base Image"}
                 className="w-full h-auto select-none pointer-events-none"
               />
             ) : (
@@ -345,10 +346,10 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
                               return (
                                 <Button
                                   key={style.id}
-                                  variant={selectedMarker.style === style.id ? "default" : "ghost"}
+                                  variant={ (selectedMarker.icon || selectedMarker.style) === style.id ? "default" : "ghost"}
                                   size="icon"
                                   className="h-9 w-9 rounded-full"
-                                  onClick={() => updateMarker(selectedMarker.id, { style: style.id })}
+                                  onClick={() => updateMarker(selectedMarker.id, { icon: style.id })}
                                 >
                                   {Icon ? <Icon className="h-4 w-4" /> : <span className="text-xs font-bold">{style.label}</span>}
                                 </Button>
@@ -396,9 +397,13 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
                     <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Image (Optional)</Label>
                     {renderImageEditor && renderImageEditor({
                       field: `marker-${selectedMarker.id}`,
-                      alt: selectedMarker.media?.altText || "",
+                      alt: selectedMarker.media?.image?.altText || selectedMarker.media?.altText || "",
                       onAltChange: (val: string) => updateMarker(selectedMarker.id, {
-                        media: { ...(selectedMarker.media || { type: "image", url: "" }), altText: val }
+                        media: { 
+                          ...(selectedMarker.media || { type: "image" }), 
+                          type: "image",
+                          image: { ...(selectedMarker.media?.image || {}), altText: val } 
+                        }
                       }),
                       showErrors: showErrors
                     })}
