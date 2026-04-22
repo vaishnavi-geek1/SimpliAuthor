@@ -815,8 +815,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           {isPie ? (
             <div className="min-h-56 w-full rounded-md border bg-muted/20 p-4">
               {pieData.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-4 items-center justify-items-start h-52">
-                  <div className="h-full w-full sm:w-[240px]">
+                <div className="grid grid-cols-1 sm:grid-cols-[350px_1fr] gap-4 items-center justify-items-start h-80">
+                  <div className="h-full w-full sm:w-[350px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Tooltip />
@@ -826,7 +826,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                           nameKey="name"
                           cx="50%"
                           cy="50%"
-                          outerRadius={95}
+                          outerRadius={140}
                           innerRadius={0}
                         >
                           {pieData.map((entry: any, index: number) => (
@@ -836,7 +836,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="space-y-2 overflow-y-auto max-h-48 pr-2 w-full max-w-[180px]">
+                  <div className="space-y-2 overflow-y-auto max-h-72 pr-2 w-full max-w-[180px]">
                     {chartData.map((entry: any, index: number) => (
                       <div key={`legend-${entry.name}-${index}`} className="flex items-center gap-2 text-[11px] font-medium text-foreground">
                         <span
@@ -868,10 +868,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 ) : (
                   <LineChart data={chartData} margin={{ left: -20, top: 10 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} padding={{ left: 30, right: 30 }} />
                     <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                    <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
+                    <Line type="linear" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
                   </LineChart>
                 )}
               </ResponsiveContainer>
