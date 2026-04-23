@@ -17,7 +17,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
-import type { AICreditTransaction } from "@/store/feature/api/usage";
+import type { AICreditTransaction } from "@/features/billing/api/usage.api";
 
 /** Format date/time as "12 Jan 2024, 10:30 AM" */
 function formatDateTime(dateStr: string): string {

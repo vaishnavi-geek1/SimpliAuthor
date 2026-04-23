@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAiProviders, useAiModels, useWorkspaceAiConfig, useSaveWorkspaceAiConfig } from "@/hooks/use-ai-config";
+import { useAiProviders, useAiModels, useWorkspaceAiConfig, useSaveWorkspaceAiConfig } from "@/features/ai/api/use-ai-config";
 import { encryptApiKey, decryptApiKey } from "@/utils/decrypt";
 import { useCookie } from "@/hooks/use-cookie";
 import { useToast } from "@/hooks/use-toast";

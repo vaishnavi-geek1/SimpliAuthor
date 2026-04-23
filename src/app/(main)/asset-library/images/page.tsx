@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 // Import the shared components and types
 import { ImageDetailsSlider, UploadImageSheet, GenerateImageSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useFileDetails, useUpdateFile, useContentTypes, useActiveUsers } from '@/features/file-library/api/use-files';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type ViewType = 'grid' | 'table';

@@ -9,9 +9,9 @@ import {
   useUpdateCourse,
   useUpdateCourseMultipart,
   useUpdateCourseWithQuery,
-} from "@/hooks/use-courses";
-import { generateImage, saveAiGeneratedImage } from "@/store/feature/api/files";
-import { getLowCreditStatus } from "@/store/feature/api/usage";
+} from "@/features/courses/api/use-courses";
+import { generateImage, saveAiGeneratedImage } from "@/features/file-library/api/files.api";
+import { getLowCreditStatus } from "@/features/billing/api/usage.api";
 import { LowCreditModal } from "@/components/common/LowCreditModal";
 import {
   Course,
@@ -99,7 +99,7 @@ import {
   useCreateModule,
   useUpdateModule,
   useDeleteModule,
-} from "@/hooks/use-modules";
+} from "@/features/courses/api/use-modules";
 import {
   useLessonsByModules,
   useCreateLessonFromTemplate,
@@ -109,7 +109,7 @@ import {
   useSaveLessonAsTemplate,
   useLessonTemplates,
   useReorderLessons,
-} from "@/hooks/use-lessons";
+} from "@/features/courses/api/use-lessons";
 import {
   Tooltip,
   TooltipContent,
@@ -134,7 +134,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import ImageLibrary from "../_components/ImageLibrary";
+import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { getLastTrigger, setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 120;

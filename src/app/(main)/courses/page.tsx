@@ -71,15 +71,15 @@ import {
   useDeleteCourse,
   useCloneCourse,
   useCreateCourseTemplate,
-} from "@/hooks/use-courses";
+} from "@/features/courses/api/use-courses";
 import { formatDistanceToNow } from "date-fns";
-import { useModulesCountByCourse } from "@/hooks/use-modules";
+import { useModulesCountByCourse } from "@/features/courses/api/use-modules";
 import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { setLastTrigger } from "@/lib/focus-tracker";
-import CreateCourses from "./_components/CreateCourses";
-import ImageLibrary from "./_components/ImageLibrary";
+import CreateCourses from "@/features/courses/components/CreateCourses";
+import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { useDebounce } from "@/hooks/use-debounce";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";

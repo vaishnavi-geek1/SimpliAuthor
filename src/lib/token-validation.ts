@@ -1,4 +1,4 @@
-import { validateTokenApi } from '@/store/feature/api/auth';
+import { validateTokenApi } from '@/features/auth/api/auth.api';
 
 /**
  * Client-side token validation utility

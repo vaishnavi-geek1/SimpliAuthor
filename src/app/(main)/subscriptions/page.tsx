@@ -32,7 +32,7 @@ import { Switch } from "@/components/ui/switch";
 import { useCookie } from "@/hooks/use-cookie";
 import { User } from "@/types/course";
 import { useToast } from "@/hooks/use-toast";
-import { useRequestSubscriptionChange } from "@/hooks/use-subscriptions";
+import { useRequestSubscriptionChange } from "@/features/subscriptions/api/use-subscriptions";
 import { getDashboardSummary } from "@/lib/dashboard";
 import { DashboardData } from "@/types/dashboard";
 import { format } from "date-fns";

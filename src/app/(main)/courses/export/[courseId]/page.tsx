@@ -35,9 +35,9 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import { useExportCourse } from "@/hooks/use-scorm";
-import { useCourseDetails } from "@/hooks/use-courses";
-import { ScormVersion } from "@/store/feature/api/scorm";
+import { useExportCourse } from "@/features/scorm/api/use-scorm";
+import { useCourseDetails } from "@/features/courses/api/use-courses";
+import { ScormVersion } from "@/features/scorm/api/scorm.api";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({

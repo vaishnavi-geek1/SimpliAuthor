@@ -58,7 +58,7 @@ const organizationSchema = z.object({
 
 type OrganizationFormValues = z.infer<typeof organizationSchema>;
 
-import { updateOrganizationDetails } from "@/store/feature/api/org_detail";
+import { updateOrganizationDetails } from "@/features/admin/api/org-detail.api";
 
 export default function OrganizationDetailsPage() {
   const [loading, setLoading] = useState(true);

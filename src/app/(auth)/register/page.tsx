@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, Suspense } from 'react';
-import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
+import AuthLeftPanel from "@/features/auth/components/AuthLeftPanel";
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useRegister } from '@/hooks/use-register';
+import { useRegister } from '@/features/auth/api/use-register';
 import { apiGet } from '@/lib/api-client';
 import { useEffect } from 'react';
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";

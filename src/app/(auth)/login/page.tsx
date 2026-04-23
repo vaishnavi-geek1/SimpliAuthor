@@ -2,7 +2,7 @@
 
 
 import { useEffect, useState } from "react";
-import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
+import AuthLeftPanel from "@/features/auth/components/AuthLeftPanel";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UserRole } from "@/types/course";
-import { useLogin } from "@/hooks/use-login";
+import { useLogin } from "@/features/auth/api/use-login";
 import { updateCookiesFromApiResponse } from "@/lib/auth";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";

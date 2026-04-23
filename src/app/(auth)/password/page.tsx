@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import AuthLeftPanel from "@/components/auth/AuthLeftPanel";
+import AuthLeftPanel from "@/features/auth/components/AuthLeftPanel";
 import { z } from 'zod';
 import '../auth.css';
 import Image from "next/image";
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useForgotPassword } from '@/hooks/use-forgot-password';
+import { useForgotPassword } from '@/features/auth/api/use-forgot-password';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Mail } from 'lucide-react';

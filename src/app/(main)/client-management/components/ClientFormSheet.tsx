@@ -37,7 +37,7 @@ import {
   useAdminClient,
   useCreateAdminClient,
   useUpdateAdminClient,
-} from "@/hooks/use-clients";
+} from "@/features/admin/api/use-clients";
 import { Textarea } from "@/components/ui/textarea";
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };

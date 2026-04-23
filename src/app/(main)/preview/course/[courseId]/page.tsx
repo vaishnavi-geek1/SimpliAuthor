@@ -4,11 +4,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Course } from '@/types/course';
-import { getCourseById } from '@/store/feature/api/courses';
-import { getModulesByCourseId } from '@/store/feature/api/modules';
-import { getLessonsByModuleId } from '@/store/feature/api/lessons';
-import { getBlocksByLesson } from '@/store/feature/api/blocks';
-import { getFileObjectUrl } from '@/store/feature/api/files';
+import { getCourseById } from '@/features/courses/api/courses.api';
+import { getModulesByCourseId } from '@/features/courses/api/modules.api';
+import { getLessonsByModuleId } from '@/features/courses/api/lessons.api';
+import { getBlocksByLesson } from '@/features/courses/api/blocks.api';
+import { getFileObjectUrl } from '@/features/file-library/api/files.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -16,8 +16,8 @@ import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,

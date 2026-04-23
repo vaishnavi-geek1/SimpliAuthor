@@ -52,7 +52,7 @@ import {
   type BillingContact,
   type BillingContactResponse,
   type NormalizedInvoice,
-} from "@/store/feature/api/billing";
+} from "@/features/billing/api/billing.api";
 import {
   DateRangePicker,
   type DateRangePickerValue,

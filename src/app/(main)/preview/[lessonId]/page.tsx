@@ -4,16 +4,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Lesson, Block, Course, Module } from '@/types/course';
-import { getBlocksByLesson } from '@/store/feature/api/blocks';
-import { getLessonById } from '@/store/feature/api/lessons';
+import { getBlocksByLesson } from '@/features/courses/api/blocks.api';
+import { getLessonById } from '@/features/courses/api/lessons.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download, FileDown, FileJson2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,

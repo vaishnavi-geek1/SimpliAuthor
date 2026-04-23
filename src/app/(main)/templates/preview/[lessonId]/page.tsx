@@ -4,16 +4,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Lesson, Block, Course, Module } from '@/types/course';
-import { getTemplateBlocksByLesson } from '@/store/feature/api/templateLessons';
-import { getTemplateLessonById } from '@/store/feature/api/templateLessons';
-import { getFileObjectUrl } from '@/store/feature/api/files';
+import { getTemplateBlocksByLesson } from '@/features/templates/api/template-lessons.api';
+import { getTemplateLessonById } from '@/features/templates/api/template-lessons.api';
+import { getFileObjectUrl } from '@/features/file-library/api/files.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,

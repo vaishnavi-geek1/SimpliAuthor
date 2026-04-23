@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import logoUrl from "@/svg/SimpliAuthor_logo_updated.svg?url";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useActivateTenant, useValidateActivationKey } from "@/hooks/use-activate-tenant";
+import { useActivateTenant, useValidateActivationKey } from "@/features/admin/api/use-activate-tenant";
 import { useState, Suspense, useEffect } from "react";
 import { clearAllAuthCookies } from "@/lib/auth";
 import { Button } from "@/components/ui/button";

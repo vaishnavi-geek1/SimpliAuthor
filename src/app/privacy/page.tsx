@@ -2,8 +2,8 @@
 
 import React from 'react';
 import './privacy-policy.css'; // Import your custom CSS file
-import { AppFooter } from '@/components/course-forge/footer';
-import { AppHeader } from '@/components/course-forge/header';
+import { AppFooter } from '@/components/layouts/footer';
+import { AppHeader } from '@/components/layouts/header';
 
 export default function PrivacyPolicyPage() {
   return (

@@ -94,12 +94,12 @@ import {
   getSuperAdminUsers,
   SuperAdminUser,
   SuperAdminRole
-} from "@/store/feature/api/super-admin";
+} from "@/features/admin/api/super-admin.api";
 import {
   useCreateSuperAdminUser,
   useUpdateSuperAdminUser,
   useDeleteSuperAdminUser
-} from "@/hooks/use-super-admin";
+} from "@/features/admin/api/use-super-admin";
 
 const passwordSchema = z
   .string()

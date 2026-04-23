@@ -13,14 +13,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/hooks/use-scorm';
-import AuthAudio from './_components/AuthAudio';
-import AuthImage from './_components/AuthImage';
-import ReplaceImageSheet from './_components/ReplaceImageSheet';
-import ReplaceAudioSheet from './_components/ReplaceAudioSheet';
-import ScormTabEditor from './_components/ScormTabEditor';
-import ScormAccordionEditor from './_components/ScormAccordionEditor';
-import ScormFlashCardsGridEditor from './_components/ScormFlashCardsGridEditor';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/features/scorm/api/use-scorm';
+import AuthAudio from '@/features/scorm/components/AuthAudio';
+import AuthImage from '@/features/scorm/components/AuthImage';
+import ReplaceImageSheet from '@/features/scorm/components/ReplaceImageSheet';
+import ReplaceAudioSheet from '@/features/scorm/components/ReplaceAudioSheet';
+import ScormTabEditor from '@/features/scorm/components/ScormTabEditor';
+import ScormAccordionEditor from '@/features/scorm/components/ScormAccordionEditor';
+import ScormFlashCardsGridEditor from '@/features/scorm/components/ScormFlashCardsGridEditor';
 
 
 

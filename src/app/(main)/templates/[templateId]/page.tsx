@@ -87,25 +87,25 @@ import {
   useCreateTemplateModule,
   useUpdateTemplateModule,
   useDeleteTemplateModule,
-} from "@/hooks/use-template-modules";
+} from "@/features/templates/api/use-template-modules";
 import {
   useTemplateLessonsByModule,
   useTemplateLessonsByModules,
   useCreateTemplateLesson,
   useDeleteTemplateLesson,
-} from "@/hooks/use-template-lessons";
+} from "@/features/templates/api/use-template-lessons";
 import {
   useCreateLessonFromTemplate,
   useCloneLesson,
   useSaveLessonAsTemplate,
-} from "@/hooks/use-lessons";
+} from "@/features/courses/api/use-lessons";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useTemplateById, useUpdateTemplate } from "@/hooks/use-templates";
+import { useTemplateById, useUpdateTemplate } from "@/features/templates/api/use-templates";
 import { setLastTrigger } from "@/lib/focus-tracker";
 // 1. Define the constant here to resolve the "cannot find name" error.
 const MAX_TITLE_LENGTH = 255;

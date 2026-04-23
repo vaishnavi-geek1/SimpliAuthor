@@ -2,6 +2,8 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
+import type { IAllProps } from '@tinymce/tinymce-react';
 import { useState, useRef } from 'react';
 import { User } from '@/types/course';
 import { Button } from '@/components/ui/button';
@@ -13,9 +15,9 @@ import { UploadCloud, Loader2, Wand2, CheckCircle, Edit, Link as LinkIcon, X, Fi
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { useRouter } from 'next/navigation';
-import { createAiCourseCreationApi, generateCourseOutlineApi, generateFullCourseApi } from '@/store/feature/api/ai_course';
-import { generateAiText } from '@/store/feature/api/ai-text';
-import { getLowCreditStatus } from '@/store/feature/api/usage';
+import { createAiCourseCreationApi, generateCourseOutlineApi, generateFullCourseApi } from '@/features/ai/api/ai-course.api';
+import { generateAiText } from '@/features/ai/api/ai-text.api';
+import { getLowCreditStatus } from '@/features/billing/api/usage.api';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -40,7 +42,13 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Editor as TinyMCEEditor } from '@tinymce/tinymce-react';
+
+const TinyMCEEditor = dynamic(
+    () => import('@tinymce/tinymce-react').then(mod => ({
+        default: mod.Editor as unknown as React.ComponentType<IAllProps>,
+    })),
+    { ssr: false }
+) as React.ComponentType<IAllProps>;
 
 
 type ContentSource =

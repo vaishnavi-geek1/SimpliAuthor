@@ -64,7 +64,7 @@ import {
   useUpdateFile,
   useContentTypes,
   useActiveUsers,
-} from "@/hooks/use-files";
+} from "@/features/file-library/api/use-files";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type ViewType = "grid" | "table";
