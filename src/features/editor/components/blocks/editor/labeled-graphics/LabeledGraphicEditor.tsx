@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import {
   DndContext,
   closestCenter,
@@ -365,29 +365,14 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Content (Rich Text)</Label>
                     <div className="min-h-[250px] border rounded-md bg-background overflow-hidden">
-                      <TinyMCEEditor
+                      <RichTextEditor
                         id="text-content"
-                        tinymceScriptSrc="/tinymce/tinymce.min.js"
                         value={String(selectedMarker.description || "")}
                         onEditorChange={(newValue) =>
                           updateMarker(selectedMarker.id, { description: newValue })
                         }
-                        // onFocus={() => onFocus("text-content")}
-                        // onBlur={onBlur}
-                        init={{
-                          license_key: "gpl",
-                          height: 300,
-                          max_height: 300,
-                          menubar: false,
-                          statusbar: false,
-                          branding: false,
-                          plugins: ["autolink", "lists", "link"],
-                          toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist | link",
-                          font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                          placeholder: "New text block. Edit this content.",
-                          content_style:
-                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                        }}
+                        height={300}
+                        placeholder="New text block. Edit this content."
                       />
                     </div>
                   </div>

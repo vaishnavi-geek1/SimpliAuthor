@@ -125,12 +125,13 @@ const AssetSection = ({
                     className="absolute inset-0 w-full h-full object-contain p-2"
                   />
                 ) : (
-                  <Image
-                    src={asset.url}
-                    alt={asset.name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
+                    <Image
+                      src={asset.url}
+                      alt={asset.name}
+                      fill
+                      sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
                 )
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
@@ -636,12 +637,13 @@ export function AssetLibrarySelector({
                         className="absolute inset-0 w-full h-full object-contain p-4"
                       />
                     ) : (
-                      <Image
-                        src={selectedAsset.url}
-                        alt={selectedAsset.name}
-                        fill
-                        className="object-contain"
-                      />
+                        <Image
+                          src={selectedAsset.url}
+                          alt={selectedAsset.name}
+                          fill
+                          sizes="320px"
+                          className="object-contain"
+                        />
                     )}
                   </div>
                   

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
@@ -257,26 +257,14 @@ export default function TabEditor({
                                                 <Label htmlFor={`tab-content-${index}`} className="text-sm">
                                                     Content
                                                 </Label>
-                                                <TinyMCEEditor
+                                                <RichTextEditor
                                                     id={`tab-content-${tab.id}`}
-                                                    tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                     value={tab.content || ""}
                                                     onEditorChange={(content) => handleUpdateTab(index, "content", content)}
-                                                    init={{
-                                                        license_key: "gpl",
-                                                        height: 200,
-                                                        max_height: 300,
-                                                        menubar: false,
-                                                        statusbar: false,
-                                                        branding: false,
-                                                        plugins: ["autolink", "lists"],
-                                                        toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                                                        font_family_formats:
-                                                            "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                                                        placeholder: "Content for this tab",
-                                                        content_style:
-                                                            'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
-                                                    }}
+                                                    height={200}
+                                                    maxHeight={300}
+                                                    plugins={["autolink", "lists"]}
+                                                    placeholder="Content for this tab"
                                                 />
                                                 {showErrors && contentEmpty && (
                                                     <p className="text-xs text-destructive">

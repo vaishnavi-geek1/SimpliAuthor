@@ -61,7 +61,7 @@ const userFormSchema = z.object({
             passwordSchema.parse(data.password);
         } catch (e) {
             if (e instanceof z.ZodError) {
-                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.errors.map(er => er.message).join('; ') });
+                ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.issues.map((er: any) => er.message).join('; ') });
             }
         }
     }

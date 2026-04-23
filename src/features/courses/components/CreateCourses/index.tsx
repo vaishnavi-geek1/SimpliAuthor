@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/select";
 
 import { generateImage, saveAiGeneratedImage } from "@/features/file-library/api/files.api";
-import generateImageMetadata from "@/features/editor/components/blocks/generateImageMetaData";
+import generateImageMetadata from "@/features/editor/components/blocks/common/generateImageMetaData";
 import { getLowCreditStatus } from '@/features/billing/api/usage.api';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -490,6 +490,7 @@ export default function CreateCourses({
                     width={96}
                     height={96}
                     className="object-cover"
+                    sizes="96px"
                   />
                 ) : (
                   // <ImageIcon className="w-8 h-8 text-muted-foreground" />
@@ -499,6 +500,7 @@ export default function CreateCourses({
                     width={96}
                     height={96}
                     className="object-cover w-full h-full"
+                    sizes="96px"
                   />
                 )}
               </div>
@@ -615,6 +617,7 @@ export default function CreateCourses({
                           alt={`Generated ${idx}`}
                           fill
                           className="object-cover"
+                          sizes="(max-width: 768px) 50vw, 150px"
                           unoptimized
                         />
                         {selectedAiImage === url && (

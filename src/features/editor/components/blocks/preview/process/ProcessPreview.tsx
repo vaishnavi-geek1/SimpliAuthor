@@ -38,7 +38,8 @@ export default function ProcessPreview({ content, onComplete }: ProcessPreviewPr
   const isLastSlide = currentSlide === totalSlides - 1;
   useEffect(() => {
     if (isLastSlide) onComplete?.();
-  }, [isLastSlide, onComplete]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLastSlide]);
 
   const isFirstSlide = currentSlide === 0;
 

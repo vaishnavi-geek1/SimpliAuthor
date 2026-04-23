@@ -12,7 +12,7 @@ import { Wand2, Save, Loader2, Image as ImageIcon, CheckCircle2 } from 'lucide-r
 import { Asset } from '../types';
 import { generateImage, saveAiGeneratedImage } from '@/features/file-library/api/files.api';
 import { cn } from '@/lib/utils'; // Assuming cn exists, standard in shadcn
-import generateImageMetadata from '@/features/editor/components/blocks/generateImageMetaData';
+import generateImageMetadata from '@/features/editor/components/blocks/common/generateImageMetaData';
 import { Input } from '@/components/ui/input';
 import { getLowCreditStatus } from '@/features/billing/api/usage.api';
 import { LowCreditModal } from '@/components/common/LowCreditModal';
@@ -322,6 +322,7 @@ export const GenerateImageSheet = ({ open, onOpenChange, onSave }: GenerateImage
                                             src={imgUrl}
                                             alt={`Generated ${index + 1}`}
                                             fill
+                                            sizes="(max-width: 600px) 50vw, 250px"
                                             className="object-cover"
                                             unoptimized
                                         />

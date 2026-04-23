@@ -2,12 +2,12 @@ import { Metadata } from 'next';
 import { cookies } from 'next/headers';
 
 type Props = {
-  params: { lessonId: string };
+  params: Promise<{ lessonId: string }>;
   children: React.ReactNode;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lessonId } = params;
+  const { lessonId } = await params;
   const cookieStore = await cookies();
   const token = cookieStore.get('authToken')?.value;
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;

@@ -1,7 +1,7 @@
 import React from "react";
 import { Block } from "@/types/course";
 import { Label } from "@/components/ui/label";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { useBlockAi } from "@/features/editor/api/useBlockAi";
 import { AiTextTools } from "../common/AiTextTools";
 import { cn } from "@/lib/utils";
@@ -95,9 +95,8 @@ const ColumnTextEditor: React.FC<ColumnTextEditorProps> = ({
             Column {i} Text
           </Label>
           <div className={cn("rounded-md border", focusedEditorId === `col${i}-text` && "ring-2 ring-primary ring-offset-2 border-primary")}>
-            <TinyMCEEditor
+            <RichTextEditor
               id={`col${i}-text`}
-              tinymceScriptSrc="/tinymce/tinymce.min.js"
               value={String((block.content as any)[`column${i}`] || "")}
               onEditorChange={(newValue) =>
                 onBlockUpdate({
@@ -107,18 +106,9 @@ const ColumnTextEditor: React.FC<ColumnTextEditorProps> = ({
               }
               onFocus={() => onFocus(`col${i}-text`)}
               onBlur={onBlur}
-              init={{
-                license_key: "gpl",
-                height: 200,
-                menubar: false,
-                statusbar: false,
-                branding: false,
-                plugins: ["autolink", "lists"],
-                toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                placeholder: `Enter column ${i} content...`,
-                content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-              }}
+              height={200}
+              plugins={["autolink", "lists"]}
+              placeholder={`Enter column ${i} content...`}
             />
           </div>
         </div>

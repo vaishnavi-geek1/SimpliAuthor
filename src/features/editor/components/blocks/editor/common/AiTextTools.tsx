@@ -6,7 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Sparkles, Wand2, Loader2, X, CheckCircle2 } from "lucide-react";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+
 import { cn } from "@/lib/utils";
 
 interface AiTextToolsProps {
@@ -26,7 +26,7 @@ interface AiTextToolsProps {
   onDiscardPreview: () => void;
   onAcceptPreview: () => void;
   aiStatusMessage?: string;
-  aiPreviewRef?: React.RefObject<HTMLHeadingElement>;
+  aiPreviewRef?: React.RefObject<HTMLHeadingElement | null>;
   actionLabel?: string;
 }
 

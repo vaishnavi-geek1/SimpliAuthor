@@ -9,6 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 interface ImageLibraryProps {
@@ -34,6 +35,9 @@ export default function ImageLibrary({
           <DialogTitle>
             {type === "video" ? "Select Video from Asset Library" : type === "document" ? "Select Document from Asset Library" : "Select Image from Asset Library"}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Browse and select assets from your library to use in your course content.
+          </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-hidden px-6">
           <AssetLibrarySelector
