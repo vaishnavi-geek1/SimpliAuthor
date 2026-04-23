@@ -78,7 +78,7 @@
 const nextConfig = {
   reactStrictMode: true,
   reactCompiler: true,
-  cacheComponents: true,
+  // cacheComponents: true,
   experimental: {
     serverActions: {
       allowedOrigins: [],
