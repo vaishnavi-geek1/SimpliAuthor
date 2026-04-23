@@ -30,7 +30,8 @@ export default function SettingsPage() {
     const [invoiceNotifications, setInvoiceNotifications] = useState(true);
 
     const [aiSource, setAiSource] = useState<string>("usePlatformAIKey");
-    const [selectedProvider, setSelectedProvider] = useState<string>("");
+    const [selectedTextProvider, setSelectedTextProvider] = useState<string>("");
+    const [selectedImageProvider, setSelectedImageProvider] = useState<string>("");
     const [apiKey, setApiKey] = useState<string>("");
     const [showApiKey, setShowApiKey] = useState(false);
     const [selectedTextModel, setSelectedTextModel] = useState<string>("");
@@ -38,48 +39,65 @@ export default function SettingsPage() {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const { data: aiConfig, isLoading: isLoadingConfig } = useWorkspaceAiConfig(workspaceId);
-    const { mutate: saveConfig, isPending: isSaving } = useSaveWorkspaceAiConfig();
+    const { mutateAsync: saveConfig, isPending: isSaving } = useSaveWorkspaceAiConfig();
 
     const { data: providers, isLoading: isLoadingProviders } = useAiProviders();
 
-    // Auto-select the first provider when providers load if none is selected
+    // Auto-select the first provider for both dropdowns when providers load
     useEffect(() => {
-        if (providers && providers.length > 0 && !selectedProvider) {
-            setSelectedProvider(providers[0].code);
+        if (providers && providers.length > 0) {
+            if (!selectedTextProvider) setSelectedTextProvider(providers[0].code);
+            if (!selectedImageProvider) setSelectedImageProvider(providers[0].code);
         }
-    }, [providers, selectedProvider]);
+    }, [providers, selectedTextProvider, selectedImageProvider]);
 
     // Populate state from config when it loads
     useEffect(() => {
         if (aiConfig && Object.keys(aiConfig).length > 0) {
-            const providerCode = Object.keys(aiConfig)[0];
-            const configDetails = aiConfig[providerCode];
+            const entries = Object.entries(aiConfig) as [string, any][];
+            const [providerCode, configDetails] = entries[0];
 
             setAiSource(configDetails.source || "usePlatformAIKey");
             if (configDetails.source === "useCustomKey") {
-                setSelectedProvider(providerCode || "");
-                setApiKey(decryptApiKey(configDetails.openAIKey || ""));
+                let textProvider = providerCode || "";
+                let imageProvider = providerCode || "";
+                let textModel = "";
+                let imageModel = "";
 
-                if (configDetails.models) {
-                    if (configDetails.models.TEXT) setSelectedTextModel(configDetails.models.TEXT);
-                    if (configDetails.models.IMAGE) setSelectedImageModel(configDetails.models.IMAGE);
+                for (const [code, details] of entries) {
+                    if (!textModel && details?.models?.TEXT) {
+                        textProvider = code;
+                        textModel = details.models.TEXT;
+                    }
+                    if (!imageModel && details?.models?.IMAGE) {
+                        imageProvider = code;
+                        imageModel = details.models.IMAGE;
+                    }
                 }
+
+                setSelectedTextProvider(textProvider);
+                setSelectedImageProvider(imageProvider);
+                setApiKey(decryptApiKey(configDetails.openAIKey || ""));
+                if (textModel) setSelectedTextModel(textModel);
+                if (imageModel) setSelectedImageModel(imageModel);
             }
         } else {
             setAiSource("usePlatformAIKey");
         }
     }, [aiConfig]);
 
-    const { data: modelsData, isLoading: isLoadingModels } = useAiModels(selectedProvider);
+    const { data: textModelsData, isLoading: isLoadingTextModels } = useAiModels(selectedTextProvider);
+    const { data: imageModelsData, isLoading: isLoadingImageModels } = useAiModels(selectedImageProvider);
 
-    const textModels = modelsData?.TEXT || [];
-    const imageModels = modelsData?.IMAGE || [];
+    const textModels = textModelsData?.TEXT || [];
+    const imageModels = imageModelsData?.IMAGE || [];
 
     const handleSaveAiSettings = () => {
         const newErrors: Record<string, string> = {};
 
         if (aiSource === "useCustomKey") {
-            if (!selectedProvider) newErrors.provider = "AI Tool is required";
+            if (!selectedTextProvider) newErrors.textProvider = "Text provider is required";
+            if (!selectedImageProvider) newErrors.imageProvider = "Image provider is required";
             if (!apiKey) newErrors.apiKey = "API Key is required";
             if (!selectedTextModel) newErrors.textModel = "AI Course Generation model is required";
             if (!selectedImageModel) newErrors.imageModel = "AI Image Generation model is required";
@@ -97,28 +115,45 @@ export default function SettingsPage() {
             return;
         }
 
-        const modelsPayload: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[] = [];
-        if (selectedTextModel) modelsPayload.push({ ai_TYPE: "TEXT", model_id: selectedTextModel });
-        if (selectedImageModel) modelsPayload.push({ ai_TYPE: "IMAGE", model_id: selectedImageModel });
-
-        saveConfig({
+        const encryptedKey = encryptApiKey(apiKey);
+        const source = aiSource as "usePlatformAIKey" | "useCustomKey";
+        const makePayload = (
+            provider: string,
+            models: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[]
+        ) => ({
             workspaceId,
-            source: aiSource as "usePlatformAIKey" | "useCustomKey",
-            models: modelsPayload,
-            provider_code: selectedProvider,
-            openAIKey: encryptApiKey(apiKey)
-        }, {
-            onSuccess: (res) => {
-                if (res && res.success !== false) {
-                    toast({ title: "Success", description: "AI Settings saved successfully." });
-                } else {
-                    toast({ title: "Error", description: "Failed to save AI Settings.", variant: "destructive" });
-                }
-            },
-            onError: (error) => {
-                toast({ title: "Error", description: error.message || "Failed to save AI Settings.", variant: "destructive" });
-            }
+            source,
+            models,
+            provider_code: provider,
+            openAIKey: encryptedKey,
         });
+
+        const runSave = async () => {
+            try {
+                let responses: any[] = [];
+                if (selectedTextProvider === selectedImageProvider) {
+                    const modelsPayload: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[] = [];
+                    if (selectedTextModel) modelsPayload.push({ ai_TYPE: "TEXT", model_id: selectedTextModel });
+                    if (selectedImageModel) modelsPayload.push({ ai_TYPE: "IMAGE", model_id: selectedImageModel });
+                    responses = [await saveConfig(makePayload(selectedTextProvider, modelsPayload))];
+                } else {
+                    const textPayload = makePayload(selectedTextProvider, [{ ai_TYPE: "TEXT", model_id: selectedTextModel }]);
+                    const imagePayload = makePayload(selectedImageProvider, [{ ai_TYPE: "IMAGE", model_id: selectedImageModel }]);
+                    responses = [await saveConfig(textPayload), await saveConfig(imagePayload)];
+                }
+
+                const hasError = responses.some((res) => !res || res.success === false);
+                if (hasError) {
+                    toast({ title: "Error", description: "Failed to save AI Settings.", variant: "destructive" });
+                    return;
+                }
+                toast({ title: "Success", description: "AI Settings saved successfully." });
+            } catch (error: any) {
+                toast({ title: "Error", description: error?.message || "Failed to save AI Settings.", variant: "destructive" });
+            }
+        };
+
+        void runSave();
     };
 
     return (
@@ -238,10 +273,11 @@ export default function SettingsPage() {
                                             <div className="space-y-2">
                                                 <Label htmlFor="text-provider" className="text-sm font-medium">Provider</Label>
                                                 <Select
-                                                    value={selectedProvider}
+                                                    value={selectedTextProvider}
                                                     onValueChange={(val) => {
-                                                        setSelectedProvider(val);
-                                                        setErrors(prev => ({ ...prev, provider: "" }));
+                                                        setSelectedTextProvider(val);
+                                                        setSelectedTextModel("");
+                                                        setErrors(prev => ({ ...prev, textProvider: "" }));
                                                     }}
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
@@ -256,7 +292,7 @@ export default function SettingsPage() {
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
-                                                {errors.provider && <p className="text-sm text-destructive">{errors.provider}</p>}
+                                                {errors.textProvider && <p className="text-sm text-destructive">{errors.textProvider}</p>}
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="api-key" className="text-sm font-medium">OpenAI API Key</Label>
@@ -290,10 +326,10 @@ export default function SettingsPage() {
                                                         setSelectedTextModel(val);
                                                         setErrors(prev => ({ ...prev, textModel: "" }));
                                                     }}
-                                                    disabled={isLoadingModels || !textModels.length || !selectedProvider}
+                                                    disabled={isLoadingTextModels || !textModels.length || !selectedTextProvider}
                                                 >
                                                     <SelectTrigger className="w-full" id="text-model">
-                                                        <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                                        <SelectValue placeholder={isLoadingTextModels ? "Loading models..." : "Select a model"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {textModels.map((model) => (
@@ -315,10 +351,11 @@ export default function SettingsPage() {
                                             <div className="space-y-2">
                                                 <Label htmlFor="image-provider" className="text-sm font-medium">Provider</Label>
                                                 <Select
-                                                    value={selectedProvider}
+                                                    value={selectedImageProvider}
                                                     onValueChange={(val) => {
-                                                        setSelectedProvider(val);
-                                                        setErrors(prev => ({ ...prev, provider: "" }));
+                                                        setSelectedImageProvider(val);
+                                                        setSelectedImageModel("");
+                                                        setErrors(prev => ({ ...prev, imageProvider: "" }));
                                                     }}
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
@@ -333,6 +370,7 @@ export default function SettingsPage() {
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
+                                                {errors.imageProvider && <p className="text-sm text-destructive">{errors.imageProvider}</p>}
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="image-api-key" className="text-sm font-medium">Google Gemini API Key</Label>
@@ -365,10 +403,10 @@ export default function SettingsPage() {
                                                         setSelectedImageModel(val);
                                                         setErrors(prev => ({ ...prev, imageModel: "" }));
                                                     }}
-                                                    disabled={isLoadingModels || !imageModels.length || !selectedProvider}
+                                                    disabled={isLoadingImageModels || !imageModels.length || !selectedImageProvider}
                                                 >
                                                     <SelectTrigger className="w-full" id="image-model">
-                                                        <SelectValue placeholder={isLoadingModels ? "Loading models..." : "Select a model"} />
+                                                        <SelectValue placeholder={isLoadingImageModels ? "Loading models..." : "Select a model"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {imageModels.map((model) => (

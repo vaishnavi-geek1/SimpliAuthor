@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock } from "lucide-react";
 
 
 import DOMPurify from "dompurify";
@@ -38,7 +38,7 @@ import {
   getCheckpointButtonText,
   normalizeCheckpointContent,
 } from "@/lib/checkpointUtils";
-import { Badge } from "@/components/ui/badge";
+import { spacingBlockClassName } from "@/lib/spacingUtils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -88,17 +88,17 @@ export default function BlockRenderer({
             return (
                 <div className="my-8 flex w-full items-center gap-3 text-emerald-900">
                     <div className="h-px flex-1 bg-emerald-200/90" />
-                    <Badge
-                        variant="outline"
-                        className="h-8 min-w-8 rounded-full border-emerald-300 bg-emerald-50 px-2 py-0 text-xs font-bold text-emerald-700 shadow-sm"
+                    <div
+                        className="inline-flex h-8 w-8 flex-shrink-0 select-none items-center justify-center self-center rounded-full border border-emerald-300 bg-emerald-50 text-center text-xs font-bold leading-none text-emerald-700 tabular-nums shadow-sm"
+                        aria-label={`Step ${stepNumber || 1}`}
                     >
                         {stepNumber || 1}
-                    </Badge>
+                    </div>
                     <div className="h-px flex-1 bg-emerald-200/90" />
                 </div>
             );
         case "spacing":
-            return <div className="h-10 md:h-12" />;
+            return <div className={cn("w-full", spacingBlockClassName(block.content, "preview"))} />;
         case "checkpoint": {
             const c = normalizeCheckpointContent(block.content);
             const canContinue = checkpointEnabled === true;
@@ -106,8 +106,24 @@ export default function BlockRenderer({
             const safeHint = c.hintText
                 ? DOMPurify.sanitize(c.hintText)
                 : "";
+            const hintPlainText = c.hintText?.trim() || buttonText;
+            if (!canContinue) {
+                return (
+                    <div className="my-6 sm:my-8 w-full min-w-0">
+                        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border border-amber-200/80 bg-amber-50/60 px-3 py-2 sm:px-4 sm:py-2.5 rounded-sm">
+                            <div className="shrink-0">
+                                <Lock className="h-4 w-4 text-amber-700/80" />
+                            </div>
+                            <p className="text-center text-sm text-amber-900 break-words">
+                                {hintPlainText}
+                            </p>
+                            <div className="h-4 w-4 shrink-0" aria-hidden />
+                        </div>
+                    </div>
+                );
+            }
             return (
-                <div className="my-6 sm:my-8 w-full min-w-0 max-w-3xl mx-auto">
+                <div className="my-6 sm:my-8 w-full min-w-0">
                     <div
                         className="rounded-xl border border-amber-200/80 bg-amber-50/90 shadow-sm 
                         flex flex-col overflow-hidden

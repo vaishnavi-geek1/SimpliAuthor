@@ -24,7 +24,8 @@ import EditorCanvas from "@/components/blocks/editorCanvas";
 import BlockSettings from "@/components/blocks/blockSetting";
 import { getLastTrigger } from "@/lib/focus-tracker";
 import { normalizeChartContent } from "@/components/blocks/chart/chartUtils";
-import { normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import { normalizeCheckpointContent, mapCheckpointContentToApi } from "@/lib/checkpointUtils";
+import { normalizeSpacingContent } from "@/lib/spacingUtils";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -753,7 +754,7 @@ export default function LessonEditor({
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "spacing",
-                                    content: {},
+                                    content: normalizeSpacingContent(parsed),
                                     serverId: b.id,
                                 } as any;
                             case "CHECKPOINT":
@@ -1520,18 +1521,13 @@ export default function LessonEditor({
                         return {
                             ...basePayload,
                             type: "SPACING",
-                            content: {},
+                            content: normalizeSpacingContent(b.content),
                         } as any;
                     case "checkpoint":
                         return {
                             ...basePayload,
                             type: "CHECKPOINT",
-                            content: {
-                                completionType: b.content?.completionType || "none",
-                                labelText: b.content?.labelText ?? b.content?.buttonLabel ?? "",
-                                hintText: b.content?.hintText ?? "",
-                                trackProgress: Boolean(b.content?.trackProgress),
-                            },
+                            content: mapCheckpointContentToApi(b.content),
                         } as any;
                     case "BANNER_IMAGE": {
                         const img = b.content?.image || {};
@@ -2153,7 +2149,7 @@ export default function LessonEditor({
                 newBlock = { id: newId, type: "step-marker", content: {} };
                 break;
             case "spacing":
-                newBlock = { id: newId, type: "spacing", content: {} };
+                newBlock = { id: newId, type: "spacing", content: { height: "medium" } };
                 break;
             case "checkpoint":
                 newBlock = {
@@ -2162,8 +2158,8 @@ export default function LessonEditor({
                     content: {
                         completionType: "none",
                         labelText: "",
-                        hintText: "Finish required activities above to continue.",
-                        trackProgress: false,
+                        hintText: "Complete the content above before moving on.",
+                        locked: true,
                     },
                 };
                 break;

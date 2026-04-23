@@ -26,6 +26,7 @@ import {
     writeCheckpointPersisted,
     getCourseCheckpointStorageKey,
 } from '@/lib/checkpointUtils';
+import { normalizeSpacingContent } from '@/lib/spacingUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type PreviewModule = { id: string; title: string; courseId: string; lessons: PreviewLesson[] };
@@ -311,7 +312,7 @@ export default function CoursePreviewPage() {
                                         case 'STEP_MARKER':
                                             return { id: b.id, type: 'step-marker', content: {} } as Block;
                                         case 'SPACING':
-                                            return { id: b.id, type: 'spacing', content: {} } as Block;
+                                            return { id: b.id, type: 'spacing', content: normalizeSpacingContent(parsed) } as Block;
                                         case 'CHECKPOINT':
                                             return {
                                                 id: b.id,
