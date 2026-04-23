@@ -230,6 +230,36 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'image-carousel', content: { images } } as Block;
                         }
+                        case 'LABELED_GRAPHIC':
+                        case 'LABELED_GRAPHICS': {
+                            const bg = parsed?.backgroundImage || parsed?.image || {};
+                            const markers = (parsed?.markers || []).map((marker: any) => ({
+                                ...marker,
+                                icon: marker.icon || marker.style || 'plus',
+                                media: marker.media ? {
+                                    ...marker.media,
+                                    url: (marker.media.image?.fileId || marker.media.fileId) 
+                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` 
+                                        : (marker.media.image?.url || marker.media.url || ''),
+                                    image: marker.media.image ? {
+                                        ...marker.media.image,
+                                        url: marker.media.image.fileId ? `${baseUrl}/api/files/${marker.media.image.fileId}` : (marker.media.image.url || '')
+                                    } : undefined
+                                } : null
+                            }));
+                            return {
+                                id: b.id,
+                                type: 'labeled-graphics',
+                                content: {
+                                    backgroundImage: { 
+                                        url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
+                                        altText: bg.altText || '',
+                                        fileId: bg.fileId 
+                                    },
+                                    markers
+                                }
+                            } as Block;
+                        }
                         case 'TIMELINE': {
                             const items = (parsed?.items || (Array.isArray(parsed) ? parsed : [])).map((it: any) => ({
                                 ...it,

@@ -64,6 +64,9 @@ export type BlockType =
   | 'step-marker'
   | 'spacing'
   | 'checkpoint'
+  | 'labeled-graphics'
+  | 'LABELED_GRAPHIC'
+  | 'LABELED_GRAPHICS'
   | 'BANNER_IMAGE';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';

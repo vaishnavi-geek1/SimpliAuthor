@@ -24,6 +24,7 @@ import TimelinePreview from './timeline/TimelinePreview';
 import ProcessPreview from './process/ProcessPreview';
 import ChartPreview from './chart/ChartPreview';
 import BannerImagePreview from './banner-image/BannerImagePreview';
+import LabeledGraphicPreview from './labeled-graphics/LabeledGraphicPreview';
 import {
     Table,
     TableBody,
@@ -931,6 +932,10 @@ export default function BlockRenderer({
         }
         case 'BANNER_IMAGE':
             return <BannerImagePreview content={block.content} />;
+        case 'LABELED_GRAPHIC':
+        case 'LABELED_GRAPHICS':
+        case 'labeled-graphics':
+            return <LabeledGraphicPreview block={block} />;
         default:
             return null;
     }

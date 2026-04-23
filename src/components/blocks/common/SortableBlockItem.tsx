@@ -38,6 +38,7 @@ import {
   Milestone,
   MoveVertical,
   Flag,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -112,6 +113,9 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "step-marker": Milestone,
   "spacing": MoveVertical,
   "checkpoint": Flag,
+  "labeled-graphics": Target,
+  LABELED_GRAPHIC: Target,
+  LABELED_GRAPHICS: Target,
   BANNER_IMAGE: ImageIcon,
 };
 

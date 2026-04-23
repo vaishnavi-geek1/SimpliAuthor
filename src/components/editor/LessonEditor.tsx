@@ -764,6 +764,52 @@ export default function LessonEditor({
                                     content: { ...parsed, ...normalizeCheckpointContent(parsed) },
                                     serverId: b.id,
                                 } as any;
+                             case "LABELED_GRAPHIC":
+                             case "LABELED_GRAPHICS": {
+                                const markers = Array.isArray(parsed?.markers) ? parsed.markers : [];
+                                const normalizedMarkers = markers.map((m: any) => {
+                                    // Handle new nested media image structure
+                                    let media = m.media;
+                                    if (media?.type === "image" && media.image?.fileId) {
+                                        media = {
+                                            ...media,
+                                            image: {
+                                                ...media.image,
+                                                url: `${baseUrl}/api/files/${media.image.fileId}`
+                                            }
+                                        };
+                                    } else if (media?.fileId) {
+                                        // Legacy media structure
+                                        media = {
+                                            ...media,
+                                            url: `${baseUrl}/api/files/${media.fileId}`
+                                        };
+                                    }
+
+                                    return {
+                                        ...m,
+                                        id: m.id || `marker-${crypto.randomUUID()}`,
+                                        media
+                                    };
+                                });
+
+                                const bg = parsed?.backgroundImage || parsed?.image || {};
+                                const bgFileId = bg.fileId || null;
+
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "labeled-graphics",
+                                    content: {
+                                        backgroundImage: bgFileId ? {
+                                            url: `${baseUrl}/api/files/${bgFileId}`,
+                                            fileId: bgFileId,
+                                            altText: bg.altText || ""
+                                        } : bg,
+                                        markers: normalizedMarkers
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
                             case "BANNER_IMAGE": {
                                 const img = parsed?.image || {};
                                 return {
@@ -1497,6 +1543,37 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "LABELED_GRAPHIC":
+                    case "labeled-graphics": {
+                        const markers = Array.isArray(b.content?.markers) ? b.content.markers : [];
+                        return {
+                            ...basePayload,
+                            type: "LABELED_GRAPHIC",
+                            content: {
+                                backgroundImage: {
+                                    altText: b.content?.backgroundImage?.altText || b.content?.image?.altText || "",
+                                    ...( (b.content?.backgroundImage?.fileId || b.content?.image?.fileId) && (b.content?.backgroundImage?.fileId || b.content?.image?.fileId) !== "placeholder" 
+                                        ? { fileId: b.content?.backgroundImage?.fileId || b.content?.image?.fileId } 
+                                        : {} )
+                                },
+                                markers: markers.map((m: any) => ({
+                                    id: m.id,
+                                    x: m.x,
+                                    y: m.y,
+                                    icon: m.icon || m.style || "plus",
+                                    title: m.title || "",
+                                    description: m.description || "",
+                                    media: m.media?.type === "image" ? {
+                                        type: "image",
+                                        image: {
+                                            fileId: m.media.image?.fileId || m.media.fileId,
+                                            altText: m.media.image?.altText || m.media.altText || ""
+                                        }
+                                    } : { type: "none" }
+                                }))
+                            },
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -2083,6 +2160,18 @@ export default function LessonEditor({
                         labelText: "",
                         hintText: "Complete the content above before moving on.",
                         locked: true,
+                    },
+                };
+                break;
+            case "LABELED_GRAPHIC":
+            case "LABELED_GRAPHICS":
+            case "labeled-graphics":
+                newBlock = {
+                    id: newId,
+                    type: "labeled-graphics",
+                    content: {
+                        backgroundImage: { url: "/polar-lights-5858656_1280.jpg", altText: "", fileId: null },
+                        markers: []
                     },
                 };
                 break;
