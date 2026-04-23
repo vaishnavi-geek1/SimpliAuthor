@@ -19,7 +19,8 @@ import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, Che
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
-import { Badge } from "@/components/ui/badge";
+import { getCheckpointButtonText, normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import { spacingBlockClassName } from "@/lib/spacingUtils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -980,29 +981,24 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="my-1 flex w-full items-center gap-2 text-emerald-800">
           <div className="h-px flex-1 bg-emerald-200/80" />
-          <Badge
-            variant="outline"
-            className="h-6 min-w-6 rounded-full border-emerald-300 bg-emerald-50 px-1 py-0 text-[10px] font-bold text-emerald-700 shadow-sm"
+          <div
+            className="inline-flex h-6 w-6 flex-shrink-0 select-none items-center justify-center self-center rounded-full border border-emerald-300 bg-emerald-50 text-center text-[10px] font-bold leading-none text-emerald-700 tabular-nums shadow-sm"
+            aria-label={`Step ${stepNumber || 1}`}
           >
             {stepNumber || 1}
-          </Badge>
+          </div>
           <div className="h-px flex-1 bg-emerald-200/80" />
         </div>
       );
     case "spacing":
-      return <div className="h-8" />;
+      return <div className={cn("w-full", spacingBlockClassName(block.content, "editor"))} />;
     case "checkpoint": {
-      const raw = block.content;
-      const labelFrom =
-        typeof raw?.labelText === "string" && raw.labelText.trim()
-          ? raw.labelText.trim()
-          : typeof raw?.buttonLabel === "string" && String(raw.buttonLabel).trim()
-            ? String(raw.buttonLabel).trim()
-            : "Continue";
+      const c = normalizeCheckpointContent(block.content);
+      const labelFrom = getCheckpointButtonText(c);
       return (
         <div className="min-w-0 max-w-md rounded border border-amber-200 bg-amber-50 p-2 space-y-1">
-          {typeof raw?.hintText === "string" && raw.hintText.trim() ? (
-            <p className="text-[10px] text-amber-800/90 line-clamp-2 break-words">{raw.hintText}</p>
+          {c.hintText.trim() ? (
+            <p className="text-[10px] text-amber-800/90 line-clamp-2 break-words">{c.hintText}</p>
           ) : null}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] text-amber-700 font-medium">Checkpoint</span>

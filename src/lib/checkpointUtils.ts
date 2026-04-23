@@ -27,23 +27,86 @@ export const TRACKABLE_BLOCK_TYPES = new Set<string>([
 
 export const DEFAULT_CHECKPOINT_BUTTON_LABEL = "Continue";
 
+/** API / editor completion rule (wire format) */
+export type ApiCompletionType = "NONE" | "PREVIOUS" | "ALL";
+
 export type NormalizedCheckpointContent = {
+  /** Internal: "none" | "complete-previous" | "complete-all-above" */
   completionType: string;
   /** Author-facing label; shown on the Continue button. */
   labelText: string;
   hintText: string;
   trackProgress: boolean;
+  /**
+   * When true (default), completion rules apply to enable the button.
+   * When false, the Continue action is not gated (always enabled in preview).
+   */
+  locked: boolean;
 };
+
+/**
+ * Maps API completionType (NONE, DIRECT, ALL, or legacy kebab values) to internal form.
+ */
+export function mapCompletionTypeFromApi(
+  raw: unknown
+): "none" | "complete-previous" | "complete-all-above" {
+  if (raw === null || raw === undefined) return "none";
+  const s0 = String(raw).trim();
+  if (!s0) return "none";
+  const upper = s0.toUpperCase();
+  if (upper === "NONE" || upper === "NO") return "none";
+  if (upper === "PREVIOUS" || upper === "DIRECT") return "complete-previous";
+  if (upper === "ALL") return "complete-all-above";
+  const lower = s0.toLowerCase().replace(/_/g, "-");
+  if (lower === "none" || lower === "no") return "none";
+  if (lower === "complete-previous" || lower === "direct") return "complete-previous";
+  if (lower === "complete-all-above" || lower === "all") return "complete-all-above";
+  return "none";
+}
+
+/**
+ * Serializes internal completion type to the API string expected by the backend (NONE / DIRECT / ALL).
+ */
+export function mapCompletionTypeToApi(internal: string): ApiCompletionType {
+  switch (internal) {
+    case "complete-previous":
+      return "PREVIOUS";
+    case "complete-all-above":
+      return "ALL";
+    case "none":
+    default:
+      return "NONE";
+  }
+}
 
 export function normalizeCheckpointContent(raw: any): NormalizedCheckpointContent {
   const fromLabel = typeof raw?.labelText === "string" ? raw.labelText.trim() : "";
   const fromLegacy =
     typeof raw?.buttonLabel === "string" ? String(raw.buttonLabel).trim() : "";
+  const fromButtonText =
+    typeof raw?.buttonText === "string" ? String(raw.buttonText).trim() : "";
+  const internalCompletion = mapCompletionTypeFromApi(raw?.completionType);
+  const locked =
+    typeof raw?.locked === "boolean" ? raw.locked : true;
   return {
-    completionType: String(raw?.completionType || "none"),
-    labelText: fromLabel || fromLegacy,
+    completionType: internalCompletion,
+    labelText: fromLabel || fromLegacy || fromButtonText,
     hintText: typeof raw?.hintText === "string" ? raw.hintText : "",
     trackProgress: Boolean(raw?.trackProgress),
+    locked,
+  };
+}
+
+/**
+ * Content shape for create/update block payloads (aligns with new CHECKPOINT JSON).
+ * Keeps labelText + hintText for older round-trips.
+ */
+export function mapCheckpointContentToApi(content: any) {
+  const c = normalizeCheckpointContent(content);
+  return {
+    buttonText: getCheckpointButtonText(c),
+    completionType: mapCompletionTypeToApi(c.completionType),
+    locked: c.locked !== false,
   };
 }
 
@@ -125,6 +188,7 @@ export function isCheckpointButtonEnabled(
 ): boolean {
   if (block.type !== "checkpoint") return true;
   const c = normalizeCheckpointContent(block.content);
+  if (c.locked === false) return true;
   const globalIndex = lessonBlocks.findIndex((b) => b.id === block.id);
   if (globalIndex < 0) return false;
   const previous = globalIndex > 0 ? lessonBlocks[globalIndex - 1] : null;

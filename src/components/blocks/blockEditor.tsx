@@ -58,7 +58,8 @@ import { getLowCreditStatus } from '@/store/feature/api/usage';
 import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
-import { isTrackableBlockType } from "@/lib/checkpointUtils";
+import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import { spacingBlockClassName } from "@/lib/spacingUtils";
 
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -2993,9 +2994,22 @@ export default function BlockEditor({
         return <p className="text-sm text-muted-foreground">Section Break adds a horizontal divider in preview.</p>;
       case "step-marker":
         return <p className="text-sm text-muted-foreground">Step Marker number is auto-generated from lesson order.</p>;
-      case "spacing":
-        return <p className="text-sm text-muted-foreground">Spacing inserts vertical whitespace between blocks.</p>;
+      case "spacing": {
+        const previewH = spacingBlockClassName(block.content, "editor");
+        return (
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">Spacing inserts vertical whitespace between blocks.</p>
+            <div className="w-full max-w-sm rounded border border-dashed border-muted-foreground/30 p-2 flex justify-center">
+              <div
+                className={cn("w-full max-w-xs rounded-sm bg-sky-500/20", previewH)}
+                aria-hidden
+              />
+            </div>
+          </div>
+        );
+      }
       case "checkpoint": {
+        const c = normalizeCheckpointContent(block.content);
         const resolvedIndex = lesson.blocks.findIndex((b) => b.id === block.id);
         const currentIndex =
           resolvedIndex >= 0
@@ -3007,9 +3021,9 @@ export default function BlockEditor({
         const previous = currentIndex > 0 ? lesson.blocks[currentIndex - 1] : null;
         const previousValid = Boolean(previous && isTrackableBlockType(previous.type));
         const anyAboveValid = blocksAbove.some((b) => isTrackableBlockType(b.type));
-        const completionType = String(block.content?.completionType || "none");
-        const labelText = String(block.content?.labelText ?? block.content?.buttonLabel ?? "");
-        const hintText = String(block.content?.hintText ?? "");
+        const completionType = c.completionType;
+        const labelText = c.labelText;
+        const hintText = c.hintText;
         return (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">Control progression with completion prerequisites.</p>
@@ -3026,7 +3040,6 @@ export default function BlockEditor({
                   })
                 }
               />
-              <p className="text-xs text-muted-foreground">Shown on the Continue button in preview.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="checkpoint-hint">Hint text</Label>
@@ -3034,7 +3047,7 @@ export default function BlockEditor({
                 id="checkpoint-hint"
                 value={hintText}
                 rows={3}
-                placeholder="Finish required activities above to continue."
+                placeholder="Complete the content above before moving on."
                 onChange={(e) =>
                   onBlockUpdate({
                     ...block,
@@ -3064,6 +3077,11 @@ export default function BlockEditor({
                   </SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="my-1 border-y border-border py-3">
+              <p className="text-center text-sm text-foreground">
+                Complete the content above before moving on.
+              </p>
             </div>
           </div>
         );
