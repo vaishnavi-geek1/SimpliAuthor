@@ -35,7 +35,7 @@ import {
 } from "@/features/file-library/api/files.api";
 import { Loader2 } from "lucide-react";
 import { blockIcons } from "./common/SortableBlockItem";
-import ImageLibrary from "@/app/(main)/courses/_components/ImageLibrary";
+import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import FlashCardsGridEditor from "./editor/flash_cards_grid/FlashCardsGridEditor";
@@ -326,29 +326,29 @@ export default function BlockEditor({
       // Check if it's a marker image or the base image
       const markerId = currentMarkerIdRef.current;
       if (markerId && markerId !== "image" && markerId !== "backgroundImage") {
-         const markers = Array.isArray(contentClone.markers) ? [...contentClone.markers] : [];
-         const idx = markers.findIndex((m: any) => m.id === markerId);
-         if (idx !== -1) {
-            markers[idx] = { 
-              ...markers[idx], 
-              media: { 
-                ...(markers[idx].media || { type: "image" }),
-                type: "image",
-                image: { ...(markers[idx].media?.image || {}) }
-              } 
-            };
-            applyUrlAndId(markers[idx].media.image);
-            contentClone.markers = markers;
-         }
+        const markers = Array.isArray(contentClone.markers) ? [...contentClone.markers] : [];
+        const idx = markers.findIndex((m: any) => m.id === markerId);
+        if (idx !== -1) {
+          markers[idx] = {
+            ...markers[idx],
+            media: {
+              ...(markers[idx].media || { type: "image" }),
+              type: "image",
+              image: { ...(markers[idx].media?.image || {}) }
+            }
+          };
+          applyUrlAndId(markers[idx].media.image);
+          contentClone.markers = markers;
+        }
       } else {
-         // Base image
-         if (contentClone.backgroundImage) {
-           contentClone.backgroundImage = { ...(contentClone.backgroundImage || {}) };
-           applyUrlAndId(contentClone.backgroundImage);
-         } else {
-           contentClone.image = { ...(contentClone.image || {}) };
-           applyUrlAndId(contentClone.image);
-         }
+        // Base image
+        if (contentClone.backgroundImage) {
+          contentClone.backgroundImage = { ...(contentClone.backgroundImage || {}) };
+          applyUrlAndId(contentClone.backgroundImage);
+        } else {
+          contentClone.image = { ...(contentClone.image || {}) };
+          applyUrlAndId(contentClone.image);
+        }
       }
       currentMarkerIdRef.current = null;
     } else if (imageLibraryTarget.type === "nestedImage") {
@@ -3140,7 +3140,7 @@ export default function BlockEditor({
       case "LABELED_GRAPHICS":
       case "labeled-graphics":
         return (
-          <LabeledGraphicEditor 
+          <LabeledGraphicEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
             onOpenImageLibrary={(target) => {
