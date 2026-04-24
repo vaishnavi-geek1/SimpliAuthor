@@ -207,6 +207,27 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
+                            case "ANNOUNCEMENT": {
+                                const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "announcement",
+                                    content: { text },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "NOTE": {
+                                const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "callout-note",
+                                    content: {
+                                        text,
+                                        icon: parsed?.icon || "info",
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
                             case "TWO_COLUMN_TEXT": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -481,6 +502,34 @@ export default function LessonEditor({
                                     },
                                     serverId: b.id,
                                 } as any;
+                            }
+                            case "QUOTE_WITH_IMAGE": {
+                                const avatar = parsed?.avatar || {};
+                                const bgImg = parsed?.backgroundImage || {};
+                                const overlay = parsed?.overlay || {};
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "quote-bg-image",
+                                    content: {
+                                        quoteText: parsed?.quoteText || "",
+                                        authorName: parsed?.authorName || "",
+                                        avatar: {
+                                            url: avatar.fileId ? `${baseUrl}/api/files/${avatar.fileId}` : "",
+                                            fileId: avatar.fileId,
+                                            altText: avatar.altText || ""
+                                        },
+                                        backgroundImage: {
+                                            url: bgImg.fileId ? `${baseUrl}/api/files/${bgImg.fileId}` : "",
+                                            fileId: bgImg.fileId,
+                                            altText: bgImg.altText || ""
+                                        },
+                                        overlay: {
+                                            type: overlay.type || "DARK",
+                                            opacity: typeof overlay.opacity === 'number' ? overlay.opacity : 0.5
+                                        }
+                                    },
+                                    serverId: b.id,
+                                } as Block & { serverId?: string };
                             }
                             case "QUIZ": {
                                 let quizArray: any[] = [];
@@ -1412,6 +1461,29 @@ export default function LessonEditor({
                                 column3: b.content?.column3 || "",
                             },
                         };
+                    case "quote-bg-image":
+                        return {
+                            ...basePayload,
+                            type: "QUOTE_WITH_IMAGE",
+                            content: {
+                                quoteText: b.content?.quoteText || "",
+                                authorName: b.content?.authorName || "",
+                                avatar: {
+                                    fileId: b.content?.avatar?.fileId || null,
+                                    url: b.content?.avatar?.url || "",
+                                    altText: b.content?.avatar?.altText || b.content?.avatar?.alt || ""
+                                },
+                                backgroundImage: {
+                                    fileId: b.content?.backgroundImage?.fileId || null,
+                                    url: b.content?.backgroundImage?.url || "",
+                                    altText: b.content?.backgroundImage?.altText || b.content?.backgroundImage?.alt || ""
+                                },
+                                overlay: {
+                                    type: b.content?.overlay?.type || "DARK",
+                                    opacity: typeof b.content?.overlay?.opacity === 'number' ? b.content.overlay.opacity : 0.5
+                                }
+                            }
+                        };
                     case "timeline": {
                         const items = Array.isArray(b.content) ? b.content : [];
                         const payloadItems = items.map((it: any) => ({
@@ -1574,6 +1646,23 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "announcement":
+                        return {
+                            ...basePayload,
+                            type: "ANNOUNCEMENT",
+                            content: {
+                                text: b.content?.text || "",
+                            }
+                        };
+                    case "callout-note":
+                        return {
+                            ...basePayload,
+                            type: "NOTE",
+                            content: {
+                                text: b.content?.text || "",
+                                icon: b.content?.icon || "info",
+                            }
+                        };
                     default:
                         return {
                             ...basePayload,
@@ -1794,10 +1883,14 @@ export default function LessonEditor({
                     id: newId,
                     type: "quote-bg-image",
                     content: {
-                        quote: "",
-                        author: "",
-                        avatar: { url: "", fileId: null },
-                        bgImage: { url: "", fileId: null }
+                        quoteText: "",
+                        authorName: "",
+                        avatar: { url: "", fileId: null, altText: "" },
+                        backgroundImage: { url: "", fileId: null, altText: "" },
+                        overlay: {
+                            type: "DARK",
+                            opacity: 0.5
+                        }
                     },
                 };
                 break;
@@ -2132,14 +2225,19 @@ export default function LessonEditor({
                 newBlock = {
                     id: newId,
                     type: "announcement",
-                    content: "<p>Announcement text goes here... It will be centered in the preview.</p>",
+                    content: {
+                        text: "<p style=\"text-align: center;\">Announcement text goes here...</p>",
+                    },
                 };
                 break;
             case "callout-note":
                 newBlock = {
                     id: newId,
                     type: "callout-note",
-                    content: "<p>Important note goes here...</p>",
+                    content: {
+                        text: "<p>Important note goes here...</p>",
+                        icon: "info",
+                    },
                 };
                 break;
             case "section-break":

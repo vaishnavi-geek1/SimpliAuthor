@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
 
 
 import DOMPurify from "dompurify";
@@ -35,8 +35,8 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import {
-  getCheckpointButtonText,
-  normalizeCheckpointContent,
+    getCheckpointButtonText,
+    normalizeCheckpointContent,
 } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
@@ -218,38 +218,40 @@ export default function BlockRenderer({
         case 'quote':
         case 'quote-large-text':
         case 'quote-boxed': {
-            const qImgUrl = block.content?.image?.url;
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const qImgUrl = content?.image?.url;
             return (
                 <div className={cn(
-                    "my-10 rounded-2xl bg-muted/30 p-8 md:p-12 border transition-all duration-300",
-                    block.type === 'quote-boxed' 
-                        ? "border-emerald-600/30 shadow-md" 
-                        : "border-emerald-600/10 border-l-8 border-l-emerald-600 shadow-sm",
-                    "flex flex-col items-center text-center gap-8"
+                    "my-6 md:my-10 rounded-2xl bg-muted/30 p-6 md:p-12 border transition-all duration-300",
+                    block.type === 'quote-boxed'
+                        ? "border-emerald-600/30 shadow-md"
+                        : "border-emerald-600/10 border-l-4 md:border-l-8 border-l-emerald-600 shadow-sm",
+                    "flex flex-col items-center text-center gap-6 md:gap-8"
                 )}>
                     {qImgUrl && (
-                        <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
-                            <Image src={qImgUrl} alt={block.content.image?.alt || "Quote image"} fill className="object-cover" />
+                        <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
+                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" />
                         </div>
                     )}
-                    <div className="max-w-4xl space-y-6">
-                        <QuoteIcon className="h-12 w-12 text-emerald-600/10 mx-auto" />
+                    <div className="max-w-4xl space-y-4 md:space-y-6">
+                        <QuoteIcon className="h-8 w-8 md:h-12 md:w-12 text-emerald-600/10 mx-auto" />
                         <p className={cn(
-                            "italic text-foreground leading-relaxed",
-                            block.type === 'quote-large-text' 
-                                ? "text-2xl md:text-4xl font-bold tracking-tight" 
-                                : "text-xl md:text-2xl font-medium"
+                            "italic text-foreground leading-relaxed break-words",
+                            block.type === 'quote-large-text'
+                                ? "text-xl md:text-4xl font-bold tracking-tight"
+                                : "text-lg md:text-2xl font-medium"
                         )}>
-                            "{block.content?.text || ''}"
+                            "{text}"
                         </p>
-                        {block.content?.author && (
-                            <div className="flex flex-col items-center gap-3">
-                                <div className="h-1 w-12 bg-emerald-600/20 rounded-full" />
+                        {content?.author && (
+                            <div className="flex flex-col items-center gap-2 md:gap-3">
+                                <div className="h-1 w-8 md:w-12 bg-emerald-600/20 rounded-full" />
                                 <p className={cn(
                                     "font-semibold text-emerald-700 tracking-wide uppercase",
-                                    block.type === 'quote-large-text' ? "text-lg" : "text-base"
+                                    block.type === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
                                 )}>
-                                    {block.content.author}
+                                    {content.author}
                                 </p>
                             </div>
                         )}
@@ -261,26 +263,26 @@ export default function BlockRenderer({
             const quotes = block.content?.quotes || [];
             if (quotes.length === 0) return null;
             return (
-                <div className="my-10 px-12">
+                <div className="my-6 md:my-10 px-4 md:px-12">
                     <Carousel className="w-full max-w-4xl mx-auto">
                         <CarouselContent>
                             {quotes.map((q: any, i: number) => (
                                 <CarouselItem key={i}>
-                                    <div className="flex flex-col md:flex-row gap-8 items-center md:items-start p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
+                                    <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start p-6 md:p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
                                         {q.image?.url && (
-                                            <div className="relative w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
+                                            <div className="relative w-24 h-24 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
                                                 <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" />
                                             </div>
                                         )}
                                         <div className="flex-1 text-center md:text-left">
-                                            <QuoteIcon className="h-10 w-10 text-emerald-600/20 mb-4 mx-auto md:mx-0" />
-                                            <p className="text-xl md:text-2xl font-medium italic leading-relaxed text-foreground">
+                                            <QuoteIcon className="h-8 w-8 md:h-10 md:w-10 text-emerald-600/20 mb-3 md:mb-4 mx-auto md:mx-0" />
+                                            <p className="text-lg md:text-2xl font-medium italic leading-relaxed text-foreground break-words">
                                                 "{q.text || ''}"
                                             </p>
                                             {q.author && (
-                                                <div className="mt-6 flex items-center justify-center md:justify-start gap-3">
-                                                    <div className="h-px w-8 bg-emerald-600/30" />
-                                                    <p className="text-base md:text-lg font-semibold text-emerald-700">
+                                                <div className="mt-4 md:mt-6 flex items-center justify-center md:justify-start gap-3">
+                                                    <div className="h-px w-6 md:w-8 bg-emerald-600/30" />
+                                                    <p className="text-sm md:text-lg font-semibold text-emerald-700">
                                                         {q.author}
                                                     </p>
                                                 </div>
@@ -292,41 +294,74 @@ export default function BlockRenderer({
                         </CarouselContent>
                         {quotes.length > 1 && (
                             <>
-                                <CarouselPrevious className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
-                                <CarouselNext className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselPrevious className="-left-4 md:-left-6 bg-background/50 backdrop-blur-sm hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100 hidden sm:flex" />
+                                <CarouselNext className="-right-4 md:-right-6 bg-background/50 backdrop-blur-sm hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100 hidden sm:flex" />
                             </>
                         )}
                     </Carousel>
                 </div>
             );
         }
-        case 'quote-bg-image': {
-            const bgUrl = block.content?.bgImage?.url;
+        case 'quote-bg-image':
+        case 'QUOTE_WITH_IMAGE': {
+            const bgUrl = block.content?.backgroundImage?.url || block.content?.bgImage?.url;
             const avatarUrl = block.content?.avatar?.url;
+            const overlay = block.content?.overlay || { type: "DARK", opacity: 0.5 };
+            const quoteText = block.content?.quoteText || block.content?.quote || '';
+            const authorName = block.content?.authorName || block.content?.author || '';
+
+            const getOverlayClass = () => {
+                switch (overlay.type) {
+                    case "LIGHT": return "bg-white";
+                    case "COLOR": return "bg-emerald-600";
+                    default: return "bg-black";
+                }
+            };
+
             return (
-                <div className="my-10 relative rounded-3xl overflow-hidden min-h-[400px] flex items-center justify-center p-8 shadow-2xl group">
+                <div className="my-6 md:my-10 relative rounded-3xl overflow-hidden min-h-[320px] md:min-h-[400px] flex items-center justify-center p-4 md:p-8 shadow-2xl group">
                     {bgUrl ? (
-                        <Image src={bgUrl} alt="Background" fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <Image src={bgUrl} alt={block.content?.backgroundImage?.altText || "Background"} fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
                     ) : (
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
                     )}
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
-                    <div className="relative z-10 max-w-2xl w-full bg-white/10 backdrop-blur-md border border-white/20 p-8 md:p-12 rounded-2xl shadow-xl text-center">
-                        <QuoteIcon className="h-12 w-12 text-emerald-400/50 mb-6 mx-auto" />
-                        <p className="text-2xl md:text-3xl font-serif italic text-white leading-tight">
-                            "{block.content?.quote || ''}"
+                    {/* Overlay */}
+                    <div
+                        className={cn("absolute inset-0 z-0 transition-opacity", getOverlayClass())}
+                        style={{ opacity: overlay.opacity }}
+                    />
+
+                    <div className={cn(
+                        "relative z-10 max-w-2xl w-full backdrop-blur-md border p-6 md:p-12 rounded-2xl shadow-xl text-center mx-2",
+                        overlay.type === "LIGHT" ? "bg-white/10 border-black/10" : "bg-white/10 border-white/20"
+                    )}>
+                        <QuoteIcon className={cn(
+                            "h-10 w-10 md:h-12 md:w-12 mb-4 md:mb-6 mx-auto",
+                            overlay.type === "LIGHT" ? "text-emerald-600/50" : "text-emerald-400/50"
+                        )} />
+                        <p className={cn(
+                            "text-xl md:text-3xl font-serif italic leading-tight break-words",
+                            overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
+                        )}>
+                            "{quoteText}"
                         </p>
 
-                        <div className="mt-8 flex flex-col items-center">
+                        <div className="mt-6 md:mt-8 flex flex-col items-center">
                             {avatarUrl && (
-                                <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-emerald-400 mb-3 shadow-lg">
-                                    <Image src={avatarUrl} alt={block.content.author || "Author"} fill className="object-cover" />
+                                <div className={cn(
+                                    "relative w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden border-2 mb-2 md:mb-3 shadow-lg",
+                                    overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
+                                )}>
+                                    <Image src={avatarUrl} alt={authorName || "Author"} fill className="object-cover" />
                                 </div>
                             )}
-                            {block.content?.author && (
-                                <p className="text-lg font-bold text-emerald-400 tracking-tight">
-                                    {block.content.author}
+                            {authorName && (
+                                <p className={cn(
+                                    "text-base md:text-lg font-bold tracking-tight",
+                                    overlay.type === "LIGHT" ? "text-emerald-700" : "text-emerald-400"
+                                )}>
+                                    {authorName}
                                 </p>
                             )}
                         </div>
@@ -511,7 +546,7 @@ export default function BlockRenderer({
                                         ) : (
                                             <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
                                         )}
-                                        { (img.alt || img.altText) && (
+                                        {(img.alt || img.altText) && (
                                             <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
                                                 <p className="text-sm font-medium">{img.alt || img.altText}</p>
                                             </div>
@@ -901,30 +936,49 @@ export default function BlockRenderer({
                 </div>
             );
         }
+        case "ANNOUNCEMENT":
         case "announcement": {
-            const safeHtml = DOMPurify.sanitize(block.content || "");
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const safeHtml = DOMPurify.sanitize(text);
             return (
-                <div className="my-10 py-10 border-y-2 border-gray-100 bg-gray-50/10 relative overflow-hidden">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-emerald-500/5 blur-3xl rounded-full" />
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-40 h-40 bg-sky-500/5 blur-3xl rounded-full" />
+                <div
+                    className="my-6 md:my-10 py-6 md:py-12 rounded-2xl text-center relative overflow-hidden shadow-sm border border-gray-100 bg-gray-50 px-6 w-full"
+                >
+
                     <div
-                        className="prose prose-lg max-w-none text-foreground text-center font-medium italic break-words relative z-10 mx-auto max-w-2xl px-4"
+                        className="prose prose-sm md:prose-lg max-w-full md:max-w-2xl mx-auto relative z-10 font-medium italic break-words w-full [&_*]:break-words"
                         dangerouslySetInnerHTML={{ __html: safeHtml }}
                     />
                 </div>
             );
         }
+        case "NOTE":
         case "callout-note": {
-            const safeHtml = DOMPurify.sanitize(block.content || "");
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const safeHtml = DOMPurify.sanitize(text);
+
+            const IconComp = (() => {
+                switch (content.icon) {
+                    case "alert": return AlertCircle;
+                    case "help": return HelpCircle;
+                    case "success": return CheckCircle;
+                    case "idea": return Lightbulb;
+                    case "quote": return MessageSquare;
+                    default: return Info;
+                }
+            })();
+
             return (
-                <div className="mb-6 p-6 rounded-xl border-2 border-amber-200 bg-amber-50/50 flex gap-6 items-center shadow-sm hover:shadow-md transition-shadow duration-300">
-                    <div className="flex-shrink-0">
-                        <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600 border border-amber-200 shadow-inner">
-                            <Info className="h-7 w-7" />
-                        </div>
+                <div
+                    className="my-4 md:my-8 p-4 md:p-6 rounded-xl flex gap-3 md:gap-5 items-start bg-blue-50/40 border border-blue-100/50 shadow-sm w-full overflow-hidden"
+                >
+                    <div className="p-1.5 md:p-3 bg-white rounded-lg shadow-sm flex-shrink-0">
+                        <IconComp className="h-4 w-4 md:h-6 md:w-6 text-blue-500" />
                     </div>
                     <div
-                        className="prose prose-sm max-w-none text-amber-900 font-medium break-words leading-relaxed"
+                        className="prose prose-xs md:prose-base max-w-none break-words leading-relaxed flex-1 pt-0.5 [&_*]:break-words"
                         dangerouslySetInnerHTML={{ __html: safeHtml }}
                     />
                 </div>

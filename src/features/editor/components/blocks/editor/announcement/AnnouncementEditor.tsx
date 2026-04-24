@@ -1,6 +1,8 @@
 import React from "react";
 import { Block } from "@/types/course";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import RichTextEditor from "@/components/ui/rich-text-editor";
 import { useBlockAi } from "@/features/editor/api/useBlockAi";
 import { AiTextTools } from "../common/AiTextTools";
@@ -21,36 +23,53 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = ({
   onFocus,
   onBlur,
 }) => {
-  const { state, actions, refs } = useBlockAi({ block, onBlockUpdate });
+  const content = typeof block.content === 'object' && block.content !== null ? block.content : { text: block.content || "" };
+  const { state, actions, refs } = useBlockAi({ 
+    block, 
+    onBlockUpdate: (updated) => {
+        // Wrap AI updates back into the text field
+        if (typeof updated.content === 'string') {
+            onBlockUpdate({
+                ...updated,
+                content: { ...content, text: updated.content }
+            });
+        } else {
+            onBlockUpdate(updated);
+        }
+    } 
+  });
+
+  const updateContent = (updates: Partial<typeof content>) => {
+    onBlockUpdate({
+      ...block,
+      content: { ...content, ...updates },
+    });
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="mb-6 p-6 border-y-2 border-gray-200 bg-gray-50/30">
-        <Label htmlFor="announcement-content" className="required text-label block text-center mb-4">
-          Announcement Message
-        </Label>
-        <div
-          className={cn(
-            "prose max-w-none rounded-md transition-all duration-200 border bg-white",
-            focusedEditorId === "announcement-content" && "ring-2 ring-primary ring-offset-2 border-primary"
-          )}
-        >
-          <RichTextEditor
-            id="announcement-content"
-            value={String(block.content || "")}
-            onEditorChange={(newValue) =>
-              onBlockUpdate({ ...block, content: newValue })
-            }
-            onFocus={() => onFocus("announcement-content")}
-            onBlur={onBlur}
-            height={250}
-            maxHeight={400}
-            toolbar="bold italic underline | forecolor | bullist numlist | link"
-            placeholder="Enter announcement text here... It will be centered in the preview."
-            init={{
-              content_style: 'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; font-size:16px; text-align: center; }',
-            }}
-          />
+    <div className="space-y-6">
+      <div className="p-6 border rounded-xl bg-gray-50/30 space-y-6">
+        <div className="space-y-2">
+            <Label htmlFor="announcement-content" className="required text-label block font-bold">
+                Announcement Message
+            </Label>
+            <div
+            className={cn(
+                "prose max-w-none rounded-md transition-all duration-200 border bg-white",
+                focusedEditorId === "announcement-content" && "ring-2 ring-primary ring-offset-2 border-primary"
+            )}
+            >
+            <RichTextEditor
+                id="announcement-content"
+                value={content.text || ""}
+                onEditorChange={(newValue) => updateContent({ text: newValue })}
+                onFocus={() => onFocus("announcement-content")}
+                onBlur={onBlur}
+                height={300}
+                maxHeight={500}
+                placeholder="Enter announcement text here..."
+            />
+            </div>
         </div>
       </div>
 

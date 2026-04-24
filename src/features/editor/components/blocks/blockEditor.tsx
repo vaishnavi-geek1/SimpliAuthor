@@ -359,8 +359,8 @@ export default function BlockEditor({
       contentClone.avatar = { ...(contentClone.avatar || {}) };
       applyUrlAndId(contentClone.avatar);
     } else if (imageLibraryTarget.type === "bgImage") {
-      contentClone.bgImage = { ...(contentClone.bgImage || {}) };
-      applyUrlAndId(contentClone.bgImage);
+      contentClone.backgroundImage = { ...(contentClone.backgroundImage || {}) };
+      applyUrlAndId(contentClone.backgroundImage);
     }
     onBlockUpdate({ ...latest, content: contentClone });
     // reset transient selection state

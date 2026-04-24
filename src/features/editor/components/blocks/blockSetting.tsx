@@ -139,6 +139,17 @@ export default function BlockSettings({
             }
             break;
 
+          case "quote-bg-image":
+            if (!content?.quoteText?.trim()) {
+              setValidationError("Quote text is required.");
+              return false;
+            }
+            if (!content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {
+              setValidationError("Background image is required.");
+              return false;
+            }
+            break;
+
           case "two-column-text":
             if (!htmlToPlainText(content?.column1 || "") || !htmlToPlainText(content?.column2 || "")) {
               setValidationError("Both columns must be filled.");
