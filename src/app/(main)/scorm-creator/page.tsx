@@ -9,7 +9,7 @@ import { UploadCloud, Loader2, FileArchive, CheckCircle, Info } from 'lucide-rea
 import { useToast } from '@/hooks/use-toast';
 import { useCookie } from '@/hooks/use-cookie';
 import { useRouter } from 'next/navigation';
-import { useUploadScormPolling, useScormPollingStatus, useDownloadScormPolling } from '@/hooks/use-scorm';
+import { useUploadScormPolling, useScormPollingStatus, useDownloadScormPolling } from '@/features/scorm/api/use-scorm';
 import {
     Select,
     SelectContent,

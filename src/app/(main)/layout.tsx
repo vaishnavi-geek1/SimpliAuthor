@@ -7,10 +7,10 @@ import {
   SidebarInset,
   SidebarContent,
 } from "@/components/ui/sidebar";
-import { CourseExplorer } from "@/components/course-forge/course-explorer";
-import { AppHeader } from "@/components/course-forge/header";
+import { CourseExplorer } from "@/features/courses/components/course-explorer";
+import { AppHeader } from "@/components/layouts/header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AppFooter } from "@/components/course-forge/footer";
+import { AppFooter } from "@/components/layouts/footer";
 import { useCookie } from "@/hooks/use-cookie";
 import { usePathname, useRouter } from "next/navigation";
 import { User, UserRole } from "@/types/course";

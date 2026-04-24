@@ -4,11 +4,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Course } from '@/types/course';
-import { getCourseById } from '@/store/feature/api/courses';
-import { getModulesByCourseId } from '@/store/feature/api/modules';
-import { getLessonsByModuleId } from '@/store/feature/api/lessons';
-import { getBlocksByLesson } from '@/store/feature/api/blocks';
-import { getFileObjectUrl } from '@/store/feature/api/files';
+import { getCourseById } from '@/features/courses/api/courses.api';
+import { getModulesByCourseId } from '@/features/courses/api/modules.api';
+import { getLessonsByModuleId } from '@/features/courses/api/lessons.api';
+import { getBlocksByLesson } from '@/features/courses/api/blocks.api';
+import { getFileObjectUrl } from '@/features/file-library/api/files.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -16,8 +16,8 @@ import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,
@@ -97,6 +97,25 @@ export default function CoursePreviewPage() {
                                             const img = parsed?.image || {};
                                             return { id: b.id, type: 'BANNER_IMAGE', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', altText: img.altText || '', fileId: img.fileId }, caption: parsed?.caption || '' } } as unknown as Block;
                                         }
+                                        case 'ANNOUNCEMENT': {
+                                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                                            return {
+                                                id: b.id,
+                                                type: 'announcement',
+                                                content: { text }
+                                            } as Block;
+                                        }
+                                        case 'NOTE': {
+                                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                                            return {
+                                                id: b.id,
+                                                type: 'callout-note',
+                                                content: {
+                                                    text,
+                                                    icon: parsed?.icon || 'info',
+                                                }
+                                            } as Block;
+                                        }
                                         case 'IMAGE':
                                             return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
                                         case 'TWO_COLUMN_IMAGE': {
@@ -168,6 +187,33 @@ export default function CoursePreviewPage() {
                                                 image: q.image ? { ...q.image, url: q.image.fileId ? `${baseUrl}/api/files/${q.image.fileId}` : (q.image.url || '') } : undefined
                                             }));
                                             return { id: b.id, type: 'quote-carousel', content: { quotes } } as Block;
+                                        }
+                                        case 'QUOTE_WITH_IMAGE': {
+                                            const avatar = parsed?.avatar || {};
+                                            const bgImg = parsed?.backgroundImage || {};
+                                            const overlay = parsed?.overlay || {};
+                                            return {
+                                                id: b.id,
+                                                type: 'quote-bg-image',
+                                                content: {
+                                                    quoteText: parsed?.quoteText || '',
+                                                    authorName: parsed?.authorName || '',
+                                                    avatar: {
+                                                        url: avatar.fileId ? `${baseUrl}/api/files/${avatar.fileId}` : (avatar.url || ''),
+                                                        fileId: avatar.fileId,
+                                                        altText: avatar.altText || ''
+                                                    },
+                                                    backgroundImage: {
+                                                        url: bgImg.fileId ? `${baseUrl}/api/files/${bgImg.fileId}` : (bgImg.url || ''),
+                                                        fileId: bgImg.fileId,
+                                                        altText: bgImg.altText || ''
+                                                    },
+                                                    overlay: {
+                                                        type: overlay.type || 'DARK',
+                                                        opacity: typeof overlay.opacity === 'number' ? overlay.opacity : 0.5
+                                                    }
+                                                }
+                                            } as Block;
                                         }
                                         case 'QUIZ': {
                                             let questions: any[] = [];
@@ -244,8 +290,8 @@ export default function CoursePreviewPage() {
                                                 icon: marker.icon || marker.style || 'plus',
                                                 media: marker.media ? {
                                                     ...marker.media,
-                                                    url: (marker.media.image?.fileId || marker.media.fileId) 
-                                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` 
+                                                    url: (marker.media.image?.fileId || marker.media.fileId)
+                                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}`
                                                         : (marker.media.image?.url || marker.media.url || ''),
                                                     image: marker.media.image ? {
                                                         ...marker.media.image,
@@ -257,10 +303,10 @@ export default function CoursePreviewPage() {
                                                 id: b.id,
                                                 type: 'labeled-graphics',
                                                 content: {
-                                                    backgroundImage: { 
+                                                    backgroundImage: {
                                                         url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
                                                         altText: bg.altText || '',
-                                                        fileId: bg.fileId 
+                                                        fileId: bg.fileId
                                                     },
                                                     markers
                                                 }
@@ -741,82 +787,84 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 min-w-0 w-full py-4 pb-12">
-                    <div className="mb-6">
-                        <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
-                        <p className="text-base text-muted-foreground">{courseInfo.course.description}</p>
-                    </div>
+                <main className="flex-1 min-w-0 w-full py-4 pb-12 overflow-x-hidden px-4 md:px-8">
+                    <div className="max-w-5xl mx-auto w-full">
+                        <div className="mb-6">
+                            <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
+                            <p className="text-base text-muted-foreground">{courseInfo.course.description}</p>
+                        </div>
 
-                    {courseInfo.modules.map((module, moduleIndex) => (
-                        <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-32">
-                            <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
-                            {module.lessons.map((lesson, lessonIndex) => (
-                                <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
-                                    <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
-                                    {lesson.blocks
-                                        .slice(0, (() => {
-                                            const idx = lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                                            return idx >= 0 ? idx + 1 : lesson.blocks.length;
-                                        })())
-                                        .map((block) => {
-                                            const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
-                                            const checkpointEnabled = isCheckpointButtonEnabled(
-                                                block,
-                                                lesson.blocks,
-                                                completedBlocks
-                                            );
+                        {courseInfo.modules.map((module, moduleIndex) => (
+                            <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-32">
+                                <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
+                                {module.lessons.map((lesson, lessonIndex) => (
+                                    <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
+                                        <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
+                                        {lesson.blocks
+                                            .slice(0, (() => {
+                                                const idx = lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
+                                                return idx >= 0 ? idx + 1 : lesson.blocks.length;
+                                            })())
+                                            .map((block) => {
+                                                const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+                                                const checkpointEnabled = isCheckpointButtonEnabled(
+                                                    block,
+                                                    lesson.blocks,
+                                                    completedBlocks
+                                                );
 
-                                            if (block.type === "title") return null;
+                                                if (block.type === "title") return null;
 
-                                            return (
-                                                <BlockRenderer
-                                                    key={block.id}
-                                                    block={block}
-                                                    loadingIds={loadingIds}
-                                                    stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                                                    checkpointEnabled={checkpointEnabled}
-                                                    onCheckpointContinue={(id) => {
-                                                        if (!checkpointEnabled) return;
-                                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
-                                                    }}
-                                                />
-                                            );
-                                        })}
-                                </article>
-                            ))}
-                        </section>
-                    ))}
+                                                return (
+                                                    <BlockRenderer
+                                                        key={block.id}
+                                                        block={block}
+                                                        loadingIds={loadingIds}
+                                                        stepNumber={lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                                        onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                                        checkpointEnabled={checkpointEnabled}
+                                                        onCheckpointContinue={(id) => {
+                                                            if (!checkpointEnabled) return;
+                                                            setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                                        }}
+                                                    />
+                                                );
+                                            })}
+                                    </article>
+                                ))}
+                            </section>
+                        ))}
 
-                    {/* Sticky Footer Navigation inside content column */}
-                    {(() => {
-                        const lessonsFlat = courseInfo.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ id: l.id, moduleIndex: mi, lessonIndex: li })));
-                        const currentIdx = (() => {
-                            if (activeHash.startsWith('#lesson-')) {
-                                const lid = activeHash.replace('#lesson-', '');
-                                return Math.max(0, lessonsFlat.findIndex(x => x.id === lid));
-                            }
-                            return 0;
-                        })();
-                        const prev = currentIdx > 0 ? lessonsFlat[currentIdx - 1] : null;
-                        const next = currentIdx < lessonsFlat.length - 1 ? lessonsFlat[currentIdx + 1] : null;
-                        const onNav = (target?: { id: string } | null) => {
-                            if (!target) return;
-                            window.location.hash = `#lesson-${target.id}`;
-                        };
-                        return (
-                            <div className="mt-6 z-30 border-t bg-muted/40">
-                                <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
-                                    <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
-                                        Previous Lesson
-                                    </Button>
-                                    <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
-                                        {next ? 'Next Lesson' : 'Course Complete!'}
-                                    </Button>
+                        {/* Sticky Footer Navigation inside content column */}
+                        {(() => {
+                            const lessonsFlat = courseInfo.modules.flatMap((m, mi) => m.lessons.map((l, li) => ({ id: l.id, moduleIndex: mi, lessonIndex: li })));
+                            const currentIdx = (() => {
+                                if (activeHash.startsWith('#lesson-')) {
+                                    const lid = activeHash.replace('#lesson-', '');
+                                    return Math.max(0, lessonsFlat.findIndex(x => x.id === lid));
+                                }
+                                return 0;
+                            })();
+                            const prev = currentIdx > 0 ? lessonsFlat[currentIdx - 1] : null;
+                            const next = currentIdx < lessonsFlat.length - 1 ? lessonsFlat[currentIdx + 1] : null;
+                            const onNav = (target?: { id: string } | null) => {
+                                if (!target) return;
+                                window.location.hash = `#lesson-${target.id}`;
+                            };
+                            return (
+                                <div className="mt-6 z-30 border-t bg-muted/40">
+                                    <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
+                                        <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
+                                            Previous Lesson
+                                        </Button>
+                                        <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
+                                            {next ? 'Next Lesson' : 'Course Complete!'}
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })()}
+                            );
+                        })()}
+                    </div>
                 </main>
             </div>
         </div>

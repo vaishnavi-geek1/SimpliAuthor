@@ -19,7 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { Camera, Loader2, Save } from 'lucide-react';
-import { getProfile, updateProfile, ProfileResponseDto } from '@/store/feature/api/profile';
+import { getProfile, updateProfile, ProfileResponseDto } from '@/features/users/api/profile.api';
 import { ImageCropper } from '@/components/ui/image-cropper';
 import { API_BASE_URL } from '@/lib/api-client';
 

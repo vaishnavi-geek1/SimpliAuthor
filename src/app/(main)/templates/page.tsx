@@ -60,7 +60,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Template } from "@/types/course";
-import { useTemplatesInfinite, useUpdateTemplate, useDeleteTemplate } from "@/hooks/use-templates";
+import { useTemplatesInfinite, useUpdateTemplate, useDeleteTemplate } from "@/features/templates/api/use-templates";
 import { useRouter } from 'next/navigation';
 import { getLastTrigger, setLastTrigger } from "@/lib/focus-tracker";
 

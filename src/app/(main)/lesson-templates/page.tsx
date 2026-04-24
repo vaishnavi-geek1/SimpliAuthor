@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Template } from '@/types/course';
-import { useLessonTemplates, useUpdateLessonTemplate, useDeleteLessonTemplate } from '@/hooks/use-lessons';
+import { useLessonTemplates, useUpdateLessonTemplate, useDeleteLessonTemplate } from '@/features/courses/api/use-lessons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

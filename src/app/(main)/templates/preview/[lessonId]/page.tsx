@@ -4,16 +4,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Lesson, Block, Course, Module } from '@/types/course';
-import { getTemplateBlocksByLesson } from '@/store/feature/api/templateLessons';
-import { getTemplateLessonById } from '@/store/feature/api/templateLessons';
-import { getFileObjectUrl } from '@/store/feature/api/files';
+import { getTemplateBlocksByLesson } from '@/features/templates/api/template-lessons.api';
+import { getTemplateLessonById } from '@/features/templates/api/template-lessons.api';
+import { getFileObjectUrl } from '@/features/file-library/api/files.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,
@@ -99,9 +99,55 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'quote-carousel', content: { quotes } } as Block;
                         }
+                        case 'QUOTE_WITH_IMAGE': {
+                            const avatar = parsed?.avatar || {};
+                            const bgImg = parsed?.backgroundImage || {};
+                            const overlay = parsed?.overlay || {};
+                            return {
+                                id: b.id,
+                                type: 'quote-bg-image',
+                                content: {
+                                    quoteText: parsed?.quoteText || '',
+                                    authorName: parsed?.authorName || '',
+                                    avatar: {
+                                        url: avatar.fileId ? `${baseUrl}/api/files/${avatar.fileId}` : (avatar.url || ''),
+                                        fileId: avatar.fileId,
+                                        altText: avatar.altText || ''
+                                    },
+                                    backgroundImage: {
+                                        url: bgImg.fileId ? `${baseUrl}/api/files/${bgImg.fileId}` : (bgImg.url || ''),
+                                        fileId: bgImg.fileId,
+                                        altText: bgImg.altText || ''
+                                    },
+                                    overlay: {
+                                        type: overlay.type || 'DARK',
+                                        opacity: typeof overlay.opacity === 'number' ? overlay.opacity : 0.5
+                                    }
+                                }
+                            } as Block;
+                        }
                         case 'BANNER_IMAGE': {
                             const img = parsed?.image || {};
                             return { id: b.id, type: 'BANNER_IMAGE', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', altText: img.altText || '', fileId: img.fileId }, caption: parsed?.caption || '' } } as unknown as Block;
+                        }
+                        case 'ANNOUNCEMENT': {
+                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                            return {
+                                id: b.id,
+                                type: 'announcement',
+                                content: { text }
+                            } as Block;
+                        }
+                        case 'NOTE': {
+                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                            return {
+                                id: b.id,
+                                type: 'callout-note',
+                                content: {
+                                    text,
+                                    icon: parsed?.icon || 'info',
+                                }
+                            } as Block;
                         }
                         case 'IMAGE':
                             return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
@@ -238,8 +284,8 @@ export default function PreviewPage() {
                                 icon: marker.icon || marker.style || 'plus',
                                 media: marker.media ? {
                                     ...marker.media,
-                                    url: (marker.media.image?.fileId || marker.media.fileId) 
-                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` 
+                                    url: (marker.media.image?.fileId || marker.media.fileId)
+                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}`
                                         : (marker.media.image?.url || marker.media.url || ''),
                                     image: marker.media.image ? {
                                         ...marker.media.image,
@@ -251,10 +297,10 @@ export default function PreviewPage() {
                                 id: b.id,
                                 type: 'labeled-graphics',
                                 content: {
-                                    backgroundImage: { 
+                                    backgroundImage: {
                                         url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
                                         altText: bg.altText || '',
-                                        fileId: bg.fileId 
+                                        fileId: bg.fileId
                                     },
                                     markers
                                 }
@@ -593,8 +639,8 @@ export default function PreviewPage() {
 
     return (
         <div className="bg-background min-h-screen">
-            <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden">
-                <div className="p-4 sm:px-6 md:px-8 flex items-center justify-between">
+            <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden border-b">
+                <div className="max-w-5xl mx-auto p-4 sm:px-6 md:px-8 flex items-center justify-between">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/templates/editor/${lessonInfo.lesson.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -640,33 +686,36 @@ export default function PreviewPage() {
                     </TooltipProvider> */}
                 </div>
             </header>
-            <main className="p-4 sm:p-6 md:p-8">
-                {lessonInfo.lesson.blocks
-                    .slice(0, (() => {
-                        const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                        return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
-                    })())
-                    .map((block, index) => {
-                    const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
-                    const checkpointEnabled = isCheckpointButtonEnabled(
-                        block,
-                        lessonInfo.lesson.blocks,
-                        completedBlocks
-                    );
-                    return (
-                    <BlockRenderer
-                        key={block.id}
-                        block={block}
-                        loadingIds={loadingIds}
-                        stepNumber={lessonInfo.lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                        onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                        checkpointEnabled={checkpointEnabled}
-                        onCheckpointContinue={(id) => {
-                            if (!checkpointEnabled) return;
-                            setPassedCheckpoints((prev) => new Set(prev).add(id));
-                        }}
-                    />
-                )})}
+            <main className="p-4 sm:p-6 md:p-8 overflow-x-hidden">
+                <div className="max-w-5xl mx-auto w-full">
+                    {lessonInfo.lesson.blocks
+                        .slice(0, (() => {
+                            const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
+                            return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
+                        })())
+                        .map((block, index) => {
+                            const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
+                            const checkpointEnabled = isCheckpointButtonEnabled(
+                                block,
+                                lessonInfo.lesson.blocks,
+                                completedBlocks
+                            );
+                            return (
+                                <BlockRenderer
+                                    key={block.id}
+                                    block={block}
+                                    loadingIds={loadingIds}
+                                    stepNumber={lessonInfo.lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                    checkpointEnabled={checkpointEnabled}
+                                    onCheckpointContinue={(id) => {
+                                        if (!checkpointEnabled) return;
+                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                    }}
+                                />
+                            )
+                        })}
+                </div>
             </main>
         </div>
     );

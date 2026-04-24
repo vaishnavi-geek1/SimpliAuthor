@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { BookOpen, BarChart3, FilePlus2, Wand2, Image as ImageIcon, Sparkles, ExternalLink, Globe } from 'lucide-react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as ChartTooltip } from 'recharts';
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '@/lib/dashboard';
 import { DashboardData } from '@/types/dashboard';
@@ -12,10 +12,15 @@ import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { useCookie } from '@/hooks/use-cookie';
-import { useWorkspaceAiConfig } from '@/hooks/use-ai-config';
+import { useWorkspaceAiConfig } from '@/features/ai/api/use-ai-config';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { Info } from 'lucide-react';
+
+const TenantAdminChart = dynamic(
+  () => import('@/features/dashboard/components/tenant-admin-chart'),
+  { ssr: false, loading: () => <div className="h-[180px] w-full" /> }
+);
 
 export default function TenantAdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -47,7 +52,8 @@ export default function TenantAdminDashboard() {
     value: item.usedCount
   })) || [];
 
-  const COLORS = ['#0F172A', '#F59E0B', '#10B981', '#EF4444'];
+
+
 
 
   if (isLoading) {
@@ -136,32 +142,7 @@ export default function TenantAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="h-[180px] w-full">
-              {chartData.length > 0 && chartData.some(d => d.value > 0) ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={chartData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={40}
-                      outerRadius={60}
-                      fill="#8884d8"
-                      paddingAngle={0}
-                      dataKey="value"
-                      strokeWidth={0}
-                    >
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <ChartTooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  No usage data available
-                </div>
-              )}
+              <TenantAdminChart chartData={chartData} />
             </div>
           </CardContent>
         </Card>

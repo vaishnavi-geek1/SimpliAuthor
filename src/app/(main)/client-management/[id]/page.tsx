@@ -11,8 +11,8 @@ import { Edit, MoreHorizontal, Trash2, Users, ArrowLeft, BookOpen, CreditCard, C
 import { deleteUser as apiDeleteUser } from '@/lib/users';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Tenant, User, Course } from '@/types/course';
-import { useUsersPaged } from '@/hooks/use-users';
-import { useAdminClient, useDeleteAdminClient } from '@/hooks/use-clients';
+import { useUsersPaged } from '@/features/users/api/use-users';
+import { useAdminClient, useDeleteAdminClient } from '@/features/admin/api/use-clients';
 import { useToast } from '@/hooks/use-toast';
 import ClientFormSheet from '../components/ClientFormSheet';
 import UsersManagementSheet from '../components/UsersManagementSheet';

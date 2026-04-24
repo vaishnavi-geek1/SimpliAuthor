@@ -37,7 +37,7 @@ import {
   useAdminClient,
   useCreateAdminClient,
   useUpdateAdminClient,
-} from "@/hooks/use-clients";
+} from "@/features/admin/api/use-clients";
 import { Textarea } from "@/components/ui/textarea";
 
 type ClientWithDetails = Tenant & { users: User[]; courses: Course[] };
@@ -47,10 +47,10 @@ const phoneRegex = /^(\+?\d{1,3}[-.\s]?)?(\(?\d{1,4}\)?[-.\s]?){1,4}\d{1,9}$/;
 const clientSchema = z.object({
   name: z.string().trim(),
   status: z.enum(["Active", "Pending"], {
-    required_error: "Status is required",
+    message: "Status is required",
   }),
   billingPlan: z.enum(["Free", "Trial"], {
-    required_error: "Billing plan is required",
+    message: "Billing plan is required",
   }),
   address: z
     .string()

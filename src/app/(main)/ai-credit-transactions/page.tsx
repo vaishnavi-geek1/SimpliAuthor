@@ -14,7 +14,7 @@ import {
   useInfiniteTransactionHistory,
   type DateRange,
   type TransactionHistoryParams,
-} from "@/hooks/use-ai-credits";
+} from "@/features/ai/api/use-ai-credits";
 import { TopUpAICreditsModal } from "./components/TopUpAICreditsModal";
 
 export default function AICreditTransactionsPage() {

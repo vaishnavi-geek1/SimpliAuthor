@@ -1,7 +1,50 @@
 # Frontend Architecture Rules
 
-## Overview
-This document outlines the architectural guidelines and coding standards for the Course Forge Frontend application. These rules ensure consistency, maintainability, and scalability across the Next.js/React codebase.
+You are working on a production-grade Next.js application.
+
+Follow these rules strictly:
+
+## Architecture Rules
+- Follow feature-based folder structure (NOT random component dumping)
+- Separate UI, business logic, and data fetching
+- No tight coupling between components
+
+## Component Rules
+- Prefer server components unless client is required
+- Minimize use of useEffect
+- Avoid unnecessary re-renders
+- Use memoization only when needed
+
+## Data Fetching Rules
+- Use proper caching strategy
+- Avoid duplicate API calls
+- No waterfall fetching
+
+## Performance Rules
+- Optimize bundle size
+- Use dynamic imports where needed
+- Avoid large dependencies
+
+## Code Quality Rules
+- Follow consistent naming conventions
+- Avoid inline complex logic in JSX
+- Keep components small and reusable
+
+## Safety Rules
+- DO NOT refactor entire code blindly
+- DO NOT break existing functionality
+- Always follow the approved plan before making changes
+
+## Execution Rules
+- Before implementing any change:
+  1. Check if it aligns with the approved architecture plan
+  2. Explain what will change
+  3. Then implement
+
+## Goal
+Ensure all changes follow a scalable, maintainable, and high-performance architecture.
+
+---
 
 ## Core Principles
 - **Type Safety First**: Strict TypeScript usage with no `any` types
@@ -20,28 +63,28 @@ This document outlines the architectural guidelines and coding standards for the
 - **API**: Custom ApiClient class with automatic auth headers
 
 ## Project Structure
-```
+```text
 src/
-├── app/                 # Next.js App Router pages and layouts
-├── assets/              # Static assets like images
-├── components/          # Reusable React components
-│   ├── ui/             # Radix UI primitive components
-│   ├── auth/           # Authentication components
-│   ├── blocks/         # Block-based components
-│   ├── common/         # Common shared components
-│   ├── course-forge/   # Course-specific components
-│   ├── editor/         # Editor components
-│   └── [feature]/      # Feature modules
-├── hooks/              # Custom React hooks for API and logic
-├── lib/                # Utilities and shared logic
-│   ├── api-client.ts   # HTTP client
-│   ├── utils.ts        # Helper functions
-│   └── auth.ts         # Authentication utilities
-├── store/              # Global state management
-├── svg/                # SVG components and icons
-├── types/              # TypeScript type definitions
-└── utils/              # Additional utilities
-.ai/                     # AI-assisted development files
+  ├── app/                  # Next.js App Router (Routing, Layouts, Pages ONLY)
+  ├── features/             # Feature modules (Domain bounded contexts)
+  │   ├── [feature-name]/   # E.g., courses, editor, billing
+  │   │   ├── api/          # React Query hooks & fetch wrappers
+  │   │   ├── components/   # Feature-specific UI
+  │   │   ├── hooks/        # Feature-specific business logic (non-fetching)
+  │   │   ├── store/        # Local state (Zustand) for this feature
+  │   │   └── types/        # Feature-specific interfaces and DTOs
+  ├── components/           # ONLY Shared/Global UI
+  │   ├── ui/               # Base primitives (shadcn/ui buttons, inputs, etc.)
+  │   ├── layouts/          # Global structural components (Sidebar, TopNav)
+  │   └── common/           # Cross-feature shared components
+  ├── hooks/                # ONLY Global generic hooks (useMobile, etc.)
+  ├── store/                # ONLY Global App State (Session, Theme)
+  ├── lib/                  # Third-party configs and utilities
+  ├── types/                # Global generic types
+  ├── assets/               # Static assets like images
+  ├── svg/                  # SVG components and icons
+  └── utils/                # Pure, generic helper functions
+.ai/                        # AI-assisted development files
 ```
 
 ## Component Architecture

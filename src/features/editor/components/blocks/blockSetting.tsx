@@ -1,0 +1,602 @@
+import { useState, useEffect } from "react";
+import { Block, Lesson } from "@/types/course";
+import BlockEditor from "./blockEditor";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import {
+  MAX_CHART_ITEMS,
+  MAX_CHART_ITEM_TITLE_LENGTH,
+} from "./chart/chartUtils";
+import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import { cn } from "@/lib/utils";
+
+export default function BlockSettings({
+  lesson,
+  block,
+  isOpen,
+  onOpenChange,
+  onBlockUpdate,
+  onLessonUpdate,
+  onUploadingChange,
+  isPending = false,
+  pendingInsertIndex = null,
+}: {
+  lesson: Lesson | null;
+  block: Block | null;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onBlockUpdate: (updatedBlock: Block) => void;
+  onLessonUpdate: (updatedLesson: Lesson) => void;
+  onUploadingChange?: (isUploading: boolean) => void;
+  isPending?: boolean;
+  pendingInsertIndex?: number | null;
+}) {
+  const [localBlock, setLocalBlock] = useState<Block | null>(block);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [showErrors, setShowErrors] = useState(false);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (isOpen) {
+      setLocalBlock(block);
+      setValidationError(null);
+      setShowErrors(false);
+    }
+  }, [block, isOpen]);
+
+  const htmlToPlainText = (html: string) => {
+    if (typeof window !== "undefined") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || "").trim();
+    }
+    return html.replace(/<[^>]*>/g, "").trim();
+  };
+
+  const saveBlock = (silent: boolean = false) => {
+    if (localBlock) {
+      setValidationError(null);
+      const content = localBlock.content as any;
+
+      if (!silent) {
+        switch (localBlock.type) {
+          case "title":
+            if (!String(localBlock.content).trim()) {
+              setValidationError("Lesson Title cannot be empty.");
+              return false;
+            }
+            break;
+
+          case "text":
+            if (!htmlToPlainText(String(localBlock.content))) {
+              setValidationError("Text content required. Please enter some text.");
+              return false;
+            }
+            break;
+
+          case "heading-only":
+            if (!htmlToPlainText(content?.heading || "")) {
+              setValidationError("Heading is required.");
+              return false;
+            }
+            break;
+
+          case "subheading":
+            if (!htmlToPlainText(content?.heading || "")) {
+              setValidationError("Subheading is required.");
+              return false;
+            }
+            break;
+
+          case "subheading-with-paragraph":
+          case "paragraph-with-subheading":
+            if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both Subheading and Text are required.");
+              return false;
+            }
+            break;
+
+          case "heading-text":
+            if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both Heading and Text are required.");
+              return false;
+            }
+            break;
+
+          case "quote-carousel":
+            if (!content?.quotes || content.quotes.length === 0) {
+              setValidationError("At least one quote is required.");
+              return false;
+            }
+            if (content.quotes.some((q: any) => !q.text?.trim())) {
+              setValidationError("All quotes must have text.");
+              return false;
+            }
+            break;
+
+          case "quote":
+          case "quote-large-text":
+          case "quote-boxed":
+            if (!htmlToPlainText(content?.text || "")) {
+              setValidationError("Quote text is required.");
+              return false;
+            }
+            break;
+
+          case "quote-bg-image":
+            if (!content?.quoteText?.trim()) {
+              setValidationError("Quote text is required.");
+              return false;
+            }
+            if (!content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {
+              setValidationError("Background image is required.");
+              return false;
+            }
+            break;
+
+          case "two-column-text":
+            if (!htmlToPlainText(content?.column1 || "") || !htmlToPlainText(content?.column2 || "")) {
+              setValidationError("Both columns must be filled.");
+              return false;
+            }
+            break;
+
+          case "three-column-text":
+            if (!htmlToPlainText(content?.column1 || "") || !htmlToPlainText(content?.column2 || "") || !htmlToPlainText(content?.column3 || "")) {
+              setValidationError("All three columns must be filled.");
+              return false;
+            }
+            break;
+
+          case "image":
+            if (!content?.fileId || content.fileId === "placeholder") {
+              setValidationError("Please select or upload an image.");
+              return false;
+            }
+            break;
+
+          case "two-column-image":
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {
+              setValidationError("Two images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "three-column-image":
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+              !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder") {
+              setValidationError("Three images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "four-column-image":
+            if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
+              !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
+              !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder" ||
+              !content?.images?.[3]?.fileId || content.images[3].fileId === "placeholder") {
+              setValidationError("Four images are required for this block.");
+              return false;
+            }
+            break;
+
+          case "image-carousel":
+            if (!content?.items || content.items.length < 2) {
+              setValidationError("At least two images are required for an image carousel.");
+              return false;
+            }
+            if (content.items.some((img: any) => !img.fileId || img.fileId === "placeholder")) {
+              setValidationError("All carousel items must have a valid image.");
+              return false;
+            }
+            break;
+
+          case "image-text-bottom":
+          case "image-text-right":
+            if (!content?.image?.fileId || content.image.fileId === "placeholder" || !htmlToPlainText(content?.text || "")) {
+              setValidationError("Both an image and text are required.");
+              return false;
+            }
+            break;
+
+          case "text-image-bottom":
+          case "text-image-left":
+            if (!htmlToPlainText(content?.text || "") || !content?.image?.fileId || content.image.fileId === "placeholder") {
+              setValidationError("Both text and an image are required.");
+              return false;
+            }
+            break;
+
+          case "video":
+            if (!content?.fileId || content.fileId === "placeholder") {
+              setValidationError("Please select or upload a video.");
+              return false;
+            }
+            break;
+
+          case "two-column-video":
+            if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
+              !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder") {
+              setValidationError("Two videos are required for this block.");
+              return false;
+            }
+            break;
+
+          case "three-column-video":
+            if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
+              !content?.videos?.[1]?.fileId || content.videos[1].fileId === "placeholder" ||
+              !content?.videos?.[2]?.fileId || content.videos[2].fileId === "placeholder") {
+              setValidationError("Three videos are required for this block.");
+              return false;
+            }
+            break;
+
+          case "video-text-bottom":
+          case "video-text-right":
+          case "text-video-bottom":
+          case "text-video-left":
+            if (!htmlToPlainText(content?.text || "") || !content?.video?.fileId || content.video.fileId === "placeholder") {
+              setValidationError("Both video and text are required.");
+              return false;
+            }
+            break;
+
+          case "timeline": {
+            const timelineItems = Array.isArray(content) ? content : [];
+            if (timelineItems.length === 0) {
+              setValidationError("At least one timeline event is required.");
+              return false;
+            }
+            if (timelineItems.some((it: any) => !String(it.date || "").trim() || !String(it.title || "").trim() || !htmlToPlainText(it.description || ""))) {
+              setValidationError("All timeline events must have a date, title, and description.");
+              return false;
+            }
+            break;
+          }
+
+          case "process": {
+            const processItems = Array.isArray(content) ? content : [];
+            const intro = processItems.find((it: any) => it.type === 'intro');
+            const summary = processItems.find((it: any) => it.type === 'summary');
+            const steps = processItems.filter((it: any) => it.type === 'step');
+
+            if (steps.length === 0) {
+              setValidationError("At least one intermediate step is required.");
+              return false;
+            }
+
+            // Validate Intro (if visible)
+            if (intro && !intro.isHidden && (!String(intro.title || "").trim() || !htmlToPlainText(intro.description || ""))) {
+              setValidationError("Introduction must have a title and description.");
+              return false;
+            }
+
+            // Validate Steps (always visible)
+            if (steps.some((s: any) => !String(s.title || "").trim() || !htmlToPlainText(s.description || ""))) {
+              setValidationError("All process steps must have a title and description.");
+              return false;
+            }
+
+            // Validate Summary (if visible)
+            if (summary && !summary.isHidden && (!String(summary.title || "").trim() || !htmlToPlainText(summary.description || ""))) {
+              setValidationError("Summary must have a title and description.");
+              return false;
+            }
+            break;
+          }
+
+
+          case "BAR_CHART":
+          case "LINE_CHART":
+          case "PIE_CHART":
+          case "bar-chart":
+          case "line-chart":
+          case "pie-chart": {
+            const items = Array.isArray(content?.items) ? content.items : [];
+            if (items.length === 0) {
+              setValidationError("At least one chart item is required.");
+              return false;
+            }
+            if (items.length > MAX_CHART_ITEMS) {
+              setValidationError(`Maximum ${MAX_CHART_ITEMS} chart items are allowed.`);
+              return false;
+            }
+            const invalid = items.some(
+              (it: any) =>
+                !String(it?.title ?? it?.label ?? "").trim() ||
+                String(it?.title ?? it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH ||
+                !Number.isFinite(Number(it?.value))
+            );
+            if (invalid) {
+              setValidationError(`All chart items must have a title (1-${MAX_CHART_ITEM_TITLE_LENGTH} chars) and a numeric value.`);
+              return false;
+            }
+            break;
+          }
+
+          case "list":
+          case "bulleted-list":
+          case "checkbox-list":
+          case "number-list":
+          case "BULLETED_LIST":
+          case "CHECKBOX_LIST":
+          case "NUMBERED_LIST": {
+            const items = Array.isArray(content?.items) ? content.items : Array.isArray(content) ? content : [];
+            if (items.length === 0) {
+              setValidationError("At least one list item is required.");
+              return false;
+            }
+            if (items.some((it: any) => !String(typeof it === "string" ? it : it.text || "").trim())) {
+              setValidationError("All list items must have text.");
+              return false;
+            }
+            break;
+          }
+          case "checkpoint": {
+            const c = normalizeCheckpointContent(content);
+            const labelText = c.labelText;
+            const hintText = c.hintText;
+            if (labelText.length > 200) {
+              setValidationError("Label text must be 200 characters or fewer.");
+              return false;
+            }
+            if (hintText.length > 2000) {
+              setValidationError("Hint text must be 2000 characters or fewer.");
+              return false;
+            }
+            const completionType = c.completionType;
+            const resolvedIndex = lesson?.blocks.findIndex((b) => b.id === localBlock.id) ?? -1;
+            const currentIndex =
+              resolvedIndex >= 0
+                ? resolvedIndex
+                : typeof pendingInsertIndex === "number"
+                  ? pendingInsertIndex
+                  : -1;
+            const blocksAbove = currentIndex > 0 ? lesson?.blocks.slice(0, currentIndex) : [];
+            const previous = currentIndex > 0 ? lesson?.blocks[currentIndex - 1] : null;
+            if (c.locked !== false) {
+              if (completionType === "complete-previous" && !(previous && isTrackableBlockType(previous.type))) {
+                setValidationError("Complete block directly above requires a supported interactive block immediately above.");
+                return false;
+              }
+              if (completionType === "complete-all-above" && !blocksAbove?.some((b) => isTrackableBlockType(b.type))) {
+                setValidationError("Complete all blocks above requires at least one supported interactive block above.");
+                return false;
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      if (localBlock.type === "flash_cards_grid") {
+        const cards = Array.isArray((localBlock as any)?.content?.cards)
+          ? (localBlock as any).content.cards
+          : Array.isArray((localBlock as any)?.content)
+            ? (localBlock as any).content
+            : [];
+
+        const emptyIndexes: number[] = [];
+        cards.forEach((c: any, idx: number) => {
+          const frontEmpty = !htmlToPlainText(c?.front ?? "");
+          const backEmpty = !htmlToPlainText(c?.back ?? "");
+          if (frontEmpty || backEmpty) emptyIndexes.push(idx);
+        });
+
+        if (emptyIndexes.length > 0) {
+          if (!silent) {
+            setValidationError(`Empty card(s): ${emptyIndexes
+              .map((i) => i + 1)
+              .join(", ")}. Please fill all flash cards.`);
+          }
+          return false;
+        }
+      }
+
+      if (localBlock.type === "accordion") {
+        const items = Array.isArray((localBlock as any)?.content?.items)
+          ? (localBlock as any).content.items
+          : [];
+
+        if (items.length === 0) {
+          if (!silent) {
+            setValidationError("At least one item required. Accordion must have at least one item.");
+          }
+          return false;
+        }
+
+        const invalidIndexes: number[] = [];
+        items.forEach((i: any, idx: number) => {
+          const titleEmpty = !String(i?.title ?? "").trim();
+          const descEmpty = !htmlToPlainText(i?.description ?? "");
+          if (titleEmpty || descEmpty) invalidIndexes.push(idx);
+        });
+
+        if (invalidIndexes.length > 0) {
+          if (!silent) {
+            setValidationError(`Each item must have a title and description. Check item(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`);
+          }
+          return false;
+        }
+      }
+
+      if (localBlock.type === "tabs") {
+        const tabs = Array.isArray((localBlock as any)?.content?.tabs)
+          ? (localBlock as any).content.tabs
+          : [];
+
+        if (tabs.length === 0) {
+          if (!silent) {
+            setValidationError("At least one tab required. Tab block must have at least one tab.");
+          }
+          return false;
+        }
+
+        const invalidIndexes: number[] = [];
+        tabs.forEach((t: any, idx: number) => {
+          const titleEmpty = !String(t?.title ?? "").trim();
+          const contentEmpty = !htmlToPlainText(t?.content ?? "");
+          if (titleEmpty || contentEmpty) invalidIndexes.push(idx);
+        });
+
+        if (invalidIndexes.length > 0) {
+          if (!silent) {
+            setValidationError(`Each tab must have a title and content. Check tab(s): ${invalidIndexes
+              .map((i) => i + 1)
+              .join(", ")}.`);
+          }
+          return false;
+        }
+      }
+
+      if (localBlock.type === "quiz") {
+        const questions = Array.isArray((localBlock as any)?.content)
+          ? (localBlock as any).content
+          : [];
+
+        if (questions.length === 0) {
+          if (!silent) {
+            setValidationError("At least one question required. Quiz must have at least one question.");
+          }
+          return false;
+        }
+
+        const invalidQuestions: number[] = [];
+        questions.forEach((q: any, idx: number) => {
+          const questionEmpty = !htmlToPlainText(q.question ?? "");
+          let itemsEmpty = false;
+
+          if (q.quizType === "drag-and-drop") {
+            const targets = Array.isArray(q.targetItems) ? q.targetItems : [];
+            const draggables = Array.isArray(q.draggableItems)
+              ? q.draggableItems
+              : [];
+
+            const hasEmptyTarget = targets.some(
+              (t: any) => !String(t.label ?? "").trim()
+            );
+            const hasEmptyDraggable = draggables.some(
+              (d: any) => !String(d.label ?? "").trim()
+            );
+
+            if (hasEmptyTarget || hasEmptyDraggable) {
+              itemsEmpty = true;
+            }
+          } else if (q.quizType === "single-choice" || q.quizType === "multiple-choice") {
+            const options = Array.isArray(q.options) ? q.options : [];
+            if (options.length < 2 || options.some((o: string) => !String(o).trim())) {
+              itemsEmpty = true;
+            }
+          }
+
+          if (questionEmpty || itemsEmpty) {
+            invalidQuestions.push(idx);
+          }
+        });
+
+        if (invalidQuestions.length > 0) {
+          if (!silent) {
+            setValidationError(`Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
+              .map((i) => i + 1)
+              .join(", ")}.`);
+          }
+          return false;
+        }
+      }
+
+      onBlockUpdate(localBlock);
+      if (!silent) {
+        onOpenChange(false);
+      }
+      return true;
+    }
+    return false;
+  };
+
+  const handleApply = () => {
+    setShowErrors(true);
+    saveBlock(false);
+  };
+
+  useEffect(() => {
+    if (validationError) {
+      setValidationError(null);
+    }
+  }, [localBlock]);
+
+  return (
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        onOpenChange(open);
+      }}
+    >
+      <SheetContent
+        className={cn(
+          "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
+          block?.type === "labeled-graphics" && "sm:max-w-2xl lg:max-w-5xl"
+        )}
+        onInteractOutside={(e) => {
+          const target = e.target as Element;
+          const isTinyMce = target.closest('.tox-tinymce-aux') || target.closest('.tox');
+          if (isTinyMce) {
+            e.preventDefault();
+          }
+        }}
+      >
+        <SheetHeader className="mb-4">
+          <SheetTitle>Block Settings</SheetTitle>
+          <SheetDescription className="sr-only">
+            Configure settings for the selected block.
+          </SheetDescription>
+        </SheetHeader>
+        {validationError && (
+          <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md" role="alert">
+            <p className="text-sm text-red-700 font-semibold">{validationError}</p>
+          </div>
+        )}
+        <div className="flex-1 overflow-y-auto">
+          {lesson && localBlock ? (
+            <BlockEditor
+              lesson={lesson}
+              block={localBlock}
+              onBlockUpdate={setLocalBlock}
+              onLessonUpdate={onLessonUpdate}
+              onUploadingChange={onUploadingChange}
+              showErrors={showErrors}
+              pendingInsertIndex={pendingInsertIndex}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center rounded-md border border-dashed p-8 text-center text-muted-foreground">
+              <p>Select a block to edit its settings</p>
+            </div>
+          )}
+        </div>
+        <SheetFooter className="mt-6 flex-row justify-end gap-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant={"secondary"}
+            onClick={handleApply}
+            disabled={isPending && Boolean(validationError)}
+          >
+            {isPending ? "Add Block" : "Update"}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}

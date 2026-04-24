@@ -6,6 +6,7 @@ import {
     DialogContent,
     DialogHeader,
     DialogTitle,
+    DialogDescription,
     DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -170,6 +171,9 @@ export function ImageCropper({
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
                     <DialogTitle>Crop Profile Picture</DialogTitle>
+                    <DialogDescription className="sr-only">
+                        Adjust and crop your uploaded image to fit the profile picture requirements.
+                    </DialogDescription>
                 </DialogHeader>
 
                 <div className="flex flex-col items-center gap-4 py-4">

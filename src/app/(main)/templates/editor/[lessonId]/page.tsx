@@ -2,12 +2,17 @@
 
 import { useParams } from "next/navigation";
 import { type Block } from "@/types/course";
-import { useBlocksByLesson, useSaveBlocks, useUpdateBlocks } from "@/hooks/use-template-blocks";
-import { useTemplateLessonById } from "@/hooks/use-template-lessons";
-import { useTemplateModuleById } from "@/hooks/use-template-modules";
-import { useTemplateById } from "@/hooks/use-templates";
-import { deleteTemplateBlock } from "@/store/feature/api/templateLessons";
-import LessonEditor from "@/components/editor/LessonEditor";
+import { useBlocksByLesson, useSaveBlocks, useUpdateBlocks } from "@/features/templates/api/use-template-blocks";
+import { useTemplateLessonById } from "@/features/templates/api/use-template-lessons";
+import { useTemplateModuleById } from "@/features/templates/api/use-template-modules";
+import { useTemplateById } from "@/features/templates/api/use-templates";
+import { deleteTemplateBlock } from "@/features/templates/api/template-lessons.api";
+import dynamic from 'next/dynamic';
+
+const LessonEditor = dynamic(
+  () => import('@/features/editor/components/LessonEditor'),
+  { ssr: false }
+);
 
 export default function TemplateEditorPage() {
   const params = useParams();

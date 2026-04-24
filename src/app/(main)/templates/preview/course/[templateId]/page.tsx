@@ -4,18 +4,18 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Block, Template } from '@/types/course';
-import { useTemplatePreview } from '@/hooks/use-templates';
-import { getFileObjectUrl } from '@/store/feature/api/files';
+import { useTemplatePreview } from '@/features/templates/api/use-templates';
+import { getFileObjectUrl } from '@/features/file-library/api/files.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useToast } from '@/hooks/use-toast';
-import { useExportCourse } from '@/hooks/use-scorm';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
+import { useExportCourse } from '@/features/scorm/api/use-scorm';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
 import { cn } from '@/lib/utils';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,

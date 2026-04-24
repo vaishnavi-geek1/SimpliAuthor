@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Import the shared components and types
 import { UploadFileSheet } from '../components';
 import { Asset, mapApiFileToAsset } from '../types';
-import { useFilesInfinite, useDeleteFile, useDownloadFile, useActiveUsers, useContentTypes } from '@/hooks/use-files';
+import { useFilesInfinite, useDeleteFile, useDownloadFile, useActiveUsers, useContentTypes } from '@/features/file-library/api/use-files';
 
 export default function FilesPage() {
     const [isUploadFileSheetOpen, setIsUploadFileSheetOpen] = useState(false);

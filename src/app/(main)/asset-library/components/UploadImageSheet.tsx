@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/features/file-library/api/files.api';
 
 interface UploadImageSheetProps {
     open: boolean;
@@ -198,7 +198,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     >
                         {previewUrl ? (
                             <div className="relative w-full h-full">
-                                <Image src={previewUrl} alt="Image preview" fill className="object-contain rounded-md" />
+                                <Image src={previewUrl} alt="Image preview" fill sizes="384px" className="object-contain rounded-md" />
                             </div>
                         ) : (
                             <>

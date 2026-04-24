@@ -71,15 +71,15 @@ import {
   useDeleteCourse,
   useCloneCourse,
   useCreateCourseTemplate,
-} from "@/hooks/use-courses";
+} from "@/features/courses/api/use-courses";
 import { formatDistanceToNow } from "date-fns";
-import { useModulesCountByCourse } from "@/hooks/use-modules";
+import { useModulesCountByCourse } from "@/features/courses/api/use-modules";
 import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { setLastTrigger } from "@/lib/focus-tracker";
-import CreateCourses from "./_components/CreateCourses";
-import ImageLibrary from "./_components/ImageLibrary";
+import CreateCourses from "@/features/courses/components/CreateCourses";
+import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { useDebounce } from "@/hooks/use-debounce";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
@@ -226,7 +226,7 @@ const CoursesGrid = ({
   API_BASE_URL: string;
 }) => (
   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {filteredCourses.map((course: any) => (
+    {filteredCourses.map((course: any, index: number) => (
       <Card
         key={course.id}
         className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
@@ -263,15 +263,21 @@ const CoursesGrid = ({
                   alt={course.title}
                   fill
                   className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority={index < 4}
+                  unoptimized
                 />
               ) : (
                 <div className="flex items-center justify-center h-full">
-                  <Image
-                    src="/courseImage.jpg"
-                    alt="Placeholder image"
-                    fill
-                    className="object-cover"
-                  />
+                    <Image
+                      src="/polar-lights-5858656_1280.jpg"
+                      alt="Placeholder image"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      unoptimized
+                      priority={index < 4}
+                    />
                 </div>
               )}
             </div>

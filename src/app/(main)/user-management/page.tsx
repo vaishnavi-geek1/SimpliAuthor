@@ -1,7 +1,7 @@
 
 'use client';
 
-import { UserManagement } from '@/components/course-forge/user-management';
+import { UserManagement } from '@/features/users/components/user-management';
 
 export default function UserManagementPage() {
   return (

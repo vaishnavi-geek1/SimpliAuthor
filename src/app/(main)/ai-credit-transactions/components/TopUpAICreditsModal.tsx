@@ -14,8 +14,8 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useCreatePaymentSession } from "@/hooks/use-payment";
-import { useDashboardSummary } from "@/hooks/use-dashboard";
+import { useCreatePaymentSession } from "@/features/billing/api/use-payment";
+import { useDashboardSummary } from "@/features/dashboard/api/use-dashboard";
 import { X, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 
 

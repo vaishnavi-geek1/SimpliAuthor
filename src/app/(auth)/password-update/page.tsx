@@ -8,9 +8,9 @@
 // import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 // import { Input } from '@/components/ui/input';
 // import { Button } from '@/components/ui/button';
-// import { AppHeader } from '@/components/course-forge/header';
-// import { AppFooter } from '@/components/course-forge/footer';
-// import { useResetPassword } from '@/hooks/use-reset-password';
+// import { AppHeader } from '@/components/layouts/header';
+// import { AppFooter } from '@/components/layouts/footer';
+// import { useResetPassword } from '@/features/auth/api/use-reset-password';
 
 // const Schema = z.object({
 //   newPassword: z
@@ -222,9 +222,9 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AppHeader } from "@/components/course-forge/header";
-import { AppFooter } from "@/components/course-forge/footer";
-import { useResetPassword } from "@/hooks/use-reset-password";
+import { AppHeader } from "@/components/layouts/header";
+import { AppFooter } from "@/components/layouts/footer";
+import { useResetPassword } from "@/features/auth/api/use-reset-password";
 import { Eye, EyeIcon, EyeOff, EyeOffIcon, Lock } from "lucide-react";
 
 const Schema = z

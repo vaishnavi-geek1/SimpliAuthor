@@ -13,7 +13,7 @@ import {
   downloadInvoice,
   openInvoicePdfForPrint,
   type NormalizedInvoice,
-} from "@/store/feature/api/billing";
+} from "@/features/billing/api/billing.api";
 
 export default function InvoicePreviewPage() {
   const router = useRouter();

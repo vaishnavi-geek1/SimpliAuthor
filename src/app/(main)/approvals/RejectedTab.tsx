@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckSquare } from "lucide-react";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
-import { useRejectedSubscriptionRequests } from "@/hooks/use-subscriptions";
+import { useRejectedSubscriptionRequests } from "@/features/subscriptions/api/use-subscriptions";
 
 type Item = {
   id?: string;

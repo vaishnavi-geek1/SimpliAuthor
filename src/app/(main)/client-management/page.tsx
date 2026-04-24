@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useAdminClientsInfinite } from '@/hooks/use-clients';
+import { useAdminClientsInfinite } from '@/features/admin/api/use-clients';
 import { Tenant, User, Course } from '@/types/course';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';

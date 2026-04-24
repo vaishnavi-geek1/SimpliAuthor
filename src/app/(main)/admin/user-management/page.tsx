@@ -94,12 +94,12 @@ import {
   getSuperAdminUsers,
   SuperAdminUser,
   SuperAdminRole
-} from "@/store/feature/api/super-admin";
+} from "@/features/admin/api/super-admin.api";
 import {
   useCreateSuperAdminUser,
   useUpdateSuperAdminUser,
   useDeleteSuperAdminUser
-} from "@/hooks/use-super-admin";
+} from "@/features/admin/api/use-super-admin";
 
 const passwordSchema = z
   .string()
@@ -146,7 +146,7 @@ const userFormSchema = z.object({
       passwordSchema.parse(data.password);
     } catch (e) {
       if (e instanceof z.ZodError) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.errors.map(er => er.message).join('; ') });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['password'], message: e.issues.map(er => er.message).join('; ') });
       }
     }
   }

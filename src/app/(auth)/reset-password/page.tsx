@@ -3,8 +3,8 @@
 import React, { useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { AppHeader } from '@/components/course-forge/header';
-import { AppFooter } from '@/components/course-forge/footer';
+import { AppHeader } from '@/components/layouts/header';
+import { AppFooter } from '@/components/layouts/footer';
 import './ResetPassword.css';
 
 function ResetPasswordForm() {

@@ -1,0 +1,996 @@
+'use client';
+
+import { useState } from "react";
+import Image from 'next/image';
+import { Block } from '@/types/course';
+import { cn } from "@/lib/utils";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
+
+
+import DOMPurify from "dompurify";
+import QuizRenderer from './quiz/QuizRenderer';
+import FlashCardsGridPreview from './flash_cards_grid/FlashCardsGridPreview';
+import FlashCardsStackPreview from './flash_cards_stack/FlashCardsStackPreview';
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from "@/components/ui/carousel";
+import TabPreview from './tab/TabPreview';
+import AccordionPreview from './accordion/AccordionPreview';
+import TimelinePreview from './timeline/TimelinePreview';
+import ProcessPreview from './process/ProcessPreview';
+import ChartPreview from './chart/ChartPreview';
+import BannerImagePreview from './banner-image/BannerImagePreview';
+import LabeledGraphicPreview from './labeled-graphics/LabeledGraphicPreview';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import {
+    getCheckpointButtonText,
+    normalizeCheckpointContent,
+} from "@/lib/checkpointUtils";
+import { spacingBlockClassName } from "@/lib/spacingUtils";
+const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
+const defaultVideoAsset = "/283431_tiny.mp4";
+
+const getSafeAltText = (alt?: string, fallback: string = "Lesson image") => {
+    const value = typeof alt === "string" ? alt.trim() : "";
+    return value.length > 0 ? value : fallback;
+};
+
+export default function BlockRenderer({
+    block,
+    loadingIds,
+    stepNumber,
+    onMarkComplete,
+    checkpointEnabled,
+    onCheckpointContinue,
+}: {
+    block: Block,
+    loadingIds: Set<string>,
+    stepNumber?: number,
+    onMarkComplete?: (blockId: string) => void,
+    checkpointEnabled?: boolean,
+    onCheckpointContinue?: (blockId: string) => void,
+}) {
+    const [checkedItems, setCheckedItems] = useState<Record<string, Set<number>>>({});
+    const normalizeListItems = (raw: any): string[] => {
+        if (Array.isArray(raw)) {
+            return raw
+                .map((item: any) => {
+                    if (typeof item === "string") return item;
+                    if (typeof item?.listItem === "string") return item.listItem;
+                    if (typeof item?.content === "string") return item.content;
+                    if (typeof item?.text === "string") return item.text;
+                    return "";
+                })
+                .filter((item: string) => item.trim().length > 0);
+        }
+        if (Array.isArray(raw?.items)) {
+            return normalizeListItems(raw.items);
+        }
+        return [];
+    };
+
+    switch (block.type) {
+        case "section-break":
+            return <div className="my-8 h-px w-full bg-border" />;
+        case "step-marker":
+            return (
+                <div className="my-8 flex w-full items-center gap-3 text-emerald-900">
+                    <div className="h-px flex-1 bg-emerald-200/90" />
+                    <div
+                        className="inline-flex h-8 w-8 flex-shrink-0 select-none items-center justify-center self-center rounded-full border border-emerald-300 bg-emerald-50 text-center text-xs font-bold leading-none text-emerald-700 tabular-nums shadow-sm"
+                        aria-label={`Step ${stepNumber || 1}`}
+                    >
+                        {stepNumber || 1}
+                    </div>
+                    <div className="h-px flex-1 bg-emerald-200/90" />
+                </div>
+            );
+        case "spacing":
+            return <div className={cn("w-full", spacingBlockClassName(block.content, "preview"))} />;
+        case "checkpoint": {
+            const c = normalizeCheckpointContent(block.content);
+            const canContinue = checkpointEnabled === true;
+            const buttonText = getCheckpointButtonText(c);
+            const safeHint = c.hintText
+                ? DOMPurify.sanitize(c.hintText)
+                : "";
+            const hintPlainText = c.hintText?.trim() || buttonText;
+            if (!canContinue) {
+                return (
+                    <div className="my-6 sm:my-8 w-full min-w-0">
+                        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border border-amber-200/80 bg-amber-50/60 px-3 py-2 sm:px-4 sm:py-2.5 rounded-sm">
+                            <div className="shrink-0">
+                                <Lock className="h-4 w-4 text-amber-700/80" />
+                            </div>
+                            <p className="text-center text-sm text-amber-900 break-words">
+                                {hintPlainText}
+                            </p>
+                            <div className="h-4 w-4 shrink-0" aria-hidden />
+                        </div>
+                    </div>
+                );
+            }
+            return (
+                <div className="my-6 sm:my-8 w-full min-w-0">
+                    <div
+                        className="rounded-xl border border-amber-200/80 bg-amber-50/90 shadow-sm 
+                        flex flex-col overflow-hidden
+                        sm:static sticky bottom-3 z-20
+                    "
+                    >
+                        {safeHint ? (
+                            <div className="p-3 sm:p-4 pb-0 sm:pb-2 min-w-0 max-sm:max-h-[min(50vh,14rem)] max-sm:overflow-y-auto">
+                                <div
+                                    className="prose prose-sm max-w-none text-amber-900/90 break-words [&_p]:my-1"
+                                    dangerouslySetInnerHTML={{ __html: safeHint }}
+                                />
+                            </div>
+                        ) : null}
+                        <div
+                            className="p-3 sm:p-4 border-t border-amber-200/60 bg-amber-50/95
+                            flex flex-col sm:flex-row sm:justify-end sm:items-center gap-2"
+                        >
+                            <Button
+                                type="button"
+                                className="w-full min-h-11 sm:min-h-9 sm:min-w-[min(100%,10rem)] shrink-0"
+                                disabled={!canContinue}
+                                aria-disabled={!canContinue}
+                                onClick={() => {
+                                    if (!canContinue) return;
+                                    onCheckpointContinue?.(block.id);
+                                }}
+                            >
+                                {buttonText}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        case 'title':
+            return <h1 className="text-xl font-bold text-foreground mb-4 pb-1 border-b border-sky-500/50">{block.content}</h1>;
+        case 'text':
+            const textHtmlText = block?.content || "";
+            const safeHtmlText = DOMPurify.sanitize(textHtmlText);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHtmlText }}
+                    />
+                </div>
+            );
+        case 'subheading':
+        case 'subheading-with-paragraph':
+            const subHeading = block?.content?.subheading || block?.content?.heading || "";
+            const safeSubHeading = DOMPurify.sanitize(subHeading);
+            const subTextHtml = block?.content?.text || "";
+            const safeSubTextHtml = DOMPurify.sanitize(subTextHtml);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground font-bold break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeSubHeading }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeSubTextHtml }}
+                    />
+                </div>
+            );
+        case 'heading-text':
+            const heading = block?.content?.heading || "";
+            const safeHeading = DOMPurify.sanitize(heading);
+            const textHtml = block?.content?.text || "";
+            const safeHtml = DOMPurify.sanitize(textHtml);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground font-bold break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHeading }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                </div>
+            );
+        case 'heading-only':
+            const headingOnly = block?.content?.heading || "";
+            const safeHeadingOnly = DOMPurify.sanitize(headingOnly);
+            return (
+                <div className="mb-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc" dangerouslySetInnerHTML={{ __html: safeHeadingOnly }} />
+                </div>
+            );
+        case 'quote':
+        case 'quote-large-text':
+        case 'quote-boxed': {
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const qImgUrl = content?.image?.url;
+            return (
+                <div className={cn(
+                    "my-6 md:my-10 rounded-2xl bg-muted/30 p-6 md:p-12 border transition-all duration-300",
+                    block.type === 'quote-boxed'
+                        ? "border-emerald-600/30 shadow-md"
+                        : "border-emerald-600/10 border-l-4 md:border-l-8 border-l-emerald-600 shadow-sm",
+                    "flex flex-col items-center text-center gap-6 md:gap-8"
+                )}>
+                    {qImgUrl && (
+                        <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
+                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" />
+                        </div>
+                    )}
+                    <div className="max-w-4xl space-y-4 md:space-y-6">
+                        <QuoteIcon className="h-8 w-8 md:h-12 md:w-12 text-emerald-600/10 mx-auto" />
+                        <p className={cn(
+                            "italic text-foreground leading-relaxed break-words",
+                            block.type === 'quote-large-text'
+                                ? "text-xl md:text-4xl font-bold tracking-tight"
+                                : "text-lg md:text-2xl font-medium"
+                        )}>
+                            "{text}"
+                        </p>
+                        {content?.author && (
+                            <div className="flex flex-col items-center gap-2 md:gap-3">
+                                <div className="h-1 w-8 md:w-12 bg-emerald-600/20 rounded-full" />
+                                <p className={cn(
+                                    "font-semibold text-emerald-700 tracking-wide uppercase",
+                                    block.type === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
+                                )}>
+                                    {content.author}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+        case 'quote-carousel': {
+            const quotes = block.content?.quotes || [];
+            if (quotes.length === 0) return null;
+            return (
+                <div className="my-6 md:my-10 px-4 md:px-12">
+                    <Carousel className="w-full max-w-4xl mx-auto">
+                        <CarouselContent>
+                            {quotes.map((q: any, i: number) => (
+                                <CarouselItem key={i}>
+                                    <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start p-6 md:p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
+                                        {q.image?.url && (
+                                            <div className="relative w-24 h-24 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
+                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" />
+                                            </div>
+                                        )}
+                                        <div className="flex-1 text-center md:text-left">
+                                            <QuoteIcon className="h-8 w-8 md:h-10 md:w-10 text-emerald-600/20 mb-3 md:mb-4 mx-auto md:mx-0" />
+                                            <p className="text-lg md:text-2xl font-medium italic leading-relaxed text-foreground break-words">
+                                                "{q.text || ''}"
+                                            </p>
+                                            {q.author && (
+                                                <div className="mt-4 md:mt-6 flex items-center justify-center md:justify-start gap-3">
+                                                    <div className="h-px w-6 md:w-8 bg-emerald-600/30" />
+                                                    <p className="text-sm md:text-lg font-semibold text-emerald-700">
+                                                        {q.author}
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        {quotes.length > 1 && (
+                            <>
+                                <CarouselPrevious className="-left-4 md:-left-6 bg-background/50 backdrop-blur-sm hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100 hidden sm:flex" />
+                                <CarouselNext className="-right-4 md:-right-6 bg-background/50 backdrop-blur-sm hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100 hidden sm:flex" />
+                            </>
+                        )}
+                    </Carousel>
+                </div>
+            );
+        }
+        case 'quote-bg-image':
+        case 'QUOTE_WITH_IMAGE': {
+            const bgUrl = block.content?.backgroundImage?.url || block.content?.bgImage?.url;
+            const avatarUrl = block.content?.avatar?.url;
+            const overlay = block.content?.overlay || { type: "DARK", opacity: 0.5 };
+            const quoteText = block.content?.quoteText || block.content?.quote || '';
+            const authorName = block.content?.authorName || block.content?.author || '';
+
+            const getOverlayClass = () => {
+                switch (overlay.type) {
+                    case "LIGHT": return "bg-white";
+                    case "COLOR": return "bg-emerald-600";
+                    default: return "bg-black";
+                }
+            };
+
+            return (
+                <div className="my-6 md:my-10 relative rounded-3xl overflow-hidden min-h-[320px] md:min-h-[400px] flex items-center justify-center p-4 md:p-8 shadow-2xl group">
+                    {bgUrl ? (
+                        <Image src={bgUrl} alt={block.content?.backgroundImage?.altText || "Background"} fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
+                    )}
+
+                    {/* Overlay */}
+                    <div
+                        className={cn("absolute inset-0 z-0 transition-opacity", getOverlayClass())}
+                        style={{ opacity: overlay.opacity }}
+                    />
+
+                    <div className={cn(
+                        "relative z-10 max-w-2xl w-full backdrop-blur-md border p-6 md:p-12 rounded-2xl shadow-xl text-center mx-2",
+                        overlay.type === "LIGHT" ? "bg-white/10 border-black/10" : "bg-white/10 border-white/20"
+                    )}>
+                        <QuoteIcon className={cn(
+                            "h-10 w-10 md:h-12 md:w-12 mb-4 md:mb-6 mx-auto",
+                            overlay.type === "LIGHT" ? "text-emerald-600/50" : "text-emerald-400/50"
+                        )} />
+                        <p className={cn(
+                            "text-xl md:text-3xl font-serif italic leading-tight break-words",
+                            overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
+                        )}>
+                            "{quoteText}"
+                        </p>
+
+                        <div className="mt-6 md:mt-8 flex flex-col items-center">
+                            {avatarUrl && (
+                                <div className={cn(
+                                    "relative w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden border-2 mb-2 md:mb-3 shadow-lg",
+                                    overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
+                                )}>
+                                    <Image src={avatarUrl} alt={authorName || "Author"} fill className="object-cover" />
+                                </div>
+                            )}
+                            {authorName && (
+                                <p className={cn(
+                                    "text-base md:text-lg font-bold tracking-tight",
+                                    overlay.type === "LIGHT" ? "text-emerald-700" : "text-emerald-400"
+                                )}>
+                                    {authorName}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        case 'table': {
+            const columns = block.content?.columns || [];
+            const rows = block.content?.rows || [];
+            const hasHeader = block.content?.hasHeader !== false;
+
+            return (
+                <div className="my-8 rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+                    <Table>
+                        {hasHeader && (
+                            <TableHeader className="bg-muted/50">
+                                <TableRow>
+                                    {columns.map((col: string, i: number) => (
+                                        <TableHead key={i} className="font-bold text-primary">
+                                            {col}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            </TableHeader>
+                        )}
+                        <TableBody>
+                            {rows.map((row: string[], i: number) => (
+                                <TableRow key={i} className="hover:bg-muted/30 transition-colors">
+                                    {row.map((cell: string, j: number) => (
+                                        <TableCell key={j} className="text-sm">
+                                            {cell}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+            );
+        }
+        case 'two-column-text':
+            const column1 = block?.content?.column1 || "";
+            const safeColumn1 = DOMPurify.sanitize(column1);
+            const column2 = block?.content?.column2 || "";
+            const safeColumn2 = DOMPurify.sanitize(column2);
+            return (
+                <div className="rounded-lg grid md:grid-cols-2 gap-8 mb-6 bg-muted/40 border-l-4 border-emerald-900/2 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeColumn1 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeColumn2 }}
+                    />
+                </div>
+            );
+        case 'three-column-text':
+            const col1 = block?.content?.column1 || "";
+            const safeCol1 = DOMPurify.sanitize(col1);
+            const col2 = block?.content?.column2 || "";
+            const safeCol2 = DOMPurify.sanitize(col2);
+            const col3 = block?.content?.column3 || "";
+            const safeCol3 = DOMPurify.sanitize(col3);
+            return (
+                <div className="grid md:grid-cols-3 gap-8 mb-6 bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol1 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol2 }}
+                    />
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeCol3 }}
+                    />
+                </div>
+            );
+        case 'summary':
+            const summaryHtml = block.content.summary || "";
+            const safeSummary = DOMPurify.sanitize(summaryHtml);
+            return (
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Lesson Summary"
+                    className="my-6 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-600 p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 transition-all"
+                >
+                    <h3 className="text-2xl font-semibold mb-3">Lesson Summary</h3>
+                    <div
+                        className="prose prose-sm max-w-none italic text-muted-foreground break-words overflow-hidden"
+                        dangerouslySetInnerHTML={{ __html: safeSummary }}
+                    />
+                </div>
+            );
+        case 'image': {
+            const isLoading = loadingIds.has(block.id);
+            const imageUrl = block.content.url;
+            return (
+                <div className="relative aspect-video my-6 rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading ? (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading image ...
+                        </div>
+                    ) : imageUrl ? (
+                        <Image src={imageUrl} alt={getSafeAltText(block.content.alt, "Lesson image")} fill className="object-contain" />
+                    ) : (
+                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                    )}
+                </div>
+            );
+        }
+        case 'two-column-image': {
+            const isLoading = loadingIds.has(block.id);
+
+            return (
+                <div className="grid grid-cols-2 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string; alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoading ? (
+                                // Loader while images are being fetched
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image ...
+                                </div>
+                            ) : img.url ? (
+                                // Main image when URL exists
+                                <Image
+                                    src={img.url}
+                                    alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)}
+                                    fill
+                                    className="object-contain"
+                                />
+                            ) : (
+                                // Fallback default image
+                                <Image
+                                    src={defaultImageAsset}
+                                    alt="Default image"
+                                    fill
+                                    className="object-contain"
+                                />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        case 'four-column-image':
+            const isLoadingFour = loadingIds.has(block.id);
+            return (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoadingFour ? (
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image ...
+                                </div>
+                            ) : img.url ? (
+                                <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
+                            ) : (
+                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'image-carousel': {
+            const carouselItems = Array.isArray(block.content?.items) ? block.content.items : (Array.isArray(block.content?.images) ? block.content.images : []);
+            if (carouselItems.length === 0) return null;
+            return (
+                <div className="my-10 px-12">
+                    <Carousel className="w-full max-w-4xl mx-auto">
+                        <CarouselContent>
+                            {carouselItems.map((img: any, i: number) => (
+                                <CarouselItem key={i}>
+                                    <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-emerald-600/10 group">
+                                        {img.url ? (
+                                            <Image src={img.url} alt={img.alt || img.altText || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                                        ) : (
+                                            <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
+                                        )}
+                                        {(img.alt || img.altText) && (
+                                            <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
+                                                <p className="text-sm font-medium">{img.alt || img.altText}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        {carouselItems.length > 1 && (
+                            <>
+                                <CarouselPrevious onClick={() => onMarkComplete?.(block.id)} className="-left-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                                <CarouselNext onClick={() => onMarkComplete?.(block.id)} className="-right-6 bg-background hover:bg-emerald-50 hover:text-emerald-700 border-emerald-100" />
+                            </>
+                        )}
+                    </Carousel>
+                </div>
+            );
+        }
+        case 'three-column-image':
+            const isLoading = loadingIds.has(block.id);
+            return (
+                <div className="grid grid-cols-3 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                            {isLoading ? (
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading image ...
+                                </div>
+                            ) : img.url ? (
+                                <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
+                            ) : (
+                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'image-text-bottom':
+            const isLoading1 = loadingIds.has(block.id);
+            const textH = block?.content?.text || "";
+            const safeText = DOMPurify.sanitize(textH);
+            return (
+                <div className="my-6 space-y-4 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30 ">
+                        {isLoading1 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading image ...
+                            </div>
+                        ) : block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
+                        ) : (
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                        )}
+                    </div>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeText }}
+                    />
+                </div>
+            );
+        case 'text-image-bottom':
+            const isLoading2 = loadingIds.has(block.id);
+            const textHt = block?.content?.text || "";
+            const safeTextt = DOMPurify.sanitize(textHt);
+            return (
+                <div className="my-6 space-y-4 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextt }}
+                    />
+                    <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                        {isLoading2 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading image ...
+                            </div>
+                        ) : block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
+                        ) : (
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                        )}
+                    </div>
+                </div>
+            );
+        case 'image-text-right':
+            const isLoading3 = loadingIds.has(block.id);
+            const textHrt = block?.content?.text || "";
+            const safeTextrt = DOMPurify.sanitize(textHrt);
+            return (
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {isLoading3 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading image ...
+                            </div>
+                        ) : block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
+                        ) : (
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                        )}
+                    </div>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextrt }}
+                    />
+                </div>
+            );
+        case 'text-image-left':
+            const isLoading4 = loadingIds.has(block.id);
+            const textLt = block?.content?.text || "";
+            const safeTextlt = DOMPurify.sanitize(textLt);
+            return (
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextlt }}
+                    />
+                    <div className="relative aspect-square rounded-lg overflow-hidden bg-muted/30">
+                        {isLoading4 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading image ...
+                            </div>
+                        ) : block.content.image?.url ? (
+                            <Image src={block.content.image.url} alt={getSafeAltText(block.content.image.alt, "Lesson image")} fill className="object-contain" />
+                        ) : (
+                            <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                        )}
+                    </div>
+                </div>
+            );
+        case 'video': {
+            const isLoading = loadingIds.has(block.id);
+            return (
+                <div className="my-6 aspect-video relative rounded-lg overflow-hidden bg-muted/30">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                            Loading video ...
+                        </div>
+                    )}
+                    {block.content.url ? (
+                        <video src={block.content.url} controls onEnded={() => onMarkComplete?.(block.id)} className="w-full h-full rounded-lg object-contain" />
+                    ) : (
+                        <video src={defaultVideoAsset} controls onEnded={() => onMarkComplete?.(block.id)} className="w-full h-full rounded-lg object-contain" />
+                    )}
+                </div>
+            );
+        }
+        case 'two-column-video':
+            const isLoading5 = loadingIds.has(block.id);
+            return (
+                <div className="grid grid-cols-2 gap-4 my-6">
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
+                            {isLoading5 ? (
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading video ...
+                                </div>
+                            ) : vid.url ? (
+                                <video src={vid.url} controls className="w-full h-full object-cover" />
+                            ) : (
+                                <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'three-column-video':
+            const isLoading6 = loadingIds.has(block.id);
+            return (
+                <div className="grid grid-cols-3 gap-4 my-6">
+                    {block.content.videos.map((vid: { url: string }, i: number) => (
+                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden">
+                            {isLoading6 ? (
+                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                    Loading video ...
+                                </div>
+                            ) : vid.url ? (
+                                <video src={vid.url} controls className="w-full h-full object-cover" />
+                            ) : (
+                                <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        case 'video-text-bottom':
+            const isLoading7 = loadingIds.has(block.id);
+            const textBt = block?.content?.text || "";
+            const safeTextbt = DOMPurify.sanitize(textBt);
+            return (
+                <div className="my-6 space-y-4">
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        {isLoading7 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading video ...
+                            </div>
+                        ) : block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
+                    </div>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextbt }}
+                    />
+                </div>
+            );
+        case 'text-video-bottom':
+            const isLoading8 = loadingIds.has(block.id);
+            const textBtt = block?.content?.text || "";
+            const safeTextbtt = DOMPurify.sanitize(textBtt);
+            return (
+                <div className="my-6 space-y-4">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextbtt }}
+                    />
+                    <div className="relative aspect-video rounded-lg overflow-hidden">
+                        {isLoading8 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading video ...
+                            </div>
+                        ) : block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
+                    </div>
+                </div>
+            );
+        case 'video-text-right':
+            const isLoading9 = loadingIds.has(block.id);
+            const textRt = block?.content?.text || "";
+            const safeTextrttt = DOMPurify.sanitize(textRt);
+            return (
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                    <div className="relative aspect-square rounded-lg overflow-hidden">
+                        {isLoading9 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading video ...
+                            </div>
+                        ) : block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
+                    </div>
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextrttt }}
+                    />
+                </div>
+            );
+        case 'text-video-left':
+            const isLoading10 = loadingIds.has(block.id);
+            const textLtt = block?.content?.text || "";
+            const safeTextltt = DOMPurify.sanitize(textLtt);
+            return (
+                <div className="grid md:grid-cols-2 gap-8 my-6 items-center">
+                    <div
+                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
+                        dangerouslySetInnerHTML={{ __html: safeTextltt }}
+                    />
+                    <div className="relative aspect-square rounded-lg overflow-hidden">
+                        {isLoading10 ? (
+                            <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                Loading video ...
+                            </div>
+                        ) : block.content.video.url ? (
+                            <video src={block.content.video.url} controls className="w-full h-full object-cover" />
+                        ) : (
+                            <video src={defaultVideoAsset} controls className="w-full h-full object-cover" />
+                        )}
+                    </div>
+                </div>
+            );
+        case 'quiz':
+        case 'quiz-single-choice':
+        case 'quiz-multiple-choice':
+        case 'quiz-true-false':
+        case 'quiz-fill-in-the-blanks':
+        case 'quiz-drag-and-drop':
+            return <QuizRenderer questions={block.content} onComplete={() => onMarkComplete?.(block.id)} />;
+        case 'flash_cards_grid':
+            return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
+        case 'flash_cards_stack':
+            return <FlashCardsStackPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
+        case 'accordion':
+            return (
+                <AccordionPreview
+                    items={block.content || []}
+                    onInteraction={() => onMarkComplete?.(block.id)}
+                />
+            );
+        case 'tabs':
+            return <TabPreview tabs={block.content?.tabs || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
+        case 'timeline':
+            return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
+        case 'process':
+            return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} onComplete={() => onMarkComplete?.(block.id)} />;
+
+        case 'bar-chart':
+        case 'line-chart':
+        case 'pie-chart':
+        case 'BAR_CHART':
+        case 'LINE_CHART':
+        case 'PIE_CHART':
+            return <ChartPreview type={block.type} content={block.content} />;
+        case 'list':
+        case 'bulleted-list':
+        case 'checkbox-list':
+        case 'number-list':
+        case 'BULLETED_LIST':
+        case 'NUMBERED_LIST':
+        case 'CHECKBOX_LIST': {
+            const items = normalizeListItems(block.content);
+            const normalizedListType = String((block as any)?.content?.listType || "").toLowerCase();
+            const renderMode =
+                (block.type === "checkbox-list" || block.type === "CHECKBOX_LIST")
+                    ? "checkbox"
+                    : (block.type === "number-list" || block.type === "NUMBERED_LIST")
+                        ? "number"
+                        : (block.type === "bulleted-list" || block.type === "BULLETED_LIST")
+                            ? "bullet"
+                            : normalizedListType === "checkbox"
+                                ? "checkbox"
+                                : normalizedListType === "number" || normalizedListType === "numbered"
+                                    ? "number"
+                                    : "bullet";
+            if (items.length === 0) {
+                return (
+                    <div className="my-6 rounded-lg bg-muted/30 border-l-4 border-emerald-600 p-4 text-sm text-muted-foreground">
+                        No list items available.
+                    </div>
+                );
+            }
+            return (
+                <div className="my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4">
+                    {renderMode === "checkbox" ? (
+                        <div className="space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <div key={`${block.id}-list-${index}`} className="flex items-start gap-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={checkedItems[block.id]?.has(index) || false}
+                                        onChange={(e) => {
+                                            setCheckedItems((prev) => {
+                                                const next = { ...prev };
+                                                const current = new Set(next[block.id] || []);
+                                                if (e.target.checked) current.add(index);
+                                                else current.delete(index);
+                                                next[block.id] = current;
+                                                if (current.size === items.length) onMarkComplete?.(block.id);
+                                                return next;
+                                            });
+                                        }}
+                                        className="mt-1 h-4 w-4 rounded border-gray-300"
+                                    />
+                                    <div
+                                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    ) : renderMode === "number" ? (
+                        <ol className="list-decimal pl-5 space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <li
+                                    key={`${block.id}-list-${index}`}
+                                    className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                />
+                            ))}
+                        </ol>
+                    ) : (
+                        <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                            {items.map((item, index) => (
+                                <li
+                                    key={`${block.id}-list-${index}`}
+                                    className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
+                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            );
+        }
+        case "ANNOUNCEMENT":
+        case "announcement": {
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const safeHtml = DOMPurify.sanitize(text);
+            return (
+                <div
+                    className="my-6 md:my-10 py-6 md:py-12 rounded-2xl text-center relative overflow-hidden shadow-sm border border-gray-100 bg-gray-50 px-6 w-full"
+                >
+
+                    <div
+                        className="prose prose-sm md:prose-lg max-w-full md:max-w-2xl mx-auto relative z-10 font-medium italic break-words w-full [&_*]:break-words"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                </div>
+            );
+        }
+        case "NOTE":
+        case "callout-note": {
+            const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+            const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+            const safeHtml = DOMPurify.sanitize(text);
+
+            const IconComp = (() => {
+                switch (content.icon) {
+                    case "alert": return AlertCircle;
+                    case "help": return HelpCircle;
+                    case "success": return CheckCircle;
+                    case "idea": return Lightbulb;
+                    case "quote": return MessageSquare;
+                    default: return Info;
+                }
+            })();
+
+            return (
+                <div
+                    className="my-4 md:my-8 p-4 md:p-6 rounded-xl flex gap-3 md:gap-5 items-start bg-blue-50/40 border border-blue-100/50 shadow-sm w-full overflow-hidden"
+                >
+                    <div className="p-1.5 md:p-3 bg-white rounded-lg shadow-sm flex-shrink-0">
+                        <IconComp className="h-4 w-4 md:h-6 md:w-6 text-blue-500" />
+                    </div>
+                    <div
+                        className="prose prose-xs md:prose-base max-w-none break-words leading-relaxed flex-1 pt-0.5 [&_*]:break-words"
+                        dangerouslySetInnerHTML={{ __html: safeHtml }}
+                    />
+                </div>
+            );
+        }
+        case 'BANNER_IMAGE':
+            return <BannerImagePreview content={block.content} />;
+        case 'LABELED_GRAPHIC':
+        case 'LABELED_GRAPHICS':
+        case 'labeled-graphics':
+            return <LabeledGraphicPreview block={block} />;
+        default:
+            return null;
+    }
+}

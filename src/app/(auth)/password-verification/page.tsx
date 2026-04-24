@@ -3,11 +3,11 @@
 import React from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import "./PasswordVerificationStatus.css";
-import { AppHeader } from "@/components/course-forge/header";
-import { AppFooter } from "@/components/course-forge/footer";
+import { AppHeader } from "@/components/layouts/header";
+import { AppFooter } from "@/components/layouts/footer";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useValidateResetKey } from "@/hooks/use-validate-reset-key";
+import { useValidateResetKey } from "@/features/auth/api/use-validate-reset-key";
 import { Button } from "@/components/ui/button";
 
 function PasswordVerificationForm() {

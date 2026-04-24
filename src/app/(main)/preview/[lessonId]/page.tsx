@@ -4,16 +4,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Lesson, Block, Course, Module } from '@/types/course';
-import { getBlocksByLesson } from '@/store/feature/api/blocks';
-import { getLessonById } from '@/store/feature/api/lessons';
+import { getBlocksByLesson } from '@/features/courses/api/blocks.api';
+import { getLessonById } from '@/features/courses/api/lessons.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download, FileDown, FileJson2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import BlockRenderer from '@/components/blocks/preview/blockRenderer';
-import { normalizeChartContent } from '@/components/blocks/chart/chartUtils';
+import BlockRenderer from '@/features/editor/components/blocks/preview/blockRenderer';
+import { normalizeChartContent } from '@/features/editor/components/blocks/chart/chartUtils';
 import {
     normalizeCheckpointContent,
     isCheckpointButtonEnabled,
@@ -89,6 +89,25 @@ export default function PreviewPage() {
                             const img = parsed?.image || {};
                             return { id: b.id, type: 'BANNER_IMAGE', content: { image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : '', altText: img.altText || '', fileId: img.fileId }, caption: parsed?.caption || '' } } as unknown as Block;
                         }
+                        case 'ANNOUNCEMENT': {
+                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                            return {
+                                id: b.id,
+                                type: 'announcement',
+                                content: { text }
+                            } as Block;
+                        }
+                        case 'NOTE': {
+                            const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
+                            return {
+                                id: b.id,
+                                type: 'callout-note',
+                                content: {
+                                    text,
+                                    icon: parsed?.icon || 'info',
+                                }
+                            } as Block;
+                        }
                         case 'IMAGE':
                             return { id: b.id, type: 'image', content: { url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : '', alt: parsed?.altText || '', fileId: parsed?.fileId } } as Block;
                         case 'TWO_COLUMN_IMAGE': {
@@ -161,6 +180,33 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'quote-carousel', content: { quotes } } as Block;
                         }
+                        case 'QUOTE_WITH_IMAGE': {
+                            const avatar = parsed?.avatar || {};
+                            const bgImg = parsed?.backgroundImage || {};
+                            const overlay = parsed?.overlay || {};
+                            return {
+                                id: b.id,
+                                type: 'quote-bg-image',
+                                content: {
+                                    quoteText: parsed?.quoteText || '',
+                                    authorName: parsed?.authorName || '',
+                                    avatar: {
+                                        url: avatar.fileId ? `${baseUrl}/api/files/${avatar.fileId}` : (avatar.url || ''),
+                                        fileId: avatar.fileId,
+                                        altText: avatar.altText || ''
+                                    },
+                                    backgroundImage: {
+                                        url: bgImg.fileId ? `${baseUrl}/api/files/${bgImg.fileId}` : (bgImg.url || ''),
+                                        fileId: bgImg.fileId,
+                                        altText: bgImg.altText || ''
+                                    },
+                                    overlay: {
+                                        type: overlay.type || 'DARK',
+                                        opacity: typeof overlay.opacity === 'number' ? overlay.opacity : 0.5
+                                    }
+                                }
+                            } as Block;
+                        }
                         case 'QUIZ': {
                             let questions: any[] = [];
                             if (Array.isArray(parsed)) {
@@ -188,7 +234,7 @@ export default function PreviewPage() {
                             }
                             return { id: b.id, type: 'quiz', content: questions } as Block;
                         }
-                        case 'FLASH_CARDS': 
+                        case 'FLASH_CARDS':
                         case 'FLASHCARD':
                         case 'FLASH_CARDS_GRID': {
                             const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
@@ -246,8 +292,8 @@ export default function PreviewPage() {
                                 icon: marker.icon || marker.style || 'plus',
                                 media: marker.media ? {
                                     ...marker.media,
-                                    url: (marker.media.image?.fileId || marker.media.fileId) 
-                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` 
+                                    url: (marker.media.image?.fileId || marker.media.fileId)
+                                        ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}`
                                         : (marker.media.image?.url || marker.media.url || ''),
                                     image: marker.media.image ? {
                                         ...marker.media.image,
@@ -259,10 +305,10 @@ export default function PreviewPage() {
                                 id: b.id,
                                 type: 'labeled-graphics',
                                 content: {
-                                    backgroundImage: { 
+                                    backgroundImage: {
                                         url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
                                         altText: bg.altText || '',
-                                        fileId: bg.fileId 
+                                        fileId: bg.fileId
                                     },
                                     markers
                                 }
@@ -605,8 +651,8 @@ export default function PreviewPage() {
     }
 
     return (
-        <div className="bg-background min-h-screen">
-            <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden">
+        <div className="bg-background min-h-screen w-full">
+            <header className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm print:hidden border-b">
                 <div className="p-4 sm:px-6 md:px-8 flex items-center justify-between">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/editor/${lessonInfo.lesson.id}`}>
@@ -653,33 +699,36 @@ export default function PreviewPage() {
                     </TooltipProvider> */}
                 </div>
             </header>
-            <main className="p-4 sm:p-6 md:p-8">
-                {lessonInfo.lesson.blocks
-                    .slice(0, (() => {
-                        const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                        return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
-                    })())
-                    .map((block) => {
-                    const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
-                    const checkpointEnabled = isCheckpointButtonEnabled(
-                        block,
-                        lessonInfo.lesson.blocks,
-                        completedBlocks
-                    );
-                    return (
-                    <BlockRenderer
-                        key={block.id}
-                        block={block}
-                        loadingIds={loadingIds}
-                        stepNumber={lessonInfo.lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
-                        onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
-                        checkpointEnabled={checkpointEnabled}
-                        onCheckpointContinue={(id) => {
-                            if (!checkpointEnabled) return;
-                            setPassedCheckpoints((prev) => new Set(prev).add(id));
-                        }}
-                    />
-                )})}
+            <main className="p-4 sm:p-6 md:p-8 overflow-x-hidden">
+                <>
+                    {lessonInfo.lesson.blocks
+                        .slice(0, (() => {
+                            const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
+                            return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
+                        })())
+                        .map((block) => {
+                            const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
+                            const checkpointEnabled = isCheckpointButtonEnabled(
+                                block,
+                                lessonInfo.lesson.blocks,
+                                completedBlocks
+                            );
+                            return (
+                                <BlockRenderer
+                                    key={block.id}
+                                    block={block}
+                                    loadingIds={loadingIds}
+                                    stepNumber={lessonInfo.lesson.blocks.slice(0, globalIndex + 1).filter((b) => b.type === "step-marker").length}
+                                    onMarkComplete={(id) => setCompletedBlocks((prev) => new Set(prev).add(id))}
+                                    checkpointEnabled={checkpointEnabled}
+                                    onCheckpointContinue={(id) => {
+                                        if (!checkpointEnabled) return;
+                                        setPassedCheckpoints((prev) => new Set(prev).add(id));
+                                    }}
+                                />
+                            )
+                        })}
+                </>
             </main>
         </div>
     );

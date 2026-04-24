@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, Save, Loader2 } from 'lucide-react';
 import { Asset } from '../types';
-import { uploadFile, getFiles, updateFile } from '@/store/feature/api/files';
+import { uploadFile, getFiles, updateFile } from '@/features/file-library/api/files.api';
 
 interface UploadFileSheetProps {
     open: boolean;

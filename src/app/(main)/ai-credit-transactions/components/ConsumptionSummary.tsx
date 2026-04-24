@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { ConsumptionSummary as SummaryType } from "@/store/feature/api/usage";
+import type { ConsumptionSummary as SummaryType } from "@/features/billing/api/usage.api";
 
 function formatAmount(amount: number): string {
   return amount >= 0 ? `$${amount.toFixed(6)}` : `-$${Math.abs(amount).toFixed(6)}`;

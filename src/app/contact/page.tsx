@@ -1,6 +1,6 @@
 import React from "react";
-import { AppFooter } from "@/components/course-forge/footer";
-import { AppHeader } from "@/components/course-forge/header";
+import { AppFooter } from "@/components/layouts/footer";
+import { AppHeader } from "@/components/layouts/header";
 import { Phone, Mail, Ticket } from "lucide-react";
 
 const ContactUsPage: React.FC = () => {

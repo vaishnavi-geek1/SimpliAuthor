@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Check, X, CheckSquare, Loader2 } from "lucide-react";
 import { formatDistanceToNow, parseISO, format } from "date-fns";
-import { usePendingSubscriptionRequests, useApproveSubscriptionRequest, useRejectSubscriptionRequest } from "@/hooks/use-subscriptions";
+import { usePendingSubscriptionRequests, useApproveSubscriptionRequest, useRejectSubscriptionRequest } from "@/features/subscriptions/api/use-subscriptions";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useState } from "react";
 

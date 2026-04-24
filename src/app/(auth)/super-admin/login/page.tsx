@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import MainLogo from "@/assets/images/main_logo.jpg";
 import { UserRole } from "@/types/course";
-import { useLogin } from "@/hooks/use-login";
+import { useLogin } from "@/features/auth/api/use-login";
 import { useCookie } from "@/hooks/use-cookie";
 import { setAuthTokenCookie, setWorkspaceDataCookie } from "@/lib/auth";
 
