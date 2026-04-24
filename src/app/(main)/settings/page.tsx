@@ -92,6 +92,12 @@ export default function SettingsPage() {
     const textModels = textModelsData?.TEXT || [];
     const imageModels = imageModelsData?.IMAGE || [];
 
+    const selectedTextProviderData = providers?.find(p => p.code === selectedTextProvider);
+    const selectedImageProviderData = providers?.find(p => p.code === selectedImageProvider);
+
+    const selectedTextModelData = textModels.find(m => m.id === selectedTextModel);
+    const selectedImageModelData = imageModels.find(m => m.id === selectedImageModel);
+
     const handleSaveAiSettings = () => {
         const newErrors: Record<string, string> = {};
 
@@ -295,7 +301,9 @@ export default function SettingsPage() {
                                                 {errors.textProvider && <p className="text-sm text-destructive">{errors.textProvider}</p>}
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="api-key" className="text-sm font-medium">OpenAI API Key</Label>
+                                                <Label htmlFor="api-key" className="text-sm font-medium">
+                                                    {selectedTextProviderData?.displayName || "Provider"} API Key
+                                                </Label>
                                                 <div className="relative">
                                                     <Input
                                                         id="api-key"
@@ -340,9 +348,11 @@ export default function SettingsPage() {
                                                     </SelectContent>
                                                 </Select>
                                                 {errors.textModel && <p className="text-sm text-destructive">{errors.textModel}</p>}
-                                                <p className="text-xs text-muted-foreground">
-                                                    Follows detailed instructions very accurately.
-                                                </p>
+                                                {selectedTextModelData?.description && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {selectedTextModelData.description}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -373,7 +383,9 @@ export default function SettingsPage() {
                                                 {errors.imageProvider && <p className="text-sm text-destructive">{errors.imageProvider}</p>}
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="image-api-key" className="text-sm font-medium">Google Gemini API Key</Label>
+                                                <Label htmlFor="image-api-key" className="text-sm font-medium">
+                                                    {selectedImageProviderData?.displayName || "Provider"} API Key
+                                                </Label>
                                                 <div className="relative">
                                                     <Input
                                                         id="image-api-key"
@@ -417,9 +429,11 @@ export default function SettingsPage() {
                                                     </SelectContent>
                                                 </Select>
                                                 {errors.imageModel && <p className="text-sm text-destructive">{errors.imageModel}</p>}
-                                                <p className="text-xs text-muted-foreground">
-                                                    Creates high quality images that match prompts well.
-                                                </p>
+                                                {selectedImageModelData?.description && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {selectedImageModelData.description}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
