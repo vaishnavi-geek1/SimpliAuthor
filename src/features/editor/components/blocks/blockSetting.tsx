@@ -120,10 +120,6 @@ export default function BlockSettings({
               setValidationError("All quotes must have text.");
               return false;
             }
-            if (content.quotes.some((q: any) => !q.image?.url)) {
-              setValidationError("All quotes must have an author image.");
-              return false;
-            }
             break;
 
           case "quote":
@@ -131,10 +127,6 @@ export default function BlockSettings({
           case "quote-boxed":
             if (!htmlToPlainText(content?.text || "")) {
               setValidationError("Quote text is required.");
-              return false;
-            }
-            if (!content?.image?.url) {
-              setValidationError("Author image is required.");
               return false;
             }
             break;
