@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useUploadScormEditorMedia } from "@/features/scorm/api/use-scorm";
 import { useToast } from "@/hooks/use-toast";
@@ -158,8 +159,7 @@ export default function ReplaceImageSheet({
                             onKeyDown={e => e.key === 'Enter' && replaceInputRef.current?.click()}
                         >
                             {previewUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img src={previewUrl} alt="preview" className="max-h-36 rounded-md object-contain" />
+                                <Image src={previewUrl} alt="preview" className="max-h-36 rounded-md object-contain" width={300} height={144} unoptimized />
                             ) : (
                                 <>
                                     <UploadCloud className="h-8 w-8 text-muted-foreground" />

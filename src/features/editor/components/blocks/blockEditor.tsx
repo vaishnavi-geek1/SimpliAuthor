@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { Lesson, Block, QuizQuestion, QuizQuestionType } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
@@ -1294,11 +1295,13 @@ export default function BlockEditor({
               "relative overflow-hidden border bg-muted mt-2",
               opts.isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
             )}>
-              <img
+              <Image
                 src={currentImageUrl}
                 alt={opts.alt || "Preview"}
                 className={cn("w-full h-full", opts.isCircular ? "object-cover" : "object-contain")}
                 id="image"
+                fill
+                unoptimized
               />
             </div>
           </div>
@@ -1436,10 +1439,12 @@ export default function BlockEditor({
                     role="button"
                     aria-label={`Select AI generated image ${idx + 1}`}
                   >
-                    <img
+                    <Image
                       src={url}
                       alt="Generated"
                       className="object-cover w-full h-full"
+                      fill
+                      unoptimized
                     />
                     {state.selectedImage === url && (
                       <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">

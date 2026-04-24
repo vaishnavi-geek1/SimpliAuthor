@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -45,10 +46,12 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
             "relative overflow-hidden border bg-muted group mt-2",
             isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
           )}>
-            <img
+            <Image
               src={currentImageUrl}
               alt={alt || "Preview"}
               className={cn("w-full h-full", isCircular ? "object-cover" : "object-contain")}
+              fill
+              unoptimized
             />
             {onRemoveImage && (
               <Button
@@ -149,7 +152,7 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
                   }`}
                   onClick={() => onUpdateAiState({ selectedImage: url })}
                 >
-                  <img src={url} alt="Generated" className="object-cover w-full h-full" />
+                  <Image src={url} alt="Generated" className="object-cover w-full h-full" fill unoptimized />
                   {aiState.selectedImage === url && (
                     <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
                       <CheckCircle2 className="h-3 w-3" />

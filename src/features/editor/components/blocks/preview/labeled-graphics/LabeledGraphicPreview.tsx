@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { Block } from "@/types/course";
 import { 
   Plus, 
@@ -83,10 +84,14 @@ const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) 
     <div className="w-full max-w-5xl mx-auto py-8 px-4">
       <div className="relative rounded-xl overflow-hidden border bg-muted shadow-lg">
         {bgUrl ? (
-          <img 
+          <Image 
             src={bgUrl} 
             alt={backgroundImage.altText || "Labeled Graphic"} 
             className="w-full h-auto block select-none"
+            width={1200}
+            height={675}
+            layout="responsive"
+            unoptimized
           />
         ) : (
           <div className="aspect-video flex items-center justify-center bg-muted/50">
@@ -124,10 +129,12 @@ const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) 
                 {/* Marker Image */}
                 {(marker.media?.image?.url || marker.media?.url || (marker.media?.image?.fileId || marker.media?.fileId)) && (
                   <div className="w-full aspect-video overflow-hidden">
-                    <img 
+                    <Image 
                       src={marker.media.image?.url || marker.media.url || (marker.media.image?.fileId || marker.media.fileId ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` : "")} 
                       alt={marker.media.image?.altText || marker.media.altText || marker.title} 
                       className="w-full h-full object-cover"
+                      fill
+                      unoptimized
                     />
                   </div>
                 )}

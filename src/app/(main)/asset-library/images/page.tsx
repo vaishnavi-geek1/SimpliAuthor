@@ -446,7 +446,7 @@ export default function ImagesPage() {
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
                                                                 {isSvgAsset(asset) ? (
-                                                                    <img src={asset.url} alt={getImageAlt(asset)} className="w-full h-full object-contain" />
+                                                                    <Image src={asset.url} alt={getImageAlt(asset)} className="w-full h-full object-contain" width={48} height={48} unoptimized />
                                                                 ) : (
                                                                     <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-cover" />
                                                                 )}
@@ -495,7 +495,7 @@ export default function ImagesPage() {
                                         >
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
                                                 {isSvgAsset(asset) ? (
-                                                    <img src={asset.url} alt={getImageAlt(asset)} className="absolute inset-0 w-full h-full object-contain" />
+                                                    <Image src={asset.url} alt={getImageAlt(asset)} className="absolute inset-0 w-full h-full object-contain" fill unoptimized />
                                                 ) : (
                                                     <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-fill" />
                                                 )}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   BlockType,
 } from "@/types/course";
@@ -381,7 +382,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Image</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" width={40} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -403,8 +404,8 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Two Column Image</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" width={32} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" width={32} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -415,9 +416,9 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Three Column Image</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" width={32} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" width={32} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-8 object-cover rounded" width={32} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -428,10 +429,10 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Four Column Image</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -454,7 +455,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Image Text Bottom</div>
                   <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" width={40} height={24} unoptimized />
                     <span className="text-xs text-gray-500">Supporting text for the image above.</span>
                   </div>
                 </div>
@@ -467,7 +468,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Text Image Bottom</div>
                   <div className="text-xs flex-col text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Introductory text for the image below.</span>
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" width={40} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -478,7 +479,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Image Text Right</div>
                   <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" width={40} height={24} unoptimized />
                     <span className="text-xs text-gray-500">Text accompanying the image on the left.</span>
                   </div>
                 </div>
@@ -491,7 +492,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Text Image Left</div>
                   <div className="text-xs gap-2 text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
                     <span className="text-xs text-gray-500">Text accompanying the image on the right.</span>
-                    <img src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" />
+                    <Image src={defaultImageAsset} alt="preview" className="h-6 w-10 object-cover rounded" width={40} height={24} unoptimized />
                   </div>
                 </div>
               </DropdownMenuItem>
