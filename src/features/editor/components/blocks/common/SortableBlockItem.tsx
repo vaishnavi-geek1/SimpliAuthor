@@ -117,6 +117,11 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   LABELED_GRAPHIC: Target,
   LABELED_GRAPHICS: Target,
   BANNER_IMAGE: ImageIcon,
+  QUOTE_WITH_IMAGE: Quote,
+  ANNOUNCEMENT: Megaphone,
+  NOTE: Info,
+  PARAGRAPH_WITH_SUBHEADING: Baseline,
+  SUBHEADING: Baseline,
 };
 
 export default function SortableBlockItem({
