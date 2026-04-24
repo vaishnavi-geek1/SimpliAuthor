@@ -105,7 +105,7 @@ export const ImageDetailsSlider = ({ asset, open, onOpenChange, onSave }: ImageD
                         {isSvgAsset(asset) ? (
                             <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} className="absolute inset-0 w-full h-full object-contain" fill unoptimized />
                         ) : (
-                            <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill />
+                            <Image src={asset.url} alt={formData.alt || asset.alt || asset.name} fill unoptimized />
                         )}
                     </div>
 

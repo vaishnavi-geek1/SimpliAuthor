@@ -32,6 +32,7 @@ export default function ImageCarouselPreview({ images }: { images: CarouselImage
                                         alt={img.alt || "Carousel image"}
                                         fill
                                         className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                        unoptimized
                                     />
                                 ) : (
                                     <Image
@@ -39,6 +40,7 @@ export default function ImageCarouselPreview({ images }: { images: CarouselImage
                                         alt="Default"
                                         fill
                                         className="object-cover"
+                                        unoptimized
                                     />
                                 )}
                                 {img.alt && (

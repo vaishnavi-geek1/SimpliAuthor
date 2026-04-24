@@ -448,7 +448,7 @@ export default function ImagesPage() {
                                                                 {isSvgAsset(asset) ? (
                                                                     <Image src={asset.url} alt={getImageAlt(asset)} className="w-full h-full object-contain" width={48} height={48} unoptimized />
                                                                 ) : (
-                                                                    <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-cover" />
+                                                                    <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-cover" unoptimized />
                                                                 )}
                                                             </div>
                                                         </TableCell>
@@ -497,7 +497,7 @@ export default function ImagesPage() {
                                                 {isSvgAsset(asset) ? (
                                                     <Image src={asset.url} alt={getImageAlt(asset)} className="absolute inset-0 w-full h-full object-contain" fill unoptimized />
                                                 ) : (
-                                                    <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-fill" />
+                                                    <Image src={asset.url} alt={getImageAlt(asset)} fill className="object-fill" unoptimized />
                                                 )}
                                                 <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
@@ -595,7 +595,7 @@ export default function ImagesPage() {
                                     {stockImages.map(asset => (
                                         <TableRow key={asset.id} className="cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                             <TableCell>
-                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'Stock image of' })} width={64} height={64} className="rounded-md object-cover w-16 h-16" />
+                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'Stock image of' })} width={64} height={64} className="rounded-md object-cover w-16 h-16" unoptimized />
                                             </TableCell>
                                             <TableCell className="font-medium">{asset.name}</TableCell>
                                             <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
@@ -612,7 +612,7 @@ export default function ImagesPage() {
                                 {stockImages.map(asset => (
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                            <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'Stock image of' })} fill className="object-cover" />
+                                            <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'Stock image of' })} fill className="object-cover" unoptimized />
                                             <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <AssetActions asset={asset} />
                                             </div>
@@ -770,7 +770,7 @@ export default function ImagesPage() {
                                                     >
                                                         <TableCell>
                                                             <div className="relative w-12 h-12 rounded-md overflow-hidden">
-                                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" />
+                                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" unoptimized />
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="font-medium">
@@ -818,7 +818,7 @@ export default function ImagesPage() {
                                             aria-label={`View details for ${asset.name}`}
                                         >
                                             <div className="relative aspect-video rounded-lg overflow-hidden border">
-                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" />
+                                                <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'AI generated image of' })} fill className="object-cover" unoptimized />
                                                 <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <AssetActions asset={asset} />
                                                 </div>

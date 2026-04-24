@@ -37,6 +37,7 @@ export default function BannerImagePreview({ content }: BannerImagePreviewProps)
           fill
           className="object-cover"
           priority
+          unoptimized
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
       </div>
