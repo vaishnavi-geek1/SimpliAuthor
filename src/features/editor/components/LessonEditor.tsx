@@ -628,10 +628,11 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
-                            case "SUBHEADING": {
+                            case "SUBHEADING":
+                            case "PARAGRAPH_WITH_SUBHEADING": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "subheading",
+                                    type: b.type === "SUBHEADING" ? "subheading" : "paragraph-with-subheading",
                                     content: {
                                         heading: typeof parsed?.subheading === "string" ? parsed.subheading : (typeof parsed?.heading === "string" ? parsed.heading : ""),
                                         text: typeof parsed?.text === "string" ? parsed.text : "",

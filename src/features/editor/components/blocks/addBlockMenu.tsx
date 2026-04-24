@@ -335,7 +335,22 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
 
+        {/* Announcement Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <Megaphone className="h-4 w-4" />
+              </div>
+              Announcement
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
               <DropdownMenuItem onClick={() => onAddBlock("announcement")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Megaphone className="h-4 w-4" />
