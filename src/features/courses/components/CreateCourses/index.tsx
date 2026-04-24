@@ -491,16 +491,18 @@ export default function CreateCourses({
                     height={96}
                     className="object-cover"
                     sizes="96px"
+                    unoptimized
                   />
                 ) : (
                   // <ImageIcon className="w-8 h-8 text-muted-foreground" />
                   <Image
-                    src="/courseImage.jpg"
+                    src="/polar-lights-5858656_1280.jpg"
                     alt="Placeholder image"
                     width={96}
                     height={96}
                     className="object-cover w-full h-full"
                     sizes="96px"
+                    unoptimized
                   />
                 )}
               </div>

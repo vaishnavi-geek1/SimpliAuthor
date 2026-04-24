@@ -119,10 +119,12 @@ const AssetSection = ({
             <div className="relative aspect-square bg-muted/30">
               {asset.type?.startsWith?.("image/") ? (
                 isSvgAsset(asset) ? (
-                  <img
+                  <Image
                     src={asset.url}
                     alt={asset.name}
                     className="absolute inset-0 w-full h-full object-contain p-2"
+                    fill
+                    unoptimized
                   />
                 ) : (
                     <Image
@@ -192,10 +194,13 @@ const AssetSection = ({
             <TableCell>
               {asset.type?.startsWith?.("image/") ? (
                 isSvgAsset(asset) ? (
-                  <img
+                  <Image
                     src={asset.url}
                     alt={asset.name}
                     className="rounded-md object-contain w-10 h-10"
+                    width={40}
+                    height={40}
+                    unoptimized
                   />
                 ) : (
                   <Image
@@ -631,10 +636,12 @@ export function AssetLibrarySelector({
                 <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                   <div className="relative aspect-video rounded-xl overflow-hidden border-2 border-white shadow-xl bg-muted/50">
                     {isSvgAsset(selectedAsset) ? (
-                      <img
+                      <Image
                         src={selectedAsset.url}
                         alt={selectedAsset.name}
                         className="absolute inset-0 w-full h-full object-contain p-4"
+                        fill
+                        unoptimized
                       />
                     ) : (
                         <Image

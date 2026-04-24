@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -220,7 +221,7 @@ export default function ProcessEditor({
       </div>
       {currentMedia?.url && (
         <div className="relative aspect-video rounded-md overflow-hidden bg-black/5 border group">
-          <img src={currentMedia.url} alt="Preview" className="w-full h-full object-contain" />
+          <Image src={currentMedia.url} alt="Preview" className="w-full h-full object-contain" fill unoptimized />
           <Button
             variant="destructive"
             size="icon"

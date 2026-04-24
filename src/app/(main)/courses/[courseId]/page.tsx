@@ -1070,15 +1070,21 @@ export default function CourseDetailPage() {
                       alt={(apiCourse as any)?.title}
                       fill
                       className="rounded-md object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      priority
+                      unoptimized
                     />
                   </div>
                 ) : (
                   <div className="relative h-24 w-24 flex-shrink-0">
                     <Image
-                      src="/courseImage.jpg"
+                      src="/polar-lights-5858656_1280.jpg"
                       alt={(apiCourse as any)?.title}
                       fill
                       className="rounded-md object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      unoptimized
+                      priority
                     />
                   </div>
                 )}
@@ -1421,15 +1427,18 @@ export default function CourseDetailPage() {
                         width={96}
                         height={96}
                         className="object-cover"
+                        unoptimized
                       />
                     ) : (
                       <div className="flex items-center justify-center h-full">
                         <Image
-                          src="/courseImage.jpg"
+                          src="/polar-lights-5858656_1280.jpg"
                           alt="Placeholder image"
                           width={96}
                           height={96}
                           className="object-cover w-full h-full"
+                          sizes="96px"
+                          unoptimized
                         />
                       </div>
                     )}

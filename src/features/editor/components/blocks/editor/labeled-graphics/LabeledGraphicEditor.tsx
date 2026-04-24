@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -222,10 +223,14 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
             onClick={handleImageClick}
           >
             {backgroundImage.url ? (
-              <img
+              <Image
                 src={backgroundImage.url}
                 alt={backgroundImage.altText || "Base Image"}
                 className="w-full h-auto select-none pointer-events-none"
+                width={800}
+                height={450}
+                layout="responsive"
+                unoptimized
               />
             ) : (
               <div className="aspect-video flex items-center justify-center bg-muted/50">

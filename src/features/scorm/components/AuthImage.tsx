@@ -1,5 +1,6 @@
 import { getAuthTokenCookie } from "@/lib/auth";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function AuthImage({ src, alt, width, height, className, onSizeLoaded }: { src: string; alt: string; width: number; height: number; className?: string; onSizeLoaded?: (size: number) => void }) {
     const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -26,6 +27,5 @@ export default function AuthImage({ src, alt, width, height, className, onSizeLo
     if (!blobUrl) {
         return <div style={{ width, height }} className={`rounded-md bg-muted animate-pulse ${className ?? ''}`} />;
     }
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={blobUrl} alt={alt} width={width} height={height} className={className} />;
+    return <Image src={blobUrl} alt={alt} width={width} height={height} className={className} unoptimized />;
 }
