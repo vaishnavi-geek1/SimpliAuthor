@@ -223,28 +223,7 @@ export default function SortableBlockItem({
                   style={{ maxHeight: "200px", overflowY: "scroll" }}
                   dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(block.content) }}
                 />
-                {/* <TinyMCEEditor
-                    tinymceScriptSrc="/tinymce/tinymce.min.js"
-                    value={String(block.content || "")}
-                    onEditorChange={(newValue) =>
-                      onBlockUpdate({ ...block, content: newValue })
-                    }
-                    init={{
-                      license_key: "gpl",
-                      height: 100,
-                      max_height: 100,
-                      menubar: false,
-                      statusbar: false,
-                      branding: false,
-                      toolbar: false,
-                      plugins: [""],
-                      inline: false,
-                      readonly: true,
-                      content_style:
-                      'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; pointer-events: none; }',
-                    }}
-                    disabled
-                  /> */}
+
               </div>
               // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
             ) : (

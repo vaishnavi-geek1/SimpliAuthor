@@ -18,7 +18,7 @@ import {
   MoreVertical,
   ChevronDown
 } from "lucide-react";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import {
   DndContext,
 
@@ -278,23 +278,12 @@ export default function TimelineEditor({
                         "rounded-md border bg-background overflow-hidden min-h-[150px]",
                         showErrors && !stripHtml(item.description || "") && "border-destructive ring-1 ring-destructive"
                       )}>
-                        <TinyMCEEditor
+                        <RichTextEditor
                           id={`description-${item.id}`}
-                          tinymceScriptSrc="/tinymce/tinymce.min.js"
                           value={item.description || ""}
                           onEditorChange={(newValue) => handleUpdateItem(index, "description", newValue)}
-                          init={{
-                            license_key: "gpl",
-                            height: 200,
-                            menubar: false,
-                            statusbar: false,
-                            branding: false,
-                            plugins: ["autolink", "lists", "link"],
-                            toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist | link",
-                            font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                            placeholder: "Provide some details about this event...",
-                            content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-                          }}
+                          height={200}
+                          placeholder="Provide some details about this event..."
                         />
                       </div>
                     </div>

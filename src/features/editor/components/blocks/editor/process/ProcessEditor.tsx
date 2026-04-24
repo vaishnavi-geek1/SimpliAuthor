@@ -20,7 +20,7 @@ import {
   Eye,
   EyeOff
 } from "lucide-react";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { Switch } from "@/components/ui/switch";
 import {
   DndContext,
@@ -274,23 +274,13 @@ export default function ProcessEditor({
             "rounded-md border bg-background overflow-hidden",
             showErrors && !introduction.isHidden && !stripHtml(introduction.description || "") && "border-destructive ring-1 ring-destructive"
           )}>
-            <TinyMCEEditor
+            <RichTextEditor
               id="intro-desc"
-              tinymceScriptSrc="/tinymce/tinymce.min.js"
               value={introduction.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('intro', 'description', newValue)}
-              init={{
-                license_key: "gpl",
-                height: 180,
-                menubar: false,
-                statusbar: false,
-                branding: false,
-                plugins: ["autolink", "lists", "link"],
-                toolbar: "bold italic underline | bullist numlist | link",
-                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                placeholder: "Introduce the process...",
-                content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-              }}
+              height={180}
+              toolbar="bold italic underline | bullist numlist | link"
+              placeholder="Introduce the process..."
             />
           </div>
         </div>
@@ -358,23 +348,13 @@ export default function ProcessEditor({
                           "rounded-md border bg-background overflow-hidden min-h-[120px]",
                           showErrors && !stripHtml(step.description || "") && "border-destructive ring-1 ring-destructive"
                         )}>
-                          <TinyMCEEditor
+                          <RichTextEditor
                             id={`step-desc-${step.id}`}
-                            tinymceScriptSrc="/tinymce/tinymce.min.js"
                             value={step.description || ""}
                             onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
-                            init={{
-                              license_key: "gpl",
-                              height: 150,
-                              menubar: false,
-                              statusbar: false,
-                              branding: false,
-                              plugins: ["autolink", "lists", "link"],
-                              toolbar: "bold italic underline | bullist numlist | link",
-                              font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                              placeholder: "Describe this step...",
-                              content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-                            }}
+                            height={150}
+                            toolbar="bold italic underline | bullist numlist | link"
+                            placeholder="Describe this step..."
                           />
                         </div>
                       </div>
@@ -458,23 +438,13 @@ export default function ProcessEditor({
             "rounded-md border bg-background overflow-hidden",
             showErrors && !summary.isHidden && !stripHtml(summary.description || "") && "border-destructive ring-1 ring-destructive"
           )}>
-            <TinyMCEEditor
+            <RichTextEditor
               id="summary-desc"
-              tinymceScriptSrc="/tinymce/tinymce.min.js"
               value={summary.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('summary', 'description', newValue)}
-              init={{
-                license_key: "gpl",
-                height: 180,
-                menubar: false,
-                statusbar: false,
-                branding: false,
-                plugins: ["autolink", "lists", "link"],
-                toolbar: "bold italic underline | bullist numlist | link",
-                font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
-                placeholder: "Summarize the outcome...",
-                content_style: 'body { font-family: Inter, system-ui; font-size: 14px; }',
-              }}
+              height={180}
+              toolbar="bold italic underline | bullist numlist | link"
+              placeholder="Summarize the outcome..."
             />
           </div>
         </div>

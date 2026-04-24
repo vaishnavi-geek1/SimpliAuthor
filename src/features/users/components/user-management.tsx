@@ -409,7 +409,7 @@ export function UserManagement({
         setPhoneError(null);
         setPasswordError(null);
         // Map all errors to fields
-        err.errors.forEach((e) => {
+        err.issues.forEach((e: any) => {
           const field = e.path?.[0] as string | undefined;
           if (field === "firstName") setFirstNameError(e.message);
           if (field === "lastName") setLastNameError(e.message);
@@ -1202,8 +1202,9 @@ export function UserManagement({
                             ? "border-destructive focus-visible:ring-destructive"
                             : ""
                         }
-                      />
-                      <SelectValue />
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
                       {roleError && (
                         <p id="role-error" className="text-sm text-red-700 mt-1" role="alert">{roleError}</p>
                       )}
@@ -1257,8 +1258,9 @@ export function UserManagement({
                             ? "border-destructive focus-visible:ring-destructive"
                             : ""
                         }
-                      />
-                      <SelectValue />
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
                       {statusError && (
                         <p id="status-error" className="text-sm text-red-700 mt-1" role="alert">{statusError}</p>
                       )}

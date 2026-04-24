@@ -101,7 +101,7 @@ export function DateRangePicker({
         <Calendar
           mode="range"
           defaultMonth={tempRange?.from ?? value?.from ?? new Date()}
-          selected={tempRange ?? value ?? undefined}
+          selected={(tempRange ?? value ?? undefined) as DateRange | undefined}
           onSelect={handleSelect}
           numberOfMonths={numberOfMonths}
         />

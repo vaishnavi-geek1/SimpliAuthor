@@ -2,8 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import dynamic from 'next/dynamic';
-import type { IAllProps } from '@tinymce/tinymce-react';
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { useState, useRef } from 'react';
 import { User } from '@/types/course';
 import { Button } from '@/components/ui/button';
@@ -43,12 +42,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-const TinyMCEEditor = dynamic(
-    () => import('@tinymce/tinymce-react').then(mod => ({
-        default: mod.Editor as unknown as React.ComponentType<IAllProps>,
-    })),
-    { ssr: false }
-) as React.ComponentType<IAllProps>;
+
 
 
 type ContentSource =
@@ -1098,25 +1092,20 @@ export default function GenerateCourseAiPage() {
                                                 <div className="space-y-2 pt-4">
                                                     <Label htmlFor="generated-text">Generated Text</Label>
                                                     <div className="border rounded-md">
-                                                        <TinyMCEEditor
+                                                        <RichTextEditor
                                                             id='generated-text'
-                                                            tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                             value={generatedText}
                                                             disabled={true}
                                                             init={{
-                                                                license_key: "gpl",
                                                                 height: 400,
                                                                 max_height: 600,
-                                                                menubar: false,
-                                                                statusbar: false,
-                                                                branding: false,
                                                                 plugins: ["lists", "link", "code"],
                                                                 toolbar: false,
                                                                 placeholder: "AI generated text will appear here...",
                                                                 content_style: `
                                                                     body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }
                                                                 `,
-                                                                setup: (editor) => {
+                                                                setup: (editor: any) => {
                                                                     editor.on('Init', () => {
                                                                         const doc = editor.getDoc();
                                                                         const head = doc.head;
@@ -1253,21 +1242,16 @@ export default function GenerateCourseAiPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="course-goal" className='text-label'>Course Goal <span className="text-destructive">*</span></Label>
                                 <div className={errors.goal ? "border rounded-md border-destructive" : ""}>
-                                    <TinyMCEEditor
+                                    <RichTextEditor
                                         id="course-goal"
-                                        tinymceScriptSrc="/tinymce/tinymce.min.js"
                                         value={courseGoal}
                                         onEditorChange={(content) => {
                                             setCourseGoal(content);
                                             if (content.trim()) setErrors(prev => ({ ...prev, goal: "" }));
                                         }}
                                         init={{
-                                            license_key: "gpl",
                                             height: 300,
                                             max_height: 300,
-                                            menubar: false,
-                                            statusbar: false,
-                                            branding: false,
                                             plugins: ["lists"],
                                             toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                                             placeholder: "New text block. Edit this content.",
@@ -1488,21 +1472,16 @@ export default function GenerateCourseAiPage() {
                                     <div className="space-y-2">
                                         <Label htmlFor="outline-goal" className='text-label'>Goals <span className="text-destructive">*</span></Label>
                                         <div className={errors.outlineGoal ? "border rounded-md border-destructive" : ""}>
-                                            <TinyMCEEditor
+                                            <RichTextEditor
                                                 id="outline-goal"
-                                                tinymceScriptSrc="/tinymce/tinymce.min.js"
                                                 value={courseGoal}
                                                 onEditorChange={(content) => {
                                                     setCourseGoal(content);
                                                     if (content.trim()) setErrors(prev => ({ ...prev, outlineGoal: "" }));
                                                 }}
                                                 init={{
-                                                    license_key: "gpl",
                                                     height: 300,
                                                     max_height: 300,
-                                                    menubar: false,
-                                                    statusbar: false,
-                                                    branding: false,
                                                     plugins: ["lists"],
                                                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                                                     placeholder: "New text block. Edit this content.",

@@ -37,7 +37,7 @@ export default function ChartPreview({
       <div className="text-center font-semibold mb-4">{chartTitle}</div>
       {!isPie && (
         <div className="w-full h-64">
-          <ResponsiveContainer>
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={256}>
             {type === "bar-chart" || type === "BAR_CHART" ? (
               <BarChart data={data}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -62,7 +62,7 @@ export default function ChartPreview({
         pieData.length > 0 ? (
           <div className="mt-2 grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-6 items-center justify-items-start">
             <div className="h-[450px] w-full min-w-0 lg:w-[500px]">
-              <ResponsiveContainer>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={450}>
                 <PieChart>
                   <Tooltip formatter={(value: any, _name: any, payload: any) => [String(value), payload?.payload?.name || "Item"]} />
                   <Pie

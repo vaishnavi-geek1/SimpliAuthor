@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { generateAiText } from "@/features/ai/api/ai-text.api";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -1694,9 +1694,8 @@ export default function BlockEditor({
                 Column 1 Text
               </Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col1-text" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="col1-text"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column1 || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -1707,15 +1706,10 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("col1-text")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 250,
                     max_height: 250,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1728,9 +1722,8 @@ export default function BlockEditor({
                 Column 2 Text
               </Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col2-text" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="col2-text"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column2 || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -1741,15 +1734,10 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("col2-text")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 250,
                     max_height: 250,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1895,19 +1883,14 @@ export default function BlockEditor({
                     AI Preview
                   </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    <RichTextEditor
                       value={aiPreviewText}
                       disabled={true}
                       init={{
-                        license_key: "gpl",
                         height: 200,
                         max_height: 300,
-                        menubar: false,
                         toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
+                        
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -1942,9 +1925,8 @@ export default function BlockEditor({
                 Column 1 Text
               </Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col1-text-3" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="col1-text-3"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column1 || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -1955,15 +1937,10 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("col1-text-3")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 200,
                     max_height: 200,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 1 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -1976,9 +1953,8 @@ export default function BlockEditor({
                 Column 2 Text
               </Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col2-text-3" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="col2-text-3"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column2 || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -1989,15 +1965,10 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("col2-text-3")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 200,
                     max_height: 200,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 2 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2010,9 +1981,8 @@ export default function BlockEditor({
                 Column 3 Text
               </Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "col3-text-3" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="col3-text-3"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.column3 || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -2023,15 +1993,10 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("col3-text-3")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 200,
                     max_height: 200,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    font_family_formats: "Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva",
                     placeholder: "Enter column 3 content here.",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }',
@@ -2178,19 +2143,14 @@ export default function BlockEditor({
                     AI Preview
                   </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    <RichTextEditor
                       value={aiPreviewText}
                       disabled={true}
                       init={{
-                        license_key: "gpl",
                         height: 200,
                         max_height: 300,
-                        menubar: false,
                         toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
+                        
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2229,9 +2189,8 @@ export default function BlockEditor({
                 <span className="text-xs text-muted-foreground">(Max 500)</span>
               </div>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "summary-content" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="summary-content"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.summary || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -2242,12 +2201,8 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("summary-content")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 300,
                     min_height: 200,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter summary content here...",
@@ -2395,19 +2350,14 @@ export default function BlockEditor({
                     AI Preview
                   </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    <RichTextEditor
                       value={aiPreviewText}
                       disabled={true}
                       init={{
-                        license_key: "gpl",
                         height: 200,
                         max_height: 300,
-                        menubar: false,
                         toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
+                        
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2507,9 +2457,8 @@ export default function BlockEditor({
             <div className="space-y-4 rounded-md border p-4">
               <Label htmlFor="image-text-content" className="font-semibold required">Text</Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "image-text-content" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="image-text-content"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.text || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -2520,12 +2469,8 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("image-text-content")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 300,
                     max_height: 300,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     font_family_formats:
@@ -2668,19 +2613,14 @@ export default function BlockEditor({
                     AI Preview
                   </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    <RichTextEditor
                       value={aiPreviewText}
                       disabled={true}
                       init={{
-                        license_key: "gpl",
                         height: 300,
                         max_height: 400,
-                        menubar: false,
                         toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
+                        
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2747,9 +2687,8 @@ export default function BlockEditor({
             <div className="space-y-4 rounded-md border p-4">
               <Label htmlFor="video-text-content" className="font-semibold required">Text</Label>
               <div className={cn("prose max-w-none rounded-md transition-all duration-200", focusedEditorId === "video-text-content" && "ring-2 ring-primary ring-offset-2")}>
-                <TinyMCEEditor
+                <RichTextEditor
                   id="video-text-content"
-                  tinymceScriptSrc="/tinymce/tinymce.min.js"
                   value={String(block.content.text || "")}
                   onEditorChange={(newValue) =>
                     onBlockUpdate({
@@ -2760,12 +2699,8 @@ export default function BlockEditor({
                   onFocus={() => setFocusedEditorId("video-text-content")}
                   onBlur={() => setFocusedEditorId(null)}
                   init={{
-                    license_key: "gpl",
                     height: 300,
                     max_height: 300,
-                    menubar: false,
-                    statusbar: false,
-                    branding: false,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
                     placeholder: "Enter text content here.",
@@ -2906,19 +2841,14 @@ export default function BlockEditor({
                     AI Preview
                   </h4>
                   <div className="rounded-md border bg-background overflow-hidden">
-                    <TinyMCEEditor
-                      tinymceScriptSrc="/tinymce/tinymce.min.js"
+                    <RichTextEditor
                       value={aiPreviewText}
                       disabled={true}
                       init={{
-                        license_key: "gpl",
                         height: 300,
                         max_height: 400,
-                        menubar: false,
                         toolbar: false,
-                        statusbar: false,
-                        branding: false,
-                        readonly: true,
+                        
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}

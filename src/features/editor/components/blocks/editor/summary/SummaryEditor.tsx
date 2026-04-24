@@ -1,7 +1,7 @@
 import React from "react";
 import { Block } from "@/types/course";
 import { Label } from "@/components/ui/label";
-import { Editor as TinyMCEEditor } from "@tinymce/tinymce-react";
+import RichTextEditor from "@/components/ui/rich-text-editor";
 import { useBlockAi } from "@/features/editor/api/useBlockAi";
 import { AiTextTools } from "../common/AiTextTools";
 import { cn } from "@/lib/utils";
@@ -33,9 +33,8 @@ const SummaryEditor: React.FC<SummaryEditorProps> = ({
           <span className="text-xs text-muted-foreground ml-2">(Max 500 characters)</span>
         </div>
         <div className={cn("rounded-md border", focusedEditorId === "summary-content" && "ring-2 ring-primary ring-offset-2 border-primary")}>
-          <TinyMCEEditor
+          <RichTextEditor
             id="summary-content"
-            tinymceScriptSrc="/tinymce/tinymce.min.js"
             value={String(block.content.summary || "")}
             onEditorChange={(newValue) =>
               onBlockUpdate({
@@ -45,15 +44,11 @@ const SummaryEditor: React.FC<SummaryEditorProps> = ({
             }
             onFocus={() => onFocus("summary-content")}
             onBlur={onBlur}
+            height={250}
+            plugins={["autolink", "lists"]}
+            toolbar="bold italic underline | forecolor backcolor | bullist numlist"
+            placeholder="Enter lesson summary here..."
             init={{
-              license_key: "gpl",
-              height: 250,
-              menubar: false,
-              statusbar: false,
-              branding: false,
-              plugins: ["autolink", "lists"],
-              toolbar: "bold italic underline | forecolor backcolor | bullist numlist",
-              placeholder: "Enter lesson summary here...",
               content_style: 'body { font-family: Inter, system-ui; font-size: 14px; font-style: italic; }',
             }}
           />
