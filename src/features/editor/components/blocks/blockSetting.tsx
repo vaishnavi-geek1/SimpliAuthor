@@ -120,10 +120,6 @@ export default function BlockSettings({
               setValidationError("All quotes must have text.");
               return false;
             }
-            if (content.quotes.some((q: any) => !q.image?.url)) {
-              setValidationError("All quotes must have an author image.");
-              return false;
-            }
             break;
 
           case "quote":
@@ -133,8 +129,15 @@ export default function BlockSettings({
               setValidationError("Quote text is required.");
               return false;
             }
-            if (!content?.image?.url) {
-              setValidationError("Author image is required.");
+            break;
+
+          case "quote-bg-image":
+            if (!content?.quoteText?.trim()) {
+              setValidationError("Quote text is required.");
+              return false;
+            }
+            if (!content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {
+              setValidationError("Background image is required.");
               return false;
             }
             break;

@@ -30,18 +30,17 @@ export default function BannerImagePreview({ content }: BannerImagePreviewProps)
 
   return (
     <div className="my-12 space-y-6">
-      <div className="relative aspect-[21/9] w-full rounded-3xl overflow-hidden shadow-2xl shadow-primary/5 ring-1 ring-emerald-600/10 group">
+      <div className="relative aspect-[30/9] w-full">
         <Image
           src={imageUrl}
           alt={altText}
           fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          className="object-cover"
           priority
         />
-        {/* Subtle overlay Gradient to add depth */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
       </div>
-      
+
       {caption && (
         <div className="max-w-3xl mx-auto px-4">
           <div className="h-px w-12 bg-emerald-600/30 mx-auto mb-4" />

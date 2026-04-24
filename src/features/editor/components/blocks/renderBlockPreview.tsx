@@ -15,7 +15,7 @@ import {
   Tooltip,
 } from "recharts";
 import Image from "next/image";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
@@ -158,28 +158,66 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return <QuoteCarouselPreview quotes={block.content?.quotes || []} />;
     }
     case "quote-bg-image": {
+      const bgUrl = block.content?.backgroundImage?.url;
       const avatarUrl = block.content?.avatar?.url;
-      const bgUrl = block.content?.bgImage?.url;
+      const overlay = block.content?.overlay || { type: "DARK", opacity: 0.5 };
+      const quoteText = block.content?.quoteText || block.content?.quote || '';
+      const authorName = block.content?.authorName || block.content?.author || '';
+      
+      const getOverlayClass = () => {
+        switch (overlay.type) {
+          case "LIGHT": return "bg-white";
+          case "COLOR": return "bg-emerald-600";
+          default: return "bg-black";
+        }
+      };
+
       return (
-        <div className="relative rounded overflow-hidden min-h-[150px] flex items-center justify-center p-6 border">
-          {bgUrl && (
-            <Image src={bgUrl} alt="Background" fill sizes="100vw" className="object-cover opacity-20" />
+        <div className="relative rounded-3xl overflow-hidden min-h-[400px] flex items-center justify-center p-8 border shadow-2xl group">
+          {bgUrl ? (
+            <Image src={bgUrl} alt={block.content.backgroundImage?.altText || "Background"} fill sizes="100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
           )}
-          <div className="relative z-10 flex flex-col items-center gap-3 w-full text-center">
-            {avatarUrl && (
-              <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border border-emerald-500/30 bg-muted">
-                <Image src={avatarUrl} alt={block.content.author || "Avatar"} fill sizes="48px" className="object-cover" />
-              </div>
-            )}
-            <div className="space-y-2 max-w-lg">
-              <p className="text-sm text-muted-foreground italic break-words">
-                "{block.content.quote || 'Quote text...'}"
-              </p>
-              {block.content.author && (
-                <p className="text-[10px] font-medium text-foreground">
-                  - {block.content.author}
-                </p>
-              )}
+
+          {/* Overlay */}
+          <div 
+            className={cn("absolute inset-0 z-0 transition-opacity", getOverlayClass())} 
+            style={{ opacity: overlay.opacity }} 
+          />
+          
+          <div className={cn(
+            "relative z-10 max-w-2xl w-full backdrop-blur-md border p-8 md:p-12 rounded-2xl shadow-xl text-center",
+            overlay.type === "LIGHT" ? "bg-white/10 border-black/10" : "bg-white/10 border-white/20"
+          )}>
+            <QuoteIcon className={cn(
+                "h-12 w-12 mb-6 mx-auto",
+                overlay.type === "LIGHT" ? "text-emerald-600/50" : "text-emerald-400/50"
+            )} />
+            <p className={cn(
+                "text-2xl md:text-3xl font-serif italic leading-tight",
+                overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
+            )}>
+              "{quoteText || 'Quote text...'}"
+            </p>
+
+            <div className="mt-8 flex flex-col items-center">
+                {avatarUrl && (
+                    <div className={cn(
+                        "relative w-16 h-16 rounded-full overflow-hidden border-2 mb-3 shadow-lg",
+                        overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
+                    )}>
+                        <Image src={avatarUrl} alt={authorName || "Author"} fill sizes="64px" className="object-cover" />
+                    </div>
+                )}
+                {authorName && (
+                    <p className={cn(
+                        "text-lg font-bold tracking-tight",
+                        overlay.type === "LIGHT" ? "text-emerald-700" : "text-emerald-400"
+                    )}>
+                        {authorName}
+                    </p>
+                )}
             </div>
           </div>
         </div>
@@ -953,24 +991,42 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "ANNOUNCEMENT":
     case "announcement": {
-      const safeHtml = DOMPurify.sanitize(block.content || "");
+      const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+      const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+      const safeHtml = DOMPurify.sanitize(text);
       return (
-        <div className="py-2 border-y border-gray-200 text-center italic">
+        <div className="py-4 border-y text-center italic rounded-md bg-gray-50">
           <div
-            className="prose prose-sm max-w-none text-muted-foreground break-words"
+            className="prose prose-sm max-w-none break-words px-4"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
         </div>
       );
     }
+    case "NOTE":
     case "callout-note": {
-      const safeHtml = DOMPurify.sanitize(block.content || "");
+      const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
+      const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
+      const safeHtml = DOMPurify.sanitize(text);
+      
+      const IconComp = (() => {
+        switch (content.icon) {
+            case "alert": return AlertCircle;
+            case "help": return HelpCircle;
+            case "success": return CheckCircle;
+            case "idea": return Lightbulb;
+            case "quote": return MessageSquare;
+            default: return Info;
+        }
+      })();
+
       return (
-        <div className="p-2 rounded border border-orange-200 bg-orange-50 flex gap-2 items-center">
-          <Info className="h-4 w-4 text-orange-500 flex-shrink-0" />
+        <div className="p-4 rounded-lg flex gap-3 items-center shadow-sm bg-blue-50/50">
+          <IconComp className="h-5 w-5 flex-shrink-0 text-blue-500" />
           <div
-            className="prose prose-xs max-w-none text-orange-800 break-words"
+            className="prose prose-xs max-w-none break-words leading-relaxed"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
           />
         </div>

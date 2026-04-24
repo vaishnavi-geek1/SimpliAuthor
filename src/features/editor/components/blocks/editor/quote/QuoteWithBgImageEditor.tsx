@@ -7,6 +7,8 @@ import { ImageMediaEditor } from "../common/ImageMediaEditor";
 import { useBlockMedia } from "@/features/editor/api/useBlockMedia";
 import { saveAiGeneratedImage } from "@/features/file-library/api/files.api";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 
 interface QuoteWithBgImageEditorProps {
   block: Block;
@@ -53,8 +55,8 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
         });
       } else {
         handleUpdate({
-          bgImage: {
-            ...(block.content.bgImage || {}),
+          backgroundImage: {
+            ...(block.content.backgroundImage || {}),
             url: finalUrl,
             fileId: uploaded.fileId || uploaded.id,
           },
@@ -77,6 +79,8 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
     }
   };
 
+  const overlay = block.content.overlay || { type: "DARK", opacity: 0.5 };
+
   return (
     <div className="space-y-6">
       <div className="space-y-4 rounded-md border p-4 bg-muted/30">
@@ -85,8 +89,8 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           <Label htmlFor="quote-text" className="required">Quote Text</Label>
           <Textarea
             id="quote-text"
-            value={block.content.quote || ""}
-            onChange={(e) => handleUpdate({ quote: e.target.value })}
+            value={block.content.quoteText || ""}
+            onChange={(e) => handleUpdate({ quoteText: e.target.value })}
             rows={3}
             placeholder='"The best way to predict the future is to create it."'
           />
@@ -95,8 +99,8 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           <Label htmlFor="quote-author">Author Name</Label>
           <Input
             id="quote-author"
-            value={block.content.author || ""}
-            onChange={(e) => handleUpdate({ author: e.target.value })}
+            value={block.content.authorName || ""}
+            onChange={(e) => handleUpdate({ authorName: e.target.value })}
             placeholder="Peter Drucker"
           />
         </div>
@@ -107,31 +111,66 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           <h4 className="text-sm font-semibold text-primary">Author Avatar</h4>
           <ImageMediaEditor
             currentImageUrl={block.content.avatar?.url || ""}
-            alt={block.content.avatar?.alt || ""}
+            alt={block.content.avatar?.altText || ""}
             isCircular={true}
-            onAltChange={(val) => handleUpdate({ avatar: { ...block.content.avatar, alt: val } })}
+            onAltChange={(val) => handleUpdate({ avatar: { ...block.content.avatar, altText: val } })}
             onOpenLibrary={() => onOpenImageLibrary({ type: "avatar" })}
             aiState={getAiState("avatar")}
             onUpdateAiState={(updates) => updateAiState("avatar", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("avatar")}
             onSaveAiImage={() => handleSaveAiImage("avatar")}
-            onRemoveImage={() => handleUpdate({ avatar: { url: "", fileId: null } })}
+            onRemoveImage={() => handleUpdate({ avatar: { url: "", fileId: null, altText: "" } })}
           />
         </div>
 
         <div className="space-y-4 rounded-md border p-4 bg-muted/10">
           <h4 className="text-sm font-semibold text-primary">Background Image</h4>
           <ImageMediaEditor
-            currentImageUrl={block.content.bgImage?.url || ""}
-            alt={block.content.bgImage?.alt || ""}
-            onAltChange={(val) => handleUpdate({ bgImage: { ...block.content.bgImage, alt: val } })}
+            currentImageUrl={block.content.backgroundImage?.url || ""}
+            alt={block.content.backgroundImage?.altText || ""}
+            onAltChange={(val) => handleUpdate({ backgroundImage: { ...block.content.backgroundImage, altText: val } })}
             onOpenLibrary={() => onOpenImageLibrary({ type: "bgImage" })}
             aiState={getAiState("background")}
             onUpdateAiState={(updates) => updateAiState("background", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("background")}
             onSaveAiImage={() => handleSaveAiImage("background")}
-            onRemoveImage={() => handleUpdate({ bgImage: { url: "", fileId: null } })}
+            onRemoveImage={() => handleUpdate({ backgroundImage: { url: "", fileId: null, altText: "" } })}
           />
+        </div>
+
+        <div className="space-y-4 rounded-md border p-4 bg-muted/10">
+          <h4 className="text-sm font-semibold text-primary">Overlay Settings</h4>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Overlay Type</Label>
+              <Select
+                value={overlay.type}
+                onValueChange={(val) => handleUpdate({ overlay: { ...overlay, type: val } })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DARK">Dark</SelectItem>
+                  <SelectItem value="LIGHT">Light</SelectItem>
+                  <SelectItem value="COLOR">Color</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                <Label>Opacity</Label>
+                <span className="text-xs text-muted-foreground">{Math.round(overlay.opacity * 100)}%</span>
+              </div>
+              <Slider
+                value={[overlay.opacity * 100]}
+                min={0}
+                max={100}
+                step={1}
+                onValueChange={(vals) => handleUpdate({ overlay: { ...overlay, opacity: vals[0] / 100 } })}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
