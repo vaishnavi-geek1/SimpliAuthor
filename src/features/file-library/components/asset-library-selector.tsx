@@ -127,13 +127,14 @@ const AssetSection = ({
                     unoptimized
                   />
                 ) : (
-                    <Image
-                      src={asset.url}
-                      alt={asset.name}
-                      fill
-                      sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-110"
-                    />
+                  <Image
+                    src={asset.url}
+                    alt={asset.name}
+                    fill
+                    sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-110"
+                    unoptimized
+                  />
                 )
               ) : asset.type?.startsWith?.("video/") ? (
                 <video
@@ -209,6 +210,7 @@ const AssetSection = ({
                     width={40}
                     height={40}
                     className="rounded-md object-contain w-10 h-10"
+                    unoptimized
                   />
                 )
               ) : asset.type?.startsWith?.("video/") ? (
@@ -446,14 +448,14 @@ export function AssetLibrarySelector({
             <div className="flex-shrink-0 mb-4 border-b pb-4">
               <div className="flex justify-between items-center mb-4 gap-4">
                 <TabsList className="bg-transparent border-none p-0 h-auto">
-                  <TabsTrigger 
+                  <TabsTrigger
                     value="uploaded"
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4"
                   >
                     <UploadCloud className="mr-2 h-4 w-4" /> Uploaded
                   </TabsTrigger>
-                  <TabsTrigger 
-                    value="ai" 
+                  <TabsTrigger
+                    value="ai"
                     disabled={type !== "image"}
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4"
                   >
@@ -461,7 +463,7 @@ export function AssetLibrarySelector({
                     {type === "image" ? "AI Generated" : "AI Generated (Coming soon)"}
                   </TabsTrigger>
                 </TabsList>
-                
+
                 <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg">
                   <Button
                     variant={view === "grid" ? "secondary" : "ghost"}
@@ -494,7 +496,7 @@ export function AssetLibrarySelector({
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                
+
                 <Select value={typeFilter} onValueChange={setTypeFilter}>
                   <SelectTrigger className="w-[140px] bg-muted/30 border-none h-10">
                     <SelectValue placeholder="All Types" />
@@ -562,7 +564,7 @@ export function AssetLibrarySelector({
                       selectedAssetId={selectedAsset?.id || null}
                       view={view}
                     />
-                    
+
                     {infinite.hasNextPage && (
                       <div className="flex justify-center py-8">
                         <Button
@@ -597,7 +599,7 @@ export function AssetLibrarySelector({
                       selectedAssetId={selectedAsset?.id || null}
                       view={view}
                     />
-                    
+
                     {infinite.hasNextPage && aiAssets.length > 0 && (
                       <div className="flex justify-center py-8">
                         <Button
@@ -630,7 +632,7 @@ export function AssetLibrarySelector({
               <Database className="h-5 w-5 text-primary" />
               Asset Details
             </h3>
-            
+
             <div className="flex-1 overflow-y-auto pr-1 space-y-6 custom-scrollbar">
               {selectedAsset ? (
                 <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
@@ -644,16 +646,17 @@ export function AssetLibrarySelector({
                         unoptimized
                       />
                     ) : (
-                        <Image
-                          src={selectedAsset.url}
-                          alt={selectedAsset.name}
-                          fill
-                          sizes="320px"
-                          className="object-contain"
-                        />
+                      <Image
+                        src={selectedAsset.url}
+                        alt={selectedAsset.name}
+                        fill
+                        sizes="320px"
+                        className="object-contain"
+                        unoptimized
+                      />
                     )}
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div>
                       <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">File Name</h4>
@@ -661,9 +664,9 @@ export function AssetLibrarySelector({
                         {selectedAsset.name}
                       </p>
                     </div>
-                    
+
                     <Separator className="opacity-50" />
-                    
+
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Type</h4>
@@ -674,7 +677,7 @@ export function AssetLibrarySelector({
                         <p className="text-sm font-medium">{formatBytes(selectedAsset.size)}</p>
                       </div>
                     </div>
-                    
+
                     <div>
                       <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Uploaded Date</h4>
                       <p className="text-sm font-medium">

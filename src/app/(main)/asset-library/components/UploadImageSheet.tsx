@@ -198,7 +198,7 @@ export const UploadImageSheet = ({ open, onOpenChange, onSave }: UploadImageShee
                     >
                         {previewUrl ? (
                             <div className="relative w-full h-full">
-                                <Image src={previewUrl} alt="Image preview" fill sizes="384px" className="object-contain rounded-md" />
+                                <Image src={previewUrl} alt="Image preview" fill sizes="384px" className="object-contain rounded-md" unoptimized />
                             </div>
                         ) : (
                             <>

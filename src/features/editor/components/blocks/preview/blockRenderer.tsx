@@ -231,7 +231,7 @@ export default function BlockRenderer({
                 )}>
                     {qImgUrl && (
                         <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
-                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" />
+                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" unoptimized />
                         </div>
                     )}
                     <div className="max-w-4xl space-y-4 md:space-y-6">
@@ -271,7 +271,7 @@ export default function BlockRenderer({
                                     <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start p-6 md:p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
                                         {q.image?.url && (
                                             <div className="relative w-24 h-24 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
-                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" />
+                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" unoptimized />
                                             </div>
                                         )}
                                         <div className="flex-1 text-center md:text-left">
@@ -321,7 +321,7 @@ export default function BlockRenderer({
             return (
                 <div className="my-6 md:my-10 relative rounded-3xl overflow-hidden min-h-[320px] md:min-h-[400px] flex items-center justify-center p-4 md:p-8 shadow-2xl group">
                     {bgUrl ? (
-                        <Image src={bgUrl} alt={block.content?.backgroundImage?.altText || "Background"} fill className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                        <Image src={bgUrl} alt={block.content?.backgroundImage?.altText || "Background"} fill className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
                     ) : (
                         <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
                     )}
@@ -353,7 +353,7 @@ export default function BlockRenderer({
                                     "relative w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden border-2 mb-2 md:mb-3 shadow-lg",
                                     overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
                                 )}>
-                                    <Image src={avatarUrl} alt={authorName || "Author"} fill className="object-cover" />
+                                    <Image src={avatarUrl} alt={authorName || "Author"} fill className="object-cover" unoptimized />
                                 </div>
                             )}
                             {authorName && (
@@ -470,10 +470,10 @@ export default function BlockRenderer({
                             Loading image ...
                         </div>
                     ) : imageUrl ? (
-                        <Image src={imageUrl} alt={getSafeAltText(block.content.alt, "Lesson image")} fill className="object-contain" />
-                    ) : (
-                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
-                    )}
+                        <Image src={imageUrl} alt={getSafeAltText(block.content.alt, "Lesson image")} fill className="object-contain" unoptimized />
+                                    ) : (
+                                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" unoptimized />
+                                    )}
                 </div>
             );
         }
@@ -496,6 +496,7 @@ export default function BlockRenderer({
                                     alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)}
                                     fill
                                     className="object-contain"
+                                    unoptimized
                                 />
                             ) : (
                                 // Fallback default image
@@ -504,6 +505,7 @@ export default function BlockRenderer({
                                     alt="Default image"
                                     fill
                                     className="object-contain"
+                                    unoptimized
                                 />
                             )}
                         </div>
@@ -542,9 +544,9 @@ export default function BlockRenderer({
                                 <CarouselItem key={i}>
                                     <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-emerald-600/10 group">
                                         {img.url ? (
-                                            <Image src={img.url} alt={img.alt || img.altText || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                                            <Image src={img.url} alt={img.alt || img.altText || "Carousel image"} fill className="object-cover transition-transform duration-500 group-hover:scale-105" unoptimized />
                                         ) : (
-                                            <Image src={defaultImageAsset} alt="Default" fill className="object-cover" />
+                                            <Image src={defaultImageAsset} alt="Default" fill className="object-cover" unoptimized />
                                         )}
                                         {(img.alt || img.altText) && (
                                             <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">

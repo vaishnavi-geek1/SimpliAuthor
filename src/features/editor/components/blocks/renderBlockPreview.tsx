@@ -133,7 +133,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         <div className="flex flex-col items-center gap-4 text-center py-2 px-4">
           {imgUrl && (
             <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 border bg-muted">
-              <Image src={imgUrl} alt={block.content.image?.alt || "Quote image"} fill sizes="64px" className="object-cover" />
+              <Image src={imgUrl} alt={block.content.image?.alt || "Quote image"} fill sizes="64px" className="object-cover" unoptimized />
             </div>
           )}
           <div className="space-y-3 max-w-xl">
@@ -175,7 +175,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="relative rounded-3xl overflow-hidden min-h-[400px] flex items-center justify-center p-8 border shadow-2xl group">
           {bgUrl ? (
-            <Image src={bgUrl} alt={block.content.backgroundImage?.altText || "Background"} fill sizes="100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <Image src={bgUrl} alt={block.content.backgroundImage?.altText || "Background"} fill sizes="100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" unoptimized />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 to-slate-900" />
           )}
@@ -207,7 +207,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                         "relative w-16 h-16 rounded-full overflow-hidden border-2 mb-3 shadow-lg",
                         overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
                     )}>
-                        <Image src={avatarUrl} alt={authorName || "Author"} fill sizes="64px" className="object-cover" />
+                        <Image src={avatarUrl} alt={authorName || "Author"} fill sizes="64px" className="object-cover" unoptimized />
                     </div>
                 )}
                 {authorName && (
@@ -233,9 +233,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               Loading image ...
             </div>
           ) : imageUrl ? (
-            <Image src={imageUrl} alt={(block as any)?.content?.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+            <Image src={imageUrl} alt={(block as any)?.content?.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
           ) : (
-            <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+            <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
           )}
         </div>
       );
@@ -404,9 +404,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   Loading image ...
                 </div>
               ) : it?.url ? (
-                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               ) : (
-                <Image src={defaultImageAsset} alt="Default image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={defaultImageAsset} alt="Default image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               )}
             </div>
           ))}
@@ -428,9 +428,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   Loading image ...
                 </div>
               ) : it?.url ? (
-                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               ) : (
-                <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               )}
             </div>
           ))}
@@ -452,9 +452,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   Loading image ...
                 </div>
               ) : it?.url ? (
-                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               ) : (
-                <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+                <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
               )}
             </div>
           ))}
@@ -479,9 +479,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading image ...
               </div>
             ) : img?.url ? (
-              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             ) : (
-              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             )}
           </div>
           <div
@@ -508,9 +508,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading image ...
               </div>
             ) : img?.url ? (
-              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             ) : (
-              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             )}
           </div>
         </div>
@@ -529,9 +529,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading image ...
               </div>
             ) : img?.url ? (
-              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             ) : (
-              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             )}
           </div>
           <div
@@ -558,9 +558,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading image ...
               </div>
             ) : img?.url ? (
-              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             ) : (
-              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" />
+              <Image src={defaultImageAsset} alt="Image" fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
             )}
           </div>
         </div>
@@ -1078,7 +1078,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 Loading ...
               </div>
             ) : img.url ? (
-              <Image src={img.url} alt={img.altText || "Banner"} fill sizes="100vw" className="object-cover" />
+              <Image src={img.url} alt={img.altText || "Banner"} fill sizes="100vw" className="object-cover" unoptimized />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">
                 No image selected
@@ -1168,7 +1168,7 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
         <div className="flex flex-col items-center gap-4 text-center">
           {currentQuote.image?.url && (
             <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 border-2 border-background shadow-md bg-muted">
-              <Image src={currentQuote.image.url} alt={currentQuote.image.alt || "Quote image"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+              <Image src={currentQuote.image.url} alt={currentQuote.image.alt || "Quote image"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" unoptimized />
             </div>
           )}
           <div className="space-y-3 max-w-xl px-8">
@@ -1262,6 +1262,7 @@ function ImageCarouselPreview({ items = [] }: { items: any[] }) {
               alt={currentImage.alt || currentImage.altText || `Image ${activeIndex + 1}`}
               fill
               className="object-contain"
+              unoptimized
             />
           ) : (
             <Image
@@ -1269,6 +1270,7 @@ function ImageCarouselPreview({ items = [] }: { items: any[] }) {
               alt="Default image"
               fill
               className="object-contain"
+              unoptimized
             />
           )}
         </div>

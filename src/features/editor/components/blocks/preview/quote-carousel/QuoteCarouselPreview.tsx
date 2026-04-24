@@ -36,6 +36,7 @@ export default function QuoteCarouselPreview({ quotes }: { quotes: Quote[] }) {
                                             alt={q.image.alt || "Quote image"}
                                             fill
                                             className="object-cover"
+                                            unoptimized
                                         />
                                     </div>
                                 )}
