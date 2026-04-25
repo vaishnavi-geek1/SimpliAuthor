@@ -15,6 +15,8 @@ export default function ChartPreview({
   className?: string;
 }) {
   const chartTitle = typeof content?.chartTitle === "string" ? content.chartTitle : (typeof content?.title === "string" ? content.title : "Chart");
+  const xAxisLabel = typeof content?.xAxisLabel === "string" ? content.xAxisLabel : (typeof content?.itemsLabel === "string" ? content.itemsLabel : "");
+  const yAxisLabel = typeof content?.yAxisLabel === "string" ? content.yAxisLabel : (typeof content?.valuesLabel === "string" ? content.valuesLabel : "");
   const items = Array.isArray(content?.items) ? content.items : [];
   const data = items
     .map((it: any, idx: number) => ({
@@ -34,25 +36,52 @@ export default function ChartPreview({
 
   return (
     <div className={cn("my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4", className)}>
-      <div className="text-center font-semibold mb-4">{chartTitle}</div>
+      <p className="font-medium text-foreground break-all whitespace-normal mb-4 text-center">{chartTitle}</p>
       {!isPie && (
-        <div className="w-full h-64">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={256}>
+        <div className="w-full h-80">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
             {type === "bar-chart" || type === "BAR_CHART" ? (
-              <BarChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
+              <BarChart data={data} margin={{ top: 20, right: 30, left: 40, bottom: 80 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis 
+                  dataKey="name" 
+                  tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                  interval={0}
+                  height={70}
+                  tickFormatter={(val) => truncate(val, 15)}
+                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 12, fontWeight: 600 }}
+                />
+                <YAxis 
+                  tick={{ fontSize: 10 }}
+                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -30, fontSize: 12, fontWeight: 600 }}
+                />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  formatter={(value: any) => [value, "Value"]}
+                />
                 <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
               </BarChart>
             ) : (
-              <LineChart data={data}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} padding={{ left: 30, right: 30 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Line type="linear" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} />
+              <LineChart data={data} margin={{ top: 20, right: 30, left: 40, bottom: 80 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis 
+                  dataKey="name" 
+                  tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                  interval={0}
+                  height={70}
+                  tickFormatter={(val) => truncate(val, 15)}
+                  padding={{ left: 20, right: 20 }}
+                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 12, fontWeight: 600 }}
+                />
+                <YAxis 
+                  tick={{ fontSize: 10 }}
+                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -30, fontSize: 12, fontWeight: 600 }}
+                />
+                <Tooltip 
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  formatter={(value: any) => [value, "Value"]}
+                />
+                <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={{ r: 5, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 7 }} />
               </LineChart>
             )}
           </ResponsiveContainer>

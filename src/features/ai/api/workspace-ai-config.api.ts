@@ -38,10 +38,10 @@ export type WorkspaceAiConfigPayload = {
     source: "usePlatformAIKey" | "useCustomKey";
     models: {
         ai_TYPE: "TEXT" | "IMAGE";
+        provider_code: string;
+        api_key: string;
         model_id: string;
     }[];
-    provider_code: string;
-    openAIKey: string;
 };
 
 export async function getWorkspaceAiConfig(workspaceId: string) {

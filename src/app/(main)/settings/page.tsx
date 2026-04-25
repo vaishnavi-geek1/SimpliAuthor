@@ -26,14 +26,13 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const [workspaceId] = useCookie<string | null>("workspaceId", null);
 
-    const [lowCreditWarnings, setLowCreditWarnings] = useState(false);
-    const [invoiceNotifications, setInvoiceNotifications] = useState(true);
-
     const [aiSource, setAiSource] = useState<string>("usePlatformAIKey");
     const [selectedTextProvider, setSelectedTextProvider] = useState<string>("");
     const [selectedImageProvider, setSelectedImageProvider] = useState<string>("");
-    const [apiKey, setApiKey] = useState<string>("");
-    const [showApiKey, setShowApiKey] = useState(false);
+    const [textApiKey, setTextApiKey] = useState<string>("");
+    const [imageApiKey, setImageApiKey] = useState<string>("");
+    const [showTextApiKey, setShowTextApiKey] = useState(false);
+    const [showImageApiKey, setShowImageApiKey] = useState(false);
     const [selectedTextModel, setSelectedTextModel] = useState<string>("");
     const [selectedImageModel, setSelectedImageModel] = useState<string>("");
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,25 +58,30 @@ export default function SettingsPage() {
 
             setAiSource(configDetails.source || "usePlatformAIKey");
             if (configDetails.source === "useCustomKey") {
-                let textProvider = providerCode || "";
-                let imageProvider = providerCode || "";
+                let textProvider = "";
+                let imageProvider = "";
                 let textModel = "";
                 let imageModel = "";
+                let tKey = "";
+                let iKey = "";
 
                 for (const [code, details] of entries) {
                     if (!textModel && details?.models?.TEXT) {
                         textProvider = code;
                         textModel = details.models.TEXT;
+                        tKey = decryptApiKey(details.openAIKey || "");
                     }
                     if (!imageModel && details?.models?.IMAGE) {
                         imageProvider = code;
                         imageModel = details.models.IMAGE;
+                        iKey = decryptApiKey(details.openAIKey || "");
                     }
                 }
 
-                setSelectedTextProvider(textProvider);
-                setSelectedImageProvider(imageProvider);
-                setApiKey(decryptApiKey(configDetails.openAIKey || ""));
+                if (textProvider) setSelectedTextProvider(textProvider);
+                if (imageProvider) setSelectedImageProvider(imageProvider);
+                setTextApiKey(tKey);
+                setImageApiKey(iKey);
                 if (textModel) setSelectedTextModel(textModel);
                 if (imageModel) setSelectedImageModel(imageModel);
             }
@@ -104,7 +108,8 @@ export default function SettingsPage() {
         if (aiSource === "useCustomKey") {
             if (!selectedTextProvider) newErrors.textProvider = "Text provider is required";
             if (!selectedImageProvider) newErrors.imageProvider = "Image provider is required";
-            if (!apiKey) newErrors.apiKey = "API Key is required";
+            if (!textApiKey) newErrors.textApiKey = "Text API Key is required";
+            if (!imageApiKey) newErrors.imageApiKey = "Image API Key is required";
             if (!selectedTextModel) newErrors.textModel = "AI Course Generation model is required";
             if (!selectedImageModel) newErrors.imageModel = "AI Image Generation model is required";
         }
@@ -121,35 +126,41 @@ export default function SettingsPage() {
             return;
         }
 
-        const encryptedKey = encryptApiKey(apiKey);
+        const encryptedTextKey = encryptApiKey(textApiKey);
+        const encryptedImageKey = encryptApiKey(imageApiKey);
         const source = aiSource as "usePlatformAIKey" | "useCustomKey";
-        const makePayload = (
-            provider: string,
-            models: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[]
-        ) => ({
+
+        const modelsPayload: { ai_TYPE: "TEXT" | "IMAGE"; provider_code: string; api_key: string; model_id: string }[] = [];
+
+        if (selectedTextModel) {
+            modelsPayload.push({
+                ai_TYPE: "TEXT",
+                provider_code: selectedTextProvider,
+                api_key: encryptedTextKey,
+                model_id: selectedTextModel
+            });
+        }
+
+        if (selectedImageModel) {
+            modelsPayload.push({
+                ai_TYPE: "IMAGE",
+                provider_code: selectedImageProvider,
+                api_key: encryptedImageKey,
+                model_id: selectedImageModel
+            });
+        }
+
+        const payload = {
             workspaceId,
             source,
-            models,
-            provider_code: provider,
-            openAIKey: encryptedKey,
-        });
+            models: modelsPayload,
+        };
 
         const runSave = async () => {
             try {
-                let responses: any[] = [];
-                if (selectedTextProvider === selectedImageProvider) {
-                    const modelsPayload: { ai_TYPE: "TEXT" | "IMAGE"; model_id: string }[] = [];
-                    if (selectedTextModel) modelsPayload.push({ ai_TYPE: "TEXT", model_id: selectedTextModel });
-                    if (selectedImageModel) modelsPayload.push({ ai_TYPE: "IMAGE", model_id: selectedImageModel });
-                    responses = [await saveConfig(makePayload(selectedTextProvider, modelsPayload))];
-                } else {
-                    const textPayload = makePayload(selectedTextProvider, [{ ai_TYPE: "TEXT", model_id: selectedTextModel }]);
-                    const imagePayload = makePayload(selectedImageProvider, [{ ai_TYPE: "IMAGE", model_id: selectedImageModel }]);
-                    responses = [await saveConfig(textPayload), await saveConfig(imagePayload)];
-                }
+                const res = await saveConfig(payload);
 
-                const hasError = responses.some((res) => !res || res.success === false);
-                if (hasError) {
+                if (!res || res.success === false) {
                     toast({ title: "Error", description: "Failed to save AI Settings.", variant: "destructive" });
                     return;
                 }
@@ -277,7 +288,9 @@ export default function SettingsPage() {
                                         <div className="space-y-4">
                                             <h3 className="text-base font-semibold">AI Course Generation &amp; Text Enhancement</h3>
                                             <div className="space-y-2">
-                                                <Label htmlFor="text-provider" className="text-sm font-medium">Provider</Label>
+                                                <Label htmlFor="text-provider" className="text-sm font-medium">
+                                                    Provider <span className="text-destructive">*</span>
+                                                </Label>
                                                 <Select
                                                     value={selectedTextProvider}
                                                     onValueChange={(val) => {
@@ -302,32 +315,34 @@ export default function SettingsPage() {
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="api-key" className="text-sm font-medium">
-                                                    {selectedTextProviderData?.displayName || "Provider"} API Key
+                                                    {selectedTextProviderData?.displayName || "Provider"} API Key <span className="text-destructive">*</span>
                                                 </Label>
                                                 <div className="relative">
                                                     <Input
                                                         id="api-key"
                                                         placeholder="Enter your API key"
-                                                        type={showApiKey ? "text" : "password"}
-                                                        value={apiKey}
+                                                        type={showTextApiKey ? "text" : "password"}
+                                                        value={textApiKey}
                                                         onChange={(e) => {
-                                                            setApiKey(e.target.value);
-                                                            setErrors(prev => ({ ...prev, apiKey: "" }));
+                                                            setTextApiKey(e.target.value);
+                                                            setErrors(prev => ({ ...prev, textApiKey: "" }));
                                                         }}
                                                         className="pr-10"
                                                     />
                                                     <button
                                                         type="button"
-                                                        onClick={() => setShowApiKey(!showApiKey)}
+                                                        onClick={() => setShowTextApiKey(!showTextApiKey)}
                                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                        {showTextApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                                     </button>
                                                 </div>
-                                                {errors.apiKey && <p className="text-sm text-destructive">{errors.apiKey}</p>}
+                                                {errors.textApiKey && <p className="text-sm text-destructive">{errors.textApiKey}</p>}
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="text-model" className="text-sm font-medium">Model</Label>
+                                                <Label htmlFor="text-model" className="text-sm font-medium">
+                                                    Model <span className="text-destructive">*</span>
+                                                </Label>
                                                 <Select
                                                     value={selectedTextModel}
                                                     onValueChange={(val) => {
@@ -359,7 +374,9 @@ export default function SettingsPage() {
                                         <div className="space-y-4">
                                             <h3 className="text-base font-semibold">AI Image Generation</h3>
                                             <div className="space-y-2">
-                                                <Label htmlFor="image-provider" className="text-sm font-medium">Provider</Label>
+                                                <Label htmlFor="image-provider" className="text-sm font-medium">
+                                                    Provider <span className="text-destructive">*</span>
+                                                </Label>
                                                 <Select
                                                     value={selectedImageProvider}
                                                     onValueChange={(val) => {
@@ -384,31 +401,34 @@ export default function SettingsPage() {
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="image-api-key" className="text-sm font-medium">
-                                                    {selectedImageProviderData?.displayName || "Provider"} API Key
+                                                    {selectedImageProviderData?.displayName || "Provider"} API Key <span className="text-destructive">*</span>
                                                 </Label>
                                                 <div className="relative">
                                                     <Input
                                                         id="image-api-key"
                                                         placeholder="Enter your API key"
-                                                        type={showApiKey ? "text" : "password"}
-                                                        value={apiKey}
+                                                        type={showImageApiKey ? "text" : "password"}
+                                                        value={imageApiKey}
                                                         onChange={(e) => {
-                                                            setApiKey(e.target.value);
-                                                            setErrors(prev => ({ ...prev, apiKey: "" }));
+                                                            setImageApiKey(e.target.value);
+                                                            setErrors(prev => ({ ...prev, imageApiKey: "" }));
                                                         }}
                                                         className="pr-10"
                                                     />
                                                     <button
                                                         type="button"
-                                                        onClick={() => setShowApiKey(!showApiKey)}
+                                                        onClick={() => setShowImageApiKey(!showImageApiKey)}
                                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                                     >
-                                                        {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                                        {showImageApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                                     </button>
                                                 </div>
+                                                {errors.imageApiKey && <p className="text-sm text-destructive">{errors.imageApiKey}</p>}
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="image-model" className="text-sm font-medium">Model</Label>
+                                                <Label htmlFor="image-model" className="text-sm font-medium">
+                                                    Model <span className="text-destructive">*</span>
+                                                </Label>
                                                 <Select
                                                     value={selectedImageModel}
                                                     onValueChange={(val) => {
