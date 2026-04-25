@@ -10,6 +10,8 @@ interface ListEditorProps {
   onBlockUpdate: (updatedBlock: Block) => void;
 }
 
+const MAX_LIST_ITEMS = 50;
+
 const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
   // Normalize items to { text: string, orderIndex: number }
   const normalizeItems = (content: any): { text: string, orderIndex: number }[] => {
@@ -56,6 +58,7 @@ const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
   };
 
   const addItem = () => {
+    if (currentItems.length >= MAX_LIST_ITEMS) return;
     updateList([...currentItems, { text: "", orderIndex: currentItems.length + 1 }]);
   };
 
@@ -87,15 +90,23 @@ const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
           </div>
         ))}
       </div>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={addItem}
-        className="mt-2"
-      >
-        <Plus className="mr-2 h-4 w-4" />
-        Add Item
-      </Button>
+      <div className="flex items-center justify-between mt-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={addItem}
+          disabled={currentItems.length >= MAX_LIST_ITEMS}
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          Add Item
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          {currentItems.length} / {MAX_LIST_ITEMS} items
+        </span>
+      </div>
+      {currentItems.length >= MAX_LIST_ITEMS && (
+        <p className="text-xs text-destructive mt-1">Maximum limit of {MAX_LIST_ITEMS} items reached.</p>
+      )}
     </div>
   );
 };

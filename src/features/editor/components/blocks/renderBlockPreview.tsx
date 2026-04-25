@@ -824,6 +824,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "pie-chart": {
       const items = Array.isArray((block as any)?.content?.items) ? (block as any).content.items : [];
       const chartTitle = (block as any)?.content?.chartTitle || (block as any)?.content?.title || "Chart";
+      const xAxisLabel = (block as any)?.content?.xAxisLabel || (block as any)?.content?.itemsLabel || "";
+      const yAxisLabel = (block as any)?.content?.yAxisLabel || (block as any)?.content?.valuesLabel || "";
       const chartData = items
         .map((it: any, idx: number) => ({
           name: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`),
@@ -850,7 +852,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <p className="font-semibold text-primary/70 uppercase text-[10px]">
             {block.type.replace(/-/g, " ").replace(/_/g, " ")}
           </p>
-          <p className="truncate font-medium text-foreground">{chartTitle}</p>
+          <p className="font-medium text-foreground break-all whitespace-normal">{chartTitle}</p>
           {isPie ? (
             <div className="min-h-56 w-full rounded-md border bg-muted/20 p-4">
               {pieData.length > 0 ? (
@@ -894,23 +896,52 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               )}
             </div>
           ) : (
-            <div className="h-64 w-full rounded-md border bg-muted/20 p-4">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={256}>
+            <div className="h-80 w-full rounded-md border bg-muted/20 p-4">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
                 {isBar ? (
-                  <BarChart data={chartData} margin={{ left: -20, top: 10 }}>
+                  <BarChart data={chartData} margin={{ top: 20, right: 30, left: 30, bottom: 80 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }} 
+                      interval={0}
+                      height={70}
+                      tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
+                      axisLine={false} 
+                      tickLine={false} 
+                      label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} 
+                      axisLine={false} 
+                      tickLine={false} 
+                      label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    />
                     <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                     <Bar dataKey="value" fill={palette[0]} radius={[4, 4, 0, 0]} barSize={24} />
                   </BarChart>
                 ) : (
-                  <LineChart data={chartData} margin={{ left: -20, top: 10 }}>
+                  <LineChart data={chartData} margin={{ top: 20, right: 30, left: 30, bottom: 80 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} padding={{ left: 30, right: 30 }} />
-                    <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }} 
+                      interval={0}
+                      height={70}
+                      tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
+                      axisLine={false} 
+                      tickLine={false} 
+                      padding={{ left: 20, right: 20 }} 
+                      label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    />
+                    <YAxis 
+                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} 
+                      axisLine={false} 
+                      tickLine={false} 
+                      label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    />
                     <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                    <Line type="linear" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
+                    <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
                   </LineChart>
                 )}
               </ResponsiveContainer>
