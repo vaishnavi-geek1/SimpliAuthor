@@ -12,6 +12,7 @@ import {
   Trash2,
   Library,
   CheckCircle2,
+  Terminal,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
@@ -60,6 +61,10 @@ import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
 import LabeledGraphicEditor from "./editor/labeled-graphics/LabeledGraphicEditor";
+import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
+import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
+import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
+import CodeExampleEditor from "./editor/media/CodeExampleEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
 
@@ -2965,6 +2970,12 @@ export default function BlockEditor({
       case "CHECKBOX_LIST":
       case "NUMBERED_LIST":
         return <ListEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "ACTION_BUTTON":
+        return <ActionButtonEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "ACTION_BUTTON_GROUP":
+        return <ButtonStackEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "SORT_AND_LEARN":
+        return <SortAndLearnEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "QUOTE_WITH_IMAGE":
       case "quote-bg-image":
         return (
@@ -3134,6 +3145,34 @@ export default function BlockEditor({
             renderImageEditor={renderImageEditor}
             // renderVideoEditor={renderVideoEditor}
             showErrors={showErrors}
+          />
+        );
+      case "ACTION_BUTTON":
+        return (
+          <ActionButtonEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "ACTION_BUTTON_GROUP":
+        return (
+          <ButtonStackEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "SORT_AND_LEARN":
+        return (
+          <SortAndLearnEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "CODE_EXAMPLE":
+        return (
+          <CodeExampleEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
           />
         );
       default:

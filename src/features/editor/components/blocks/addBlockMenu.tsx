@@ -36,6 +36,9 @@ import {
   MoveVertical,
   Flag,
   Target,
+  MousePointer2,
+  Code,
+  Terminal,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -222,6 +225,19 @@ export default function AddBlockMenu({
         </div>
         <div className="absolute bottom-3 right-8 h-2 w-2 rounded-full bg-white border border-[#F15A24] flex items-center justify-center">
           <div className="h-1 w-1 bg-[#F15A24] rounded-full" />
+        </div>
+      </div>
+    );
+  };
+  const SortAndLearnMiniPreview = () => {
+    return (
+      <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200 flex flex-col gap-1 h-12 overflow-hidden">
+        <div className="flex gap-1">
+          <div className="bg-white border rounded h-4 w-10 text-[6px] flex items-center justify-center">Group 1</div>
+          <div className="bg-white border rounded h-4 w-10 text-[6px] flex items-center justify-center">Group 2</div>
+        </div>
+        <div className="flex justify-center">
+          <div className="bg-[#F15A24] text-white rounded h-4 w-12 text-[6px] flex items-center justify-center shadow-sm">Card</div>
         </div>
       </div>
     );
@@ -616,6 +632,32 @@ export default function AddBlockMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
+        {/* Media Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <Code className="h-4 w-4" />
+              </div>
+              Media
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuItem onClick={() => onAddBlock("CODE_EXAMPLE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Terminal className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Code Example</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-slate-900 rounded p-2 font-mono text-[10px] text-emerald-400">
+                    <div>console.log("Hello World");</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
 
         {/* Quote Category */}
         <DropdownMenuSub>
@@ -883,6 +925,29 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("ACTION_BUTTON")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <MousePointer2 className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Action Button</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <div className="bg-primary text-white px-3 py-1 rounded text-[10px] font-bold shadow-sm">Button</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("ACTION_BUTTON_GROUP")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <List className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Action Button Stack</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 space-y-1">
+                    <div className="bg-primary/80 text-white px-2 py-0.5 rounded text-[8px] text-center">Button 1</div>
+                    <div className="bg-primary/80 text-white px-2 py-0.5 rounded text-[8px] text-center">Button 2</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
 
@@ -1012,6 +1077,30 @@ export default function AddBlockMenu({
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     Continue after completion
                   </div>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        {/* Practice Category */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+            <div className="flex items-center gap-3">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <Target className="h-4 w-4" />
+              </div>
+              Practice
+            </div>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
+              <DropdownMenuItem onClick={() => onAddBlock("SORT_AND_LEARN")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <LayoutGrid className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Sort & Learn</div>
+                  <SortAndLearnMiniPreview />
                 </div>
               </DropdownMenuItem>
             </DropdownMenuSubContent>

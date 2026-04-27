@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare, Copy } from "lucide-react";
 import DOMPurify from "dompurify";
 import QuizRenderer from './quiz/QuizRenderer';
 import FlashCardsGridPreview from './flash_cards_grid/FlashCardsGridPreview';
@@ -23,6 +23,7 @@ import ProcessPreview from './process/ProcessPreview';
 import ChartPreview from './chart/ChartPreview';
 import BannerImagePreview from './banner-image/BannerImagePreview';
 import LabeledGraphicPreview from './labeled-graphics/LabeledGraphicPreview';
+import SortAndLearnPreview from './practice/SortAndLearnPreview';
 import {
     Table,
     TableBody,
@@ -37,6 +38,7 @@ import {
     normalizeCheckpointContent,
 } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
+import { useToast } from "@/hooks/use-toast";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -60,6 +62,7 @@ export default function BlockRenderer({
     checkpointEnabled?: boolean,
     onCheckpointContinue?: (blockId: string) => void,
 }) {
+    const { toast } = useToast();
     const [checkedItems, setCheckedItems] = useState<Record<string, Set<number>>>({});
     const normalizeListItems = (raw: any): string[] => {
         if (Array.isArray(raw)) {
@@ -991,6 +994,189 @@ export default function BlockRenderer({
         case 'LABELED_GRAPHIC':
         case 'labeled-graphics':
             return <LabeledGraphicPreview block={block} />;
+        case 'ACTION_BUTTON': {
+            const { buttonText, supportingText, actionType, destination } = block.content;
+            const displayLabel = buttonText && buttonText.length > 20
+                ? `${buttonText.substring(0, 20)}...`
+                : (buttonText || "Button Label");
+
+            const handleAction = () => {
+                if (!destination && actionType !== 'EXIT_COURSE') return;
+
+                switch (actionType) {
+                    case 'WEB_LINK':
+                    case 'INTERNAL_LINK':
+                        window.open(destination, '_blank');
+                        break;
+                    case 'EMAIL':
+                        window.location.href = `mailto:${destination}`;
+                        break;
+                    case 'NAVIGATE_LESSON':
+                        // This usually requires a router or a custom event
+                        console.log("Navigating to lesson:", destination);
+                        break;
+                    case 'EXIT_COURSE':
+                        window.close();
+                        // Also try LMS exit if available
+                        if ((window as any).SCORM) {
+                            (window as any).SCORM.terminate();
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            };
+
+            return (
+                <div className="my-8 w-full">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm transition-all hover:shadow-md">
+                        {supportingText && (
+                            <div className="flex-1 min-w-0">
+                                <p className="text-slate-600 text-lg leading-relaxed break-words">
+                                    {supportingText}
+                                </p>
+                            </div>
+                        )}
+                        <div className={cn(
+                            "flex-shrink-0 flex justify-center md:justify-end",
+                            !supportingText && "w-full"
+                        )}>
+                            <Button
+                                onClick={handleAction}
+                                className={cn(
+                                    "h-12 px-8 rounded-xl font-semibold text-lg shadow-lg transition-transform active:scale-95",
+                                    !supportingText ? "w-full md:w-auto" : "w-full md:w-auto"
+                                )}
+                                title={buttonText}
+                            >
+                                {displayLabel}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        case 'ACTION_BUTTON_GROUP': {
+            const stackButtons = (Array.isArray(block.content?.buttons) ? block.content.buttons : (Array.isArray(block.content?.items) ? block.content.items : []))
+                .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+
+            const handleAction = (actionType: string, destination: string) => {
+                if (!destination && actionType !== 'EXIT_COURSE') return;
+
+                switch (actionType) {
+                    case 'WEB_LINK':
+                    case 'INTERNAL_LINK':
+                        window.open(destination, '_blank');
+                        break;
+                    case 'EMAIL':
+                        window.location.href = `mailto:${destination}`;
+                        break;
+                    case 'NAVIGATE_LESSON':
+                        console.log("Navigating to lesson:", destination);
+                        break;
+                    case 'EXIT_COURSE':
+                        window.close();
+                        if ((window as any).SCORM) {
+                            (window as any).SCORM.terminate();
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            };
+
+            return (
+                <div className="my-8 w-full space-y-4">
+                    {stackButtons.length === 0 ? (
+                        <div className="p-8 border-2 border-dashed border-slate-200 rounded-2xl flex items-center justify-center text-slate-400 italic bg-slate-50/50">
+                            No buttons added to this group
+                        </div>
+                    ) : (
+                        stackButtons.map((item: any, idx: number) => {
+                            const displayLabel = item.buttonText && item.buttonText.length > 20
+                                ? `${item.buttonText.substring(0, 20)}...`
+                                : (item.buttonText || "Button Label");
+
+                            return (
+                                <div key={item.id || idx} className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-8 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm transition-all hover:shadow-md">
+                                    {item.supportingText && (
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-slate-600 text-lg leading-relaxed break-words">
+                                                {item.supportingText}
+                                            </p>
+                                        </div>
+                                    )}
+                                    <div className={cn(
+                                        "flex-shrink-0 flex justify-center md:justify-end",
+                                        !item.supportingText && "w-full"
+                                    )}>
+                                        <Button
+                                            onClick={() => handleAction(item.actionType, item.destination)}
+                                            className={cn(
+                                                "h-12 px-8 rounded-xl font-semibold text-lg shadow-lg transition-transform active:scale-95",
+                                                "w-full md:w-64 truncate"
+                                            )}
+                                            title={item.buttonText}
+                                        >
+                                            {displayLabel}
+                                        </Button>
+                                    </div>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+            );
+        }
+        case 'CODE_EXAMPLE': {
+            const { code, supportingText } = block.content;
+            return (
+                <div className="my-8 w-full group">
+                    <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm transition-all hover:shadow-md">
+                        {/* Header/Utility bar */}
+                        <div className="flex items-center justify-between px-4 py-2 bg-slate-800/50 border-b border-slate-700/50">
+                            <div className="flex gap-1.5">
+                                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
+                                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={() => {
+                                        navigator.clipboard.writeText(code);
+                                        toast({ title: "Copied to clipboard", description: "Code has been copied successfully." });
+                                    }}
+                                    className="text-[10px] font-mono text-slate-400 hover:text-emerald-400 transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                                >
+                                    <Copy className="h-3 w-3" />
+                                    Copy
+                                </button>
+                                <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Code Example</div>
+                            </div>
+                        </div>
+                        
+                        {/* Code Container */}
+                        <div className="relative">
+                            <pre className="p-6 overflow-x-auto font-mono text-sm leading-relaxed text-slate-100 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
+                                <code className="block whitespace-pre">
+                                    {code}
+                                </code>
+                            </pre>
+                        </div>
+                    </div>
+                    
+                    {supportingText && (
+                        <div className="mt-3 px-1">
+                            <p className="text-slate-500 text-sm italic leading-relaxed break-words">
+                                {supportingText}
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        case 'SORT_AND_LEARN':
+            return <SortAndLearnPreview block={block} />;
         default:
             return null;
     }

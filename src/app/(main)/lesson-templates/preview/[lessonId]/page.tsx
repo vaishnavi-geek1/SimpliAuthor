@@ -62,9 +62,20 @@ export default function PreviewPage() {
                 const meta = await getTemplateLessonById(lessonId);
                 const serverBlocks = await getTemplateBlocksByLesson(lessonId, { page: 0, size: 100 });
                 const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
-                    let parsed: any = b?.contentJson;
-                    if (typeof parsed === 'string') {
-                        try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
+                    let rawData = b?.contentJson || b?.content;
+                    let parsed: any = {};
+                    if (typeof rawData === 'string') {
+                        try {
+                            parsed = JSON.parse(rawData);
+                            // Handle potential double stringification
+                            if (typeof parsed === 'string') {
+                                parsed = JSON.parse(parsed);
+                            }
+                        } catch {
+                            parsed = {};
+                        }
+                    } else if (rawData && typeof rawData === 'object') {
+                        parsed = rawData;
                     }
                     switch (b.type) {
                         case 'TITLE':
@@ -399,6 +410,41 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'spacing', content: normalizeSpacingContent(parsed) } as Block;
                         case 'CHECKPOINT':
                             return { id: b.id, type: 'checkpoint', content: { ...parsed, ...normalizeCheckpointContent(parsed) } } as Block;
+
+                        case 'ACTION_BUTTON':
+                            return {
+                                id: b.id,
+                                type: 'ACTION_BUTTON',
+                                content: {
+                                    buttonText: parsed?.buttonText || "",
+                                    supportingText: parsed?.supportingText || "",
+                                    actionType: parsed?.actionType || "WEB_LINK",
+                                    destination: parsed?.destination || "",
+                                }
+                            } as Block;
+                        case 'ACTION_BUTTON_GROUP':
+                            return {
+                                id: b.id,
+                                type: 'ACTION_BUTTON_GROUP',
+                                content: {
+                                    buttons: Array.isArray(parsed?.buttons) ? parsed.buttons : (Array.isArray(parsed?.items) ? parsed.items : [])
+                                }
+                            } as Block;
+                        case 'CODE_EXAMPLE':
+                            return {
+                                id: b.id,
+                                type: 'CODE_EXAMPLE',
+                                content: {
+                                    code: parsed?.code || "",
+                                    supportingText: parsed?.supportingText || ""
+                                }
+                            } as Block;
+                        case 'SORT_AND_LEARN':
+                            return {
+                                id: b.id,
+                                type: 'SORT_AND_LEARN',
+                                content: parsed || {}
+                            } as Block;
                         default:
                             return { id: b.id, type: 'text', content: '' } as Block;
                     }
