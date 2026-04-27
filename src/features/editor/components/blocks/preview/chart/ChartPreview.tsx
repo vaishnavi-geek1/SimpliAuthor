@@ -32,7 +32,7 @@ export default function ChartPreview({
   const pieData = data.filter((it: any) => it.value > 0);
   const pieLegendData = data;
   const truncate = (s: string, max = 28) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-  const isPie = type === "PIE_CHART" || type === "pie-chart";
+  const isPie = type === "PIE_CHART" || type === "pie-chart" || type === "DISTRIBUTION_CHAT";
 
   return (
     <div className={cn("my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4", className)}>
@@ -41,19 +41,19 @@ export default function ChartPreview({
         <div className="w-full h-80">
           <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
             {type === "bar-chart" || type === "BAR_CHART" ? (
-              <BarChart data={data} margin={{ top: 20, right: 30, left: 40, bottom: 80 }}>
+              <BarChart data={data} margin={{ top: 20, right: 30, left: 60, bottom: 100 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis 
                   dataKey="name" 
                   tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
                   interval={0}
-                  height={70}
+                  height={90}
                   tickFormatter={(val) => truncate(val, 15)}
-                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 12, fontWeight: 600 }}
+                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -70, fontSize: 12, fontWeight: 600 }}
                 />
                 <YAxis 
                   tick={{ fontSize: 10 }}
-                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -30, fontSize: 12, fontWeight: 600 }}
+                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -50, fontSize: 12, fontWeight: 600 }}
                 />
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
@@ -62,20 +62,20 @@ export default function ChartPreview({
                 <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
               </BarChart>
             ) : (
-              <LineChart data={data} margin={{ top: 20, right: 30, left: 40, bottom: 80 }}>
+              <LineChart data={data} margin={{ top: 20, right: 30, left: 60, bottom: 100 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis 
                   dataKey="name" 
                   tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
                   interval={0}
-                  height={70}
+                  height={90}
                   tickFormatter={(val) => truncate(val, 15)}
                   padding={{ left: 20, right: 20 }}
-                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 12, fontWeight: 600 }}
+                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -70, fontSize: 12, fontWeight: 600 }}
                 />
                 <YAxis 
                   tick={{ fontSize: 10 }}
-                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -30, fontSize: 12, fontWeight: 600 }}
+                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -50, fontSize: 12, fontWeight: 600 }}
                 />
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}

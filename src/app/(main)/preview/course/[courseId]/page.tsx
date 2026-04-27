@@ -681,7 +681,7 @@ export default function CoursePreviewPage() {
     }
 
     return (
-        <div className="bg-background w-full pb-24">
+        <div className="bg-background w-full pb-24 overflow-x-hidden">
             <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
                 <div className="flex-1 p-4 flex items-start">
                     <nav className="text-sm text-muted-foreground flex flex-wrap items-center gap-2 w-full min-w-0">
@@ -704,7 +704,7 @@ export default function CoursePreviewPage() {
                         </>}
                     </nav>
                 </div>
-                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap sl:flex-nowrap justify-between gap-3">
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap xl:flex-nowrap justify-between gap-3">
                     <Button asChild variant="outline" size="sm" className="px-3 py-2 text-sm" aria-label="Back to Course Details">
                         <Link href={`/courses/${courseInfo.course.id}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -794,7 +794,7 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 min-w-0 w-full py-4 pb-12 overflow-x-hidden px-4 md:px-8">
+                <main className="flex-1 min-w-0 py-4 pb-12 px-4 md:px-8">
                     <div className="max-w-5xl mx-auto w-full">
                         <div className="mb-6">
                             <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>

@@ -1,6 +1,6 @@
 "use client";
 
-export type ChartKind = "bar-chart" | "line-chart" | "pie-chart" | "BAR_CHART" | "LINE_CHART" | "PIE_CHART";
+export type ChartKind = "bar-chart" | "line-chart" | "pie-chart" | "BAR_CHART" | "LINE_CHART" | "PIE_CHART" | "TREND_CHAT" | "DISTRIBUTION_CHAT";
 
 export type ChartItem = {
   id: string;
