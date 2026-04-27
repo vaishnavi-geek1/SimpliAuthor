@@ -165,6 +165,28 @@ export default function QuoteCarouselEditor({
                     </Button>
                   </div>
 
+                  <div className="space-y-2">
+                    <Label htmlFor={`author-${index}`} className="text-sm">Author</Label>
+                    <Input
+                      id={`author-${index}`}
+                      value={quote.author || ""}
+                      onChange={(e) => handleUpdateQuote(index, "author", e.target.value)}
+                      placeholder="Author name"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor={`text-${index}`} className="text-sm required">Quote Text</Label>
+                    <Textarea
+                      id={`text-${index}`}
+                      value={quote.text || ""}
+                      onChange={(e) => handleUpdateQuote(index, "text", e.target.value)}
+                      placeholder=' "Enter quote here..." '
+                      rows={3}
+                      className={showErrors && !quote.text ? "border-destructive" : ""}
+                    />
+                  </div>
+
                   {/* Image Section */}
                   <div className="space-y-4">
                     <Label className="text-xs uppercase text-muted-foreground font-semibold">Author Image</Label>
@@ -185,28 +207,6 @@ export default function QuoteCarouselEditor({
                         Remove Author Image
                       </Button>
                     )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor={`text-${index}`} className="text-sm required">Quote Text</Label>
-                    <Textarea
-                      id={`text-${index}`}
-                      value={quote.text || ""}
-                      onChange={(e) => handleUpdateQuote(index, "text", e.target.value)}
-                      placeholder=' "Enter quote here..." '
-                      rows={3}
-                      className={showErrors && !quote.text ? "border-destructive" : ""}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor={`author-${index}`} className="text-sm">Author</Label>
-                    <Input
-                      id={`author-${index}`}
-                      value={quote.author || ""}
-                      onChange={(e) => handleUpdateQuote(index, "author", e.target.value)}
-                      placeholder="Author name"
-                    />
                   </div>
                 </div>
               </SortableItem>

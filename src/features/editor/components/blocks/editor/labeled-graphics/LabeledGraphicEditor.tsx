@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
@@ -19,10 +19,11 @@ import {
   ChevronUp,
   ChevronDown,
   Trash2,
-  GripVertical
+  ChevronDown as ExpandIcon,
+  ChevronUp as CollapseIcon,
+  Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import RichTextEditor from "@/components/ui/rich-text-editor";
 import {
@@ -101,8 +102,6 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
 
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
-
-    // If the click was on an existing marker or its contents, don't add a new one
     if ((e.target as HTMLElement).closest(".marker-item")) return;
 
     const rect = containerRef.current.getBoundingClientRect();
@@ -163,8 +162,6 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
       const rect = container.getBoundingClientRect();
       let x = ((moveEvent.clientX - rect.left) / rect.width) * 100;
       let y = ((moveEvent.clientY - rect.top) / rect.height) * 100;
-
-      // Constrain to bounds
       x = Math.max(0, Math.min(100, x));
       y = Math.max(0, Math.min(100, y));
 
@@ -176,19 +173,19 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
 
     const onPointerUp = () => {
       setDraggingMarkerId(null);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
     };
 
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
   };
 
   const selectedMarker = markers.find((m: any) => m.id === selectedMarkerId);
 
   const getMarkerIcon = (marker: any) => {
     const iconId = marker.icon || marker.style || "plus";
-    const style = MARKER_STYLES.find(s => s.id === iconId);
+    const style = MARKER_STYLES.find((s) => s.id === iconId);
     if (!style) return <Plus className="h-4 w-4" />;
     if (style.icon) {
       const Icon = style.icon;
@@ -197,225 +194,280 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
     return <span className="text-[10px] font-bold">{style.label}</span>;
   };
 
+  const toggleMarker = (id: string) => {
+    setSelectedMarkerId((prev) => (prev === id ? null : id));
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Base Image Configuration */}
+      {/* Background Image — full width */}
       <div className="space-y-4 border-b pb-6">
-        <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">Background Image</Label>
-        {renderImageEditor && renderImageEditor({
-          field: "backgroundImage",
-          alt: backgroundImage.altText || "",
-          onAltChange: (val: string) => updateContent({ backgroundImage: { ...backgroundImage, altText: val } }),
-          required: true,
-          showErrors: showErrors
-        })}
+        <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">
+          Background Image
+        </Label>
+        {renderImageEditor &&
+          renderImageEditor({
+            field: "backgroundImage",
+            alt: backgroundImage.altText || "",
+            onAltChange: (val: string) =>
+              updateContent({ backgroundImage: { ...backgroundImage, altText: val } }),
+            required: true,
+            showErrors: showErrors,
+          })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Visual Board */}
-        <div className="lg:col-span-2 space-y-2">
-          <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">Markers Overlay</Label>
-          <p className="text-xs text-muted-foreground mb-4">Click anywhere on the image to add a new marker.</p>
+      {/* Markers Overlay — full width image */}
+      <div className="space-y-2">
+        <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">
+          Markers Overlay
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Click anywhere on the image to add a new marker.
+        </p>
 
-          <div
-            ref={containerRef}
-            className="relative w-full rounded-lg overflow-hidden border bg-muted cursor-crosshair group/board"
-            onClick={handleImageClick}
-          >
-            {backgroundImage.url ? (
-              <Image
-                src={backgroundImage.url}
-                alt={backgroundImage.altText || "Base Image"}
-                className="w-full h-auto select-none pointer-events-none"
-                width={800}
-                height={450}
-                layout="responsive"
-                unoptimized
-              />
-            ) : (
-              <div className="aspect-video flex items-center justify-center bg-muted/50">
-                <p className="text-sm text-muted-foreground italic">No image selected</p>
-              </div>
-            )}
+        <div
+          ref={containerRef}
+          className="relative w-full rounded-lg overflow-hidden border bg-muted cursor-crosshair group/board"
+          onClick={handleImageClick}
+        >
+          {backgroundImage.url ? (
+            <Image
+              src={backgroundImage.url}
+              alt={backgroundImage.altText || "Base Image"}
+              className="w-full h-auto select-none pointer-events-none"
+              width={1200}
+              height={675}
+              layout="responsive"
+              unoptimized
+            />
+          ) : (
+            <div className="aspect-video flex items-center justify-center bg-muted/50">
+              <p className="text-sm text-muted-foreground italic">No image selected</p>
+            </div>
+          )}
 
-            {/* Markers */}
-            {markers.map((marker: any) => (
-              <button
-                key={marker.id}
-                onPointerDown={(e) => handleMarkerDrag(e, marker.id)}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedMarkerId(marker.id);
-                }}
-                className={cn(
-                  "marker-item absolute h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all shadow-md transform -translate-x-1/2 -translate-y-1/2 touch-none",
-                  selectedMarkerId === marker.id
-                    ? "bg-primary border-primary text-white scale-110 z-20"
-                    : "bg-white border-[#F15A24] text-[#F15A24] hover:scale-105 z-10",
-                  draggingMarkerId === marker.id ? "cursor-grabbing opacity-80" : "cursor-grab"
-                )}
-                style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
-              >
-                {getMarkerIcon(marker)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Sidebar: List & Properties */}
-        <div className="space-y-4 border rounded-lg p-4 bg-muted/30 h-fit">
-          <Tabs defaultValue="list" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="list">List</TabsTrigger>
-              <TabsTrigger value="edit" disabled={!selectedMarkerId}>Edit Content</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="list" className="space-y-4 mt-0">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Markers ({markers.length})</h4>
-              </div>
-
-              <div className="space-y-2 max-h-[400px] overflow-auto pr-1">
-                {markers.length === 0 ? (
-                  <p className="text-xs italic text-muted-foreground text-center py-8">No markers added yet. Click on the image to add one.</p>
-                ) : (
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleListDragEnd}>
-                    <SortableContext items={markers.map((m: any) => m.id)} strategy={verticalListSortingStrategy}>
-                      <div className="space-y-2">
-                        {markers.map((m: any, idx: number) => (
-                          <SortableItem key={m.id} id={m.id}>
-                            <div
-                              className={cn(
-                                "flex items-center gap-2 p-2 rounded-md border group transition-colors cursor-pointer",
-                                selectedMarkerId === m.id ? "bg-primary/5 border-primary" : "bg-background hover:border-primary/50"
-                              )}
-                              onClick={() => setSelectedMarkerId(m.id)}
-                            >
-                              {/* <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab active:cursor-grabbing shrink-0" /> */}
-                              <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-primary border border-primary/20 shrink-0">
-                                {getMarkerIcon(m)}
-                              </div>
-                              <span className="text-sm font-medium flex-1 truncate">{m.title || `Item ${idx + 1}`}</span>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-7 w-7 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeMarker(m.id);
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </SortableItem>
-                        ))}
-                      </div>
-                    </SortableContext>
-                  </DndContext>
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="edit" className="mt-0">
-              {selectedMarker ? (
-                <div className="space-y-6">
-                  {/* Marker Title */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Title</Label>
-                    <Input
-                      value={selectedMarker.title}
-                      onChange={(e) => updateMarker(selectedMarker.id, { title: e.target.value })}
-                      placeholder="Enter title..."
-                      className="bg-background"
-                    />
-                  </div>
-
-                  {/* Marker Style */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Style</Label>
-                    <div className="flex items-center gap-3">
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button variant="outline" className="h-10 w-full justify-start gap-2 bg-background">
-                            <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                              {getMarkerIcon(selectedMarker)}
-                            </div>
-                            <span className="text-sm">Change Style</span>
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64 p-3" align="start">
-                          <div className="grid grid-cols-5 gap-2">
-                            {MARKER_STYLES.map((style) => {
-                              const Icon = style.icon;
-                              return (
-                                <Button
-                                  key={style.id}
-                                  variant={ (selectedMarker.icon || selectedMarker.style) === style.id ? "default" : "ghost"}
-                                  size="icon"
-                                  className="h-9 w-9 rounded-full"
-                                  onClick={() => updateMarker(selectedMarker.id, { icon: style.id })}
-                                >
-                                  {Icon ? <Icon className="h-4 w-4" /> : <span className="text-xs font-bold">{style.label}</span>}
-                                </Button>
-                              );
-                            })}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                  </div>
-
-                  {/* Marker Description */}
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Content (Rich Text)</Label>
-                    <div className="min-h-[250px] border rounded-md bg-background overflow-hidden">
-                      <RichTextEditor
-                        id="text-content"
-                        value={String(selectedMarker.description || "")}
-                        onEditorChange={(newValue) =>
-                          updateMarker(selectedMarker.id, { description: newValue })
-                        }
-                        height={300}
-                        placeholder="New text block. Edit this content."
-                      />
-                    </div>
-                  </div>
-
-                  {/* Marker Image (Optional) */}
-                  <div className="space-y-2 pt-2 border-t">
-                    <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Marker Image (Optional)</Label>
-                    {renderImageEditor && renderImageEditor({
-                      field: `marker-${selectedMarker.id}`,
-                      alt: selectedMarker.media?.image?.altText || selectedMarker.media?.altText || "",
-                      onAltChange: (val: string) => updateMarker(selectedMarker.id, {
-                        media: { 
-                          ...(selectedMarker.media || { type: "image" }), 
-                          type: "image",
-                          image: { ...(selectedMarker.media?.image || {}), altText: val } 
-                        }
-                      }),
-                      showErrors: showErrors
-                    })}
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    className="w-full text-destructive hover:bg-destructive/10"
-                    onClick={() => removeMarker(selectedMarker.id)}
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete Marker
-                  </Button>
-                </div>
-              ) : (
-                <div className="py-12 text-center">
-                  <p className="text-sm text-muted-foreground italic">Select a marker on the image or from the list to edit its content.</p>
-                </div>
+          {/* Markers on image */}
+          {markers.map((marker: any) => (
+            <button
+              key={marker.id}
+              onPointerDown={(e) => handleMarkerDrag(e, marker.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleMarker(marker.id);
+              }}
+              className={cn(
+                "marker-item absolute h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all shadow-md transform -translate-x-1/2 -translate-y-1/2 touch-none",
+                selectedMarkerId === marker.id
+                  ? "bg-primary border-primary text-white scale-110 z-20"
+                  : "bg-white border-[#F15A24] text-[#F15A24] hover:scale-105 z-10",
+                draggingMarkerId === marker.id
+                  ? "cursor-grabbing opacity-80"
+                  : "cursor-grab"
               )}
-            </TabsContent>
-          </Tabs>
+              style={{ left: `${marker.x}%`, top: `${marker.y}%` }}
+            >
+              {getMarkerIcon(marker)}
+            </button>
+          ))}
         </div>
+      </div>
+
+      {/* Marker List + Inline Edit — full width below image */}
+      <div className="space-y-3 border rounded-lg p-4 bg-muted/20">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Markers ({markers.length})
+          </h4>
+        </div>
+
+        {markers.length === 0 ? (
+          <p className="text-xs italic text-muted-foreground text-center py-8">
+            No markers added yet. Click on the image above to add one.
+          </p>
+        ) : (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleListDragEnd}
+          >
+            <SortableContext
+              items={markers.map((m: any) => m.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-2">
+                {markers.map((m: any, idx: number) => {
+                  const isOpen = selectedMarkerId === m.id;
+                  return (
+                    <SortableItem key={m.id} id={m.id}>
+                      <div
+                        className={cn(
+                          "rounded-lg border transition-all duration-200",
+                          isOpen
+                            ? "border-primary bg-primary/5 shadow-sm"
+                            : "bg-background border-border hover:border-primary/40"
+                        )}
+                      >
+                        {/* List Row — click to toggle inline edit */}
+                        <div
+                          className="flex items-center gap-3 p-3 cursor-pointer"
+                          onClick={() => toggleMarker(m.id)}
+                        >
+                          <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-primary border border-primary/20 shrink-0">
+                            {getMarkerIcon(m)}
+                          </div>
+                          <span className="text-sm font-medium flex-1 truncate">
+                            {m.title || `Item ${idx + 1}`}
+                          </span>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Pencil
+                              className={cn(
+                                "h-3.5 w-3.5 transition-colors",
+                                isOpen ? "text-primary" : "text-muted-foreground"
+                              )}
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeMarker(m.id);
+                              }}
+                              className="ml-1 p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                              title="Delete marker"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                            {isOpen ? (
+                              <CollapseIcon className="h-4 w-4 text-primary" />
+                            ) : (
+                              <ExpandIcon className="h-4 w-4 text-muted-foreground" />
+                            )}
+
+                          </div>
+                        </div>
+
+                        {/* Inline Edit Panel */}
+                        {isOpen && (
+                          <div className="border-t px-4 py-4 space-y-5 bg-background rounded-b-lg">
+                            {/* Title */}
+                            <div className="space-y-1.5">
+                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                                Hotspot Title
+                              </Label>
+                              <Input
+                                value={m.title}
+                                onChange={(e) =>
+                                  updateMarker(m.id, { title: e.target.value })
+                                }
+                                placeholder="Enter title..."
+                                className="bg-background"
+                              />
+                            </div>
+
+                            {/* Marker Style */}
+                            <div className="space-y-1.5">
+                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                                Style
+                              </Label>
+                              <Popover>
+                                <PopoverTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    className="h-10 w-full justify-start gap-2 bg-background"
+                                  >
+                                    <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                      {getMarkerIcon(m)}
+                                    </div>
+                                    <span className="text-sm">Change Style</span>
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-64 p-3" align="start">
+                                  <div className="grid grid-cols-5 gap-2">
+                                    {MARKER_STYLES.map((style) => {
+                                      const Icon = style.icon;
+                                      return (
+                                        <Button
+                                          key={style.id}
+                                          variant={
+                                            (m.icon || m.style) === style.id
+                                              ? "default"
+                                              : "ghost"
+                                          }
+                                          size="icon"
+                                          className="h-9 w-9 rounded-full"
+                                          onClick={() =>
+                                            updateMarker(m.id, { icon: style.id })
+                                          }
+                                        >
+                                          {Icon ? (
+                                            <Icon className="h-4 w-4" />
+                                          ) : (
+                                            <span className="text-xs font-bold">
+                                              {style.label}
+                                            </span>
+                                          )}
+                                        </Button>
+                                      );
+                                    })}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
+                            </div>
+
+                            {/* Rich Text Content */}
+                            <div className="space-y-1.5">
+                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                                Description
+                              </Label>
+                              <div className="min-h-[220px] border rounded-md bg-background overflow-hidden">
+                                <RichTextEditor
+                                  id={`text-content-${m.id}`}
+                                  value={String(m.description || "")}
+                                  onEditorChange={(newValue) =>
+                                    updateMarker(m.id, { description: newValue })
+                                  }
+                                  height={250}
+                                  placeholder="New text block. Edit this content."
+                                />
+                              </div>
+                            </div>
+
+                            {/* Marker Image (Optional) */}
+                            {renderImageEditor && (
+                              <div className="space-y-1.5 pt-2 border-t">
+                                <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                                  Media Content (Optional)
+                                </Label>
+                                {renderImageEditor({
+                                  field: `marker-${m.id}`,
+                                  alt:
+                                    m.media?.image?.altText ||
+                                    m.media?.altText ||
+                                    "",
+                                  onAltChange: (val: string) =>
+                                    updateMarker(m.id, {
+                                      media: {
+                                        ...(m.media || { type: "image" }),
+                                        type: "image",
+                                        image: {
+                                          ...(m.media?.image || {}),
+                                          altText: val,
+                                        },
+                                      },
+                                    }),
+                                  showErrors: showErrors,
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </SortableItem>
+                  );
+                })}
+              </div>
+            </SortableContext>
+          </DndContext>
+        )}
       </div>
     </div>
   );
