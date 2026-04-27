@@ -38,7 +38,7 @@ const ListEditor: React.FC<ListEditorProps> = ({ block, onBlockUpdate }) => {
   const updateList = (items: { text: string, orderIndex: number }[]) => {
     // Determine the type: if it's already uppercase, keep it; otherwise check lowercase and convert or default to BULLETED_LIST
     let newType = block.type;
-    if (block.type === "bulleted-list" || block.type === "list") newType = "BULLETED_LIST";
+    if (block.type === "bulleted-list") newType = "BULLETED_LIST";
     else if (block.type === "number-list") newType = "NUMBERED_LIST";
     else if (block.type === "checkbox-list") newType = "CHECKBOX_LIST";
 
