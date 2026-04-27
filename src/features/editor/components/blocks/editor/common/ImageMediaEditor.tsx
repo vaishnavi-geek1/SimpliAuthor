@@ -41,7 +41,7 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
     <div className="space-y-4">
       {currentImageUrl && (
         <div className="space-y-2">
-          <Label>{label} Preview</Label>
+          <Label>{label}</Label>
           <div className={cn(
             "relative overflow-hidden border bg-muted group mt-2",
             isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
@@ -147,15 +147,28 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
               {aiState.generatedImages.map((url, idx) => (
                 <div
                   key={idx}
-                  className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all ${
+                  className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all group/gen ${
                     aiState.selectedImage === url ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent"
                   }`}
                   onClick={() => onUpdateAiState({ selectedImage: url })}
                 >
                   <Image src={url} alt="Generated" className="object-cover w-full h-full" fill unoptimized />
+                  
+                  {/* Integrated Save/Insert Button */}
                   {aiState.selectedImage === url && (
-                    <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-1">
-                      <CheckCircle2 className="h-3 w-3" />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-all">
+                       <Button 
+                         size="sm" 
+                         className="h-8 px-2 text-[10px] gap-1" 
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           onSaveAiImage();
+                         }}
+                         disabled={aiState.isSaving}
+                       >
+                         {aiState.isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
+                         {aiState.isSaving ? "Saving..." : "Insert"}
+                       </Button>
                     </div>
                   )}
                 </div>
@@ -166,25 +179,14 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
       </Tabs>
 
       <div className="space-y-2">
-        <Label>Alt Text</Label>
+        <Label className="text-[10px] font-bold uppercase tracking-tight text-muted-foreground">Alt Text</Label>
         <Input
           value={alt}
           onChange={(e) => onAltChange(e.target.value)}
           placeholder="Descriptive text for accessibility"
+          className="h-9 border-primary/10 focus-visible:ring-primary/20"
         />
       </div>
-
-      {aiState.selectedImage && (
-        <Button
-          variant="secondary"
-          className="w-full"
-          onClick={onSaveAiImage}
-          disabled={aiState.isSaving}
-        >
-          {aiState.isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {aiState.isSaving ? "Saving..." : "Insert Selected Image"}
-        </Button>
-      )}
     </div>
   );
 };

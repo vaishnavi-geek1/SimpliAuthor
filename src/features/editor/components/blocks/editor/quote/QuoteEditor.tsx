@@ -8,6 +8,7 @@ import { ImageMediaEditor } from "../common/ImageMediaEditor";
 import { useBlockMedia } from "@/features/editor/api/useBlockMedia";
 import { saveAiGeneratedImage } from "@/features/file-library/api/files.api";
 import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 interface QuoteEditorProps {
   block: Block;
@@ -66,65 +67,73 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4 rounded-md border p-4 bg-muted/30">
-        <Label className="font-semibold">Author Image</Label>
-        <ImageMediaEditor
-          currentImageUrl={block.content.image?.url || ""}
-          alt={block.content.image?.alt || ""}
-          isCircular={true}
-          onAltChange={(val) =>
-            onBlockUpdate({
-              ...block,
-              content: {
-                ...block.content,
-                image: { ...(block.content.image || {}), alt: val },
-              },
-            })
-          }
-          onOpenLibrary={onOpenImageLibrary}
-          aiState={aiState}
-          onUpdateAiState={(updates) => updateAiState("author-image", updates)}
-          onGenerateAiImage={() => handleGenerateAiImage("author-image")}
-          onSaveAiImage={handleSaveAiImage}
-          onRemoveImage={block.content.image?.url ? () => 
-            onBlockUpdate({
-              ...block,
-              content: { ...block.content, image: undefined },
-            })
-          : undefined}
-        />
-      </div>
+      <div className="rounded-xl border bg-card shadow-sm overflow-hidden p-4 space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="quote-text" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Quote Text</Label>
+          <Textarea
+            id="quote-text"
+            value={block.content.text}
+            onChange={(e) =>
+              onBlockUpdate({
+                ...block,
+                content: { ...block.content, text: e.target.value },
+              })
+            }
+            rows={4}
+            placeholder='"Design is not just what it looks like and feels like. Design is how it works."'
+            className="resize-none border-primary/10 focus-visible:ring-primary/20 text-lg italic"
+          />
+        </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="quote-text" className="required">Quote Text</Label>
-        <Textarea
-          id="quote-text"
-          value={block.content.text}
-          onChange={(e) =>
-            onBlockUpdate({
-              ...block,
-              content: { ...block.content, text: e.target.value },
-            })
-          }
-          rows={4}
-          placeholder='"Design is not just what it looks like and feels like. Design is how it works."'
-        />
-      </div>
+        <div className="space-y-2">
+          <Label htmlFor="quote-author" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Author</Label>
+          <Input
+            id="quote-author"
+            value={block.content.author}
+            onChange={(e) =>
+              onBlockUpdate({
+                ...block,
+                content: { ...block.content, author: e.target.value },
+              })
+            }
+            placeholder="Steve Jobs"
+            className="h-10 border-primary/10 focus-visible:ring-primary/20 font-medium"
+          />
+        </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="quote-author">Author</Label>
-        <Textarea
-          id="quote-author"
-          value={block.content.author}
-          onChange={(e) =>
-            onBlockUpdate({
-              ...block,
-              content: { ...block.content, author: e.target.value },
-            })
-          }
-          placeholder="Steve Jobs"
-          rows={1}
-        />
+        <div className="pt-4 border-t space-y-4">
+          <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Author Image</Label>
+          <ImageMediaEditor
+            currentImageUrl={block.content.image?.url || ""}
+            alt={block.content.image?.alt || ""}
+            isCircular={true}
+            onAltChange={(val) =>
+              onBlockUpdate({
+                ...block,
+                content: {
+                  ...block.content,
+                  image: { ...(block.content.image || {}), alt: val },
+                },
+              })
+            }
+            onOpenLibrary={onOpenImageLibrary}
+            aiState={aiState}
+            onUpdateAiState={(updates) => updateAiState("author-image", updates)}
+            onGenerateAiImage={() => {
+              if (block.content.text && !aiState.prompt) {
+                updateAiState("author-image", { prompt: `An artistic professional portrait of an author inspired by the quote: "${block.content.text}"` });
+              }
+              handleGenerateAiImage("author-image");
+            }}
+            onSaveAiImage={handleSaveAiImage}
+            onRemoveImage={block.content.image?.url ? () =>
+              onBlockUpdate({
+                ...block,
+                content: { ...block.content, image: undefined },
+              })
+              : undefined}
+          />
+        </div>
       </div>
     </div>
   );

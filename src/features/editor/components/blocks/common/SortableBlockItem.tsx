@@ -49,7 +49,63 @@ import { CSS } from "@dnd-kit/utilities";
 import RenderBlockPreview from "../renderBlockPreview";
 import AddBlockMenu from "../addBlockMenu";
 import { setLastTrigger } from "@/lib/focus-tracker";
-export const blockIcons: Record<BlockType, React.ElementType> = {
+export const blockIcons: Record<string, React.ElementType> = {
+  TITLE: Type,
+  TEXT: Type,
+  SUMMARY: FileText,
+  HEADING_TEXT: Pilcrow,
+  HEADING_ONLY: Pilcrow,
+  SUBHEADING_ONLY: Baseline,
+  TEXT_WITH_SUBHEADING: Baseline,
+  QUOTE: Quote,
+  QUOTE_LARGE_TEXT: Quote,
+  QUOTE_BOXED: Quote,
+  QUOTE_WITH_IMAGE: Quote,
+  QUOTE_CAROUSEL: GalleryHorizontal,
+  TWO_COLUMN_TEXT: Columns,
+  THREE_COLUMN_TEXT: Baseline,
+  IMAGE: ImageIcon,
+  IMAGE_GRID: LayoutGrid,
+  IMAGE_CAROUSEL: GalleryHorizontal,
+  TABLE: LayoutGrid,
+  TWO_COLUMN_IMAGE: GalleryHorizontal,
+  THREE_COLUMN_IMAGE: GalleryVertical,
+  IMAGE_TEXT_BOTTOM: ChevronsDownUp,
+  TEXT_IMAGE_BOTTOM: ChevronsUpDown,
+  IMAGE_TEXT_RIGHT: PictureInPicture,
+  TEXT_IMAGE_LEFT: PictureInPicture2,
+  VIDEO: Video,
+  TWO_COLUMN_VIDEO: GalleryHorizontal,
+  THREE_COLUMN_VIDEO: GalleryVertical,
+  VIDEO_TEXT_BOTTOM: ChevronsDownUp,
+  TEXT_VIDEO_BOTTOM: ChevronsUpDown,
+  VIDEO_TEXT_RIGHT: PictureInPicture,
+  TEXT_VIDEO_LEFT: PictureInPicture2,
+  QUIZ: HelpCircle,
+  FLASH_CARDS_GRID: CreditCard,
+  FLASH_CARDS_STACK: CreditCard,
+  ACCORDION: List,
+  TAB: Folder,
+  BAR_CHART: BarChart3,
+  LINE_CHART: BarChart3,
+  TREND_CHAT: BarChart3,
+  PIE_CHART: BarChart3,
+  DISTRIBUTION_CHAT: BarChart3,
+  TIMELINE_VIEW: GalleryVertical,
+  STEP_FLOW: List,
+  BULLETED_LIST: List,
+  NUMBERED_LIST: List,
+  CHECKBOX_LIST: List,
+  ANNOUNCEMENT: Megaphone,
+  ANNOUNCEMENT_NOTE: Megaphone,
+  NOTE: Info,
+  SECTION_BREAK: SeparatorHorizontal,
+  STEP_MARKER: Milestone,
+  SPACING: MoveVertical,
+  CHECKPOINT: Flag,
+  LABELED_GRAPHIC: Target,
+  BANNER_IMAGE: ImageIcon,
+  // Legacy mappings for stability during transition
   title: Type,
   text: Type,
   summary: FileText,
@@ -97,16 +153,10 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "bar-chart": BarChart3,
   "line-chart": BarChart3,
   "pie-chart": BarChart3,
-  BAR_CHART: BarChart3,
-  LINE_CHART: BarChart3,
-  PIE_CHART: BarChart3,
   list: List,
   "bulleted-list": List,
   "checkbox-list": List,
   "number-list": List,
-  BULLETED_LIST: List,
-  NUMBERED_LIST: List,
-  CHECKBOX_LIST: List,
   announcement: Megaphone,
   "callout-note": Info,
   "section-break": SeparatorHorizontal,
@@ -114,14 +164,6 @@ export const blockIcons: Record<BlockType, React.ElementType> = {
   "spacing": MoveVertical,
   "checkpoint": Flag,
   "labeled-graphics": Target,
-  LABELED_GRAPHIC: Target,
-  LABELED_GRAPHICS: Target,
-  BANNER_IMAGE: ImageIcon,
-  QUOTE_WITH_IMAGE: Quote,
-  ANNOUNCEMENT: Megaphone,
-  NOTE: Info,
-  PARAGRAPH_WITH_SUBHEADING: Baseline,
-  SUBHEADING: Baseline,
 };
 
 export default function SortableBlockItem({
@@ -190,7 +232,7 @@ export default function SortableBlockItem({
         tabIndex={0}
         role="button"
         aria-pressed={selectedBlockId === block.id}
-        aria-label={`Select ${block.type.replace(/-/g, " ")} block`}
+        aria-label={`Select ${block.type.replace(/-/g, " ").replace(/_/g, " ")} block`}
         className={cn(
           "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           selectedBlockId === block.id
@@ -216,9 +258,9 @@ export default function SortableBlockItem({
         <div className="flex-1">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
             <Icon className="h-3 w-3" />
-            {block.type === "heading-text"
+            {block.type === "heading-text" || block.type === "HEADING_TEXT"
               ? "Heading with text"
-              : block.type.replace(/-/g, " ")}
+              : block.type.replace(/-/g, " ").replace(/_/g, " ")}
           </div>
           <div className="mt-2 whitespace-pre-wrap">
             {block.type === "text" ? (

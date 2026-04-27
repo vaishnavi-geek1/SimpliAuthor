@@ -38,6 +38,7 @@ const BannerImageEditor: React.FC<BannerImageEditorProps> = ({
     <div className="space-y-6">
       {renderImageEditor && renderImageEditor({
         field: "image",
+        label: "Image",
         alt: image.altText || "",
         onAltChange: (val: string) => updateImage({ altText: val }),
         required: true,
@@ -45,7 +46,7 @@ const BannerImageEditor: React.FC<BannerImageEditorProps> = ({
       })}
 
       <div className="space-y-2 pt-2 border-t">
-        <Label htmlFor="caption" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Banner Caption (Optional)</Label>
+        <Label htmlFor="caption" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Caption (Optional)</Label>
         <Input
           id="caption"
           placeholder="Enter caption..."

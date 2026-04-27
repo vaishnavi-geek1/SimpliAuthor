@@ -219,7 +219,7 @@ export default function TimelineEditor({
                 ) : (
                   <div className="border rounded-lg p-5 space-y-4 bg-muted/20 relative group">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-sm text-primary">ITEM {index + 1}</h3>
+                      <h3 className="font-bold text-sm text-primary">EVENT {index + 1}</h3>
                       <div className="flex items-center gap-2">
                         <Button
                           type="button"
@@ -237,7 +237,7 @@ export default function TimelineEditor({
                     <div className="grid grid-cols-1 gap-4">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold required">Date</Label>
+                          <Label htmlFor={`date-${index}`} className="text-xs uppercase font-semibold required">Event Date</Label>
                           <span className={cn("text-[10px]", (item.date?.length || 0) > 100 ? "text-destructive" : "text-muted-foreground")}>
                             {item.date?.length || 0} / 100
                           </span>
@@ -252,7 +252,7 @@ export default function TimelineEditor({
                       </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <Label htmlFor={`title-${index}`} className="text-xs uppercase font-semibold text-label required">Event Title</Label>
+                          <Label htmlFor={`title-${index}`} className="text-xs uppercase font-semibold text-label required">Event</Label>
                           <span className={cn("text-[10px]", (item.title?.length || 0) > 120 ? "text-destructive" : "text-muted-foreground")}>
                             {item.title?.length || 0} / 120
                           </span>
@@ -269,7 +269,7 @@ export default function TimelineEditor({
 
                     <div className="space-y-2">
                       <div className="flex justify-between items-center">
-                        <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold required">Description</Label>
+                        <Label htmlFor={`description-${index}`} className="text-xs uppercase font-semibold required">Event Details</Label>
                         <span className={cn("text-[10px]", stripHtml(item.description || "").length > 1000 ? "text-destructive" : "text-muted-foreground")}>
                           {stripHtml(item.description || "").length} / 1000
                         </span>
@@ -323,7 +323,7 @@ export default function TimelineEditor({
         onClick={handleAddItem}
       >
         <PlusCircle className="mr-2 h-4 w-4" />
-        Add Timeline Event
+        Add Event
       </Button>
 
       <DeleteConfirmationModal

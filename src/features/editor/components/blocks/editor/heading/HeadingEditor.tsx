@@ -21,11 +21,47 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
   onFocus,
   onBlur,
 }) => {
+  const type = block.type?.toUpperCase();
+  const isSubheading =
+    type === "SUBHEADING_ONLY" ||
+    type === "TEXT_WITH_SUBHEADING" ||
+    type === "SUBHEADING" ||
+    type === "SUBHEADING_WITH_PARAGRAPH" ||
+    type === "PARAGRAPH_WITH_SUBHEADING" ||
+    block.type === "subheading" ||
+    block.type === "subheading-with-paragraph" ||
+    block.type === "paragraph-with-subheading";
+
+  const hasText =
+    type === "HEADING_TEXT" ||
+    type === "TEXT_WITH_SUBHEADING" ||
+    type === "SUBHEADING_WITH_PARAGRAPH" ||
+    type === "PARAGRAPH_WITH_SUBHEADING" ||
+    block.type === "heading-text" ||
+    block.type === "subheading-with-paragraph" ||
+    block.type === "paragraph-with-subheading";
+
   const { state, actions, refs } = useBlockAi({ block, onBlockUpdate });
 
-  const type = block.type?.toLowerCase();
-  const isSubheading = type === "subheading" || type === "subheading-with-paragraph" || type === "paragraph-with-subheading";
-  const hasText = type === "heading-text" || type === "subheading-with-paragraph" || type === "paragraph-with-subheading";
+  React.useEffect(() => {
+    let heading = String(block.content.heading || "");
+    let changed = false;
+
+    if (isSubheading && heading.includes("<h1")) {
+      heading = heading.replace(/<h1/g, "<h2").replace(/<\/h1>/g, "</h2>");
+      changed = true;
+    } else if (!isSubheading && heading.includes("<h2")) {
+      heading = heading.replace(/<h2/g, "<h1").replace(/<\/h2>/g, "</h1>");
+      changed = true;
+    }
+
+    if (changed) {
+      onBlockUpdate({
+        ...block,
+        content: { ...block.content, heading },
+      });
+    }
+  }, [isSubheading, block.id]); // only trigger on type change or block change
   return (
     <div className="space-y-4">
       <div>
@@ -34,6 +70,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
         </Label>
         <div className={cn("rounded-md border", focusedEditorId === "heading-content" && "ring-2 ring-primary ring-offset-2 border-primary")}>
           <RichTextEditor
+            key={isSubheading ? "subheading" : "heading"}
             id="heading-content"
             value={String(block.content.heading || "")}
             onEditorChange={(newValue) =>

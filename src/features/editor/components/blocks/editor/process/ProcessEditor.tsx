@@ -241,7 +241,7 @@ export default function ProcessEditor({
       {/* Introduction - PINNED */}
       <div className={cn("border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20", introduction.isHidden && "opacity-60")}>
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">01. Introduction (Pinned)</h3>
+          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">01. Step Intro (Pinned)</h3>
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-medium text-muted-foreground mr-1">{introduction.isHidden ? 'Hidden' : 'Visible'}</span>
             <Switch
@@ -291,7 +291,7 @@ export default function ProcessEditor({
 
       {/* Steps - SORTABLE */}
       <div className="space-y-4">
-        <h3 className="font-bold text-xs uppercase text-muted-foreground tracking-wider px-1">Intermediate Steps</h3>
+        <h3 className="font-bold text-xs uppercase text-muted-foreground tracking-wider px-1">Steps</h3>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -405,7 +405,7 @@ export default function ProcessEditor({
       {/* Summary - PINNED */}
       <div className={cn("border rounded-lg p-5 space-y-4 bg-primary/5 border-primary/20", summary.isHidden && "opacity-60")}>
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">Final. Summary (Pinned)</h3>
+          <h3 className="font-bold text-xs uppercase text-primary tracking-wider">Final. Wrap-up section (Pinned)</h3>
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-medium text-muted-foreground mr-1">{summary.isHidden ? 'Hidden' : 'Visible'}</span>
             <Switch

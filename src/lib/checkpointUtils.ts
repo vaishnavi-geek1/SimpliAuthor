@@ -9,8 +9,11 @@ export const TRACKABLE_BLOCK_TYPES = new Set<string>([
   "video",
   "accordion",
   "tabs",
+  "tab",
   "labeled-graphics",
+  "labeled-graphic",
   "process",
+  "step-flow",
   "sorting-activities",
   "flash-cards-grid",
   "flash-cards-stack",
@@ -18,11 +21,6 @@ export const TRACKABLE_BLOCK_TYPES = new Set<string>([
   "knowledge-check",
   "scenario",
   "quiz",
-  "quiz-single-choice",
-  "quiz-multiple-choice",
-  "quiz-true-false",
-  "quiz-fill-in-the-blanks",
-  "quiz-drag-and-drop",
 ]);
 
 export const DEFAULT_CHECKPOINT_BUTTON_LABEL = "Continue";
@@ -33,6 +31,8 @@ export type ApiCompletionType = "NONE" | "PREVIOUS" | "ALL";
 export type NormalizedCheckpointContent = {
   /** Internal: "none" | "complete-previous" | "complete-all-above" */
   completionType: string;
+  /** Alias for completionType used in UI */
+  completionRule: string;
   /** Author-facing label; shown on the Continue button. */
   labelText: string;
   hintText: string;
@@ -85,11 +85,12 @@ export function normalizeCheckpointContent(raw: any): NormalizedCheckpointConten
     typeof raw?.buttonLabel === "string" ? String(raw.buttonLabel).trim() : "";
   const fromButtonText =
     typeof raw?.buttonText === "string" ? String(raw.buttonText).trim() : "";
-  const internalCompletion = mapCompletionTypeFromApi(raw?.completionType);
+  const internalCompletion = mapCompletionTypeFromApi(raw?.completionType || raw?.completionRule);
   const locked =
     typeof raw?.locked === "boolean" ? raw.locked : true;
   return {
     completionType: internalCompletion,
+    completionRule: internalCompletion,
     labelText: fromLabel || fromLegacy || fromButtonText,
     hintText: typeof raw?.hintText === "string" ? raw.hintText : "",
     trackProgress: Boolean(raw?.trackProgress),

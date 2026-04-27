@@ -59,11 +59,11 @@ const chartPreviewSeed = [
 
 const chartPalette = ["#f97316", "#fb923c", "#fdba74", "#f59e0b", "#fcd34d"];
 
-function ChartMiniPreview({ type }: { type: "bar-chart" | "line-chart" | "pie-chart" }) {
+function ChartMiniPreview({ type }: { type: "bar-chart" | "line-chart" | "pie-chart" | "BAR_CHART" | "TREND_CHAT" | "DISTRIBUTION_CHAT" | "LINE_CHART" | "PIE_CHART" }) {
   const data = chartPreviewSeed;
   const maxValue = Math.max(...data.map((d) => d.value), 1);
 
-  if (type === "bar-chart") {
+  if (type === "bar-chart" || type === "BAR_CHART") {
     return (
       <div className="h-12 flex items-end gap-1">
         {data.map((d, idx) => (
@@ -80,7 +80,7 @@ function ChartMiniPreview({ type }: { type: "bar-chart" | "line-chart" | "pie-ch
     );
   }
 
-  if (type === "line-chart") {
+  if (type === "line-chart" || type === "TREND_CHAT" || type === "LINE_CHART") {
     const points = data
       .map((d, idx) => {
         const x = (idx / (data.length - 1)) * 100;
@@ -141,8 +141,8 @@ export default function AddBlockMenu({
     setLastTrigger(e.currentTarget as HTMLElement);
   };
 
-  const ChartMenuPreview = ({ kind }: { kind: "bar-chart" | "line-chart" | "pie-chart" }) => {
-    if (kind === "bar-chart") {
+  const ChartMenuPreview = ({ kind }: { kind: "bar-chart" | "line-chart" | "pie-chart" | "BAR_CHART" | "TREND_CHAT" | "DISTRIBUTION_CHAT" | "LINE_CHART" | "PIE_CHART" }) => {
+    if (kind === "bar-chart" || kind === "BAR_CHART") {
       return (
         <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200">
           <div className="h-10 flex items-end gap-1">
@@ -155,7 +155,7 @@ export default function AddBlockMenu({
         </div>
       );
     }
-    if (kind === "line-chart") {
+    if (kind === "line-chart" || kind === "TREND_CHAT" || kind === "LINE_CHART") {
       return (
         <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 border border-gray-200">
           <svg viewBox="0 0 100 36" className="w-full h-10">
@@ -253,7 +253,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Type className="h-4 w-4" />
                 </div>
@@ -264,7 +264,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("heading-only")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("HEADING_ONLY")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Pilcrow className="h-4 w-4" />
                 </div>
@@ -275,18 +275,18 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("subheading")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("SUBHEADING_ONLY")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Baseline className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Subheading</div>
+                  <div className="font-medium">Subheading only</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     <div className="font-bold text-gray-600">Subheading</div>
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("heading-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("HEADING_TEXT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Pilcrow className="h-4 w-4" />
                 </div>
@@ -298,19 +298,19 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("subheading-with-paragraph")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT_WITH_SUBHEADING")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Baseline className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Subheading with Paragraph</div>
+                  <div className="font-medium">Subheading with Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     <div className="font-bold text-gray-600">Subheading</div>
                     <div className="text-gray-400">Paragraph ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("two-column-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TWO_COLUMN_TEXT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Columns className="h-4 w-4" />
                 </div>
@@ -322,7 +322,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("three-column-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("THREE_COLUMN_TEXT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Baseline className="h-4 w-4" />
                 </div>
@@ -351,7 +351,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("announcement")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("ANNOUNCEMENT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Megaphone className="h-4 w-4" />
                 </div>
@@ -362,7 +362,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("callout-note")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("ANNOUNCEMENT_NOTE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Info className="h-4 w-4" />
                 </div>
@@ -390,7 +390,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("IMAGE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <ImageIcon className="h-4 w-4" />
                 </div>
@@ -412,7 +412,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("two-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TWO_COLUMN_IMAGE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
@@ -424,7 +424,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("three-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("THREE_COLUMN_IMAGE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryVertical className="h-4 w-4" />
                 </div>
@@ -437,12 +437,12 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("four-column-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("IMAGE_GRID")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <LayoutGrid className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Four Column Image</div>
+                  <div className="font-medium">Image Grid</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1">
                     <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
                     <Image src={defaultImageAsset} alt="preview" className="h-6 w-6 object-cover rounded" width={24} height={24} unoptimized />
@@ -451,7 +451,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("image-carousel")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("IMAGE_CAROUSEL")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
@@ -463,7 +463,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("image-text-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("IMAGE_TEXT_BOTTOM")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <ChevronsDownUp className="h-4 w-4" />
                 </div>
@@ -475,7 +475,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("text-image-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT_IMAGE_BOTTOM")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <ChevronsUpDown className="h-4 w-4" />
                 </div>
@@ -487,7 +487,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("image-text-right")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("IMAGE_TEXT_RIGHT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <PictureInPicture className="h-4 w-4" />
                 </div>
@@ -499,7 +499,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("text-image-left")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT_IMAGE_LEFT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <PictureInPicture2 className="h-4 w-4" />
                 </div>
@@ -527,7 +527,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[60vh] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("VIDEO")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Video className="h-4 w-4" />
                 </div>
@@ -538,7 +538,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("two-column-video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TWO_COLUMN_VIDEO")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
@@ -550,7 +550,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("three-column-video")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("THREE_COLUMN_VIDEO")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryVertical className="h-4 w-4" />
                 </div>
@@ -563,7 +563,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("video-text-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("VIDEO_TEXT_BOTTOM")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <ChevronsDownUp className="h-4 w-4" />
                 </div>
@@ -575,7 +575,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("text-video-bottom")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT_VIDEO_BOTTOM")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <ChevronsUpDown className="h-4 w-4" />
                 </div>
@@ -588,7 +588,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("video-text-right")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("VIDEO_TEXT_RIGHT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <PictureInPicture className="h-4 w-4" />
                 </div>
@@ -600,7 +600,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("text-video-left")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TEXT_VIDEO_LEFT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <PictureInPicture2 className="h-4 w-4" />
                 </div>
@@ -629,7 +629,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("quote")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUOTE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Quote className="h-4 w-4" />
                 </div>
@@ -640,7 +640,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quote-large-text")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUOTE_LARGE_TEXT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Quote className="h-4 w-4" />
                 </div>
@@ -651,7 +651,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quote-boxed")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUOTE_BOXED")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Quote className="h-4 w-4" />
                 </div>
@@ -662,7 +662,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quote-carousel")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUOTE_CAROUSEL")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
@@ -674,7 +674,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quote-bg-image")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUOTE_WITH_IMAGE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Quote className="h-4 w-4" />
                 </div>
@@ -702,7 +702,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("quiz-single-choice")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUIZ")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <HelpCircle className="h-4 w-4" />
                 </div>
@@ -713,7 +713,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quiz-multiple-choice")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUIZ")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <HelpCircle className="h-4 w-4" />
                 </div>
@@ -724,7 +724,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quiz-true-false")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUIZ")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <HelpCircle className="h-4 w-4" />
                 </div>
@@ -735,7 +735,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quiz-fill-in-the-blanks")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUIZ")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <HelpCircle className="h-4 w-4" />
                 </div>
@@ -746,7 +746,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("quiz-drag-and-drop")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("QUIZ")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <HelpCircle className="h-4 w-4" />
                 </div>
@@ -773,7 +773,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("flash_cards_grid")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("FLASH_CARDS_GRID")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <CreditCard className="h-4 w-4" />
                 </div>
@@ -785,7 +785,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("flash_cards_stack")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("FLASH_CARDS_STACK")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <CreditCard className="h-4 w-4" />
                 </div>
@@ -797,7 +797,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("accordion")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("ACCORDION")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <List className="h-4 w-4" />
                 </div>
@@ -815,7 +815,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("tabs")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TAB")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
@@ -830,21 +830,21 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("labeled-graphics")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("LABELED_GRAPHIC")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Target className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Labeled Graphic</div>
+                  <div className="font-medium">Interactive Image</div>
                   <LabeledGraphicMiniPreview />
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("timeline")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TIMELINE_VIEW")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryVertical className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Timeline</div>
+                  <div className="font-medium">Timeline View</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
                     <div className="flex items-center gap-2">
                       <div className="w-1 h-8 bg-gray-300 rounded-full"></div>
@@ -856,18 +856,18 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("process")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("STEP_FLOW")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <GalleryHorizontal className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Process</div>
+                  <div className="font-medium">Step Flow</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
                     <div className="h-4 bg-white rounded border flex items-center justify-center text-[10px] text-gray-400">Step 1 ... Step 2 ...</div>
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("table")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("TABLE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <LayoutGrid className="h-4 w-4" />
                 </div>
@@ -901,9 +901,9 @@ export default function AddBlockMenu({
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
               {([
-                { type: "bar-chart", label: "Bar Chart" },
-                { type: "line-chart", label: "Line Chart" },
-                { type: "pie-chart", label: "Pie Chart" },
+                { type: "BAR_CHART", label: "Bar Chart" },
+                { type: "TREND_CHAT", label: "Trend Chart" },
+                { type: "DISTRIBUTION_CHAT", label: "Distribution Chart" },
               ] as const).map((opt) => (
                 <DropdownMenuItem
                   key={opt.type}
@@ -974,7 +974,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("section-break")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("SECTION_BREAK")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <SeparatorHorizontal className="h-4 w-4" />
                 </div>
@@ -985,7 +985,7 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("step-marker")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("STEP_MARKER")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Milestone className="h-4 w-4" />
                 </div>
@@ -994,7 +994,7 @@ export default function AddBlockMenu({
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 font-medium">Step 1</div>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("spacing")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("SPACING")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <MoveVertical className="h-4 w-4" />
                 </div>
@@ -1003,7 +1003,7 @@ export default function AddBlockMenu({
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 h-7" />
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAddBlock("checkpoint")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onClick={() => onAddBlock("CHECKPOINT")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Flag className="h-4 w-4" />
                 </div>
@@ -1020,7 +1020,7 @@ export default function AddBlockMenu({
 
         {/* Summary Category */}
         <DropdownMenuItem
-          onClick={() => onAddBlock("summary")}
+          onClick={() => onAddBlock("SUMMARY")}
           className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10"
         >
           <div className="flex items-center gap-3">

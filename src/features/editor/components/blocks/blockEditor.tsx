@@ -407,29 +407,29 @@ export default function BlockEditor({
     const editingBlock = latestBlockRef.current;
     if (
       ![
-        "text",
-        "heading-only",
-        "subheading",
-        "subheading-with-paragraph",
-        "heading-text",
-        "summary",
-        "image-text-bottom",
-
-        "text-image-bottom",
-        "image-text-right",
-        "text-image-left",
-        "video-text-bottom",
-        "text-video-bottom",
-        "video-text-right",
-        "text-video-left",
+        "text", "TEXT",
+        "heading-only", "HEADING_ONLY",
+        "subheading", "SUBHEADING_ONLY",
+        "subheading-with-paragraph", "TEXT_WITH_SUBHEADING",
+        "paragraph-with-subheading",
+        "heading-text", "HEADING_TEXT",
+        "summary", "SUMMARY",
+        "image-text-bottom", "IMAGE_TEXT_BOTTOM",
+        "text-image-bottom", "TEXT_IMAGE_BOTTOM",
+        "image-text-right", "IMAGE_TEXT_RIGHT",
+        "text-image-left", "TEXT_IMAGE_LEFT",
+        "video-text-bottom", "VIDEO_TEXT_BOTTOM",
+        "text-video-bottom", "TEXT_VIDEO_BOTTOM",
+        "video-text-right", "VIDEO_TEXT_RIGHT",
+        "text-video-left", "TEXT_VIDEO_LEFT",
       ].includes(editingBlock.type)
     )
       return;
 
     const currentText =
-      editingBlock.type === "text"
+      (editingBlock.type === "text" || editingBlock.type === "TEXT")
         ? editingBlock.content
-        : editingBlock.type === "summary"
+        : (editingBlock.type === "summary" || editingBlock.type === "SUMMARY")
           ? editingBlock.content.summary
           : editingBlock.content.text || "";
 
@@ -522,29 +522,30 @@ export default function BlockEditor({
         : aiPreviewText;
 
     let updatedBlock: Block;
-    if (latest.type === "text") {
+    if (latest.type === "text" || latest.type === "TEXT") {
       updatedBlock = { ...latest, content: safeHtml } as Block;
     } else if (
-      latest.type === "heading-text" ||
-      latest.type === "subheading" ||
-      latest.type === "subheading-with-paragraph" ||
-      latest.type === "heading-only"
+      latest.type === "heading-text" || latest.type === "HEADING_TEXT" ||
+      latest.type === "subheading" || latest.type === "SUBHEADING_ONLY" ||
+      latest.type === "subheading-with-paragraph" || latest.type === "TEXT_WITH_SUBHEADING" ||
+      latest.type === "heading-only" || latest.type === "HEADING_ONLY" ||
+      latest.type === "paragraph-with-subheading"
     ) {
       updatedBlock = {
         ...latest,
         content: { ...(latest.content || {}), text: safeHtml },
       } as Block;
-    } else if (latest.type === "summary") {
-
+    } else if (latest.type === "summary" || latest.type === "SUMMARY") {
       updatedBlock = {
         ...latest,
         content: { ...(latest.content || {}), summary: safeHtml },
       } as Block;
     } else if (
-      latest.type === "two-column-text" ||
-      latest.type === "three-column-text"
+      latest.type === "two-column-text" || latest.type === "TWO_COLUMN_TEXT" ||
+      latest.type === "three-column-text" || latest.type === "THREE_COLUMN_TEXT"
     ) {
-      const numColumns = latest.type === "two-column-text" ? 2 : 3;
+      const isTwoCol = latest.type === "two-column-text" || latest.type === "TWO_COLUMN_TEXT";
+      const numColumns = isTwoCol ? 2 : 3;
 
       const decodeEntities = (s: string) =>
         s.replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&");
@@ -1571,6 +1572,7 @@ export default function BlockEditor({
 
   const renderEditor = () => {
     switch (block.type) {
+      case "TITLE":
       case "title":
         return (
           <div className="space-y-2">
@@ -1585,6 +1587,7 @@ export default function BlockEditor({
             />
           </div>
         );
+      case "TEXT":
       case "text":
         return (
           <TextEditor
@@ -1595,6 +1598,10 @@ export default function BlockEditor({
             onBlur={handleEditorBlur}
           />
         );
+      case "SUBHEADING_ONLY":
+      case "TEXT_WITH_SUBHEADING":
+      case "HEADING_ONLY":
+      case "HEADING_TEXT":
       case "subheading":
       case "subheading-with-paragraph":
       case "paragraph-with-subheading":
@@ -1609,6 +1616,9 @@ export default function BlockEditor({
             onBlur={handleEditorBlur}
           />
         );
+      case "QUOTE":
+      case "QUOTE_LARGE_TEXT":
+      case "QUOTE_BOXED":
       case "quote":
       case "quote-large-text":
       case "quote-boxed":
@@ -1678,6 +1688,7 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "QUOTE_CAROUSEL":
       case "quote-carousel":
         return (
           <QuoteCarouselEditor
@@ -1691,6 +1702,7 @@ export default function BlockEditor({
             renderImageEditor={renderImageEditor}
           />
         );
+      case "TWO_COLUMN_TEXT":
       case "two-column-text":
         return (
           <div className="space-y-4">
@@ -1895,7 +1907,7 @@ export default function BlockEditor({
                         height: 200,
                         max_height: 300,
                         toolbar: false,
-                        
+
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -1922,6 +1934,7 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "THREE_COLUMN_TEXT":
       case "three-column-text":
         return (
           <div className="space-y-4">
@@ -2155,7 +2168,7 @@ export default function BlockEditor({
                         height: 200,
                         max_height: 300,
                         toolbar: false,
-                        
+
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2182,6 +2195,7 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "SUMMARY":
       case "summary":
         return (
           <div className="space-y-4">
@@ -2362,7 +2376,7 @@ export default function BlockEditor({
                         height: 200,
                         max_height: 300,
                         toolbar: false,
-                        
+
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2389,6 +2403,7 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "IMAGE":
       case "image":
         return (
           <div className="space-y-4 rounded-md border p-4">
@@ -2403,6 +2418,9 @@ export default function BlockEditor({
             })}
           </div>
         );
+      case "TWO_COLUMN_IMAGE":
+      case "THREE_COLUMN_IMAGE":
+      case "IMAGE_GRID":
       case "two-column-image":
       case "three-column-image":
       case "four-column-image":
@@ -2429,6 +2447,7 @@ export default function BlockEditor({
             )}
           </div>
         );
+      case "IMAGE_CAROUSEL":
       case "image-carousel":
         return (
           <ImageCarouselEditor
@@ -2438,6 +2457,10 @@ export default function BlockEditor({
             renderImageEditor={renderImageEditor}
           />
         );
+      case "IMAGE_TEXT_BOTTOM":
+      case "TEXT_IMAGE_BOTTOM":
+      case "IMAGE_TEXT_RIGHT":
+      case "TEXT_IMAGE_LEFT":
       case "image-text-bottom":
       case "text-image-bottom":
       case "image-text-right":
@@ -2625,7 +2648,7 @@ export default function BlockEditor({
                         height: 300,
                         max_height: 400,
                         toolbar: false,
-                        
+
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2652,10 +2675,12 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "QUIZ":
       case "quiz":
         return (
           <QuizSettingEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />
         );
+      case "VIDEO":
       case "video":
         return (
           <div className="space-y-4 rounded-md border p-4">
@@ -2663,6 +2688,8 @@ export default function BlockEditor({
             {renderVideoEditor({})}
           </div>
         );
+      case "TWO_COLUMN_VIDEO":
+      case "THREE_COLUMN_VIDEO":
       case "two-column-video":
       case "three-column-video":
         return (
@@ -2677,6 +2704,10 @@ export default function BlockEditor({
             ))}
           </div>
         );
+      case "VIDEO_TEXT_BOTTOM":
+      case "TEXT_VIDEO_BOTTOM":
+      case "VIDEO_TEXT_RIGHT":
+      case "TEXT_VIDEO_LEFT":
       case "video-text-bottom":
       case "text-video-bottom":
       case "video-text-right":
@@ -2853,7 +2884,7 @@ export default function BlockEditor({
                         height: 300,
                         max_height: 400,
                         toolbar: false,
-                        
+
                         content_style:
                           'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; padding: 16px; }',
                       }}
@@ -2880,14 +2911,19 @@ export default function BlockEditor({
             </div>
           </div>
         );
+      case "FLASH_CARDS_GRID":
       case "flash_cards_grid":
         return <FlashCardsGridEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "FLASH_CARDS_STACK":
       case "flash_cards_stack":
         return <FlashCardsStackEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "ACCORDION":
       case "accordion":
         return <AccordionEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "TAB":
       case "tabs":
         return <TabEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
+      case "TIMELINE_VIEW":
       case "timeline":
         return (
           <TimelineEditor
@@ -2900,6 +2936,7 @@ export default function BlockEditor({
             }}
           />
         );
+      case "STEP_FLOW":
       case "process":
         return (
           <ProcessEditor
@@ -2912,11 +2949,15 @@ export default function BlockEditor({
             }}
           />
         );
+      case "BAR_CHART":
+      case "LINE_CHART":
+      case "TREND_CHAT":
+      case "PIE_CHART":
+      case "DISTRIBUTION_CHAT":
       case "bar-chart":
       case "line-chart":
       case "pie-chart":
         return <ChartEditor block={block} onBlockUpdate={onBlockUpdate} showErrors={showErrors} />;
-      case "list":
       case "bulleted-list":
       case "checkbox-list":
       case "number-list":
@@ -2924,6 +2965,7 @@ export default function BlockEditor({
       case "CHECKBOX_LIST":
       case "NUMBERED_LIST":
         return <ListEditor block={block} onBlockUpdate={onBlockUpdate} />;
+      case "QUOTE_WITH_IMAGE":
       case "quote-bg-image":
         return (
           <QuoteWithBgImageEditor
@@ -2935,6 +2977,7 @@ export default function BlockEditor({
             }}
           />
         );
+      case "TABLE":
       case "table":
         return (
           <TableBlockEditor
@@ -2942,6 +2985,7 @@ export default function BlockEditor({
             onBlockUpdate={onBlockUpdate}
           />
         );
+      case "ANNOUNCEMENT_NOTE":
       case "announcement":
         return (
           <AnnouncementEditor
@@ -2962,10 +3006,13 @@ export default function BlockEditor({
             onBlur={handleEditorBlur}
           />
         );
+      case "SECTION_BREAK":
       case "section-break":
         return <p className="text-sm text-muted-foreground">Section Break adds a horizontal divider in preview.</p>;
+      case "STEP_MARKER":
       case "step-marker":
         return <p className="text-sm text-muted-foreground">Step Marker number is auto-generated from lesson order.</p>;
+      case "SPACING":
       case "spacing": {
         const previewH = spacingBlockClassName(block.content, "editor");
         return (
@@ -2980,6 +3027,7 @@ export default function BlockEditor({
           </div>
         );
       }
+      case "CHECKPOINT":
       case "checkpoint": {
         const c = normalizeCheckpointContent(block.content);
         const resolvedIndex = lesson.blocks.findIndex((b) => b.id === block.id);
@@ -2993,7 +3041,7 @@ export default function BlockEditor({
         const previous = currentIndex > 0 ? lesson.blocks[currentIndex - 1] : null;
         const previousValid = Boolean(previous && isTrackableBlockType(previous.type));
         const anyAboveValid = blocksAbove.some((b) => isTrackableBlockType(b.type));
-        const completionType = c.completionType;
+        const completionRule = c.completionRule;
         const labelText = c.labelText;
         const hintText = c.hintText;
         return (
@@ -3013,27 +3061,29 @@ export default function BlockEditor({
                 }
               />
             </div>
+            {completionRule !== "none" && (
+              <div className="space-y-2">
+                <Label htmlFor="checkpoint-hint">Hint text</Label>
+                <Textarea
+                  id="checkpoint-hint"
+                  value={hintText}
+                  rows={3}
+                  placeholder="Complete the content above before moving on."
+                  onChange={(e) =>
+                    onBlockUpdate({
+                      ...block,
+                      content: { ...(block.content || {}), hintText: e.target.value },
+                    })
+                  }
+                />
+              </div>
+            )}
             <div className="space-y-2">
-              <Label htmlFor="checkpoint-hint">Hint text</Label>
-              <Textarea
-                id="checkpoint-hint"
-                value={hintText}
-                rows={3}
-                placeholder="Complete the content above before moving on."
-                onChange={(e) =>
-                  onBlockUpdate({
-                    ...block,
-                    content: { ...(block.content || {}), hintText: e.target.value },
-                  })
-                }
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Completion type</Label>
+              <Label>Completion rule</Label>
               <Select
-                value={completionType}
+                value={completionRule}
                 onValueChange={(value) =>
-                  onBlockUpdate({ ...block, content: { ...(block.content || {}), completionType: value } })
+                  onBlockUpdate({ ...block, content: { ...(block.content || {}), completionRule: value } })
                 }
               >
                 <SelectTrigger>
@@ -3072,7 +3122,6 @@ export default function BlockEditor({
           />
         );
       case "LABELED_GRAPHIC":
-      case "LABELED_GRAPHICS":
       case "labeled-graphics":
         return (
           <LabeledGraphicEditor
@@ -3083,6 +3132,7 @@ export default function BlockEditor({
               setOpenImageLibrayModal(true);
             }}
             renderImageEditor={renderImageEditor}
+            // renderVideoEditor={renderVideoEditor}
             showErrors={showErrors}
           />
         );
@@ -3102,7 +3152,7 @@ export default function BlockEditor({
       {block && Icon && (
         <div className="flex items-center gap-2 font-mono text-sm uppercase text-muted-foreground mb-4">
           <Icon className="h-3 w-3" />
-          {block.type.replace(/-/g, " ")}
+          {block.type.replace(/-/g, " ").replace(/_/g, " ")}
         </div>
       )}
       {block && renderEditor()}

@@ -323,8 +323,6 @@ export default function BlockSettings({
             }
             break;
           }
-
-          case "list":
           case "bulleted-list":
           case "checkbox-list":
           case "number-list":
