@@ -65,7 +65,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
   return (
     <div className="space-y-4">
       <div>
-        <Label htmlFor="heading-content" className="required text-label">
+        <Label htmlFor="heading-content" className={cn("text-label", !isSubheading && "required")}>
           {isSubheading ? "Subheading" : "Heading"}
         </Label>
         <div className={cn("rounded-md border", focusedEditorId === "heading-content" && "ring-2 ring-primary ring-offset-2 border-primary")}>
@@ -87,7 +87,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
             placeholder={`Enter ${isSubheading ? "subheading" : "heading"} here...`}
             init={{
               block_formats: isSubheading
-                ? 'Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6'
+                ? 'Subheading 1=h2;Subheading 2=h3;Subheading 3=h4'
                 : 'Heading 1=h1;Heading 2=h2;Heading 3=h3;Heading 4=h4;Heading 5=h5;Heading 6=h6',
               forced_root_block: isSubheading ? 'h2' : 'h1',
               content_style: `

@@ -5,8 +5,6 @@ import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
 import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
-
-
 import DOMPurify from "dompurify";
 import QuizRenderer from './quiz/QuizRenderer';
 import FlashCardsGridPreview from './flash_cards_grid/FlashCardsGridPreview';
@@ -471,9 +469,9 @@ export default function BlockRenderer({
                         </div>
                     ) : imageUrl ? (
                         <Image src={imageUrl} alt={getSafeAltText(block.content.alt, "Lesson image")} fill className="object-contain" unoptimized />
-                                    ) : (
-                                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" unoptimized />
-                                    )}
+                    ) : (
+                        <Image src={defaultImageAsset} alt="Image" fill className="object-contain" unoptimized />
+                    )}
                 </div>
             );
         }
@@ -860,7 +858,6 @@ export default function BlockRenderer({
         case 'PIE_CHART':
         case 'DISTRIBUTION_CHAT':
             return <ChartPreview type={block.type} content={block.content} />;
-        case 'list':
         case 'bulleted-list':
         case 'checkbox-list':
         case 'number-list':
@@ -908,7 +905,7 @@ export default function BlockRenderer({
                                                 return next;
                                             });
                                         }}
-                                        className="mt-1 h-4 w-4 rounded border-gray-300"
+                                        className="mt-1 h-4 w-4 rounded border-gray-300 flex-shrink-0"
                                     />
                                     <div
                                         className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5"
@@ -958,7 +955,6 @@ export default function BlockRenderer({
                 </div>
             );
         }
-        case "NOTE":
         case "ANNOUNCEMENT_NOTE":
         case "callout-note": {
             const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
@@ -993,7 +989,6 @@ export default function BlockRenderer({
         case 'BANNER_IMAGE':
             return <BannerImagePreview content={block.content} />;
         case 'LABELED_GRAPHIC':
-        case 'LABELED_GRAPHICS':
         case 'labeled-graphics':
             return <LabeledGraphicPreview block={block} />;
         default:
