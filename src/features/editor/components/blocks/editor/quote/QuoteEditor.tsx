@@ -69,6 +69,22 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
     <div className="space-y-6">
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden p-4 space-y-6">
         <div className="space-y-2">
+          <Label htmlFor="quote-author" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Author</Label>
+          <Input
+            id="quote-author"
+            value={block.content.author}
+            onChange={(e) =>
+              onBlockUpdate({
+                ...block,
+                content: { ...block.content, author: e.target.value },
+              })
+            }
+            placeholder="Steve Jobs"
+            className="h-10 border-primary/10 focus-visible:ring-primary/20 font-medium"
+          />
+        </div>
+
+        <div className="space-y-2">
           <Label htmlFor="quote-text" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Quote Text</Label>
           <Textarea
             id="quote-text"
@@ -82,22 +98,6 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
             rows={4}
             placeholder='"Design is not just what it looks like and feels like. Design is how it works."'
             className="resize-none border-primary/10 focus-visible:ring-primary/20 text-lg italic"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="quote-author" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Author</Label>
-          <Input
-            id="quote-author"
-            value={block.content.author}
-            onChange={(e) =>
-              onBlockUpdate({
-                ...block,
-                content: { ...block.content, author: e.target.value },
-              })
-            }
-            placeholder="Steve Jobs"
-            className="h-10 border-primary/10 focus-visible:ring-primary/20 font-medium"
           />
         </div>
 

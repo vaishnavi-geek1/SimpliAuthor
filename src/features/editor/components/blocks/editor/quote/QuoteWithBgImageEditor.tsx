@@ -83,8 +83,16 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4 rounded-md border p-4 bg-muted/30">
-        <h4 className="text-sm font-semibold text-primary">Content</h4>
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="quote-author">Author Name</Label>
+          <Input
+            id="quote-author"
+            value={block.content.authorName || ""}
+            onChange={(e) => handleUpdate({ authorName: e.target.value })}
+            placeholder="Peter Drucker"
+          />
+        </div>
         <div className="space-y-2">
           <Label htmlFor="quote-text" className="required">Quote Text</Label>
           <Textarea
@@ -95,19 +103,10 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
             placeholder='"The best way to predict the future is to create it."'
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="quote-author">Author Name</Label>
-          <Input
-            id="quote-author"
-            value={block.content.authorName || ""}
-            onChange={(e) => handleUpdate({ authorName: e.target.value })}
-            placeholder="Peter Drucker"
-          />
-        </div>
       </div>
 
       <div className="flex flex-col gap-6">
-        <div className="space-y-4 rounded-md border p-4 bg-muted/10">
+        <div className="space-y-4">
           <h4 className="text-sm font-semibold text-primary">Author Avatar</h4>
           <ImageMediaEditor
             currentImageUrl={block.content.avatar?.url || ""}
@@ -123,7 +122,7 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           />
         </div>
 
-        <div className="space-y-4 rounded-md border p-4 bg-muted/10">
+        <div className="space-y-4">
           <h4 className="text-sm font-semibold text-primary">Background Image</h4>
           <ImageMediaEditor
             currentImageUrl={block.content.backgroundImage?.url || ""}
@@ -138,7 +137,7 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
           />
         </div>
 
-        <div className="space-y-4 rounded-md border p-4 bg-muted/10">
+        <div className="space-y-4">
           <h4 className="text-sm font-semibold text-primary">Overlay Settings</h4>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

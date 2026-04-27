@@ -227,9 +227,15 @@ export default function BlockRenderer({
                         : "border-emerald-600/10 border-l-4 md:border-l-8 border-l-emerald-600 shadow-sm",
                     "flex flex-col items-center text-center gap-6 md:gap-8"
                 )}>
-                    {qImgUrl && (
-                        <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
-                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" unoptimized />
+                    {content?.author && (
+                        <div className="flex flex-col items-center gap-2 md:gap-3">
+                            <p className={cn(
+                                "font-semibold text-emerald-700 tracking-wide uppercase",
+                                block.type === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
+                            )}>
+                                {content.author}
+                            </p>
+                            <div className="h-1 w-8 md:w-12 bg-emerald-600/20 rounded-full" />
                         </div>
                     )}
                     <div className="max-w-4xl space-y-4 md:space-y-6">
@@ -242,18 +248,12 @@ export default function BlockRenderer({
                         )}>
                             "{text}"
                         </p>
-                        {content?.author && (
-                            <div className="flex flex-col items-center gap-2 md:gap-3">
-                                <div className="h-1 w-8 md:w-12 bg-emerald-600/20 rounded-full" />
-                                <p className={cn(
-                                    "font-semibold text-emerald-700 tracking-wide uppercase",
-                                    block.type === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
-                                )}>
-                                    {content.author}
-                                </p>
-                            </div>
-                        )}
                     </div>
+                    {qImgUrl && (
+                        <div className="relative w-20 h-20 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl ring-4 ring-emerald-600/5">
+                            <Image src={qImgUrl} alt={content.image?.alt || "Quote image"} fill className="object-cover" unoptimized />
+                        </div>
+                    )}
                 </div>
             );
         }
@@ -266,26 +266,26 @@ export default function BlockRenderer({
                         <CarouselContent>
                             {quotes.map((q: any, i: number) => (
                                 <CarouselItem key={i}>
-                                    <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-start p-6 md:p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
-                                        {q.image?.url && (
-                                            <div className="relative w-24 h-24 md:w-48 md:h-48 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
-                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" unoptimized />
+                                    <div className="flex flex-col items-center text-center gap-6 p-6 md:p-8 bg-muted/40 rounded-2xl border border-emerald-600/10 h-full">
+                                        {q.author && (
+                                            <div className="flex flex-col items-center gap-2">
+                                                <p className="text-sm md:text-lg font-semibold text-emerald-700 tracking-wide uppercase">
+                                                    {q.author}
+                                                </p>
+                                                <div className="h-px w-6 md:w-8 bg-emerald-600/30" />
                                             </div>
                                         )}
-                                        <div className="flex-1 text-center md:text-left">
-                                            <QuoteIcon className="h-8 w-8 md:h-10 md:w-10 text-emerald-600/20 mb-3 md:mb-4 mx-auto md:mx-0" />
+                                        <div className="flex-1 max-w-2xl">
+                                            <QuoteIcon className="h-8 w-8 md:h-10 md:w-10 text-emerald-600/20 mb-3 md:mb-4 mx-auto" />
                                             <p className="text-lg md:text-2xl font-medium italic leading-relaxed text-foreground break-words">
                                                 "{q.text || ''}"
                                             </p>
-                                            {q.author && (
-                                                <div className="mt-4 md:mt-6 flex items-center justify-center md:justify-start gap-3">
-                                                    <div className="h-px w-6 md:w-8 bg-emerald-600/30" />
-                                                    <p className="text-sm md:text-lg font-semibold text-emerald-700">
-                                                        {q.author}
-                                                    </p>
-                                                </div>
-                                            )}
                                         </div>
+                                        {q.image?.url && (
+                                            <div className="relative w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 shadow-lg ring-4 ring-emerald-600/5">
+                                                <Image src={q.image.url} alt={q.image.alt || "Quote image"} fill className="object-cover" unoptimized />
+                                            </div>
+                                        )}
                                     </div>
                                 </CarouselItem>
                             ))}

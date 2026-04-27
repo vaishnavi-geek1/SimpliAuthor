@@ -544,7 +544,7 @@ export default function BlockSettings({
       <SheetContent
         className={cn(
           "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          block?.type === "labeled-graphics" && "sm:max-w-2xl lg:max-w-5xl"
+          block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" && "sm:max-w-2xl lg:max-w-3xl"
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;

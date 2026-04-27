@@ -54,7 +54,7 @@ export const VideoMediaEditor: React.FC<VideoMediaEditorProps> = ({
       <Tabs defaultValue="upload" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="upload">Library</TabsTrigger>
-          <TabsTrigger value="generate">Generate AI</TabsTrigger>
+          <TabsTrigger value="generate">Generate Video</TabsTrigger>
         </TabsList>
         <TabsContent value="upload" className="pt-2">
           <Button
@@ -89,7 +89,7 @@ export const VideoMediaEditor: React.FC<VideoMediaEditorProps> = ({
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            {isLoading ? "Generating..." : "Generate with AI"}
+            {isLoading ? "Generating..." : "Generate Video"}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
             AI Video generation is currently in experimental phase.

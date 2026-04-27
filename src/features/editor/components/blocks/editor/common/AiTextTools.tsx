@@ -7,8 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Sparkles, Wand2, Loader2, X, CheckCircle2 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-
 interface AiTextToolsProps {
   isLoading: boolean;
   aiUsageMode: "enhanceText" | "generateTextAI";
@@ -149,7 +147,7 @@ export const AiTextTools: React.FC<AiTextToolsProps> = ({
         )}
         {isLoading
           ? "Processing..."
-          : actionLabel || (aiUsageMode === "generateTextAI" ? "Generate with AI" : "Enhance with AI")}
+          : actionLabel || (aiUsageMode === "generateTextAI" ? "Generate Text" : "Enhance with AI")}
       </Button>
 
       {aiPreviewText !== null && (
@@ -163,10 +161,10 @@ export const AiTextTools: React.FC<AiTextToolsProps> = ({
             AI Preview
           </h4>
           <div className="rounded-md border bg-background overflow-hidden px-2 py-2">
-             <div 
-               className="prose prose-sm max-w-none max-h-[300px] overflow-y-auto"
-               dangerouslySetInnerHTML={{ __html: aiPreviewText }}
-             />
+            <div
+              className="prose prose-sm max-w-none max-h-[300px] overflow-y-auto"
+              dangerouslySetInnerHTML={{ __html: aiPreviewText }}
+            />
           </div>
           <div className="flex justify-end gap-2">
             <Button
