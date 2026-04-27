@@ -42,8 +42,8 @@ const ensureChartContent = (block: Block) => {
 
   return {
     chartTitle: typeof c.chartTitle === "string" ? c.chartTitle : (typeof c.title === "string" ? c.title : "Chart Title"),
-    xAxisLabel: typeof c.xAxisLabel === "string" ? c.xAxisLabel : (typeof c.itemsLabel === "string" ? c.itemsLabel : "Items"),
-    yAxisLabel: typeof c.yAxisLabel === "string" ? c.yAxisLabel : (typeof c.valuesLabel === "string" ? c.valuesLabel : "Values"),
+    xAxisLabel: typeof c.xAxisLabel === "string" ? c.xAxisLabel : (typeof c.itemsLabel === "string" ? c.itemsLabel : "xaxis label"),
+    yAxisLabel: typeof c.yAxisLabel === "string" ? c.yAxisLabel : (typeof c.valuesLabel === "string" ? c.valuesLabel : "yaxis label"),
     items:
       normalizedItems.length > 0
         ? normalizedItems
@@ -89,7 +89,7 @@ export default function ChartEditor({
 
   const items: ChartItem[] = content.items;
   const maxItems = MAX_CHART_ITEMS;
-  const isPie = block.type === "PIE_CHART" || block.type === "pie-chart";
+  const isPie = block.type === "PIE_CHART" || block.type === "DISTRIBUTION_CHAT" || block.type === "pie-chart";
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -168,39 +168,41 @@ export default function ChartEditor({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="chart-items-label" className="text-sm font-semibold tracking-tight">
-            Items Label
-          </Label>
-          <Input
-            id="chart-items-label"
-            value={content.xAxisLabel}
-            onChange={(e) => updateContent({ xAxisLabel: e.target.value })}
-            placeholder="Items"
-            className="h-9 border-primary/20"
-          />
+      {!isPie && (
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="chart-items-label" className="text-sm font-semibold tracking-tight">
+              xaxis label
+            </Label>
+            <Input
+              id="chart-items-label"
+              value={content.xAxisLabel}
+              onChange={(e) => updateContent({ xAxisLabel: e.target.value })}
+              placeholder="xaxis label"
+              className="h-9 border-primary/20"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="chart-values-label" className="text-sm font-semibold tracking-tight">
+              yaxis label
+            </Label>
+            <Input
+              id="chart-values-label"
+              value={content.yAxisLabel}
+              onChange={(e) => updateContent({ yAxisLabel: e.target.value })}
+              placeholder="yaxis label"
+              className="h-9 border-primary/20"
+            />
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="chart-values-label" className="text-sm font-semibold tracking-tight">
-            Values Label
-          </Label>
-          <Input
-            id="chart-values-label"
-            value={content.yAxisLabel}
-            onChange={(e) => updateContent({ yAxisLabel: e.target.value })}
-            placeholder="Values"
-            className="h-9 border-primary/20"
-          />
-        </div>
-      </div>
+      )}
 
       <div className="space-y-3">
         <div className="flex items-center gap-3 px-2">
           <div className="w-10 shrink-0" /> {/* Spacer for grip handle */}
           <div className="flex-1 grid grid-cols-2 gap-3 px-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            <div>{content.xAxisLabel}</div>
-            <div>{content.yAxisLabel}</div>
+            <div>{isPie ? "" : content.xAxisLabel}</div>
+            <div>{isPie ? "" : content.yAxisLabel}</div>
           </div>
           <div className="w-8 shrink-0" /> {/* Spacer for delete button */}
         </div>

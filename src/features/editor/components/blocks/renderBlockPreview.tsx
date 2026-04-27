@@ -44,6 +44,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
   };
 
   switch (block.type) {
+    case "TITLE":
     case "title": {
       const titleContent = typeof block.content === "string" ? block.content : "";
       return (
@@ -60,6 +61,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "TEXT":
     case "text": {
       const textContent =
         typeof block.content === "string"
@@ -74,6 +76,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "HEADING_TEXT":
     case "heading-text": {
       const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       const textHtml = block?.content?.text || "";
@@ -92,6 +95,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "SUBHEADING_ONLY":
+    case "TEXT_WITH_SUBHEADING":
     case "subheading":
     case "subheading-with-paragraph":
     case "paragraph-with-subheading": {
@@ -114,6 +119,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "HEADING_ONLY":
     case "heading-only": {
       const safeHeading = DOMPurify.sanitize(block?.content?.heading || "");
       return (
@@ -125,6 +131,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "QUOTE":
+    case "QUOTE_LARGE_TEXT":
+    case "QUOTE_BOXED":
     case "quote":
     case "quote-large-text":
     case "quote-boxed": {
@@ -154,16 +163,18 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "QUOTE_CAROUSEL":
     case "quote-carousel": {
       return <QuoteCarouselPreview quotes={block.content?.quotes || []} />;
     }
+    case "QUOTE_WITH_IMAGE":
     case "quote-bg-image": {
       const bgUrl = block.content?.backgroundImage?.url;
       const avatarUrl = block.content?.avatar?.url;
       const overlay = block.content?.overlay || { type: "DARK", opacity: 0.5 };
       const quoteText = block.content?.quoteText || block.content?.quote || '';
       const authorName = block.content?.authorName || block.content?.author || '';
-      
+
       const getOverlayClass = () => {
         switch (overlay.type) {
           case "LIGHT": return "bg-white";
@@ -181,48 +192,49 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           )}
 
           {/* Overlay */}
-          <div 
-            className={cn("absolute inset-0 z-0 transition-opacity", getOverlayClass())} 
-            style={{ opacity: overlay.opacity }} 
+          <div
+            className={cn("absolute inset-0 z-0 transition-opacity", getOverlayClass())}
+            style={{ opacity: overlay.opacity }}
           />
-          
+
           <div className={cn(
             "relative z-10 max-w-2xl w-full backdrop-blur-md border p-8 md:p-12 rounded-2xl shadow-xl text-center",
             overlay.type === "LIGHT" ? "bg-white/10 border-black/10" : "bg-white/10 border-white/20"
           )}>
             <QuoteIcon className={cn(
-                "h-12 w-12 mb-6 mx-auto",
-                overlay.type === "LIGHT" ? "text-emerald-600/50" : "text-emerald-400/50"
+              "h-12 w-12 mb-6 mx-auto",
+              overlay.type === "LIGHT" ? "text-emerald-600/50" : "text-emerald-400/50"
             )} />
             <p className={cn(
-                "text-2xl md:text-3xl font-serif italic leading-tight",
-                overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
+              "text-2xl md:text-3xl font-serif italic leading-tight",
+              overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
             )}>
               "{quoteText || 'Quote text...'}"
             </p>
 
             <div className="mt-8 flex flex-col items-center">
-                {avatarUrl && (
-                    <div className={cn(
-                        "relative w-16 h-16 rounded-full overflow-hidden border-2 mb-3 shadow-lg",
-                        overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
-                    )}>
-                        <Image src={avatarUrl} alt={authorName || "Author"} fill sizes="64px" className="object-cover" unoptimized />
-                    </div>
-                )}
-                {authorName && (
-                    <p className={cn(
-                        "text-lg font-bold tracking-tight",
-                        overlay.type === "LIGHT" ? "text-emerald-700" : "text-emerald-400"
-                    )}>
-                        {authorName}
-                    </p>
-                )}
+              {avatarUrl && (
+                <div className={cn(
+                  "relative w-16 h-16 rounded-full overflow-hidden border-2 mb-3 shadow-lg",
+                  overlay.type === "LIGHT" ? "border-emerald-600" : "border-emerald-400"
+                )}>
+                  <Image src={avatarUrl} alt={authorName || "Author"} fill sizes="64px" className="object-cover" unoptimized />
+                </div>
+              )}
+              {authorName && (
+                <p className={cn(
+                  "text-lg font-bold tracking-tight",
+                  overlay.type === "LIGHT" ? "text-emerald-700" : "text-emerald-400"
+                )}>
+                  {authorName}
+                </p>
+              )}
             </div>
           </div>
         </div>
       );
     }
+    case "IMAGE":
     case "image": {
       const isImageLoading = loadingBlocks?.has(block.id);
       const imageUrl = (block as any)?.content?.url;
@@ -240,6 +252,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TABLE":
     case "table": {
       const columns = block.content?.columns || [];
       const rows = block.content?.rows || [];
@@ -264,6 +277,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "VIDEO":
     case "video": {
       const isVideoLoading = loadingBlocks?.has(block.id);
       return (
@@ -293,6 +307,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "QUIZ":
     case "quiz": {
       const questions = Array.isArray(block.content) ? block.content : [];
       return (
@@ -319,6 +334,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "SUMMARY":
     case "summary": {
       const textContent =
         typeof block.content === "string"
@@ -351,6 +367,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     // }
 
     // Generic layouts
+    case "TWO_COLUMN_TEXT":
     case "two-column-text": {
       const col1 = DOMPurify.sanitize(block?.content?.column1 || "");
       const col2 = DOMPurify.sanitize(block?.content?.column2 || "");
@@ -368,6 +385,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "THREE_COLUMN_TEXT":
     case "three-column-text": {
       const col1 = DOMPurify.sanitize(block?.content?.column1 || "");
       const col2 = DOMPurify.sanitize(block?.content?.column2 || "");
@@ -390,6 +408,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "TWO_COLUMN_IMAGE":
     case "two-column-image": {
       const imgs = Array.isArray((block as any)?.content?.images)
         ? (block as any).content.images
@@ -414,6 +433,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "THREE_COLUMN_IMAGE":
     case "three-column-image": {
       const imgs = Array.isArray((block as any)?.content?.images)
         ? (block as any).content.images
@@ -438,6 +458,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "IMAGE_GRID":
     case "four-column-image": {
       const imgs = Array.isArray((block as any)?.content?.images)
         ? (block as any).content.images
@@ -462,10 +483,12 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "IMAGE_CAROUSEL":
     case "image-carousel": {
       return <ImageCarouselPreview items={block.content?.items || []} />;
     }
 
+    case "IMAGE_TEXT_BOTTOM":
     case "image-text-bottom": {
       const img = (block as any)?.content?.image || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -491,6 +514,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TEXT_IMAGE_BOTTOM":
     case "text-image-bottom": {
       const img = (block as any)?.content?.image || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -516,6 +540,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "IMAGE_TEXT_RIGHT":
     case "image-text-right": {
       const img = (block as any)?.content?.image || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -541,6 +566,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TEXT_IMAGE_LEFT":
     case "text-image-left": {
       const img = (block as any)?.content?.image || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -567,6 +593,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "TWO_COLUMN_VIDEO":
     case "two-column-video": {
       const vids = Array.isArray((block as any)?.content?.videos)
         ? (block as any).content.videos
@@ -600,6 +627,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "THREE_COLUMN_VIDEO":
     case "three-column-video": {
       const vids = Array.isArray((block as any)?.content?.videos)
         ? (block as any).content.videos
@@ -632,6 +660,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "VIDEO_TEXT_BOTTOM":
     case "video-text-bottom": {
       const vid = (block as any)?.content?.video || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -665,6 +694,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TEXT_VIDEO_BOTTOM":
     case "text-video-bottom": {
       const vid = (block as any)?.content?.video || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -698,6 +728,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "VIDEO_TEXT_RIGHT":
     case "video-text-right": {
       const vid = (block as any)?.content?.video || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -731,6 +762,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TEXT_VIDEO_LEFT":
     case "text-video-left": {
       const vid = (block as any)?.content?.video || {};
       const textHtml = (block as any)?.content?.text || "";
@@ -762,6 +794,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "FLASH_CARDS_GRID":
     case "flash_cards_grid": {
       const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
       return (
@@ -771,6 +804,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "FLASH_CARDS_STACK":
     case "flash_cards_stack": {
       const cards = Array.isArray(block.content?.cards) ? block.content.cards : [];
       return (
@@ -780,6 +814,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "ACCORDION":
     case "accordion": {
       const items = Array.isArray(block.content?.items) ? block.content.items : [];
       return (
@@ -788,6 +823,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "TAB":
     case "tabs": {
       const tabs = Array.isArray(block.content?.tabs) ? block.content.tabs : [];
       return (
@@ -796,6 +832,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "STEP_FLOW":
     case "process": {
       const items = Array.isArray(block.content) ? block.content : [];
       const steps = items.filter((it: any) => it.type === 'step');
@@ -807,7 +844,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
-    case "timeline": {
+    case "timeline":
+    case "TIMELINE_VIEW": {
       const items = Array.isArray(block.content) ? block.content : [];
       return (
         <div className="text-sm text-muted-foreground">
@@ -818,7 +856,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
 
     case "BAR_CHART":
     case "LINE_CHART":
+    case "TREND_CHAT":
     case "PIE_CHART":
+    case "DISTRIBUTION_CHAT":
     case "bar-chart":
     case "line-chart":
     case "pie-chart": {
@@ -844,7 +884,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         "hsl(var(--chart-5))",
       ];
 
-      const isPie = block.type === "PIE_CHART" || block.type === "pie-chart";
+      const isPie = block.type === "PIE_CHART" || block.type === "DISTRIBUTION_CHAT" || block.type === "pie-chart";
       const isBar = block.type === "BAR_CHART" || block.type === "bar-chart";
 
       return (
@@ -901,21 +941,21 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 {isBar ? (
                   <BarChart data={chartData} margin={{ top: 20, right: 30, left: 30, bottom: 80 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }} 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }}
                       interval={0}
                       height={70}
                       tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
-                      axisLine={false} 
-                      tickLine={false} 
-                      label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                      axisLine={false}
+                      tickLine={false}
+                      label={{ value: xAxisLabel || "xaxis label", position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
                     />
-                    <YAxis 
-                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} 
-                      axisLine={false} 
-                      tickLine={false} 
-                      label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    <YAxis
+                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={false}
+                      tickLine={false}
+                      label={{ value: yAxisLabel || "yaxis label", angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
                     />
                     <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                     <Bar dataKey="value" fill={palette[0]} radius={[4, 4, 0, 0]} barSize={24} />
@@ -923,22 +963,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 ) : (
                   <LineChart data={chartData} margin={{ top: 20, right: 30, left: 30, bottom: 80 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }} 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }}
                       interval={0}
                       height={70}
                       tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
-                      axisLine={false} 
-                      tickLine={false} 
-                      padding={{ left: 20, right: 20 }} 
-                      label={{ value: xAxisLabel, position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                      axisLine={false}
+                      tickLine={false}
+                      padding={{ left: 20, right: 20 }}
+                      label={{ value: xAxisLabel || "xaxis label", position: 'insideBottom', offset: -50, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
                     />
-                    <YAxis 
-                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} 
-                      axisLine={false} 
-                      tickLine={false} 
-                      label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
+                    <YAxis
+                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                      axisLine={false}
+                      tickLine={false}
+                      label={{ value: yAxisLabel || "yaxis label", angle: -90, position: 'insideLeft', offset: -20, fontSize: 10, fill: "hsl(var(--muted-foreground))", fontWeight: 500 }}
                     />
                     <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                     <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
@@ -951,7 +991,6 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "list":
     case "bulleted-list":
     case "checkbox-list":
     case "number-list":
@@ -1028,7 +1067,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
       const safeHtml = DOMPurify.sanitize(text);
       return (
-        <div className="py-4 border-y text-center italic rounded-md bg-gray-50">
+        <div className="py-4 border-y text-left italic rounded-md bg-gray-50">
           <div
             className="prose prose-sm max-w-none break-words px-4"
             dangerouslySetInnerHTML={{ __html: safeHtml }}
@@ -1036,20 +1075,20 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "NOTE":
+    case "ANNOUNCEMENT_NOTE":
     case "callout-note": {
       const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
       const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
       const safeHtml = DOMPurify.sanitize(text);
-      
+
       const IconComp = (() => {
         switch (content.icon) {
-            case "alert": return AlertCircle;
-            case "help": return HelpCircle;
-            case "success": return CheckCircle;
-            case "idea": return Lightbulb;
-            case "quote": return MessageSquare;
-            default: return Info;
+          case "alert": return AlertCircle;
+          case "help": return HelpCircle;
+          case "success": return CheckCircle;
+          case "idea": return Lightbulb;
+          case "quote": return MessageSquare;
+          default: return Info;
         }
       })();
 
@@ -1063,8 +1102,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "SECTION_BREAK":
     case "section-break":
       return <div className="my-2 h-px w-full bg-gray-300" />;
+    case "STEP_MARKER":
     case "step-marker":
       return (
         <div className="my-1 flex w-full items-center gap-2 text-emerald-800">
@@ -1078,8 +1119,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="h-px flex-1 bg-emerald-200/80" />
         </div>
       );
+    case "SPACING":
     case "spacing":
       return <div className={cn("w-full", spacingBlockClassName(block.content, "editor"))} />;
+    case "CHECKPOINT":
     case "checkpoint": {
       const c = normalizeCheckpointContent(block.content);
       const labelFrom = getCheckpointButtonText(c);
@@ -1122,8 +1165,6 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "LABELED_GRAPHIC":
-    case "LABELED_GRAPHICS":
     case "labeled-graphics":
       return <LabeledGraphicPreview block={block} />;
     default:
@@ -1306,9 +1347,9 @@ function ImageCarouselPreview({ items = [] }: { items: any[] }) {
           )}
         </div>
 
-        {(currentImage.alt || currentImage.altText) && (
+        {(currentImage.caption) && (
           <div className="absolute bottom-0 left-0 right-0 bg-black/40 backdrop-blur-[2px] p-2">
-            <p className="text-white text-[10px] text-center truncate">{currentImage.alt || currentImage.altText}</p>
+            <p className="text-white text-[10px] text-center truncate">{currentImage.caption}</p>
           </div>
         )}
       </div>

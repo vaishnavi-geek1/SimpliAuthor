@@ -97,7 +97,8 @@ export default function PreviewPage() {
                                 content: { text }
                             } as Block;
                         }
-                        case 'NOTE': {
+                        case 'NOTE':
+                        case 'ANNOUNCEMENT_NOTE': {
                             const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
                             return {
                                 id: b.id,
@@ -249,14 +250,17 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'accordion', content: { items } } as Block;
                         }
                         case 'SUBHEADING':
+                        case 'SUBHEADING_ONLY':
                             return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                         case 'PARAGRAPH_WITH_SUBHEADING':
+                        case 'TEXT_WITH_SUBHEADING':
                             return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || '', text: parsed?.text || '' } } as Block;
                         case 'TAB': {
                             const tabs = Array.isArray(parsed) ? parsed : (parsed?.tabs || []);
                             return { id: b.id, type: 'tabs', content: { tabs } } as Block;
                         }
-                        case 'FOUR_COLUMN_IMAGE': {
+                        case 'FOUR_COLUMN_IMAGE':
+                        case 'IMAGE_GRID': {
                             const img1 = parsed?.image1 || {};
                             const img2 = parsed?.image2 || {};
                             const img3 = parsed?.image3 || {};
@@ -314,7 +318,8 @@ export default function PreviewPage() {
                                 }
                             } as Block;
                         }
-                        case 'TIMELINE': {
+                        case 'TIMELINE':
+                        case 'TIMELINE_VIEW': {
                             const items = (parsed?.items || (Array.isArray(parsed) ? parsed : [])).map((it: any) => ({
                                 ...it,
                                 media: it.media ? {
@@ -371,12 +376,14 @@ export default function PreviewPage() {
                                 content: normalizeChartContent(parsed),
                             } as Block;
                         case 'LINE_CHART':
+                        case 'TREND_CHAT':
                             return {
                                 id: b.id,
                                 type: 'line-chart',
                                 content: normalizeChartContent(parsed),
                             } as Block;
                         case 'PIE_CHART':
+                        case 'DISTRIBUTION_CHAT':
                             return {
                                 id: b.id,
                                 type: 'pie-chart',

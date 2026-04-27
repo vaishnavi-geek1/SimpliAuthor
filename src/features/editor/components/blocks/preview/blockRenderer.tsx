@@ -846,6 +846,7 @@ export default function BlockRenderer({
         case 'tabs':
             return <TabPreview tabs={block.content?.tabs || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'timeline':
+        case 'TIMELINE_VIEW':
             return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
         case 'process':
             return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} onComplete={() => onMarkComplete?.(block.id)} />;
@@ -855,7 +856,9 @@ export default function BlockRenderer({
         case 'pie-chart':
         case 'BAR_CHART':
         case 'LINE_CHART':
+        case 'TREND_CHAT':
         case 'PIE_CHART':
+        case 'DISTRIBUTION_CHAT':
             return <ChartPreview type={block.type} content={block.content} />;
         case 'list':
         case 'bulleted-list':
@@ -956,6 +959,7 @@ export default function BlockRenderer({
             );
         }
         case "NOTE":
+        case "ANNOUNCEMENT_NOTE":
         case "callout-note": {
             const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
             const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");

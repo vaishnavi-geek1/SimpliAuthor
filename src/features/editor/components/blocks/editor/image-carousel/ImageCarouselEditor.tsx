@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Trash2, PlusCircle, Image as ImageIcon } from "lucide-react";
 import {
   DndContext,
@@ -53,8 +54,8 @@ export default function ImageCarouselEditor({
         content: {
           ...block.content,
           items: [
-            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 1 },
-            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 2 },
+            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", caption: "", fileId: null, orderIndex: 1 },
+            { id: `img-${crypto.randomUUID()}`, url: "/polar-lights-5858656_1280.jpg", alt: "", caption: "", fileId: null, orderIndex: 2 },
           ],
         },
       });
@@ -99,6 +100,7 @@ export default function ImageCarouselEditor({
       id: `img-${crypto.randomUUID()}`,
       url: "/polar-lights-5858656_1280.jpg",
       alt: "",
+      caption: "",
       fileId: null,
       orderIndex: carouselItems.length + 1,
     };
@@ -111,6 +113,15 @@ export default function ImageCarouselEditor({
   const handleUpdateImage = (index: number, val: string) => {
     const newItems = [...carouselItems];
     newItems[index] = { ...newItems[index], alt: val };
+    onBlockUpdate({
+      ...block,
+      content: { ...block.content, items: newItems },
+    });
+  };
+
+  const handleUpdateCaption = (index: number, val: string) => {
+    const newItems = [...carouselItems];
+    newItems[index] = { ...newItems[index], caption: val };
     onBlockUpdate({
       ...block,
       content: { ...block.content, items: newItems },
@@ -174,6 +185,16 @@ export default function ImageCarouselEditor({
                       alt: img.alt || "",
                       onAltChange: (val) => handleUpdateImage(index, val),
                     })}
+                    <div className="space-y-2">
+                      <Label htmlFor={`caption-${index}`} className="text-xs font-semibold">Caption (Optional)</Label>
+                      <Input
+                        id={`caption-${index}`}
+                        value={img.caption || ""}
+                        onChange={(e) => handleUpdateCaption(index, e.target.value)}
+                        placeholder="Enter image caption..."
+                        className="h-9"
+                      />
+                    </div>
                   </div>
                 </div>
               </SortableItem>

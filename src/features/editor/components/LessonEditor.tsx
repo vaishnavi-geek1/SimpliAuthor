@@ -149,8 +149,8 @@ export default function LessonEditor({
             let normalizedBlocks: Block[];
             if (blocks.length === 0) {
                 normalizedBlocks = [
-                    { id: `blk-${crypto.randomUUID()}`, type: "title", content: "Lesson Title" } as Block,
-                    { id: `blk-${crypto.randomUUID()}`, type: "text", content: "Start typing your lesson content here." } as Block,
+                    { id: `blk-${crypto.randomUUID()}`, type: "TITLE", content: "Lesson Title" } as Block,
+                    { id: `blk-${crypto.randomUUID()}`, type: "TEXT", content: "Start typing your lesson content here." } as Block,
                 ];
             } else {
                 normalizedBlocks = blocks
@@ -164,7 +164,7 @@ export default function LessonEditor({
                             case "TITLE": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "title",
+                                    type: "TITLE",
                                     content: typeof parsed?.text === "string" ? parsed.text : "Lesson Title",
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -172,7 +172,7 @@ export default function LessonEditor({
                             case "HEADING_ONLY": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "heading-only",
+                                    type: "HEADING_ONLY",
                                     content: { heading: typeof parsed?.heading === "string" ? parsed.heading : "" },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -180,7 +180,7 @@ export default function LessonEditor({
                             case "HEADING_TEXT": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "heading-text",
+                                    type: "HEADING_TEXT",
                                     content: {
                                         heading: typeof parsed?.heading === "string" ? parsed.heading : "",
                                         text: typeof parsed?.text === "string" ? parsed.text : ""
@@ -192,7 +192,7 @@ export default function LessonEditor({
                                 if (parsed?.subheading) {
                                     return {
                                         id: b.id || `blk-${crypto.randomUUID()}`,
-                                        type: "subheading-with-paragraph",
+                                        type: "TEXT_WITH_SUBHEADING",
                                         content: {
                                             heading: parsed.subheading,
                                             text: typeof parsed.text === "string" ? parsed.text : ""
@@ -202,7 +202,7 @@ export default function LessonEditor({
                                 }
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text",
+                                    type: "TEXT",
                                     content: typeof parsed?.text === "string" ? parsed.text : "",
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -211,16 +211,17 @@ export default function LessonEditor({
                                 const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "announcement",
+                                    type: "ANNOUNCEMENT",
                                     content: { text },
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "NOTE": {
+                            case "NOTE":
+                            case "ANNOUNCEMENT_NOTE": {
                                 const text = typeof parsed === 'string' ? parsed : (parsed?.text || "");
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "callout-note",
+                                    type: "ANNOUNCEMENT_NOTE",
                                     content: {
                                         text,
                                         icon: parsed?.icon || "info",
@@ -231,7 +232,7 @@ export default function LessonEditor({
                             case "TWO_COLUMN_TEXT": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "two-column-text",
+                                    type: "TWO_COLUMN_TEXT",
                                     content: {
                                         column1: typeof parsed?.column1 === "string" ? parsed.column1 : "",
                                         column2: typeof parsed?.column2 === "string" ? parsed.column2 : ""
@@ -242,7 +243,7 @@ export default function LessonEditor({
                             case "THREE_COLUMN_TEXT": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "three-column-text",
+                                    type: "THREE_COLUMN_TEXT",
                                     content: {
                                         column1: typeof parsed?.column1 === "string" ? parsed.column1 : "",
                                         column2: typeof parsed?.column2 === "string" ? parsed.column2 : "",
@@ -254,7 +255,7 @@ export default function LessonEditor({
                             case "IMAGE": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "image",
+                                    type: "IMAGE",
                                     content: {
                                         url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "",
                                         alt: parsed?.altText || "",
@@ -268,7 +269,7 @@ export default function LessonEditor({
                                 const i2 = parsed?.image2 || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "two-column-image",
+                                    type: "TWO_COLUMN_IMAGE",
                                     content: {
                                         images: [
                                             { url: i1.fileId ? `${baseUrl}/api/files/${i1.fileId}` : "", alt: i1.altText || "", fileId: i1.fileId },
@@ -284,7 +285,7 @@ export default function LessonEditor({
                                 const i3 = parsed?.image3 || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "three-column-image",
+                                    type: "THREE_COLUMN_IMAGE",
                                     content: {
                                         images: [
                                             { url: i1.fileId ? `${baseUrl}/api/files/${i1.fileId}` : "", alt: i1.altText || "", fileId: i1.fileId },
@@ -299,7 +300,7 @@ export default function LessonEditor({
                                 const img = parsed?.image || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "image-text-bottom",
+                                    type: "IMAGE_TEXT_BOTTOM",
                                     content: {
                                         image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
                                         text: parsed?.text || "",
@@ -311,7 +312,7 @@ export default function LessonEditor({
                                 const img = parsed?.image || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text-image-bottom",
+                                    type: "TEXT_IMAGE_BOTTOM",
                                     content: {
                                         text: parsed?.text || "",
                                         image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -323,7 +324,7 @@ export default function LessonEditor({
                                 const img = parsed?.image || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "image-text-right",
+                                    type: "IMAGE_TEXT_RIGHT",
                                     content: {
                                         image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
                                         text: parsed?.text || "",
@@ -335,7 +336,7 @@ export default function LessonEditor({
                                 const img = parsed?.image || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text-image-left",
+                                    type: "TEXT_IMAGE_LEFT",
                                     content: {
                                         text: parsed?.text || "",
                                         image: { url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : "", alt: img.altText || "", fileId: img.fileId },
@@ -346,7 +347,7 @@ export default function LessonEditor({
                             case "VIDEO": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "video",
+                                    type: "VIDEO",
                                     content: {
                                         url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "",
                                         title: parsed?.title || "",
@@ -360,7 +361,7 @@ export default function LessonEditor({
                                 const v2 = parsed?.video2 || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "two-column-video",
+                                    type: "TWO_COLUMN_VIDEO",
                                     content: {
                                         videos: [
                                             { url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId },
@@ -376,7 +377,7 @@ export default function LessonEditor({
                                 const v3 = parsed?.video3 || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "three-column-video",
+                                    type: "THREE_COLUMN_VIDEO",
                                     content: {
                                         videos: [
                                             { url: v1.fileId ? `${baseUrl}/api/files/${v1.fileId}` : "", title: v1.title || "", fileId: v1.fileId },
@@ -391,7 +392,7 @@ export default function LessonEditor({
                                 const vid = parsed?.video || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "video-text-bottom",
+                                    type: "VIDEO_TEXT_BOTTOM",
                                     content: {
                                         video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
                                         text: parsed?.text || "",
@@ -403,7 +404,7 @@ export default function LessonEditor({
                                 const vid = parsed?.video || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text-video-bottom",
+                                    type: "TEXT_VIDEO_BOTTOM",
                                     content: {
                                         text: parsed?.text || "",
                                         video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -415,7 +416,7 @@ export default function LessonEditor({
                                 const vid = parsed?.video || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "video-text-right",
+                                    type: "VIDEO_TEXT_RIGHT",
                                     content: {
                                         video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
                                         text: parsed?.text || "",
@@ -427,7 +428,7 @@ export default function LessonEditor({
                                 const vid = parsed?.video || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text-video-left",
+                                    type: "TEXT_VIDEO_LEFT",
                                     content: {
                                         text: parsed?.text || "",
                                         video: { url: vid.fileId ? `${baseUrl}/api/files/${vid.fileId}` : "", title: vid.title || "", fileId: vid.fileId },
@@ -438,7 +439,7 @@ export default function LessonEditor({
                             case "QUOTE": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quote",
+                                    type: "QUOTE",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
                                         author: typeof parsed?.author === "string" ? parsed.author : "",
@@ -454,7 +455,7 @@ export default function LessonEditor({
                             case "QUOTE_LARGE_TEXT": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quote-large-text",
+                                    type: "QUOTE_LARGE_TEXT",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
                                         author: typeof parsed?.author === "string" ? parsed.author : "",
@@ -470,7 +471,7 @@ export default function LessonEditor({
                             case "QUOTE_BOXED": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quote-boxed",
+                                    type: "QUOTE_BOXED",
                                     content: {
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
                                         author: typeof parsed?.author === "string" ? parsed.author : "",
@@ -487,7 +488,7 @@ export default function LessonEditor({
                                 const qCont = Array.isArray(parsed?.quotes) ? parsed.quotes : [];
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quote-carousel",
+                                    type: "QUOTE_CAROUSEL",
                                     content: {
                                         quotes: qCont.map((q: any) => ({
                                             id: q.id || `quote-${crypto.randomUUID()}`,
@@ -509,7 +510,7 @@ export default function LessonEditor({
                                 const overlay = parsed?.overlay || {};
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quote-bg-image",
+                                    type: "QUOTE_WITH_IMAGE",
                                     content: {
                                         quoteText: parsed?.quoteText || "",
                                         authorName: parsed?.authorName || "",
@@ -557,7 +558,7 @@ export default function LessonEditor({
                                 }
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "quiz",
+                                    type: "QUIZ",
                                     content: quizArray,
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -565,7 +566,7 @@ export default function LessonEditor({
                             case "SUMMARY": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "summary",
+                                    type: "SUMMARY",
                                     content: { summary: typeof parsed?.text === "string" ? parsed.text : "" },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -576,7 +577,7 @@ export default function LessonEditor({
                                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "flash_cards_grid",
+                                    type: "FLASH_CARDS_GRID",
                                     content: { cards },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -585,7 +586,7 @@ export default function LessonEditor({
                                 const cards = Array.isArray(parsed) ? parsed : (parsed?.cards || []);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "flash_cards_stack",
+                                    type: "FLASH_CARDS_STACK",
                                     content: { cards },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -607,7 +608,7 @@ export default function LessonEditor({
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "accordion",
+                                    type: "ACCORDION",
                                     content: { items, iconStyle, iconPosition },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
@@ -623,16 +624,18 @@ export default function LessonEditor({
                                     }));
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "tabs",
+                                    type: "TAB",
                                     content: { tabs: sortedTabs },
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
                             case "SUBHEADING":
-                            case "PARAGRAPH_WITH_SUBHEADING": {
+                            case "SUBHEADING_ONLY":
+                            case "PARAGRAPH_WITH_SUBHEADING":
+                            case "TEXT_WITH_SUBHEADING": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: b.type === "SUBHEADING" ? "subheading" : "paragraph-with-subheading",
+                                    type: (b.type === "SUBHEADING" || b.type === "SUBHEADING_ONLY") ? "SUBHEADING_ONLY" : "TEXT_WITH_SUBHEADING",
                                     content: {
                                         heading: typeof parsed?.subheading === "string" ? parsed.subheading : (typeof parsed?.heading === "string" ? parsed.heading : ""),
                                         text: typeof parsed?.text === "string" ? parsed.text : "",
@@ -640,11 +643,12 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
-                            case "FOUR_COLUMN_IMAGE": {
+                            case "FOUR_COLUMN_IMAGE":
+                            case "IMAGE_GRID": {
                                 const imgs = [parsed?.image1, parsed?.image2, parsed?.image3, parsed?.image4];
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "four-column-image",
+                                    type: "IMAGE_GRID",
                                     content: {
                                         images: imgs.map(img => ({
                                             url: img?.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
@@ -659,7 +663,7 @@ export default function LessonEditor({
                                 const carouselItems = Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed?.images) ? parsed.images : []);
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "image-carousel",
+                                    type: "IMAGE_CAROUSEL",
                                     content: {
                                         items: carouselItems.map((img: any, idx: number) => ({
                                             url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : (img.url || ""),
@@ -671,7 +675,8 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "TIMELINE": {
+                            case "TIMELINE":
+                            case "TIMELINE_VIEW": {
                                 let timelineItems: any[] = [];
                                 if (Array.isArray(parsed)) {
                                     timelineItems = parsed;
@@ -691,12 +696,13 @@ export default function LessonEditor({
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "timeline",
+                                    type: "TIMELINE_VIEW",
                                     content: normalizedItems,
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "PROCESS": {
+                            case "PROCESS":
+                            case "STEP_FLOW": {
                                 let processItems: any[] = [];
                                 if (Array.isArray(parsed)) {
                                     processItems = parsed;
@@ -724,7 +730,7 @@ export default function LessonEditor({
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "process",
+                                    type: "STEP_FLOW",
                                     content: normalizedItems,
                                     serverId: b.id,
                                 } as any;
@@ -732,13 +738,15 @@ export default function LessonEditor({
 
                             case "BAR_CHART":
                             case "LINE_CHART":
-                            case "PIE_CHART": {
+                            case "TREND_CHAT":
+                            case "PIE_CHART":
+                            case "DISTRIBUTION_CHAT": {
                                 const chartType =
                                     b.type === "BAR_CHART"
-                                        ? "bar-chart"
-                                        : b.type === "LINE_CHART"
-                                            ? "line-chart"
-                                            : "pie-chart";
+                                        ? "BAR_CHART"
+                                        : (b.type === "LINE_CHART" || b.type === "TREND_CHAT")
+                                            ? "TREND_CHAT"
+                                            : "DISTRIBUTION_CHAT";
                                 // Use centralized normalization to handle both old and new schemas
                                 const normalizedChart = normalizeChartContent(parsed);
                                 return {
@@ -760,7 +768,7 @@ export default function LessonEditor({
                                     ? parsed.items
                                     : (Array.isArray(parsed) ? parsed : []);
                                 const normalizedListType = String(parsed?.listType || parsed?.style || "").toLowerCase();
-                                
+
                                 const blockType =
                                     b.type === "CHECKBOX_LIST" || b.type === "checkbox-list" || normalizedListType === "checkbox"
                                         ? "CHECKBOX_LIST"
@@ -789,33 +797,33 @@ export default function LessonEditor({
                             case "SECTION_BREAK":
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "section-break",
+                                    type: "SECTION_BREAK",
                                     content: {},
                                     serverId: b.id,
                                 } as any;
                             case "STEP_MARKER":
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "step-marker",
+                                    type: "STEP_MARKER",
                                     content: {},
                                     serverId: b.id,
                                 } as any;
                             case "SPACING":
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "spacing",
+                                    type: "SPACING",
                                     content: normalizeSpacingContent(parsed),
                                     serverId: b.id,
                                 } as any;
                             case "CHECKPOINT":
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "checkpoint",
+                                    type: "CHECKPOINT",
                                     content: { ...parsed, ...normalizeCheckpointContent(parsed) },
                                     serverId: b.id,
                                 } as any;
-                             case "LABELED_GRAPHIC":
-                             case "LABELED_GRAPHICS": {
+                            case "LABELED_GRAPHIC":
+                            case "LABELED_GRAPHICS": {
                                 const markers = Array.isArray(parsed?.markers) ? parsed.markers : [];
                                 const normalizedMarkers = markers.map((m: any) => {
                                     // Handle new nested media image structure
@@ -848,7 +856,7 @@ export default function LessonEditor({
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "labeled-graphics",
+                                    type: "LABELED_GRAPHIC",
                                     content: {
                                         backgroundImage: bgFileId ? {
                                             url: `${baseUrl}/api/files/${bgFileId}`,
@@ -879,17 +887,17 @@ export default function LessonEditor({
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "text",
+                                    type: "TEXT",
                                     content: "",
                                     serverId: b.id,
                                 } as Block;
                         }
                     });
 
-                if (normalizedBlocks[0]?.type !== "title") {
+                if (normalizedBlocks[0]?.type !== "TITLE") {
                     normalizedBlocks.unshift({
                         id: `blk-${crypto.randomUUID()}`,
-                        type: "title",
+                        type: "TITLE",
                         content: "Lesson Title",
                     });
                 }
@@ -933,7 +941,7 @@ export default function LessonEditor({
         if (!lesson) return;
 
         const headingBlocks = lesson.blocks.filter(
-            (b) => b.type === "heading-only" || b.type === "heading-text"
+            (b) => b.type === "HEADING_ONLY" || b.type === "HEADING_TEXT"
         );
 
         const htmlToPlainText = (html: string) => {
@@ -952,7 +960,7 @@ export default function LessonEditor({
             if (!plainHeading) {
                 setSelectedBlockId(block.id);
                 setIsSettingsOpen(true);
-                const blockType = block.type === "heading-only" ? "Heading Only" : "Heading with Text";
+                const blockType = block.type === "HEADING_ONLY" ? "Heading Only" : "Heading with Text";
                 toast({
                     variant: "destructive",
                     title: "Validation Error",
@@ -962,7 +970,7 @@ export default function LessonEditor({
             }
         }
 
-        const quizBlocks = lesson.blocks.filter((b) => b.type === "quiz");
+        const quizBlocks = lesson.blocks.filter((b) => b.type === "QUIZ");
         for (const block of quizBlocks) {
             const questions = Array.isArray(block.content) ? block.content : [];
             let qIndex = 0;
@@ -1086,7 +1094,7 @@ export default function LessonEditor({
                 };
 
                 switch (b.type) {
-                    case "flash_cards_grid": {
+                    case "FLASH_CARDS_GRID": {
                         const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
                         return {
                             ...basePayload,
@@ -1094,7 +1102,7 @@ export default function LessonEditor({
                             content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
                         } as any;
                     }
-                    case "flash_cards_stack": {
+                    case "FLASH_CARDS_STACK": {
                         const cards = Array.isArray(b.content?.cards) ? b.content.cards : (Array.isArray(b.content) ? b.content : []);
                         return {
                             ...basePayload,
@@ -1102,7 +1110,7 @@ export default function LessonEditor({
                             content: cards.map((c: any, idx: number) => ({ ...c, orderIndex: idx + 1 })),
                         } as any;
                     }
-                    case "accordion": {
+                    case "ACCORDION": {
                         const iconStyleRaw = b.content?.iconStyle || "arrow-up-down";
                         const iconStyle = iconStyleRaw === "plus-minus" ? "PlusMinus" : "Arrow";
                         const iconPositionRaw = b.content?.iconPosition || "left";
@@ -1122,7 +1130,7 @@ export default function LessonEditor({
                             })),
                         } as any;
                     }
-                    case "tabs": {
+                    case "TAB": {
                         const tabs = Array.isArray(b.content?.tabs) ? b.content.tabs : [];
                         const transformedTabs = tabs.map((tab: any, idx: number) => ({
                             title: tab.title || "",
@@ -1137,19 +1145,19 @@ export default function LessonEditor({
                             content: transformedTabs,
                         } as any;
                     }
-                    case "title":
+                    case "TITLE":
                         return {
                             ...basePayload,
                             type: "TITLE",
                             content: { text: typeof b.content === "string" ? b.content : (b.content?.text || "") },
                         };
-                    case "text":
+                    case "TEXT":
                         return {
                             ...basePayload,
                             type: "TEXT",
                             content: { text: typeof b.content === "string" ? b.content : (b.content?.text || "") },
                         };
-                    case "image":
+                    case "IMAGE":
                         return {
                             ...basePayload,
                             type: "IMAGE",
@@ -1158,7 +1166,7 @@ export default function LessonEditor({
                                 ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
                             },
                         } as any;
-                    case "two-column-image": {
+                    case "TWO_COLUMN_IMAGE": {
                         const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
                         const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
                         return {
@@ -1170,7 +1178,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "three-column-image": {
+                    case "THREE_COLUMN_IMAGE": {
                         const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
                         const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
                         const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
@@ -1184,7 +1192,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "image-text-bottom":
+                    case "IMAGE_TEXT_BOTTOM":
                         return {
                             ...basePayload,
                             type: "IMAGE_TEXT_BOTTOM",
@@ -1193,7 +1201,7 @@ export default function LessonEditor({
                                 text: b.content?.text || "",
                             },
                         } as any;
-                    case "text-image-bottom":
+                    case "TEXT_IMAGE_BOTTOM":
                         return {
                             ...basePayload,
                             type: "TEXT_IMAGE_BOTTOM",
@@ -1202,7 +1210,7 @@ export default function LessonEditor({
                                 image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                             },
                         } as any;
-                    case "image-text-right":
+                    case "IMAGE_TEXT_RIGHT":
                         return {
                             ...basePayload,
                             type: "IMAGE_TEXT_RIGHT",
@@ -1211,7 +1219,7 @@ export default function LessonEditor({
                                 text: b.content?.text || "",
                             },
                         } as any;
-                    case "text-image-left":
+                    case "TEXT_IMAGE_LEFT":
                         return {
                             ...basePayload,
                             type: "TEXT_IMAGE_LEFT",
@@ -1220,7 +1228,7 @@ export default function LessonEditor({
                                 image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                             },
                         } as any;
-                    case "video":
+                    case "VIDEO":
                         return {
                             ...basePayload,
                             type: "VIDEO",
@@ -1229,7 +1237,7 @@ export default function LessonEditor({
                                 ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
                             },
                         };
-                    case "two-column-video": {
+                    case "TWO_COLUMN_VIDEO": {
                         const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
                         const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
                         return {
@@ -1241,7 +1249,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "three-column-video": {
+                    case "THREE_COLUMN_VIDEO": {
                         const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
                         const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
                         const v3 = Array.isArray(b.content?.videos) ? b.content.videos[2] : undefined;
@@ -1255,7 +1263,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "video-text-bottom":
+                    case "VIDEO_TEXT_BOTTOM":
                         return {
                             ...basePayload,
                             type: "VIDEO_TEXT_BOTTOM",
@@ -1264,7 +1272,7 @@ export default function LessonEditor({
                                 text: b.content?.text || "",
                             },
                         } as any;
-                    case "text-video-bottom":
+                    case "TEXT_VIDEO_BOTTOM":
                         return {
                             ...basePayload,
                             type: "TEXT_VIDEO_BOTTOM",
@@ -1273,7 +1281,7 @@ export default function LessonEditor({
                                 video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                             },
                         } as any;
-                    case "video-text-right":
+                    case "VIDEO_TEXT_RIGHT":
                         return {
                             ...basePayload,
                             type: "VIDEO_TEXT_RIGHT",
@@ -1282,7 +1290,7 @@ export default function LessonEditor({
                                 text: b.content?.text || "",
                             },
                         } as any;
-                    case "text-video-left":
+                    case "TEXT_VIDEO_LEFT":
                         return {
                             ...basePayload,
                             type: "TEXT_VIDEO_LEFT",
@@ -1291,7 +1299,7 @@ export default function LessonEditor({
                                 video: { title: b.content?.video?.title || "", ...(b.content?.video?.fileId && b.content.video.fileId !== "placeholder" ? { fileId: b.content.video.fileId } : {}) },
                             },
                         } as any;
-                    case "quote":
+                    case "QUOTE":
                         return {
                             ...basePayload,
                             type: "QUOTE",
@@ -1304,7 +1312,7 @@ export default function LessonEditor({
                                 } : undefined
                             },
                         };
-                    case "quote-large-text":
+                    case "QUOTE_LARGE_TEXT":
                         return {
                             ...basePayload,
                             type: "QUOTE_LARGE_TEXT",
@@ -1317,7 +1325,7 @@ export default function LessonEditor({
                                 } : undefined
                             },
                         };
-                    case "quote-boxed":
+                    case "QUOTE_BOXED":
                         return {
                             ...basePayload,
                             type: "QUOTE_BOXED",
@@ -1330,7 +1338,7 @@ export default function LessonEditor({
                                 } : undefined
                             },
                         };
-                    case "quote-carousel": {
+                    case "QUOTE_CAROUSEL": {
                         const quotesArray = Array.isArray(b.content?.quotes) ? b.content.quotes : [];
                         return {
                             ...basePayload,
@@ -1347,7 +1355,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "quiz": {
+                    case "QUIZ": {
                         const questions = Array.isArray(b.content) ? b.content : [];
                         const payloadArray = questions.map((q: any) => {
                             if (q?.quizType === 'drag-and-drop') {
@@ -1373,13 +1381,13 @@ export default function LessonEditor({
                             status: "ACTIVE",
                         } as any;
                     }
-                    case "summary":
+                    case "SUMMARY":
                         return {
                             ...basePayload,
                             type: "SUMMARY",
                             content: { text: b.content?.summary || "" },
                         };
-                    case "heading-text":
+                    case "HEADING_TEXT":
                         return {
                             ...basePayload,
                             type: "HEADING_TEXT",
@@ -1388,20 +1396,20 @@ export default function LessonEditor({
                                 heading: b.content?.heading || "",
                             },
                         };
-                    case "heading-only":
+                    case "HEADING_ONLY":
                         return {
                             ...basePayload,
                             type: "HEADING_ONLY",
                             content: { heading: b.content?.heading || "" },
                         };
-                    case "four-column-image": {
+                    case "IMAGE_GRID": {
                         const img1 = Array.isArray(b.content?.images) ? b.content.images[0] : undefined;
                         const img2 = Array.isArray(b.content?.images) ? b.content.images[1] : undefined;
                         const img3 = Array.isArray(b.content?.images) ? b.content.images[2] : undefined;
                         const img4 = Array.isArray(b.content?.images) ? b.content.images[3] : undefined;
                         return {
                             ...basePayload,
-                            type: "FOUR_COLUMN_IMAGE",
+                            type: "IMAGE_GRID",
                             content: {
                                 image1: { altText: img1?.alt || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
                                 image2: { altText: img2?.alt || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
@@ -1410,7 +1418,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "image-carousel": {
+                    case "IMAGE_CAROUSEL": {
                         const items = Array.isArray(b.content?.items) ? b.content.items : [];
                         return {
                             ...basePayload,
@@ -1425,25 +1433,24 @@ export default function LessonEditor({
                             }
                         } as any;
                     }
-                    case "subheading":
+                    case "SUBHEADING_ONLY":
                         return {
                             ...basePayload,
-                            type: "SUBHEADING",
+                            type: "SUBHEADING_ONLY",
                             content: {
                                 subheading: b.content?.heading || "",
                             },
                         };
-                    case "subheading-with-paragraph":
-                    case "paragraph-with-subheading":
+                    case "TEXT_WITH_SUBHEADING":
                         return {
                             ...basePayload,
-                            type: "PARAGRAPH_WITH_SUBHEADING",
+                            type: "TEXT_WITH_SUBHEADING",
                             content: {
                                 text: b.content?.text || "",
                                 subheading: b.content?.heading || "",
                             },
                         };
-                    case "two-column-text":
+                    case "TWO_COLUMN_TEXT":
                         return {
                             ...basePayload,
                             type: "TWO_COLUMN_TEXT",
@@ -1452,7 +1459,7 @@ export default function LessonEditor({
                                 column2: b.content?.column2 || "",
                             },
                         };
-                    case "three-column-text":
+                    case "THREE_COLUMN_TEXT":
                         return {
                             ...basePayload,
                             type: "THREE_COLUMN_TEXT",
@@ -1462,7 +1469,7 @@ export default function LessonEditor({
                                 column3: b.content?.column3 || "",
                             },
                         };
-                    case "quote-bg-image":
+                    case "QUOTE_WITH_IMAGE":
                         return {
                             ...basePayload,
                             type: "QUOTE_WITH_IMAGE",
@@ -1485,7 +1492,7 @@ export default function LessonEditor({
                                 }
                             }
                         };
-                    case "timeline": {
+                    case "TIMELINE_VIEW": {
                         const items = Array.isArray(b.content) ? b.content : [];
                         const payloadItems = items.map((it: any) => ({
                             ...it,
@@ -1497,12 +1504,12 @@ export default function LessonEditor({
                         }));
                         return {
                             ...basePayload,
-                            type: "TIMELINE",
+                            type: "TIMELINE_VIEW",
                             content: payloadItems,
                         };
                     }
 
-                    case "process": {
+                    case "STEP_FLOW": {
                         const items = Array.isArray(b.content) ? b.content : [];
                         const payloadItems = items.map((item: any) => ({
                             ...item,
@@ -1515,18 +1522,18 @@ export default function LessonEditor({
 
                         return {
                             ...basePayload,
-                            type: "PROCESS",
+                            type: "STEP_FLOW",
                             content: payloadItems,
                         };
                     }
 
-                    case "bar-chart":
-                    case "line-chart":
-                    case "pie-chart": {
+                    case "BAR_CHART":
+                    case "TREND_CHAT":
+                    case "DISTRIBUTION_CHAT": {
                         const typeMap: Record<string, string> = {
-                            "bar-chart": "BAR_CHART",
-                            "line-chart": "LINE_CHART",
-                            "pie-chart": "PIE_CHART",
+                            "BAR_CHART": "BAR_CHART",
+                            "TREND_CHAT": "TREND_CHAT",
+                            "DISTRIBUTION_CHAT": "DISTRIBUTION_CHAT",
                         };
                         const items = Array.isArray(b.content?.items) ? b.content.items : [];
                         return {
@@ -1546,10 +1553,6 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "list":
-                    case "bulleted-list":
-                    case "checkbox-list":
-                    case "number-list":
                     case "BULLETED_LIST":
                     case "CHECKBOX_LIST":
                     case "NUMBERED_LIST": {
@@ -1558,18 +1561,9 @@ export default function LessonEditor({
                             : Array.isArray(b.content?.items)
                                 ? b.content.items
                                 : [];
-                        const typeMap: Record<string, string> = {
-                            "checkbox-list": "CHECKBOX_LIST",
-                            "CHECKBOX_LIST": "CHECKBOX_LIST",
-                            "number-list": "NUMBERED_LIST",
-                            "NUMBERED_LIST": "NUMBERED_LIST",
-                            "bulleted-list": "BULLETED_LIST",
-                            "BULLETED_LIST": "BULLETED_LIST",
-                            "list": "BULLETED_LIST",
-                        };
                         return {
                             ...basePayload,
-                            type: typeMap[b.type] || "BULLETED_LIST",
+                            type: b.type,
                             content: {
                                 items: items.map((item: any, idx: number) => ({
                                     orderIndex: idx + 1,
@@ -1578,25 +1572,25 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "section-break":
+                    case "SECTION_BREAK":
                         return {
                             ...basePayload,
                             type: "SECTION_BREAK",
                             content: {},
                         } as any;
-                    case "step-marker":
+                    case "STEP_MARKER":
                         return {
                             ...basePayload,
                             type: "STEP_MARKER",
                             content: {},
                         } as any;
-                    case "spacing":
+                    case "SPACING":
                         return {
                             ...basePayload,
                             type: "SPACING",
                             content: normalizeSpacingContent(b.content),
                         } as any;
-                    case "checkpoint":
+                    case "CHECKPOINT":
                         return {
                             ...basePayload,
                             type: "CHECKPOINT",
@@ -1616,8 +1610,7 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "LABELED_GRAPHIC":
-                    case "labeled-graphics": {
+                    case "LABELED_GRAPHIC": {
                         const markers = Array.isArray(b.content?.markers) ? b.content.markers : [];
                         return {
                             ...basePayload,
@@ -1625,9 +1618,9 @@ export default function LessonEditor({
                             content: {
                                 backgroundImage: {
                                     altText: b.content?.backgroundImage?.altText || b.content?.image?.altText || "",
-                                    ...( (b.content?.backgroundImage?.fileId || b.content?.image?.fileId) && (b.content?.backgroundImage?.fileId || b.content?.image?.fileId) !== "placeholder" 
-                                        ? { fileId: b.content?.backgroundImage?.fileId || b.content?.image?.fileId } 
-                                        : {} )
+                                    ...((b.content?.backgroundImage?.fileId || b.content?.image?.fileId) && (b.content?.backgroundImage?.fileId || b.content?.image?.fileId) !== "placeholder"
+                                        ? { fileId: b.content?.backgroundImage?.fileId || b.content?.image?.fileId }
+                                        : {})
                                 },
                                 markers: markers.map((m: any) => ({
                                     id: m.id,
@@ -1658,7 +1651,7 @@ export default function LessonEditor({
                     case "callout-note":
                         return {
                             ...basePayload,
-                            type: "NOTE",
+                            type: "ANNOUNCEMENT_NOTE",
                             content: {
                                 text: b.content?.text || "",
                                 icon: b.content?.icon || "info",
@@ -1723,55 +1716,55 @@ export default function LessonEditor({
         let newBlock: Block;
 
         switch (type) {
-            case "title":
-                newBlock = { id: newId, type: "title", content: "" };
+            case "TITLE":
+                newBlock = { id: newId, type: "TITLE", content: "" };
                 break;
-            case "text":
+            case "TEXT":
                 newBlock = {
                     id: newId,
-                    type: "text",
+                    type: "TEXT",
                     content: "",
                 };
                 break;
-            case "heading-text":
+            case "HEADING_TEXT":
                 newBlock = {
                     id: newId,
-                    type: "heading-text",
+                    type: "HEADING_TEXT",
                     content: { heading: "", text: "" },
                 };
                 break;
-            case "heading-only":
+            case "HEADING_ONLY":
                 newBlock = {
                     id: newId,
-                    type: "heading-only",
+                    type: "HEADING_ONLY",
                     content: { heading: "" },
                 };
                 break;
-            case "quote":
+            case "QUOTE":
                 newBlock = {
                     id: newId,
-                    type: "quote",
+                    type: "QUOTE",
                     content: { text: "", author: "" },
                 };
                 break;
-            case "quote-large-text":
+            case "QUOTE_LARGE_TEXT":
                 newBlock = {
                     id: newId,
-                    type: "quote-large-text",
+                    type: "QUOTE_LARGE_TEXT",
                     content: { text: "", author: "" },
                 };
                 break;
-            case "quote-boxed":
+            case "QUOTE_BOXED":
                 newBlock = {
                     id: newId,
-                    type: "quote-boxed",
+                    type: "QUOTE_BOXED",
                     content: { text: "", author: "" },
                 };
                 break;
-            case "quote-carousel":
+            case "QUOTE_CAROUSEL":
                 newBlock = {
                     id: newId,
-                    type: "quote-carousel",
+                    type: "QUOTE_CAROUSEL",
                     content: {
                         quotes: [
                             { id: `quote-${crypto.randomUUID()}`, text: "", author: "" }
@@ -1779,17 +1772,17 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "two-column-text":
+            case "TWO_COLUMN_TEXT":
                 newBlock = {
                     id: newId,
-                    type: "two-column-text",
+                    type: "TWO_COLUMN_TEXT",
                     content: { column1: "", column2: "" },
                 };
                 break;
-            case "three-column-text":
+            case "THREE_COLUMN_TEXT":
                 newBlock = {
                     id: newId,
-                    type: "three-column-text",
+                    type: "THREE_COLUMN_TEXT",
                     content: {
                         column1: "",
                         column2: "",
@@ -1797,17 +1790,17 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "image":
+            case "IMAGE":
                 newBlock = {
                     id: newId,
-                    type: "image",
+                    type: "IMAGE",
                     content: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                 };
                 break;
-            case "two-column-image":
+            case "TWO_COLUMN_IMAGE":
                 newBlock = {
                     id: newId,
-                    type: "two-column-image",
+                    type: "TWO_COLUMN_IMAGE",
                     content: {
                         images: [
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
@@ -1816,10 +1809,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "three-column-image":
+            case "THREE_COLUMN_IMAGE":
                 newBlock = {
                     id: newId,
-                    type: "three-column-image",
+                    type: "THREE_COLUMN_IMAGE",
                     content: {
                         images: [
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
@@ -1829,10 +1822,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "four-column-image":
+            case "IMAGE_GRID":
                 newBlock = {
                     id: newId,
-                    type: "four-column-image",
+                    type: "IMAGE_GRID",
                     content: {
                         images: [
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
@@ -1853,10 +1846,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "image-carousel":
+            case "IMAGE_CAROUSEL":
                 newBlock = {
                     id: newId,
-                    type: "image-carousel",
+                    type: "IMAGE_CAROUSEL",
                     content: {
                         items: [
                             { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 1 },
@@ -1865,24 +1858,24 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "subheading":
+            case "SUBHEADING_ONLY":
                 newBlock = {
                     id: newId,
-                    type: "subheading",
+                    type: "SUBHEADING_ONLY",
                     content: { heading: "" },
                 };
                 break;
-            case "subheading-with-paragraph":
+            case "TEXT_WITH_SUBHEADING":
                 newBlock = {
                     id: newId,
-                    type: "subheading-with-paragraph",
+                    type: "TEXT_WITH_SUBHEADING",
                     content: { heading: "", text: "" },
                 };
                 break;
-            case "quote-bg-image":
+            case "QUOTE_WITH_IMAGE":
                 newBlock = {
                     id: newId,
-                    type: "quote-bg-image",
+                    type: "QUOTE_WITH_IMAGE",
                     content: {
                         quoteText: "",
                         authorName: "",
@@ -1895,10 +1888,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "table":
+            case "TABLE":
                 newBlock = {
                     id: newId,
-                    type: "table",
+                    type: "TABLE",
                     content: {
                         hasHeader: true,
                         columns: ["Column 1", "Column 2"],
@@ -1906,192 +1899,149 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "image-text-bottom":
+            case "IMAGE_TEXT_BOTTOM":
                 newBlock = {
                     id: newId,
-                    type: "image-text-bottom",
+                    type: "IMAGE_TEXT_BOTTOM",
                     content: {
                         image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         text: "",
                     },
                 };
                 break;
-            case "text-image-bottom":
+            case "TEXT_IMAGE_BOTTOM":
                 newBlock = {
                     id: newId,
-                    type: "text-image-bottom",
+                    type: "TEXT_IMAGE_BOTTOM",
                     content: {
                         text: "",
                         image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                     },
                 };
                 break;
-            case "image-text-right":
+            case "IMAGE_TEXT_RIGHT":
                 newBlock = {
                     id: newId,
-                    type: "image-text-right",
+                    type: "IMAGE_TEXT_RIGHT",
                     content: {
                         image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                         text: "",
                     },
                 };
                 break;
-            case "text-image-left":
+            case "TEXT_IMAGE_LEFT":
                 newBlock = {
                     id: newId,
-                    type: "text-image-left",
+                    type: "TEXT_IMAGE_LEFT",
                     content: {
                         text: "",
                         image: { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null },
                     },
                 };
                 break;
-            case "video":
-                newBlock = { id: newId, type: "video", content: { url: "/283431_tiny.mp4", fileId: null } };
+            case "VIDEO":
+                newBlock = { id: newId, type: "VIDEO", content: { url: "/283431_tiny.mp4", fileId: null } };
                 break;
-            case "two-column-video":
+            case "TWO_COLUMN_VIDEO":
                 newBlock = {
                     id: newId,
-                    type: "two-column-video",
+                    type: "TWO_COLUMN_VIDEO",
                     content: { videos: [{ url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }] },
                 };
                 break;
-            case "three-column-video":
+            case "THREE_COLUMN_VIDEO":
                 newBlock = {
                     id: newId,
-                    type: "three-column-video",
+                    type: "THREE_COLUMN_VIDEO",
                     content: { videos: [{ url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }, { url: "/283431_tiny.mp4", fileId: null }] },
                 };
                 break;
-            case "video-text-bottom":
+            case "VIDEO_TEXT_BOTTOM":
                 newBlock = {
                     id: newId,
-                    type: "video-text-bottom",
+                    type: "VIDEO_TEXT_BOTTOM",
                     content: {
                         video: { url: "/283431_tiny.mp4", fileId: null },
                         text: "",
                     },
                 };
                 break;
-            case "text-video-bottom":
+            case "TEXT_VIDEO_BOTTOM":
                 newBlock = {
                     id: newId,
-                    type: "text-video-bottom",
+                    type: "TEXT_VIDEO_BOTTOM",
                     content: {
                         text: "",
                         video: { url: "/283431_tiny.mp4", fileId: null },
                     },
                 };
                 break;
-            case "video-text-right":
+            case "VIDEO_TEXT_RIGHT":
                 newBlock = {
                     id: newId,
-                    type: "video-text-right",
+                    type: "VIDEO_TEXT_RIGHT",
                     content: {
                         video: { url: "/283431_tiny.mp4", fileId: null },
                         text: "",
                     },
                 };
                 break;
-            case "text-video-left":
+            case "TEXT_VIDEO_LEFT":
                 newBlock = {
                     id: newId,
-                    type: "text-video-left",
+                    type: "TEXT_VIDEO_LEFT",
                     content: {
                         text: "",
                         video: { url: "/283431_tiny.mp4", fileId: null },
                     },
                 };
                 break;
+            case "QUIZ":
             case "quiz-single-choice":
-                newBlock = {
-                    id: newId,
-                    type: "quiz",
-                    content: [
-                        {
-                            id: `q-${Date.now()}`,
-                            quizType: "single-choice",
-                            question: "",
-                            options: [""],
-                            answer: "",
-                        },
-                    ],
-                };
-                break;
             case "quiz-multiple-choice":
-                newBlock = {
-                    id: newId,
-                    type: "quiz",
-                    content: [
-                        {
-                            id: `q-${Date.now()}`,
-                            quizType: "multiple-choice",
-                            question: "",
-                            options: [""],
-                            answer: [""],
-                        },
-                    ],
-                };
-                break;
             case "quiz-true-false":
-                newBlock = {
-                    id: newId,
-                    type: "quiz",
-                    content: [
-                        {
-                            id: `q-${Date.now()}`,
-                            quizType: "true-false",
-                            question: "",
-                            options: ["True", "False"],
-                            answer: "True",
-                        },
-                    ],
-                };
-                break;
             case "quiz-fill-in-the-blanks":
+            case "quiz-drag-and-drop": {
+                const quizType = type === "quiz-multiple-choice" ? "multiple-choice" :
+                    type === "quiz-true-false" ? "true-false" :
+                        type === "quiz-fill-in-the-blanks" ? "fill-in-the-blanks" :
+                            type === "quiz-drag-and-drop" ? "drag-and-drop" : "single-choice";
+
                 newBlock = {
                     id: newId,
-                    type: "quiz",
+                    type: "QUIZ",
                     content: [
-                        {
-                            id: `q-${Date.now()}`,
-                            quizType: "fill-in-the-blanks",
-                            question: "",
-                            options: [],
-                            answer: "",
-                        },
-                    ],
-                };
-                break;
-            case "quiz-drag-and-drop":
-                newBlock = {
-                    id: newId,
-                    type: "quiz",
-                    content: [
-                        {
+                        quizType === 'drag-and-drop' ? {
                             id: `q-${Date.now()}`,
                             quizType: "drag-and-drop",
                             question: "",
                             targetItems: [{ id: `target-${Date.now()}-${Math.random()}`, label: "" }],
                             draggableItems: [{ id: `item-${Date.now()}-${Math.random()}`, label: "" }],
                             answerMappings: [],
+                        } : {
+                            id: `q-${Date.now()}`,
+                            quizType,
+                            question: "",
+                            options: quizType === 'true-false' ? ["True", "False"] : [""],
+                            answer: quizType === 'true-false' ? "True" : (quizType === 'multiple-choice' ? [""] : ""),
                         },
                     ],
                 };
                 break;
-            case "summary":
+            }
+            case "SUMMARY":
                 newBlock = {
                     id: newId,
-                    type: "summary",
+                    type: "SUMMARY",
                     content: {
                         summary: "",
                     },
                 };
                 break;
-            case "flash_cards_grid":
+            case "FLASH_CARDS_GRID":
                 newBlock = {
                     id: newId,
-                    type: "flash_cards_grid",
+                    type: "FLASH_CARDS_GRID",
                     content: {
                         cards: [
                             {
@@ -2104,10 +2054,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "flash_cards_stack":
+            case "FLASH_CARDS_STACK":
                 newBlock = {
                     id: newId,
-                    type: "flash_cards_stack",
+                    type: "FLASH_CARDS_STACK",
                     content: {
                         cards: [
                             {
@@ -2120,10 +2070,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "accordion":
+            case "ACCORDION":
                 newBlock = {
                     id: newId,
-                    type: "accordion",
+                    type: "ACCORDION",
                     content: {
                         iconStyle: "arrow-up-down",
                         iconPosition: "left",
@@ -2140,10 +2090,10 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "tabs":
+            case "TAB":
                 newBlock = {
                     id: newId,
-                    type: "tabs",
+                    type: "TAB",
                     content: {
                         tabs: Array.from({ length: 1 }).map((_, idx) => ({
                             id: `tab-${Date.now()}-${idx}`,
@@ -2153,16 +2103,19 @@ export default function LessonEditor({
                     },
                 };
                 break;
+            case "BAR_CHART":
+            case "TREND_CHAT":
+            case "DISTRIBUTION_CHAT":
             case "bar-chart":
             case "line-chart":
             case "pie-chart":
                 newBlock = {
                     id: newId,
-                    type,
+                    type: (type === "line-chart" || type === "TREND_CHAT") ? "TREND_CHAT" : (type === "pie-chart" || type === "DISTRIBUTION_CHAT" ? "DISTRIBUTION_CHAT" : "BAR_CHART"),
                     content: {
                         chartTitle: "Chart Title",
-                        xAxisLabel: "Items",
-                        yAxisLabel: "Values",
+                        xAxisLabel: "xaxis label",
+                        yAxisLabel: "yaxis label",
                         items: [
                             { id: `chart-item-${crypto.randomUUID()}`, title: "Item 1", value: 42, color: "hsl(var(--chart-1))", orderIndex: 1 },
                             { id: `chart-item-${crypto.randomUUID()}`, title: "Item 2", value: 81, color: "hsl(var(--chart-2))", orderIndex: 2 },
@@ -2173,17 +2126,16 @@ export default function LessonEditor({
                     },
                 };
                 break;
-            case "list":
-            case "bulleted-list":
-            case "checkbox-list":
-            case "number-list":
             case "BULLETED_LIST":
             case "CHECKBOX_LIST":
             case "NUMBERED_LIST":
+            case "bulleted-list":
+            case "checkbox-list":
+            case "number-list":
                 newBlock = {
                     id: newId,
                     type:
-                        type === "list" || type === "BULLETED_LIST" || type === "bulleted-list"
+                        type === "BULLETED_LIST" || type === "bulleted-list"
                             ? "BULLETED_LIST"
                             : type === "checkbox-list" || type === "CHECKBOX_LIST"
                                 ? "CHECKBOX_LIST"
@@ -2193,10 +2145,11 @@ export default function LessonEditor({
                     },
                 };
                 break;
+            case "TIMELINE_VIEW":
             case "timeline":
                 newBlock = {
                     id: newId,
-                    type: "timeline",
+                    type: "TIMELINE_VIEW",
                     content: [
                         {
                             id: `item-${crypto.randomUUID()}`,
@@ -2210,10 +2163,11 @@ export default function LessonEditor({
                     ]
                 };
                 break;
+            case "STEP_FLOW":
             case "process":
                 newBlock = {
                     id: newId,
-                    type: "process",
+                    type: "STEP_FLOW",
                     content: [
                         { id: 'intro', type: 'intro', title: "Introduction", description: "", isHidden: false, orderIndex: 1 },
                         { id: `step-${crypto.randomUUID()}`, type: 'step', title: "Step 1", description: "", media: null, orderIndex: 2 },
@@ -2222,40 +2176,46 @@ export default function LessonEditor({
                     ]
                 };
                 break;
+            case "ANNOUNCEMENT":
             case "announcement":
                 newBlock = {
                     id: newId,
-                    type: "announcement",
+                    type: "ANNOUNCEMENT",
                     content: {
-                        text: "<p style=\"text-align: center;\">Announcement text goes here...</p>",
+                        text: "<p style=\"text-align: left;\">Announcement text goes here...</p>",
                     },
                 };
                 break;
+            case "ANNOUNCEMENT_NOTE":
             case "callout-note":
                 newBlock = {
                     id: newId,
-                    type: "callout-note",
+                    type: "ANNOUNCEMENT_NOTE",
                     content: {
                         text: "<p>Important note goes here...</p>",
                         icon: "info",
                     },
                 };
                 break;
+            case "SECTION_BREAK":
             case "section-break":
-                newBlock = { id: newId, type: "section-break", content: {} };
+                newBlock = { id: newId, type: "SECTION_BREAK", content: {} };
                 break;
+            case "STEP_MARKER":
             case "step-marker":
-                newBlock = { id: newId, type: "step-marker", content: {} };
+                newBlock = { id: newId, type: "STEP_MARKER", content: {} };
                 break;
+            case "SPACING":
             case "spacing":
-                newBlock = { id: newId, type: "spacing", content: { height: "medium" } };
+                newBlock = { id: newId, type: "SPACING", content: { height: "medium" } };
                 break;
+            case "CHECKPOINT":
             case "checkpoint":
                 newBlock = {
                     id: newId,
-                    type: "checkpoint",
+                    type: "CHECKPOINT",
                     content: {
-                        completionType: "none",
+                        completionRule: "none",
                         labelText: "",
                         hintText: "Complete the content above before moving on.",
                         locked: true,
@@ -2263,11 +2223,10 @@ export default function LessonEditor({
                 };
                 break;
             case "LABELED_GRAPHIC":
-            case "LABELED_GRAPHICS":
             case "labeled-graphics":
                 newBlock = {
                     id: newId,
-                    type: "labeled-graphics",
+                    type: "LABELED_GRAPHIC",
                     content: {
                         backgroundImage: { url: "/polar-lights-5858656_1280.jpg", altText: "", fileId: null },
                         markers: []
@@ -2281,8 +2240,11 @@ export default function LessonEditor({
         console.log("Adding block:", type, index, newBlock!);
 
         const shouldBypassSlideout =
+            type === "SECTION_BREAK" ||
             type === "section-break" ||
+            type === "STEP_MARKER" ||
             type === "step-marker" ||
+            type === "SPACING" ||
             type === "spacing";
 
         if (shouldBypassSlideout) {

@@ -51,7 +51,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = ({
       <div className="p-6 border rounded-xl bg-gray-50/30 space-y-6">
         <div className="space-y-2">
             <Label htmlFor="announcement-content" className="required text-label block font-bold">
-                Announcement Message
+                Text Content
             </Label>
             <div
             className={cn(
