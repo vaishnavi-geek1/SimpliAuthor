@@ -58,4 +58,8 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   NOTE: lazy(() => import("./callout/CalloutNoteEditor") as Promise<{ default: BlockEditorComponent }>),
   BANNER_IMAGE: lazy(() => import("./banner-image/BannerImageEditor") as Promise<{ default: BlockEditorComponent }>),
   LABELED_GRAPHIC: lazy(() => import("./labeled-graphics/LabeledGraphicEditor") as Promise<{ default: BlockEditorComponent }>),
+  CODE_EXAMPLE: lazy(() => import("./media/CodeExampleEditor") as Promise<{ default: BlockEditorComponent }>),
+  ACTION_BUTTON: lazy(() => import("./interactive/ActionButtonEditor") as Promise<{ default: BlockEditorComponent }>),
+  ACTION_BUTTON_GROUP: lazy(() => import("./interactive/ButtonStackEditor") as Promise<{ default: BlockEditorComponent }>),
+  SORT_AND_LEARN: lazy(() => import("./practice/SortAndLearnEditor") as Promise<{ default: BlockEditorComponent }>),
 };

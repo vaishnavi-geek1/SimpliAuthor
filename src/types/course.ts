@@ -61,6 +61,7 @@ export type BlockType =
   | 'ANNOUNCEMENT_NOTE'
   | 'ACTION_BUTTON'
   | 'ACTION_BUTTON_GROUP'
+  | 'CODE_EXAMPLE'
   | 'SORT_AND_LEARN'
   | 'TABLE'
   | 'PROCESS'
@@ -138,6 +139,41 @@ export interface QuizQuestion {
   targetItems?: { id: string; label: string; acceptsItemIds?: string[] }[];
   draggableItems?: { id: string; label: string; content?: string }[];
   answerMappings?: { targetId: string; itemId: string }[];
+}
+
+export interface SortAndLearnCard {
+  id: string;
+  text: string;
+  groupId: string; // The correct group this card belongs to
+  orderIndex: number;
+}
+
+export interface SortAndLearnGroup {
+  id: string;
+  title: string;
+  orderIndex: number;
+}
+
+export interface SortAndLearnContent {
+  groups: SortAndLearnGroup[];
+  cards: SortAndLearnCard[];
+}
+
+export interface ActionButton {
+  buttonText: string;
+  supportingText: string;
+  actionType: 'NAVIGATE_LESSON' | 'WEB_LINK' | 'INTERNAL_LINK' | 'EMAIL' | 'EXIT_COURSE';
+  destination: string;
+  orderIndex: number;
+}
+
+export interface ActionButtonStackContent {
+  buttons: ActionButton[];
+}
+
+export interface CodeExampleContent {
+  code: string;
+  supportingText?: string;
 }
 
 export interface Block {

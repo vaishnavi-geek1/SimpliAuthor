@@ -39,6 +39,8 @@ import {
   MoveVertical,
   Flag,
   Target,
+  MousePointer2,
+  Terminal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -99,12 +101,15 @@ export const blockIcons: Record<string, React.ElementType> = {
   ANNOUNCEMENT: Megaphone,
   ANNOUNCEMENT_NOTE: Megaphone,
   NOTE: Info,
+  CODE_EXAMPLE: Terminal,
   SECTION_BREAK: SeparatorHorizontal,
   STEP_MARKER: Milestone,
   SPACING: MoveVertical,
   CHECKPOINT: Flag,
   LABELED_GRAPHIC: Target,
   BANNER_IMAGE: ImageIcon,
+  ACTION_BUTTON: MousePointer2,
+  ACTION_BUTTON_GROUP: List,
   // Legacy mappings for stability during transition
   title: Type,
   text: Type,

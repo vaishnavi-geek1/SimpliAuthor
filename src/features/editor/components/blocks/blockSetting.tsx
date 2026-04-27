@@ -340,6 +340,43 @@ export default function BlockSettings({
             }
             break;
           }
+          case "ACTION_BUTTON": {
+            if (!content.buttonText?.trim()) {
+              setValidationError("Button Label is required.");
+              return false;
+            }
+            if (content.actionType !== "EXIT_COURSE" && !content.destination?.trim()) {
+              setValidationError("Destination is required.");
+              return false;
+            }
+            break;
+          }
+          case "ACTION_BUTTON_GROUP": {
+            const stackButtons = Array.isArray(content?.buttons) ? content.buttons : (Array.isArray(content?.items) ? content.items : []);
+            if (stackButtons.length === 0) {
+              setValidationError("At least one button is required for a Button Stack.");
+              return false;
+            }
+            for (let i = 0; i < stackButtons.length; i++) {
+              const item = stackButtons[i];
+              if (!item.buttonText?.trim()) {
+                setValidationError(`Button ${i + 1} Label is required.`);
+                return false;
+              }
+              if (item.actionType !== "EXIT_COURSE" && !item.destination?.trim()) {
+                setValidationError(`Destination is required for Button ${i + 1}.`);
+                return false;
+              }
+            }
+            break;
+          }
+          case "CODE_EXAMPLE": {
+            if (!content?.code?.trim()) {
+              setValidationError("Code content is required.");
+              return false;
+            }
+            break;
+          }
           case "checkpoint": {
             const c = normalizeCheckpointContent(content);
             const labelText = c.labelText;
@@ -371,6 +408,31 @@ export default function BlockSettings({
                 setValidationError("Complete all blocks above requires at least one supported interactive block above.");
                 return false;
               }
+            }
+            break;
+          }
+          case "SORT_AND_LEARN": {
+            const groups = Array.isArray(content?.groups) ? content.groups : [];
+            const cards = Array.isArray(content?.cards) ? content.cards : [];
+            if (groups.length === 0) {
+              setValidationError("At least one group is required.");
+              return false;
+            }
+            if (groups.some((g: any) => !g.title?.trim())) {
+              setValidationError("All groups must have a title.");
+              return false;
+            }
+            if (cards.length === 0) {
+              setValidationError("At least one card is required.");
+              return false;
+            }
+            if (cards.some((c: any) => !c.text?.trim())) {
+              setValidationError("All cards must have text.");
+              return false;
+            }
+            if (cards.some((c: any) => !c.groupId)) {
+              setValidationError("All cards must be assigned to a group.");
+              return false;
             }
             break;
           }
@@ -544,7 +606,7 @@ export default function BlockSettings({
       <SheetContent
         className={cn(
           "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" && "sm:max-w-2xl lg:max-w-3xl"
+          (block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" || block?.type === "SORT_AND_LEARN") && "sm:max-w-2xl lg:max-w-4xl"
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;

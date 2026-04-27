@@ -822,6 +822,34 @@ export default function LessonEditor({
                                     content: { ...parsed, ...normalizeCheckpointContent(parsed) },
                                     serverId: b.id,
                                 } as any;
+                            case "ACTION_BUTTON":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "ACTION_BUTTON",
+                                    content: {
+                                        buttonText: typeof parsed?.buttonText === "string" ? parsed.buttonText : "",
+                                        supportingText: typeof parsed?.supportingText === "string" ? parsed.supportingText : "",
+                                        actionType: typeof parsed?.actionType === "string" ? parsed.actionType : "WEB_LINK",
+                                        destination: typeof parsed?.destination === "string" ? parsed.destination : "",
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            case "ACTION_BUTTON_GROUP":
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "ACTION_BUTTON_GROUP",
+                                    content: {
+                                        buttons: (Array.isArray(parsed?.buttons) ? parsed.buttons : (Array.isArray(parsed?.items) ? parsed.items : [])).map((item: any, idx: number) => ({
+                                            id: item.id || crypto.randomUUID(),
+                                            buttonText: item.buttonText || "",
+                                            supportingText: item.supportingText || "",
+                                            actionType: item.actionType || "WEB_LINK",
+                                            destination: item.destination || "",
+                                            orderIndex: typeof item.orderIndex === 'number' ? item.orderIndex : idx
+                                        })),
+                                    },
+                                    serverId: b.id,
+                                } as any;
                             case "LABELED_GRAPHIC":
                             case "LABELED_GRAPHICS": {
                                 const markers = Array.isArray(parsed?.markers) ? parsed.markers : [];
@@ -880,6 +908,39 @@ export default function LessonEditor({
                                             fileId: img.fileId
                                         },
                                         caption: parsed?.caption || ""
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "CODE_EXAMPLE": {
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "CODE_EXAMPLE",
+                                    content: {
+                                        code: parsed?.code || "",
+                                        supportingText: parsed?.supportingText || ""
+                                    },
+                                    serverId: b.id,
+                                } as any;
+                            }
+                            case "SORT_AND_LEARN": {
+                                const groups = Array.isArray(parsed?.groups) ? parsed.groups : [];
+                                const cards = Array.isArray(parsed?.cards) ? parsed.cards : (Array.isArray(parsed?.items) ? parsed.items : []);
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "SORT_AND_LEARN",
+                                    content: {
+                                        groups: groups.map((g: any, idx: number) => ({
+                                            id: g.id || `group-${crypto.randomUUID()}`,
+                                            title: g.title || "",
+                                            orderIndex: typeof g.orderIndex === 'number' ? g.orderIndex : idx
+                                        })),
+                                        cards: cards.map((c: any, idx: number) => ({
+                                            id: c.id || `card-${crypto.randomUUID()}`,
+                                            text: c.text || "",
+                                            groupId: c.groupId || "",
+                                            orderIndex: typeof c.orderIndex === 'number' ? c.orderIndex : idx
+                                        }))
                                     },
                                     serverId: b.id,
                                 } as any;
@@ -1640,6 +1701,44 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
+                    case "ACTION_BUTTON":
+                        return {
+                            ...basePayload,
+                            type: "ACTION_BUTTON",
+                            content: {
+                                buttonText: b.content?.buttonText || "",
+                                supportingText: b.content?.supportingText || "",
+                                actionType: b.content?.actionType || "WEB_LINK",
+                                destination: b.content?.destination || "",
+                            },
+                        } as any;
+                    case "ACTION_BUTTON_GROUP":
+                        return {
+                            ...basePayload,
+                            type: "ACTION_BUTTON_GROUP",
+                            content: {
+                                buttons: (b.content?.buttons || b.content?.items || []).map((item: any, idx: number) => ({
+                                    buttonText: item.buttonText || "",
+                                    supportingText: item.supportingText || "",
+                                    actionType: item.actionType || "WEB_LINK",
+                                    destination: item.destination || "",
+                                    orderIndex: typeof item.orderIndex === 'number' ? item.orderIndex : idx
+                                })),
+                            },
+                        } as any;
+                    case "CODE_EXAMPLE": {
+                        const payload: any = {
+                            ...basePayload,
+                            type: "CODE_EXAMPLE",
+                            content: {
+                                code: b.content?.code || "",
+                            },
+                        };
+                        if (b.content?.supportingText?.trim()) {
+                            payload.content.supportingText = b.content.supportingText;
+                        }
+                        return payload;
+                    }
                     case "announcement":
                         return {
                             ...basePayload,
@@ -1657,6 +1756,27 @@ export default function LessonEditor({
                                 icon: b.content?.icon || "info",
                             }
                         };
+                    case "SORT_AND_LEARN": {
+                        const groups = Array.isArray(b.content?.groups) ? b.content.groups : [];
+                        const cards = Array.isArray(b.content?.cards) ? b.content.cards : [];
+                        return {
+                            ...basePayload,
+                            type: "SORT_AND_LEARN",
+                            content: {
+                                groups: groups.map((g: any, idx: number) => ({
+                                    id: g.id,
+                                    title: g.title || "",
+                                    orderIndex: typeof g.orderIndex === 'number' ? g.orderIndex : idx
+                                })),
+                                cards: cards.map((c: any, idx: number) => ({
+                                    id: c.id,
+                                    text: c.text || "",
+                                    groupId: c.groupId || "",
+                                    orderIndex: typeof c.orderIndex === 'number' ? c.orderIndex : idx
+                                }))
+                            }
+                        } as any;
+                    }
                     default:
                         return {
                             ...basePayload,
@@ -2222,6 +2342,42 @@ export default function LessonEditor({
                     },
                 };
                 break;
+            case "ACTION_BUTTON_GROUP":
+                newBlock = {
+                    id: newId,
+                    type: "ACTION_BUTTON_GROUP",
+                    content: {
+                        buttons: [
+                            {
+                                id: crypto.randomUUID(),
+                                buttonText: "Button 1",
+                                supportingText: "",
+                                actionType: "WEB_LINK",
+                                destination: "",
+                                orderIndex: 0
+                            },
+                            {
+                                id: crypto.randomUUID(),
+                                buttonText: "Button 2",
+                                supportingText: "",
+                                actionType: "WEB_LINK",
+                                destination: "",
+                                orderIndex: 1
+                            }
+                        ],
+                    },
+                };
+                break;
+            case "CODE_EXAMPLE":
+                newBlock = {
+                    id: newId,
+                    type: "CODE_EXAMPLE",
+                    content: {
+                        code: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <title>Title</title>\n  </head>\n  <body>\n    <!-- page content -->\n  </body>\n</html>`,
+                        supportingText: ""
+                    }
+                };
+                break;
             case "LABELED_GRAPHIC":
             case "labeled-graphics":
                 newBlock = {
@@ -2232,6 +2388,37 @@ export default function LessonEditor({
                         markers: []
                     },
                 };
+                break;
+            case "ACTION_BUTTON":
+                newBlock = {
+                    id: newId,
+                    type: "ACTION_BUTTON",
+                    content: {
+                        buttonText: "Click Here",
+                        supportingText: "",
+                        actionType: "WEB_LINK",
+                        destination: "",
+                    },
+                };
+                break;
+            case "SORT_AND_LEARN":
+                newBlock = {
+                    id: newId,
+                    type: "SORT_AND_LEARN",
+                    content: {
+                        groups: [
+                            { id: crypto.randomUUID(), title: "Category A", orderIndex: 0 },
+                            { id: crypto.randomUUID(), title: "Category B", orderIndex: 1 }
+                        ],
+                        cards: [
+                            { id: crypto.randomUUID(), text: "Item belonging to Category A", groupId: "", orderIndex: 0 },
+                            { id: crypto.randomUUID(), text: "Item belonging to Category B", groupId: "", orderIndex: 1 }
+                        ]
+                    }
+                };
+                // Link items to groups
+                (newBlock.content as any).cards[0].groupId = (newBlock.content as any).groups[0].id;
+                (newBlock.content as any).cards[1].groupId = (newBlock.content as any).groups[1].id;
                 break;
             default:
                 return;

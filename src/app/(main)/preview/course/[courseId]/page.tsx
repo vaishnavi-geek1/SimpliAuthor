@@ -416,6 +416,33 @@ export default function CoursePreviewPage() {
                                                 },
                                             } as Block;
                                         }
+
+                                        case 'ACTION_BUTTON':
+                                            return {
+                                                id: b.id,
+                                                type: 'ACTION_BUTTON',
+                                                content: {
+                                                    buttonText: parsed?.buttonText || "",
+                                                    supportingText: parsed?.supportingText || "",
+                                                    actionType: parsed?.actionType || "WEB_LINK",
+                                                    destination: parsed?.destination || "",
+                                                }
+                                            } as Block;
+                                        case 'ACTION_BUTTON_GROUP':
+                                            return {
+                                                id: b.id,
+                                                type: 'ACTION_BUTTON_GROUP',
+                                                content: {
+                                                    items: Array.isArray(parsed?.items) ? parsed.items : []
+                                                }
+                                            } as Block;
+                                        case 'SORT_AND_LEARN':
+                                            return {
+                                                id: b.id,
+                                                type: 'SORT_AND_LEARN',
+                                                content: parsed || {}
+                                            } as Block;
+
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;
                                     }

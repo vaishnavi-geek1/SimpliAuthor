@@ -1024,9 +1024,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 <div className="space-y-1">
                   {items.slice(0, 3).map((item, index) => (
                     <div key={`${block.id}-list-preview-${index}`} className="flex items-start gap-2">
-                      <span className="mt-1 inline-block h-3 w-3 rounded-sm border border-muted-foreground/50" />
+                      <span className="mt-1 inline-block h-3 w-3 rounded-sm border border-muted-foreground/50 shrink-0" />
                       <div
-                        className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                        className="prose prose-xs max-w-none text-muted-foreground break-words line-clamp-3"
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
                       />
                     </div>
@@ -1037,7 +1037,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   {items.slice(0, 3).map((item, index) => (
                     <li
                       key={`${block.id}-list-preview-${index}`}
-                      className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                      className="prose prose-xs max-w-none text-muted-foreground break-words line-clamp-3"
                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
                     />
                   ))}
@@ -1047,7 +1047,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                   {items.slice(0, 3).map((item, index) => (
                     <li
                       key={`${block.id}-list-preview-${index}`}
-                      className="prose prose-sm max-w-none text-muted-foreground break-words [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-4"
+                      className="prose prose-xs max-w-none text-muted-foreground break-words line-clamp-3"
                       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item) }}
                     />
                   ))}
@@ -1165,8 +1165,92 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
+    case "LABELED_GRAPHIC":
     case "labeled-graphics":
       return <LabeledGraphicPreview block={block} />;
+    case "ACTION_BUTTON":
+      return (
+        <div className="flex items-center justify-between gap-4 p-3 bg-muted/20 rounded border border-dashed">
+          <p className="text-xs text-muted-foreground truncate flex-1">
+            {block.content?.supportingText || "Action Button Block"}
+          </p>
+          <div className="px-3 py-1 bg-primary text-primary-foreground rounded text-[10px] font-bold">
+            {block.content?.buttonText || "Click Here"}
+          </div>
+        </div>
+      );
+    case "ACTION_BUTTON_GROUP":
+      const stackButtons = block.content?.buttons || block.content?.items || [];
+      return (
+        <div className="space-y-2 p-3 bg-muted/20 rounded border border-dashed">
+          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Button Stack</p>
+          <div className="space-y-1">
+            {stackButtons.slice(0, 3).map((item: any, i: number) => (
+              <div key={i} className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-muted-foreground truncate flex-1">{item.supportingText || "..."}</span>
+                <div className="px-2 py-0.5 bg-primary/20 text-primary rounded text-[8px] font-bold">
+                  {item.buttonText || "Button"}
+                </div>
+              </div>
+            ))}
+            {stackButtons.length > 3 && (
+              <p className="text-[8px] text-muted-foreground text-center">+ {stackButtons.length - 3} more buttons</p>
+            )}
+          </div>
+        </div>
+      );
+    case "SORT_AND_LEARN":
+      return (
+        <div className="space-y-3 p-3 bg-muted/20 rounded border border-dashed">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">Sort & Learn activity</p>
+            <div className="flex items-center gap-1.5">
+              <span className="flex h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[10px] text-muted-foreground font-medium">Interactive</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {(block.content?.groups || []).map((group: any, i: number) => {
+              const cardCount = (block.content?.cards || block.content?.items || []).filter((it: any) => it.groupId === group.id).length;
+              return (
+                <div key={i} className="bg-background rounded p-2 border border-border/50 shadow-sm">
+                  <p className="text-[10px] font-bold truncate mb-1 text-primary">{group.title || `Category ${i+1}`}</p>
+                  <p className="text-[9px] text-muted-foreground">{cardCount} Card{cardCount !== 1 ? 's' : ''}</p>
+                </div>
+              );
+            })}
+            {(block.content?.groups?.length || 0) === 0 && (
+              <div className="col-span-2 text-center py-2 italic text-[10px] text-muted-foreground">
+                No categories added yet.
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    case "CODE_EXAMPLE": {
+      const code = block.content?.code || "";
+      const supportingText = block.content?.supportingText || "";
+      return (
+        <div className="space-y-2 p-3 bg-slate-900 rounded border border-slate-700 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+            <div className="flex gap-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-red-500/60" />
+              <div className="w-1.5 h-1.5 rounded-full bg-amber-500/60" />
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/60" />
+            </div>
+            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter">Code Example</span>
+          </div>
+          <pre className="font-mono text-[10px] text-emerald-400/90 line-clamp-3 leading-tight overflow-hidden">
+            {code}
+          </pre>
+          {supportingText && (
+            <p className="text-[9px] text-slate-400 italic truncate border-t border-slate-800 pt-2 mt-2">
+              {supportingText}
+            </p>
+          )}
+        </div>
+      );
+    }
     default:
       return <p className="text-sm text-muted-foreground">No preview available.</p>;
   }

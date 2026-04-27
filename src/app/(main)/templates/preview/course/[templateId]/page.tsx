@@ -246,8 +246,8 @@ export default function CoursePreviewPage() {
                                     icon: marker.icon || marker.style || 'plus',
                                     media: marker.media ? {
                                         ...marker.media,
-                                        url: (marker.media.image?.fileId || marker.media.fileId) 
-                                            ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` 
+                                        url: (marker.media.image?.fileId || marker.media.fileId)
+                                            ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}`
                                             : (marker.media.image?.url || marker.media.url || ''),
                                         image: marker.media.image ? {
                                             ...marker.media.image,
@@ -259,10 +259,10 @@ export default function CoursePreviewPage() {
                                     id: b.id,
                                     type: 'labeled-graphics',
                                     content: {
-                                        backgroundImage: { 
+                                        backgroundImage: {
                                             url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
                                             altText: bg.altText || '',
-                                            fileId: bg.fileId 
+                                            fileId: bg.fileId
                                         },
                                         markers
                                     }
@@ -365,6 +365,31 @@ export default function CoursePreviewPage() {
                                     },
                                 } as Block;
                             }
+                            case 'ACTION_BUTTON':
+                                return {
+                                    id: b.id,
+                                    type: 'ACTION_BUTTON',
+                                    content: {
+                                        buttonText: parsed?.buttonText || "",
+                                        supportingText: parsed?.supportingText || "",
+                                        actionType: parsed?.actionType || "WEB_LINK",
+                                        destination: parsed?.destination || "",
+                                    }
+                                } as Block;
+                            case 'ACTION_BUTTON_GROUP':
+                                return {
+                                    id: b.id,
+                                    type: 'ACTION_BUTTON_GROUP',
+                                    content: {
+                                        items: Array.isArray(parsed?.items) ? parsed.items : []
+                                    }
+                                } as Block;
+                            case 'SORT_AND_LEARN':
+                                return {
+                                    id: b.id,
+                                    type: 'SORT_AND_LEARN',
+                                    content: parsed || {}
+                                } as Block;
                             default:
                                 return { id: b.id, type: 'text', content: '' } as Block;
                         }
@@ -629,12 +654,12 @@ export default function CoursePreviewPage() {
                                             return idx >= 0 ? idx + 1 : lesson.blocks.length;
                                         })())
                                         .map((block) => {
-                                        const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
-                                        const checkpointEnabled = isCheckpointButtonEnabled(
-                                            block,
-                                            lesson.blocks,
-                                            completedBlocks
-                                        );
+                                            const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
+                                            const checkpointEnabled = isCheckpointButtonEnabled(
+                                                block,
+                                                lesson.blocks,
+                                                completedBlocks
+                                            );
                                             if (block.type === 'title') return null;
                                             return (
                                                 <BlockRenderer
