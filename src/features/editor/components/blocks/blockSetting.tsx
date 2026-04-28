@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Block, Lesson } from "@/types/course";
+import { Block, Lesson, AvailableLesson } from "@/types/course";
 import BlockEditor from "./blockEditor";
 import {
   Sheet,
@@ -28,6 +28,7 @@ export default function BlockSettings({
   onUploadingChange,
   isPending = false,
   pendingInsertIndex = null,
+  availableLessons = [],
 }: {
   lesson: Lesson | null;
   block: Block | null;
@@ -38,6 +39,7 @@ export default function BlockSettings({
   onUploadingChange?: (isUploading: boolean) => void;
   isPending?: boolean;
   pendingInsertIndex?: number | null;
+  availableLessons?: AvailableLesson[];
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -299,9 +301,15 @@ export default function BlockSettings({
           case "BAR_CHART":
           case "LINE_CHART":
           case "PIE_CHART":
+          case "TREND_CHAT":
+          case "DISTRIBUTION_CHAT":
           case "bar-chart":
           case "line-chart":
           case "pie-chart": {
+            if (!content.chartTitle?.trim()) {
+              setValidationError("Chart Title is required.");
+              return false;
+            }
             const items = Array.isArray(content?.items) ? content.items : [];
             if (items.length === 0) {
               setValidationError("At least one chart item is required.");
@@ -311,14 +319,18 @@ export default function BlockSettings({
               setValidationError(`Maximum ${MAX_CHART_ITEMS} chart items are allowed.`);
               return false;
             }
-            const invalid = items.some(
+            const invalidTitle = items.some(
               (it: any) =>
                 !String(it?.title ?? it?.label ?? "").trim() ||
-                String(it?.title ?? it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH ||
-                !Number.isFinite(Number(it?.value))
+                String(it?.title ?? it?.label ?? "").trim().length > MAX_CHART_ITEM_TITLE_LENGTH
             );
-            if (invalid) {
-              setValidationError(`All chart items must have a title (1-${MAX_CHART_ITEM_TITLE_LENGTH} chars) and a numeric value.`);
+            if (invalidTitle) {
+              setValidationError(`All chart items must have a title (1-${MAX_CHART_ITEM_TITLE_LENGTH} chars).`);
+              return false;
+            }
+            const invalidValue = items.some((it: any) => !Number.isFinite(Number(it?.value)));
+            if (invalidValue) {
+              setValidationError("All chart items must have a numeric value.");
               return false;
             }
             break;
@@ -351,17 +363,16 @@ export default function BlockSettings({
                 return false;
               }
               if (content.actionType === "WEB_LINK") {
-                const dest = content.destination.trim();
-                if (!dest.startsWith("http://") && !dest.startsWith("https://")) {
-                  setValidationError("External links must start with http:// or https://");
+                const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-\.\/?%&=]*)?$/i;
+                if (!urlRegex.test(content.destination)) {
+                  setValidationError("Invalid URL format.");
                   return false;
                 }
               }
               if (content.actionType === "EMAIL") {
-                const emails = content.destination.split(",").map((e: string) => e.trim());
+                const emails = content.destination.split(",").map((e: string) => e.trim()).filter(Boolean);
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 for (const email of emails) {
-                  // Strip mailto: for validation check if present
                   const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
                   if (!emailRegex.test(cleanEmail)) {
                     setValidationError(`Invalid email format: ${cleanEmail}`);
@@ -390,14 +401,14 @@ export default function BlockSettings({
                   return false;
                 }
                 if (item.actionType === "WEB_LINK") {
-                  const dest = item.destination.trim();
-                  if (!dest.startsWith("http://") && !dest.startsWith("https://")) {
-                    setValidationError(`Button ${i + 1}: External links must start with http:// or https://`);
+                  const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-\.\/?%&=]*)?$/i;
+                  if (!urlRegex.test(item.destination)) {
+                    setValidationError(`Button ${i + 1}: Invalid URL format.`);
                     return false;
                   }
                 }
                 if (item.actionType === "EMAIL") {
-                  const emails = item.destination.split(",").map((e: string) => e.trim());
+                  const emails = item.destination.split(",").map((e: string) => e.trim()).filter(Boolean);
                   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                   for (const email of emails) {
                     const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
@@ -678,6 +689,7 @@ export default function BlockSettings({
               onUploadingChange={onUploadingChange}
               showErrors={showErrors}
               pendingInsertIndex={pendingInsertIndex}
+              availableLessons={availableLessons}
             />
           ) : (
             <div className="flex h-full items-center justify-center rounded-md border border-dashed p-8 text-center text-muted-foreground">

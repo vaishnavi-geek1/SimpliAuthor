@@ -110,7 +110,7 @@ export function ChartItemRow({
           placeholder="0"
           className={cn(
             "h-9",
-            showErrors && (valueInvalid || labelEmpty)
+            showErrors && valueInvalid
               ? "border-destructive focus-visible:ring-destructive/30"
               : ""
           )}

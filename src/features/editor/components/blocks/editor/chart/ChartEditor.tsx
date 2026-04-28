@@ -26,6 +26,7 @@ import {
   MAX_CHART_ITEMS,
 } from "../../chart/chartUtils";
 import { ChartItemRow } from "./ChartItemRow";
+import { cn } from "@/lib/utils";
 
 type ChartItem = { id: string; title: string; value: number; color?: string; orderIndex: number };
 
@@ -34,7 +35,7 @@ const ensureChartContent = (block: Block) => {
   const items = Array.isArray(c.items) ? c.items : [];
   const normalizedItems: ChartItem[] = items.map((it: any, idx: number) => ({
     id: String(it?.id || `chart-item-${Date.now()}-${idx}`),
-    title: String(it?.title ?? it?.label ?? it?.name ?? ""),
+    title: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`).trim(),
     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
     color: typeof it?.color === "string" ? it.color : DEFAULT_CHART_COLORS[idx % DEFAULT_CHART_COLORS.length],
     orderIndex: Number.isFinite(it?.orderIndex) ? it.orderIndex : idx + 1,
@@ -48,10 +49,10 @@ const ensureChartContent = (block: Block) => {
       normalizedItems.length > 0
         ? normalizedItems
         : [
-            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 1", value: 42, orderIndex: 1 },
-            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 2", value: 81, orderIndex: 2 },
-            { id: `chart-item-${crypto.randomUUID()}`, title: "Item 3", value: 17, orderIndex: 3 },
-          ],
+          { id: `chart-item-${crypto.randomUUID()}`, title: "Item 1", value: 42, orderIndex: 1 },
+          { id: `chart-item-${crypto.randomUUID()}`, title: "Item 2", value: 81, orderIndex: 2 },
+          { id: `chart-item-${crypto.randomUUID()}`, title: "Item 3", value: 17, orderIndex: 3 },
+        ],
   };
 };
 
@@ -70,7 +71,7 @@ export default function ChartEditor({
     const raw = block.content || {};
     const hasLegacyFields = 'title' in raw || 'itemsLabel' in raw || 'valuesLabel' in raw;
     const hasLegacyItems = Array.isArray(raw.items) && raw.items.some((it: any) => 'label' in it);
-    
+
     if (!block.content || typeof block.content !== "object" || !Array.isArray((block.content as any).items) || hasLegacyFields || hasLegacyItems) {
       onBlockUpdate({ ...block, content });
     }
@@ -136,14 +137,14 @@ export default function ChartEditor({
         next.length > 0
           ? next
           : [
-              {
-                id: `chart-item-${crypto.randomUUID()}`,
-                title: "Item 1",
-                value: 0,
-                color: DEFAULT_CHART_COLORS[0],
-                orderIndex: 1,
-              },
-            ],
+            {
+              id: `chart-item-${crypto.randomUUID()}`,
+              title: "Item 1",
+              value: 0,
+              color: DEFAULT_CHART_COLORS[0],
+              orderIndex: 1,
+            },
+          ],
     });
   };
 
@@ -164,7 +165,10 @@ export default function ChartEditor({
           value={content.chartTitle}
           onChange={(e) => updateContent({ chartTitle: e.target.value })}
           placeholder="Chart Title"
-          className="h-10 text-base font-medium border-primary/20 focus-visible:ring-primary/30"
+          className={cn(
+            "h-10 text-base font-medium border-primary/20 focus-visible:ring-primary/30",
+            showErrors && !content.chartTitle?.trim() ? "border-destructive focus-visible:ring-destructive/30" : ""
+          )}
         />
       </div>
 
@@ -201,8 +205,8 @@ export default function ChartEditor({
         <div className="flex items-center gap-3 px-2">
           <div className="w-10 shrink-0" /> {/* Spacer for grip handle */}
           <div className="flex-1 grid grid-cols-2 gap-3 px-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            <div>{isPie ? "" : content.xAxisLabel}</div>
-            <div>{isPie ? "" : content.yAxisLabel}</div>
+            <div>{isPie ? "" : "Label"}</div>
+            <div>{isPie ? "" : "Value"}</div>
           </div>
           <div className="w-8 shrink-0" /> {/* Spacer for delete button */}
         </div>
@@ -235,11 +239,11 @@ export default function ChartEditor({
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t">
-        <Button 
-          type="button" 
-          variant="secondary" 
-          size="sm" 
-          onClick={addItem} 
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={addItem}
           disabled={items.length >= maxItems}
           className="gap-2"
         >

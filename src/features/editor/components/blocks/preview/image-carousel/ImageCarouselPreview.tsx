@@ -12,6 +12,7 @@ import {
 interface CarouselImage {
     url?: string;
     alt?: string;
+    caption?: string;
 }
 
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
@@ -29,7 +30,7 @@ export default function ImageCarouselPreview({ images }: { images: CarouselImage
                                 {img.url ? (
                                     <Image
                                         src={img.url}
-                                        alt={img.alt || "Carousel image"}
+                                        alt={img.alt || img.caption || "Carousel image"}
                                         fill
                                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                                         unoptimized
@@ -43,9 +44,9 @@ export default function ImageCarouselPreview({ images }: { images: CarouselImage
                                         unoptimized
                                     />
                                 )}
-                                {img.alt && (
+                                {(img.caption || img.alt) && (
                                     <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
-                                        <p className="text-sm font-medium">{img.alt}</p>
+                                        <p className="text-sm font-medium">{img.caption || img.alt}</p>
                                     </div>
                                 )}
                             </div>

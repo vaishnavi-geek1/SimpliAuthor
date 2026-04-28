@@ -290,3 +290,9 @@ export interface User {
   subscriptionPlan?: string;
 }
 
+
+export interface AvailableLesson {
+  id: string;
+  title: string;
+  moduleTitle?: string;
+}

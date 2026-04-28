@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 
 
-const ACCEPTED_MIME = ['image/jpeg', 'image/jpg', 'image/png'];
+const ACCEPTED_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
 async function convertToJpeg(file: File): Promise<File> {
     return new Promise((resolve, reject) => {
@@ -68,7 +68,11 @@ export default function ReplaceImageSheet({
 
     const handleFileSelect = useCallback((file: File) => {
         setFileError(null);
-        if (!ACCEPTED_MIME.includes(file.type)) {
+        if (!file.type.startsWith('image/')) {
+            setFileError('Please select a valid image file.');
+            return;
+        }
+        if (!ACCEPTED_MIME.includes(file.type) && !file.name.toLowerCase().match(/\.(jpg|jpeg|png|webp)$/)) {
             setFileError('Only JPG, JPEG, and PNG files are accepted.');
             return;
         }
@@ -133,15 +137,25 @@ export default function ReplaceImageSheet({
                 <div className="flex-1 py-6 space-y-5">
                     {/* Current image */}
                     {target && (
-                        <div>
+                        <div 
+                            className="group relative cursor-pointer"
+                            onClick={() => replaceInputRef.current?.click()}
+                        >
                             <p className="text-xs font-medium text-muted-foreground mb-2">Current Image</p>
-                            <AuthImage
-                                src={target.thumbnailSrc}
-                                alt={target.name}
-                                width={240}
-                                height={160}
-                                className="w-full h-40 object-contain rounded-md border bg-muted"
-                            />
+                            <div className="relative">
+                                <AuthImage
+                                    src={target.thumbnailSrc}
+                                    alt={target.name}
+                                    width={240}
+                                    height={160}
+                                    className="w-full h-40 object-contain rounded-md border bg-muted transition-opacity group-hover:opacity-80"
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div className="bg-black/50 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm">
+                                        Click to replace
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     )}
 
@@ -173,7 +187,7 @@ export default function ReplaceImageSheet({
                         <input
                             ref={replaceInputRef}
                             type="file"
-                            accept="image/jpeg,image/jpg,image/png"
+                            accept="image/*"
                             className="hidden"
                             onChange={e => { const f = e.target.files?.[0]; if (f) handleFileSelect(f); e.target.value = ''; }}
                         />
