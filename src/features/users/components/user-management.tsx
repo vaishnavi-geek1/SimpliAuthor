@@ -697,50 +697,50 @@ export function UserManagement({
   );
 
   const renderTable = () => (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Email</TableHead>
-          {showTenantColumn && <TableHead>Client</TableHead>}
-          <TableHead>Role</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>
-            <span className="sr-only">Actions</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {users.map((user) => (
-          <TableRow key={user.id}>
-            <TableCell
-              className="font-medium cursor-pointer"
-              onClick={() => openUserSheet("edit", user)}
-            >
-              {user.firstName} {user.lastName}
-            </TableCell>
-            <TableCell>{user.email}</TableCell>
-            {showTenantColumn && (
-              <TableCell>
-                {user.tenantId ? allTenants.get(user.tenantId) || "N/A" : "N/A"}
-              </TableCell>
-            )}
-            <TableCell>{user.role}</TableCell>
-            <TableCell>
-              <Badge
-                variant={user.status === "Active" ? "secondary" : "destructive"}
-                className="capitalize"
-              >
-                {user.status}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-right">
-              <UserActions user={user} />
-            </TableCell>
+      <Table className="min-w-[680px] md:min-w-[820px] lg:min-w-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
+            {showTenantColumn && <TableHead>Client</TableHead>}
+            <TableHead>Role</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>
+              <span className="sr-only">Actions</span>
+            </TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {users.map((user) => (
+            <TableRow key={user.id}>
+              <TableCell
+                className="font-medium cursor-pointer"
+                onClick={() => openUserSheet("edit", user)}
+              >
+                {user.firstName} {user.lastName}
+              </TableCell>
+              <TableCell>{user.email}</TableCell>
+              {showTenantColumn && (
+                <TableCell>
+                  {user.tenantId ? allTenants.get(user.tenantId) || "N/A" : "N/A"}
+                </TableCell>
+              )}
+              <TableCell>{user.role}</TableCell>
+              <TableCell>
+                <Badge
+                  variant={user.status === "Active" ? "secondary" : "destructive"}
+                  className="capitalize"
+                >
+                  {user.status}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-right">
+                <UserActions user={user} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
   );
   const LoadingSkeleton = () =>
     view === "grid" ? (
@@ -830,8 +830,8 @@ export function UserManagement({
         </div>
       </div>
 
-      <div className="flex items-center gap-4 mb-8">
-        <div className="relative w-full max-w-sm">
+      <div className="mb-8 flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+        <div className="relative w-full xl:max-w-sm xl:flex-none">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             id="search-users"
@@ -844,32 +844,34 @@ export function UserManagement({
             className="pl-10"
           />
         </div>
-        <Select
-          value={selectedRole}
-          onValueChange={(v) => setSelectedRole(v as any)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by role" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="Admin">Admin</SelectItem>
-            <SelectItem value="Author">Author</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={selectedStatus}
-          onValueChange={(v) => setSelectedStatus(v as any)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="Active">Active</SelectItem>
-            <SelectItem value="Suspended">Suspended</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2 md:gap-3 xl:flex xl:w-auto xl:items-center xl:gap-4">
+          <Select
+            value={selectedRole}
+            onValueChange={(v) => setSelectedRole(v as any)}
+          >
+            <SelectTrigger className="w-full xl:w-[180px]">
+              <SelectValue placeholder="Filter by role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Roles</SelectItem>
+              <SelectItem value="Admin">Admin</SelectItem>
+              <SelectItem value="Author">Author</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={selectedStatus}
+            onValueChange={(v) => setSelectedStatus(v as any)}
+          >
+            <SelectTrigger className="w-full xl:w-[180px]">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="Active">Active</SelectItem>
+              <SelectItem value="Suspended">Suspended</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {loading ? (
@@ -891,7 +893,7 @@ export function UserManagement({
           </Button>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {view === "grid" ? renderGrid() : renderTable()}
 
           {/* Load More Button */}

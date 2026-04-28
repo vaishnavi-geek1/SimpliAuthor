@@ -385,7 +385,7 @@ export default function CreateCourses({
         setPendingSubmitData(null);
       }}
     >
-      <SheetContent className="sm:max-w-lg overflow-y-auto">
+      <SheetContent className="w-full sm:max-w-lg overflow-y-auto overflow-x-hidden">
         <SheetHeader>
           <SheetTitle>Create a New Course</SheetTitle>
           <SheetDescription>
@@ -481,7 +481,7 @@ export default function CreateCourses({
               id="course-image"
               className="hidden"
             />
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
               <div className="w-24 h-24 rounded-md bg-muted flex items-center justify-center overflow-hidden">
                 {newCourseProfileImage ? (
                   <Image

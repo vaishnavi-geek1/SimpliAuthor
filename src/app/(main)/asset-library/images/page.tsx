@@ -281,10 +281,10 @@ export default function ImagesPage() {
     return (
         <div className="h-full flex flex-col">
             {/* Tabs and Content */}
-            <div className="flex-1 overflow-auto px-4">
+            <div className="flex-1 overflow-auto p-4 sm:p-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                     <div className="pt-6">
-                        <TabsList className="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground w-auto mb-2">
+                        <TabsList className="inline-flex h-9 items-center justify-start rounded-lg bg-muted p-1 text-muted-foreground w-full sm:w-auto mb-2 overflow-x-auto overflow-y-hidden no-scrollbar">
                             <TabsTrigger value="uploaded" className="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                                 <UploadCloud className="h-4 w-4 mr-2" />
                                 Uploaded
@@ -304,7 +304,7 @@ export default function ImagesPage() {
                         </TabsList>
                     </div>
                     <TabsContent value="uploaded" className="mt-0 border bg-white rounded-lg">
-                        <div className="px-6 pt-4">
+                        <div className="p-4 sm:p-6">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">Uploaded Images</h2>
@@ -345,7 +345,7 @@ export default function ImagesPage() {
 
 
                             {/* Filters */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 items-start">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                                 <div className="w-full relative">
                                     <Input
                                         id="search-images"
@@ -403,8 +403,8 @@ export default function ImagesPage() {
                                             <TableRow>
                                                 <TableHead className="w-20">Thumbnail</TableHead>
                                                 <TableHead className="flex-1">File Name</TableHead>
-                                                <TableHead className="w-32">Upload Date</TableHead>
-                                                <TableHead className="w-32">Uploaded By</TableHead>
+                                                <TableHead className="hidden md:table-cell w-32">Upload Date</TableHead>
+                                                <TableHead className="hidden lg:table-cell w-32">Uploaded By</TableHead>
                                                 <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -453,8 +453,8 @@ export default function ImagesPage() {
                                                             </div>
                                                         </TableCell>
                                                         <TableCell className="font-medium" title={asset.name}>{asset.name}</TableCell>
-                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                                         <TableCell className="text-right">
                                                             <AssetActions asset={asset} />
                                                         </TableCell>
@@ -466,7 +466,7 @@ export default function ImagesPage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 pl-7">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                                 {(infinite.isLoading || infinite.isFetching)
                                     ? Array.from({ length: 10 }).map((_, i) => (
                                         <div key={`skel-card-${i}`} className="flex flex-col items-center">
@@ -530,8 +530,8 @@ export default function ImagesPage() {
                             <p className="text-sm text-muted-foreground mb-4">High-quality images from our stock library.</p>
 
                             {/* Filters */}
-                            <div className="flex items-center gap-2">
-                                <div className="w-full max-w-xs relative">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                <div className="w-full relative">
                                     <Input
                                         id="search-stock-images"
                                         name="search"
@@ -544,7 +544,7 @@ export default function ImagesPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
-                                    <SelectTrigger className="w-[180px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
@@ -555,7 +555,7 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
-                                    <SelectTrigger className="w-[180px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
@@ -565,9 +565,9 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full max-w-xs relative">
+                                <div className="w-full relative">
                                     <Input
-                                        id="tag-filter"
+                                        id="tag-filter-stock"
                                         name="tag-filter"
                                         placeholder="Filter by tag"
                                         aria-label="Filter stock images by tag"
@@ -586,8 +586,8 @@ export default function ImagesPage() {
                                     <TableRow>
                                         <TableHead className="w-20">Thumbnail</TableHead>
                                         <TableHead className="flex-1">File Name</TableHead>
-                                        <TableHead className="w-32">Upload Date</TableHead>
-                                        <TableHead className="w-32">Uploaded By</TableHead>
+                                        <TableHead className="hidden md:table-cell w-32">Upload Date</TableHead>
+                                        <TableHead className="hidden lg:table-cell w-32">Uploaded By</TableHead>
                                         <TableHead className="text-right w-16">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -598,8 +598,8 @@ export default function ImagesPage() {
                                                 <Image src={asset.url} alt={getImageAlt(asset, { prefix: 'Stock image of' })} width={64} height={64} className="rounded-md object-cover w-16 h-16" unoptimized />
                                             </TableCell>
                                             <TableCell className="font-medium">{asset.name}</TableCell>
-                                            <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                            <TableCell>{asset.uploadedBy}</TableCell>
+                                            <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                            <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                             <TableCell className="text-right">
                                                 <AssetActions asset={asset} />
                                             </TableCell>
@@ -608,7 +608,7 @@ export default function ImagesPage() {
                                 </TableBody>
                             </Table>
                         ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                                 {stockImages.map(asset => (
                                     <div key={asset.id} className="group cursor-pointer" onClick={() => handleAssetClick(asset)}>
                                         <div className="relative aspect-video rounded-lg overflow-hidden border">
@@ -630,14 +630,14 @@ export default function ImagesPage() {
                     </TabsContent>
 
                     <TabsContent value="ai" className="mt-0 border bg-white rounded-lg">
-                        <div className="px-6 pt-4">
-                            <div className="flex justify-between items-center mb-6">
+                        <div className="p-4 sm:p-6">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
                                 <div>
                                     <h2 className="text-xl font-semibold mb-1">AI Generated Images</h2>
                                     <p className="text-sm text-muted-foreground">Images created using AI generation tools.</p>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <Button onClick={() => setIsGenerateSheetOpen(true)}>
+                                <div className="flex items-center gap-3 w-full sm:w-auto">
+                                    <Button onClick={() => setIsGenerateSheetOpen(true)} className="flex-1 sm:flex-none">
                                         <Wand2 className="mr-2 h-4 w-4" />
                                         Generate Image
                                     </Button>
@@ -670,10 +670,10 @@ export default function ImagesPage() {
                             </div>
 
                             {/* Filters */}
-                            <div className="flex items-center gap-3 mb-6">
-                                <div className="w-full max-w-sm relative">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                                <div className="w-full relative">
                                     <Input
-                                        id="search-stock-images"
+                                        id="search-ai-images"
                                         name="search"
                                         placeholder="Search by name"
                                         aria-label="Search AI generated images by name"
@@ -684,7 +684,7 @@ export default function ImagesPage() {
                                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 </div>
                                 <Select value={fileTypeFilter} onValueChange={setFileTypeFilter} disabled={contentTypesQuery.isLoading}>
-                                    <SelectTrigger className="w-[140px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder={contentTypesQuery.isLoading ? "Loading ..." : "All Types"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
@@ -695,7 +695,7 @@ export default function ImagesPage() {
                                     </SelectContent>
                                 </Select>
                                 <Select value={uploaderFilter} onValueChange={setUploaderFilter} disabled={activeUsersQuery.isLoading}>
-                                    <SelectTrigger className="w-[150px]">
+                                    <SelectTrigger className="w-full">
                                         <SelectValue placeholder={activeUsersQuery.isLoading ? "Loading ..." : "All Uploaders"} />
                                     </SelectTrigger>
                                     <SelectContent position="popper" side="bottom" sideOffset={4} avoidCollisions={false} className="max-h-80 overflow-auto">
@@ -705,9 +705,9 @@ export default function ImagesPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <div className="w-full max-w-sm relative">
+                                <div className="w-full relative">
                                     <Input
-                                        id="tag-filter"
+                                        id="tag-filter-ai"
                                         name="tag-filter"
                                         placeholder="Filter by tag"
                                         aria-label="Filter AI generated images by tag"
@@ -728,8 +728,8 @@ export default function ImagesPage() {
                                             <TableRow>
                                                 <TableHead className="w-20">Thumbnail</TableHead>
                                                 <TableHead className="flex-1">File Name</TableHead>
-                                                <TableHead className="w-32">Created Date</TableHead>
-                                                <TableHead className="w-32">Created By</TableHead>
+                                                <TableHead className="hidden md:table-cell w-32">Created Date</TableHead>
+                                                <TableHead className="hidden lg:table-cell w-32">Created By</TableHead>
                                                 <TableHead className="text-right w-16">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -777,8 +777,8 @@ export default function ImagesPage() {
                                                             <div className="truncate max-w-[300px]" title={asset.name}>{asset.name}</div>
                                                             {asset.promptText && <div className="text-xs text-muted-foreground truncate max-w-[300px]" title={asset.promptText}>Prompt: {asset.promptText}</div>}
                                                         </TableCell>
-                                                        <TableCell>{format(asset.uploadedAt, 'PP')}</TableCell>
-                                                        <TableCell>{asset.uploadedBy}</TableCell>
+                                                        <TableCell className="hidden md:table-cell">{format(asset.uploadedAt, 'PP')}</TableCell>
+                                                        <TableCell className="hidden lg:table-cell">{asset.uploadedBy}</TableCell>
                                                         <TableCell className="text-right">
                                                             <AssetActions asset={asset} />
                                                         </TableCell>
@@ -790,7 +790,7 @@ export default function ImagesPage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-4 px-8 pb-8">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                                 {(infinite.isLoading || infinite.isFetching)
                                     ? Array.from({ length: 10 }).map((_, i) => (
                                         <div key={`skel-card-ai-${i}`} className="flex flex-col items-center">
