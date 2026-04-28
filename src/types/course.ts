@@ -173,6 +173,7 @@ export interface ActionButtonStackContent {
 
 export interface CodeExampleContent {
   code: string;
+  language?: string;
   supportingText?: string;
 }
 

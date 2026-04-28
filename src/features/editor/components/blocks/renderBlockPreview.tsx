@@ -1248,6 +1248,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "CODE_EXAMPLE": {
       const code = block.content?.code || "";
       const supportingText = block.content?.supportingText || "";
+      const language = block.content?.language || "code";
       return (
         <div className="space-y-2 p-3 bg-slate-900 rounded border border-slate-700 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
@@ -1256,7 +1257,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               <div className="w-1.5 h-1.5 rounded-full bg-amber-500/60" />
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500/60" />
             </div>
-            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter">Code Example</span>
+            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter">{language}</span>
           </div>
           <pre className="font-mono text-[10px] text-emerald-400/90 line-clamp-3 leading-tight overflow-hidden">
             {code}
