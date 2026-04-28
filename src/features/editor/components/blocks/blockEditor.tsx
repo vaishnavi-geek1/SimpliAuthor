@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Lesson, Block, QuizQuestion, QuizQuestionType } from "@/types/course";
+import { Lesson, Block, QuizQuestion, QuizQuestionType, AvailableLesson } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
   Sparkles,
@@ -78,6 +78,7 @@ export default function BlockEditor({
   onUploadingChange,
   showErrors = false,
   pendingInsertIndex,
+  availableLessons = [],
 }: {
   lesson: Lesson;
   block: Block;
@@ -86,6 +87,7 @@ export default function BlockEditor({
   onUploadingChange?: (isUploading: boolean) => void;
   showErrors?: boolean;
   pendingInsertIndex?: number | null;
+  availableLessons?: AvailableLesson[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -284,7 +286,7 @@ export default function BlockEditor({
       contentClone.images = images;
     } else if (imageLibraryTarget.type === "carousel") {
       const idx = imageLibraryTarget.index;
-      if (latest.type === "image-carousel") {
+      if (latest.type === "IMAGE_CAROUSEL" || latest.type === "image-carousel") {
         const items = Array.isArray(contentClone.items) ? [...contentClone.items] : [];
         if (items[idx]) {
           items[idx] = { ...(items[idx] || {}) };
@@ -1211,15 +1213,27 @@ export default function BlockEditor({
           fileId: uploaded.fileId || uploaded.id,
         };
       } else if (typeof field === "number") {
-        const images = Array.isArray(newContent.images)
-          ? [...newContent.images]
-          : [];
-        images[field] = {
-          ...(images[field] || {}),
-          url: finalUrl,
-          fileId: uploaded.fileId || uploaded.id,
-        };
-        newContent.images = images;
+        if (latest.type === "IMAGE_CAROUSEL" || latest.type === "image-carousel") {
+          const items = Array.isArray(newContent.items) ? [...newContent.items] : [];
+          if (items[field]) {
+            items[field] = {
+              ...(items[field] || {}),
+              url: finalUrl,
+              fileId: uploaded.fileId || uploaded.id,
+            };
+          }
+          newContent.items = items;
+        } else {
+          const images = Array.isArray(newContent.images)
+            ? [...newContent.images]
+            : [];
+          images[field] = {
+            ...(images[field] || {}),
+            url: finalUrl,
+            fileId: uploaded.fileId || uploaded.id,
+          };
+          newContent.images = images;
+        }
       } else if (typeof field === "string" && field.startsWith("carousel-")) {
         const idx = parseInt(field.split("-")[1]);
         const quotes = Array.isArray(newContent.quotes) ? [...newContent.quotes] : [];
@@ -1271,7 +1285,7 @@ export default function BlockEditor({
     if (opts.field === "image") {
       currentImageUrl = block.content.image?.url || "";
     } else if (typeof opts.field === "number") {
-      if (block.type === "image-carousel") {
+      if (block.type === "IMAGE_CAROUSEL" || block.type === "image-carousel") {
         currentImageUrl = block.content.items?.[opts.field]?.url || "";
       } else if (Array.isArray(block.content)) {
         currentImageUrl = block.content[opts.field]?.url || block.content[opts.field]?.media?.url || "";
@@ -1296,7 +1310,7 @@ export default function BlockEditor({
         {/* Image Preview */}
         {currentImageUrl && (
           <div className="space-y-2">
-            <Label htmlFor="image">Current Image</Label>
+            <Label htmlFor="image">Image</Label>
             <div className={cn(
               "relative overflow-hidden border bg-muted mt-2",
               opts.isCircular ? "w-32 h-32 rounded-full aspect-square mx-auto" : "w-full aspect-video rounded-md"
@@ -1328,7 +1342,7 @@ export default function BlockEditor({
                   setImageLibraryTarget({ type: "nestedImage" });
                 } else if (typeof opts.field === "number") {
                   setImageLibraryTarget({
-                    type: block.type === "image-carousel" ? "carousel" : "images",
+                    type: (block.type === "image-carousel" || block.type === "IMAGE_CAROUSEL") ? "carousel" : "images",
                     index: opts.field
                   });
                 } else if (typeof opts.field === "string" && opts.field.startsWith("carousel-")) {
@@ -2425,10 +2439,8 @@ export default function BlockEditor({
         );
       case "TWO_COLUMN_IMAGE":
       case "THREE_COLUMN_IMAGE":
-      case "IMAGE_GRID":
       case "two-column-image":
       case "three-column-image":
-      case "four-column-image":
         return (
           <div className="space-y-6">
             {block.content.images.map(
@@ -2447,6 +2459,50 @@ export default function BlockEditor({
                       });
                     },
                   })}
+                </div>
+              )
+            )}
+          </div>
+        );
+      case "IMAGE_GRID":
+      case "four-column-image":
+        return (
+          <div className="space-y-6">
+            {block.content.images.map(
+              (img: { url: string; alt: string; caption?: string }, index: number) => (
+                <div key={index} className="space-y-4 rounded-md border p-4">
+                  <Label className="font-semibold required">Image {index + 1}</Label>
+                  {renderImageEditor({
+                    field: index,
+                    alt: img.alt,
+                    onAltChange: (val) => {
+                      const newImages = [...block.content.images];
+                      newImages[index].alt = val;
+                      onBlockUpdate({
+                        ...block,
+                        content: { ...block.content, images: newImages },
+                      });
+                    },
+                  })}
+                  <div className="space-y-2">
+                    <Label htmlFor={`caption-${index}`} className="text-xs font-semibold">
+                      Caption (Optional)
+                    </Label>
+                    <Input
+                      id={`caption-${index}`}
+                      value={img.caption || ""}
+                      onChange={(e) => {
+                        const newImages = [...block.content.images];
+                        newImages[index].caption = e.target.value;
+                        onBlockUpdate({
+                          ...block,
+                          content: { ...block.content, images: newImages },
+                        });
+                      }}
+                      placeholder="Enter image caption..."
+                      className="h-9"
+                    />
+                  </div>
                 </div>
               )
             )}
@@ -3152,6 +3208,7 @@ export default function BlockEditor({
           <ActionButtonEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
+            availableLessons={availableLessons}
           />
         );
       case "ACTION_BUTTON_GROUP":
@@ -3159,6 +3216,7 @@ export default function BlockEditor({
           <ButtonStackEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
+            availableLessons={availableLessons}
           />
         );
       case "SORT_AND_LEARN":

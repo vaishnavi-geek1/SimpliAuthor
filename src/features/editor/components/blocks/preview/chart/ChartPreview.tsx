@@ -104,8 +104,8 @@ export default function ChartPreview({
       {isPie && (
         pieData.length > 0 ? (
           <div className="mt-2 grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-6 items-center justify-items-start">
-            <div className="h-[450px] w-full min-w-0 lg:w-[500px]">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={450}>
+            <div className="h-[300px] sm:h-[400px] lg:h-[450px] w-full min-w-0 lg:w-[500px]">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <PieChart>
                   <Tooltip formatter={(value: any, _name: any, payload: any) => [String(value), payload?.payload?.name || "Item"]} />
                   <Pie
@@ -114,7 +114,7 @@ export default function ChartPreview({
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={180}
+                    outerRadius="80%"
                     innerRadius={0}
                     label={({ value }) => `${value}`}
                     labelLine={false}

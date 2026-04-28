@@ -907,7 +907,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                           nameKey="name"
                           cx="50%"
                           cy="50%"
-                          outerRadius={140}
+                          outerRadius="80%"
                           innerRadius={0}
                         >
                           {pieData.map((entry: any, index: number) => (
@@ -1189,10 +1189,14 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "ACTION_BUTTON":
       return (
         <div className="flex items-center justify-between gap-4 p-3 bg-muted/20 rounded border border-dashed">
-          <p className="text-xs text-muted-foreground truncate flex-1">
-            {block.content?.supportingText || "Action Button Block"}
-          </p>
-          <div className="px-3 py-1 bg-primary text-primary-foreground rounded text-[10px] font-bold">
+          {block.content?.supportingText ? (
+            <p className="text-xs text-muted-foreground truncate flex-1">
+              {block.content.supportingText}
+            </p>
+          ) : (
+            <div className="flex-1" />
+          )}
+          <div className="px-3 py-1 bg-primary text-primary-foreground rounded text-[10px] font-bold shrink-0">
             {block.content?.buttonText || "Click Here"}
           </div>
         </div>
@@ -1205,8 +1209,12 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="space-y-1">
             {stackButtons.slice(0, 3).map((item: any, i: number) => (
               <div key={i} className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-muted-foreground truncate flex-1">{item.supportingText || "..."}</span>
-                <div className="px-2 py-0.5 bg-primary/20 text-primary rounded text-[8px] font-bold">
+                {item.supportingText ? (
+                  <span className="text-[10px] text-muted-foreground truncate flex-1">{item.supportingText}</span>
+                ) : (
+                  <div className="flex-1" />
+                )}
+                <div className="px-2 py-0.5 bg-primary/20 text-primary rounded text-[8px] font-bold shrink-0">
                   {item.buttonText || "Button"}
                 </div>
               </div>

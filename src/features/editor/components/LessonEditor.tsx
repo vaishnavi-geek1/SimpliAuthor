@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lesson, Block, BlockType } from "@/types/course";
@@ -26,6 +26,9 @@ import { getLastTrigger } from "@/lib/focus-tracker";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
 import { normalizeCheckpointContent, mapCheckpointContentToApi } from "@/lib/checkpointUtils";
 import { normalizeSpacingContent } from "@/lib/spacingUtils";
+import { useCourseDetails } from "@/features/courses/api/use-courses";
+import { useLessonById } from "@/features/courses/api/use-lessons";
+import { AvailableLesson } from "@/types/course";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -88,6 +91,27 @@ export default function LessonEditor({
     const isBusy = isSaving || isUploading;
     const [blockToDelete, setBlockToDelete] = useState<{ id: string; serverId?: string } | null>(null);
     const [showExitDialog, setShowExitDialog] = useState(false);
+
+    const { data: lessonMeta } = useLessonById(lessonId);
+    const courseId = lessonMeta?.courseId;
+    const { data: courseDetails } = useCourseDetails(courseId);
+
+    const availableLessons = useMemo<AvailableLesson[]>(() => {
+        if (!courseDetails?.modules) return [];
+        const lessons: AvailableLesson[] = [];
+        courseDetails.modules.forEach((m: any) => {
+            if (Array.isArray(m.lessons)) {
+                m.lessons.forEach((l: any) => {
+                    lessons.push({
+                        id: String(l.id),
+                        title: l.title,
+                        moduleTitle: m.title
+                    });
+                });
+            }
+        });
+        return lessons;
+    }, [courseDetails]);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -653,6 +677,7 @@ export default function LessonEditor({
                                         images: imgs.map(img => ({
                                             url: img?.fileId ? `${baseUrl}/api/files/${img.fileId}` : "",
                                             alt: img?.altText || "",
+                                            caption: img?.caption || "",
                                             fileId: img?.fileId || null
                                         }))
                                     },
@@ -668,6 +693,7 @@ export default function LessonEditor({
                                         items: carouselItems.map((img: any, idx: number) => ({
                                             url: img.fileId ? `${baseUrl}/api/files/${img.fileId}` : (img.url || ""),
                                             alt: img.altText || img.alt || "",
+                                            caption: img.caption || "",
                                             fileId: img.fileId || null,
                                             orderIndex: img.orderIndex || idx + 1
                                         }))
@@ -1146,7 +1172,141 @@ export default function LessonEditor({
             }
         }
 
+        const actionButtonBlocks = lesson.blocks.filter((b) =>
+            ["ACTION_BUTTON", "ACTION_BUTTON_GROUP"].includes(b.type)
+        );
+
+        for (const block of actionButtonBlocks) {
+            const buttons = block.type === "ACTION_BUTTON"
+                ? [block.content]
+                : (block.content?.buttons || []);
+
+            for (let i = 0; i < buttons.length; i++) {
+                const button = buttons[i];
+                const buttonLabel = block.type === "ACTION_BUTTON" ? "Action Button" : `Button ${i + 1}`;
+
+                if (!button.buttonText?.trim()) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: `${buttonLabel} label cannot be empty.`,
+                    });
+                    return;
+                }
+
+                if (button.actionType !== "EXIT_COURSE" && !button.destination?.trim()) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: `Please configure a destination for ${buttonLabel}.`,
+                    });
+                    return;
+                }
+
+                if (button.actionType === "WEB_LINK") {
+                    const urlRegex = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-\.\/?%&=]*)?$/i;
+                    if (!urlRegex.test(button.destination)) {
+                        setSelectedBlockId(block.id);
+                        setIsSettingsOpen(true);
+                        toast({
+                            variant: "destructive",
+                            title: "Validation Error",
+                            description: `Invalid URL format for ${buttonLabel}.`,
+                        });
+                        return;
+                    }
+                }
+
+                if (button.actionType === "EMAIL") {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    const emails = button.destination.split(',').map((e: string) => e.trim()).filter(Boolean);
+                    
+                    if (emails.length === 0) {
+                        setSelectedBlockId(block.id);
+                        setIsSettingsOpen(true);
+                        toast({
+                            variant: "destructive",
+                            title: "Validation Error",
+                            description: `Please provide at least one email for ${buttonLabel}.`,
+                        });
+                        return;
+                    }
+
+                    const invalidEmail = emails.find((e: string) => !emailRegex.test(e));
+                    if (invalidEmail) {
+                        setSelectedBlockId(block.id);
+                        setIsSettingsOpen(true);
+                        toast({
+                            variant: "destructive",
+                            title: "Validation Error",
+                            description: `Invalid email format (${invalidEmail}) for ${buttonLabel}.`,
+                        });
+                        return;
+                    }
+                }
+            }
+        }
+
+        const chartBlocks = lesson.blocks.filter((b) =>
+            ["BAR_CHART", "LINE_CHART", "PIE_CHART", "TREND_CHAT", "DISTRIBUTION_CHAT"].includes(b.type)
+        );
+
+        for (const block of chartBlocks) {
+            const content = block.content || {};
+            if (!content.chartTitle?.trim()) {
+                setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
+                toast({
+                    variant: "destructive",
+                    title: "Validation Error",
+                    description: "Chart Title is required. Please enter a title before saving.",
+                });
+                return;
+            }
+
+            const items = Array.isArray(content.items) ? content.items : [];
+            if (items.length === 0) {
+                setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
+                toast({
+                    variant: "destructive",
+                    title: "Validation Error",
+                    description: "At least one chart item is required.",
+                });
+                return;
+            }
+
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                if (!String(item?.title ?? item?.label ?? "").trim()) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: `Item ${i + 1} title is required for the chart.`,
+                    });
+                    return;
+                }
+                if (!Number.isFinite(Number(item?.value))) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: `Item ${i + 1} must have a numeric value.`,
+                    });
+                    return;
+                }
+            }
+        }
+
         try {
+
             const makeBlockPayload = (b: any, orderIndex: number, isUpdate: boolean = false) => {
                 const basePayload = {
                     id: b.serverId,
@@ -1472,10 +1632,10 @@ export default function LessonEditor({
                             ...basePayload,
                             type: "IMAGE_GRID",
                             content: {
-                                image1: { altText: img1?.alt || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
-                                image2: { altText: img2?.alt || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
-                                image3: { altText: img3?.alt || "", ...(img3?.fileId && img3.fileId !== "placeholder" ? { fileId: img3.fileId } : {}) },
-                                image4: { altText: img4?.alt || "", ...(img4?.fileId && img4.fileId !== "placeholder" ? { fileId: img4.fileId } : {}) },
+                                image1: { altText: img1?.alt || "", caption: img1?.caption || "", ...(img1?.fileId && img1.fileId !== "placeholder" ? { fileId: img1.fileId } : {}) },
+                                image2: { altText: img2?.alt || "", caption: img2?.caption || "", ...(img2?.fileId && img2.fileId !== "placeholder" ? { fileId: img2.fileId } : {}) },
+                                image3: { altText: img3?.alt || "", caption: img3?.caption || "", ...(img3?.fileId && img3.fileId !== "placeholder" ? { fileId: img3.fileId } : {}) },
+                                image4: { altText: img4?.alt || "", caption: img4?.caption || "", ...(img4?.fileId && img4.fileId !== "placeholder" ? { fileId: img4.fileId } : {}) },
                             },
                         } as any;
                     }
@@ -1488,6 +1648,7 @@ export default function LessonEditor({
                                 items: items.map((img: any, idx: number) => ({
                                     url: img.url || "",
                                     altText: img.alt || img.altText || "",
+                                    caption: img.caption || "",
                                     ...(img.fileId && img.fileId !== "placeholder" ? { fileId: img.fileId } : {}),
                                     orderIndex: idx + 1
                                 }))
@@ -1972,8 +2133,8 @@ export default function LessonEditor({
                     type: "IMAGE_CAROUSEL",
                     content: {
                         items: [
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 1 },
-                            { url: "/polar-lights-5858656_1280.jpg", alt: "", fileId: null, orderIndex: 2 },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", caption: "", fileId: null, orderIndex: 1 },
+                            { url: "/polar-lights-5858656_1280.jpg", alt: "", caption: "", fileId: null, orderIndex: 2 },
                         ],
                     },
                 };
@@ -2663,6 +2824,7 @@ export default function LessonEditor({
                     onUploadingChange={setIsUploading}
                     isPending={!!pendingBlock}
                     pendingInsertIndex={pendingBlockIndex}
+                    availableLessons={availableLessons}
                 />
                 <AlertDialog
                     open={!!blockToDelete}

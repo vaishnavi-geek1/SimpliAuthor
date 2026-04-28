@@ -272,10 +272,10 @@ export default function CoursePreviewPage() {
                                                 type: 'four-column-image',
                                                 content: {
                                                     images: [
-                                                        { url: img1.fileId ? `${baseUrl}/api/files/${img1.fileId}` : '', alt: img1.altText || '', fileId: img1.fileId },
-                                                        { url: img2.fileId ? `${baseUrl}/api/files/${img2.fileId}` : '', alt: img2.altText || '', fileId: img2.fileId },
-                                                        { url: img3.fileId ? `${baseUrl}/api/files/${img3.fileId}` : '', alt: img3.altText || '', fileId: img3.fileId },
-                                                        { url: img4.fileId ? `${baseUrl}/api/files/${img4.fileId}` : '', alt: img4.altText || '', fileId: img4.fileId }
+                                                        { url: img1.fileId ? `${baseUrl}/api/files/${img1.fileId}` : '', alt: img1.altText || '', caption: img1.caption || '', fileId: img1.fileId },
+                                                        { url: img2.fileId ? `${baseUrl}/api/files/${img2.fileId}` : '', alt: img2.altText || '', caption: img2.caption || '', fileId: img2.fileId },
+                                                        { url: img3.fileId ? `${baseUrl}/api/files/${img3.fileId}` : '', alt: img3.altText || '', caption: img3.caption || '', fileId: img3.fileId },
+                                                        { url: img4.fileId ? `${baseUrl}/api/files/${img4.fileId}` : '', alt: img4.altText || '', caption: img4.caption || '', fileId: img4.fileId }
                                                     ]
                                                 }
                                             } as unknown as Block;

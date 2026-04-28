@@ -67,7 +67,7 @@ export const normalizeChartContent = (raw: any): ChartContent => {
   const items = Array.isArray(c.items) ? c.items : [];
   const normalized: ChartItem[] = items.map((it: any, idx: number) => ({
     id: String(it?.id || `chart-item-${crypto.randomUUID()}-${idx}`),
-    title: String(it?.title ?? it?.label ?? it?.name ?? ""),
+    title: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`).trim(),
     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
     color: typeof it?.color === "string" && it.color.trim() ? it.color : undefined,
     orderIndex: Number.isFinite(it?.orderIndex) ? it.orderIndex : idx + 1,

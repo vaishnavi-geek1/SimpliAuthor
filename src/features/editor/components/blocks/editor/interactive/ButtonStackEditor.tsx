@@ -12,8 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Trash2, GripVertical, AlertCircle } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Plus, Trash2, GripVertical } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -42,6 +41,7 @@ interface ButtonStackItem {
   orderIndex: number;
 }
 
+import { AvailableLesson } from "@/types/course";
 import { BlockEditorProps } from "../registry";
 
 function SortableButtonItem({
@@ -50,12 +50,14 @@ function SortableButtonItem({
   onUpdateItem,
   onRemoveItem,
   canRemove,
+  availableLessons = [],
 }: {
   item: ButtonStackItem;
   index: number;
   onUpdateItem: (id: string, updates: Partial<ButtonStackItem>) => void;
   onRemoveItem: (id: string) => void;
   canRemove: boolean;
+  availableLessons?: AvailableLesson[];
 }) {
   const {
     attributes,
@@ -83,17 +85,44 @@ function SortableButtonItem({
   const getDestinationPlaceholder = () => {
     switch (item.actionType) {
       case "WEB_LINK":
-        return "https://example.com";
+        return "example.com";
       case "INTERNAL_LINK":
         return "/lessons/next-steps";
       case "EMAIL":
-        return "mailto:support@example.com";
+        return "support@example.com";
       case "NAVIGATE_LESSON":
-        return "Enter lesson ID or relative path";
+        return "Select a lesson from dropdown";
       default:
         return "";
     }
   };
+
+  const getDisplayValue = () => {
+    const dest = item.destination || "";
+    if (item.actionType === "WEB_LINK") {
+      if (dest.startsWith("https://")) return dest.substring(8);
+      if (dest.startsWith("http://")) return dest.substring(7);
+    }
+    if (item.actionType === "EMAIL") {
+      if (dest.startsWith("mailto:")) return dest.substring(7);
+    }
+    return dest;
+  };
+
+  const handleDisplayValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let val = e.target.value;
+    if (item.actionType === "WEB_LINK") {
+      if (val.startsWith("https://")) val = val.substring(8);
+      else if (val.startsWith("http://")) val = val.substring(7);
+      onUpdateItem(item.id, { destination: `https://${val}` });
+    } else if (item.actionType === "EMAIL") {
+      if (val.startsWith("mailto:")) val = val.substring(7);
+      onUpdateItem(item.id, { destination: `mailto://${val}` });
+    } else {
+      onUpdateItem(item.id, { destination: val });
+    }
+  };
+
 
   return (
     <div
@@ -127,7 +156,8 @@ function SortableButtonItem({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <div className="flex justify-between items-center h-5">
-            <Label className="text-xs">Button Label</Label>
+            <Label className="text-xs">
+              Button Text</Label>
             <span className={cn(
               "text-[10px]",
               item.buttonText?.length >= 100 ? "text-destructive font-bold" : "text-muted-foreground"
@@ -163,16 +193,51 @@ function SortableButtonItem({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label className="text-xs">Destination</Label>
-        <Input
-          value={item.destination || ""}
-          onChange={(e) => onUpdateItem(item.id, { destination: e.target.value })}
-          placeholder={getDestinationPlaceholder()}
-          disabled={item.actionType === "EXIT_COURSE"}
-          className="h-9 text-sm"
-        />
-      </div>
+      {item.actionType !== "EXIT_COURSE" && (
+        <div className="space-y-2">
+          <Label className="text-xs">Destination</Label>
+          {item.actionType === "NAVIGATE_LESSON" ? (
+            <Select
+              value={item.destination || ""}
+              onValueChange={(val) => onUpdateItem(item.id, { destination: val })}
+            >
+              <SelectTrigger className="h-9 text-sm" id="destination">
+                <SelectValue placeholder="Select a lesson" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableLessons.length > 0 ? (
+                  availableLessons.map((l) => (
+                    <SelectItem key={l.id} value={l.id}>
+                      {l.title} {l.moduleTitle ? `(${l.moduleTitle})` : ""}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="_empty" disabled>No lessons available</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          ) : item.actionType === "WEB_LINK" || item.actionType === "EMAIL" ? (
+            <div className="flex rounded-md border border-input bg-white overflow-hidden focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 h-9">
+              <span className="flex items-center px-3 border-r bg-muted text-muted-foreground text-xs select-none">
+                {item.actionType === "WEB_LINK" ? "https://" : "mailto:"}
+              </span>
+              <Input
+                value={getDisplayValue()}
+                onChange={handleDisplayValueChange}
+                placeholder={getDestinationPlaceholder()}
+                className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 h-full text-sm"
+              />
+            </div>
+          ) : (
+            <Input
+              value={item.destination || ""}
+              onChange={(e) => onUpdateItem(item.id, { destination: e.target.value })}
+              placeholder={getDestinationPlaceholder()}
+              className="h-9 text-sm"
+            />
+          )}
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label className="text-xs">Supporting Text (Optional)</Label>
@@ -191,7 +256,8 @@ function SortableButtonItem({
 export default function ButtonStackEditor({
   block,
   onBlockUpdate,
-}: BlockEditorProps) {
+  availableLessons = [],
+}: BlockEditorProps & { availableLessons?: AvailableLesson[] }) {
   const content = block.content || { buttons: [] };
   const buttons: ButtonStackItem[] = (content.buttons || content.items || []).map((b: any, idx: number) => ({
     ...b,
@@ -267,6 +333,7 @@ export default function ButtonStackEditor({
                 onUpdateItem={handleUpdateItem}
                 onRemoveItem={handleRemoveItem}
                 canRemove={buttons.length > 1}
+                availableLessons={availableLessons}
               />
             ))}
           </div>

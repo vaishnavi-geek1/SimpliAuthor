@@ -519,16 +519,23 @@ export default function BlockRenderer({
             const isLoadingFour = loadingIds.has(block.id);
             return (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6 bg-muted/40 border-l-4 rounded-lg border-emerald-600 p-4">
-                    {block.content.images.map((img: { url: string, alt: string }, i: number) => (
-                        <div key={i} className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
-                            {isLoadingFour ? (
-                                <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
-                                    Loading image ...
-                                </div>
-                            ) : img.url ? (
-                                <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
-                            ) : (
-                                <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                    {block.content.images.map((img: { url: string, alt: string, caption?: string }, i: number) => (
+                        <div key={i} className="space-y-3">
+                            <div className="relative aspect-video rounded-lg overflow-hidden bg-muted/30">
+                                {isLoadingFour ? (
+                                    <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-sm text-muted-foreground">
+                                        Loading image ...
+                                    </div>
+                                ) : img.url ? (
+                                    <Image src={img.url} alt={getSafeAltText(img.alt, `Lesson image ${i + 1}`)} fill className="object-contain" />
+                                ) : (
+                                    <Image src={defaultImageAsset} alt="Image" fill className="object-contain" />
+                                )}
+                            </div>
+                            {img.caption && (
+                                <p className="text-center text-xs text-muted-foreground italic line-clamp-2 px-1">
+                                    {img.caption}
+                                </p>
                             )}
                         </div>
                     ))}
