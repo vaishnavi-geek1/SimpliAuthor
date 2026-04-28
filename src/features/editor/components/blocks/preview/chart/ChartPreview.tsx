@@ -38,53 +38,67 @@ export default function ChartPreview({
     <div className={cn("my-6 rounded-lg bg-muted/40 border-l-4 border-emerald-600 p-4", className)}>
       <p className="font-medium text-foreground break-all whitespace-normal mb-4 text-center">{chartTitle}</p>
       {!isPie && (
-        <div className="w-full h-80">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
-            {type === "bar-chart" || type === "BAR_CHART" ? (
-              <BarChart data={data} margin={{ top: 20, right: 30, left: 60, bottom: 100 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
-                  interval={0}
-                  height={90}
-                  tickFormatter={(val) => truncate(val, 15)}
-                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -70, fontSize: 12, fontWeight: 600 }}
-                />
-                <YAxis 
-                  tick={{ fontSize: 10 }}
-                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -50, fontSize: 12, fontWeight: 600 }}
-                />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: any) => [value, "Value"]}
-                />
-                <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            ) : (
-              <LineChart data={data} margin={{ top: 20, right: 30, left: 60, bottom: 100 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
-                  interval={0}
-                  height={90}
-                  tickFormatter={(val) => truncate(val, 15)}
-                  padding={{ left: 20, right: 20 }}
-                  label={{ value: xAxisLabel, position: 'insideBottom', offset: -70, fontSize: 12, fontWeight: 600 }}
-                />
-                <YAxis 
-                  tick={{ fontSize: 10 }}
-                  label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', offset: -50, fontSize: 12, fontWeight: 600 }}
-                />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: any) => [value, "Value"]}
-                />
-                <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={{ r: 5, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 7 }} />
-              </LineChart>
+        <div className="w-full flex gap-2">
+          {/* Y-axis label — rendered as HTML, vertically rotated */}
+          {yAxisLabel && (
+            <div className="flex items-center justify-center shrink-0" style={{ width: 28 }}>
+              <span
+                className="text-xs font-semibold text-muted-foreground text-center whitespace-normal break-words leading-tight"
+                style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', maxHeight: 260 }}
+              >
+                {yAxisLabel}
+              </span>
+            </div>
+          )}
+          <div className="flex-1 min-w-0 flex flex-col">
+            {/* Chart */}
+            <div className="w-full h-80">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
+                {type === "bar-chart" || type === "BAR_CHART" ? (
+                  <BarChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                      interval={0}
+                      height={60}
+                      tickFormatter={(val) => truncate(val, 15)}
+                    />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                      formatter={(value: any) => [value, "Value"]}
+                    />
+                    <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                ) : (
+                  <LineChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                      interval={0}
+                      height={60}
+                      tickFormatter={(val) => truncate(val, 15)}
+                      padding={{ left: 20, right: 20 }}
+                    />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                      formatter={(value: any) => [value, "Value"]}
+                    />
+                    <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={{ r: 5, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 7 }} />
+                  </LineChart>
+                )}
+              </ResponsiveContainer>
+            </div>
+            {/* X-axis label — rendered as HTML, wraps and centers */}
+            {xAxisLabel && (
+              <p className="text-xs font-semibold text-muted-foreground text-center mt-1 break-words whitespace-normal leading-snug px-4">
+                {xAxisLabel}
+              </p>
             )}
-          </ResponsiveContainer>
+          </div>
         </div>
       )}
       {isPie && (
