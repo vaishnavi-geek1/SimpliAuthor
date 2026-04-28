@@ -345,9 +345,30 @@ export default function BlockSettings({
               setValidationError("Button Label is required.");
               return false;
             }
-            if (content.actionType !== "EXIT_COURSE" && !content.destination?.trim()) {
-              setValidationError("Destination is required.");
-              return false;
+            if (content.actionType !== "EXIT_COURSE") {
+              if (!content.destination?.trim()) {
+                setValidationError("Destination is required.");
+                return false;
+              }
+              if (content.actionType === "WEB_LINK") {
+                const dest = content.destination.trim();
+                if (!dest.startsWith("http://") && !dest.startsWith("https://")) {
+                  setValidationError("External links must start with http:// or https://");
+                  return false;
+                }
+              }
+              if (content.actionType === "EMAIL") {
+                const emails = content.destination.split(",").map((e: string) => e.trim());
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                for (const email of emails) {
+                  // Strip mailto: for validation check if present
+                  const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
+                  if (!emailRegex.test(cleanEmail)) {
+                    setValidationError(`Invalid email format: ${cleanEmail}`);
+                    return false;
+                  }
+                }
+              }
             }
             break;
           }
@@ -363,9 +384,29 @@ export default function BlockSettings({
                 setValidationError(`Button ${i + 1} Label is required.`);
                 return false;
               }
-              if (item.actionType !== "EXIT_COURSE" && !item.destination?.trim()) {
-                setValidationError(`Destination is required for Button ${i + 1}.`);
-                return false;
+              if (item.actionType !== "EXIT_COURSE") {
+                if (!item.destination?.trim()) {
+                  setValidationError(`Destination is required for Button ${i + 1}.`);
+                  return false;
+                }
+                if (item.actionType === "WEB_LINK") {
+                  const dest = item.destination.trim();
+                  if (!dest.startsWith("http://") && !dest.startsWith("https://")) {
+                    setValidationError(`Button ${i + 1}: External links must start with http:// or https://`);
+                    return false;
+                  }
+                }
+                if (item.actionType === "EMAIL") {
+                  const emails = item.destination.split(",").map((e: string) => e.trim());
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  for (const email of emails) {
+                    const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
+                    if (!emailRegex.test(cleanEmail)) {
+                      setValidationError(`Button ${i + 1}: Invalid email format: ${cleanEmail}`);
+                      return false;
+                    }
+                  }
+                }
               }
             }
             break;
