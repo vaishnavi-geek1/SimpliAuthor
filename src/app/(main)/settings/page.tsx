@@ -296,7 +296,8 @@ export default function SettingsPage() {
                                                     onValueChange={(val) => {
                                                         setSelectedTextProvider(val);
                                                         setSelectedTextModel("");
-                                                        setErrors(prev => ({ ...prev, textProvider: "" }));
+                                                        setTextApiKey("");
+                                                        setErrors(prev => ({ ...prev, textProvider: "", textApiKey: "" }));
                                                     }}
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
@@ -382,7 +383,8 @@ export default function SettingsPage() {
                                                     onValueChange={(val) => {
                                                         setSelectedImageProvider(val);
                                                         setSelectedImageModel("");
-                                                        setErrors(prev => ({ ...prev, imageProvider: "" }));
+                                                        setImageApiKey("");
+                                                        setErrors(prev => ({ ...prev, imageProvider: "", imageApiKey: "" }));
                                                     }}
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
