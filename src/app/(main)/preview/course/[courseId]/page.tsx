@@ -27,6 +27,8 @@ import {
     getCourseCheckpointStorageKey,
 } from '@/lib/checkpointUtils';
 import { normalizeSpacingContent } from '@/lib/spacingUtils';
+import styles from './index.module.css';
+
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 type PreviewLesson = { id: string; title: string; moduleId: string; blocks: Block[] };
 type PreviewModule = { id: string; title: string; courseId: string; lessons: PreviewLesson[] };
@@ -821,7 +823,7 @@ export default function CoursePreviewPage() {
                         </div>
                     </div>
                 </aside>
-                <main className="flex-1 min-w-0 py-4 pb-12 px-4 md:px-8">
+                <main className={`flex-1 min-w-0 py-4 pb-12 px-4 md:px-8 ${styles.main}`}>
                     <div className="max-w-5xl mx-auto w-full">
                         <div className="mb-6">
                             <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{courseInfo.course.title}</h1>
