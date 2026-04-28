@@ -29,20 +29,28 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
-function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate }: { group: SortAndLearnGroup, isMobile: boolean, selectedCardId: string | null, onEvaluate: (itemId: string, groupId: string) => void }) {
+function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate, justDropped }: { group: SortAndLearnGroup, isMobile: boolean, selectedCardId: string | null, onEvaluate: (itemId: string, groupId: string) => void, justDropped?: boolean }) {
   const { isOver, setNodeRef } = useDroppable({
     id: group.id,
   });
 
   return (
-    <div
+    <motion.div
       ref={setNodeRef}
       onClick={isMobile && selectedCardId ? () => onEvaluate(selectedCardId, group.id) : undefined}
+      animate={
+        justDropped
+          ? { scale: [1, 1.08, 0.96, 1.03, 1], transition: { duration: 0.45 } }
+          : isOver
+          ? { scale: 1.03 }
+          : { scale: 1 }
+      }
       className={cn(
-        "relative flex flex-col items-center justify-center p-6 rounded-[2rem] border-4 transition-all duration-200 text-center gap-2",
-        "aspect-square w-full max-w-[240px] md:max-w-[280px] mx-auto",
-        isOver
-          ? "border-primary bg-primary/10 scale-[1.02] shadow-lg"
+        "relative flex flex-col items-center justify-center p-6 rounded-[2rem] border-4 transition-colors duration-200 text-center gap-2 w-[240px] h-[240px] md:w-[280px] md:h-[280px] mx-auto shadow-lg bg-background",
+        justDropped
+          ? "border-green-500 bg-green-50 ring-4 ring-green-400/30"
+          : isOver
+          ? "border-primary bg-primary/10 shadow-lg"
           : "border-muted-foreground/20 bg-muted/30",
         isMobile && "cursor-pointer active:scale-95",
         isMobile && selectedCardId && "border-primary/40 ring-4 ring-primary/5"
@@ -61,7 +69,17 @@ function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate }: { gro
           <CheckCircle2 className="h-4 w-4" />
         </motion.div>
       )}
-    </div>
+      {justDropped && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          className="absolute -top-3 -right-3 bg-green-500 text-white rounded-full p-1 shadow-md"
+        >
+          <CheckCircle2 className="h-4 w-4" />
+        </motion.div>
+      )}
+    </motion.div>
   );
 }
 
@@ -108,7 +126,7 @@ function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, inde
           default: { type: "spring", stiffness: 300, damping: 25 }
         }
       }}
-      exit={{ opacity: 0, x: 200, rotate: 20, transition: { duration: 0.3 } }}
+      exit={{ opacity: 0, scale: 0.4, y: -20, transition: { duration: 0.35, ease: "backIn" } }}
       className={cn(
         "absolute w-[240px] h-[240px] md:w-[280px] md:h-[280px] flex items-center justify-center p-8 bg-background border-4 rounded-[2rem] shadow-lg select-none transition-colors",
         isDragging && "shadow-2xl border-primary ring-8 ring-primary/5",
@@ -139,6 +157,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const [selectedCardId, setSelectedCardId] = React.useState<string | null>(null);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [justDroppedGroupId, setJustDroppedGroupId] = React.useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -178,6 +197,9 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
       if (currentAttempts === 0) {
         setFirstAttemptCorrectCount(prev => prev + 1);
       }
+      // Trigger bucket celebration animation
+      setJustDroppedGroupId(groupId);
+      setTimeout(() => setJustDroppedGroupId(null), 600);
       setPool(prev => prev.filter(it => it.id !== cardId));
       setCompleted(prev => [...prev, card]);
       setIncorrectId(null);
@@ -247,7 +269,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
               >
-                <div className="relative h-[280px] md:h-[340px] flex items-center justify-center">
+                <div className="relative h-[280px] md:h-[330px] flex items-center justify-center">
                   <AnimatePresence>
                     {/* Show only top 3 cards for visual stack effect */}
                     {pool.slice(0).reverse().slice(-3).map((card, i, arr) => (
@@ -290,11 +312,11 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                     </h4>
                   </div>
                   <div className={cn(
-                    "grid gap-6",
-                    groups.length === 1 && "grid-cols-1",
+                    "grid gap-4",
+                    groups.length === 1 && "grid-cols-1 max-w-xs mx-auto",
                     groups.length === 2 && "grid-cols-2",
                     groups.length === 3 && "grid-cols-2 md:grid-cols-3",
-                    groups.length === 4 && "grid-cols-2 md:grid-cols-4",
+                    groups.length === 4 && "grid-cols-2",
                     isMobile && "grid-cols-1"
                   )}>
                     {groups.map((group) => (
@@ -304,6 +326,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                         isMobile={isMobile}
                         selectedCardId={selectedCardId}
                         onEvaluate={evaluateMatch}
+                        justDropped={justDroppedGroupId === group.id}
                       />
                     ))}
                   </div>
@@ -340,9 +363,6 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
               <h2 className="text-4xl font-extrabold tracking-tight">Great Job!</h2>
               <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
                 You successfully sorted everything.
-                <span className="block mt-1 font-bold text-foreground">
-                  {firstAttemptCorrectCount} / {initialCards.length} correct on first try
-                </span>
               </p>
             </div>
 
