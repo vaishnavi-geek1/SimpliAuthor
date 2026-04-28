@@ -52,38 +52,25 @@ export default function SettingsPage() {
 
     // Populate state from config when it loads
     useEffect(() => {
-        if (aiConfig && Object.keys(aiConfig).length > 0) {
-            const entries = Object.entries(aiConfig) as [string, any][];
-            const [providerCode, configDetails] = entries[0];
-
-            setAiSource(configDetails.source || "usePlatformAIKey");
-            if (configDetails.source === "useCustomKey") {
-                let textProvider = "";
-                let imageProvider = "";
-                let textModel = "";
-                let imageModel = "";
-                let tKey = "";
-                let iKey = "";
-
-                for (const [code, details] of entries) {
-                    if (!textModel && details?.models?.TEXT) {
-                        textProvider = code;
-                        textModel = details.models.TEXT;
-                        tKey = decryptApiKey(details.openAIKey || "");
+        if (aiConfig && aiConfig.source) {
+            setAiSource(aiConfig.source);
+            
+            if (aiConfig.source === "useCustomKey" && Array.isArray(aiConfig.models)) {
+                aiConfig.models.forEach((model: any) => {
+                    if (model.ai_TYPE === "TEXT") {
+                        setSelectedTextProvider(model.provider_code);
+                        setSelectedTextModel(model.model_id);
+                        const decrypted = decryptApiKey(model.api_key || "");
+                        // If decryption returns empty but the raw key is masked or non-empty, 
+                        // show the raw key (which might be the mask '********')
+                        setTextApiKey(decrypted || model.api_key || "");
+                    } else if (model.ai_TYPE === "IMAGE") {
+                        setSelectedImageProvider(model.provider_code);
+                        setSelectedImageModel(model.model_id);
+                        const decrypted = decryptApiKey(model.api_key || "");
+                        setImageApiKey(decrypted || model.api_key || "");
                     }
-                    if (!imageModel && details?.models?.IMAGE) {
-                        imageProvider = code;
-                        imageModel = details.models.IMAGE;
-                        iKey = decryptApiKey(details.openAIKey || "");
-                    }
-                }
-
-                if (textProvider) setSelectedTextProvider(textProvider);
-                if (imageProvider) setSelectedImageProvider(imageProvider);
-                setTextApiKey(tKey);
-                setImageApiKey(iKey);
-                if (textModel) setSelectedTextModel(textModel);
-                if (imageModel) setSelectedImageModel(imageModel);
+                });
             }
         } else {
             setAiSource("usePlatformAIKey");
