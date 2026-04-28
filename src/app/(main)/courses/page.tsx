@@ -638,7 +638,7 @@ export default function CoursesPage() {
       </div>
 
       <div className="flex items-center gap-4 mb-8 w-full flex-wrap">
-        <div className="relative bg-white w-[55%]">
+        <div className="relative bg-white w-full md:w-[55%]">
           <Label htmlFor="search" className="sr-only">
             Search courses
           </Label>
@@ -654,7 +654,7 @@ export default function CoursesPage() {
         </div>
         <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
           <SelectTrigger
-            className="w-[18%] bg-white h-10"
+            className="w-[calc(50%-0.5rem)] md:w-[18%] bg-white h-10"
             aria-label="Filter courses by language"
           >
             <SelectValue placeholder="Filter by language" />
@@ -670,7 +670,7 @@ export default function CoursesPage() {
         </Select>
         <Select value={selectedCreator} onValueChange={setSelectedCreator}>
           <SelectTrigger
-            className="w-[20%] bg-white h-10"
+            className="w-[calc(50%-0.5rem)] md:w-[20%] bg-white h-10"
             aria-label="Filter courses by creator"
           >
             <SelectValue placeholder="Filter by creator" />

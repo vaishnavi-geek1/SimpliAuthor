@@ -263,7 +263,7 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex h-full flex-1 flex-col bg-background",
+        "w-full flex h-full flex-1 flex-col bg-background",
         className
       )}
       {...props}

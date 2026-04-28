@@ -186,7 +186,7 @@ export default function QuizRenderer({ questions, onComplete }: { questions: Qui
                         }
 
                         {q.quizType === 'fill-in-the-blanks' &&
-                            <Input aria-labelledby={`question-${q.id}`} aria-label="Your answer" value={answers[q.id] as string} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
+                            <Input aria-labelledby={`question-${q.id}`} aria-label="Your answer" value={(answers[q.id] as string) || ""} onChange={(e) => handleAnswerChange(q.id, e.target.value)} disabled={submitted} className={cn(submitted && !isCorrect(q, answers[q.id]) && "border-red-500", submitted && isCorrect(q, answers[q.id]) && "border-green-500")} />
                         }
 
                         {q.quizType === 'drag-and-drop' &&
