@@ -948,6 +948,15 @@ export default function AddBlockMenu({
                   </div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddBlock("SORT_AND_LEARN")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <LayoutGrid className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Sort &amp; Learn</div>
+                  <SortAndLearnMiniPreview />
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
 
@@ -1077,30 +1086,6 @@ export default function AddBlockMenu({
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     Continue after completion
                   </div>
-                </div>
-              </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
-        {/* Practice Category */}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
-            <div className="flex items-center gap-3">
-              <div className="w-5 h-5 flex items-center justify-center">
-                <Target className="h-4 w-4" />
-              </div>
-              Practice
-            </div>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("SORT_AND_LEARN")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
-                <div className="w-5 h-5 flex items-center justify-center">
-                  <LayoutGrid className="h-4 w-4" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium">Sort & Learn</div>
-                  <SortAndLearnMiniPreview />
                 </div>
               </DropdownMenuItem>
             </DropdownMenuSubContent>
