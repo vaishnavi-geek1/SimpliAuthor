@@ -1321,7 +1321,7 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
         </div>
       </div>
 
-      <div className="relative group border rounded-xl p-6 bg-muted/5 min-h-[200px] flex flex-col justify-center transition-all hover:bg-muted/10">
+      <div className="relative group border border-emerald-600/10 rounded-2xl p-6 bg-muted/40 min-h-[200px] flex flex-col justify-center transition-all hover:bg-muted/30 shadow-sm">
         {/* Navigation Arrows */}
         {quotes.length > 1 && (
           <>
@@ -1331,7 +1331,7 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
                 e.stopPropagation();
                 setActiveIndex((prev) => (prev > 0 ? prev - 1 : quotes.length - 1));
               }}
-              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none"
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
             >
               <ChevronLeft className="h-4 w-4 text-muted-foreground" />
             </button>
@@ -1341,29 +1341,42 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
                 e.stopPropagation();
                 setActiveIndex((prev) => (prev < quotes.length - 1 ? prev + 1 : 0));
               }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/50 backdrop-blur-sm shadow-sm hover:bg-background/80 transition-colors opacity-0 group-hover:opacity-100 focus:outline-none z-10"
             >
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </button>
           </>
         )}
 
-        <div className="flex flex-col items-center gap-4 text-center">
-          {currentQuote.image?.url && (
-            <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 border-2 border-background shadow-md bg-muted">
-              <Image src={currentQuote.image.url} alt={currentQuote.image.alt || "Quote image"} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" unoptimized />
+        <div className="flex flex-col items-center gap-5 text-center p-2">
+          {currentQuote.author && (
+            <div className="flex flex-col items-center gap-1.5">
+              <p className="text-[10px] font-bold text-emerald-700 tracking-wider uppercase">
+                {currentQuote.author}
+              </p>
+              <div className="h-px w-6 bg-emerald-600/30" />
             </div>
           )}
-          <div className="space-y-3 max-w-xl px-8">
-            <p className="text-sm italic text-muted-foreground break-words leading-relaxed">
+          
+          <div className="max-w-xl px-4">
+            <QuoteIcon className="h-6 w-6 text-emerald-600/20 mb-2 mx-auto" />
+            <p className="text-sm italic text-foreground break-words leading-relaxed font-medium">
               "{currentQuote.text || 'Quote text...'}"
             </p>
-            {currentQuote.author && (
-              <p className="text-[10px] font-semibold text-foreground tracking-tight">
-                - {currentQuote.author}
-              </p>
-            )}
           </div>
+
+          {currentQuote.image?.url && (
+            <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 shadow-md ring-4 ring-emerald-600/5">
+              <Image 
+                src={currentQuote.image.url} 
+                alt={currentQuote.image.alt || "Quote image"} 
+                fill 
+                sizes="64px" 
+                className="object-cover" 
+                unoptimized 
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
