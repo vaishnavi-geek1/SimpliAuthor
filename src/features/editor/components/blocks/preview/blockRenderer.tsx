@@ -260,7 +260,8 @@ export default function BlockRenderer({
                 </div>
             );
         }
-        case 'quote-carousel': {
+        case 'quote-carousel':
+        case 'QUOTE_CAROUSEL': {
             const quotes = block.content?.quotes || [];
             if (quotes.length === 0) return null;
             return (

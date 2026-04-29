@@ -293,7 +293,7 @@ export default function BlockEditor({
           applyUrlAndId(items[idx]);
           contentClone.items = items;
         }
-      } else if (latest.type === "quote-carousel") {
+      } else if (latest.type === "quote-carousel" || latest.type === "QUOTE_CAROUSEL") {
         const quotes = Array.isArray(contentClone.quotes) ? [...contentClone.quotes] : [];
         if (quotes[idx]) {
           quotes[idx] = { ...quotes[idx], image: { ...(quotes[idx].image || {}) } };
