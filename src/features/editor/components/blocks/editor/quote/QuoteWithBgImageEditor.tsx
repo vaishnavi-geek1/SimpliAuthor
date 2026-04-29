@@ -85,7 +85,7 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
     <div className="space-y-6">
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="quote-author">Author Name</Label>
+          <Label htmlFor="quote-author" className="required">Author Name</Label>
           <Input
             id="quote-author"
             value={block.content.authorName || ""}

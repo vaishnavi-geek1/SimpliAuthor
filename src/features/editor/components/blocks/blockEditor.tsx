@@ -1691,7 +1691,7 @@ export default function BlockEditor({
               />
             </div>
             <div>
-              <Label htmlFor="quote-author">Author</Label>
+              <Label htmlFor="quote-author" className="required">Author</Label>
               <Textarea
                 id="quote-author"
                 value={block.content.author}
