@@ -406,25 +406,6 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as Block & { serverId?: string };
                             }
-                            case "EMBED": {
-                                return {
-                                    id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "EMBED",
-                                    content: {
-                                        originalUrl: parsed?.originalUrl || "",
-                                        embedUrl: parsed?.embedUrl || "",
-                                        input: parsed?.input || "",
-                                        title: parsed?.title || "",
-                                        description: parsed?.description || "",
-                                        thumbnail: parsed?.thumbnail || "",
-                                        provider: parsed?.provider || "",
-                                        providerUrl: parsed?.providerUrl || "",
-                                        favicon: parsed?.favicon || "",
-                                        showMetaData: parsed?.showMetaData ?? true,
-                                    },
-                                    serverId: b.id,
-                                } as Block & { serverId?: string };
-                            }
                             case "TWO_COLUMN_VIDEO": {
                                 const v1 = parsed?.video1 || {};
                                 const v2 = parsed?.video2 || {};
@@ -2041,23 +2022,6 @@ export default function LessonEditor({
                         }
                         return payload;
                     }
-                    case "EMBED":
-                        return {
-                            ...basePayload,
-                            type: "EMBED",
-                            content: {
-                                originalUrl: b.content?.originalUrl || "",
-                                embedUrl: b.content?.embedUrl || "",
-                                input: b.content?.input || "",
-                                title: b.content?.title || "",
-                                description: b.content?.description || "",
-                                thumbnail: b.content?.thumbnail || "",
-                                provider: b.content?.provider || "",
-                                providerUrl: b.content?.providerUrl || "",
-                                favicon: b.content?.favicon || "",
-                                showMetaData: b.content?.showMetaData ?? true,
-                            },
-                        };
                     case "announcement":
                         return {
                             ...basePayload,
@@ -2704,24 +2668,6 @@ export default function LessonEditor({
                     content: {
                         code: `<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8">\n    <title>Title</title>\n  </head>\n  <body>\n    <!-- page content -->\n  </body>\n</html>`,
                         supportingText: ""
-                    }
-                };
-                break;
-            case "EMBED":
-                newBlock = {
-                    id: newId,
-                    type: "EMBED",
-                    content: {
-                        originalUrl: "",
-                        embedUrl: "",
-                        input: "",
-                        title: "",
-                        description: "",
-                        thumbnail: "",
-                        provider: "",
-                        providerUrl: "",
-                        favicon: "",
-                        showMetaData: true,
                     }
                 };
                 break;

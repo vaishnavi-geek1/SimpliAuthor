@@ -65,5 +65,4 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   ACTION_BUTTON: lazy(() => import("./interactive/ActionButtonEditor") as Promise<{ default: BlockEditorComponent }>),
   ACTION_BUTTON_GROUP: lazy(() => import("./interactive/ButtonStackEditor") as Promise<{ default: BlockEditorComponent }>),
   SORT_AND_LEARN: lazy(() => import("./practice/SortAndLearnEditor") as Promise<{ default: BlockEditorComponent }>),
-  EMBED: lazy(() => import("./interactive/EmbedBlockEditor") as Promise<{ default: BlockEditorComponent }>),
 };

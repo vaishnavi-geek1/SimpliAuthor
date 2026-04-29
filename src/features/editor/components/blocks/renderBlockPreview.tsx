@@ -15,7 +15,7 @@ import {
   Tooltip,
 } from "recharts";
 import Image from "next/image";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare, PictureInPicture } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
@@ -324,43 +324,6 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0 px-1"
               dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
             />
-          )}
-        </div>
-      );
-    }
-
-    case "EMBED": {
-      const { embedUrl, title, description, showMetaData, provider } = block.content || {};
-      if (!embedUrl) {
-        return (
-          <div className="my-4 p-8 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-400">
-            <PictureInPicture className="h-10 w-10 opacity-20" />
-            <p className="text-sm font-medium">Embed content placeholder</p>
-          </div>
-        );
-      }
-      return (
-        <div className="space-y-4 my-6">
-          {showMetaData && provider && (
-            <div className="flex items-center gap-2 px-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{provider}</span>
-            </div>
-          )}
-          <div className="relative aspect-video rounded-xl overflow-hidden border shadow-sm bg-black">
-            <iframe
-              src={embedUrl}
-              className="absolute inset-0 w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          </div>
-          {showMetaData && (title || description) && (
-            <div className="space-y-1 px-1">
-              {title && <h4 className="font-bold text-lg text-slate-900 leading-tight">{title}</h4>}
-              {description && (
-                <p className="text-sm text-slate-500 leading-relaxed">{description}</p>
-              )}
-            </div>
           )}
         </div>
       );

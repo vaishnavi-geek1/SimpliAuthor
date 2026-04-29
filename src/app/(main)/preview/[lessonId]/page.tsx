@@ -466,23 +466,6 @@ export default function PreviewPage() {
                                     caption: parsed?.caption || ''
                                 } 
                             } as Block;
-                        case 'EMBED':
-                            return {
-                                id: b.id,
-                                type: 'EMBED',
-                                content: {
-                                    originalUrl: parsed?.originalUrl || '',
-                                    embedUrl: parsed?.embedUrl || '',
-                                    input: parsed?.input || '',
-                                    title: parsed?.title || '',
-                                    description: parsed?.description || '',
-                                    thumbnail: parsed?.thumbnail || '',
-                                    provider: parsed?.provider || '',
-                                    providerUrl: parsed?.providerUrl || '',
-                                    favicon: parsed?.favicon || '',
-                                    showMetaData: parsed?.showMetaData ?? true,
-                                }
-                            } as Block;
                         case 'RESOURCE_FILE':
                             return { 
                                 id: b.id, 
