@@ -68,7 +68,6 @@ import CodeExampleEditor from "./editor/media/CodeExampleEditor";
 import AttachmentEditor from "./editor/media/AttachmentEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import AudioBlockEditor from "./editor/audio/AudioBlockEditor";
-import EmbedBlockEditor from "./editor/interactive/EmbedBlockEditor";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
 
 
@@ -3087,7 +3086,6 @@ export default function BlockEditor({
             onBlockUpdate={onBlockUpdate}
           />
         );
-      case "ANNOUNCEMENT":
       case "ANNOUNCEMENT_NOTE":
       case "announcement":
         return (
@@ -3278,8 +3276,6 @@ export default function BlockEditor({
             onBlockUpdate={onBlockUpdate}
           />
         );
-      case "AUDIO":
-      case "audio":
       case "AUDIO_PLAYER":
         return (
           <AudioBlockEditor
@@ -3289,14 +3285,6 @@ export default function BlockEditor({
               setAudioLibraryTarget({ type: "root" });
               setOpenAudioLibraryModal(true);
             }}
-          />
-        );
-      case "EMBED":
-        return (
-          <EmbedBlockEditor
-            block={block}
-            onBlockUpdate={onBlockUpdate}
-            showErrors={showErrors}
           />
         );
       default:
