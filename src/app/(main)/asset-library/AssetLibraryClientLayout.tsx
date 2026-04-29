@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Image as ImageIcon, Video as VideoIcon, FileText } from 'lucide-react';
+import { Image as ImageIcon, Video as VideoIcon, FileText, Music } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 
@@ -20,6 +20,11 @@ export default function AssetLibraryClientLayout({ children }: { children: React
       name: 'Videos',
       href: '/asset-library/videos',
       icon: VideoIcon,
+    },
+    {
+      name: 'Audio',
+      href: '/asset-library/audio',
+      icon: Music,
     },
     {
       name: 'Files',

@@ -108,7 +108,8 @@ export default function FilesPage() {
                 const contentType = (file.contentType || '').toLowerCase();
                 const isImage = contentType.startsWith('image/');
                 const isMp4 = contentType === 'video/mp4' || (file.originalFilename || '').toLowerCase().endsWith('.mp4');
-                return !isImage && !isMp4;
+                const isAudio = contentType.startsWith('audio/');
+                return !isImage && !isMp4 && !isAudio;
             });
             const mappedAssets = selected
                 .map(file => {

@@ -22,6 +22,8 @@ import { resolveChartColor } from "./chart/chartUtils";
 import { getCheckpointButtonText, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
 import LabeledGraphicPreview from "./preview/labeled-graphics/LabeledGraphicPreview";
+import AttachmentPreview from "./preview/media/AttachmentPreview";
+import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
 
@@ -307,7 +309,32 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       );
     }
 
+    case "AUDIO_PLAYER": {
+      const url = block.content?.url;
+      const title = block.content?.title;
+      const caption = block.content?.caption;
+      return (
+        <div className="space-y-3 my-4">
+          <div className="p-4 rounded-xl border bg-slate-50/50">
+            <LibraryAudioPlayer url={url} name={title || "Audio"} />
+          </div>
+          {(title || caption) && (
+            <div className="space-y-1 px-1">
+              {title && <h4 className="font-bold text-lg text-slate-900">{title}</h4>}
+              {caption && (
+                <div 
+                  className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0"
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+                />
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     case "QUIZ":
+
     case "quiz": {
       const questions = Array.isArray(block.content) ? block.content : [];
       return (
@@ -1240,7 +1267,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               const cardCount = (block.content?.cards || block.content?.items || []).filter((it: any) => it.groupId === group.id).length;
               return (
                 <div key={i} className="bg-background rounded p-2 border border-border/50 shadow-sm">
-                  <p className="text-[10px] font-bold truncate mb-1 text-primary">{group.title || `Category ${i+1}`}</p>
+                  <p className="text-[10px] font-bold truncate mb-1 text-primary">{group.title || `Category ${i + 1}`}</p>
                   <p className="text-[9px] text-muted-foreground">{cardCount} Card{cardCount !== 1 ? 's' : ''}</p>
                 </div>
               );
@@ -1253,6 +1280,8 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           </div>
         </div>
       );
+    case "RESOURCE_FILE":
+      return <AttachmentPreview content={block.content} isAuthoring={true} />;
     case "CODE_EXAMPLE": {
       const code = block.content?.code || "";
       const supportingText = block.content?.supportingText || "";
@@ -1267,7 +1296,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             </div>
             <span className="text-[8px] font-mono text-slate-500 uppercase tracking-tighter">{language}</span>
           </div>
-          <pre className="font-mono text-[10px] text-emerald-400/90 line-clamp-3 leading-tight overflow-hidden">
+          <pre className="font-mono text-[10px] text-emerald-400/90 leading-tight whitespace-pre-wrap break-words">
             {code}
           </pre>
           {supportingText && (
@@ -1357,7 +1386,7 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
               <div className="h-px w-6 bg-emerald-600/30" />
             </div>
           )}
-          
+
           <div className="max-w-xl px-4">
             <QuoteIcon className="h-6 w-6 text-emerald-600/20 mb-2 mx-auto" />
             <p className="text-sm italic text-foreground break-words leading-relaxed font-medium">
@@ -1367,13 +1396,13 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
 
           {currentQuote.image?.url && (
             <div className="relative w-16 h-16 rounded-full overflow-hidden flex-shrink-0 shadow-md ring-4 ring-emerald-600/5">
-              <Image 
-                src={currentQuote.image.url} 
-                alt={currentQuote.image.alt || "Quote image"} 
-                fill 
-                sizes="64px" 
-                className="object-cover" 
-                unoptimized 
+              <Image
+                src={currentQuote.image.url}
+                alt={currentQuote.image.alt || "Quote image"}
+                fill
+                sizes="64px"
+                className="object-cover"
+                unoptimized
               />
             </div>
           )}

@@ -246,6 +246,12 @@ export default function BlockSettings({
               return false;
             }
             break;
+          case "AUDIO_PLAYER":
+            if (!content?.fileId || content.fileId === "placeholder") {
+              setValidationError("Please select or upload an audio track.");
+              return false;
+            }
+            break;
 
           case "two-column-video":
             if (!content?.videos?.[0]?.fileId || content.videos[0].fileId === "placeholder" ||
@@ -679,7 +685,7 @@ export default function BlockSettings({
       <SheetContent
         className={cn(
           "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          (block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" || block?.type === "SORT_AND_LEARN") && "sm:max-w-2xl lg:max-w-4xl"
+          (block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" || block?.type === "SORT_AND_LEARN" || block?.type === "AUDIO_PLAYER") && "sm:max-w-2xl lg:max-w-4xl"
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
