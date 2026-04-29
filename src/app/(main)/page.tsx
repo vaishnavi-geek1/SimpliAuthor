@@ -1,48 +1,33 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { getServerAuth } from '@/lib/auth-server';
 
-import { useCookie } from '@/hooks/use-cookie';
-import { User, UserRole } from '@/types/course';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+export default async function DashboardHome() {
+  const { userRole, user } = await getServerAuth();
 
-export default function DashboardHome() {
-  const [userRole] = useCookie<UserRole | null>('role', null);
-  const [user] = useCookie<User | null>('userData', null);
-  const router = useRouter();
+  if (!userRole) {
+    redirect('/login');
+  }
 
-  useEffect(() => {
-    if (!userRole) {
-      router.replace('/login');
-      return;
-    }
-    if (user?.subscriptionPlan === 'FREEMIUM' && userRole != "SUPER_ADMIN") {
-      router.replace('/scorm-creator');
-      return;
-    }
-    switch (userRole) {
-      case 'AUTHOR':
-        router.replace('/author');
-        break;
-      case 'TENANT':
-        router.replace('/tenant-admin');
-        break;
-      case 'SUPER_ADMIN':
-        router.replace('/super-admin');
-        break;
-      case 'BILLING_ADMIN':
-        router.replace('/tenant-admin');
-        break;
-      case 'CO_ADMIN':
-        router.replace('/tenant-admin');
-        break;
-      default:
-        router.replace('/login');
-    }
-  }, [userRole, user, router]);
+  const plan = String(user?.subscriptionPlan ?? "").trim().toUpperCase();
+  const isFree = ["FREE", "FREEMIUM", "FREE FOR LIFE"].includes(plan);
 
-  return (
-    <div className="flex h-full w-full items-center justify-center">
-      <p>Redirecting ...</p>
-    </div>
-  );
+  if (isFree && userRole !== "SUPER_ADMIN") {
+    redirect('/scorm-creator');
+  }
+
+  switch (userRole) {
+    case 'AUTHOR':
+      redirect('/author');
+    case 'TENANT':
+      redirect('/tenant-admin');
+    case 'SUPER_ADMIN':
+      redirect('/super-admin');
+    case 'BILLING_ADMIN':
+      redirect('/tenant-admin');
+    case 'CO_ADMIN':
+      redirect('/tenant-admin');
+    default:
+      redirect('/login');
+  }
 }
+
