@@ -175,6 +175,17 @@ export default function BlockSettings({
             }
             break;
 
+          case "BANNER_IMAGE":
+            if (!content?.image?.fileId || content.image.fileId === "placeholder") {
+              setValidationError("Please select or upload a banner image.");
+              return false;
+            }
+            if (!content?.image?.altText?.trim()) {
+              setValidationError("Alt text is required for the banner image.");
+              return false;
+            }
+            break;
+
           case "two-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
               !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {

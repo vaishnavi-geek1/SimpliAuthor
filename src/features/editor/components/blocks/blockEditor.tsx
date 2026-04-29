@@ -1478,7 +1478,7 @@ export default function BlockEditor({
           </TabsContent>
         </Tabs>
         <div className="space-y-2 pt-4">
-          <Label htmlFor="alt-text" className={cn(opts.required && "after:content-['*'] after:ml-0.5 after:text-destructive")}>Alt Text</Label>
+          <Label htmlFor="alt-text" className={cn(opts.required && "required")}>Alt Text</Label>
           <Input
             value={opts.alt}
             onChange={(e) => opts.onAltChange(e.target.value)}
