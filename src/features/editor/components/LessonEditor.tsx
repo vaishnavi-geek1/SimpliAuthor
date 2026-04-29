@@ -1028,7 +1028,7 @@ export default function LessonEditor({
         if (!lesson) return;
 
         const headingBlocks = lesson.blocks.filter(
-            (b) => b.type === "HEADING_ONLY" || b.type === "HEADING_TEXT"
+            (b) => b.type === "HEADING_ONLY" || b.type === "HEADING_TEXT" || b.type === "TEXT_WITH_SUBHEADING"
         );
 
         const htmlToPlainText = (html: string) => {
@@ -1047,13 +1047,32 @@ export default function LessonEditor({
             if (!plainHeading) {
                 setSelectedBlockId(block.id);
                 setIsSettingsOpen(true);
-                const blockType = block.type === "HEADING_ONLY" ? "Heading Only" : "Heading with Text";
+                const blockType =
+                    block.type === "HEADING_ONLY" ? "Heading Only" :
+                        block.type === "HEADING_TEXT" ? "Heading with Text" : "Subheading with Text";
                 toast({
                     variant: "destructive",
                     title: "Validation Error",
-                    description: `${blockType} block cannot have an empty heading. Please add a heading before saving.`,
+                    description: `${blockType} block cannot have an empty heading. Please add content before saving.`,
                 });
                 return;
+            }
+
+            // Also check text content for types that require it
+            if (block.type === "HEADING_TEXT" || block.type === "TEXT_WITH_SUBHEADING") {
+                const textContent = (block.content as any)?.text || "";
+                const plainText = htmlToPlainText(String(textContent));
+                if (!plainText) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    const blockType = block.type === "HEADING_TEXT" ? "Heading with Text" : "Subheading with Text";
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: `${blockType} block cannot have empty text content. Please add content before saving.`,
+                    });
+                    return;
+                }
             }
         }
 
@@ -1092,6 +1111,62 @@ export default function LessonEditor({
                         });
                         return;
                     }
+                }
+            }
+        }
+
+        const quoteBlocks = lesson.blocks.filter((b) =>
+            [
+                "QUOTE",
+                "QUOTE_LARGE_TEXT",
+                "QUOTE_BOXED",
+                "QUOTE_CAROUSEL",
+                "QUOTE_WITH_IMAGE",
+                "QUOTE_BG_IMAGE",
+                "quote",
+                "quote-large-text",
+                "quote-boxed",
+                "quote-carousel",
+                "quote-bg-image",
+            ].includes(b.type)
+        );
+
+        for (const block of quoteBlocks) {
+            const content = block.content;
+            const type = block.type.toUpperCase();
+            if (type === "QUOTE_CAROUSEL") {
+                const quotes = Array.isArray(content?.quotes) ? content.quotes : [];
+                if (quotes.length === 0 || quotes.some((q: any) => !q.text?.trim() || !q.author?.trim())) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: "Quote Carousel must have at least one quote, and all quotes must have text and an author.",
+                    });
+                    return;
+                }
+            } else if (type === "QUOTE_WITH_IMAGE" || type === "QUOTE_BG_IMAGE" || block.type === "quote-bg-image") {
+                if (!content?.quoteText?.trim() || !content?.authorName?.trim() || !content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: "Quote with Image requires quote text, author name, and a background image.",
+                    });
+                    return;
+                }
+            } else {
+                if (!htmlToPlainText(content?.text || "") || !String(content?.author || "").trim()) {
+                    setSelectedBlockId(block.id);
+                    setIsSettingsOpen(true);
+                    toast({
+                        variant: "destructive",
+                        title: "Validation Error",
+                        description: "Quote block requires both quote text and an author name.",
+                    });
+                    return;
                 }
             }
         }

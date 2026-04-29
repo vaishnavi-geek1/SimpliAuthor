@@ -78,6 +78,7 @@ export default function BlockSettings({
             break;
 
           case "text":
+          case "TEXT":
             if (!htmlToPlainText(String(localBlock.content))) {
               setValidationError("Text content required. Please enter some text.");
               return false;
@@ -85,6 +86,7 @@ export default function BlockSettings({
             break;
 
           case "heading-only":
+          case "HEADING_ONLY":
             if (!htmlToPlainText(content?.heading || "")) {
               setValidationError("Heading is required.");
               return false;
@@ -92,6 +94,7 @@ export default function BlockSettings({
             break;
 
           case "subheading":
+          case "SUBHEADING_ONLY":
             if (!htmlToPlainText(content?.heading || "")) {
               setValidationError("Subheading is required.");
               return false;
@@ -100,42 +103,49 @@ export default function BlockSettings({
 
           case "subheading-with-paragraph":
           case "paragraph-with-subheading":
-            if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
-              setValidationError("Both Subheading and Text are required.");
+          case "TEXT_WITH_SUBHEADING":
+            if (!htmlToPlainText(content?.text || "")) {
+              setValidationError("Text content is required.");
               return false;
             }
             break;
 
           case "heading-text":
+          case "HEADING_TEXT":
             if (!htmlToPlainText(content?.heading || "") || !htmlToPlainText(content?.text || "")) {
-              setValidationError("Both Heading and Text are required.");
+              setValidationError("Both Heading and Text content are required.");
               return false;
             }
             break;
 
           case "quote-carousel":
+          case "QUOTE_CAROUSEL":
             if (!content?.quotes || content.quotes.length === 0) {
               setValidationError("At least one quote is required.");
               return false;
             }
-            if (content.quotes.some((q: any) => !q.text?.trim())) {
-              setValidationError("All quotes must have text.");
+            if (content.quotes.some((q: any) => !q.text?.trim() || !q.author?.trim())) {
+              setValidationError("All quotes must have text and an author.");
               return false;
             }
             break;
 
           case "quote":
+          case "QUOTE":
           case "quote-large-text":
+          case "QUOTE_LARGE_TEXT":
           case "quote-boxed":
-            if (!htmlToPlainText(content?.text || "")) {
-              setValidationError("Quote text is required.");
+          case "QUOTE_BOXED":
+            if (!htmlToPlainText(content?.text || "") || !String(content?.author || "").trim()) {
+              setValidationError("Both Quote text and Author name are required.");
               return false;
             }
             break;
 
           case "quote-bg-image":
-            if (!content?.quoteText?.trim()) {
-              setValidationError("Quote text is required.");
+          case "QUOTE_WITH_IMAGE":
+            if (!content?.quoteText?.trim() || !content?.authorName?.trim()) {
+              setValidationError("Both Quote text and Author name are required.");
               return false;
             }
             if (!content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {

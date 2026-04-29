@@ -29,7 +29,7 @@ export default function TenantAdminDashboard() {
 
   const [workspaceId] = useCookie<string | null>('workspaceId', null);
   const { data: aiConfig } = useWorkspaceAiConfig(workspaceId);
-  const isExternalModel = aiConfig && Object.keys(aiConfig).length > 0 && aiConfig[Object.keys(aiConfig)[0]]?.source === 'useCustomKey';
+  const isExternalModel = aiConfig?.source === 'useCustomKey';
 
   useEffect(() => {
     async function fetchData() {

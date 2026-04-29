@@ -69,7 +69,7 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
     <div className="space-y-6">
       <div className="rounded-xl border bg-card shadow-sm overflow-hidden p-4 space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="quote-author" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Author</Label>
+          <Label htmlFor="quote-author" className="text-xs font-bold uppercase tracking-tight text-muted-foreground required">Author</Label>
           <Input
             id="quote-author"
             value={block.content.author}
@@ -85,7 +85,7 @@ const QuoteEditor: React.FC<QuoteEditorProps> = ({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="quote-text" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Quote Text</Label>
+          <Label htmlFor="quote-text" className="text-xs font-bold uppercase tracking-tight text-muted-foreground required">Quote Text</Label>
           <Textarea
             id="quote-text"
             value={block.content.text}
