@@ -67,6 +67,7 @@ export type BlockType =
   | 'TABLE'
   | 'PROCESS'
   | 'TIMELINE'
+  | 'EMBED'
   // Legacy types
   | 'title'
   | 'text'
@@ -187,6 +188,20 @@ export interface CodeExampleContent {
   code: string;
   language?: string;
   supportingText?: string;
+}
+
+export interface EmbedContent {
+  originalUrl: string;
+  embedUrl: string;
+  input?: string;
+  title?: string;
+  description?: string;
+  thumbnail?: string;
+  provider?: string;
+  providerUrl?: string;
+  favicon?: string;
+  showMetaData?: boolean;
+  resolvedBy?: 'OEMBED' | 'OPEN_GRAPH' | 'RAW_IFRAME';
 }
 
 export interface Block {
