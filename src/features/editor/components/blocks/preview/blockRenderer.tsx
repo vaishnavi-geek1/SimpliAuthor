@@ -24,6 +24,8 @@ import ChartPreview from './chart/ChartPreview';
 import BannerImagePreview from './banner-image/BannerImagePreview';
 import LabeledGraphicPreview from './labeled-graphics/LabeledGraphicPreview';
 import SortAndLearnPreview from './practice/SortAndLearnPreview';
+import AttachmentPreview from './media/AttachmentPreview';
+import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
 import {
     Table,
     TableBody,
@@ -1136,6 +1138,29 @@ export default function BlockRenderer({
                 </div>
             );
         }
+        case 'RESOURCE_FILE':
+            return <AttachmentPreview content={block.content} isAuthoring={false} />;
+        case 'AUDIO_PLAYER': {
+            const { url, title, caption } = block.content;
+            return (
+                <div className="my-8 w-full space-y-4">
+                    <div className="p-6 rounded-2xl border bg-slate-50 shadow-sm">
+                        <LibraryAudioPlayer url={url} name={title || "Audio Track"} />
+                    </div>
+                    {(title || caption) && (
+                        <div className="space-y-2 px-1">
+                            {title && <h4 className="font-bold text-xl text-slate-900">{title}</h4>}
+                            {caption && (
+                                <div 
+                                    className="prose prose-base max-w-none text-slate-600 leading-relaxed [&_p]:m-0"
+                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+                                />
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
         case 'CODE_EXAMPLE': {
             const { code, supportingText } = block.content;
             return (
@@ -1149,7 +1174,7 @@ export default function BlockRenderer({
                                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <button 
+                                <button
                                     onClick={() => {
                                         navigator.clipboard.writeText(code);
                                         toast({ title: "Copied to clipboard", description: "Code has been copied successfully." });
@@ -1162,17 +1187,17 @@ export default function BlockRenderer({
                                 <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">Code Example</div>
                             </div>
                         </div>
-                        
+
                         {/* Code Container */}
                         <div className="relative">
                             <pre className="p-6 overflow-x-auto font-mono text-sm leading-relaxed text-slate-100 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-                                <code className="block whitespace-pre">
+                                <code className="block whitespace-pre-wrap break-words">
                                     {code}
                                 </code>
                             </pre>
                         </div>
                     </div>
-                    
+
                     {supportingText && (
                         <div className="mt-3 px-1">
                             <p className="text-slate-500 text-sm italic leading-relaxed break-words">

@@ -17,7 +17,7 @@ interface ImageLibraryProps {
   setIsAssetLibraryOpen: (open: boolean) => void;
   setNewCourseAssetURL: (url: string) => void;
   setNewCourseAssetId: (id: string) => void;
-  type?: "image" | "video" | "document";
+  type?: "image" | "video" | "document" | "audio";
 }
 
 export default function ImageLibrary({
@@ -33,7 +33,7 @@ export default function ImageLibrary({
       <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0 overflow-hidden gap-0">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle>
-            {type === "video" ? "Select Video from Asset Library" : type === "document" ? "Select Document from Asset Library" : "Select Image from Asset Library"}
+            {type === "video" ? "Select Video from Asset Library" : type === "document" ? "Select Document from Asset Library" : type === "audio" ? "Select Audio from Asset Library" : "Select Image from Asset Library"}
           </DialogTitle>
           <DialogDescription className="sr-only">
             Browse and select assets from your library to use in your course content.
@@ -61,7 +61,7 @@ export default function ImageLibrary({
               }}
               disabled={!selectedAsset}
             >
-              {type === "image" ? "Insert Image" : type === "video" ? "Insert Video" : "Insert Document"}
+              {type === "image" ? "Insert Image" : type === "video" ? "Insert Video" : type === "audio" ? "Insert Audio" : "Insert Document"}
             </Button>
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>

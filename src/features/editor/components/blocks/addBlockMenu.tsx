@@ -39,6 +39,8 @@ import {
   MousePointer2,
   Code,
   Terminal,
+  Headphones,
+  Play,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -644,7 +646,7 @@ export default function AddBlockMenu({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="w-64 p-2 rounded-lg shadow-lg border bg-white max-h-[400px] overflow-y-auto">
-              <DropdownMenuItem onClick={() => onAddBlock("CODE_EXAMPLE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+              <DropdownMenuItem onSelect={() => onAddBlock("CODE_EXAMPLE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
                 <div className="w-5 h-5 flex items-center justify-center">
                   <Terminal className="h-4 w-4" />
                 </div>
@@ -652,6 +654,30 @@ export default function AddBlockMenu({
                   <div className="font-medium">Code Example</div>
                   <div className="text-xs text-gray-500 mt-1 bg-slate-900 rounded p-2 font-mono text-[10px] text-emerald-400">
                     <div>console.log("Hello World");</div>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onAddBlock("RESOURCE_FILE")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <FileText className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Resource File</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-50 border border-slate-200 rounded p-2 flex items-center gap-2">
+                    <FileText className="h-3 w-3 text-slate-400" />
+                    <span className="truncate">Downloadable resource...</span>
+                  </div>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onAddBlock("AUDIO_PLAYER")} className="flex items-center gap-3 px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
+                <div className="w-5 h-5 flex items-center justify-center">
+                  <Headphones className="h-4 w-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="font-medium">Audio Player</div>
+                  <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center gap-2">
+                    <Play className="h-3 w-3 fill-current" />
+                    <div className="h-1 flex-1 bg-slate-300 rounded-full" />
                   </div>
                 </div>
               </DropdownMenuItem>

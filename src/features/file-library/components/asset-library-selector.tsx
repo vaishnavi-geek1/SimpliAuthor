@@ -16,6 +16,9 @@ import {
   Sparkles,
   Loader2,
   FolderOpen,
+  Music,
+  Volume2,
+  Headphones,
 } from "lucide-react";
 import { FileAsset } from "@/types/course";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -55,11 +58,12 @@ import {
   useFilesInfinite,
 } from "@/features/file-library/api/use-files";
 import { Asset, mapApiFileToAsset } from "@/app/(main)/asset-library/types";
-import { UploadImageSheet, GenerateImageSheet } from "@/app/(main)/asset-library/components";
+import { UploadImageSheet, GenerateImageSheet, UploadAudioSheet } from "@/app/(main)/asset-library/components";
+import { LibraryAudioPlayer } from "./LibraryAudioPlayer";
 
 interface AssetLibrarySelectorProps {
   onSelectImage: (image: FileAsset) => void;
-  type?: "image" | "video" | "document";
+  type?: "image" | "video" | "document" | "audio";
   // notify parent when selection changes (so parent can render Insert button)
   onSelectionChange?: (image: FileAsset | null) => void;
 }
@@ -144,6 +148,10 @@ const AssetSection = ({
                   playsInline
                   loop
                 />
+              ) : asset.type?.startsWith?.("audio/") ? (
+                <div className="flex items-center justify-center h-full bg-emerald-50">
+                  <Music className="h-10 w-10 text-emerald-500" />
+                </div>
               ) : (
                 <div className="flex items-center justify-center h-full">
                   <Sparkles className="h-8 w-8 text-muted-foreground/50" />
@@ -223,6 +231,10 @@ const AssetSection = ({
                   playsInline
                   loop
                 />
+              ) : asset.type?.startsWith?.("audio/") ? (
+                <div className="rounded-md bg-emerald-50 flex items-center justify-center w-10 h-10 text-emerald-500">
+                  <Music className="h-5 w-5" />
+                </div>
               ) : (
                 <div className="rounded-md bg-muted/30 flex items-center justify-center w-10 h-10 text-xs">
                   {asset.name?.slice(0, 3).toUpperCase()}
@@ -285,6 +297,7 @@ export function AssetLibrarySelector({
   const [uploaderFilter, setUploaderFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("");
   const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
+  const [isUploadAudioSheetOpen, setIsUploadAudioSheetOpen] = useState(false);
   const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("uploaded");
 
@@ -405,11 +418,13 @@ export function AssetLibrarySelector({
         const contentType = file.contentType || "";
         if (type === "image") return contentType.startsWith("image/");
         if (type === "video") return contentType.startsWith("video/");
+        if (type === "audio") return contentType.startsWith("audio/");
         if (type === "document") {
-          // treat non-image/video as document (PDF, docx, etc.)
+          // treat non-image/video/audio as document (PDF, docx, etc.)
           return (
             !contentType.startsWith("image/") &&
-            !contentType.startsWith("video/")
+            !contentType.startsWith("video/") &&
+            !contentType.startsWith("audio/")
           );
         }
         // default: include all
@@ -428,205 +443,158 @@ export function AssetLibrarySelector({
   }, [infinite.data, type]);
 
   // Filter based on source to be safe, but API already handles the bulk of it
-  const uploadedAssets = useMemo(() => assetsList.filter((a: any) => a.source === 'upload'), [assetsList]);
-  const aiAssets = useMemo(() => assetsList, [assetsList]); // For AI tab, all returned assets are AI
+  const displayedAssets = assetsList;
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div
         className={cn(
           "flex flex-1 gap-6 overflow-hidden",
-          type !== "image" && "flex-col"
+          (type !== "image" && type !== "audio") && "flex-col"
         )}
       >
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          <Tabs
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="flex-1 flex flex-col overflow-hidden"
-          >
-            <div className="flex-shrink-0 mb-4 border-b pb-4">
-              <div className="flex justify-between items-center mb-4 gap-4">
-                <TabsList className="bg-transparent border-none p-0 h-auto">
-                  <TabsTrigger
-                    value="uploaded"
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4"
-                  >
-                    <UploadCloud className="mr-2 h-4 w-4" /> Uploaded
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="ai"
-                    disabled={type !== "image"}
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4"
-                  >
-                    <Wand2 className="mr-2 h-4 w-4" />
-                    {type === "image" ? "AI Generated" : "AI Generated (Coming soon)"}
-                  </TabsTrigger>
-                </TabsList>
-
-                <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg">
-                  <Button
-                    variant={view === "grid" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setView("grid")}
-                    className="h-8 w-8 p-0"
-                  >
-                    <LayoutGrid className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={view === "table" ? "secondary" : "ghost"}
-                    size="sm"
-                    onClick={() => setView("table")}
-                    className="h-8 w-8 p-0"
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                </div>
+          <div className="flex-shrink-0 mb-4 border-b pb-4">
+            <div className="flex justify-between items-center mb-4 gap-4">
+              <div className="flex items-center gap-2">
+                 <UploadCloud className="h-4 w-4 text-muted-foreground" />
+                 <span className="text-sm font-medium">Library Assets</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 min-w-[200px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="search-assets"
-                    name="search"
-                    placeholder="Search by name..."
-                    className="pl-9 bg-muted/30 border-none h-10"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
+              <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg">
+                <Button
+                  variant={view === "grid" ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setView("grid")}
+                  className="h-8 w-8 p-0"
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={view === "table" ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setView("table")}
+                  className="h-8 w-8 p-0"
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
 
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="search-assets"
+                  name="search"
+                  placeholder="Search by name..."
+                  className="pl-9 bg-muted/30 border-none h-10"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-[140px] bg-muted/30 border-none h-10">
+                  <SelectValue placeholder="All Types" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  {uniqueTypes.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t.split("/")[1]?.toUpperCase() || t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {type === "image" && (
+                <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
                   <SelectTrigger className="w-[140px] bg-muted/30 border-none h-10">
-                    <SelectValue placeholder="All Types" />
+                    <SelectValue placeholder="Uploader" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Types</SelectItem>
-                    {uniqueTypes.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type.split("/")[1]?.toUpperCase() || type}
+                    <SelectItem value="all">All Uploaders</SelectItem>
+                    {uniqueUploaders.map((uploader) => (
+                      <SelectItem key={uploader} value={uploader}>
+                        {uploader}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              )}
 
-                {type === "image" && (
-                  <Select value={uploaderFilter} onValueChange={setUploaderFilter}>
-                    <SelectTrigger className="w-[140px] bg-muted/30 border-none h-10">
-                      <SelectValue placeholder="Uploader" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Uploaders</SelectItem>
-                      {uniqueUploaders.map((uploader) => (
-                        <SelectItem key={uploader} value={uploader}>
-                          {uploader}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-
-                <div className="w-[160px] relative">
-                  <Input
-                    id="tag-filter"
-                    name="tag-filter"
-                    placeholder="Filter by tag..."
-                    className="pl-9 bg-muted/30 border-none h-10"
-                    value={tagFilter}
-                    onChange={(e) => setTagFilter(e.target.value)}
-                  />
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                </div>
+              <div className="w-[160px] relative">
+                <Input
+                  id="tag-filter"
+                  name="tag-filter"
+                  placeholder="Filter by tag..."
+                  className="pl-9 bg-muted/30 border-none h-10"
+                  value={tagFilter}
+                  onChange={(e) => setTagFilter(e.target.value)}
+                />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               </div>
             </div>
+          </div>
 
-            <div className="flex-1 overflow-y-auto pr-2 pb-6 custom-scrollbar">
-              {loading ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <Skeleton key={i} className="aspect-square rounded-lg" />
-                  ))}
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <TabsContent value="uploaded" className="mt-0 outline-none focus:ring-0">
-                    {type === "image" && (
-                      <div className="flex justify-end mb-4 pr-1">
-                        <UploadImageDropdown
-                          setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
-                        />
-                      </div>
-                    )}
-                    <AssetSection
-                      assets={uploadedAssets}
-                      onAssetClick={setSelectedAsset}
-                      selectedAssetId={selectedAsset?.id || null}
-                      view={view}
-                    />
-
-                    {infinite.hasNextPage && (
-                      <div className="flex justify-center py-8">
-                        <Button
-                          variant="outline"
-                          disabled={infinite.isFetchingNextPage}
-                          onClick={() => infinite.fetchNextPage()}
-                          className="px-8"
-                        >
-                          {infinite.isFetchingNextPage ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Loading...
-                            </>
-                          ) : (
-                            "Load More"
-                          )}
-                        </Button>
-                      </div>
-                    )}
-                  </TabsContent>
-
-                  <TabsContent value="ai" className="mt-0 outline-none focus:ring-0">
+          <div className="flex-1 overflow-y-auto pr-2 pb-6 custom-scrollbar">
+            {loading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <Skeleton key={i} className="aspect-square rounded-lg" />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-6">
+                <div className="mt-0 outline-none focus:ring-0">
+                  {type === "image" && (
                     <div className="flex justify-end mb-4 pr-1">
-                      <Button onClick={() => setIsGenerateSheetOpen(true)}>
-                        <Wand2 className="mr-2 h-4 w-4" />
-                        Generate Image
+                      <UploadImageDropdown
+                        setIsUploadImageSheetOpen={setIsUploadImageSheetOpen}
+                      />
+                    </div>
+                  )}
+                  {type === "audio" && (
+                    <div className="flex justify-end mb-4 pr-1">
+                      <Button onClick={() => setIsUploadAudioSheetOpen(true)}>
+                        <UploadCloud className="mr-2 h-4 w-4" /> Upload Audio
                       </Button>
                     </div>
-                    <AssetSection
-                      assets={aiAssets}
-                      onAssetClick={setSelectedAsset}
-                      selectedAssetId={selectedAsset?.id || null}
-                      view={view}
-                    />
+                  )}
+                  <AssetSection
+                    assets={displayedAssets}
+                    onAssetClick={setSelectedAsset}
+                    selectedAssetId={selectedAsset?.id || null}
+                    view={view}
+                  />
 
-                    {infinite.hasNextPage && aiAssets.length > 0 && (
-                      <div className="flex justify-center py-8">
-                        <Button
-                          variant="outline"
-                          disabled={infinite.isFetchingNextPage}
-                          onClick={() => infinite.fetchNextPage()}
-                          className="px-8"
-                        >
-                          {infinite.isFetchingNextPage ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Loading...
-                            </>
-                          ) : (
-                            "Load More"
-                          )}
-                        </Button>
-                      </div>
-                    )}
-                  </TabsContent>
+                  {infinite.hasNextPage && (
+                    <div className="flex justify-center py-8">
+                      <Button
+                        variant="outline"
+                        disabled={infinite.isFetchingNextPage}
+                        onClick={() => infinite.fetchNextPage()}
+                        className="px-8"
+                      >
+                        {infinite.isFetchingNextPage ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Loading...
+                          </>
+                        ) : (
+                          "Load More"
+                        )}
+                      </Button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </Tabs>
+              </div>
+            )}
+          </div>
         </div>
 
-        {type === "image" && (
+        {(type === "image" || type === "audio") && (
           <div className="hidden lg:flex w-80 flex-col bg-muted/20 rounded-xl border p-5 overflow-hidden">
             <h3 className="font-bold text-lg mb-6 flex items-center gap-2">
               <Database className="h-5 w-5 text-primary" />
@@ -635,9 +603,16 @@ export function AssetLibrarySelector({
 
             <div className="flex-1 overflow-y-auto pr-1 space-y-6 custom-scrollbar">
               {selectedAsset ? (
-                <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                  <div className="relative aspect-video rounded-xl overflow-hidden border-2 border-white shadow-xl bg-muted/50">
-                    {isSvgAsset(selectedAsset) ? (
+                <>
+                  <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                    {selectedAsset.type?.startsWith?.("audio/") ? (
+                      <div className="flex flex-col items-center justify-center h-full bg-emerald-50/50 p-6">
+                        <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center mb-4">
+                          <Headphones className="h-8 w-8 text-emerald-500" />
+                        </div>
+                        <LibraryAudioPlayer url={selectedAsset.url} name={selectedAsset.name} />
+                      </div>
+                    ) : isSvgAsset(selectedAsset) ? (
                       <Image
                         src={selectedAsset.url}
                         alt={selectedAsset.name}
@@ -705,7 +680,7 @@ export function AssetLibrarySelector({
                       </div>
                     )}
                   </div>
-                </div>
+                </>
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-20 px-4">
                   <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
@@ -726,6 +701,11 @@ export function AssetLibrarySelector({
       <UploadImageSheet
         open={isUploadImageSheetOpen}
         onOpenChange={setIsUploadImageSheetOpen}
+        onSave={handleSaveGeneratedAsset}
+      />
+      <UploadAudioSheet
+        open={isUploadAudioSheetOpen}
+        onOpenChange={setIsUploadAudioSheetOpen}
         onSave={handleSaveGeneratedAsset}
       />
       <GenerateImageSheet

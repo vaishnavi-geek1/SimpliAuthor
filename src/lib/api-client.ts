@@ -109,6 +109,28 @@ export async function apiPut<TResponse = unknown>(path: string, body: JsonValue,
   return data as TResponse;
 }
 
+export async function apiPostForm<TResponse = unknown>(path: string, formData: FormData, init?: RequestInit): Promise<TResponse> {
+  const authHeader = getAuthHeader();
+  const res = await fetch(`${API_BASE_URL}/api${path}`, {
+    method: 'POST',
+    headers: {
+      ...(authHeader ? { Authorization: authHeader } : {}),
+      ...(init && init.headers ? init.headers : {}),
+    },
+    body: formData,
+    ...init,
+  });
+
+  const text = await res.text();
+  const data = safeParseJson(text);
+
+  if (!res.ok) {
+    const message = (data && typeof data === 'object') ? ((data as any).message || (data as any).error) : `Request failed (${res.status})`;
+    throw new ApiError(String(message), res.status, data);
+  }
+  return data as TResponse;
+}
+
 export async function apiDelete<TResponse = unknown>(path: string, init?: RequestInit): Promise<TResponse> {
   const authHeader = getAuthHeader();
   const res = await fetch(`${API_BASE_URL}/api${path}`, {

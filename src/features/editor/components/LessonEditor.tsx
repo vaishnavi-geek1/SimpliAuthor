@@ -368,6 +368,19 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as unknown as Block & { serverId?: string };
                             }
+                            case "RESOURCE_FILE": {
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "RESOURCE_FILE",
+                                    content: {
+                                        fileId: parsed?.fileId || "",
+                                        displayName: parsed?.displayName || parsed?.name || "",
+                                        description: parsed?.description || "Download file",
+                                        allowDownload: parsed?.allowDownload ?? true,
+                                    },
+                                    serverId: b.id,
+                                } as Block & { serverId?: string };
+                            }
                             case "VIDEO": {
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -375,6 +388,19 @@ export default function LessonEditor({
                                     content: {
                                         url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "",
                                         title: parsed?.title || "",
+                                        fileId: parsed?.fileId
+                                    },
+                                    serverId: b.id,
+                                } as Block & { serverId?: string };
+                            }
+                            case "AUDIO_PLAYER": {
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "AUDIO_PLAYER",
+                                    content: {
+                                        url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : "",
+                                        title: parsed?.title || "",
+                                        caption: parsed?.caption || "",
                                         fileId: parsed?.fileId
                                     },
                                     serverId: b.id,
@@ -1044,7 +1070,7 @@ export default function LessonEditor({
             const headingContent = (block.content as any)?.heading || "";
             const plainHeading = htmlToPlainText(String(headingContent));
 
-            if (!plainHeading) {
+            if (!plainHeading && block.type !== "TEXT_WITH_SUBHEADING") {
                 setSelectedBlockId(block.id);
                 setIsSettingsOpen(true);
                 const blockType =
@@ -1299,7 +1325,7 @@ export default function LessonEditor({
                 if (button.actionType === "EMAIL") {
                     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                     const emails = button.destination.split(',').map((e: string) => e.trim()).filter(Boolean);
-                    
+
                     if (emails.length === 0) {
                         setSelectedBlockId(block.id);
                         setIsSettingsOpen(true);
@@ -1524,6 +1550,16 @@ export default function LessonEditor({
                                 image: { altText: b.content?.image?.alt || "", ...(b.content?.image?.fileId && b.content.image.fileId !== "placeholder" ? { fileId: b.content.image.fileId } : {}) },
                             },
                         } as any;
+                    case "AUDIO_PLAYER":
+                        return {
+                            ...basePayload,
+                            type: "AUDIO_PLAYER",
+                            content: {
+                                title: b.content?.title || "",
+                                caption: b.content?.caption || "",
+                                ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
+                            },
+                        };
                     case "VIDEO":
                         return {
                             ...basePayload,
@@ -1533,6 +1569,17 @@ export default function LessonEditor({
                                 ...(b.content?.fileId && b.content.fileId !== "placeholder" ? { fileId: b.content.fileId } : {}),
                             },
                         };
+                    case "RESOURCE_FILE":
+                        return {
+                            ...basePayload,
+                            type: "RESOURCE_FILE",
+                            content: {
+                                fileId: b.content?.fileId || "",
+                                displayName: b.content?.displayName || "",
+                                description: b.content?.description || "Download file",
+                                allowDownload: b.content?.allowDownload ?? true,
+                            },
+                        } as any;
                     case "TWO_COLUMN_VIDEO": {
                         const v1 = Array.isArray(b.content?.videos) ? b.content.videos[0] : undefined;
                         const v2 = Array.isArray(b.content?.videos) ? b.content.videos[1] : undefined;
@@ -2298,6 +2345,9 @@ export default function LessonEditor({
             case "VIDEO":
                 newBlock = { id: newId, type: "VIDEO", content: { url: "/283431_tiny.mp4", fileId: null } };
                 break;
+            case "AUDIO_PLAYER":
+                newBlock = { id: newId, type: "AUDIO_PLAYER", content: { fileId: "", url: "", title: "", caption: "" } };
+                break;
             case "TWO_COLUMN_VIDEO":
                 newBlock = {
                     id: newId,
@@ -2602,6 +2652,13 @@ export default function LessonEditor({
                             }
                         ],
                     },
+                };
+                break;
+            case "RESOURCE_FILE":
+                newBlock = {
+                    id: newId,
+                    type: "RESOURCE_FILE",
+                    content: { fileId: "", displayName: "", description: "", allowDownload: true },
                 };
                 break;
             case "CODE_EXAMPLE":

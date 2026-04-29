@@ -41,6 +41,7 @@ import {
   Target,
   MousePointer2,
   Terminal,
+  Headphones,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -110,6 +111,8 @@ export const blockIcons: Record<string, React.ElementType> = {
   BANNER_IMAGE: ImageIcon,
   ACTION_BUTTON: MousePointer2,
   ACTION_BUTTON_GROUP: List,
+  RESOURCE_FILE: FileText,
+  AUDIO_PLAYER: Headphones,
   // Legacy mappings for stability during transition
   title: Type,
   text: Type,

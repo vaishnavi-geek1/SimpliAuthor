@@ -10,6 +10,7 @@ export interface BlockEditorProps {
   onUploadingChange?: (isUploading: boolean) => void;
   onOpenImageLibrary?: (target?: any) => void;
   onOpenVideoLibrary?: (target?: any) => void;
+  onOpenAudioLibrary?: (target?: any) => void;
   renderImageEditor?: (opts: any) => React.ReactNode;
   renderVideoEditor?: (opts: any) => React.ReactNode;
   // Shared AI state props for blocks that need them (managed by parent BlockEditor)
@@ -38,6 +39,7 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   SUMMARY: lazy(() => import("./summary/SummaryEditor") as Promise<{ default: BlockEditorComponent }>),
   VIDEO: lazy(() => import("./video/VideoEditor") as Promise<{ default: BlockEditorComponent }>),
   IMAGE: lazy(() => import("./image/ImageBlockEditor") as Promise<{ default: BlockEditorComponent }>),
+  AUDIO_PLAYER: lazy(() => import("./audio/AudioBlockEditor") as Promise<{ default: BlockEditorComponent }>),
   TABLE: lazy(() => import("./table/TableBlockEditor") as Promise<{ default: BlockEditorComponent }>),
   BULLETED_LIST: lazy(() => import("./list/ListEditor") as Promise<{ default: BlockEditorComponent }>),
   CHECKBOX_LIST: lazy(() => import("./list/ListEditor") as Promise<{ default: BlockEditorComponent }>),
@@ -59,6 +61,7 @@ export const BLOCK_EDITORS: Record<string, BlockEditorComponent> = {
   BANNER_IMAGE: lazy(() => import("./banner-image/BannerImageEditor") as Promise<{ default: BlockEditorComponent }>),
   LABELED_GRAPHIC: lazy(() => import("./labeled-graphics/LabeledGraphicEditor") as Promise<{ default: BlockEditorComponent }>),
   CODE_EXAMPLE: lazy(() => import("./media/CodeExampleEditor") as Promise<{ default: BlockEditorComponent }>),
+  RESOURCE_FILE: lazy(() => import("./media/AttachmentEditor") as Promise<{ default: BlockEditorComponent }>),
   ACTION_BUTTON: lazy(() => import("./interactive/ActionButtonEditor") as Promise<{ default: BlockEditorComponent }>),
   ACTION_BUTTON_GROUP: lazy(() => import("./interactive/ButtonStackEditor") as Promise<{ default: BlockEditorComponent }>),
   SORT_AND_LEARN: lazy(() => import("./practice/SortAndLearnEditor") as Promise<{ default: BlockEditorComponent }>),

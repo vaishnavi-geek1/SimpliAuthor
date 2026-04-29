@@ -436,8 +436,34 @@ export default function CoursePreviewPage() {
                                                 id: b.id,
                                                 type: 'ACTION_BUTTON_GROUP',
                                                 content: {
-                                                    items: Array.isArray(parsed?.items) ? parsed.items : []
+                                                    buttons: Array.isArray(parsed?.buttons) ? parsed.buttons : (Array.isArray(parsed?.items) ? parsed.items : [])
                                                 }
+                                            } as Block;
+                                        case 'CODE_EXAMPLE':
+                                            return {
+                                                id: b.id,
+                                                type: 'CODE_EXAMPLE',
+                                                content: {
+                                                    code: parsed?.code || "",
+                                                    supportingText: parsed?.supportingText || ""
+                                                }
+                                            } as Block;
+                                        case 'AUDIO_PLAYER':
+                                            return { 
+                                                id: b.id, 
+                                                type: 'AUDIO_PLAYER', 
+                                                content: { 
+                                                    url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : (parsed?.url || ''), 
+                                                    fileId: parsed?.fileId,
+                                                    title: parsed?.title || '',
+                                                    caption: parsed?.caption || ''
+                                                } 
+                                            } as Block;
+                                        case 'RESOURCE_FILE':
+                                            return { 
+                                                id: b.id, 
+                                                type: 'RESOURCE_FILE', 
+                                                content: parsed || {} 
                                             } as Block;
                                         case 'SORT_AND_LEARN':
                                             return {

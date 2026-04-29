@@ -65,8 +65,11 @@ import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
 import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
 import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
 import CodeExampleEditor from "./editor/media/CodeExampleEditor";
+import AttachmentEditor from "./editor/media/AttachmentEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import AudioBlockEditor from "./editor/audio/AudioBlockEditor";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
+
 
 import { LowCreditModal } from '@/components/common/LowCreditModal';
 
@@ -134,6 +137,13 @@ export default function BlockEditor({
   >(null);
   const [newAssetVideo, setNewAssetVideo] = useState<string>("");
   const [newAssetVideoId, setNewAssetVideoId] = useState<string>("");
+  const [openAudioLibraryModal, setOpenAudioLibraryModal] = useState(false);
+  const [audioLibraryTarget, setAudioLibraryTarget] = useState<
+    | { type: "root" }
+    | null
+  >(null);
+  const [newAssetAudio, setNewAssetAudio] = useState<string>("");
+  const [newAssetAudioId, setNewAssetAudioId] = useState<string>("");
 
   // AI Image Generation State
   type AiColumnState = {
@@ -406,6 +416,30 @@ export default function BlockEditor({
     setNewAssetVideo("");
     setNewAssetVideoId("");
   }, [newAssetVideo, newAssetVideoId, videoLibraryTarget, onBlockUpdate]);
+
+  // When a new audio asset is chosen from the library, merge it into the correct audio field
+  useEffect(() => {
+    if (!audioLibraryTarget) return;
+    if (!newAssetAudio && !newAssetAudioId) return;
+    const latest = latestBlockRef.current;
+    const contentClone: any = JSON.parse(JSON.stringify(latest.content || {}));
+    
+    const applyUrlAndId = (node: any) => {
+      if (newAssetAudio) node.url = newAssetAudio;
+      if (newAssetAudioId) node.fileId = newAssetAudioId;
+    };
+
+    if (audioLibraryTarget.type === "root") {
+      applyUrlAndId(contentClone);
+    }
+    
+    onBlockUpdate({ ...latest, content: contentClone });
+    
+    // reset transient selection state
+    setAudioLibraryTarget(null);
+    setNewAssetAudio("");
+    setNewAssetAudioId("");
+  }, [newAssetAudio, newAssetAudioId, audioLibraryTarget, onBlockUpdate]);
 
   const handleTextEnhancement = async (
     modeOverride?: "enhanceText" | "generateTextAI",
@@ -3226,11 +3260,31 @@ export default function BlockEditor({
             onBlockUpdate={onBlockUpdate}
           />
         );
+      case "RESOURCE_FILE":
+        return (
+          <AttachmentEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            lesson={lesson}
+            onUploadingChange={onUploadingChange}
+          />
+        );
       case "CODE_EXAMPLE":
         return (
           <CodeExampleEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "AUDIO_PLAYER":
+        return (
+          <AudioBlockEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+            onOpenAudioLibrary={() => {
+              setAudioLibraryTarget({ type: "root" });
+              setOpenAudioLibraryModal(true);
+            }}
           />
         );
       default:
@@ -3269,6 +3323,15 @@ export default function BlockEditor({
           setNewCourseAssetURL={setNewAssetVideo}
           setNewCourseAssetId={setNewAssetVideoId}
           type="video"
+        />
+      )}
+      {openAudioLibraryModal && (
+        <ImageLibrary
+          isAssetLibraryOpen={openAudioLibraryModal}
+          setIsAssetLibraryOpen={setOpenAudioLibraryModal}
+          setNewCourseAssetURL={setNewAssetAudio}
+          setNewCourseAssetId={setNewAssetAudioId}
+          type="audio"
         />
       )}
       <LowCreditModal

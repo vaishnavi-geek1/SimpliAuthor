@@ -6,6 +6,7 @@ export type BlockType =
   | 'IMAGE'
   | 'VIDEO'
   | 'AUDIO'
+  | 'AUDIO_PLAYER'
   | 'QUIZ'
   | 'SUMMARY'
   | 'CODE'
@@ -49,7 +50,7 @@ export type BlockType =
   | 'BULLETED_LIST'
   | 'NUMBERED_LIST'
   | 'CHECKBOX_LIST'
-  | 'ATTACHMENT'
+  | 'RESOURCE_FILE'
   | 'TEXT_WITH_SUBHEADING'
   | 'SUBHEADING_ONLY'
   | 'QUOTE_WITH_IMAGE'
@@ -169,6 +170,17 @@ export interface ActionButton {
 
 export interface ActionButtonStackContent {
   buttons: ActionButton[];
+}
+
+export interface AttachmentContent {
+  fileId: string;
+  name?: string; // We'll keep 'name' for display but also store the others
+  originalFilename?: string;
+  fileSize?: number;
+  contentType?: string;
+  displayName?: string;
+  description?: string;
+  allowDownload?: boolean;
 }
 
 export interface CodeExampleContent {

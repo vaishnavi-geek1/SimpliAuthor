@@ -149,4 +149,4 @@ Use this template to capture initial requirements for new frontend features or m
 
 **Template Version:** 1.0
 **Last Updated:** April 2026
-**Adapted for:** MS-People-Pulse Frontend
+**Adapted for:** Course Forge Frontend
