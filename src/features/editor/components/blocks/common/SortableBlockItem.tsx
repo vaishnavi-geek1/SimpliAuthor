@@ -113,6 +113,7 @@ export const blockIcons: Record<string, React.ElementType> = {
   ACTION_BUTTON_GROUP: List,
   RESOURCE_FILE: FileText,
   AUDIO_PLAYER: Headphones,
+  EMBED: PictureInPicture,
   // Legacy mappings for stability during transition
   title: Type,
   text: Type,
