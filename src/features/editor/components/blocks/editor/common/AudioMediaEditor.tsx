@@ -45,7 +45,7 @@ export const AudioMediaEditor: React.FC<AudioMediaEditorProps> = ({
 
       <div className="space-y-3">
         {!currentAudioUrl && (
-           <Label className="text-sm font-semibold">{label}</Label>
+          <Label className="text-sm font-semibold">{label}</Label>
         )}
         <Button
           type="button"

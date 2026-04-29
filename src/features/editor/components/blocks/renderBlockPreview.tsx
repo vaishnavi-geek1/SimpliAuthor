@@ -315,19 +315,15 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       const caption = block.content?.caption;
       return (
         <div className="space-y-3 my-4">
+          {title && <h4 className="font-bold text-lg text-slate-900 px-1">{title}</h4>}
           <div className="p-4 rounded-xl border bg-slate-50/50">
             <LibraryAudioPlayer url={url} name={title || "Audio"} />
           </div>
-          {(title || caption) && (
-            <div className="space-y-1 px-1">
-              {title && <h4 className="font-bold text-lg text-slate-900">{title}</h4>}
-              {caption && (
-                <div 
-                  className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
-                />
-              )}
-            </div>
+          {caption && (
+            <div 
+              className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0 px-1"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+            />
           )}
         </div>
       );

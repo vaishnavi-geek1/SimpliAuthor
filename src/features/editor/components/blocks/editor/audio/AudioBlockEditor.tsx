@@ -3,7 +3,6 @@ import { Block } from "@/types/course";
 import { AudioMediaEditor } from "../common/AudioMediaEditor";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import RichTextEditor from "@/components/ui/rich-text-editor";
 
 interface AudioBlockEditorProps {
   block: Block;
@@ -22,7 +21,7 @@ const AudioBlockEditor: React.FC<AudioBlockEditorProps> = ({
         currentAudioUrl={block.content.url || ""}
         onOpenLibrary={onOpenAudioLibrary}
         name={block.content.title || "Audio"}
-        onRemoveAudio={() => 
+        onRemoveAudio={() =>
           onBlockUpdate({
             ...block,
             content: { ...block.content, url: "", fileId: "" },
@@ -35,7 +34,7 @@ const AudioBlockEditor: React.FC<AudioBlockEditorProps> = ({
           <Label className="text-sm font-semibold">Title (Optional)</Label>
           <Input
             value={block.content.title || ""}
-            onChange={(e) => 
+            onChange={(e) =>
               onBlockUpdate({
                 ...block,
                 content: { ...block.content, title: e.target.value }
@@ -48,18 +47,17 @@ const AudioBlockEditor: React.FC<AudioBlockEditorProps> = ({
 
         <div className="space-y-2">
           <Label className="text-sm font-semibold">Supporting Text (Optional)</Label>
-          <div className="bg-white rounded-md border min-h-[100px]">
-             <RichTextEditor
-               content={block.content.caption || ""}
-               onChange={(val) => 
-                 onBlockUpdate({
-                   ...block,
-                   content: { ...block.content, caption: val }
-                 })
-               }
-               placeholder="Add a caption or supporting text..."
-             />
-          </div>
+          <Input
+            value={block.content.caption || ""}
+            onChange={(e) =>
+              onBlockUpdate({
+                ...block,
+                content: { ...block.content, caption: e.target.value }
+              })
+            }
+            placeholder="Enter audio caption..."
+            className="bg-white"
+          />
         </div>
       </div>
     </div>
