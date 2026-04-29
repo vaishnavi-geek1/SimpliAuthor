@@ -1144,19 +1144,15 @@ export default function BlockRenderer({
             const { url, title, caption } = block.content;
             return (
                 <div className="my-8 w-full space-y-4">
+                    {title && <h4 className="font-bold text-xl text-slate-900 px-1">{title}</h4>}
                     <div className="p-6 rounded-2xl border bg-slate-50 shadow-sm">
                         <LibraryAudioPlayer url={url} name={title || "Audio Track"} />
                     </div>
-                    {(title || caption) && (
-                        <div className="space-y-2 px-1">
-                            {title && <h4 className="font-bold text-xl text-slate-900">{title}</h4>}
-                            {caption && (
-                                <div 
-                                    className="prose prose-base max-w-none text-slate-600 leading-relaxed [&_p]:m-0"
-                                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
-                                />
-                            )}
-                        </div>
+                    {caption && (
+                        <div 
+                            className="prose prose-base max-w-none text-slate-600 leading-relaxed [&_p]:m-0 px-1"
+                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+                        />
                     )}
                 </div>
             );
