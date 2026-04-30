@@ -160,10 +160,11 @@ export default function BlockSettings({
               setValidationError("Both Quote text and Author name are required.");
               return false;
             }
-            if (!content?.authorImage?.altText?.trim()) {
+            if (content?.avatar?.fileId && !content?.avatar?.altText?.trim()) {
               setValidationError("Alt text is required for the author image.");
               return false;
             }
+
             if (!content?.backgroundImage?.fileId || content.backgroundImage.fileId === "placeholder") {
               setValidationError("Background image is required.");
               return false;
