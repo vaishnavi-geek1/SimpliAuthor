@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Lesson, Block, QuizQuestion, QuizQuestionType, AvailableLesson } from "@/types/course";
+import { Lesson, Block, QuizQuestion, QuizQuestionType } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import {
   Sparkles,
@@ -82,7 +82,8 @@ export default function BlockEditor({
   onUploadingChange,
   showErrors = false,
   pendingInsertIndex,
-  availableLessons = [],
+  moduleLessons = [],
+  isLessonTemplate = false,
 }: {
   lesson: Lesson;
   block: Block;
@@ -91,7 +92,8 @@ export default function BlockEditor({
   onUploadingChange?: (isUploading: boolean) => void;
   showErrors?: boolean;
   pendingInsertIndex?: number | null;
-  availableLessons?: AvailableLesson[];
+  moduleLessons?: any[];
+  isLessonTemplate?: boolean;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
@@ -3062,9 +3064,9 @@ export default function BlockEditor({
       case "NUMBERED_LIST":
         return <ListEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "ACTION_BUTTON":
-        return <ActionButtonEditor block={block} onBlockUpdate={onBlockUpdate} />;
+        return <ActionButtonEditor block={block} onBlockUpdate={onBlockUpdate} moduleLessons={moduleLessons} isLessonTemplate={isLessonTemplate} />;
       case "ACTION_BUTTON_GROUP":
-        return <ButtonStackEditor block={block} onBlockUpdate={onBlockUpdate} />;
+        return <ButtonStackEditor block={block} onBlockUpdate={onBlockUpdate} moduleLessons={moduleLessons} isLessonTemplate={isLessonTemplate} />;
       case "SORT_AND_LEARN":
         return <SortAndLearnEditor block={block} onBlockUpdate={onBlockUpdate} />;
       case "QUOTE_WITH_IMAGE":
@@ -3244,7 +3246,8 @@ export default function BlockEditor({
           <ActionButtonEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
-            availableLessons={availableLessons}
+            moduleLessons={moduleLessons}
+            isLessonTemplate={isLessonTemplate}
           />
         );
       case "ACTION_BUTTON_GROUP":
@@ -3252,7 +3255,8 @@ export default function BlockEditor({
           <ButtonStackEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
-            availableLessons={availableLessons}
+            moduleLessons={moduleLessons}
+            isLessonTemplate={isLessonTemplate}
           />
         );
       case "SORT_AND_LEARN":
