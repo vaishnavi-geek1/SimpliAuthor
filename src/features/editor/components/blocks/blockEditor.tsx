@@ -3189,7 +3189,15 @@ export default function BlockEditor({
               <Select
                 value={completionRule}
                 onValueChange={(value) =>
-                  onBlockUpdate({ ...block, content: { ...(block.content || {}), completionRule: value } })
+                  onBlockUpdate({
+                    ...block,
+                    content: {
+                      ...(block.content || {}),
+                      // Keep both keys aligned; normalization may read completionType first.
+                      completionRule: value,
+                      completionType: value,
+                    },
+                  })
                 }
               >
                 <SelectTrigger>
