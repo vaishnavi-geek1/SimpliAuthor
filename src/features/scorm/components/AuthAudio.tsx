@@ -2,6 +2,7 @@ import { getAuthTokenCookie } from "@/lib/auth";
 import { Play, Pause, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
 
 export default function AuthAudio({
   src,
@@ -89,12 +90,11 @@ export default function AuthAudio({
   if (variant === "full") {
     return (
       <div className={className}>
-        <audio
-          controls
-          className="w-full h-10"
-        >
-          <source src={blobUrl} />
-        </audio>
+        <LibraryAudioPlayer 
+          url={blobUrl} 
+          name={src.split("/").pop() || "Audio"} 
+          className="bg-transparent p-0"
+        />
       </div>
     );
   }

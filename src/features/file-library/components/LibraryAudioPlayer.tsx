@@ -9,9 +9,10 @@ import { cn } from '@/lib/utils';
 interface LibraryAudioPlayerProps {
   url: string;
   name: string;
+  className?: string;
 }
 
-export const LibraryAudioPlayer: React.FC<LibraryAudioPlayerProps> = ({ url, name }) => {
+export const LibraryAudioPlayer: React.FC<LibraryAudioPlayerProps> = ({ url, name, className }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -69,7 +70,7 @@ export const LibraryAudioPlayer: React.FC<LibraryAudioPlayerProps> = ({ url, nam
   };
 
   const toggleSpeed = () => {
-    const speeds = [1, 1.25, 1.5, 2];
+    const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
     const currentIndex = speeds.indexOf(playbackSpeed);
     const nextSpeed = speeds[(currentIndex + 1) % speeds.length];
     setPlaybackSpeed(nextSpeed);
@@ -86,7 +87,7 @@ export const LibraryAudioPlayer: React.FC<LibraryAudioPlayerProps> = ({ url, nam
   };
 
   return (
-    <div className="w-full flex items-center gap-3 bg-white py-2 px-1">
+    <div className={cn("w-full flex items-center gap-3 bg-white py-2 px-1", className)}>
       <audio
         ref={audioRef}
         src={url}
