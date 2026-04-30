@@ -735,6 +735,13 @@ export default function PreviewPage() {
             <main className="p-4 sm:p-6 md:p-8 overflow-x-hidden">
                 <div className="max-w-5xl mx-auto w-full">
                     {lessonInfo.lesson.blocks
+                        .filter((_, idx, allBlocks) => {
+                            // Strict checkpoint boundary: render up to first unpassed checkpoint (inclusive).
+                            const firstUnpassed = allBlocks.findIndex(
+                                (b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id)
+                            );
+                            return firstUnpassed < 0 || idx <= firstUnpassed;
+                        })
                         .map((block) => {
                             const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
                             const checkpointEnabled = isCheckpointButtonEnabled(
