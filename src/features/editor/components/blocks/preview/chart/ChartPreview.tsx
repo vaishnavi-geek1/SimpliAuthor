@@ -87,7 +87,7 @@ export default function ChartPreview({
                       contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                       formatter={(value: any) => [value, "Value"]}
                     />
-                    <Line type="monotone" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={{ r: 5, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 7 }} />
+                    <Line type="linear" dataKey="value" stroke="hsl(var(--chart-1))" strokeWidth={3} dot={{ r: 5, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 7 }} />
                   </LineChart>
                 )}
               </ResponsiveContainer>

@@ -51,7 +51,7 @@ export default function SuperAdminCharts({ userGrowthData, courseCreationData }:
                 <YAxis tickLine={false} axisLine={false} />
                 <Tooltip content={<ChartTooltipContent indicator="dot" />} />
                 <Legend />
-                <Line type="monotone" dataKey="count" name="New Courses" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
+                <Line type="linear" dataKey="count" name="New Courses" stroke="hsl(var(--primary))" strokeWidth={2} dot={true} />
               </LineChart>
             </ChartContainer>
           </CardContent>
