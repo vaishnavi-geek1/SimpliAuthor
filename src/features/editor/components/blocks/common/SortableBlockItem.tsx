@@ -206,7 +206,7 @@ export default function SortableBlockItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: block.id, disabled: block.type === "title" });
+  } = useSortable({ id: block.id, disabled: block.type.toLowerCase() === "title" });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -258,10 +258,10 @@ export default function SortableBlockItem({
           tabIndex={0}
           className={cn(
             "touch-none self-center h-full flex items-center text-muted-foreground hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:rounded-sm",
-            block.type === "title" ? "invisible w-0" : "cursor-grab w-7"
+            block.type.toLowerCase() === "title" ? "invisible w-0" : "cursor-grab w-7"
           )}
         >
-          {block.type !== "title" && <GripVertical className="h-5 w-5" aria-hidden="true" />}
+          {block.type.toLowerCase() !== "title" && <GripVertical className="h-5 w-5" aria-hidden="true" />}
         </div>
 
         <div className="flex-1">
@@ -304,7 +304,7 @@ export default function SortableBlockItem({
               <Pencil className="h-4 w-4" />
             </Button>
           )}
-          {block.type !== "title" && (
+          {block.type.toLowerCase() !== "title" && (
             <Button
               aria-label="Delete block"
               variant="ghost"
