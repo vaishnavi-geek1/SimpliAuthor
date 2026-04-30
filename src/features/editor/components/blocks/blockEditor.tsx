@@ -1151,8 +1151,9 @@ export default function BlockEditor({
     executeGenerateAiImageInternal(field);
   };
 
-  const executeGenerateAiImageInternal = async (field: string | number | undefined) => {
+  const executeGenerateAiImageInternal = async (field: string | number | undefined, overridePrompt?: string) => {
     const state = getAiState(field);
+    const promptToUse = (overridePrompt || state.prompt || "").trim();
     updateAiState(field, {
       isGenerating: true,
       generatedImages: [],
@@ -1161,11 +1162,15 @@ export default function BlockEditor({
 
     try {
       const { imageUrls, sessionId } = await generateImage({
-        prompt: state.prompt,
+        prompt: promptToUse,
         size: state.size,
         n: parseInt(state.numImages || "1"),
       });
-      updateAiState(field, { generatedImages: imageUrls, sessionId });
+      updateAiState(field, { 
+        generatedImages: imageUrls, 
+        sessionId,
+        ...(overridePrompt ? { prompt: overridePrompt } : {})
+      });
     } catch (error) {
       let errorMessage = "Failed to generate images. Please try again.";
 

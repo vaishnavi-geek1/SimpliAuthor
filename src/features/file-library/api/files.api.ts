@@ -386,13 +386,31 @@ export async function generateImage(payload: GenerateImageRequest): Promise<{ im
     throw new Error(text || `Generation failed (${res.status})`);
   }
 
-  const data = await res.json() as GenerateImageResponse;
+  const data = await res.json();
+  
+  // Robustly extract data from potential wrappers
+  const responsePayload = (data && data.data) ? data.data : data;
+  const success = data.success !== undefined ? data.success : (data.status === 200 || data.status === 201);
+  
+  // Extract image URLs from various possible fields
+  const rawUrls = responsePayload.imageUrls || responsePayload.images || responsePayload.urls || [];
+  const sessionId = responsePayload.sessionId || responsePayload.id || "";
 
-  if (!data.success || !data.data?.imageUrls) {
+  if (!success || !Array.isArray(rawUrls)) {
     throw new Error(data.message || 'Failed to generate images');
   }
 
-  return { imageUrls: data.data.imageUrls, sessionId: data.data.sessionId };
+  // Ensure we have an array of strings
+  const imageUrls = rawUrls.map((item: any) => 
+    typeof item === 'string' ? item : (item.url || item.imageUrl || "")
+  ).filter(Boolean);
+
+  if (imageUrls.length === 0 && success) {
+     // If API reported success but gave no URLs, it's effectively a failure for the UI
+     throw new Error("No images were returned by the AI provider.");
+  }
+
+  return { imageUrls, sessionId };
 }
 
 export async function saveAiGeneratedImage(

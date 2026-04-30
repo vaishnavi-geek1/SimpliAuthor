@@ -605,31 +605,26 @@ export function AssetLibrarySelector({
               {selectedAsset ? (
                 <>
                   <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                    {selectedAsset.type?.startsWith?.("audio/") ? (
-                      <div className="flex flex-col items-center justify-center h-full bg-emerald-50/50 p-6">
-                        <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center mb-4">
-                          <Headphones className="h-8 w-8 text-emerald-500" />
+                    {/* Small Thumbnail Preview */}
+                    <div className="relative w-full h-40 rounded-lg overflow-hidden bg-muted/30 border border-black/5 flex items-center justify-center">
+                      {selectedAsset.type?.startsWith?.("audio/") ? (
+                        <div className="flex flex-col items-center justify-center w-full h-full bg-emerald-50/20 p-4">
+                          <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center mb-2">
+                            <Headphones className="h-5 w-5 text-emerald-500" />
+                          </div>
+                          <LibraryAudioPlayer url={selectedAsset.url} name={selectedAsset.name} />
                         </div>
-                        <LibraryAudioPlayer url={selectedAsset.url} name={selectedAsset.name} />
-                      </div>
-                    ) : isSvgAsset(selectedAsset) ? (
-                      <Image
-                        src={selectedAsset.url}
-                        alt={selectedAsset.name}
-                        className="absolute inset-0 w-full h-full object-contain p-4"
-                        fill
-                        unoptimized
-                      />
-                    ) : (
-                      <Image
-                        src={selectedAsset.url}
-                        alt={selectedAsset.name}
-                        fill
-                        sizes="320px"
-                        className="object-contain"
-                        unoptimized
-                      />
-                    )}
+                      ) : (
+                        <Image
+                          src={selectedAsset.url}
+                          alt={selectedAsset.name}
+                          fill
+                          sizes="320px"
+                          className="object-contain"
+                          unoptimized
+                        />
+                      )}
+                    </div>
                   </div>
 
                   <div className="space-y-4">
