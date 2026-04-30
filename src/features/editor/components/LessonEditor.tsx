@@ -27,6 +27,7 @@ import { normalizeChartContent } from "@/features/editor/components/blocks/chart
 import {
     normalizeCheckpointContent,
     mapCheckpointContentToApi,
+    isTrackableBlockType,
     readCheckpointAuthoringDraft,
     writeCheckpointAuthoringDraft,
     isTrackableBlockType,
@@ -72,6 +73,7 @@ export default function LessonEditor({
     const [lesson, setLesson] = useState<Lesson | null>(null);
     const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const [checkpointSlideoutError, setCheckpointSlideoutError] = useState<string | null>(null);
     const [pendingBlock, setPendingBlock] = useState<Block | null>(null);
     const [pendingBlockIndex, setPendingBlockIndex] = useState<number | null>(null);
     const prevSettingsOpen = useRef(isSettingsOpen);
@@ -1141,6 +1143,29 @@ export default function LessonEditor({
                     });
                     return;
                 }
+            }
+        }
+
+        // Checkpoint configuration validation before save/preview.
+        // This prevents silent runtime lock states for invalid prerequisite setups.
+        for (let i = 0; i < lesson.blocks.length; i++) {
+            const block = lesson.blocks[i];
+            if (block.type !== "CHECKPOINT" && block.type !== "checkpoint") continue;
+            const c = normalizeCheckpointContent(block.content);
+            if (c.locked === false || c.completionType === "none") continue;
+            const previous = i > 0 ? lesson.blocks[i - 1] : null;
+            const blocksAbove = i > 0 ? lesson.blocks.slice(0, i) : [];
+            if (c.completionType === "complete-previous" && !(previous && isTrackableBlockType(previous.type))) {
+                setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
+                setCheckpointSlideoutError("Complete block directly above requires a supported interactive block immediately above.");
+                return;
+            }
+            if (c.completionType === "complete-all-above" && !blocksAbove.some((b) => isTrackableBlockType(b.type))) {
+                setSelectedBlockId(block.id);
+                setIsSettingsOpen(true);
+                setCheckpointSlideoutError("Complete all blocks above requires at least one supported interactive block above.");
+                return;
             }
         }
 
@@ -2876,6 +2901,21 @@ export default function LessonEditor({
 
     const confirmAddBlock = (finalBlock: Block) => {
         if (pendingBlockIndex === null || !lesson) return;
+        if (finalBlock.type === "CHECKPOINT" || finalBlock.type === "checkpoint") {
+            const c = normalizeCheckpointContent(finalBlock.content);
+            if (c.locked !== false) {
+                const previous = pendingBlockIndex > 0 ? lesson.blocks[pendingBlockIndex - 1] : null;
+                const blocksAbove = pendingBlockIndex > 0 ? lesson.blocks.slice(0, pendingBlockIndex) : [];
+                if (c.completionType === "complete-previous" && !(previous && isTrackableBlockType(previous.type))) {
+                    setCheckpointSlideoutError("Complete block directly above requires a supported interactive block immediately above.");
+                    return;
+                }
+                if (c.completionType === "complete-all-above" && !blocksAbove.some((b) => isTrackableBlockType(b.type))) {
+                    setCheckpointSlideoutError("Complete all blocks above requires at least one supported interactive block above.");
+                    return;
+                }
+            }
+        }
 
         setLesson((prevLesson) => {
             if (!prevLesson) return null;
@@ -2884,6 +2924,7 @@ export default function LessonEditor({
             return { ...prevLesson, blocks: updatedBlocks };
         });
 
+        setCheckpointSlideoutError(null);
         setIsDirty(true);
         setPendingBlock(null);
         setPendingBlockIndex(null);
@@ -3051,6 +3092,7 @@ export default function LessonEditor({
                         lesson={lesson}
                         selectedBlockId={selectedBlockId}
                         onSelectBlock={(id) => {
+                            setCheckpointSlideoutError(null);
                             setSelectedBlockId(id);
                             setIsSettingsOpen(true);
                         }}
@@ -3067,12 +3109,14 @@ export default function LessonEditor({
                     isOpen={isSettingsOpen || !!pendingBlock}
                     onOpenChange={(open: boolean) => {
                         if (!open) {
+                            setCheckpointSlideoutError(null);
                             if (pendingBlock) {
                                 cancelAddBlock();
                             } else {
                                 setIsSettingsOpen(false);
                             }
                         } else {
+                            setCheckpointSlideoutError(null);
                             setIsSettingsOpen(true);
                         }
                     }}
@@ -3083,6 +3127,7 @@ export default function LessonEditor({
                     pendingInsertIndex={pendingBlockIndex}
                     moduleLessons={moduleLessons}
                     isLessonTemplate={isLessonTemplate}
+                    externalValidationError={checkpointSlideoutError}
                 />
                 <AlertDialog
                     open={!!blockToDelete}

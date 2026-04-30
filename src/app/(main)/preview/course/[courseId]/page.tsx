@@ -904,6 +904,13 @@ export default function CoursePreviewPage() {
                                     <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                         <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                         {lesson.blocks
+                                            .filter((_, idx, allBlocks) => {
+                                                // Strict checkpoint boundary: render up to first unpassed checkpoint (inclusive).
+                                                const firstUnpassed = allBlocks.findIndex(
+                                                    (b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id)
+                                                );
+                                                return firstUnpassed < 0 || idx <= firstUnpassed;
+                                            })
                                             .map((block) => {
                                                 const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
                                                 const checkpointEnabled = isCheckpointButtonEnabled(

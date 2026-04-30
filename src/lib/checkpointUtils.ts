@@ -2,24 +2,15 @@ import type { Block } from "@/types/course";
 
 /** Block types that can fulfill checkpoint completion requirements */
 export const TRACKABLE_BLOCK_TYPES = new Set<string>([
-  "carousel",
   "image-carousel",
   "checkbox-list",
-  "audio",
   "video",
   "accordion",
   "tabs",
-  "tab",
-  "labeled-graphics",
-  "labeled-graphic",
   "process",
-  "step-flow",
-  "sorting-activities",
   "flash-cards-grid",
   "flash-cards-stack",
   "flashcards",
-  "knowledge-check",
-  "scenario",
   "quiz",
 ]);
 
@@ -248,14 +239,15 @@ export function isCheckpointButtonEnabled(
 
   if (c.completionType === "none") return true;
   if (c.completionType === "complete-previous") {
-    // If there is no supported actionable block directly above (e.g. it was deleted),
-    // there is nothing to gate on, so allow progression.
-    if (!previous || !isTrackableBlockType(previous.type)) return true;
+    // Invalid setup for this rule: there is no supported block directly above.
+    // Keep disabled in runtime (authoring validation should prevent this).
+    if (!previous || !isTrackableBlockType(previous.type)) return false;
     return completedBlocks.has(previous.id);
   }
   if (c.completionType === "complete-all-above") {
-    // No supported blocks to track → nothing to wait on; allow progression.
-    if (trackableAbove.length === 0) return true;
+    // Invalid setup for this rule: no supported blocks above.
+    // Keep disabled in runtime (authoring validation should prevent this).
+    if (trackableAbove.length === 0) return false;
     return trackableAbove.every((b) => completedBlocks.has(b.id));
   }
   return false;

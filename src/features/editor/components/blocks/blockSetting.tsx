@@ -22,6 +22,7 @@ export default function BlockSettings({
   lesson,
   block,
   isOpen,
+  externalValidationError = null,
   onOpenChange,
   onBlockUpdate,
   onLessonUpdate,
@@ -34,6 +35,7 @@ export default function BlockSettings({
   lesson: Lesson | null;
   block: Block | null;
   isOpen: boolean;
+  externalValidationError?: string | null;
   onOpenChange: (open: boolean) => void;
   onBlockUpdate: (updatedBlock: Block) => void;
   onLessonUpdate: (updatedLesson: Lesson) => void;
@@ -55,6 +57,12 @@ export default function BlockSettings({
       setShowErrors(false);
     }
   }, [block, isOpen]);
+
+  useEffect(() => {
+    if (isOpen && externalValidationError) {
+      setValidationError(externalValidationError);
+    }
+  }, [isOpen, externalValidationError]);
 
   const htmlToPlainText = (html: string) => {
     if (typeof window !== "undefined") {
@@ -539,8 +547,10 @@ export default function BlockSettings({
                 setValidationError("Complete block directly above requires a supported interactive block immediately above.");
                 return false;
               }
-              // complete-all-above with only non-trackable blocks above is allowed in preview
-              // (nothing to gate on); authoring warning is shown in the checkpoint block editor.
+              if (completionType === "complete-all-above" && !blocksAbove?.some((b) => isTrackableBlockType(b.type))) {
+                setValidationError("Complete all blocks above requires at least one supported interactive block above.");
+                return false;
+              }
             }
             break;
           }

@@ -109,7 +109,7 @@ export default function BlockRenderer({
             const safeHint = c.hintText
                 ? DOMPurify.sanitize(c.hintText)
                 : "";
-            const hintPlainText = c.hintText?.trim() || buttonText;
+            const hintPlainText = c.hintText?.trim() || "Complete the required content above before continuing.";
             if (!canContinue) {
                 return (
                     <div className="my-6 sm:my-8 w-full min-w-0">
