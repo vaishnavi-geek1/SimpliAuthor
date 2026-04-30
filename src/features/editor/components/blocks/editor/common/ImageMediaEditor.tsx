@@ -168,18 +168,6 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
               )
             )}
 
-            <div className="space-y-2 pt-2">
-              <Label className="text-sm font-semibold flex items-center gap-1">
-                Alt Text <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                value={alt}
-                onChange={(e) => onAltChange(e.target.value)}
-                placeholder="Descriptive text for the image"
-                className="h-10 border-primary/10 focus-visible:ring-[#a855f7]/50"
-              />
-            </div>
-
             <Button
               variant="default"
               className="w-full bg-[#0070c1] hover:bg-[#005fa3] h-12 text-base font-bold mt-2"
@@ -198,6 +186,20 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
           </div>
         </TabsContent>
       </Tabs>
+
+      {(currentImageUrl || aiState.selectedImage) && (
+        <div className="space-y-2 pt-2">
+          <Label className="text-sm font-semibold flex items-center gap-1">
+            Alt Text <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            value={alt}
+            onChange={(e) => onAltChange(e.target.value)}
+            placeholder="Descriptive text for the image"
+            className="h-10 border-primary/10 focus-visible:ring-[#a855f7]/50"
+          />
+        </div>
+      )}
     </div>
   );
 };

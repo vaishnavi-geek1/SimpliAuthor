@@ -21,6 +21,11 @@ import ReplaceAudioSheet from '@/features/scorm/components/ReplaceAudioSheet';
 import ScormTabEditor from '@/features/scorm/components/ScormTabEditor';
 import ScormAccordionEditor from '@/features/scorm/components/ScormAccordionEditor';
 import ScormFlashCardsGridEditor from '@/features/scorm/components/ScormFlashCardsGridEditor';
+import ScormTimelineEditor from '@/features/scorm/components/ScormTimelineEditor';
+import ScormProcessEditor from '@/features/scorm/components/ScormProcessEditor';
+import ScormSortingEditor from '@/features/scorm/components/ScormSortingEditor';
+import ScormMultipleChoiceEditor from '@/features/scorm/components/ScormMultipleChoiceEditor';
+import ScormSubheadingEditor from '@/features/scorm/components/ScormSubheadingEditor';
 
 
 
@@ -241,10 +246,15 @@ export default function ScormEditorPage() {
 
     const getBlockLabel = (type: string) => {
         const t = type.toLowerCase();
-        if (t.includes('heading')) return 'Heading Text';
+        if (t.includes('heading') && t !== 'subheading') return 'Heading Text';
+        if (t === 'subheading') return 'Subheading';
         if (t.includes('text')) return 'Body Text';
         if (t.includes('listitem')) return 'List Text';
         if (t.includes('image')) return 'Image';
+        if (t === 'timeline') return 'Timeline';
+        if (t === 'process') return 'Process / Step Flow';
+        if (t === 'sorting') return 'Sorting / Drag & Drop';
+        if (t === 'multiplechoice') return 'Multiple Choice Quiz';
         return type.toUpperCase();
     };
 
@@ -552,6 +562,51 @@ export default function ScormEditorPage() {
                                                             />
                                                         );
                                                     }
+                                                    if (type === 'timeline') {
+                                                        return (
+                                                            <ScormTimelineEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'process') {
+                                                        return (
+                                                            <ScormProcessEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'sorting') {
+                                                        return (
+                                                            <ScormSortingEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'multiplechoice') {
+                                                        return (
+                                                            <ScormMultipleChoiceEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'subheading') {
+                                                        return (
+                                                            <ScormSubheadingEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) => handleBlockUpdate(selectedSlideId!, block.blockId, updated)}
+                                                            />
+                                                        );
+                                                    }
                                                     if (type === 'image') {
                                                         const imageUrl = block.content?.url
                                                             ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(block.content.url)}`
@@ -605,7 +660,7 @@ export default function ScormEditorPage() {
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
                                                             isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards') ? "xl:col-span-2" : ""
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'process', 'sorting', 'multiplechoice'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">

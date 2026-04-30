@@ -164,6 +164,10 @@ export default function BlockSettings({
               setValidationError("Background image is required.");
               return false;
             }
+            if (!content?.backgroundImage?.altText?.trim()) {
+              setValidationError("Alt text is required for the background image.");
+              return false;
+            }
             break;
 
           case "two-column-text":
