@@ -247,9 +247,10 @@ export function isCheckpointButtonEnabled(
 
   if (c.completionType === "none") return true;
   if (c.completionType === "complete-previous") {
-    return Boolean(
-      previous && isTrackableBlockType(previous.type) && completedBlocks.has(previous.id)
-    );
+    // If there is no supported actionable block directly above (e.g. it was deleted),
+    // there is nothing to gate on, so allow progression.
+    if (!previous || !isTrackableBlockType(previous.type)) return true;
+    return completedBlocks.has(previous.id);
   }
   if (c.completionType === "complete-all-above") {
     // No supported blocks to track → nothing to wait on; allow progression.
