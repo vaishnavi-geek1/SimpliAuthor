@@ -256,25 +256,93 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     }
     case "TABLE":
     case "table": {
-      const columns = block.content?.columns || [];
-      const rows = block.content?.rows || [];
+      const raw = block.content;
+      let tableData: any[][] = [];
+      let headerRow: any[] | null = null;
+      let hasHeaderRow = false;
+      let hasHeaderColumn = false;
+      let bordered = true;
+
+      if (raw?.data && Array.isArray(raw.data)) {
+        // New format
+        hasHeaderRow = !!raw.config?.hasHeaderRow;
+        hasHeaderColumn = !!raw.config?.hasHeaderColumn;
+        bordered = raw.config?.bordered !== false;
+        
+        if (hasHeaderRow) {
+          headerRow = raw.data[0];
+          tableData = raw.data.slice(1);
+        } else {
+          tableData = raw.data;
+        }
+      } else {
+        // Old format
+        hasHeaderRow = !!raw?.hasHeader;
+        tableData = Array.isArray(raw?.rows) ? raw.rows : [];
+        if (hasHeaderRow && Array.isArray(raw?.columns)) {
+          headerRow = raw.columns;
+        }
+      }
+
       return (
-        <div className="rounded border bg-muted/10 overflow-hidden my-2">
-          <div className="bg-muted/30 p-1 flex gap-0.5">
-            {columns.map((col: string, i: number) => (
-              <div key={i} className="flex-1 h-3 bg-muted/50 rounded-sm text-[8px] flex items-center px-1 truncate font-bold">{col}</div>
-            ))}
-          </div>
-          <div className="p-1 space-y-0.5">
-            {rows.slice(0, 3).map((row: string[], i: number) => (
-              <div key={i} className="flex gap-0.5">
-                {columns.map((_: any, j: number) => (
-                  <div key={j} className="flex-1 h-3 bg-white/50 border border-black/5 rounded-sm" />
-                ))}
-              </div>
-            ))}
-            {rows.length > 3 && <div className="text-[8px] text-center text-muted-foreground italic">+{rows.length - 3} more rows</div>}
-          </div>
+        <div className={cn(
+          "w-full overflow-x-auto rounded-lg bg-background my-4 shadow-sm",
+          bordered ? "border" : ""
+        )}>
+          <table className={cn(
+            "w-full border-collapse min-w-[600px] text-sm",
+            !bordered && "[&_td]:border-transparent [&_th]:border-transparent"
+          )}>
+            {hasHeaderRow && headerRow && (
+              <thead>
+                <tr className={cn("bg-muted/50", bordered && "border-b")}>
+                  {headerRow.map((cell: any, i: number) => {
+                    const content = typeof cell === 'string' ? cell : (cell?.content || "");
+                    const hAlign = typeof cell === 'object' ? (cell?.hAlign || "center") : "center";
+                    return (
+                      <th key={i} className={cn(
+                        "p-3 font-bold",
+                        bordered && "border-r last:border-r-0",
+                        hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left'
+                      )}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                      />
+                    );
+                  })}
+                </tr>
+              </thead>
+            )}
+            <tbody>
+              {tableData.map((row: any[], rowIndex: number) => (
+                <tr key={rowIndex} className={cn(
+                  "hover:bg-muted/5",
+                  bordered && "border-b last:border-b-0"
+                )}>
+                  {row.map((cell: any, colIndex: number) => {
+                    const isObj = cell && typeof cell === 'object';
+                    const content = isObj ? (cell.content || "") : (cell || "");
+                    const hAlign = isObj ? (cell.hAlign || "left") : "left";
+                    const vAlign = isObj ? (cell.vAlign || "middle") : "middle";
+                    const isHeaderCol = hasHeaderColumn && colIndex === 0;
+                    
+                    return (
+                      <td 
+                        key={colIndex} 
+                        className={cn(
+                          "p-3 break-words",
+                          bordered && "border-r last:border-r-0",
+                          hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left',
+                          vAlign === 'bottom' ? 'align-bottom' : vAlign === 'top' ? 'align-top' : 'align-middle',
+                          isHeaderCol ? "bg-muted/10 font-bold" : ""
+                        )}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                      />
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       );
     }
