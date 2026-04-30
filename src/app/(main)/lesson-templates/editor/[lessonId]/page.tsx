@@ -71,6 +71,7 @@ export default function TemplateLessonEditorPage() {
       onSaveBlocks={handleSaveBlocks}
       onUpdateBlocks={handleUpdateBlocks}
       onDeleteBlock={handleDeleteBlock}
+      isLessonTemplate={true}
     />
   );
 }

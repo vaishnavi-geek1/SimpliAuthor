@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Block, Lesson, AvailableLesson } from "@/types/course";
+import { Block, Lesson } from "@/types/course";
 import BlockEditor from "./blockEditor";
 import {
   Sheet,
@@ -28,7 +28,8 @@ export default function BlockSettings({
   onUploadingChange,
   isPending = false,
   pendingInsertIndex = null,
-  availableLessons = [],
+  moduleLessons = [],
+  isLessonTemplate = false,
 }: {
   lesson: Lesson | null;
   block: Block | null;
@@ -39,7 +40,8 @@ export default function BlockSettings({
   onUploadingChange?: (isUploading: boolean) => void;
   isPending?: boolean;
   pendingInsertIndex?: number | null;
-  availableLessons?: AvailableLesson[];
+  moduleLessons?: any[];
+  isLessonTemplate?: boolean;
 }) {
   const [localBlock, setLocalBlock] = useState<Block | null>(block);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -750,9 +752,10 @@ export default function BlockSettings({
               onBlockUpdate={setLocalBlock}
               onLessonUpdate={onLessonUpdate}
               onUploadingChange={onUploadingChange}
-              showErrors={showErrors}
+               showErrors={showErrors}
               pendingInsertIndex={pendingInsertIndex}
-              availableLessons={availableLessons}
+              moduleLessons={moduleLessons}
+              isLessonTemplate={isLessonTemplate}
             />
           ) : (
             <div className="flex h-full items-center justify-center rounded-md border border-dashed p-8 text-center text-muted-foreground">

@@ -150,6 +150,21 @@ export async function getCourseDetails(id: string): Promise<CourseDetailDto | nu
   return null;
 }
 
+export async function getModuleLessonsByCourseId(courseId: string): Promise<any[]> {
+  const token = getAuthTokenCookie();
+  if (!token) throw new Error("Not authenticated");
+
+  const wrapper = await apiGet<any>(`/courses/${encodeURIComponent(courseId)}/module-lessons`);
+  
+  // The API returns { data: { modules: [...] } }
+  if (wrapper?.data?.modules && Array.isArray(wrapper.data.modules)) {
+    return wrapper.data.modules;
+  }
+  
+  // Fallback for flat array responses
+  return Array.isArray(wrapper?.data) ? wrapper.data : [];
+}
+
 export async function createCourse(
   payload: Partial<CourseDto>
 ): Promise<CourseDto> {

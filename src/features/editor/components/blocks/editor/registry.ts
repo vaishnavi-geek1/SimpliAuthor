@@ -18,6 +18,8 @@ export interface BlockEditorProps {
   aiPrompt?: string;
   onAiPromptChange?: (v: string) => void;
   onGenerateAiVideo?: () => void;
+  isLessonTemplate?: boolean;
+  moduleLessons?: any[];
 }
 
 export type BlockEditorComponent = ComponentType<BlockEditorProps>;

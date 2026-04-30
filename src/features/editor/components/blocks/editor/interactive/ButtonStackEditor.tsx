@@ -41,8 +41,8 @@ interface ButtonStackItem {
   orderIndex: number;
 }
 
-import { AvailableLesson } from "@/types/course";
 import { BlockEditorProps } from "../registry";
+import { useState, useEffect } from "react";
 
 function SortableButtonItem({
   item,
@@ -50,15 +50,33 @@ function SortableButtonItem({
   onUpdateItem,
   onRemoveItem,
   canRemove,
-  availableLessons = [],
+  moduleLessons = [],
+  isLessonTemplate = false,
 }: {
   item: ButtonStackItem;
   index: number;
   onUpdateItem: (id: string, updates: Partial<ButtonStackItem>) => void;
   onRemoveItem: (id: string) => void;
   canRemove: boolean;
-  availableLessons?: AvailableLesson[];
+  moduleLessons?: any[];
+  isLessonTemplate?: boolean;
 }) {
+  // Find initial module if destination is already set
+  const initialModuleId = moduleLessons?.find(m => 
+    m.lessons?.some((l: any) => l.lessonId === item.destination)
+  )?.moduleId;
+
+  const [selectedModuleId, setSelectedModuleId] = useState<string | undefined>(initialModuleId);
+
+  // Sync selectedModuleId if destination changes externally
+  useEffect(() => {
+    if (item.actionType === 'NAVIGATE_LESSON' && item.destination) {
+      const modId = moduleLessons?.find(m => 
+        m.lessons?.some((l: any) => l.lessonId === item.destination)
+      )?.moduleId;
+      if (modId) setSelectedModuleId(modId);
+    }
+  }, [item.destination, item.actionType, moduleLessons]);
   const {
     attributes,
     listeners,
@@ -78,7 +96,7 @@ function SortableButtonItem({
     { value: "WEB_LINK", label: "External Webpage" },
     { value: "INTERNAL_LINK", label: "Relative URL" },
     { value: "EMAIL", label: "Email Address" },
-    { value: "NAVIGATE_LESSON", label: "Lesson Navigation" },
+    ...(!isLessonTemplate ? [{ value: "NAVIGATE_LESSON", label: "Lesson Navigation" }] : []),
     { value: "EXIT_COURSE", label: "Exit Course (LMS Only)" },
   ];
 
@@ -156,8 +174,9 @@ function SortableButtonItem({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <div className="flex justify-between items-center h-5">
-            <Label className="text-xs">
-              Button Text</Label>
+            <Label className="text-xs flex items-center gap-1">
+              Button Text <span className="text-destructive">*</span>
+            </Label>
             <span className={cn(
               "text-[10px]",
               item.buttonText?.length >= 100 ? "text-destructive font-bold" : "text-muted-foreground"
@@ -175,7 +194,9 @@ function SortableButtonItem({
 
         <div className="space-y-2">
           <div className="flex items-center h-5">
-            <Label className="text-xs">Action Type</Label>
+            <Label className="text-xs flex items-center gap-1">
+              Action Type <span className="text-destructive">*</span>
+            </Label>
           </div>
           <Select
             value={item.actionType || "WEB_LINK"}
@@ -195,27 +216,55 @@ function SortableButtonItem({
 
       {item.actionType !== "EXIT_COURSE" && (
         <div className="space-y-2">
-          <Label className="text-xs">Destination</Label>
+          <Label className="text-xs flex items-center gap-1">
+            Destination <span className="text-destructive">*</span>
+          </Label>
           {item.actionType === "NAVIGATE_LESSON" ? (
-            <Select
-              value={item.destination || ""}
-              onValueChange={(val) => onUpdateItem(item.id, { destination: val })}
-            >
-              <SelectTrigger className="h-9 text-sm" id="destination">
-                <SelectValue placeholder="Select a lesson" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableLessons.length > 0 ? (
-                  availableLessons.map((l) => (
-                    <SelectItem key={l.id} value={l.id}>
-                      {l.title} {l.moduleTitle ? `(${l.moduleTitle})` : ""}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <SelectItem value="_empty" disabled>No lessons available</SelectItem>
-                )}
-              </SelectContent>
-            </Select>
+            <div className="space-y-4 pt-2">
+              <div className="space-y-2">
+                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">1. Select Module</Label>
+                <Select
+                  value={selectedModuleId || ""}
+                  onValueChange={(val) => {
+                    setSelectedModuleId(val);
+                    onUpdateItem(item.id, { destination: "" }); // Reset lesson when module changes
+                  }}
+                >
+                  <SelectTrigger className="h-9 text-sm">
+                    <SelectValue placeholder="Choose a module..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {moduleLessons?.map((m: any) => (
+                      <SelectItem key={m.moduleId} value={m.moduleId}>
+                        {m.moduleTitle}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">2. Select Lesson</Label>
+                <Select
+                  value={item.destination || ""}
+                  onValueChange={(val) => onUpdateItem(item.id, { destination: val })}
+                  disabled={!selectedModuleId}
+                >
+                  <SelectTrigger className="h-9 text-sm">
+                    <SelectValue placeholder={selectedModuleId ? "Choose a lesson..." : "Select a module first"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {moduleLessons
+                      ?.find((m: any) => m.moduleId === selectedModuleId)
+                      ?.lessons?.map((l: any) => (
+                        <SelectItem key={l.lessonId} value={l.lessonId}>
+                          {l.lessonTitle}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           ) : item.actionType === "WEB_LINK" || item.actionType === "EMAIL" ? (
             <div className="flex rounded-md border border-input bg-white overflow-hidden focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 h-9">
               <span className="flex items-center px-3 border-r bg-muted text-muted-foreground text-xs select-none">
@@ -256,8 +305,9 @@ function SortableButtonItem({
 export default function ButtonStackEditor({
   block,
   onBlockUpdate,
-  availableLessons = [],
-}: BlockEditorProps & { availableLessons?: AvailableLesson[] }) {
+  moduleLessons = [],
+  isLessonTemplate = false,
+}: BlockEditorProps & { moduleLessons?: any[], isLessonTemplate?: boolean }) {
   const content = block.content || { buttons: [] };
   const buttons: ButtonStackItem[] = (content.buttons || content.items || []).map((b: any, idx: number) => ({
     ...b,
@@ -333,7 +383,8 @@ export default function ButtonStackEditor({
                 onUpdateItem={handleUpdateItem}
                 onRemoveItem={handleRemoveItem}
                 canRemove={buttons.length > 1}
-                availableLessons={availableLessons}
+                moduleLessons={moduleLessons}
+                isLessonTemplate={isLessonTemplate}
               />
             ))}
           </div>

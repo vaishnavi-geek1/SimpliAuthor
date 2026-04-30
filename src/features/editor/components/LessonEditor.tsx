@@ -26,9 +26,9 @@ import { getLastTrigger } from "@/lib/focus-tracker";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
 import { normalizeCheckpointContent, mapCheckpointContentToApi } from "@/lib/checkpointUtils";
 import { normalizeSpacingContent } from "@/lib/spacingUtils";
-import { useCourseDetails } from "@/features/courses/api/use-courses";
+import { useModuleLessonsByCourseId } from "@/features/courses/api/use-courses";
 import { useLessonById } from "@/features/courses/api/use-lessons";
-import { AvailableLesson } from "@/types/course";
+import { useModuleById } from "@/features/courses/api/use-modules";
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface LessonEditorProps {
@@ -44,6 +44,7 @@ export interface LessonEditorProps {
     onSaveBlocks: (payload: any[]) => Promise<void>;
     onUpdateBlocks: (payload: any[]) => Promise<void>;
     onDeleteBlock: (serverId: string) => Promise<void>;
+    isLessonTemplate?: boolean;
 }
 
 export default function LessonEditor({
@@ -59,6 +60,7 @@ export default function LessonEditor({
     onSaveBlocks,
     onUpdateBlocks,
     onDeleteBlock,
+    isLessonTemplate = false,
 }: LessonEditorProps) {
     const router = useRouter();
     const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -93,25 +95,9 @@ export default function LessonEditor({
     const [showExitDialog, setShowExitDialog] = useState(false);
 
     const { data: lessonMeta } = useLessonById(lessonId);
-    const courseId = lessonMeta?.courseId;
-    const { data: courseDetails } = useCourseDetails(courseId);
-
-    const availableLessons = useMemo<AvailableLesson[]>(() => {
-        if (!courseDetails?.modules) return [];
-        const lessons: AvailableLesson[] = [];
-        courseDetails.modules.forEach((m: any) => {
-            if (Array.isArray(m.lessons)) {
-                m.lessons.forEach((l: any) => {
-                    lessons.push({
-                        id: String(l.id),
-                        title: l.title,
-                        moduleTitle: m.title
-                    });
-                });
-            }
-        });
-        return lessons;
-    }, [courseDetails]);
+    const { data: module } = useModuleById(lessonMeta?.moduleId);
+    const courseId = lessonMeta?.courseId || module?.courseId;
+    const { data: moduleLessons } = useModuleLessonsByCourseId(courseId);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -3010,7 +2996,8 @@ export default function LessonEditor({
                     onUploadingChange={setIsUploading}
                     isPending={!!pendingBlock}
                     pendingInsertIndex={pendingBlockIndex}
-                    availableLessons={availableLessons}
+                    moduleLessons={moduleLessons}
+                    isLessonTemplate={isLessonTemplate}
                 />
                 <AlertDialog
                     open={!!blockToDelete}

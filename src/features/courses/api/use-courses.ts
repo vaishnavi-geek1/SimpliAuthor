@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, getCourseDetails, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs } from "@/features/courses/api/courses.api";
+import { createCourse, deleteCourse, listCourses, listCoursesPaged, updateCourse, cloneCourse, createCourseMultipart, createCourseFromTemplateMultipart, getCourseById, getCourseDetails, updateCourseMultipart, updateCourseWithQuery, createCourseTemplate, type CourseDto, type ListCoursesParams, type UpdateCourseArgs, type UpdateCourseQueryArgs, type CreateCourseFromTemplateArgs, getModuleLessonsByCourseId } from "@/features/courses/api/courses.api";
 
 const COURSES_KEY = ["courses"] as const;
 
@@ -24,6 +24,14 @@ export function useCourseDetails(id: string | undefined) {
   return useQuery({
     queryKey: [...COURSES_KEY, 'details', id],
     queryFn: () => id ? getCourseDetails(id) : Promise.resolve(null),
+    enabled: Boolean(id),
+  });
+}
+
+export function useModuleLessonsByCourseId(id: string | undefined) {
+  return useQuery({
+    queryKey: [...COURSES_KEY, 'module-lessons', id],
+    queryFn: () => id ? getModuleLessonsByCourseId(id) : Promise.resolve([]),
     enabled: Boolean(id),
   });
 }

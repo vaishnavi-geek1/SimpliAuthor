@@ -11,22 +11,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ChevronRight } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useState, useEffect } from "react";
 
-import { AvailableLesson } from "@/types/course";
 import { BlockEditorProps } from "../registry";
 
 interface ActionButtonEditorProps extends BlockEditorProps {
-  availableLessons?: AvailableLesson[];
+  moduleLessons?: any[];
 }
 
 export default function ActionButtonEditor({
   block,
   onBlockUpdate,
-  availableLessons = [],
+  moduleLessons = [],
+  isLessonTemplate = false,
 }: ActionButtonEditorProps) {
   const content = block.content || {};
+  
+  // Find initial module if destination is already set
+  const initialModuleId = moduleLessons?.find(m => 
+    m.lessons?.some((l: any) => l.lessonId === content.destination)
+  )?.moduleId;
+
+  const [selectedModuleId, setSelectedModuleId] = useState<string | undefined>(initialModuleId);
+
+  // Sync selectedModuleId if destination changes externally
+  useEffect(() => {
+    if (content.actionType === 'NAVIGATE_LESSON' && content.destination) {
+      const modId = moduleLessons?.find(m => 
+        m.lessons?.some((l: any) => l.lessonId === content.destination)
+      )?.moduleId;
+      if (modId) setSelectedModuleId(modId);
+    }
+  }, [content.destination, content.actionType, moduleLessons]);
 
   const updateContent = (updates: any) => {
     onBlockUpdate({
@@ -47,7 +65,7 @@ export default function ActionButtonEditor({
     { value: "WEB_LINK", label: "External Webpage" },
     { value: "INTERNAL_LINK", label: "Relative URL" },
     { value: "EMAIL", label: "Email Address" },
-    { value: "NAVIGATE_LESSON", label: "Lesson Navigation" },
+    ...(!isLessonTemplate ? [{ value: "NAVIGATE_LESSON", label: "Lesson Navigation" }] : []),
     { value: "EXIT_COURSE", label: "Exit Course (LMS Only)" },
   ];
 
@@ -97,8 +115,9 @@ export default function ActionButtonEditor({
     <div className="space-y-6">
       <div className="space-y-2">
         <div className="flex justify-between items-center">
-          <Label htmlFor="button-label">
-            Button Text</Label>
+          <Label htmlFor="button-label" className="flex items-center gap-1">
+            Button Text <span className="text-destructive">*</span>
+          </Label>
           <span className={`text-xs ${content.buttonText?.length >= 100 ? 'text-destructive font-bold' : 'text-muted-foreground'}`}>
             {content.buttonText?.length || 0}/100
           </span>
@@ -129,7 +148,9 @@ export default function ActionButtonEditor({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="action-type">Action Type</Label>
+          <Label htmlFor="action-type" className="flex items-center gap-1">
+            Action Type <span className="text-destructive">*</span>
+          </Label>
           <Select
             value={content.actionType || "WEB_LINK"}
             onValueChange={(value) => updateContent({ actionType: value, destination: "" })}
@@ -149,27 +170,55 @@ export default function ActionButtonEditor({
 
         {content.actionType !== "EXIT_COURSE" && (
           <div className="space-y-2">
-            <Label htmlFor="destination">Destination</Label>
+            <Label htmlFor="destination" className="flex items-center gap-1">
+              Destination <span className="text-destructive">*</span>
+            </Label>
             {content.actionType === "NAVIGATE_LESSON" ? (
-              <Select
-                value={content.destination || ""}
-                onValueChange={(value) => updateContent({ destination: value })}
-              >
-                <SelectTrigger id="destination">
-                  <SelectValue placeholder="Select a lesson" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableLessons.length > 0 ? (
-                    availableLessons.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {l.title} {l.moduleTitle ? `(${l.moduleTitle})` : ""}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <SelectItem value="_empty" disabled>No lessons available</SelectItem>
-                  )}
-                </SelectContent>
-              </Select>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">1. Select Module</Label>
+                  <Select
+                    value={selectedModuleId || ""}
+                    onValueChange={(val) => {
+                      setSelectedModuleId(val);
+                      updateContent({ destination: "" }); // Reset lesson when module changes
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a module..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {moduleLessons.map((m: any) => (
+                        <SelectItem key={m.moduleId} value={m.moduleId}>
+                          {m.moduleTitle}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">2. Select Lesson</Label>
+                  <Select
+                    value={content.destination || ""}
+                    onValueChange={(val) => updateContent({ destination: val })}
+                    disabled={!selectedModuleId}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={selectedModuleId ? "Choose a lesson..." : "Select a module first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {moduleLessons
+                        .find((m: any) => m.moduleId === selectedModuleId)
+                        ?.lessons?.map((l: any) => (
+                          <SelectItem key={l.lessonId} value={l.lessonId}>
+                            {l.lessonTitle}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             ) : content.actionType === "WEB_LINK" || content.actionType === "EMAIL" ? (
               <div className="flex rounded-md border border-input bg-white overflow-hidden focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 h-10">
                 <span className="flex items-center px-3 border-r bg-muted text-muted-foreground text-xs select-none">
