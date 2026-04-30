@@ -1272,9 +1272,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "checkpoint": {
       const c = normalizeCheckpointContent(block.content);
       const labelFrom = getCheckpointButtonText(c);
+      const shouldShowHint = c.completionType !== "none" && c.hintText.trim().length > 0;
       return (
         <div className="min-w-0 max-w-md rounded border border-amber-200 bg-amber-50 p-2 space-y-1">
-          {c.hintText.trim() ? (
+          {shouldShowHint ? (
             <p className="text-[10px] text-amber-800/90 line-clamp-2 break-words">{c.hintText}</p>
           ) : null}
           <div className="flex items-center justify-between gap-2">

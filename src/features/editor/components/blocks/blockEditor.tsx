@@ -3231,11 +3231,13 @@ export default function BlockEditor({
                   </AlertDescription>
                 </Alert>
               )}
-            <div className="my-1 border-y border-border py-3">
-              <p className="text-center text-sm text-foreground">
-                Complete the content above before moving on.
-              </p>
-            </div>
+            {completionRule !== "none" && (
+              <div className="my-1 border-y border-border py-3">
+                <p className="text-center text-sm text-foreground">
+                  Complete the content above before moving on.
+                </p>
+              </div>
+            )}
           </div>
         );
       }
