@@ -2065,6 +2065,21 @@ export default function LessonEditor({
                                 showMetaData: b.content?.showMetaData ?? true,
                             },
                         };
+                    case "TABLE":
+                        return {
+                            ...basePayload,
+                            type: "TABLE",
+                            content: {
+                                rows: b.content?.rows || 0,
+                                columns: b.content?.columns || 0,
+                                data: Array.isArray(b.content?.data) ? b.content.data : [],
+                                config: {
+                                    hasHeaderRow: b.content?.config?.hasHeaderRow ?? true,
+                                    hasHeaderColumn: b.content?.config?.hasHeaderColumn ?? false,
+                                    bordered: b.content?.config?.bordered ?? true,
+                                }
+                            }
+                        } as any;
                     case "announcement":
                         return {
                             ...basePayload,
@@ -2345,9 +2360,16 @@ export default function LessonEditor({
                     id: newId,
                     type: "TABLE",
                     content: {
-                        hasHeader: true,
-                        columns: ["Column 1", "Column 2"],
-                        rows: [["", ""], ["", ""]]
+                        rows: 5,
+                        columns: 3,
+                        data: Array(5).fill(0).map(() => 
+                            Array(3).fill(0).map(() => ({ content: "", hAlign: "left", vAlign: "middle" }))
+                        ),
+                        config: {
+                            hasHeaderRow: true,
+                            hasHeaderColumn: false,
+                            bordered: true
+                        }
                     },
                 };
                 break;
