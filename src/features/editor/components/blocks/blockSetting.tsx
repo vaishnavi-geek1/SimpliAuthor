@@ -503,6 +503,7 @@ export default function BlockSettings({
             }
             break;
           }
+          case "CHECKPOINT":
           case "checkpoint": {
             const c = normalizeCheckpointContent(content);
             const labelText = c.labelText;

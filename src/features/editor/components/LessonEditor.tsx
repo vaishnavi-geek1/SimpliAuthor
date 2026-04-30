@@ -29,6 +29,7 @@ import {
     mapCheckpointContentToApi,
     readCheckpointAuthoringDraft,
     writeCheckpointAuthoringDraft,
+    isTrackableBlockType,
 } from "@/lib/checkpointUtils";
 import { normalizeSpacingContent } from "@/lib/spacingUtils";
 import { useModuleLessonsByCourseId } from "@/features/courses/api/use-courses";
@@ -1436,6 +1437,26 @@ export default function LessonEditor({
                     return;
                 }
             }
+        }
+
+        const checkpointBlocks = lesson.blocks.filter((b) => b.type === "CHECKPOINT");
+        for (const block of checkpointBlocks) {
+            const checkpointContent = normalizeCheckpointContent(block.content);
+            if (checkpointContent.locked === false) continue;
+            if (checkpointContent.completionType !== "complete-previous") continue;
+
+            const checkpointIndex = lesson.blocks.findIndex((candidate) => candidate.id === block.id);
+            const previousBlock = checkpointIndex > 0 ? lesson.blocks[checkpointIndex - 1] : null;
+            if (previousBlock && isTrackableBlockType(previousBlock.type)) continue;
+
+            setSelectedBlockId(block.id);
+            setIsSettingsOpen(true);
+            toast({
+                variant: "destructive",
+                title: "Validation Error",
+                description: "Complete block directly above requires a supported interactive block immediately above.",
+            });
+            return;
         }
 
         try {
