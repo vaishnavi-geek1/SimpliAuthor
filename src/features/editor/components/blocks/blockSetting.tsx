@@ -79,8 +79,10 @@ export default function BlockSettings({
 
           case "text":
           case "TEXT":
+          case "summary":
+          case "SUMMARY":
             if (!htmlToPlainText(String(localBlock.content))) {
-              setValidationError("Text content required. Please enter some text.");
+              setValidationError("Content required. Please enter some text.");
               return false;
             }
             break;
@@ -169,6 +171,7 @@ export default function BlockSettings({
             break;
 
           case "image":
+          case "IMAGE":
             if (!content?.fileId || content.fileId === "placeholder") {
               setValidationError("Please select or upload an image.");
               return false;
@@ -204,6 +207,7 @@ export default function BlockSettings({
             break;
 
           case "four-column-image":
+          case "IMAGE_GRID":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
               !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder" ||
               !content?.images?.[2]?.fileId || content.images[2].fileId === "placeholder" ||
@@ -241,6 +245,7 @@ export default function BlockSettings({
             break;
 
           case "video":
+          case "VIDEO":
             if (!content?.fileId || content.fileId === "placeholder") {
               setValidationError("Please select or upload a video.");
               return false;
@@ -280,7 +285,46 @@ export default function BlockSettings({
             }
             break;
 
-          case "timeline": {
+          case "EMBED":
+            if (!content?.input?.trim()) {
+              setValidationError("Please enter an iframe or URL for the embed block.");
+              return false;
+            }
+            break;
+
+          case "RESOURCE_FILE":
+            if (!content?.fileId || content.fileId === "placeholder") {
+              setValidationError("Please select or upload a resource file.");
+              return false;
+            }
+            break;
+
+          case "TABLE":
+          case "table":
+            if (!content?.data || content.data.length === 0) {
+              setValidationError("Table content is required.");
+              return false;
+            }
+            break;
+
+          case "ANNOUNCEMENT":
+          case "announcement":
+            if (!htmlToPlainText(content?.text || "")) {
+              setValidationError("Announcement text is required.");
+              return false;
+            }
+            break;
+
+          case "ANNOUNCEMENT_NOTE":
+          case "callout-note":
+            if (!htmlToPlainText(content?.text || "")) {
+              setValidationError("Note text is required.");
+              return false;
+            }
+            break;
+
+          case "timeline":
+          case "TIMELINE_VIEW": {
             const timelineItems = Array.isArray(content) ? content : [];
             if (timelineItems.length === 0) {
               setValidationError("At least one timeline event is required.");
@@ -293,7 +337,8 @@ export default function BlockSettings({
             break;
           }
 
-          case "process": {
+          case "process":
+          case "STEP_FLOW": {
             const processItems = Array.isArray(content) ? content : [];
             const intro = processItems.find((it: any) => it.type === 'intro');
             const summary = processItems.find((it: any) => it.type === 'summary');
@@ -515,143 +560,136 @@ export default function BlockSettings({
             }
             break;
           }
-        }
-      }
+          case "FLASH_CARDS_GRID":
+          case "flash_cards_grid": {
+            const cards = Array.isArray(content?.cards)
+              ? content.cards
+              : Array.isArray(content)
+                ? content
+                : [];
 
-      if (localBlock.type === "flash_cards_grid") {
-        const cards = Array.isArray((localBlock as any)?.content?.cards)
-          ? (localBlock as any).content.cards
-          : Array.isArray((localBlock as any)?.content)
-            ? (localBlock as any).content
-            : [];
+            const emptyIndexes: number[] = [];
+            cards.forEach((c: any, idx: number) => {
+              const frontEmpty = !htmlToPlainText(c?.front ?? "");
+              const backEmpty = !htmlToPlainText(c?.back ?? "");
+              if (frontEmpty || backEmpty) emptyIndexes.push(idx);
+            });
 
-        const emptyIndexes: number[] = [];
-        cards.forEach((c: any, idx: number) => {
-          const frontEmpty = !htmlToPlainText(c?.front ?? "");
-          const backEmpty = !htmlToPlainText(c?.back ?? "");
-          if (frontEmpty || backEmpty) emptyIndexes.push(idx);
-        });
-
-        if (emptyIndexes.length > 0) {
-          if (!silent) {
-            setValidationError(`Empty card(s): ${emptyIndexes
-              .map((i) => i + 1)
-              .join(", ")}. Please fill all flash cards.`);
-          }
-          return false;
-        }
-      }
-
-      if (localBlock.type === "accordion") {
-        const items = Array.isArray((localBlock as any)?.content?.items)
-          ? (localBlock as any).content.items
-          : [];
-
-        if (items.length === 0) {
-          if (!silent) {
-            setValidationError("At least one item required. Accordion must have at least one item.");
-          }
-          return false;
-        }
-
-        const invalidIndexes: number[] = [];
-        items.forEach((i: any, idx: number) => {
-          const titleEmpty = !String(i?.title ?? "").trim();
-          const descEmpty = !htmlToPlainText(i?.description ?? "");
-          if (titleEmpty || descEmpty) invalidIndexes.push(idx);
-        });
-
-        if (invalidIndexes.length > 0) {
-          if (!silent) {
-            setValidationError(`Each item must have a title and description. Check item(s): ${invalidIndexes
-              .map((i) => i + 1)
-              .join(", ")}.`);
-          }
-          return false;
-        }
-      }
-
-      if (localBlock.type === "tabs") {
-        const tabs = Array.isArray((localBlock as any)?.content?.tabs)
-          ? (localBlock as any).content.tabs
-          : [];
-
-        if (tabs.length === 0) {
-          if (!silent) {
-            setValidationError("At least one tab required. Tab block must have at least one tab.");
-          }
-          return false;
-        }
-
-        const invalidIndexes: number[] = [];
-        tabs.forEach((t: any, idx: number) => {
-          const titleEmpty = !String(t?.title ?? "").trim();
-          const contentEmpty = !htmlToPlainText(t?.content ?? "");
-          if (titleEmpty || contentEmpty) invalidIndexes.push(idx);
-        });
-
-        if (invalidIndexes.length > 0) {
-          if (!silent) {
-            setValidationError(`Each tab must have a title and content. Check tab(s): ${invalidIndexes
-              .map((i) => i + 1)
-              .join(", ")}.`);
-          }
-          return false;
-        }
-      }
-
-      if (localBlock.type === "quiz") {
-        const questions = Array.isArray((localBlock as any)?.content)
-          ? (localBlock as any).content
-          : [];
-
-        if (questions.length === 0) {
-          if (!silent) {
-            setValidationError("At least one question required. Quiz must have at least one question.");
-          }
-          return false;
-        }
-
-        const invalidQuestions: number[] = [];
-        questions.forEach((q: any, idx: number) => {
-          const questionEmpty = !htmlToPlainText(q.question ?? "");
-          let itemsEmpty = false;
-
-          if (q.quizType === "drag-and-drop") {
-            const targets = Array.isArray(q.targetItems) ? q.targetItems : [];
-            const draggables = Array.isArray(q.draggableItems)
-              ? q.draggableItems
-              : [];
-
-            const hasEmptyTarget = targets.some(
-              (t: any) => !String(t.label ?? "").trim()
-            );
-            const hasEmptyDraggable = draggables.some(
-              (d: any) => !String(d.label ?? "").trim()
-            );
-
-            if (hasEmptyTarget || hasEmptyDraggable) {
-              itemsEmpty = true;
+            if (emptyIndexes.length > 0) {
+              if (!silent) {
+                setValidationError(`Empty card(s): ${emptyIndexes
+                  .map((i) => i + 1)
+                  .join(", ")}. Please fill all flash cards.`);
+              }
+              return false;
             }
-          } else if (q.quizType === "single-choice" || q.quizType === "multiple-choice") {
-            const options = Array.isArray(q.options) ? q.options : [];
-            if (options.length < 2 || options.some((o: string) => !String(o).trim())) {
-              itemsEmpty = true;
+            break;
+          }
+
+          case "accordion":
+          case "ACCORDION": {
+            const items = Array.isArray(content?.items) ? content.items : [];
+            if (items.length === 0) {
+              if (!silent) {
+                setValidationError("At least one item required. Accordion must have at least one item.");
+              }
+              return false;
+            }
+
+            const invalidIndexes: number[] = [];
+            items.forEach((i: any, idx: number) => {
+              const titleEmpty = !String(i?.title ?? "").trim();
+              const descEmpty = !htmlToPlainText(i?.description ?? "");
+              if (titleEmpty || descEmpty) invalidIndexes.push(idx);
+            });
+
+            if (invalidIndexes.length > 0) {
+              if (!silent) {
+                setValidationError(`Each item must have a title and description. Check item(s): ${invalidIndexes
+                  .map((i) => i + 1)
+                  .join(", ")}.`);
+              }
+              return false;
+            }
+            break;
+          }
+
+          case "tabs":
+          case "TAB": {
+            const tabs = Array.isArray(content?.tabs) ? content.tabs : [];
+            if (tabs.length === 0) {
+              if (!silent) {
+                setValidationError("At least one tab required. Tab block must have at least one tab.");
+              }
+              return false;
+            }
+
+            const invalidIndexes: number[] = [];
+            tabs.forEach((t: any, idx: number) => {
+              const titleEmpty = !String(t?.title ?? "").trim();
+              const contentEmpty = !htmlToPlainText(t?.content ?? "");
+              if (titleEmpty || contentEmpty) invalidIndexes.push(idx);
+            });
+
+            if (invalidIndexes.length > 0) {
+              if (!silent) {
+                setValidationError(`Each tab must have a title and content. Check tab(s): ${invalidIndexes
+                  .map((i) => i + 1)
+                  .join(", ")}.`);
+              }
+              return false;
+            }
+            break;
+          }
+
+          case "quiz":
+          case "QUIZ": {
+            const questions = Array.isArray(content) ? content : [];
+            if (questions.length === 0) {
+              if (!silent) {
+                setValidationError("At least one question required. Quiz must have at least one question.");
+              }
+              return false;
+            }
+
+            const invalidQuestions: number[] = [];
+            questions.forEach((q: any, idx: number) => {
+              const questionEmpty = !htmlToPlainText(q.question ?? "");
+              let itemsEmpty = false;
+
+              if (q.quizType === "drag-and-drop") {
+                const targets = Array.isArray(q.targetItems) ? q.targetItems : [];
+                const draggables = Array.isArray(q.draggableItems)
+                  ? q.draggableItems
+                  : [];
+
+                const hasEmptyTarget = targets.some((t: any) => !String(t.label ?? "").trim());
+                const hasEmptyDraggable = draggables.some((d: any) => !String(d.label ?? "").trim());
+
+                if (hasEmptyTarget || hasEmptyDraggable) {
+                  itemsEmpty = true;
+                }
+              } else if (q.quizType === "single-choice" || q.quizType === "multiple-choice") {
+                const options = Array.isArray(q.options) ? q.options : [];
+                if (options.length < 2 || options.some((o: string) => !String(o).trim())) {
+                  itemsEmpty = true;
+                }
+              }
+
+              if (questionEmpty || itemsEmpty) {
+                invalidQuestions.push(idx);
+              }
+            });
+
+            if (invalidQuestions.length > 0) {
+              if (!silent) {
+                setValidationError(`Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
+                  .map((i) => i + 1)
+                  .join(", ")}.`);
+              }
+              return false;
             }
           }
-
-          if (questionEmpty || itemsEmpty) {
-            invalidQuestions.push(idx);
-          }
-        });
-
-        if (invalidQuestions.length > 0) {
-          if (!silent) {
-            setValidationError(`Questions must have text and all options/choices must be filled. Check question(s): ${invalidQuestions
-              .map((i) => i + 1)
-              .join(", ")}.`);
-          }
-          return false;
         }
       }
 

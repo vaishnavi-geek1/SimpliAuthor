@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from 'next/image';
 import { Block } from '@/types/course';
 import { cn } from "@/lib/utils";
-import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare, Copy } from "lucide-react";
+import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, Lock, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare, Copy, PictureInPicture } from "lucide-react";
 import DOMPurify from "dompurify";
 import QuizRenderer from './quiz/QuizRenderer';
 import FlashCardsGridPreview from './flash_cards_grid/FlashCardsGridPreview';
@@ -1153,6 +1153,35 @@ export default function BlockRenderer({
                             className="prose prose-base max-w-none text-slate-600 leading-relaxed [&_p]:m-0 px-1"
                             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
                         />
+                    )}
+                </div>
+            );
+        }
+        case 'EMBED': {
+            const { embedUrl, title, description, showMetaData, provider } = block.content;
+            if (!embedUrl) return null;
+            return (
+                <div className="my-10 w-full space-y-6">
+                    {showMetaData && provider && (
+                        <div className="flex items-center gap-2 px-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{provider}</span>
+                        </div>
+                    )}
+                    <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl border border-slate-100 bg-black">
+                        <iframe
+                            src={embedUrl}
+                            className="absolute inset-0 w-full h-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                        />
+                    </div>
+                    {showMetaData && (title || description) && (
+                        <div className="space-y-2 px-1 max-w-4xl">
+                            {title && <h3 className="font-bold text-2xl text-slate-900 leading-tight">{title}</h3>}
+                            {description && (
+                                <p className="text-lg text-slate-600 leading-relaxed">{description}</p>
+                            )}
+                        </div>
                     )}
                 </div>
             );
