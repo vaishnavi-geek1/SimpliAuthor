@@ -1016,6 +1016,15 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
+                            case "TABLE":
+                            case "table": {
+                                return {
+                                    id: b.id || `blk-${crypto.randomUUID()}`,
+                                    type: "TABLE",
+                                    content: parsed,
+                                    serverId: b.id,
+                                } as any;
+                            }
                             default:
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
