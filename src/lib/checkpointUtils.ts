@@ -134,6 +134,48 @@ export function getTemplateCourseCheckpointStorageKey(templateId: string) {
   return `cf-template-course-checkpoint-state:${templateId}`;
 }
 
+export function getLessonCheckpointAuthoringStorageKey(lessonId: string) {
+  return `cf-lesson-checkpoint-authoring:${lessonId}`;
+}
+
+export type LessonCheckpointAuthoringDraft = Record<string, { hintText: string }>;
+
+export function readCheckpointAuthoringDraft(
+  lessonId: string
+): LessonCheckpointAuthoringDraft {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(getLessonCheckpointAuthoringStorageKey(lessonId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: LessonCheckpointAuthoringDraft = {};
+    Object.entries(parsed as Record<string, any>).forEach(([blockId, value]) => {
+      if (value && typeof value.hintText === "string") {
+        out[blockId] = { hintText: value.hintText };
+      }
+    });
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function writeCheckpointAuthoringDraft(
+  lessonId: string,
+  draft: LessonCheckpointAuthoringDraft
+) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      getLessonCheckpointAuthoringStorageKey(lessonId),
+      JSON.stringify(draft)
+    );
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
 export type LessonCheckpointPersisted = {
   completedBlockIds: string[];
   passedCheckpointIds: string[];
