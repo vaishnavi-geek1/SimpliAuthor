@@ -55,35 +55,35 @@ export default function ChartPreview({
             <div className="w-full h-80">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
                 {type === "bar-chart" || type === "BAR_CHART" ? (
-                  <BarChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
+                  <BarChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 40 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }}
                       interval={0}
-                      height={60}
+                      height={40}
                       tickFormatter={(val) => truncate(val, 15)}
                     />
                     <YAxis tick={{ fontSize: 10 }} />
-                    <Tooltip 
+                    <Tooltip
                       contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                       formatter={(value: any) => [value, "Value"]}
                     />
                     <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 ) : (
-                  <LineChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
+                  <LineChart data={data} margin={{ top: 20, right: 20, left: 10, bottom: 40 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }}
                       interval={0}
-                      height={60}
+                      height={40}
                       tickFormatter={(val) => truncate(val, 15)}
                       padding={{ left: 20, right: 20 }}
                     />
                     <YAxis tick={{ fontSize: 10 }} />
-                    <Tooltip 
+                    <Tooltip
                       contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                       formatter={(value: any) => [value, "Value"]}
                     />
@@ -94,7 +94,7 @@ export default function ChartPreview({
             </div>
             {/* X-axis label — rendered as HTML, wraps and centers */}
             {xAxisLabel && (
-              <p className="text-xs font-semibold text-muted-foreground text-center mt-1 break-words whitespace-normal leading-snug px-4">
+              <p className="text-xs font-semibold text-muted-foreground text-center mt-1 break-words whitespace-normal leading-snug">
                 {xAxisLabel}
               </p>
             )}

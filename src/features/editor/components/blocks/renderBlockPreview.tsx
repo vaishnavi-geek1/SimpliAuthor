@@ -1,28 +1,14 @@
 import { useState } from "react";
 import DOMPurify from "dompurify";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-} from "recharts";
 import Image from "next/image";
 import { ImageIcon, Video, Quote as QuoteIcon, Megaphone, Info, ChevronLeft, ChevronRight, AlertCircle, HelpCircle, CheckCircle, Lightbulb, MessageSquare, PictureInPicture } from "lucide-react";
 import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
-import { resolveChartColor } from "./chart/chartUtils";
 import { getCheckpointButtonText, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
 import LabeledGraphicPreview from "./preview/labeled-graphics/LabeledGraphicPreview";
 import AttachmentPreview from "./preview/media/AttachmentPreview";
+import ChartPreview from "./preview/chart/ChartPreview";
 import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
 const defaultVideoAsset = "/283431_tiny.mp4";
@@ -990,152 +976,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
     case "bar-chart":
     case "line-chart":
     case "pie-chart": {
-      const items = Array.isArray((block as any)?.content?.items) ? (block as any).content.items : [];
-      const chartTitle = (block as any)?.content?.chartTitle || (block as any)?.content?.title || "Chart";
-      const xAxisLabel = (block as any)?.content?.xAxisLabel || (block as any)?.content?.itemsLabel || "";
-      const yAxisLabel = (block as any)?.content?.yAxisLabel || (block as any)?.content?.valuesLabel || "";
-      const chartData = items
-        .map((it: any, idx: number) => ({
-          name: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`),
-          value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
-          color: resolveChartColor(it?.color, idx),
-          orderIndex: Number(it?.orderIndex || idx + 1),
-        }))
-        .sort((a: any, b: any) => a.orderIndex - b.orderIndex);
-
-      const pieData = chartData.filter((d: any) => d.value > 0);
-      const palette = [
-        "hsl(var(--chart-1))",
-        "hsl(var(--chart-2))",
-        "hsl(var(--chart-3))",
-        "hsl(var(--chart-4))",
-        "hsl(var(--chart-5))",
-      ];
-
-      const isPie = block.type === "PIE_CHART" || block.type === "DISTRIBUTION_CHAT" || block.type === "pie-chart";
-      const isBar = block.type === "BAR_CHART" || block.type === "bar-chart";
-
-      return (
-        <div className="text-sm text-muted-foreground space-y-2">
-          <p className="font-semibold text-primary/70 uppercase text-[10px]">
-            {block.type.replace(/-/g, " ").replace(/_/g, " ")}
-          </p>
-          <p className="font-medium text-foreground break-all whitespace-normal">{chartTitle}</p>
-          {isPie ? (
-            <div className="min-h-56 w-full rounded-md border bg-muted/20 p-4">
-              {pieData.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-[350px_1fr] gap-4 items-center justify-items-start h-80">
-                  <div className="h-full w-full sm:w-[350px]">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
-                      <PieChart>
-                        <Tooltip />
-                        <Pie
-                          data={pieData}
-                          dataKey="value"
-                          nameKey="name"
-                          cx="50%"
-                          cy="50%"
-                          outerRadius="80%"
-                          innerRadius={0}
-                        >
-                          {pieData.map((entry: any, index: number) => (
-                            <Cell key={`cell-${index}`} fill={entry.color || palette[index % palette.length]} />
-                          ))}
-                        </Pie>
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="space-y-2 overflow-y-auto max-h-72 pr-2 w-full max-w-[180px]">
-                    {chartData.map((entry: any, index: number) => (
-                      <div key={`legend-${entry.name}-${index}`} className="flex items-center gap-2 text-[11px] font-medium text-foreground">
-                        <span
-                          className="inline-block h-3 w-3 rounded-sm shrink-0 border border-black/5 shadow-sm"
-                          style={{ backgroundColor: entry.color || palette[index % palette.length] }}
-                        />
-                        <span className="truncate" title={entry.name}>{entry.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="h-40 w-full flex items-center justify-center text-xs text-muted-foreground italic border border-dashed rounded">
-                  No valid pie data
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              {/* Y-axis label — rendered as HTML, vertically rotated */}
-              {yAxisLabel && (
-                <div className="flex items-center justify-center shrink-0" style={{ width: 22 }}>
-                  <span
-                    className="text-[10px] font-medium text-muted-foreground text-center whitespace-normal break-words leading-tight"
-                    style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', maxHeight: 240 }}
-                  >
-                    {yAxisLabel}
-                  </span>
-                </div>
-              )}
-              <div className="flex-1 min-w-0 flex flex-col">
-                {/* Chart */}
-                <div className="h-80 w-full">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={320}>
-                    {isBar ? (
-                      <BarChart data={chartData} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                        <XAxis
-                          dataKey="name"
-                          tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }}
-                          interval={0}
-                          height={60}
-                          tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                        <Bar dataKey="value" fill={palette[0]} radius={[4, 4, 0, 0]} barSize={24} />
-                      </BarChart>
-                    ) : (
-                      <LineChart data={chartData} margin={{ top: 20, right: 20, left: 10, bottom: 60 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.05)" />
-                        <XAxis
-                          dataKey="name"
-                          tick={{ fontSize: 9, angle: -45, textAnchor: 'end', fill: "hsl(var(--muted-foreground))" }}
-                          interval={0}
-                          height={60}
-                          tickFormatter={(val) => val.length > 12 ? `${val.slice(0, 11)}…` : val}
-                          axisLine={false}
-                          tickLine={false}
-                          padding={{ left: 20, right: 20 }}
-                        />
-                        <YAxis
-                          tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                        <Line type="linear" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
-                      </LineChart>
-                    )}
-                  </ResponsiveContainer>
-                </div>
-                {/* X-axis label — rendered as HTML, wraps and centers */}
-                {xAxisLabel && (
-                  <p className="text-[10px] font-medium text-muted-foreground text-center mt-1 break-words whitespace-normal leading-snug px-4">
-                    {xAxisLabel}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-          <p>{items.length} item(s)</p>
-        </div>
-      );
+      return <ChartPreview type={block.type as any} content={block.content} />;
     }
     case "bulleted-list":
     case "checkbox-list":
