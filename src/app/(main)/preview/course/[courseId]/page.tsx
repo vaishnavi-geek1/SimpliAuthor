@@ -25,6 +25,7 @@ import {
     readCheckpointPersisted,
     writeCheckpointPersisted,
     getCourseCheckpointStorageKey,
+    readCheckpointAuthoringDraft,
 } from '@/lib/checkpointUtils';
 import { normalizeSpacingContent } from '@/lib/spacingUtils';
 import styles from './index.module.css';
@@ -71,6 +72,8 @@ export default function CoursePreviewPage() {
                         const lessons: PreviewLesson[] = await Promise.all(
                             lessonsDtos.map(async (lessonDto) => {
                                 const serverBlocks = await getBlocksByLesson(lessonDto.id as string, { page: 0, size: 100, sortBy: 'orderIndex', sortDir: 'asc' });
+                                const checkpointDraft = readCheckpointAuthoringDraft(String(lessonDto.id));
+                                let checkpointOrder = 0;
                                 const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
                                     let parsed: any = b?.content;
                                     if (typeof parsed === 'string') {
@@ -367,12 +370,25 @@ export default function CoursePreviewPage() {
                                             return { id: b.id, type: 'step-marker', content: {} } as Block;
                                         case 'SPACING':
                                             return { id: b.id, type: 'spacing', content: normalizeSpacingContent(parsed) } as Block;
-                                        case 'CHECKPOINT':
+                                        case 'CHECKPOINT': {
+                                            const normalizedCheckpoint = normalizeCheckpointContent(parsed);
+                                            const currentCheckpointOrder = checkpointOrder;
+                                            checkpointOrder += 1;
                                             return {
                                                 id: b.id,
                                                 type: 'checkpoint',
-                                                content: { ...parsed, ...normalizeCheckpointContent(parsed) },
+                                                content: {
+                                                    ...parsed,
+                                                    ...normalizedCheckpoint,
+                                                    hintText:
+                                                        normalizedCheckpoint.hintText ||
+                                                        checkpointDraft[String(b.id)]?.hintText ||
+                                                        checkpointDraft[`order:${Number(b.orderIndex ?? 1) - 1}`]?.hintText ||
+                                                        checkpointDraft[`checkpoint-order:${currentCheckpointOrder}`]?.hintText ||
+                                                        "",
+                                                },
                                             } as Block;
+                                        }
                                         case 'BAR_CHART':
                                             return {
                                                 id: b.id,
@@ -881,10 +897,6 @@ export default function CoursePreviewPage() {
                                     <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
                                         <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
                                         {lesson.blocks
-                                            .slice(0, (() => {
-                                                const idx = lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                                                return idx >= 0 ? idx + 1 : lesson.blocks.length;
-                                            })())
                                             .map((block) => {
                                                 const globalIndex = lesson.blocks.findIndex((b) => b.id === block.id);
                                                 const checkpointEnabled = isCheckpointButtonEnabled(

@@ -1070,10 +1070,16 @@ export default function LessonEditor({
     const handleSave = async () => {
         if (isBusy) return;
         if (!lesson) return;
-        const checkpointDraft = lesson.blocks.reduce<Record<string, { hintText: string }>>((acc, block) => {
+        let checkpointOrder = 0;
+        const checkpointDraft = lesson.blocks.reduce<Record<string, { hintText: string }>>((acc, block, index) => {
             if (block.type === "CHECKPOINT") {
                 const normalized = normalizeCheckpointContent(block.content);
                 acc[block.id] = { hintText: normalized.hintText || "" };
+                // Keep an order-based fallback for newly created blocks
+                // whose temporary client id changes after save.
+                acc[`order:${index}`] = { hintText: normalized.hintText || "" };
+                acc[`checkpoint-order:${checkpointOrder}`] = { hintText: normalized.hintText || "" };
+                checkpointOrder += 1;
             }
             return acc;
         }, {});
