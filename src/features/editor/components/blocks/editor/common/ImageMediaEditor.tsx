@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Library, Sparkles, Loader2, CheckCircle2, Trash2 } from "lucide-react";
+import { Library, Sparkles, Loader2, CheckCircle2, Trash2, ImageIcon } from "lucide-react";
 import { AiImageState } from "@/features/editor/api/useBlockMedia";
 import { cn } from "@/lib/utils";
 
@@ -93,100 +93,113 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
               rows={2}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Count</Label>
-              <Select
-                value={aiState.numImages || "1"}
-                onValueChange={(val) => onUpdateAiState({ numImages: val })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1</SelectItem>
-                  <SelectItem value="2">2</SelectItem>
-                  <SelectItem value="3">3</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Size</Label>
+              <Label>Dimension</Label>
               <Select
                 value={aiState.size}
                 onValueChange={(val: any) => onUpdateAiState({ size: val })}
               >
-                <SelectTrigger>
-                  <SelectValue />
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="Select dimension" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="256x256">256x256</SelectItem>
-                  <SelectItem value="512x512">512x512</SelectItem>
-                  <SelectItem value="1024x1024">1024x1024</SelectItem>
+                  <SelectItem value="256x256">256 x 256 px</SelectItem>
+                  <SelectItem value="512x512">512 x 512 px</SelectItem>
+                  <SelectItem value="1024x1024">1024 x 1024 px</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <Button
-            variant="secondary"
-            type="button"
-            className="w-full"
-            onClick={onGenerateAiImage}
-            disabled={aiState.isGenerating || !aiState.prompt.trim()}
-          >
-            {aiState.isGenerating ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="mr-2 h-4 w-4" />
-            )}
-            {aiState.isGenerating ? "Generating..." : "Generate Images"}
-          </Button>
 
-          {aiState.generatedImages.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              {aiState.generatedImages.map((url, idx) => (
-                <div
-                  key={idx}
-                  className={`relative aspect-square cursor-pointer rounded-md overflow-hidden border-2 transition-all group/gen ${
-                    aiState.selectedImage === url ? "border-primary ring-2 ring-primary ring-offset-2" : "border-transparent"
-                  }`}
-                  onClick={() => onUpdateAiState({ selectedImage: url })}
-                >
-                  <Image src={url} alt="Generated" className="object-cover w-full h-full" fill unoptimized />
-                  
-                  {/* Integrated Save/Insert Button */}
-                  {aiState.selectedImage === url && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px] transition-all">
-                       <Button 
-                         size="sm" 
-                         className="h-8 px-2 text-[10px] gap-1" 
-                         onClick={(e) => {
-                           e.stopPropagation();
-                           onSaveAiImage();
-                         }}
-                         disabled={aiState.isSaving}
-                       >
-                         {aiState.isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle2 className="h-3 w-3" />}
-                         {aiState.isSaving ? "Saving..." : "Insert"}
-                       </Button>
+            <Button
+              variant="default"
+              type="button"
+              className="w-full bg-[#0070c1] hover:bg-[#005fa3] h-10 font-semibold"
+              onClick={onGenerateAiImage}
+              disabled={aiState.isGenerating || !aiState.prompt.trim()}
+            >
+              {aiState.isGenerating ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="mr-2 h-4 w-4" />
+              )}
+              {aiState.isGenerating ? "Generating..." : aiState.generatedImages.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+            </Button>
+
+            {aiState.generatedImages.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 mt-2">
+                {aiState.generatedImages.map((imgUrl, idx) => {
+                  const safeUrl = typeof imgUrl === 'string' ? imgUrl : (imgUrl as any)?.url;
+                  if (!safeUrl) return null;
+                  const isSelected = aiState.selectedImage === safeUrl;
+
+                  return (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "relative aspect-square cursor-pointer rounded-xl overflow-hidden border-[3px] transition-all",
+                        isSelected ? "border-[#a855f7] ring-2 ring-[#a855f7]/20" : "border-transparent hover:border-muted"
+                      )}
+                      onClick={() => onUpdateAiState({ selectedImage: safeUrl })}
+                    >
+                      <Image
+                        src={safeUrl}
+                        alt={`Generated ${idx + 1}`}
+                        className="object-cover"
+                        fill
+                        unoptimized
+                      />
+
+                      {isSelected && (
+                        <div className="absolute top-2 right-2 bg-[#a855f7] text-white rounded-full p-0.5 shadow-md">
+                          <CheckCircle2 className="h-3.5 w-3.5 fill-current" />
+                        </div>
+                      )}
                     </div>
-                  )}
+                  );
+                })}
+              </div>
+            ) : (
+              !aiState.isGenerating && aiState.prompt && (
+                <div className="p-8 border-2 border-dashed rounded-lg flex flex-col items-center justify-center text-muted-foreground bg-muted/30">
+                  <ImageIcon className="h-8 w-8 mb-2 opacity-20" />
+                  <p className="text-xs">No images generated yet.</p>
                 </div>
-              ))}
+              )
+            )}
+
+            <div className="space-y-2 pt-2">
+              <Label className="text-sm font-semibold flex items-center gap-1">
+                Alt Text <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                value={alt}
+                onChange={(e) => onAltChange(e.target.value)}
+                placeholder="Descriptive text for the image"
+                className="h-10 border-primary/10 focus-visible:ring-[#a855f7]/50"
+              />
             </div>
-          )}
+
+            <Button
+              variant="default"
+              className="w-full bg-[#0070c1] hover:bg-[#005fa3] h-12 text-base font-bold mt-2"
+              onClick={onSaveAiImage}
+              disabled={!aiState.selectedImage || aiState.isSaving}
+            >
+              {aiState.isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Inserting...
+                </>
+              ) : (
+                "Insert Image"
+              )}
+            </Button>
+          </div>
         </TabsContent>
       </Tabs>
-
-      <div className="space-y-2">
-        <Label className="text-[10px] font-bold uppercase tracking-tight text-muted-foreground">Alt Text</Label>
-        <Input
-          value={alt}
-          onChange={(e) => onAltChange(e.target.value)}
-          placeholder="Descriptive text for accessibility"
-          className="h-9 border-primary/10 focus-visible:ring-primary/20"
-        />
-      </div>
     </div>
   );
 };
+
+export default ImageMediaEditor;
