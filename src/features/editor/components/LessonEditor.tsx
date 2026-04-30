@@ -30,7 +30,6 @@ import {
     isTrackableBlockType,
     readCheckpointAuthoringDraft,
     writeCheckpointAuthoringDraft,
-    isTrackableBlockType,
 } from "@/lib/checkpointUtils";
 import { normalizeSpacingContent } from "@/lib/spacingUtils";
 import { useModuleLessonsByCourseId } from "@/features/courses/api/use-courses";
