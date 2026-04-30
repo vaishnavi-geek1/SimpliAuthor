@@ -504,6 +504,13 @@ export default function CoursePreviewPage() {
                                                 type: 'SORT_AND_LEARN',
                                                 content: parsed || {}
                                             } as Block;
+                                        case 'TABLE':
+                                        case 'table':
+                                            return {
+                                                id: b.id,
+                                                type: 'TABLE',
+                                                content: parsed || {}
+                                            } as Block;
 
                                         default:
                                             return { id: b.id, type: 'text', content: '' } as Block;

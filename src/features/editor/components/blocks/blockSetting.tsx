@@ -569,6 +569,15 @@ export default function BlockSettings({
             }
             break;
           }
+          case "TABLE":
+          case "table": {
+            const tableData = content?.data;
+            if (!Array.isArray(tableData) || tableData.length === 0) {
+              setValidationError("Table must have at least one row.");
+              return false;
+            }
+            break;
+          }
           case "FLASH_CARDS_GRID":
           case "flash_cards_grid": {
             const cards = Array.isArray(content?.cards)

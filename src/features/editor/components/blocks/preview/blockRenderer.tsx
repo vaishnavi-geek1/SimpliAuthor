@@ -373,31 +373,81 @@ export default function BlockRenderer({
                 </div>
             );
         }
-        case 'table': {
-            const columns = block.content?.columns || [];
-            const rows = block.content?.rows || [];
-            const hasHeader = block.content?.hasHeader !== false;
+        case 'table':
+        case 'TABLE': {
+            let content = block.content || {};
+            if (typeof content === 'string') {
+                try {
+                    content = JSON.parse(content);
+                } catch (e) {
+                    console.error("Failed to parse table content:", e);
+                    content = {};
+                }
+            }
+            const config = content.config || {};
+            
+            // Handle new structure: data as array of arrays of objects/strings
+            // Handle old structure: columns and rows as separate arrays
+            let tableData: any[][] = [];
+            let hasHeaderRow = config.hasHeaderRow ?? content.hasHeader ?? true;
+            
+            if (Array.isArray(content.data)) {
+                tableData = content.data;
+            } else if (Array.isArray(content.rows)) {
+                // Backward compatibility for old rows format
+                if (Array.isArray(content.columns) && content.columns.length > 0) {
+                    tableData = [content.columns, ...content.rows];
+                    hasHeaderRow = true;
+                } else {
+                    tableData = content.rows;
+                }
+            }
+
+            if (tableData.length === 0) return null;
+
+            const renderCell = (cell: any) => {
+                const content = typeof cell === 'string' ? cell : (cell?.content || "");
+                const hAlign = cell?.hAlign || 'left';
+                const vAlign = cell?.vAlign || 'middle';
+                
+                return (
+                    <div 
+                        className={cn(
+                            "w-full",
+                            hAlign === 'center' ? "text-center" : hAlign === 'right' ? "text-right" : "text-left",
+                            vAlign === 'top' ? "align-top" : vAlign === 'bottom' ? "align-bottom" : "align-middle"
+                        )}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                    />
+                );
+            };
+
+            const headerRow = hasHeaderRow ? tableData[0] : null;
+            const bodyRows = hasHeaderRow ? tableData.slice(1) : tableData;
 
             return (
-                <div className="my-8 rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+                <div className={cn(
+                    "my-8 rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden",
+                    config.bordered === false ? "border-none shadow-none" : ""
+                )}>
                     <Table>
-                        {hasHeader && (
+                        {headerRow && (
                             <TableHeader className="bg-muted/50">
                                 <TableRow>
-                                    {columns.map((col: string, i: number) => (
+                                    {headerRow.map((cell: any, i: number) => (
                                         <TableHead key={i} className="font-bold text-primary">
-                                            {col}
+                                            {renderCell(cell)}
                                         </TableHead>
                                     ))}
                                 </TableRow>
                             </TableHeader>
                         )}
                         <TableBody>
-                            {rows.map((row: string[], i: number) => (
+                            {bodyRows.map((row: any[], i: number) => (
                                 <TableRow key={i} className="hover:bg-muted/30 transition-colors">
-                                    {row.map((cell: string, j: number) => (
+                                    {row.map((cell: any, j: number) => (
                                         <TableCell key={j} className="text-sm">
-                                            {cell}
+                                            {renderCell(cell)}
                                         </TableCell>
                                     ))}
                                 </TableRow>
