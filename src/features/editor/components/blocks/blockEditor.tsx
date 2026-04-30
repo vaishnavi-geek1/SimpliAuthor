@@ -35,7 +35,7 @@ import {
   generateImage,
   saveAiGeneratedImage,
 } from "@/features/file-library/api/files.api";
-import { Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { blockIcons } from "./common/SortableBlockItem";
 import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
@@ -67,6 +67,7 @@ import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
 import CodeExampleEditor from "./editor/media/CodeExampleEditor";
 import AttachmentEditor from "./editor/media/AttachmentEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import AudioBlockEditor from "./editor/audio/AudioBlockEditor";
 import EmbedBlockEditor from "./editor/interactive/EmbedBlockEditor";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
@@ -3203,6 +3204,18 @@ export default function BlockEditor({
                 </SelectContent>
               </Select>
             </div>
+            {c.locked !== false &&
+              completionRule === "complete-all-above" &&
+              !anyAboveValid && (
+                <Alert variant="default" className="border-amber-500/50 bg-amber-500/10">
+                  <AlertTriangle className="h-4 w-4 text-amber-700" />
+                  <AlertDescription className="text-amber-900 dark:text-amber-100 [&_p]:m-0">
+                    There are no supported interactive blocks above this checkpoint (for example quiz,
+                    video, or knowledge check). Learners will be able to continue immediately; consider
+                    adding interactive content above or switching the completion rule.
+                  </AlertDescription>
+                </Alert>
+              )}
             <div className="my-1 border-y border-border py-3">
               <p className="text-center text-sm text-foreground">
                 Complete the content above before moving on.

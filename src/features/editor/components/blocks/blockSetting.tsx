@@ -528,10 +528,8 @@ export default function BlockSettings({
                 setValidationError("Complete block directly above requires a supported interactive block immediately above.");
                 return false;
               }
-              if (completionType === "complete-all-above" && !blocksAbove?.some((b) => isTrackableBlockType(b.type))) {
-                setValidationError("Complete all blocks above requires at least one supported interactive block above.");
-                return false;
-              }
+              // complete-all-above with only non-trackable blocks above is allowed in preview
+              // (nothing to gate on); authoring warning is shown in the checkpoint block editor.
             }
             break;
           }
