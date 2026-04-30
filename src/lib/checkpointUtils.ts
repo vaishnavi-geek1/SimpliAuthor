@@ -80,18 +80,24 @@ export function mapCompletionTypeToApi(internal: string): ApiCompletionType {
 }
 
 export function normalizeCheckpointContent(raw: any): NormalizedCheckpointContent {
-  const fromLabel = typeof raw?.labelText === "string" ? raw.labelText.trim() : "";
+  const fromLabel = typeof raw?.labelText === "string" ? raw.labelText : "";
   const fromLegacy =
-    typeof raw?.buttonLabel === "string" ? String(raw.buttonLabel).trim() : "";
+    typeof raw?.buttonLabel === "string" ? String(raw.buttonLabel) : "";
   const fromButtonText =
-    typeof raw?.buttonText === "string" ? String(raw.buttonText).trim() : "";
+    typeof raw?.buttonText === "string" ? String(raw.buttonText) : "";
+  const resolvedLabel =
+    fromLabel.trim().length > 0
+      ? fromLabel
+      : fromLegacy.trim().length > 0
+        ? fromLegacy
+        : fromButtonText;
   const internalCompletion = mapCompletionTypeFromApi(raw?.completionType || raw?.completionRule);
   const locked =
     typeof raw?.locked === "boolean" ? raw.locked : true;
   return {
     completionType: internalCompletion,
     completionRule: internalCompletion,
-    labelText: fromLabel || fromLegacy || fromButtonText,
+    labelText: resolvedLabel,
     hintText: typeof raw?.hintText === "string" ? raw.hintText : "",
     trackProgress: Boolean(raw?.trackProgress),
     locked,
