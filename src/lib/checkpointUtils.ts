@@ -112,6 +112,7 @@ export function mapCheckpointContentToApi(content: any) {
   const c = normalizeCheckpointContent(content);
   return {
     buttonText: getCheckpointButtonText(c),
+    hintText: c.hintText,
     completionType: mapCompletionTypeToApi(c.completionType),
     locked: c.locked !== false,
   };
