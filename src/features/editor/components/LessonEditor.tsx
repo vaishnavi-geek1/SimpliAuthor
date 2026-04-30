@@ -24,7 +24,12 @@ import EditorCanvas from "@/features/editor/components/blocks/editorCanvas";
 import BlockSettings from "@/features/editor/components/blocks/blockSetting";
 import { getLastTrigger } from "@/lib/focus-tracker";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
-import { normalizeCheckpointContent, mapCheckpointContentToApi } from "@/lib/checkpointUtils";
+import {
+    normalizeCheckpointContent,
+    mapCheckpointContentToApi,
+    readCheckpointAuthoringDraft,
+    writeCheckpointAuthoringDraft,
+} from "@/lib/checkpointUtils";
 import { normalizeSpacingContent } from "@/lib/spacingUtils";
 import { useModuleLessonsByCourseId } from "@/features/courses/api/use-courses";
 import { useLessonById } from "@/features/courses/api/use-lessons";
@@ -163,6 +168,7 @@ export default function LessonEditor({
                     { id: `blk-${crypto.randomUUID()}`, type: "TEXT", content: "Start typing your lesson content here." } as Block,
                 ];
             } else {
+                const checkpointDraft = readCheckpointAuthoringDraft(lessonId);
                 normalizedBlocks = blocks
                     .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
                     .map((b: any) => {
@@ -872,13 +878,20 @@ export default function LessonEditor({
                                     content: normalizeSpacingContent(parsed),
                                     serverId: b.id,
                                 } as any;
-                            case "CHECKPOINT":
+                            case "CHECKPOINT": {
+                                const normalizedCheckpoint = normalizeCheckpointContent(parsed);
+                                const cachedHint = checkpointDraft[String(b.id)]?.hintText || "";
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
                                     type: "CHECKPOINT",
-                                    content: { ...parsed, ...normalizeCheckpointContent(parsed) },
+                                    content: {
+                                        ...parsed,
+                                        ...normalizedCheckpoint,
+                                        hintText: normalizedCheckpoint.hintText || cachedHint,
+                                    },
                                     serverId: b.id,
                                 } as any;
+                            }
                             case "ACTION_BUTTON":
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1057,6 +1070,14 @@ export default function LessonEditor({
     const handleSave = async () => {
         if (isBusy) return;
         if (!lesson) return;
+        const checkpointDraft = lesson.blocks.reduce<Record<string, { hintText: string }>>((acc, block) => {
+            if (block.type === "CHECKPOINT") {
+                const normalized = normalizeCheckpointContent(block.content);
+                acc[block.id] = { hintText: normalized.hintText || "" };
+            }
+            return acc;
+        }, {});
+        writeCheckpointAuthoringDraft(lessonId, checkpointDraft);
 
         const headingBlocks = lesson.blocks.filter(
             (b) => b.type === "HEADING_ONLY" || b.type === "HEADING_TEXT" || b.type === "TEXT_WITH_SUBHEADING"
@@ -2128,6 +2149,12 @@ export default function LessonEditor({
             );
             return { ...prevLesson, blocks: newBlocks };
         });
+        if (updatedBlock.type === "CHECKPOINT") {
+            const normalized = normalizeCheckpointContent(updatedBlock.content);
+            const currentDraft = readCheckpointAuthoringDraft(lessonId);
+            currentDraft[updatedBlock.id] = { hintText: normalized.hintText || "" };
+            writeCheckpointAuthoringDraft(lessonId, currentDraft);
+        }
         setIsDirty(true);
     };
 
