@@ -204,7 +204,8 @@ export function isCheckpointButtonEnabled(
     );
   }
   if (c.completionType === "complete-all-above") {
-    if (trackableAbove.length === 0) return false;
+    // No supported blocks to track → nothing to wait on; allow progression.
+    if (trackableAbove.length === 0) return true;
     return trackableAbove.every((b) => completedBlocks.has(b.id));
   }
   return false;
