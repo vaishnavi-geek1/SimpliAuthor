@@ -106,7 +106,8 @@ export default function BlockRenderer({
             const c = normalizeCheckpointContent(block.content);
             const canContinue = checkpointEnabled === true;
             const buttonText = getCheckpointButtonText(c);
-            const safeHint = c.hintText
+            const shouldShowHint = c.completionType !== "none" && c.hintText.trim().length > 0;
+            const safeHint = shouldShowHint
                 ? DOMPurify.sanitize(c.hintText)
                 : "";
             const hintPlainText = c.hintText?.trim() || "Complete the required content above before continuing.";
