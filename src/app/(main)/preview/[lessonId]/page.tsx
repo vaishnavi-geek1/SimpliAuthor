@@ -21,6 +21,7 @@ import {
     readCheckpointPersisted,
     writeCheckpointPersisted,
     getLessonCheckpointStorageKey,
+    readCheckpointAuthoringDraft,
 } from '@/lib/checkpointUtils';
 import { normalizeSpacingContent } from '@/lib/spacingUtils';
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -61,6 +62,8 @@ export default function PreviewPage() {
 
                 const meta = await getLessonById(lessonId);
                 const serverBlocks = await getBlocksByLesson(lessonId, { page: 0, size: 100, sortBy: 'orderIndex', sortDir: 'asc' });
+                const checkpointDraft = readCheckpointAuthoringDraft(String(lessonId));
+                let checkpointOrder = 0;
                 const normalizedBlocks: Block[] = serverBlocks.map((b: any) => {
                     let rawData = b?.contentJson || b?.content;
                     let parsed: any = {};
@@ -378,8 +381,25 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'step-marker', content: {} } as Block;
                         case 'SPACING':
                             return { id: b.id, type: 'spacing', content: normalizeSpacingContent(parsed) } as Block;
-                        case 'CHECKPOINT':
-                            return { id: b.id, type: 'checkpoint', content: { ...parsed, ...normalizeCheckpointContent(parsed) } } as Block;
+                        case 'CHECKPOINT': {
+                            const normalizedCheckpoint = normalizeCheckpointContent(parsed);
+                            const currentCheckpointOrder = checkpointOrder;
+                            checkpointOrder += 1;
+                            return {
+                                id: b.id,
+                                type: 'checkpoint',
+                                content: {
+                                    ...parsed,
+                                    ...normalizedCheckpoint,
+                                    hintText:
+                                        normalizedCheckpoint.hintText ||
+                                        checkpointDraft[String(b.id)]?.hintText ||
+                                        checkpointDraft[`order:${Number(b.orderIndex ?? 1) - 1}`]?.hintText ||
+                                        checkpointDraft[`checkpoint-order:${currentCheckpointOrder}`]?.hintText ||
+                                        "",
+                                }
+                            } as Block;
+                        }
                         case 'BAR_CHART':
                             return {
                                 id: b.id,
@@ -789,10 +809,6 @@ export default function PreviewPage() {
             <main className="p-4 sm:p-6 md:p-8 overflow-x-hidden">
                 <>
                     {lessonInfo.lesson.blocks
-                        .slice(0, (() => {
-                            const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                            return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
-                        })())
                         .map((block) => {
                             const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
                             const checkpointEnabled = isCheckpointButtonEnabled(

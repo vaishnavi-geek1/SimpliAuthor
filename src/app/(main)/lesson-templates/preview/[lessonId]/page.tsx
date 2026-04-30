@@ -735,10 +735,6 @@ export default function PreviewPage() {
             <main className="p-4 sm:p-6 md:p-8 overflow-x-hidden">
                 <div className="max-w-5xl mx-auto w-full">
                     {lessonInfo.lesson.blocks
-                        .slice(0, (() => {
-                            const idx = lessonInfo.lesson.blocks.findIndex((b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id));
-                            return idx >= 0 ? idx + 1 : lessonInfo.lesson.blocks.length;
-                        })())
                         .map((block) => {
                             const globalIndex = lessonInfo.lesson.blocks.findIndex((b) => b.id === block.id);
                             const checkpointEnabled = isCheckpointButtonEnabled(
