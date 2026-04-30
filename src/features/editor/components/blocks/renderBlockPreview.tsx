@@ -1051,7 +1051,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                           tickLine={false}
                         />
                         <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
-                        <Line type="monotone" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
+                        <Line type="linear" dataKey="value" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: '#fff' }} activeDot={{ r: 6 }} />
                       </LineChart>
                     )}
                   </ResponsiveContainer>
