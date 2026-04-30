@@ -48,7 +48,7 @@ export function LowCreditModal({
                     <AlertDialogDescription className="pt-2">
                         {isWarn ? (
                             <span>
-                                You’re almost out of AI credits. Only <strong>${(Math.floor(balance * 1000000) / 1000000).toFixed(6)}</strong> left. Top up now to keep creating without limits.
+                                You’re almost out of AI credits. Only <strong>${balance > 1 ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (Math.floor(balance * 1000000) / 1000000).toFixed(6)}</strong> left. Top up now to keep creating without limits.
                             </span>
                         ) : (
                             <span>

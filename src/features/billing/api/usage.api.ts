@@ -38,14 +38,15 @@ export type ConsumptionSummary = {
 };
 
 function mapConsumptionResponse(data: ConsumptionSummaryResponse | null): ConsumptionSummary {
-  const byFeature = Array.isArray(data?.byFeature)
-    ? data.byFeature.map((f) => ({
+  const source = (data as any)?.data ?? data;
+  const byFeature = Array.isArray(source?.byFeature)
+    ? (source.byFeature as any[]).map((f) => ({
       feature: String(f?.feature ?? ""),
       consumption: Number(f?.consumption ?? 0),
       requestCount: typeof f?.requestCount === "number" ? f.requestCount : undefined,
     }))
     : [];
-  const totalConsumption = Number(data?.totalConsumption ?? 0);
+  const totalConsumption = Number(source?.totalConsumption ?? 0);
   return { byFeature, totalConsumption };
 }
 
@@ -141,6 +142,21 @@ export type LowCreditStatusResponse = {
 
 export async function getLowCreditStatus(feature: string): Promise<LowCreditStatusResponse | null> {
   const path = `/usage/low-credit-status?feature=${feature}`;
-  const res = await apiGet<{ data: LowCreditStatusResponse }>(path);
-  return res?.data ?? null;
+  const res = await apiGet<any>(path);
+  
+  // Handle both wrapped { data: { ... } } and direct { ... } responses
+  const data = res?.data || res;
+  
+  if (data && typeof data.status === 'string') {
+    return {
+      workspaceId: data.workspaceId,
+      feature: data.feature,
+      currentBalance: Number(data.currentBalance),
+      warnBelow: Number(data.warnBelow),
+      blockBelow: Number(data.blockBelow),
+      status: data.status as "OK" | "WARN" | "BLOCK"
+    };
+  }
+  
+  return null;
 }
