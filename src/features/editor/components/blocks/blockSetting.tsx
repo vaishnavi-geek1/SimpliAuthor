@@ -304,7 +304,7 @@ export default function BlockSettings({
           case "TABLE":
           case "table": {
             const data = content?.data || [];
-            const hasAnyContent = data.some((row: any[]) => 
+            const hasAnyContent = data.some((row: any[]) =>
               row.some((cell: any) => {
                 const cellContent = typeof cell === 'string' ? cell : (cell?.content || "");
                 return cellContent.trim().length > 0;
@@ -436,7 +436,7 @@ export default function BlockSettings({
           }
           case "ACTION_BUTTON": {
             if (!content.buttonText?.trim()) {
-              setValidationError("Button Label is required.");
+              setValidationError("Button Text is required.");
               return false;
             }
             if (content.actionType !== "EXIT_COURSE") {
@@ -474,7 +474,7 @@ export default function BlockSettings({
             for (let i = 0; i < stackButtons.length; i++) {
               const item = stackButtons[i];
               if (!item.buttonText?.trim()) {
-                setValidationError(`Button ${i + 1} Label is required.`);
+                setValidationError(`Button ${i + 1} Text is required.`);
                 return false;
               }
               if (item.actionType !== "EXIT_COURSE") {
@@ -760,7 +760,7 @@ export default function BlockSettings({
               onBlockUpdate={setLocalBlock}
               onLessonUpdate={onLessonUpdate}
               onUploadingChange={onUploadingChange}
-               showErrors={showErrors}
+              showErrors={showErrors}
               pendingInsertIndex={pendingInsertIndex}
               moduleLessons={moduleLessons}
               isLessonTemplate={isLessonTemplate}
