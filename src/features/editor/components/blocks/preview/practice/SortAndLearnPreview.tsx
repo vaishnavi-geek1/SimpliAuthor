@@ -46,7 +46,7 @@ function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate, justDro
           : { scale: 1 }
       }
       className={cn(
-        "relative flex flex-col items-center justify-center p-6 rounded-[2rem] border-4 transition-colors duration-200 text-center gap-2 w-[240px] h-[240px] md:w-[280px] md:h-[280px] mx-auto shadow-lg bg-background",
+        "relative flex flex-col items-center justify-center p-4 md:p-6 rounded-[1.5rem] border-4 transition-colors duration-200 text-center gap-2 w-[180px] h-[180px] md:w-[220px] md:h-[220px] mx-auto shadow-lg bg-background",
         justDropped
           ? "border-green-500 bg-green-50 ring-4 ring-green-400/30"
           : isOver
@@ -128,7 +128,7 @@ function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, inde
       }}
       exit={{ opacity: 0, scale: 0.4, y: -20, transition: { duration: 0.35, ease: "backIn" } }}
       className={cn(
-        "absolute w-[240px] h-[240px] md:w-[280px] md:h-[280px] flex items-center justify-center p-8 bg-background border-4 rounded-[2rem] shadow-lg select-none transition-colors",
+        "absolute w-[180px] h-[180px] md:w-[220px] md:h-[220px] flex items-center justify-center p-6 bg-background border-4 rounded-[1.5rem] shadow-lg select-none transition-colors",
         isDragging && "shadow-2xl border-primary ring-8 ring-primary/5",
         isIncorrect && "border-destructive bg-destructive/5",
         isSelected && "border-primary bg-primary/5 ring-8 ring-primary/10",
@@ -269,7 +269,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
               >
-                <div className="relative h-[280px] md:h-[330px] flex items-center justify-center">
+                <div className="relative h-[220px] md:h-[260px] flex items-center justify-center">
                   <AnimatePresence>
                     {/* Show only top 3 cards for visual stack effect */}
                     {pool.slice(0).reverse().slice(-3).map((card, i, arr) => (
@@ -297,7 +297,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                   }),
                 }}>
                   {activeCard ? (
-                    <div className="w-[240px] h-[240px] md:w-[280px] md:h-[280px] p-8 bg-background border-4 border-primary rounded-[2rem] shadow-2xl scale-110 opacity-95 cursor-grabbing flex items-center justify-center">
+                    <div className="w-[180px] h-[180px] md:w-[220px] md:h-[220px] p-6 bg-background border-4 border-primary rounded-[1.5rem] shadow-2xl scale-110 opacity-95 cursor-grabbing flex items-center justify-center">
                       <span className="text-base md:text-xl font-bold text-center leading-tight tracking-tight">{activeCard.text}</span>
                     </div>
                   ) : null}
