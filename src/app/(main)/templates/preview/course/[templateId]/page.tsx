@@ -239,8 +239,7 @@ export default function CoursePreviewPage() {
                                 }));
                                 return { id: b.id, type: 'image-carousel', content: { items } } as Block;
                             }
-                            case 'LABELED_GRAPHIC':
-                            case 'LABELED_GRAPHICS': {
+                            case "INTERACTIVE_IMAGE": {
                                 const bg = parsed?.backgroundImage || parsed?.image || {};
                                 const markers = (parsed?.markers || []).map((marker: any) => ({
                                     ...marker,
@@ -258,7 +257,7 @@ export default function CoursePreviewPage() {
                                 }));
                                 return {
                                     id: b.id,
-                                    type: 'labeled-graphics',
+                                    type: 'interactive-image',
                                     content: {
                                         backgroundImage: {
                                             url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),

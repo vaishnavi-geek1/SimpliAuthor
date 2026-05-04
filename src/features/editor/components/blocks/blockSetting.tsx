@@ -208,6 +208,20 @@ export default function BlockSettings({
             }
             break;
 
+          case "INTERACTIVE_IMAGE":
+          case "interactive-image": {
+            const bgImage = content?.backgroundImage || content?.image || {};
+            if (!bgImage.fileId || bgImage.fileId === "placeholder") {
+              setValidationError("Please select or upload a background image.");
+              return false;
+            }
+            if (!bgImage.altText?.trim()) {
+              setValidationError("Alt text is required for the interactive image.");
+              return false;
+            }
+            break;
+          }
+
           case "two-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
               !content?.images?.[1]?.fileId || content.images[1].fileId === "placeholder") {
@@ -760,7 +774,7 @@ export default function BlockSettings({
       <SheetContent
         className={cn(
           "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          (block?.type === "labeled-graphics" || block?.type === "LABELED_GRAPHIC" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl"
+          (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl"
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
