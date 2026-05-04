@@ -1081,9 +1081,14 @@ export default function BlockRenderer({
                     case 'INTERNAL_LINK':
                         window.open(destination, '_blank');
                         break;
-                    case 'EMAIL':
-                        window.location.href = `mailto:${destination}`;
+                    case 'EMAIL': {
+                        const lessonTitle = typeof document !== 'undefined'
+                            ? (document.querySelector('h1')?.textContent || document.title || '')
+                            : '';
+                        const subjectParam = lessonTitle ? `?subject=${encodeURIComponent(lessonTitle)}` : '';
+                        window.location.href = `mailto:${destination}${subjectParam}`;
                         break;
+                    }
                     case 'NAVIGATE_LESSON':
                         // This usually requires a router or a custom event
                         console.log("Navigating to lesson:", destination);
@@ -1141,9 +1146,14 @@ export default function BlockRenderer({
                     case 'INTERNAL_LINK':
                         window.open(destination, '_blank');
                         break;
-                    case 'EMAIL':
-                        window.location.href = `mailto:${destination}`;
+                    case 'EMAIL': {
+                        const lessonTitle = typeof document !== 'undefined'
+                            ? (document.querySelector('h1')?.textContent || document.title || '')
+                            : '';
+                        const subjectParam = lessonTitle ? `?subject=${encodeURIComponent(lessonTitle)}` : '';
+                        window.location.href = `mailto:${destination}${subjectParam}`;
                         break;
+                    }
                     case 'NAVIGATE_LESSON':
                         console.log("Navigating to lesson:", destination);
                         break;

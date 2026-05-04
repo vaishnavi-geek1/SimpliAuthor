@@ -481,12 +481,15 @@ export default function BlockSettings({
                 }
               }
               if (content.actionType === "EMAIL") {
-                const emails = content.destination.split(",").map((e: string) => e.trim()).filter(Boolean);
+                const emails = content.destination.split(",").map((e: string) => {
+                  const trimmed = e.trim();
+                  return trimmed.startsWith("mailto:") ? trimmed.substring(7) : trimmed;
+                }).filter(Boolean);
+                content.destination = emails.join(", ");
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 for (const email of emails) {
-                  const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
-                  if (!emailRegex.test(cleanEmail)) {
-                    setValidationError(`Invalid email format: ${cleanEmail}`);
+                  if (!emailRegex.test(email)) {
+                    setValidationError(`Invalid email format: ${email}`);
                     return false;
                   }
                 }
@@ -519,12 +522,15 @@ export default function BlockSettings({
                   }
                 }
                 if (item.actionType === "EMAIL") {
-                  const emails = item.destination.split(",").map((e: string) => e.trim()).filter(Boolean);
+                  const emails = item.destination.split(",").map((e: string) => {
+                    const trimmed = e.trim();
+                    return trimmed.startsWith("mailto:") ? trimmed.substring(7) : trimmed;
+                  }).filter(Boolean);
+                  item.destination = emails.join(", ");
                   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                   for (const email of emails) {
-                    const cleanEmail = email.startsWith("mailto:") ? email.substring(7) : email;
-                    if (!emailRegex.test(cleanEmail)) {
-                      setValidationError(`Button ${i + 1}: Invalid email format: ${cleanEmail}`);
+                    if (!emailRegex.test(email)) {
+                      setValidationError(`Button ${i + 1}: Invalid email format: ${email}`);
                       return false;
                     }
                   }
