@@ -10,6 +10,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel,
 } from "@/components/ui/select";
 import { AlertCircle, ChevronRight } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -174,50 +176,29 @@ export default function ActionButtonEditor({
               Destination <span className="text-destructive">*</span>
             </Label>
             {content.actionType === "NAVIGATE_LESSON" ? (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">1. Select Module</Label>
-                  <Select
-                    value={selectedModuleId || ""}
-                    onValueChange={(val) => {
-                      setSelectedModuleId(val);
-                      updateContent({ destination: "" }); // Reset lesson when module changes
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose a module..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {moduleLessons.map((m: any) => (
-                        <SelectItem key={m.moduleId} value={m.moduleId}>
+              <div className="space-y-2">
+                <Select
+                  value={content.destination || ""}
+                  onValueChange={(val) => updateContent({ destination: val })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a lesson..." />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {moduleLessons.map((m: any) => (
+                      <SelectGroup key={m.moduleId}>
+                        <SelectLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground bg-slate-50 sticky top-0 z-10 select-none">
                           {m.moduleTitle}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold">2. Select Lesson</Label>
-                  <Select
-                    value={content.destination || ""}
-                    onValueChange={(val) => updateContent({ destination: val })}
-                    disabled={!selectedModuleId}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={selectedModuleId ? "Choose a lesson..." : "Select a module first"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {moduleLessons
-                        .find((m: any) => m.moduleId === selectedModuleId)
-                        ?.lessons?.map((l: any) => (
-                          <SelectItem key={l.lessonId} value={l.lessonId}>
+                        </SelectLabel>
+                        {m.lessons?.map((l: any) => (
+                          <SelectItem key={l.lessonId} value={l.lessonId} className="pl-6 cursor-pointer">
                             {l.lessonTitle}
                           </SelectItem>
                         ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             ) : content.actionType === "WEB_LINK" || content.actionType === "EMAIL" ? (
               <div className="flex rounded-md border border-input bg-white overflow-hidden focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 h-10">

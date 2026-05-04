@@ -1387,8 +1387,12 @@ export default function LessonEditor({
                 }
 
                 if (button.actionType === "EMAIL") {
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    const emails = button.destination.split(',').map((e: string) => e.trim()).filter(Boolean);
+                    const emails = button.destination.split(',').map((e: string) => {
+                        const trimmed = e.trim();
+                        return trimmed.startsWith("mailto:") ? trimmed.substring(7) : trimmed;
+                    }).filter(Boolean);
+
+                    button.destination = emails.join(', ');
 
                     if (emails.length === 0) {
                         setSelectedBlockId(block.id);
@@ -1401,6 +1405,7 @@ export default function LessonEditor({
                         return;
                     }
 
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                     const invalidEmail = emails.find((e: string) => !emailRegex.test(e));
                     if (invalidEmail) {
                         setSelectedBlockId(block.id);
