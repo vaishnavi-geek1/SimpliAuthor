@@ -264,7 +264,7 @@ export default function SortableBlockItem({
           {block.type !== "title" && <GripVertical className="h-5 w-5" aria-hidden="true" />}
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
             <Icon className="h-3 w-3" />
             {block.type === "heading-text" || block.type === "HEADING_TEXT"

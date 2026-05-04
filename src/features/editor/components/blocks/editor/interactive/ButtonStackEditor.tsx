@@ -135,7 +135,7 @@ function SortableButtonItem({
       onUpdateItem(item.id, { destination: `https://${val}` });
     } else if (item.actionType === "EMAIL") {
       if (val.startsWith("mailto:")) val = val.substring(7);
-      onUpdateItem(item.id, { destination: `mailto://${val}` });
+      onUpdateItem(item.id, { destination: `mailto:${val}` });
     } else {
       onUpdateItem(item.id, { destination: val });
     }
@@ -343,7 +343,7 @@ export default function ButtonStackEditor({
   };
 
   const handleRemoveItem = (id: string) => {
-    if (buttons.length <= 1) return;
+    if (buttons.length <= 2) return;
     const newButtons = buttons
       .filter((item: any) => item.id !== id)
       .map((b: any, idx: number) => ({ ...b, orderIndex: idx }));
@@ -382,7 +382,7 @@ export default function ButtonStackEditor({
                 index={index}
                 onUpdateItem={handleUpdateItem}
                 onRemoveItem={handleRemoveItem}
-                canRemove={buttons.length > 1}
+                canRemove={buttons.length > 2}
                 moduleLessons={moduleLessons}
                 isLessonTemplate={isLessonTemplate}
               />

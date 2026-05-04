@@ -1319,7 +1319,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
       return (
         <div className="flex items-center justify-between gap-4 p-3 bg-muted/20 rounded border border-dashed">
           {block.content?.supportingText ? (
-            <p className="text-xs text-muted-foreground truncate flex-1">
+            <p className="text-xs text-muted-foreground break-words min-w-0 flex-1">
               {block.content.supportingText}
             </p>
           ) : (
@@ -1339,7 +1339,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             {stackButtons.slice(0, 3).map((item: any, i: number) => (
               <div key={i} className="flex items-center justify-between gap-2">
                 {item.supportingText ? (
-                  <span className="text-[10px] text-muted-foreground truncate flex-1">{item.supportingText}</span>
+                  <span className="text-[10px] text-muted-foreground break-words min-w-0 flex-1">{item.supportingText}</span>
                 ) : (
                   <div className="flex-1" />
                 )}
