@@ -20,8 +20,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   height = 300,
   maxHeight,
   placeholder,
-  plugins = ["autolink", "lists", "link"],
-  toolbar = "fontfamily fontsize | bold italic underline forecolor backcolor bullist numlist link",
+  plugins = ["autolink", "lists"],
+  toolbar = "fontfamily fontsize | bold italic underline forecolor backcolor bullist numlist",
   init,
   ...props
 }) => {
