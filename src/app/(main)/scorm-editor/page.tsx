@@ -290,7 +290,26 @@ export default function ScormEditorPage() {
 
     const hidesGenericOriginalFooter = (typeRaw: string | undefined) => {
         const t = typeRaw?.toLowerCase() ?? '';
-        return ['tabs', 'accordion', 'flashcards', 'flash_cards_grid', 'video', 'two column', 'three column', 'heading paragraph'].includes(t);
+        // These blocks use structured `content` (objects/arrays) or dedicated editors that
+        // already show originals — `{originalBlock.content}` in the card footer must stay string-only.
+        return [
+            'accordion',
+            'continue',
+            'flash_cards_grid',
+            'flash_cards_stack',
+            'flashcards',
+            'heading paragraph',
+            'image',
+            'multiplechoice',
+            'process',
+            'sorting',
+            'subheading',
+            'tabs',
+            'three column',
+            'timeline',
+            'two column',
+            'video',
+        ].includes(t);
     };
 
     const handleRevertBlock = (slideId: number, blockId: number) => {
