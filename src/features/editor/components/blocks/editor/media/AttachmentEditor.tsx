@@ -5,6 +5,16 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Upload, File, Trash2, Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useAttachmentUpload } from '@/features/editor/hooks/useAttachmentUpload';
 import { formatBytes, cn } from '@/lib/utils';
 
@@ -12,6 +22,8 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
     const content = (block.content as AttachmentContent) || { fileId: '' };
     const { uploadFile, deleteFile, isUploading } = useAttachmentUpload(lesson?.id);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
+    const [pendingAction, setPendingAction] = React.useState<'remove' | 'replace' | null>(null);
 
     const handleChange = (updates: Partial<AttachmentContent>) => {
         onBlockUpdate({
@@ -50,7 +62,21 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
-    const handleRemoveFile = async () => {
+    const confirmAction = (action: 'remove' | 'replace') => {
+        setPendingAction(action);
+        setDeleteConfirmOpen(true);
+    };
+
+    const handleConfirm = () => {
+        setDeleteConfirmOpen(false);
+        if (pendingAction === 'replace') {
+            fileInputRef.current?.click();
+        } else if (pendingAction === 'remove') {
+            executeRemoveFile();
+        }
+    };
+
+    const executeRemoveFile = async () => {
         if (content.fileId) {
             await deleteFile(content.fileId);
         }
@@ -123,7 +149,7 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                                     variant="ghost"
                                     size="icon"
                                     disabled={isUploading}
-                                    onClick={() => fileInputRef.current?.click()}
+                                    onClick={() => confirmAction('replace')}
                                     className="h-9 w-9 rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-colors"
                                     title="Replace file"
                                 >
@@ -133,7 +159,7 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                                     variant="ghost"
                                     size="icon"
                                     disabled={isUploading}
-                                    onClick={handleRemoveFile}
+                                    onClick={() => confirmAction('remove')}
                                     className="h-9 w-9 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors text-slate-400"
                                     title="Remove file"
                                 >
@@ -181,6 +207,23 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                     />
                 </div>
             </div>
+
+            <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action will permanently delete the current file from the system. If this file is used in any other blocks or lessons, it will be removed from there as well.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setPendingAction(null)}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirm} className="bg-red-600 hover:bg-red-700 text-white">
+                            Continue
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 };
