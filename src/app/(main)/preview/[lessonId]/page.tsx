@@ -343,7 +343,7 @@ export default function PreviewPage() {
                             return { id: b.id, type: 'timeline', content: items } as Block;
                         }
 
-                        case 'PROCESS': {
+                        case 'STEP_FLOW': {
                             let processItems: any[] = [];
                             if (Array.isArray(parsed)) {
                                 processItems = parsed;
@@ -370,7 +370,7 @@ export default function PreviewPage() {
 
                             return {
                                 id: b.id,
-                                type: 'process',
+                                type: 'STEP_FLOW',
                                 content: normalizedItems,
                             } as Block;
                         }
@@ -475,15 +475,15 @@ export default function PreviewPage() {
                                 }
                             } as Block;
                         case 'AUDIO_PLAYER':
-                            return { 
-                                id: b.id, 
-                                type: 'AUDIO_PLAYER', 
-                                content: { 
-                                    url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : (parsed?.url || ''), 
+                            return {
+                                id: b.id,
+                                type: 'AUDIO_PLAYER',
+                                content: {
+                                    url: parsed?.fileId ? `${baseUrl}/api/files/${parsed?.fileId}` : (parsed?.url || ''),
                                     fileId: parsed?.fileId,
                                     title: parsed?.title || '',
                                     caption: parsed?.caption || ''
-                                } 
+                                }
                             } as Block;
                         case 'EMBED':
                             return {
@@ -503,10 +503,10 @@ export default function PreviewPage() {
                                 }
                             } as Block;
                         case 'RESOURCE_FILE':
-                            return { 
-                                id: b.id, 
-                                type: 'RESOURCE_FILE', 
-                                content: parsed || {} 
+                            return {
+                                id: b.id,
+                                type: 'RESOURCE_FILE',
+                                content: parsed || {}
                             } as Block;
                         case 'SORT_AND_LEARN':
                             return {

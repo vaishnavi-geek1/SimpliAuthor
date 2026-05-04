@@ -7,7 +7,7 @@ export const TRACKABLE_BLOCK_TYPES = new Set<string>([
   "video",
   "accordion",
   "tabs",
-  "process",
+  "STEP_FLOW",
   "flash-cards-grid",
   "flash-cards-stack",
   "flashcards",

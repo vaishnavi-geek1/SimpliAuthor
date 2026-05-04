@@ -766,7 +766,6 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "PROCESS":
                             case "STEP_FLOW": {
                                 let processItems: any[] = [];
                                 if (Array.isArray(parsed)) {
@@ -2421,7 +2420,7 @@ export default function LessonEditor({
                     content: {
                         rows: 5,
                         columns: 3,
-                        data: Array(5).fill(0).map(() => 
+                        data: Array(5).fill(0).map(() =>
                             Array(3).fill(0).map(() => ({ content: "", hAlign: "left", vAlign: "middle" }))
                         ),
                         config: {
@@ -2700,7 +2699,6 @@ export default function LessonEditor({
                 };
                 break;
             case "STEP_FLOW":
-            case "process":
                 newBlock = {
                     id: newId,
                     type: "STEP_FLOW",

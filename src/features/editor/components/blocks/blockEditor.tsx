@@ -125,7 +125,7 @@ export default function BlockEditor({
     | { type: "images"; index: number }
     | { type: "nestedImage" }
     | { type: "carousel"; index: number }
-    | { type: "process"; subType: "intro" | "summary" | number }
+    | { type: "STEP_FLOW"; subType: "intro" | "summary" | number }
     | { type: "avatar" }
     | { type: "bgImage" }
     | null
@@ -330,7 +330,7 @@ export default function BlockEditor({
           contentClone.images = items;
         }
       }
-    } else if (imageLibraryTarget.type === "process") {
+    } else if (imageLibraryTarget.type === "STEP_FLOW") {
       const sub = imageLibraryTarget.subType;
       if (sub === 'intro') {
         contentClone.introduction = { ...(contentClone.introduction || {}) };
@@ -427,7 +427,7 @@ export default function BlockEditor({
     if (!newAssetAudio && !newAssetAudioId) return;
     const latest = latestBlockRef.current;
     const contentClone: any = JSON.parse(JSON.stringify(latest.content || {}));
-    
+
     const applyUrlAndId = (node: any) => {
       if (newAssetAudio) node.url = newAssetAudio;
       if (newAssetAudioId) node.fileId = newAssetAudioId;
@@ -436,9 +436,9 @@ export default function BlockEditor({
     if (audioLibraryTarget.type === "root") {
       applyUrlAndId(contentClone);
     }
-    
+
     onBlockUpdate({ ...latest, content: contentClone });
-    
+
     // reset transient selection state
     setAudioLibraryTarget(null);
     setNewAssetAudio("");
@@ -1166,8 +1166,8 @@ export default function BlockEditor({
         size: state.size,
         n: parseInt(state.numImages || "1"),
       });
-      updateAiState(field, { 
-        generatedImages: imageUrls, 
+      updateAiState(field, {
+        generatedImages: imageUrls,
         sessionId,
         ...(overridePrompt ? { prompt: overridePrompt } : {})
       });
@@ -3041,14 +3041,13 @@ export default function BlockEditor({
           />
         );
       case "STEP_FLOW":
-      case "process":
         return (
           <ProcessEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
             showErrors={showErrors}
             onOpenImageLibrary={(subType) => {
-              setImageLibraryTarget({ type: "process", subType: subType as any });
+              setImageLibraryTarget({ type: "STEP_FLOW", subType: subType as any });
               setOpenImageLibrayModal(true);
             }}
           />

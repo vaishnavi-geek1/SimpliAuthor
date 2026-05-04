@@ -65,7 +65,6 @@ export type BlockType =
   | 'CODE_EXAMPLE'
   | 'SORT_AND_LEARN'
   | 'TABLE'
-  | 'PROCESS'
   | 'TIMELINE'
   | 'EMBED'
   // Legacy types
@@ -116,7 +115,6 @@ export type BlockType =
   | 'line-chart'
   | 'pie-chart'
   | 'timeline'
-  | 'process'
   | 'bulleted-list'
   | 'checkbox-list'
   | 'number-list'

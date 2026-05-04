@@ -254,7 +254,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         hasHeaderRow = !!raw.config?.hasHeaderRow;
         hasHeaderColumn = !!raw.config?.hasHeaderColumn;
         bordered = raw.config?.bordered !== false;
-        
+
         if (hasHeaderRow) {
           headerRow = raw.data[0];
           tableData = raw.data.slice(1);
@@ -291,7 +291,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                         bordered && "border-r last:border-r-0",
                         hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left'
                       )}
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
                       />
                     );
                   })}
@@ -310,10 +310,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                     const hAlign = isObj ? (cell.hAlign || "left") : "left";
                     const vAlign = isObj ? (cell.vAlign || "middle") : "middle";
                     const isHeaderCol = hasHeaderColumn && colIndex === 0;
-                    
+
                     return (
-                      <td 
-                        key={colIndex} 
+                      <td
+                        key={colIndex}
                         className={cn(
                           "p-3 break-words",
                           bordered && "border-r last:border-r-0",
@@ -374,9 +374,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <LibraryAudioPlayer url={url} name={title || "Audio"} />
           </div>
           {caption && (
-            <div 
+            <div
               className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0 px-1"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }}
             />
           )}
         </div>
@@ -946,8 +946,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "STEP_FLOW":
-    case "process": {
+    case "STEP_FLOW": {
       const items = Array.isArray(block.content) ? block.content : [];
       const steps = items.filter((it: any) => it.type === 'step');
       return (
