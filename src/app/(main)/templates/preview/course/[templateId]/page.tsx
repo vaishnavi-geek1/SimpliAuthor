@@ -278,7 +278,7 @@ export default function CoursePreviewPage() {
                                 }));
                                 return { id: b.id, type: 'timeline', content: items } as Block;
                             }
-                            case 'PROCESS': {
+                            case 'STEP_FLOW': {
                                 let processItems: any[] = [];
                                 if (Array.isArray(parsed)) {
                                     processItems = parsed;
@@ -305,7 +305,7 @@ export default function CoursePreviewPage() {
 
                                 return {
                                     id: b.id,
-                                    type: 'process',
+                                    type: 'STEP_FLOW',
                                     content: normalizedItems,
                                 } as Block;
                             }

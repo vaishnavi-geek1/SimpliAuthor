@@ -377,8 +377,6 @@ export default function BlockSettings({
             }
             break;
           }
-
-          case "process":
           case "STEP_FLOW": {
             const processItems = Array.isArray(content) ? content : [];
             const intro = processItems.find((it: any) => it.type === 'intro');

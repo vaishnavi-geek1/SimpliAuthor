@@ -280,7 +280,6 @@ export default function ProcessEditor({
               value={introduction.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('intro', 'description', newValue)}
               height={180}
-              toolbar="bold italic underline | bullist numlist | link"
               placeholder="Introduce the process..."
             />
           </div>
@@ -354,7 +353,6 @@ export default function ProcessEditor({
                             value={step.description || ""}
                             onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
                             height={150}
-                            toolbar="bold italic underline | bullist numlist | link"
                             placeholder="Describe this step..."
                           />
                         </div>
@@ -444,7 +442,6 @@ export default function ProcessEditor({
               value={summary.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('summary', 'description', newValue)}
               height={180}
-              toolbar="bold italic underline | bullist numlist | link"
               placeholder="Summarize the outcome..."
             />
           </div>

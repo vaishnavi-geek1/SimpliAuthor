@@ -252,7 +252,7 @@ export default function ScormEditorPage() {
         if (t.includes('listitem')) return 'List Text';
         if (t.includes('image')) return 'Image';
         if (t === 'timeline') return 'Timeline';
-        if (t === 'process') return 'Process / Step Flow';
+        if (t === 'STEP_FLOW') return 'Process / Step Flow';
         if (t === 'sorting') return 'Sorting / Drag & Drop';
         if (t === 'multiplechoice') return 'Multiple Choice Quiz';
         return type.toUpperCase();
@@ -571,7 +571,7 @@ export default function ScormEditorPage() {
                                                             />
                                                         );
                                                     }
-                                                    if (type === 'process') {
+                                                    if (type === 'STEP_FLOW') {
                                                         return (
                                                             <ScormProcessEditor
                                                                 block={block}
@@ -660,7 +660,7 @@ export default function ScormEditorPage() {
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
                                                             isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'process', 'sorting', 'multiplechoice'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'STEP_FLOW', 'sorting', 'multiplechoice'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">

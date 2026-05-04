@@ -386,12 +386,12 @@ export default function BlockRenderer({
                 }
             }
             const config = content.config || {};
-            
+
             // Handle new structure: data as array of arrays of objects/strings
             // Handle old structure: columns and rows as separate arrays
             let tableData: any[][] = [];
             let hasHeaderRow = config.hasHeaderRow ?? content.hasHeader ?? true;
-            
+
             if (Array.isArray(content.data)) {
                 tableData = content.data;
             } else if (Array.isArray(content.rows)) {
@@ -410,9 +410,9 @@ export default function BlockRenderer({
                 const content = typeof cell === 'string' ? cell : (cell?.content || "");
                 const hAlign = cell?.hAlign || 'left';
                 const vAlign = cell?.vAlign || 'middle';
-                
+
                 return (
-                    <div 
+                    <div
                         className={cn(
                             "w-full",
                             hAlign === 'center' ? "text-center" : hAlign === 'right' ? "text-right" : "text-left",
@@ -910,8 +910,20 @@ export default function BlockRenderer({
         case 'timeline':
         case 'TIMELINE_VIEW':
             return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
-        case 'process':
-            return <ProcessPreview content={Array.isArray(block.content) ? block.content : []} onComplete={() => onMarkComplete?.(block.id)} />;
+        case 'STEP_FLOW':
+            {
+                let parsedContent = block.content;
+                try {
+                    while (typeof parsedContent === 'string') {
+                        parsedContent = JSON.parse(parsedContent);
+                    }
+                } catch (e) {
+                    console.error("Failed to parse STEP_FLOW content", e);
+                    parsedContent = [];
+                }
+                const processItems = Array.isArray(parsedContent) ? parsedContent : (Array.isArray(parsedContent?.items) ? parsedContent.items : (Array.isArray(parsedContent?.steps) ? parsedContent.steps : []));
+                return <ProcessPreview content={processItems} onComplete={() => onMarkComplete?.(block.id)} />;
+            }
 
         case 'bar-chart':
         case 'line-chart':
@@ -1200,9 +1212,9 @@ export default function BlockRenderer({
                         <LibraryAudioPlayer url={url} name={title || "Audio Track"} />
                     </div>
                     {caption && (
-                        <div 
+                        <div
                             className="prose prose-base max-w-none text-slate-600 leading-relaxed [&_p]:m-0 px-1"
-                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+                            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }}
                         />
                     )}
                 </div>
