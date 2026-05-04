@@ -294,18 +294,6 @@ export interface ScormEditorAudiosResponse {
   message: string;
 }
 
-export interface ScormEditorAudiosResponse {
-  success: boolean;
-  status: number;
-  data: string[];
-  count: number;
-  errorCode: string;
-  timestamp: string;
-  error: string;
-  details: { field: string; message: string }[];
-  message: string;
-}
-
 export async function getScormEditorImages(sessionId: string): Promise<ScormEditorImagesResponse> {
   const token = getAuthTokenCookie();
   if (!token) {
