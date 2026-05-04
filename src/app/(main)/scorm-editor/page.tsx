@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/features/scorm/api/use-scorm';
+import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useScormEditorVideos, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/features/scorm/api/use-scorm';
 import AuthAudio from '@/features/scorm/components/AuthAudio';
 import AuthImage from '@/features/scorm/components/AuthImage';
 import ReplaceImageSheet from '@/features/scorm/components/ReplaceImageSheet';
@@ -26,6 +26,11 @@ import ScormProcessEditor from '@/features/scorm/components/ScormProcessEditor';
 import ScormSortingEditor from '@/features/scorm/components/ScormSortingEditor';
 import ScormMultipleChoiceEditor from '@/features/scorm/components/ScormMultipleChoiceEditor';
 import ScormSubheadingEditor from '@/features/scorm/components/ScormSubheadingEditor';
+import ScormVideoEditor from '@/features/scorm/components/ScormVideoEditor';
+import ScormMultiColumnEditor from '@/features/scorm/components/ScormMultiColumnEditor';
+import ScormContinueEditor from '@/features/scorm/components/ScormContinueEditor';
+import ScormStatementVariantEditor from '@/features/scorm/components/ScormStatementVariantEditor';
+import ScormHeadingParagraphEditor from '@/features/scorm/components/ScormHeadingParagraphEditor';
 
 
 
@@ -61,6 +66,10 @@ export default function ScormEditorPage() {
 
     // Fetch audios via dedicated audios endpoint
     const { data: audiosData, isFetching: isFetchingAudios } = useScormEditorAudios(sessionId);
+
+    const { data: videosData } = useScormEditorVideos(sessionId);
+    const videoPaths =
+        videosData?.success && Array.isArray(videosData.data) ? videosData.data : [];
 
     // Local editor state for blocks, mapped by slideId
     const [localBlocks, setLocalBlocks] = useState<Record<number, any[]>>({});
@@ -255,7 +264,33 @@ export default function ScormEditorPage() {
         if (t === 'process') return 'Process / Step Flow';
         if (t === 'sorting') return 'Sorting / Drag & Drop';
         if (t === 'multiplechoice') return 'Multiple Choice Quiz';
+        if (t === 'video') return 'Video';
+        if (t === 'two column') return 'Two Column';
+        if (t === 'three column') return 'Three Column';
+        if (t === 'continue') return 'Continue / Divider';
+        if (['a', 'b', 'c', 'd'].includes(t)) return `Statement (${t.toUpperCase()})`;
+        if (t === 'heading paragraph') return 'Heading + Paragraph';
         return type.toUpperCase();
+    };
+
+    const isWideScormBlockLayout = (type: string | undefined) => {
+        const raw = type ?? '';
+        const t = raw.toLowerCase();
+        return (
+            raw === 'tabs' ||
+            raw === 'accordion' ||
+            raw === 'flash_cards_grid' ||
+            raw === 'flashcards' ||
+            ['timeline', 'process', 'sorting', 'multiplechoice'].includes(t) ||
+            t === 'video' ||
+            t === 'two column' ||
+            t === 'three column'
+        );
+    };
+
+    const hidesGenericOriginalFooter = (typeRaw: string | undefined) => {
+        const t = typeRaw?.toLowerCase() ?? '';
+        return ['tabs', 'accordion', 'flashcards', 'flash_cards_grid', 'video', 'two column', 'three column', 'heading paragraph'].includes(t);
     };
 
     const handleRevertBlock = (slideId: number, blockId: number) => {
@@ -607,6 +642,78 @@ export default function ScormEditorPage() {
                                                             />
                                                         );
                                                     }
+                                                    if (type === 'video') {
+                                                        return (
+                                                            <ScormVideoEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                sessionId={sessionId}
+                                                                videoPaths={videoPaths}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'two column') {
+                                                        return (
+                                                            <ScormMultiColumnEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                columnCount={2}
+                                                                sectionLabel="Column"
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'three column') {
+                                                        return (
+                                                            <ScormMultiColumnEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                columnCount={3}
+                                                                sectionLabel="Column"
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'continue') {
+                                                        return (
+                                                            <ScormContinueEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (['a', 'b', 'c', 'd'].includes(type)) {
+                                                        return (
+                                                            <ScormStatementVariantEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'heading paragraph') {
+                                                        return (
+                                                            <ScormHeadingParagraphEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
                                                     if (type === 'image') {
                                                         const imageUrl = block.content?.url
                                                             ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(block.content.url)}`
@@ -660,7 +767,7 @@ export default function ScormEditorPage() {
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
                                                             isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'process', 'sorting', 'multiplechoice'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
+                                                            isWideScormBlockLayout(block.type) ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">
@@ -680,7 +787,7 @@ export default function ScormEditorPage() {
                                                                 )}
                                                             </div>
                                                             {renderBlockEditor()}
-                                                            {isChanged && originalBlock && !['tabs', 'accordion', 'flashcards', 'flash_cards_grid'].includes(block.type?.toLowerCase()) && (
+                                                            {isChanged && originalBlock && !hidesGenericOriginalFooter(block.type) && (
                                                                 <div className="mt-4 p-4 bg-slate-50/50 rounded-md border border-slate-100">
                                                                     <p className="text-xs font-semibold text-slate-400 mb-2">Original State:</p>
                                                                     <p className="text-sm text-slate-500 whitespace-pre-wrap leading-relaxed">

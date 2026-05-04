@@ -346,6 +346,35 @@ export async function getScormEditorAudios(sessionId: string): Promise<ScormEdit
   return await res.json();
 }
 
+export interface ScormEditorVideosResponse {
+  success: boolean;
+  status: number;
+  data: string[];
+  count?: number;
+  message: string;
+  error?: string;
+}
+
+export async function getScormEditorVideos(sessionId: string): Promise<ScormEditorVideosResponse> {
+  const token = getAuthTokenCookie();
+  if (!token) {
+    throw new Error('Not authenticated');
+  }
+
+  const res = await fetch(`${API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/videos`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch videos (${res.status})`);
+  }
+
+  return await res.json();
+}
+
 export async function uploadScormEditorMedia(
   sessionId: string,
   mediaId: string,
