@@ -139,10 +139,10 @@ export default function EmbedBlockEditor({
         </div>
 
         {error && (
-          <Alert variant="destructive" className="py-2">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription className="text-xs">{error}</AlertDescription>
-          </Alert>
+          <div className="flex items-center justify-center gap-2 py-2 px-3 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg font-medium">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <p className="text-xs text-center m-0">{error}</p>
+          </div>
         )}
 
         <Button
