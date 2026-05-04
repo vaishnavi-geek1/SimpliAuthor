@@ -97,18 +97,9 @@ export default function EmbedBlockEditor({
 
   const handleReset = () => {
     updateContent({
-      originalUrl: "",
       embedUrl: "",
-      input: "",
-      title: "",
-      description: "",
-      thumbnail: "",
-      provider: "",
-      providerUrl: "",
-      favicon: "",
-      resolvedBy: undefined,
     });
-    setInputValue("");
+    setInputValue(content.input || content.originalUrl || "");
     setError(null);
   };
 
@@ -180,7 +171,6 @@ export default function EmbedBlockEditor({
           onClick={handleReset}
           className="h-8 text-xs text-primary hover:text-primary hover:bg-primary/5"
         >
-          <RotateCcw className="mr-2 h-3 w-3" />
           Change
         </Button>
       </div>
