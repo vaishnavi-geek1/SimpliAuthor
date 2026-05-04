@@ -139,8 +139,8 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                             </div>
 
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold text-slate-800 truncate" title={content.displayName || content.originalFilename}>
-                                    {content.displayName || content.originalFilename}
+                                <p className="text-sm font-bold text-slate-800 truncate" title={content.originalFilename || content.displayName}>
+                                    {content.originalFilename || content.displayName}
                                 </p>
                             </div>
 
