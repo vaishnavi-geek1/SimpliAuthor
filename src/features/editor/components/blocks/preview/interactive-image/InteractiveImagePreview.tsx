@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 
-interface LabeledGraphicPreviewProps {
+interface InteractiveImagePreviewProps {
   block: Block;
 }
 
@@ -44,7 +44,7 @@ const MARKER_STYLES: Record<string, any> = {
 
 const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) => {
+const InteractiveImagePreview: React.FC<InteractiveImagePreviewProps> = ({ block }) => {
   const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null);
   const content = block.content || { backgroundImage: {}, markers: [] };
   const backgroundImage = content.backgroundImage || content.image || {};
@@ -185,4 +185,4 @@ const LabeledGraphicPreview: React.FC<LabeledGraphicPreviewProps> = ({ block }) 
   );
 };
 
-export default LabeledGraphicPreview;
+export default InteractiveImagePreview;

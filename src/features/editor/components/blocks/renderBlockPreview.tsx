@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { resolveChartColor } from "./chart/chartUtils";
 import { getCheckpointButtonText, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
-import LabeledGraphicPreview from "./preview/labeled-graphics/LabeledGraphicPreview";
+import InteractiveImagePreview from "./preview/interactive-image/InteractiveImagePreview";
 import AttachmentPreview from "./preview/media/AttachmentPreview";
 import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
 const defaultImageAsset = "/polar-lights-5858656_1280.jpg";
@@ -1312,9 +1312,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "LABELED_GRAPHIC":
-    case "labeled-graphics":
-      return <LabeledGraphicPreview block={block} />;
+    case "INTERACTIVE_IMAGE":
+    case "interactive-image":
+      return <InteractiveImagePreview block={block} />;
     case "ACTION_BUTTON":
       return (
         <div className="flex items-center justify-between gap-4 p-3 bg-muted/20 rounded border border-dashed">

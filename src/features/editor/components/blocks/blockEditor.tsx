@@ -60,7 +60,7 @@ import { getLowCreditStatus } from '@/features/billing/api/usage.api';
 import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
-import LabeledGraphicEditor from "./editor/labeled-graphics/LabeledGraphicEditor";
+import InteractiveImageEditor from "./editor/interactive-image/InteractiveImageEditor";
 import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
 import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
 import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
@@ -344,7 +344,7 @@ export default function BlockEditor({
         applyUrlAndId(steps[sub]);
         contentClone.steps = steps;
       }
-    } else if (imageLibraryTarget.type === "nestedImage" && (latest.type === "labeled-graphics" || latest.type === "LABELED_GRAPHIC")) {
+    } else if (imageLibraryTarget.type === "nestedImage" && (latest.type === "interactive-image" || latest.type === "INTERACTIVE_IMAGE")) {
       // Check if it's a marker image or the base image
       const markerId = currentMarkerIdRef.current;
       if (markerId && markerId !== "image" && markerId !== "backgroundImage") {
@@ -3254,10 +3254,10 @@ export default function BlockEditor({
             showErrors={showErrors}
           />
         );
-      case "LABELED_GRAPHIC":
-      case "labeled-graphics":
+      case "INTERACTIVE_IMAGE":
+      case "interactive-image":
         return (
-          <LabeledGraphicEditor
+          <InteractiveImageEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
             onOpenImageLibrary={(target) => {
