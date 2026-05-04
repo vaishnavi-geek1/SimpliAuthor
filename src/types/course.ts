@@ -14,7 +14,7 @@ export type BlockType =
   | 'FLASH_CARDS'
   | 'FLASH_CARDS_GRID'
   | 'FLASH_CARDS_STACK'
-  | 'LABELED_GRAPHIC'
+  | 'INTERACTIVE_IMAGE'
   | 'TAB'
   | 'ACCORDION'
   | 'TIMELINE_VIEW'
@@ -65,7 +65,6 @@ export type BlockType =
   | 'CODE_EXAMPLE'
   | 'SORT_AND_LEARN'
   | 'TABLE'
-  | 'PROCESS'
   | 'TIMELINE'
   | 'EMBED'
   // Legacy types
@@ -116,7 +115,6 @@ export type BlockType =
   | 'line-chart'
   | 'pie-chart'
   | 'timeline'
-  | 'process'
   | 'bulleted-list'
   | 'checkbox-list'
   | 'number-list'
@@ -126,7 +124,7 @@ export type BlockType =
   | 'step-marker'
   | 'spacing'
   | 'checkpoint'
-  | 'labeled-graphics';
+  | 'interactive-image';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 

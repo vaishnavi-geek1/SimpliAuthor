@@ -766,7 +766,6 @@ export default function LessonEditor({
                                     serverId: b.id,
                                 } as any;
                             }
-                            case "PROCESS":
                             case "STEP_FLOW": {
                                 let processItems: any[] = [];
                                 if (Array.isArray(parsed)) {
@@ -922,8 +921,7 @@ export default function LessonEditor({
                                     },
                                     serverId: b.id,
                                 } as any;
-                            case "LABELED_GRAPHIC":
-                            case "LABELED_GRAPHICS": {
+                            case "INTERACTIVE_IMAGE": {
                                 const markers = Array.isArray(parsed?.markers) ? parsed.markers : [];
                                 const normalizedMarkers = markers.map((m: any) => {
                                     // Handle new nested media image structure
@@ -956,7 +954,7 @@ export default function LessonEditor({
 
                                 return {
                                     id: b.id || `blk-${crypto.randomUUID()}`,
-                                    type: "LABELED_GRAPHIC",
+                                    type: "INTERACTIVE_IMAGE",
                                     content: {
                                         backgroundImage: bgFileId ? {
                                             url: `${baseUrl}/api/files/${bgFileId}`,
@@ -2040,11 +2038,11 @@ export default function LessonEditor({
                             },
                         } as any;
                     }
-                    case "LABELED_GRAPHIC": {
+                    case "INTERACTIVE_IMAGE": {
                         const markers = Array.isArray(b.content?.markers) ? b.content.markers : [];
                         return {
                             ...basePayload,
-                            type: "LABELED_GRAPHIC",
+                            type: "INTERACTIVE_IMAGE",
                             content: {
                                 backgroundImage: {
                                     altText: b.content?.backgroundImage?.altText || b.content?.image?.altText || "",
@@ -2422,7 +2420,7 @@ export default function LessonEditor({
                     content: {
                         rows: 5,
                         columns: 3,
-                        data: Array(5).fill(0).map(() => 
+                        data: Array(5).fill(0).map(() =>
                             Array(3).fill(0).map(() => ({ content: "", hAlign: "left", vAlign: "middle" }))
                         ),
                         config: {
@@ -2701,7 +2699,6 @@ export default function LessonEditor({
                 };
                 break;
             case "STEP_FLOW":
-            case "process":
                 newBlock = {
                     id: newId,
                     type: "STEP_FLOW",
@@ -2820,11 +2817,11 @@ export default function LessonEditor({
                     }
                 };
                 break;
-            case "LABELED_GRAPHIC":
-            case "labeled-graphics":
+            case "INTERACTIVE_IMAGE":
+            case "interactive-image":
                 newBlock = {
                     id: newId,
-                    type: "LABELED_GRAPHIC",
+                    type: "INTERACTIVE_IMAGE",
                     content: {
                         backgroundImage: { url: "/polar-lights-5858656_1280.jpg", altText: "", fileId: null },
                         markers: []

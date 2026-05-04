@@ -43,7 +43,7 @@ import {
 } from "@dnd-kit/sortable";
 import { SortableItem } from "@/components/ui/sortable-item";
 
-interface LabeledGraphicEditorProps {
+interface InteractiveImageEditorProps {
   block: Block;
   onBlockUpdate: (updatedBlock: Block) => void;
   onOpenImageLibrary: (target?: any) => void;
@@ -75,7 +75,7 @@ const MARKER_STYLES = [
   { id: "00", label: "0" },
 ];
 
-const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
+const InteractiveImageEditor: React.FC<InteractiveImageEditorProps> = ({
   block,
   onBlockUpdate,
   renderImageEditor,
@@ -473,4 +473,4 @@ const LabeledGraphicEditor: React.FC<LabeledGraphicEditorProps> = ({
   );
 };
 
-export default LabeledGraphicEditor;
+export default InteractiveImageEditor;

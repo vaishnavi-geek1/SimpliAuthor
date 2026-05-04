@@ -6,7 +6,7 @@ import { Block, QuizQuestion } from "@/types/course";
 import { cn } from "@/lib/utils";
 import { getCheckpointButtonText, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { spacingBlockClassName } from "@/lib/spacingUtils";
-import LabeledGraphicPreview from "./preview/labeled-graphics/LabeledGraphicPreview";
+import InteractiveImagePreview from "./preview/interactive-image/InteractiveImagePreview";
 import AttachmentPreview from "./preview/media/AttachmentPreview";
 import ChartPreview from "./preview/chart/ChartPreview";
 import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
@@ -254,7 +254,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         hasHeaderRow = !!raw.config?.hasHeaderRow;
         hasHeaderColumn = !!raw.config?.hasHeaderColumn;
         bordered = raw.config?.bordered !== false;
-        
+
         if (hasHeaderRow) {
           headerRow = raw.data[0];
           tableData = raw.data.slice(1);
@@ -291,7 +291,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                         bordered && "border-r last:border-r-0",
                         hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left'
                       )}
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
                       />
                     );
                   })}
@@ -310,10 +310,10 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                     const hAlign = isObj ? (cell.hAlign || "left") : "left";
                     const vAlign = isObj ? (cell.vAlign || "middle") : "middle";
                     const isHeaderCol = hasHeaderColumn && colIndex === 0;
-                    
+
                     return (
-                      <td 
-                        key={colIndex} 
+                      <td
+                        key={colIndex}
                         className={cn(
                           "p-3 break-words",
                           bordered && "border-r last:border-r-0",
@@ -374,9 +374,9 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <LibraryAudioPlayer url={url} name={title || "Audio"} />
           </div>
           {caption && (
-            <div 
+            <div
               className="prose prose-sm max-w-none text-muted-foreground [&_p]:m-0 px-1"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }} 
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(caption) }}
             />
           )}
         </div>
@@ -946,8 +946,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "STEP_FLOW":
-    case "process": {
+    case "STEP_FLOW": {
       const items = Array.isArray(block.content) ? block.content : [];
       const steps = items.filter((it: any) => it.type === 'step');
       return (
@@ -1153,14 +1152,14 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         </div>
       );
     }
-    case "LABELED_GRAPHIC":
-    case "labeled-graphics":
-      return <LabeledGraphicPreview block={block} />;
+    case "INTERACTIVE_IMAGE":
+    case "interactive-image":
+      return <InteractiveImagePreview block={block} />;
     case "ACTION_BUTTON":
       return (
         <div className="flex items-center justify-between gap-4 p-3 bg-muted/20 rounded border border-dashed">
           {block.content?.supportingText ? (
-            <p className="text-xs text-muted-foreground truncate flex-1">
+            <p className="text-xs text-muted-foreground break-words min-w-0 flex-1">
               {block.content.supportingText}
             </p>
           ) : (
@@ -1180,7 +1179,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             {stackButtons.slice(0, 3).map((item: any, i: number) => (
               <div key={i} className="flex items-center justify-between gap-2">
                 {item.supportingText ? (
-                  <span className="text-[10px] text-muted-foreground truncate flex-1">{item.supportingText}</span>
+                  <span className="text-[10px] text-muted-foreground break-words min-w-0 flex-1">{item.supportingText}</span>
                 ) : (
                   <div className="flex-1" />
                 )}

@@ -277,8 +277,7 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'image-carousel', content: { items } } as Block;
                         }
-                        case 'LABELED_GRAPHIC':
-                        case 'LABELED_GRAPHICS': {
+                        case "INTERACTIVE_IMAGE": {
                             const bg = parsed?.backgroundImage || parsed?.image || {};
                             const markers = (parsed?.markers || []).map((marker: any) => ({
                                 ...marker,
@@ -296,7 +295,7 @@ export default function PreviewPage() {
                             }));
                             return {
                                 id: b.id,
-                                type: 'labeled-graphics',
+                                type: 'interactive-image',
                                 content: {
                                     backgroundImage: {
                                         url: bg.fileId ? `${baseUrl}/api/files/${bg.fileId}` : (bg.url || ''),
@@ -317,7 +316,7 @@ export default function PreviewPage() {
                             }));
                             return { id: b.id, type: 'timeline', content: items } as Block;
                         }
-                        case 'PROCESS': {
+                        case 'STEP_FLOW': {
                             let processItems: any[] = [];
                             if (Array.isArray(parsed)) {
                                 processItems = parsed;
@@ -344,7 +343,7 @@ export default function PreviewPage() {
 
                             return {
                                 id: b.id,
-                                type: 'process',
+                                type: 'STEP_FLOW',
                                 content: normalizedItems,
                             } as Block;
                         }

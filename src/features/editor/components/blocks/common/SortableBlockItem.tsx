@@ -107,7 +107,7 @@ export const blockIcons: Record<string, React.ElementType> = {
   STEP_MARKER: Milestone,
   SPACING: MoveVertical,
   CHECKPOINT: Flag,
-  LABELED_GRAPHIC: Target,
+  INTERACTIVE_IMAGE: Target,
   BANNER_IMAGE: ImageIcon,
   ACTION_BUTTON: MousePointer2,
   ACTION_BUTTON_GROUP: List,
@@ -172,7 +172,7 @@ export const blockIcons: Record<string, React.ElementType> = {
   "step-marker": Milestone,
   "spacing": MoveVertical,
   "checkpoint": Flag,
-  "labeled-graphics": Target,
+  "interactive-image": Target,
 };
 
 export default function SortableBlockItem({
@@ -264,7 +264,7 @@ export default function SortableBlockItem({
           {block.type.toLowerCase() !== "title" && <GripVertical className="h-5 w-5" aria-hidden="true" />}
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
             <Icon className="h-3 w-3" />
             {block.type === "heading-text" || block.type === "HEADING_TEXT"

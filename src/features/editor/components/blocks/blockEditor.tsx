@@ -60,7 +60,7 @@ import { getLowCreditStatus } from '@/features/billing/api/usage.api';
 import HeadingEditor from "./editor/heading/HeadingEditor";
 import TextEditor from "./editor/text/TextEditor";
 import BannerImageEditor from "./editor/banner-image/BannerImageEditor";
-import LabeledGraphicEditor from "./editor/labeled-graphics/LabeledGraphicEditor";
+import InteractiveImageEditor from "./editor/interactive-image/InteractiveImageEditor";
 import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
 import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
 import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
@@ -125,7 +125,7 @@ export default function BlockEditor({
     | { type: "images"; index: number }
     | { type: "nestedImage" }
     | { type: "carousel"; index: number }
-    | { type: "process"; subType: "intro" | "summary" | number }
+    | { type: "STEP_FLOW"; subType: "intro" | "summary" | number }
     | { type: "avatar" }
     | { type: "bgImage" }
     | null
@@ -330,7 +330,7 @@ export default function BlockEditor({
           contentClone.images = items;
         }
       }
-    } else if (imageLibraryTarget.type === "process") {
+    } else if (imageLibraryTarget.type === "STEP_FLOW") {
       const sub = imageLibraryTarget.subType;
       if (sub === 'intro') {
         contentClone.introduction = { ...(contentClone.introduction || {}) };
@@ -344,7 +344,7 @@ export default function BlockEditor({
         applyUrlAndId(steps[sub]);
         contentClone.steps = steps;
       }
-    } else if (imageLibraryTarget.type === "nestedImage" && (latest.type === "labeled-graphics" || latest.type === "LABELED_GRAPHIC")) {
+    } else if (imageLibraryTarget.type === "nestedImage" && (latest.type === "interactive-image" || latest.type === "INTERACTIVE_IMAGE")) {
       // Check if it's a marker image or the base image
       const markerId = currentMarkerIdRef.current;
       if (markerId && markerId !== "image" && markerId !== "backgroundImage") {
@@ -427,7 +427,7 @@ export default function BlockEditor({
     if (!newAssetAudio && !newAssetAudioId) return;
     const latest = latestBlockRef.current;
     const contentClone: any = JSON.parse(JSON.stringify(latest.content || {}));
-    
+
     const applyUrlAndId = (node: any) => {
       if (newAssetAudio) node.url = newAssetAudio;
       if (newAssetAudioId) node.fileId = newAssetAudioId;
@@ -436,9 +436,9 @@ export default function BlockEditor({
     if (audioLibraryTarget.type === "root") {
       applyUrlAndId(contentClone);
     }
-    
+
     onBlockUpdate({ ...latest, content: contentClone });
-    
+
     // reset transient selection state
     setAudioLibraryTarget(null);
     setNewAssetAudio("");
@@ -1166,8 +1166,8 @@ export default function BlockEditor({
         size: state.size,
         n: parseInt(state.numImages || "1"),
       });
-      updateAiState(field, { 
-        generatedImages: imageUrls, 
+      updateAiState(field, {
+        generatedImages: imageUrls,
         sessionId,
         ...(overridePrompt ? { prompt: overridePrompt } : {})
       });
@@ -3041,14 +3041,13 @@ export default function BlockEditor({
           />
         );
       case "STEP_FLOW":
-      case "process":
         return (
           <ProcessEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
             showErrors={showErrors}
             onOpenImageLibrary={(subType) => {
-              setImageLibraryTarget({ type: "process", subType: subType as any });
+              setImageLibraryTarget({ type: "STEP_FLOW", subType: subType as any });
               setOpenImageLibrayModal(true);
             }}
           />
@@ -3254,10 +3253,10 @@ export default function BlockEditor({
             showErrors={showErrors}
           />
         );
-      case "LABELED_GRAPHIC":
-      case "labeled-graphics":
+      case "INTERACTIVE_IMAGE":
+      case "interactive-image":
         return (
-          <LabeledGraphicEditor
+          <InteractiveImageEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
             onOpenImageLibrary={(target) => {
