@@ -39,7 +39,7 @@ const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({ content, isAuthor
                     )}
                 </div>
 
-                <div className="flex-shrink-0">
+                <div className="flex-shrink-0 relative z-10">
                     {isAuthoring ? (
                         <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400">
                             <Download className="h-5 w-5" />
@@ -59,7 +59,7 @@ const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({ content, isAuthor
             </div>
 
             {/* Background Accent */}
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-150" />
+            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full -mr-12 -mt-12 transition-transform group-hover:scale-150 pointer-events-none" />
         </div>
     );
 };
