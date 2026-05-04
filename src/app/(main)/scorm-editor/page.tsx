@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Download, RefreshCw, RotateCcw, Eye } from 'lucide-react';
+import { UploadCloud, Loader2, FileArchive, X, FileText, ImageIcon, Music, Video, Download, RefreshCw, RotateCcw, Eye } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn, formatBytes } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,8 +16,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useUploadScormEditor, useScormEditorSlide, useScormEditorImages, useScormEditorAudios, useScormEditorVideos, useSaveScormEditorSlideBlocks, useExportScormEditor, useDownloadScormEditor, usePreviewScormEditor } from '@/features/scorm/api/use-scorm';
 import AuthAudio from '@/features/scorm/components/AuthAudio';
 import AuthImage from '@/features/scorm/components/AuthImage';
+import AuthVideo from '@/features/scorm/components/AuthVideo';
 import ReplaceImageSheet from '@/features/scorm/components/ReplaceImageSheet';
 import ReplaceAudioSheet from '@/features/scorm/components/ReplaceAudioSheet';
+import ReplaceVideoSheet from '@/features/scorm/components/ReplaceVideoSheet';
 import ScormTabEditor from '@/features/scorm/components/ScormTabEditor';
 import ScormAccordionEditor from '@/features/scorm/components/ScormAccordionEditor';
 import ScormFlashCardsGridEditor from '@/features/scorm/components/ScormFlashCardsGridEditor';
@@ -67,7 +69,8 @@ export default function ScormEditorPage() {
     // Fetch audios via dedicated audios endpoint
     const { data: audiosData, isFetching: isFetchingAudios } = useScormEditorAudios(sessionId);
 
-    const { data: videosData } = useScormEditorVideos(sessionId);
+    const { data: videosData, isFetching: isFetchingVideos } = useScormEditorVideos(sessionId);
+
     const videoPaths =
         videosData?.success && Array.isArray(videosData.data) ? videosData.data : [];
 
@@ -115,13 +118,16 @@ export default function ScormEditorPage() {
     // Data mapped for the UI
     const [editableImages, setEditableImages] = useState<any[]>([]);
     const [editableAudio, setEditableAudio] = useState<any[]>([]);
+    const [editableVideos, setEditableVideos] = useState<{ id: string; name: string; mediaId: string; previewSrc: string }[]>([]);
 
     // UI state for image replacement
     const [replaceTarget, setReplaceTarget] = useState<{ id: string; name: string; mediaId: string; thumbnailSrc: string } | null>(null);
     const [replaceAudioTarget, setReplaceAudioTarget] = useState<{ id: string; name: string; mediaId: string } | null>(null);
+    const [replaceVideoTarget, setReplaceVideoTarget] = useState<{ id: string; name: string; mediaId: string } | null>(null);
     const [imageSizes, setImageSizes] = useState<Record<string, number>>({});
     const [audioSizes, setAudioSizes] = useState<Record<string, number>>({});
     const [audioDurations, setAudioDurations] = useState<Record<string, string>>({});
+    const [videoSizes, setVideoSizes] = useState<Record<string, number>>({});
 
     useEffect(() => {
         if (audiosData?.success && Array.isArray(audiosData.data) && sessionId) {
@@ -145,6 +151,20 @@ export default function ScormEditorPage() {
             })));
         }
     }, [imagesData, sessionId]);
+
+    useEffect(() => {
+        if (videosData?.success && Array.isArray(videosData.data) && sessionId) {
+            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+            setEditableVideos(
+                videosData.data.map((mediaPath: string, index: number) => ({
+                    id: `vid-${index}`,
+                    name: mediaPath.split('/').pop() || `video-${index}`,
+                    mediaId: mediaPath,
+                    previewSrc: `${baseUrl}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(mediaPath)}`,
+                }))
+            );
+        }
+    }, [videosData, sessionId]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -522,10 +542,11 @@ export default function ScormEditorPage() {
             </CardHeader>
             <CardContent>
                 <Tabs defaultValue="content">
-                    <TabsList className="grid w-full grid-cols-3">
+                    <TabsList className="grid w-full grid-cols-4">
                         <TabsTrigger value="content"><FileText className="mr-2 h-4 w-4" /> Content</TabsTrigger>
                         <TabsTrigger value="images"><ImageIcon className="mr-2 h-4 w-4" /> Images ({isFetchingImages ? '…' : editableImages.length})</TabsTrigger>
                         <TabsTrigger value="audio"><Music className="mr-2 h-4 w-4" /> Audio ({isFetchingAudios ? '…' : editableAudio.length})</TabsTrigger>
+                        <TabsTrigger value="videos"><Video className="mr-2 h-4 w-4" /> Videos ({isFetchingVideos ? '…' : editableVideos.length})</TabsTrigger>
                     </TabsList>
                     <TabsContent value="content" className="pt-6">
                         <div className="flex gap-6 relative">
@@ -957,6 +978,66 @@ export default function ScormEditorPage() {
                             </Table>
                         )}
                     </TabsContent>
+                    <TabsContent value="videos" className="pt-6">
+                        {isFetchingVideos ? (
+                            <div className="flex flex-col items-center justify-center py-12">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                                <p className="text-muted-foreground text-sm mt-3">Loading videos...</p>
+                            </div>
+                        ) : editableVideos.length === 0 ? (
+                            <div className="text-center py-12 text-muted-foreground text-sm">
+                                No videos found in this SCORM package.
+                            </div>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[140px]">Preview</TableHead>
+                                        <TableHead>Filename</TableHead>
+                                        <TableHead>Size</TableHead>
+                                        <TableHead className="text-right">Action</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {editableVideos.map((video) => (
+                                        <TableRow key={video.id}>
+                                            <TableCell>
+                                                <AuthVideo
+                                                    src={video.previewSrc}
+                                                    onSizeLoaded={(size) =>
+                                                        setVideoSizes((prev) => ({ ...prev, [video.id]: size }))
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell className="font-medium text-sm">{video.name}</TableCell>
+                                            <TableCell className="text-sm text-muted-foreground">
+                                                {videoSizes[video.id] != null ? (
+                                                    formatBytes(videoSizes[video.id])
+                                                ) : (
+                                                    <span className="text-xs text-muted-foreground/50">—</span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        setReplaceVideoTarget({
+                                                            id: video.id,
+                                                            name: video.name,
+                                                            mediaId: video.mediaId,
+                                                        })
+                                                    }
+                                                >
+                                                    Replace
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </TabsContent>
                 </Tabs>
             </CardContent>
         </Card>
@@ -992,6 +1073,15 @@ export default function ScormEditorPage() {
                 onClose={() => setReplaceAudioTarget(null)}
                 onSuccess={() => {
                     queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "audios", sessionId] });
+                }}
+            />
+
+            <ReplaceVideoSheet
+                sessionId={sessionId || ''}
+                target={replaceVideoTarget}
+                onClose={() => setReplaceVideoTarget(null)}
+                onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ["scorm", "editor", "videos", sessionId] });
                 }}
             />
 
