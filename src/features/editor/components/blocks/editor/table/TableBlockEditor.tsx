@@ -59,6 +59,8 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
   block,
   onBlockUpdate,
 }) => {
+  const [activeCol, setActiveCol] = React.useState<number | null>(null);
+
   // Migration logic and Initialization
   const content: TableContent = React.useMemo(() => {
     let raw = block.content;
@@ -256,7 +258,10 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                 <th className="w-8 border-b border-r bg-muted/10" aria-label="Row actions header" />
                 {Array(content.columns).fill(0).map((_, colIndex) => (
                   <th key={colIndex} scope="col" className="relative group/col-header h-10 border-b border-r last:border-r-0 px-4" aria-label={`Column ${colIndex + 1} actions`}>
-                    <div className="flex items-center justify-center opacity-0 group-hover/col-header:opacity-100 transition-opacity">
+                    <div className={cn(
+                      "flex items-center justify-center transition-opacity",
+                      activeCol === colIndex ? "opacity-100" : "opacity-0 group-hover/col-header:opacity-100"
+                    )}>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted-foreground/10" aria-label="Column actions">
@@ -266,7 +271,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                         <DropdownMenuContent>
                           <DropdownMenuItem onClick={() => addColumn(colIndex)}>Add column right</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => addColumn(colIndex - 1)}>Add column left</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => removeColumn(colIndex)} className="text-destructive">Delete column</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => removeColumn(colIndex)} className="text-destructive" disabled={content.columns <= 1}>Delete column</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -287,7 +292,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                   >
                     {/* Row Action Handle (on the left) */}
                     <td className="w-8 border-r bg-muted/10 text-center relative group/row-action" aria-label={`Row ${rowIndex + 1} actions`}>
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/row-action:opacity-100 transition-opacity">
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 transition-opacity">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label="Row actions">
@@ -297,7 +302,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                           <DropdownMenuContent align="start">
                             <DropdownMenuItem onClick={() => addRow(rowIndex)}>Add row below</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => addRow(rowIndex - 1)}>Add row above</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => removeRow(rowIndex)} className="text-destructive">Delete row</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => removeRow(rowIndex)} className="text-destructive" disabled={content.data.length <= 1}>Delete row</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
@@ -318,6 +323,10 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                             id={`cell-${rowIndex}-${colIndex}`}
                             value={cell.content}
                             onChange={(e) => updateCell(rowIndex, colIndex, { content: e.target.value })}
+                            onMouseEnter={() => setActiveCol(colIndex)}
+                            onMouseLeave={() => setActiveCol(null)}
+                            onFocus={() => setActiveCol(colIndex)}
+                            onBlur={() => setActiveCol(null)}
                             onKeyDown={(e) => {
                               if (e.key === 'Tab') {
                                 const isShift = e.shiftKey;
@@ -365,12 +374,44 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                                   aria-label={`Align ${align}`}
                                   tabIndex={-1}
                                 >
-                                  {align === 'left' ? <ChevronLeft className="h-4 w-4" /> :
-                                    align === 'right' ? <ChevronRight className="h-4 w-4" /> :
-                                      <Settings2 className="h-4 w-4" />}
+                                  {align === 'left' ? <AlignLeft className="h-4 w-4" /> :
+                                    align === 'right' ? <AlignRight className="h-4 w-4" /> :
+                                      <AlignCenter className="h-4 w-4" />}
                                 </Button>
                               );
                             })}
+
+                            <div className="w-[1px] h-4 bg-border mx-1" />
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-muted-foreground hover:bg-muted/50" aria-label="Row options">
+                                  <ChevronDown className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Row Options</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => addRow(rowIndex)}>Add row below</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => addRow(rowIndex - 1)}>Add row above</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => removeRow(rowIndex)} className="text-destructive" disabled={content.data.length <= 1}>Delete row</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-muted-foreground hover:bg-muted/50" aria-label="Column options">
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>Column Options</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => addColumn(colIndex)}>Add column right</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => addColumn(colIndex - 1)}>Add column left</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => removeColumn(colIndex)} className="text-destructive" disabled={content.columns <= 1}>Delete column</DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </div>
                         </td>
                       );
