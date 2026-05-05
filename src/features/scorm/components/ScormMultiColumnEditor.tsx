@@ -46,7 +46,13 @@ export default function ScormMultiColumnEditor({
     };
 
     return (
-        <div className="space-y-6">
+        <div
+            className={cn(
+                "grid gap-6",
+                columnCount === 2 && "grid-cols-1 lg:grid-cols-2",
+                columnCount === 3 && "grid-cols-1 lg:grid-cols-3",
+            )}
+        >
             {items.map((item: ColumnCell, index: number) => {
                 const originalItem = originalItems[index];
                 const isHeadingChanged = originalItem && item.heading !== originalItem.heading;
