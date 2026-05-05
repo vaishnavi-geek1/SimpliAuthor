@@ -584,7 +584,7 @@ export default function CreateCourses({
                       className="w-full"
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
-                      {isGenerating ? "Generating ..." : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+                      {isGenerating ? "Generating" : generatedImages?.length > 0 ? "Regenerate with AI" : "Generate with AI"}
                     </Button>
                   </TabsContent>
                 </Tabs>

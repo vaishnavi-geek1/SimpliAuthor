@@ -47,7 +47,7 @@ const SummaryEditor: React.FC<SummaryEditorProps> = ({
             height={250}
             plugins={["autolink", "lists"]}
             toolbar="bold italic underline | forecolor backcolor | bullist numlist"
-            placeholder="Enter lesson summary here..."
+            placeholder="Enter lesson summary here"
             init={{
               content_style: 'body { font-family: Inter, system-ui; font-size: 14px; font-style: italic; }',
             }}

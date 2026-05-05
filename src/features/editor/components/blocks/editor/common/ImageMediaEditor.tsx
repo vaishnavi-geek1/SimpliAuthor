@@ -87,7 +87,7 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
           <div className="space-y-2">
             <Label>Prompt</Label>
             <Textarea
-              placeholder="Describe the image..."
+              placeholder="Describe the image"
               value={aiState.prompt}
               onChange={(e) => onUpdateAiState({ prompt: e.target.value })}
               rows={2}
@@ -123,7 +123,7 @@ export const ImageMediaEditor: React.FC<ImageMediaEditorProps> = ({
               ) : (
                 <Sparkles className="mr-2 h-4 w-4" />
               )}
-              {aiState.isGenerating ? "Generating..." : aiState.generatedImages.length > 0 ? "Regenerate with AI" : "Generate with AI"}
+              {aiState.isGenerating ? "Generating" : aiState.generatedImages.length > 0 ? "Regenerate with AI" : "Generate with AI"}
             </Button>
 
             {aiState.generatedImages.length > 0 ? (

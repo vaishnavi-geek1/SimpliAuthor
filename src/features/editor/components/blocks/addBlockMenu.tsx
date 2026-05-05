@@ -278,7 +278,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic">
-                    "Paragraph of text..."
+                    "Paragraph of text"
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -312,7 +312,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Heading with Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     <div className="font-bold">Heading</div>
-                    <div className="text-gray-400">Paragraph ...</div>
+                    <div className="text-gray-400">Paragraph</div>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -335,8 +335,8 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Two Column Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-2 gap-1">
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph ...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph ...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Paragraph</div>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -347,9 +347,9 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Three Column Text</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 grid grid-cols-3 gap-1">
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
-                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para ...</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para</div>
+                    <div className="bg-gray-200 h-8 rounded text-center flex items-center justify-center">Para</div>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -388,7 +388,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Announcement Note</div>
                   <div className="text-xs text-gray-500 mt-1 bg-orange-50 border border-orange-200 rounded p-1 flex items-center gap-1">
                     <Info className="h-2 w-2 text-orange-500" />
-                    <span className="text-[8px]">Important note content...</span>
+                    <span className="text-[8px]">Important note content</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -665,7 +665,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Resource File</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-50 border border-slate-200 rounded p-2 flex items-center gap-2">
                     <FileText className="h-3 w-3 text-slate-400" />
-                    <span className="truncate">Downloadable resource...</span>
+                    <span className="truncate">Downloadable resource</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -688,7 +688,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Embed</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex items-center gap-2 border border-dashed border-gray-400">
-                    <span className="text-[8px]">Paste URL / iframe...</span>
+                    <span className="text-[8px]">Paste URL / iframe</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -715,7 +715,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Quote</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic">
-                    "A quote..."
+                    "A quote"
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -737,7 +737,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Quote Boxed</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 italic border-2 border-gray-300">
-                    "Boxed..."
+                    "Boxed"
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -749,7 +749,7 @@ export default function AddBlockMenu({
                   <div className="font-medium">Quote Carousel</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex gap-1 items-center">
                     <Quote className="h-3 w-3 opacity-50" />
-                    <span className="italic">Multiple Quotes...</span>
+                    <span className="italic">Multiple Quotes</span>
                   </div>
                 </div>
               </DropdownMenuItem>
@@ -942,7 +942,7 @@ export default function AddBlockMenu({
                 <div className="flex-1">
                   <div className="font-medium">Step Flow</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2 flex flex-col gap-1">
-                    <div className="h-4 bg-white rounded border flex items-center justify-center text-[10px] text-gray-400">Step 1 ... Step 2 ...</div>
+                    <div className="h-4 bg-white rounded border flex items-center justify-center text-[10px] text-gray-400">Step 1   Step 2</div>
                   </div>
                 </div>
               </DropdownMenuItem>

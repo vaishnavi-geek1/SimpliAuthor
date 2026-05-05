@@ -166,7 +166,7 @@ export default function SortAndLearnEditor({
                   <Input
                     value={group.title}
                     onChange={(e) => handleUpdateGroupTitle(group.id, e.target.value)}
-                    placeholder="Enter category title..."
+                    placeholder="Enter category title"
                     className="h-9 text-sm font-bold bg-background border border-border focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary shadow-none transition-colors"
                   />
                 </div>
@@ -187,7 +187,7 @@ export default function SortAndLearnEditor({
                           <Input
                             value={card.text}
                             onChange={(e) => handleUpdateCardText(card.id, e.target.value)}
-                            placeholder="Card text..."
+                            placeholder="Card text"
                             maxLength={80}
                             className="h-8 text-xs pr-10 border border-border bg-background focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary shadow-none transition-colors"
                           />

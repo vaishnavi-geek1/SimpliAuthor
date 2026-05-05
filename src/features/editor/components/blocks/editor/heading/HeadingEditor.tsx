@@ -129,7 +129,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
               height={250}
               maxHeight={300}
               plugins={["autolink", "lists"]}
-              placeholder="Enter additional text here..."
+              placeholder="Enter additional text here"
             />
           </div>
         </div>

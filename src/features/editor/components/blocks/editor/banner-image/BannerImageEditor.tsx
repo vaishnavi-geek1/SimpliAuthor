@@ -49,7 +49,7 @@ const BannerImageEditor: React.FC<BannerImageEditorProps> = ({
         <Label htmlFor="caption" className="text-xs font-bold uppercase tracking-tight text-muted-foreground">Caption (Optional)</Label>
         <Input
           id="caption"
-          placeholder="Enter caption..."
+          placeholder="Enter caption"
           value={content.caption || ""}
           onChange={(e) => updateContent({ caption: e.target.value })}
           className="bg-muted/50 border-none focus-visible:ring-1 focus-visible:ring-primary h-10"

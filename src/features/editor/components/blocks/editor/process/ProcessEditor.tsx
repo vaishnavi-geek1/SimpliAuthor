@@ -280,7 +280,7 @@ export default function ProcessEditor({
               value={introduction.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('intro', 'description', newValue)}
               height={180}
-              placeholder="Introduce the process..."
+              placeholder="Introduce the process"
             />
           </div>
         </div>

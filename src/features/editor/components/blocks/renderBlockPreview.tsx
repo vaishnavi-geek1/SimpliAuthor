@@ -140,7 +140,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                 block.type === "quote-large-text" ? "text-xl font-semibold" : "text-sm"
               )}
             >
-              "{block.content.text || 'Quote text...'}"
+              "{block.content.text || 'Quote text'}"
             </p>
             {block.content.author && (
               <p className="text-xs font-medium text-foreground">
@@ -197,7 +197,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
               "text-2xl md:text-3xl font-serif italic leading-tight",
               overlay.type === "LIGHT" ? "text-slate-900" : "text-white"
             )}>
-              "{quoteText || 'Quote text...'}"
+              "{quoteText || 'Quote text'}"
             </p>
 
             <div className="mt-8 flex flex-col items-center">
@@ -230,7 +230,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
         <div className="relative aspect-video my-2 rounded-md overflow-hidden bg-muted/30">
           {isImageLoading ? (
             <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-              Loading image ...
+              Loading image
             </div>
           ) : imageUrl ? (
             <Image src={imageUrl} alt={(block as any)?.content?.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -534,7 +534,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading image ...
+                  Loading image
                 </div>
               ) : it?.url ? (
                 <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -559,7 +559,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading image ...
+                  Loading image
                 </div>
               ) : it?.url ? (
                 <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -584,7 +584,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading image ...
+                  Loading image
                 </div>
               ) : it?.url ? (
                 <Image src={it.url} alt={it.alt || `Image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -613,7 +613,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30 ">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image ...
+                Loading image
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -643,7 +643,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-start justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image ...
+                Loading image
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -665,7 +665,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image ...
+                Loading image
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -695,7 +695,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden bg-muted/30">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading image ...
+                Loading image
               </div>
             ) : img?.url ? (
               <Image src={img.url} alt={img.alt || "Image"} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-contain" unoptimized />
@@ -719,7 +719,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading video ...
+                  Loading video
                 </div>
               ) : it?.url ? (
                 <video src={it.url}
@@ -753,7 +753,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <div key={i} className="relative aspect-video rounded-md overflow-hidden">
               {isLoading ? (
                 <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                  Loading video ...
+                  Loading video
                 </div>
               ) : it?.url ? (
                 <video src={it.url} controls
@@ -785,7 +785,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video ...
+                Loading video
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -823,7 +823,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-video rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video ...
+                Loading video
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -853,7 +853,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video ...
+                Loading video
               </div>
             ) : vid?.url ? (
               <video src={vid.url} controls
@@ -891,7 +891,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
           <div className="relative aspect-square rounded-md overflow-hidden">
             {isLoading ? (
               <div className="absolute inset-0 flex items-center justify-center animate-pulse bg-muted/50 text-[10px] text-muted-foreground">
-                Loading video ...
+                Loading video
               </div>
             ) : vid?.url ? (
               <video src={vid.url}

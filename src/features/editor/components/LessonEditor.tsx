@@ -2721,7 +2721,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "ANNOUNCEMENT",
                     content: {
-                        text: "<p style=\"text-align: left;\">Announcement text goes here...</p>",
+                        text: "<p style=\"text-align: left;\">Announcement text goes here</p>",
                     },
                 };
                 break;
@@ -2731,7 +2731,7 @@ export default function LessonEditor({
                     id: newId,
                     type: "ANNOUNCEMENT_NOTE",
                     content: {
-                        text: "<p>Important note goes here...</p>",
+                        text: "<p>Important note goes here</p>",
                         icon: "info",
                     },
                 };
@@ -3082,7 +3082,7 @@ export default function LessonEditor({
                     <div className="flex items-center gap-2 me-5">
                         <Button variant={"secondary"} size="sm" onClick={handleSave} disabled={isBusy}>
                             <Save className="mr-2 h-4 w-4" />{" "}
-                            {isSaving ? "Saving ..." : "Save & Preview"}
+                            {isSaving ? "Saving" : "Save & Preview"}
                         </Button>
                     </div>
                 </div>

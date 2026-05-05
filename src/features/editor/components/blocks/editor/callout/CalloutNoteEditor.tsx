@@ -77,7 +77,7 @@ const CalloutNoteEditor: React.FC<CalloutNoteEditorProps> = ({
                             onBlur={onBlur}
                             height={300}
                             maxHeight={500}
-                            placeholder="Enter the note content here..."
+                            placeholder="Enter the note content here"
                         />
                     </div>
                 </div>

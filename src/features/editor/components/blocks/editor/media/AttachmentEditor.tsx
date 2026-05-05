@@ -151,7 +151,7 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
 
                         <div className="text-center space-y-1">
                             <p className="text-sm font-semibold text-slate-700">
-                                {isUploading ? "Uploading file..." : "Click to upload resource"}
+                                {isUploading ? "Uploading file" : "Click to upload resource"}
                             </p>
                             <p className="text-xs text-slate-400">
                                 Maximum file size: 100MB
@@ -227,7 +227,7 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                     </Label>
                     <Input
                         id="description"
-                        placeholder="Briefly describe this resource..."
+                        placeholder="Briefly describe this resource"
                         value={content.description || ''}
                         onChange={(e) => handleChange({ description: e.target.value })}
                         className="bg-white border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 transition-all rounded-lg h-11"
