@@ -73,7 +73,6 @@ export default function ScormCreatorPage() {
 
     useEffect(() => {
         // Only run when we have a new jobId that has hit a terminal state
-        console.log(jobId, processedJobIdRef.current, pollStatus)
         if (jobId && processedJobIdRef.current !== jobId) {
             if (pollStatus === 'COMPLETED') {
                 processedJobIdRef.current = jobId;

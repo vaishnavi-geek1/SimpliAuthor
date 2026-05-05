@@ -1353,7 +1353,6 @@ function QuoteCarouselPreview({ quotes }: { quotes: any[] }) {
 }
 
 function ImageCarouselPreview({ items = [] }: { items: any[] }) {
-  console.log("items", items);
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!Array.isArray(items) || items.length === 0) {

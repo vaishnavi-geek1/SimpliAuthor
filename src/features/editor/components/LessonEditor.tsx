@@ -2868,8 +2868,6 @@ export default function LessonEditor({
                 return;
         }
 
-        console.log("Adding block:", type, index, newBlock!);
-
         const shouldBypassSlideout =
             type === "SECTION_BREAK" ||
             type === "section-break" ||
