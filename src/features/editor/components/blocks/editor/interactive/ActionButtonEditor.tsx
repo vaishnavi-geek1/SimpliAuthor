@@ -126,7 +126,7 @@ export default function ActionButtonEditor({
         </div>
         <Input
           id="button-label"
-          placeholder="Enter button label..."
+          placeholder="Enter button label"
           value={content.buttonText || ""}
           onChange={handleLabelChange}
           maxLength={100}
@@ -141,7 +141,7 @@ export default function ActionButtonEditor({
         </Label>
         <Textarea
           id="supporting-text"
-          placeholder="Enter supporting text..."
+          placeholder="Enter supporting text"
           value={content.supportingText || ""}
           onChange={(e) => updateContent({ supportingText: e.target.value })}
           rows={3}
@@ -182,7 +182,7 @@ export default function ActionButtonEditor({
                   onValueChange={(val) => updateContent({ destination: val })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose a lesson..." />
+                    <SelectValue placeholder="Choose a lesson" />
                   </SelectTrigger>
                   <SelectContent className="max-h-[300px]">
                     {moduleLessons.map((m: any) => (

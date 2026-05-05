@@ -289,7 +289,7 @@ export default function SettingsPage() {
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
                                                     <SelectTrigger className="w-full" id="text-provider">
-                                                        <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select provider"} />
+                                                        <SelectValue placeholder={isLoadingProviders ? "Loading providers" : "Select provider"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {providers?.map((provider) => (
@@ -340,7 +340,7 @@ export default function SettingsPage() {
                                                     disabled={isLoadingTextModels || !textModels.length || !selectedTextProvider}
                                                 >
                                                     <SelectTrigger className="w-full" id="text-model">
-                                                        <SelectValue placeholder={isLoadingTextModels ? "Loading models..." : "Select a model"} />
+                                                        <SelectValue placeholder={isLoadingTextModels ? "Loading models" : "Select a model"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {textModels.map((model) => (
@@ -376,7 +376,7 @@ export default function SettingsPage() {
                                                     disabled={isLoadingProviders || !providers?.length}
                                                 >
                                                     <SelectTrigger className="w-full" id="image-provider">
-                                                        <SelectValue placeholder={isLoadingProviders ? "Loading providers..." : "Select provider"} />
+                                                        <SelectValue placeholder={isLoadingProviders ? "Loading providers" : "Select provider"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {providers?.map((provider) => (
@@ -427,7 +427,7 @@ export default function SettingsPage() {
                                                     disabled={isLoadingImageModels || !imageModels.length || !selectedImageProvider}
                                                 >
                                                     <SelectTrigger className="w-full" id="image-model">
-                                                        <SelectValue placeholder={isLoadingImageModels ? "Loading models..." : "Select a model"} />
+                                                        <SelectValue placeholder={isLoadingImageModels ? "Loading models" : "Select a model"} />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {imageModels.map((model) => (
@@ -472,7 +472,7 @@ export default function SettingsPage() {
                                     disabled={isSaving}
                                     className="font-medium bg-primary text-primary-foreground"
                                 >
-                                    {isSaving ? "Saving..." : "Save AI Settings"}
+                                    {isSaving ? "Saving" : "Save AI Settings"}
                                 </Button>
                             </div>
                         </div>

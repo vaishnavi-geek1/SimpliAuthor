@@ -1946,7 +1946,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
-                  ? "Processing..."
+                  ? "Processing"
                   : aiUsageMode === "generateTextAI"
                     ? "Generate columns with AI"
                     : "Enhance columns with AI"}
@@ -2207,7 +2207,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
-                  ? "Processing..."
+                  ? "Processing"
                   : aiUsageMode === "generateTextAI"
                     ? "Generate columns with AI"
                     : "Enhance columns with AI"}
@@ -2287,7 +2287,7 @@ export default function BlockEditor({
                     min_height: 200,
                     plugins: ["autolink", "lists"],
                     toolbar: "fontfamily fontsize | bold italic underline | forecolor backcolor | bullist numlist",
-                    placeholder: "Enter summary content here...",
+                    placeholder: "Enter summary content here",
                     content_style:
                       'body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px; font-style: italic; }',
                   }}
@@ -2415,7 +2415,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
-                  ? "Processing..."
+                  ? "Processing"
                   : aiUsageMode === "generateTextAI"
                     ? "Generate with AI"
                     : "Enhance with AI"}
@@ -2543,7 +2543,7 @@ export default function BlockEditor({
                           content: { ...block.content, images: newImages },
                         });
                       }}
-                      placeholder="Enter image caption..."
+                      placeholder="Enter image caption"
                       className="h-9"
                     />
                   </div>
@@ -2726,7 +2726,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
-                  ? "Processing..."
+                  ? "Processing"
                   : aiUsageMode === "generateTextAI"
                     ? "Generate Text with AI"
                     : "Enhance My Text with AI"}
@@ -2962,7 +2962,7 @@ export default function BlockEditor({
               >
                 <Sparkles className="mr-2 h-4 w-4" />
                 {isLoading
-                  ? "Processing..."
+                  ? "Processing"
                   : aiUsageMode === "generateTextAI"
                     ? "Generate Text with AI"
                     : "Enhance My Text with AI"}

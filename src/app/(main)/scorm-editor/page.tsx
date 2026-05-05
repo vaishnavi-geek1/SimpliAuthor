@@ -401,7 +401,7 @@ export default function ScormEditorPage() {
 
     const handleExport = async () => {
         if (!sessionId) return;
-        toast({ title: "Exporting...", description: "Repackaging your SCORM file." });
+        toast({ title: "Exporting", description: "Repackaging your SCORM file." });
         try {
             await exportSession(sessionId);
             const blob = await downloadSession(sessionId);
@@ -611,7 +611,7 @@ export default function ScormEditorPage() {
                                                 onClick={handleSaveSlide}
                                                 disabled={isSavingBlocks || isFetchingSlide}
                                             >
-                                                {isSavingBlocks ? "Saving..." : "Save"}
+                                                {isSavingBlocks ? "Saving" : "Save"}
 
                                             </Button>
                                         </>
@@ -620,7 +620,7 @@ export default function ScormEditorPage() {
                                 {isFetchingSlide ? (
                                     <div className="flex flex-col items-center justify-center py-12">
                                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                                        <p className="text-muted-foreground text-sm mt-4">Loading slide blocks...</p>
+                                        <p className="text-muted-foreground text-sm mt-4">Loading slide blocks</p>
                                     </div>
                                 ) : (
                                     <>
@@ -941,7 +941,7 @@ export default function ScormEditorPage() {
                                                     onClick={handleSaveSlide}
                                                     disabled={isSavingBlocks || isFetchingSlide}
                                                 >
-                                                    {isSavingBlocks ? "Saving..." : "Save"}
+                                                    {isSavingBlocks ? "Saving" : "Save"}
                                                 </Button>
                                             </div>
                                         )}

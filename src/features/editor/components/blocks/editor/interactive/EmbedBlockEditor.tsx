@@ -111,7 +111,7 @@ export default function EmbedBlockEditor({
         <div className="space-y-2">
           <Label className="text-sm font-medium">Paste URL or iframe code</Label>
           <Textarea
-            placeholder="e.g., https://www.youtube.com/watch?v=... or <iframe src='...'></iframe>"
+            placeholder="e.g., https://www.youtube.com/watch?v= or <iframe src=''></iframe>"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
@@ -205,7 +205,7 @@ export default function EmbedBlockEditor({
                 id="embed-title"
                 value={content.title || ""}
                 onChange={(e) => updateContent({ title: e.target.value })}
-                placeholder="Enter title..."
+                placeholder="Enter title"
                 className="text-sm font-bold"
               />
             </div>
@@ -215,7 +215,7 @@ export default function EmbedBlockEditor({
                 id="embed-desc"
                 value={content.description || ""}
                 onChange={(e) => updateContent({ description: e.target.value })}
-                placeholder="Enter description..."
+                placeholder="Enter description"
                 className="text-xs text-muted-foreground min-h-[80px]"
               />
             </div>

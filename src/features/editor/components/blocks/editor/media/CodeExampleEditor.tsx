@@ -114,7 +114,7 @@ const CodeExampleEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate })
                 </Label>
                 <Input
                     id="supporting-text"
-                    placeholder="Briefly explain this code snippet..."
+                    placeholder="Briefly explain this code snippet"
                     value={content.supportingText || ''}
                     onChange={(e) => handleChange({ supportingText: e.target.value })}
                     className="bg-white border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 transition-all rounded-lg h-11"

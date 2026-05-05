@@ -347,7 +347,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                               cell.hAlign === 'center' ? 'text-center' : cell.hAlign === 'right' ? 'text-right' : 'text-left',
                               isHeaderRow ? "text-primary uppercase tracking-wider text-xs" : ""
                             )}
-                            placeholder={isHeaderRow ? "Header..." : "Type..."}
+                            placeholder={isHeaderRow ? "Header" : "Type"}
                           />
                         </td>
                       );

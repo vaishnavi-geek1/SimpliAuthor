@@ -21,7 +21,7 @@ const TitleEditor: React.FC<TitleEditorProps> = ({ block, onBlockUpdate }) => {
           onBlockUpdate({ ...block, content: e.target.value })
         }
         className="text-lg font-bold min-h-[100px]"
-        placeholder="Enter lesson title..."
+        placeholder="Enter lesson title"
       />
     </div>
   );

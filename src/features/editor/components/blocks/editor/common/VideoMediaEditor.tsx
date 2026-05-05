@@ -71,7 +71,7 @@ export const VideoMediaEditor: React.FC<VideoMediaEditorProps> = ({
           <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
-              placeholder="Describe the video you want to generate..."
+              placeholder="Describe the video you want to generate"
               rows={3}
               value={aiPrompt}
               onChange={(e) => onAiPromptChange(e.target.value)}
@@ -89,7 +89,7 @@ export const VideoMediaEditor: React.FC<VideoMediaEditorProps> = ({
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            {isLoading ? "Generating..." : "Generate Video"}
+            {isLoading ? "Generating" : "Generate Video"}
           </Button>
           <p className="text-xs text-muted-foreground text-center">
             AI Video generation is currently in experimental phase.

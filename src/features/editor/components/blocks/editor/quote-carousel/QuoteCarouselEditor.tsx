@@ -181,7 +181,7 @@ export default function QuoteCarouselEditor({
                       id={`text-${index}`}
                       value={quote.text || ""}
                       onChange={(e) => handleUpdateQuote(index, "text", e.target.value)}
-                      placeholder=' "Enter quote here..." '
+                      placeholder=' "Enter quote here" '
                       rows={3}
                       className={showErrors && !quote.text ? "border-destructive" : ""}
                     />

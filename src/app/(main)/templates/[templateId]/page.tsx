@@ -697,7 +697,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteLesson}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting ..." : "Delete Forever"}
+              {isDeleting ? "Deleting" : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -724,7 +724,7 @@ export default function CourseDetailPage() {
               onClick={handleDeleteModule}
               disabled={isDeleting}
             >
-              {isDeleting ? "Deleting ..." : "Delete Forever"}
+              {isDeleting ? "Deleting" : "Delete Forever"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -854,9 +854,9 @@ export default function CourseDetailPage() {
                 variant={"secondary"}
               >
                 {isGenerating
-                  ? "Generating ..."
+                  ? "Generating"
                   : isSubmitting
-                    ? "Saving ..."
+                    ? "Saving"
                     : sheetState.type?.startsWith("add")
                       ? sheetState.type === "add-lesson" ? "Add Lesson" : "Add"
                       : "Save Changes"}

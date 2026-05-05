@@ -67,7 +67,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = ({
                 onBlur={onBlur}
                 height={300}
                 maxHeight={500}
-                placeholder="Enter announcement text here..."
+                placeholder="Enter announcement text here"
             />
             </div>
         </div>

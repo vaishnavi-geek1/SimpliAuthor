@@ -40,7 +40,7 @@ const AudioBlockEditor: React.FC<AudioBlockEditorProps> = ({
                 content: { ...block.content, title: e.target.value }
               })
             }
-            placeholder="Enter audio title..."
+            placeholder="Enter audio title"
             className="bg-white"
           />
         </div>
@@ -55,7 +55,7 @@ const AudioBlockEditor: React.FC<AudioBlockEditorProps> = ({
                 content: { ...block.content, caption: e.target.value }
               })
             }
-            placeholder="Enter audio caption..."
+            placeholder="Enter audio caption"
             className="bg-white"
           />
         </div>

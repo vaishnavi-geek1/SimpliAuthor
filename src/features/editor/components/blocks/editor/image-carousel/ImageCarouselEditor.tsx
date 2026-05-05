@@ -191,7 +191,7 @@ export default function ImageCarouselEditor({
                         id={`caption-${index}`}
                         value={img.caption || ""}
                         onChange={(e) => handleUpdateCaption(index, e.target.value)}
-                        placeholder="Enter image caption..."
+                        placeholder="Enter image caption"
                         className="h-9"
                       />
                     </div>

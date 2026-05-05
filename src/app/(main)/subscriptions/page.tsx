@@ -475,7 +475,7 @@ export default function SubscriptionsPage() {
               Cancel
             </Button>
             <Button onClick={handleRequestAccess} disabled={isSubmitting}>
-              {isSubmitting ? "Processing ..." : "Confirm and Switch"}
+              {isSubmitting ? "Processing" : "Confirm and Switch"}
             </Button>
           </SheetFooter>
         </SheetContent>

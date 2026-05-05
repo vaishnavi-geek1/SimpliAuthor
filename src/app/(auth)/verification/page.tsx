@@ -220,7 +220,7 @@ function VerificationContent() {
                 <div className="flex justify-center">
                   <Loader2 className="h-12 w-12 animate-spin text-primary" />
                 </div>
-                <h2 className="text-xl font-semibold text-gray-800">Verifying...</h2>
+                <h2 className="text-xl font-semibold text-gray-800">Verifying</h2>
                 <p className="text-gray-500 text-sm">Please wait while we verify your email link.</p>
               </div>
             )}
@@ -375,7 +375,7 @@ function VerificationContent() {
                         className="px-8 bg-blue-500 hover:bg-blue-600 text-white min-w-[150px]"
                         disabled={!form.formState.isValid || form.formState.isSubmitting}
                       >
-                        {form.formState.isSubmitting ? "Setting Password..." : "Set Password"}
+                        {form.formState.isSubmitting ? "Setting Password" : "Set Password"}
                       </Button>
                     </div>
                   </form>

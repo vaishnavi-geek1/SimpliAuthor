@@ -146,7 +146,7 @@ export const AiTextTools: React.FC<AiTextToolsProps> = ({
           <Sparkles className="mr-2 h-4 w-4" />
         )}
         {isLoading
-          ? "Processing..."
+          ? "Processing"
           : actionLabel || (aiUsageMode === "generateTextAI" ? "Generate Text" : "Enhance with AI")}
       </Button>
 

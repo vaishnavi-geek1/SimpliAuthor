@@ -189,7 +189,7 @@ function SortableButtonItem({
           <Input
             value={item.buttonText || ""}
             onChange={(e) => onUpdateItem(item.id, { buttonText: e.target.value.slice(0, 100) })}
-            placeholder="Enter label..."
+            placeholder="Enter label"
             className="h-9 text-sm"
           />
         </div>
@@ -228,7 +228,7 @@ function SortableButtonItem({
                 onValueChange={(val) => onUpdateItem(item.id, { destination: val })}
               >
                 <SelectTrigger className="h-9 text-sm">
-                  <SelectValue placeholder="Choose a lesson..." />
+                  <SelectValue placeholder="Choose a lesson" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
                   {moduleLessons?.map((m: any) => (
@@ -274,7 +274,7 @@ function SortableButtonItem({
         <Textarea
           value={item.supportingText || ""}
           onChange={(e) => onUpdateItem(item.id, { supportingText: e.target.value })}
-          placeholder="Description text..."
+          placeholder="Description text"
           className="text-sm min-h-[60px]"
           rows={2}
         />

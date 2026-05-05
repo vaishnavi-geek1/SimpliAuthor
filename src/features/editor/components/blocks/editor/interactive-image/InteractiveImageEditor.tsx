@@ -358,7 +358,7 @@ const InteractiveImageEditor: React.FC<InteractiveImageEditorProps> = ({
                                 onChange={(e) =>
                                   updateMarker(m.id, { title: e.target.value })
                                 }
-                                placeholder="Enter title..."
+                                placeholder="Enter title"
                                 className="bg-background"
                               />
                             </div>
