@@ -1119,7 +1119,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             <p className="text-[10px] text-amber-800/90 line-clamp-2 break-words">{c.hintText}</p>
           ) : null}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-amber-700 font-medium">Checkpoint</span>
+            {/* <span className="text-[10px] text-amber-700 font-medium">Checkpoint</span> */}
             <span className="text-[10px] px-2 py-1 rounded bg-orange-500 text-white shrink-0">
               {labelFrom}
             </span>
