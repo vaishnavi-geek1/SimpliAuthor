@@ -9,6 +9,8 @@ import { saveAiGeneratedImage } from "@/features/file-library/api/files.api";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 
 interface QuoteWithBgImageEditorProps {
   block: Block;
@@ -118,8 +120,24 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
             onUpdateAiState={(updates) => updateAiState("avatar", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("avatar")}
             onSaveAiImage={() => handleSaveAiImage("avatar")}
-            onRemoveImage={() => handleUpdate({ avatar: { url: "", fileId: null, altText: "" } })}
+          // onRemoveImage={() => handleUpdate({ avatar: { url: "", fileId: null, altText: "" } })}
           />
+          {block.content.avatar?.url ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full text-destructive"
+              onClick={() =>
+                onBlockUpdate({
+                  ...block,
+                  content: { ...block.content, image: undefined },
+                })
+              }
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Remove Image
+            </Button>
+          ) : null}
         </div>
 
         <div className="space-y-4">
@@ -133,8 +151,24 @@ const QuoteWithBgImageEditor: React.FC<QuoteWithBgImageEditorProps> = ({
             onUpdateAiState={(updates) => updateAiState("background", updates)}
             onGenerateAiImage={() => handleGenerateAiImage("background")}
             onSaveAiImage={() => handleSaveAiImage("background")}
-            onRemoveImage={() => handleUpdate({ backgroundImage: { url: "", fileId: null, altText: "" } })}
+          // onRemoveImage={() => handleUpdate({ backgroundImage: { url: "", fileId: null, altText: "" } })}
           />
+          {block.content.backgroundImage?.url ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full text-destructive"
+              onClick={() =>
+                onBlockUpdate({
+                  ...block,
+                  content: { ...block.content, backgroundImage: undefined },
+                })
+              }
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Remove Background Image
+            </Button>
+          ) : null}
         </div>
 
         <div className="space-y-4">
