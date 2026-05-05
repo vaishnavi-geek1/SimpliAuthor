@@ -148,7 +148,7 @@ export default function SortAndLearnEditor({
                       <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
                         {idx + 1}
                       </div>
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category ({groupCards.length} {groupCards.length === 1 ? 'item' : 'items'})</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 required">Category ({groupCards.length} {groupCards.length === 1 ? 'item' : 'items'})</Label>
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
@@ -183,6 +183,7 @@ export default function SortAndLearnEditor({
                     groupCards.map((card) => (
                       <div key={card.id} className="flex items-center gap-2 bg-background rounded-lg p-1.5 group/card transition-all">
                         <div className="flex-1 relative">
+                          <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-1 block required">Item Text</Label>
                           <Input
                             value={card.text}
                             onChange={(e) => handleUpdateCardText(card.id, e.target.value)}
