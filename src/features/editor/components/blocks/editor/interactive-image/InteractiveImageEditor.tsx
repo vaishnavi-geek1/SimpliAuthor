@@ -202,7 +202,7 @@ const InteractiveImageEditor: React.FC<InteractiveImageEditorProps> = ({
     <div className="flex flex-col gap-6">
       {/* Background Image — full width */}
       <div className="space-y-4 border-b pb-6">
-        <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground">
+        <Label className="text-sm font-bold uppercase tracking-tight text-muted-foreground required">
           Background Image
         </Label>
         {renderImageEditor &&
@@ -350,7 +350,7 @@ const InteractiveImageEditor: React.FC<InteractiveImageEditorProps> = ({
                           <div className="border-t px-4 py-4 space-y-5 bg-background rounded-b-lg">
                             {/* Title */}
                             <div className="space-y-1.5">
-                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground required">
                                 Hotspot Title
                               </Label>
                               <Input
@@ -415,7 +415,7 @@ const InteractiveImageEditor: React.FC<InteractiveImageEditorProps> = ({
 
                             {/* Rich Text Content */}
                             <div className="space-y-1.5">
-                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground">
+                              <Label className="text-xs font-bold uppercase tracking-tight text-muted-foreground required">
                                 Description
                               </Label>
                               <div className="min-h-[220px] border rounded-md bg-background overflow-hidden">

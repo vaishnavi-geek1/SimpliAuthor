@@ -227,7 +227,7 @@ export default function TabEditor({
 
                                             <div className="space-y-2">
                                                 <div className="flex justify-between items-center">
-                                                    <Label htmlFor={`tab-title-${index}`} className="text-sm">
+                                                    <Label htmlFor={`tab-title-${index}`} className="text-sm required">
                                                         Title
                                                     </Label>
                                                     <span className="text-xs text-muted-foreground">
@@ -254,7 +254,7 @@ export default function TabEditor({
                                             </div>
 
                                             <div className="space-y-2">
-                                                <Label htmlFor={`tab-content-${index}`} className="text-sm">
+                                                <Label htmlFor={`tab-content-${index}`} className="text-sm required">
                                                     Content
                                                 </Label>
                                                 <RichTextEditor

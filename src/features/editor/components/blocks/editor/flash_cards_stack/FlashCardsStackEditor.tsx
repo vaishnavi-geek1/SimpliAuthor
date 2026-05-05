@@ -195,8 +195,8 @@ export default function FlashCardsStackEditor({
 
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <Label htmlFor={`front-${index}`} className="text-sm">
-                                                Front <span className="text-destructive ml-0.5">*</span>
+                                            <Label htmlFor={`front-${index}`} className="text-sm required">
+                                                Front
                                             </Label>
                                             <span className="text-xs text-muted-foreground">
                                                 {(card.front || "").length}/100
@@ -218,8 +218,8 @@ export default function FlashCardsStackEditor({
 
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
-                                            <Label htmlFor={`back-${index}`} className="text-sm">
-                                                Back <span className="text-destructive ml-0.5">*</span>
+                                            <Label htmlFor={`back-${index}`} className="text-sm required">
+                                                Back
                                             </Label>
                                             <span className="text-xs text-muted-foreground">
                                                 {(card.back || "").length}/150

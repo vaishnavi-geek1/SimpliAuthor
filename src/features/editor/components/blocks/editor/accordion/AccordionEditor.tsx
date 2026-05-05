@@ -336,7 +336,7 @@ export default function AccordionEditor({
 
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <Label htmlFor={`title-${index}`} className="text-sm">
+                          <Label htmlFor={`title-${index}`} className="text-sm required">
                             Title
                           </Label>
                           <span className="text-xs text-muted-foreground">
@@ -367,7 +367,7 @@ export default function AccordionEditor({
                       <div className="space-y-2">
                         <Label
                           htmlFor={`description-${index}`}
-                          className="text-sm"
+                          className="text-sm required"
                         >
                           Description
                         </Label>
