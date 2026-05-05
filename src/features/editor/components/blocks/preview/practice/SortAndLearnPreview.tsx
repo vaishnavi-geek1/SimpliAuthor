@@ -19,7 +19,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, RotateCcw, AlertCircle, GripVertical } from "lucide-react";
+import { CheckCircle2, RotateCcw, AlertCircle, GripVertical, XCircle } from "lucide-react";
 
 function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array];
@@ -30,7 +30,26 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArray;
 }
 
-function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate, justDropped }: { group: SortAndLearnGroup, isMobile: boolean, selectedCardId: string | null, onEvaluate: (itemId: string, groupId: string) => void, justDropped?: boolean }) {
+interface AnimatingCard {
+  card: SortAndLearnCard;
+  isCorrect: boolean;
+}
+
+function GroupDropWrapper({
+  group,
+  isMobile,
+  selectedCardId,
+  onEvaluate,
+  justDropped,
+  animatingCard
+}: {
+  group: SortAndLearnGroup,
+  isMobile: boolean,
+  selectedCardId: string | null,
+  onEvaluate: (itemId: string, groupId: string) => void,
+  justDropped?: boolean,
+  animatingCard?: AnimatingCard | null
+}) {
   const { isOver, setNodeRef } = useDroppable({
     id: group.id,
   });
@@ -41,33 +60,63 @@ function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate, justDro
       onClick={isMobile && selectedCardId ? () => onEvaluate(selectedCardId, group.id) : undefined}
       animate={
         justDropped
-          ? { scale: [1, 1.08, 0.96, 1.03, 1], transition: { duration: 0.45 } }
+          ? { scale: [1, 1.05, 0.98, 1.02, 1], transition: { duration: 0.4 } }
           : isOver
-          ? { scale: 1.03 }
-          : { scale: 1 }
+            ? { scale: 1.02, backgroundColor: "rgba(var(--primary), 0.05)" }
+            : { scale: 1 }
       }
       className={cn(
-        "relative flex flex-col items-center justify-center p-4 md:p-6 rounded-[1.5rem] border-4 transition-colors duration-200 text-center gap-2 w-[180px] h-[180px] md:w-[220px] md:h-[220px] mx-auto shadow-lg bg-background",
+        "relative flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all duration-200 text-center gap-1 w-full max-w-[220px] h-[140px] md:max-w-[260px] md:h-[160px] mx-auto bg-muted/30 border-dotted border-muted-foreground/30",
         justDropped
-          ? "border-green-500 bg-green-50 ring-4 ring-green-400/30"
+          ? "border-green-500/50 bg-green-50/50 ring-2 ring-green-400/20"
           : isOver
-          ? "border-primary bg-primary/10 shadow-lg"
-          : "border-muted-foreground/20 bg-muted/30",
+            ? "border-primary/50 bg-primary/5 shadow-sm"
+            : "hover:border-muted-foreground/50",
         isMobile && "cursor-pointer active:scale-95",
-        isMobile && selectedCardId && "border-primary/40 ring-4 ring-primary/5"
+        isMobile && selectedCardId && "border-primary/30 ring-2 ring-primary/5"
       )}
     >
-      <span className="font-bold text-sm md:text-base">{group.title}</span>
-      {isMobile && <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tight">
-        {selectedCardId ? "Tap to Sort Here" : "Select a card"}
-      </span>}
-      {isOver && (
+      <span className="font-bold text-xs md:text-sm text-foreground/80">{group.title}</span>
+
+      <AnimatePresence>
+        {animatingCard && (
+          <motion.div
+            initial={{ scale: 1, opacity: 1, x: 0 }}
+            animate={
+              animatingCard.isCorrect
+                ? { scale: 0.8, opacity: 0, filter: "blur(8px)" }
+                : { x: [0, -15, 15, -15, 15, 0], opacity: [1, 1, 0] }
+            }
+            transition={{ duration: animatingCard.isCorrect ? 0.8 : 0.6 }}
+            className={cn(
+              "absolute inset-0 z-50 flex items-center justify-center bg-white rounded-xl border-2 shadow-xl p-4",
+              animatingCard.isCorrect ? "border-green-500" : "border-destructive"
+            )}
+          >
+            <div className="flex flex-col items-center gap-2">
+              {animatingCard.isCorrect ? (
+                <CheckCircle2 className="h-8 w-8 text-green-500" />
+              ) : (
+                <XCircle className="h-8 w-8 text-destructive" />
+              )}
+              <span className="text-xs font-bold text-center">{animatingCard.card.text}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isMobile && !justDropped && !animatingCard && (
+        <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-tight">
+          {selectedCardId ? "Tap to Sort" : ""}
+        </span>
+      )}
+      {isOver && !animatingCard && (
         <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="absolute -top-3 -right-3 bg-primary text-white rounded-full p-1 shadow-md"
+          className="absolute -top-2 -right-2 bg-primary text-white rounded-full p-0.5 shadow-sm"
         >
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle2 className="h-3 w-3" />
         </motion.div>
       )}
       {justDropped && (
@@ -75,15 +124,14 @@ function GroupDropWrapper({ group, isMobile, selectedCardId, onEvaluate, justDro
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute -top-3 -right-3 bg-green-500 text-white rounded-full p-1 shadow-md"
+          className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-0.5 shadow-sm"
         >
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle2 className="h-3 w-3" />
         </motion.div>
       )}
     </motion.div>
   );
 }
-
 interface DraggableCardProps {
   card: SortAndLearnCard;
   isIncorrect: boolean;
@@ -92,9 +140,19 @@ interface DraggableCardProps {
   isMobile: boolean;
   index: number;
   total: number;
+  isVisuallyTop?: boolean;
 }
 
-function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, index, total }: DraggableCardProps) {
+function DraggableCard({
+  card,
+  isIncorrect,
+  isSelected,
+  onSelect,
+  isMobile,
+  index,
+  total,
+  isVisuallyTop = false
+}: DraggableCardProps) {
   const isTop = index === total - 1;
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
@@ -118,26 +176,51 @@ function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, inde
       initial={{ opacity: 0, scale: 0.8, y: 20 }}
       animate={{
         opacity: 1,
-        scale: isDragging ? 1.05 : scale,
+        scale: isDragging ? 1.02 : scale,
         y: isDragging ? 0 : offset,
-        x: isIncorrect ? [0, -10, 10, -10, 10, 0] : 0,
+        x: isIncorrect ? [0, -15, 15, -15, 15, -10, 10, 0] : 0,
         zIndex: index,
         transition: {
-          x: isIncorrect ? { duration: 0.4 } : undefined,
+          x: isIncorrect ? { duration: 0.5, ease: "easeInOut" } : undefined,
           default: { type: "spring", stiffness: 300, damping: 25 }
         }
       }}
-      exit={{ opacity: 0, scale: 0.4, y: -20, transition: { duration: 0.35, ease: "backIn" } }}
+      exit={{
+        opacity: 0,
+        scale: 0.5,
+        filter: "blur(8px)",
+        transition: { duration: 0.4, ease: "easeIn" }
+      }}
       className={cn(
-        "absolute w-[180px] h-[180px] md:w-[220px] md:h-[220px] flex items-center justify-center p-6 bg-background border-4 rounded-[1.5rem] shadow-lg select-none transition-colors",
-        isDragging && "shadow-2xl border-primary ring-8 ring-primary/5",
-        isIncorrect && "border-destructive bg-destructive/5",
-        isSelected && "border-primary bg-primary/5 ring-8 ring-primary/10",
-        isTop ? "cursor-grab active:cursor-grabbing" : "pointer-events-none opacity-80"
+        "absolute w-[220px] h-[140px] md:w-[260px] md:h-[160px] flex flex-col items-center justify-center p-6 bg-white border-2 border-muted-foreground/10 rounded-xl shadow-lg select-none transition-all touch-none",
+        isDragging && "shadow-2xl border-primary/40 ring-4 ring-primary/5 opacity-0",
+        isIncorrect && "border-destructive/60 bg-destructive/5 shadow-[0_0_20px_rgba(239,68,68,0.2)]",
+        isSelected && "border-primary/40 bg-primary/5 ring-4 ring-primary/5",
+        (isTop || isVisuallyTop) ? "cursor-grab active:cursor-grabbing" : "pointer-events-none opacity-80"
       )}
     >
-      {isTop && !isMobile && <GripVertical className="h-5 w-5 text-muted-foreground/20 absolute left-4" />}
-      <span className="text-base md:text-xl font-bold text-center leading-tight tracking-tight">{card.text}</span>
+      <div className="flex-1 flex items-center justify-center w-full">
+        {isIncorrect ? (
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="flex flex-col items-center gap-1 text-destructive"
+          >
+            <XCircle className="h-8 w-8" />
+            <span className="text-[10px] font-bold uppercase tracking-wider">Try Again</span>
+          </motion.div>
+        ) : (isTop || isVisuallyTop) ? (
+          <span className="text-sm md:text-base font-bold text-center leading-tight tracking-tight text-foreground/90">
+            {card.text}
+          </span>
+        ) : null}
+      </div>
+      {(isTop || isVisuallyTop) && !isIncorrect && (
+        <div className="mt-auto pt-2 flex flex-col items-center gap-0.5 opacity-30 group-active:opacity-100 transition-opacity">
+          <div className="w-6 h-0.5 bg-muted-foreground rounded-full" />
+          <div className="w-6 h-0.5 bg-muted-foreground rounded-full" />
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -159,6 +242,19 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
   const [selectedCardId, setSelectedCardId] = React.useState<string | null>(null);
   const [isMobile, setIsMobile] = React.useState(false);
   const [justDroppedGroupId, setJustDroppedGroupId] = React.useState<string | null>(null);
+  const [isDragging, setIsDragging] = React.useState(false);
+  const [animatingCards, setAnimatingCards] = React.useState<Record<string, AnimatingCard>>({});
+
+  // Disable body scroll when dragging to prevent mobile scroll interference
+  React.useEffect(() => {
+    if (isDragging) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isDragging]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -168,7 +264,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
-        delay: 250,
+        delay: 150,
         tolerance: 5,
       },
     })
@@ -191,6 +287,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
+    setIsDragging(true);
   };
 
   const evaluateMatch = (cardId: string, groupId: string) => {
@@ -204,22 +301,54 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
       if (currentAttempts === 0) {
         setFirstAttemptCorrectCount(prev => prev + 1);
       }
-      // Trigger bucket celebration animation
-      setJustDroppedGroupId(groupId);
-      setTimeout(() => setJustDroppedGroupId(null), 600);
+
+      // Trigger animation at bucket
+      setAnimatingCards(prev => ({
+        ...prev,
+        [groupId]: { card, isCorrect: true }
+      }));
+
+      // Remove from pool immediately to show second card
       setPool(prev => prev.filter(it => it.id !== cardId));
-      setCompleted(prev => [...prev, card]);
+
+      setTimeout(() => {
+        setCompleted(prev => [...prev, card]);
+        setAnimatingCards(prev => {
+          const next = { ...prev };
+          delete next[groupId];
+          return next;
+        });
+        setJustDroppedGroupId(groupId);
+        setTimeout(() => setJustDroppedGroupId(null), 500);
+      }, 900);
+
       setIncorrectId(null);
       setSelectedCardId(null);
     } else {
       setAttempts(prev => ({ ...prev, [cardId]: currentAttempts + 1 }));
-      setIncorrectId(cardId);
-      setTimeout(() => setIncorrectId(null), 500);
+
+      // Trigger shake at bucket
+      setAnimatingCards(prev => ({
+        ...prev,
+        [groupId]: { card, isCorrect: false }
+      }));
+
+      setTimeout(() => {
+        setAnimatingCards(prev => {
+          const next = { ...prev };
+          delete next[groupId];
+          return next;
+        });
+        // Now set incorrect ID to show hint at stack if needed
+        setIncorrectId(cardId);
+        setTimeout(() => setIncorrectId(null), 600);
+      }, 600);
     }
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveId(null);
+    setIsDragging(false);
     const { active, over } = event;
     if (over) {
       evaluateMatch(active.id as string, over.id as string);
@@ -279,39 +408,48 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                 <div className="relative h-[220px] md:h-[260px] flex items-center justify-center">
                   <AnimatePresence>
                     {/* Show only top 3 cards for visual stack effect */}
-                    {pool.slice(0).reverse().slice(-3).map((card, i, arr) => (
-                      <DraggableCard
-                        key={card.id}
-                        card={card}
-                        isIncorrect={incorrectId === card.id}
-                        isSelected={selectedCardId === card.id}
-                        isMobile={isMobile}
-                        index={i}
-                        total={arr.length}
-                        onSelect={isMobile ? () => setSelectedCardId(card.id) : undefined}
-                      />
-                    ))}
+                    {pool.slice(0).reverse().slice(-3).map((card, i, arr) => {
+                      const isActuallyDragging = activeId === card.id;
+                      // If the very top card is being dragged, the one immediately below it should show details
+                      const isVisuallyTop = activeId
+                        ? (isActuallyDragging ? true : (i === 1 && activeId === arr[0].id))
+                        : i === 0;
+
+                      return (
+                        <DraggableCard
+                          key={card.id}
+                          card={card}
+                          isIncorrect={incorrectId === card.id}
+                          isSelected={selectedCardId === card.id}
+                          isMobile={isMobile}
+                          index={arr.length - 1 - i}
+                          total={arr.length}
+                          isVisuallyTop={isVisuallyTop}
+                          onSelect={isMobile ? () => setSelectedCardId(card.id) : undefined}
+                        />
+                      );
+                    })}
                   </AnimatePresence>
                 </div>
 
-                <DragOverlay dropAnimation={{
-                  sideEffects: defaultDropAnimationSideEffects({
-                    styles: {
-                      active: {
-                        opacity: '0.4',
-                      },
-                    },
-                  }),
-                }}>
+                <DragOverlay dropAnimation={null}>
                   {activeCard ? (
-                    <div className="w-[180px] h-[180px] md:w-[220px] md:h-[220px] p-6 bg-background border-4 border-primary rounded-[1.5rem] shadow-2xl scale-110 opacity-95 cursor-grabbing flex items-center justify-center">
-                      <span className="text-base md:text-xl font-bold text-center leading-tight tracking-tight">{activeCard.text}</span>
+                    <div className="w-[220px] h-[140px] md:w-[260px] md:h-[160px] flex flex-col items-center justify-center p-6 bg-white border-2 border-primary/40 rounded-xl shadow-2xl scale-105 opacity-95 cursor-grabbing touch-none">
+                      <div className="flex-1 flex items-center justify-center w-full">
+                        <span className="text-sm md:text-base font-bold text-center leading-tight tracking-tight text-foreground/90">
+                          {activeCard.text}
+                        </span>
+                      </div>
+                      <div className="mt-auto pt-2 flex flex-col items-center gap-0.5 opacity-60">
+                        <div className="w-6 h-0.5 bg-primary rounded-full" />
+                        <div className="w-6 h-0.5 bg-primary rounded-full" />
+                      </div>
                     </div>
                   ) : null}
                 </DragOverlay>
 
                 {/* Drop Zones */}
-                <div className="space-y-6 pt-12">
+                <div className="space-y-6">
                   <div className="flex items-center gap-2 px-4">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                     <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
@@ -319,12 +457,10 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                     </h4>
                   </div>
                   <div className={cn(
-                    "grid gap-4",
+                    "grid gap-4 w-full max-w-[500px] mx-auto",
                     groups.length === 1 && "grid-cols-1 max-w-xs mx-auto",
-                    groups.length === 2 && "grid-cols-2",
+                    (groups.length === 2 || groups.length === 4) && "grid-cols-2",
                     groups.length === 3 && "grid-cols-2 md:grid-cols-3",
-                    groups.length === 4 && "grid-cols-2",
-                    isMobile && "grid-cols-1"
                   )}>
                     {groups.map((group) => (
                       <GroupDropWrapper
@@ -334,6 +470,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
                         selectedCardId={selectedCardId}
                         onEvaluate={evaluateMatch}
                         justDropped={justDroppedGroupId === group.id}
+                        animatingCard={animatingCards[group.id]}
                       />
                     ))}
                   </div>
