@@ -1341,7 +1341,8 @@ export default function BlockEditor({
     } else if (typeof opts.field === "string" && opts.field.startsWith("marker-")) {
       const markerId = opts.field.replace("marker-", "");
       currentMarkerIdRef.current = markerId; // We need to store this for the library callback
-      currentImageUrl = block.content.markers?.find((m: any) => m.id === markerId)?.media?.url || "";
+      const marker = block.content.markers?.find((m: any) => m.id === markerId);
+      currentImageUrl = marker?.media?.image?.url || marker?.media?.url || "";
     } else {
       currentImageUrl = block.content?.url || "";
     }

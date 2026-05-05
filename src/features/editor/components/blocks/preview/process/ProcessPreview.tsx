@@ -140,15 +140,15 @@ export default function ProcessPreview({ content, onComplete }: ProcessPreviewPr
       </div>
 
       {/* Navigation Footer */}
-      <div className="p-4 px-6 bg-muted/10 border-t flex items-center justify-between">
+      <div className="p-4 px-3 sm:px-6 bg-muted/10 border-t flex items-center justify-between gap-2">
         <Button
           variant="ghost"
           onClick={() => paginate(-1)}
           disabled={isFirstSlide}
-          className={cn("gap-2", isFirstSlide && "opacity-0 pointer-events-none")}
+          className={cn("gap-2 px-2 sm:px-4", isFirstSlide && "opacity-0 pointer-events-none")}
         >
           <ChevronLeft className="h-4 w-4" />
-          Previous
+          <span className="hidden sm:inline">Previous</span>
         </Button>
 
         <div className="flex gap-1">
@@ -174,7 +174,7 @@ export default function ProcessPreview({ content, onComplete }: ProcessPreviewPr
               setDirection(-1);
               setCurrentSlide(0);
             }}
-            className="gap-2 bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-800"
+            className="gap-2 px-3 sm:px-4 bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-800"
           >
             <RotateCcw className="h-4 w-4" />
             Restart
@@ -183,7 +183,7 @@ export default function ProcessPreview({ content, onComplete }: ProcessPreviewPr
           <Button
             onClick={() => paginate(1)}
             disabled={isLastSlide}
-            className="gap-2 px-8"
+            className="gap-2 px-4 sm:px-8"
           >
             {isFirstSlide ? "Start Process" : "Next Step"}
             <ChevronRight className="h-4 w-4" />
