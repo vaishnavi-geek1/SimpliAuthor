@@ -128,7 +128,7 @@ const InteractiveImagePreview: React.FC<InteractiveImagePreviewProps> = ({ block
               <div className="flex flex-col">
                 {/* Marker Image */}
                 {(marker.media?.image?.url || marker.media?.url || (marker.media?.image?.fileId || marker.media?.fileId)) && (
-                  <div className="w-full aspect-video overflow-hidden">
+                  <div className="w-full aspect-video overflow-hidden relative">
                     <Image 
                       src={marker.media.image?.url || marker.media.url || (marker.media.image?.fileId || marker.media.fileId ? `${baseUrl}/api/files/${marker.media.image?.fileId || marker.media.fileId}` : "")} 
                       alt={marker.media.image?.altText || marker.media.altText || marker.title} 
