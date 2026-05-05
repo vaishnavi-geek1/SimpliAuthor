@@ -265,6 +265,7 @@ export default function GenerateCourseAiPage() {
     const [editingLesson, setEditingLesson] = useState<{ index: number, title: string, description: string } | null>(null);
     const [editLessonError, setEditLessonError] = useState<string | null>(null);
     const [isDraggingFile, setIsDraggingFile] = useState(false);
+    const [disableButton, setDisableButton] = useState(false);
 
     const [lowCreditState, setLowCreditState] = useState<{
         isOpen: boolean;
@@ -484,6 +485,7 @@ export default function GenerateCourseAiPage() {
                 setPendingAction('GENERATE_COURSE_METADATA');
                 return;
             }
+
         } catch (error) {
             console.error("Failed to check credit status", error);
             // Decide: block or proceed on error? Usually proceed if check fails to avoid blocking users due to API glitch, 
@@ -496,6 +498,7 @@ export default function GenerateCourseAiPage() {
 
     const proceedWithMetadataGeneration = async () => {
         setIsLoadingMetadata(true);
+        setDisableButton(false);
         try {
             // Extract files, text, and URLs from contentSources
             const files: File[] = contentSources
@@ -619,6 +622,7 @@ export default function GenerateCourseAiPage() {
         }
 
         setIsGenerating(true);
+        setDisableButton(false);
         setGeneratedOutline(null);
         try {
             // Extract text and URLs from contentSources
@@ -928,192 +932,192 @@ export default function GenerateCourseAiPage() {
 
             {step === 1 && (
                 <>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                    <div className="lg:col-span-2 space-y-8">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Add Your Content Sources</CardTitle>
-                                <CardDescription>Select files, add URLs, or paste text to be combined into a single course.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                <div className="space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Label htmlFor="file-upload" className="text-base font-medium">Upload documents</Label>
-                                            <Popover open={isInfoOpen} onOpenChange={setIsInfoOpen}>
-                                                <PopoverTrigger asChild>
-                                                    <button
-                                                        className="text-muted-foreground hover:text-foreground transition-colors"
-                                                        type="button"
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                        <div className="lg:col-span-2 space-y-8">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Add Your Content Sources</CardTitle>
+                                    <CardDescription>Select files, add URLs, or paste text to be combined into a single course.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-6">
+                                    <div className="space-y-4">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <Label htmlFor="file-upload" className="text-base font-medium">Upload documents</Label>
+                                                <Popover open={isInfoOpen} onOpenChange={setIsInfoOpen}>
+                                                    <PopoverTrigger asChild>
+                                                        <button
+                                                            className="text-muted-foreground hover:text-foreground transition-colors"
+                                                            type="button"
+                                                            onMouseEnter={() => setIsInfoOpen(true)}
+                                                            onMouseLeave={() => setIsInfoOpen(false)}
+                                                            aria-label="Show information about uploading documents"
+                                                            title="Show information about uploading documents"
+                                                        >
+                                                            <Info className="h-4 w-4" />
+                                                        </button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent
+                                                        className="w-80 p-0"
+                                                        align="start"
                                                         onMouseEnter={() => setIsInfoOpen(true)}
                                                         onMouseLeave={() => setIsInfoOpen(false)}
-                                                        aria-label="Show information about uploading documents"
-                                                        title="Show information about uploading documents"
                                                     >
-                                                        <Info className="h-4 w-4" />
-                                                    </button>
-                                                </PopoverTrigger>
-                                                <PopoverContent
-                                                    className="w-80 p-0"
-                                                    align="start"
-                                                    onMouseEnter={() => setIsInfoOpen(true)}
-                                                    onMouseLeave={() => setIsInfoOpen(false)}
-                                                >
-                                                    <div className="flex items-center justify-between p-4 pb-2">
-                                                        <h4 className="font-semibold leading-none">Upload documents</h4>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-6 w-6"
-                                                            onClick={() => setIsInfoOpen(false)}
-                                                            aria-label="Close upload documents information"
-                                                            title="Close upload documents information"
-                                                        >
-                                                            <X className="h-4 w-4" />
-                                                        </Button>
-                                                    </div>
-                                                    <div className="p-4 pt-2 space-y-3 text-sm">
-                                                        <p className="text-muted-foreground">
-                                                            AI Course Builder creates your course using content from your documents, supported links, or text input.
-                                                        </p>
-
-                                                        <div className="space-y-2">
-                                                            <p className="font-medium text-foreground">Doc requirements:</p>
-                                                            <ul className="list-disc pl-4 space-y-1.5 text-muted-foreground">
-                                                                <li>Supported formats: PDF, DOCX, PPTX</li>
-                                                                <li>Maximum file size: {formatBytes(MAX_FILE_SIZE)}</li>
-                                                                <li>Maximum total file size: 200 MB</li>
-                                                                <li>Maximum uploads: {MAX_FILES} documents</li>
-                                                                <li>Maximum Characters: 200000 characters</li>
-                                                            </ul>
+                                                        <div className="flex items-center justify-between p-4 pb-2">
+                                                            <h4 className="font-semibold leading-none">Upload documents</h4>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                className="h-6 w-6"
+                                                                onClick={() => setIsInfoOpen(false)}
+                                                                aria-label="Close upload documents information"
+                                                                title="Close upload documents information"
+                                                            >
+                                                                <X className="h-4 w-4" />
+                                                            </Button>
                                                         </div>
-                                                    </div>
-                                                </PopoverContent>
-                                            </Popover>
+                                                        <div className="p-4 pt-2 space-y-3 text-sm">
+                                                            <p className="text-muted-foreground">
+                                                                AI Course Builder creates your course using content from your documents, supported links, or text input.
+                                                            </p>
+
+                                                            <div className="space-y-2">
+                                                                <p className="font-medium text-foreground">Doc requirements:</p>
+                                                                <ul className="list-disc pl-4 space-y-1.5 text-muted-foreground">
+                                                                    <li>Supported formats: PDF, DOCX, PPTX</li>
+                                                                    <li>Maximum file size: {formatBytes(MAX_FILE_SIZE)}</li>
+                                                                    <li>Maximum total file size: 200 MB</li>
+                                                                    <li>Maximum uploads: {MAX_FILES} documents</li>
+                                                                    <li>Maximum Characters: 200000 characters</li>
+                                                                </ul>
+                                                            </div>
+                                                        </div>
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </div>
+                                            <span className={`text-xs px-2 py-1 rounded-md bg-muted font-medium ${contentSources.filter(s => s.type === 'file').length >= MAX_FILES ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                                Files: {contentSources.filter(s => s.type === 'file').length}/{MAX_FILES}
+                                            </span>
                                         </div>
-                                        <span className={`text-xs px-2 py-1 rounded-md bg-muted font-medium ${contentSources.filter(s => s.type === 'file').length >= MAX_FILES ? 'text-destructive' : 'text-muted-foreground'}`}>
-                                            Files: {contentSources.filter(s => s.type === 'file').length}/{MAX_FILES}
-                                        </span>
+
+                                        <div
+                                            className={cn(
+                                                "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                                                isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
+                                            )}
+                                            onClick={() => fileInputRef.current?.click()}
+                                            onKeyDown={(e) => {
+                                                if (e.key === "Enter" || e.key === " ") {
+                                                    e.preventDefault();
+                                                    fileInputRef.current?.click();
+                                                }
+                                            }}
+                                            onDragOver={handleDragOver}
+                                            onDragEnter={handleDragEnter}
+                                            onDragLeave={handleDragLeave}
+                                            onDrop={handleDrop}
+                                            role="button"
+                                            tabIndex={0}
+                                            aria-label="Upload documents. Press Enter or Space to choose files, or drag and drop files."
+                                        >
+                                            <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
+                                            <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
+                                            <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
+                                            <input
+                                                ref={fileInputRef}
+                                                id="file-upload"
+                                                type="file"
+                                                accept=".pdf,.docx,.pptx,.doc,.ppt"
+                                                multiple
+                                                className="hidden"
+                                                onChange={handleFileChange}
+                                            />
+                                        </div>
                                     </div>
 
-                                    <div
-                                        className={cn(
-                                            "group flex flex-col items-center justify-center w-full p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                                            isDraggingFile ? "border-primary bg-primary/5 hover:bg-primary/10" : "border-muted-foreground/25 hover:border-primary hover:bg-primary/5"
-                                        )}
-                                        onClick={() => fileInputRef.current?.click()}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter" || e.key === " ") {
-                                                e.preventDefault();
-                                                fileInputRef.current?.click();
-                                            }
-                                        }}
-                                        onDragOver={handleDragOver}
-                                        onDragEnter={handleDragEnter}
-                                        onDragLeave={handleDragLeave}
-                                        onDrop={handleDrop}
-                                        role="button"
-                                        tabIndex={0}
-                                        aria-label="Upload documents. Press Enter or Space to choose files, or drag and drop files."
-                                    >
-                                        <UploadCloud className={cn("h-10 w-10 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary", isDraggingFile ? "text-primary" : "text-muted-foreground")} />
-                                        <p className="mt-4 text-sm font-medium text-foreground">Click to upload or drag and drop</p>
-                                        <p className="text-xs text-muted-foreground">You can upload up to 5 files. Max 50 MB per file, 200 MB total. Supported formats: PDF, DOCX, PPTX.</p>
-                                        <input
-                                            ref={fileInputRef}
-                                            id="file-upload"
-                                            type="file"
-                                            accept=".pdf,.docx,.pptx,.doc,.ppt"
-                                            multiple
-                                            className="hidden"
-                                            onChange={handleFileChange}
-                                        />
+                                    <div className="space-y-2">
+                                        <Label htmlFor="url-input">Add from URL</Label>
+                                        <div className="flex gap-2">
+                                            <Input
+                                                id="url-input"
+                                                value={currentUrl}
+                                                onChange={(e) => setCurrentUrl(e.target.value)}
+                                                placeholder="https://example.com/article"
+                                                onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
+                                            />
+                                            <Button type="button" variant="secondary" onClick={handleAddUrl}><span>Add URL</span></Button>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
                                     </div>
-                                </div>
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="url-input">Add from URL</Label>
-                                    <div className="flex gap-2">
-                                        <Input
-                                            id="url-input"
-                                            value={currentUrl}
-                                            onChange={(e) => setCurrentUrl(e.target.value)}
-                                            placeholder="https://example.com/article"
-                                            onKeyDown={(e) => e.key === 'Enter' && handleAddUrl()}
-                                        />
-                                        <Button type="button" variant="secondary" onClick={handleAddUrl}><span>Add URL</span></Button>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">You can add up to 5 URLs for content extraction.</p>
-                                </div>
-
-                                <Tabs defaultValue="paste" className="w-full min-h-[250px]">
-                                    <TabsList className="grid w-full grid-cols-2">
-                                        <TabsTrigger value="paste">Paste Text</TabsTrigger>
-                                        <TabsTrigger value="generate">Generate with AI</TabsTrigger>
-                                    </TabsList>
-                                    <TabsContent value="paste">
-                                        <div className="space-y-2 relative">
-                                            <Label htmlFor="text-input" className="sr-only">Paste Text</Label>
-                                            <div className="relative">
-                                                <Textarea
-                                                    id="text-input"
-                                                    value={currentText}
-                                                    onChange={(e) => setCurrentText(e.target.value)}
-                                                    placeholder="Paste your text content here..."
-                                                    rows={5}
-                                                    className="pb-6"
-                                                />
-                                                <div className="absolute bottom-2 right-2 text-xs text-muted-foreground bg-background/80 px-1 rounded pointer-events-none">
-                                                    {currentText.length} characters
+                                    <Tabs defaultValue="paste" className="w-full min-h-[250px]">
+                                        <TabsList className="grid w-full grid-cols-2">
+                                            <TabsTrigger value="paste">Paste Text</TabsTrigger>
+                                            <TabsTrigger value="generate">Generate with AI</TabsTrigger>
+                                        </TabsList>
+                                        <TabsContent value="paste">
+                                            <div className="space-y-2 relative">
+                                                <Label htmlFor="text-input" className="sr-only">Paste Text</Label>
+                                                <div className="relative">
+                                                    <Textarea
+                                                        id="text-input"
+                                                        value={currentText}
+                                                        onChange={(e) => setCurrentText(e.target.value)}
+                                                        placeholder="Paste your text content here..."
+                                                        rows={5}
+                                                        className="pb-6"
+                                                    />
+                                                    <div className="absolute bottom-2 right-2 text-xs text-muted-foreground bg-background/80 px-1 rounded pointer-events-none">
+                                                        {currentText.length} characters
+                                                    </div>
+                                                </div>
+                                                <div className="flex justify-end">
+                                                    <Button type="button" variant="secondary" onClick={handleAddText}>Add Text</Button>
                                                 </div>
                                             </div>
-                                            <div className="flex justify-end">
-                                                <Button type="button" variant="secondary" onClick={handleAddText}>Add Text</Button>
-                                            </div>
-                                        </div>
-                                    </TabsContent>
-                                    <TabsContent value="generate">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="ai-prompt-input" className='text-label'>AI Prompt</Label>
-                                            <Textarea
-                                                id="ai-prompt-input"
-                                                value={aiPrompt}
-                                                onChange={(e) => setAiPrompt(e.target.value)}
-                                                placeholder="e.g. 'Write a short introduction to quantum physics'"
-                                                rows={5}
-                                            />
-                                            <div className="flex justify-end">
-                                                <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
-                                                    {isGeneratingText ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                                                    {isGeneratingText ? 'Generating...' : 'Generate Text'}
-                                                </Button>
-                                            </div>
-                                            {generatedText && (
-                                                <div className="space-y-2 pt-4">
-                                                    <Label htmlFor="generated-text">Generated Text</Label>
-                                                    <div className="border rounded-md">
-                                                        <RichTextEditor
-                                                            id='generated-text'
-                                                            value={generatedText}
-                                                            disabled={true}
-                                                            init={{
-                                                                height: 400,
-                                                                max_height: 600,
-                                                                plugins: ["lists", "link", "code"],
-                                                                toolbar: false,
-                                                                placeholder: "AI generated text will appear here...",
-                                                                content_style: `
+                                        </TabsContent>
+                                        <TabsContent value="generate">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="ai-prompt-input" className='text-label'>AI Prompt</Label>
+                                                <Textarea
+                                                    id="ai-prompt-input"
+                                                    value={aiPrompt}
+                                                    onChange={(e) => setAiPrompt(e.target.value)}
+                                                    placeholder="e.g. 'Write a short introduction to quantum physics'"
+                                                    rows={5}
+                                                />
+                                                <div className="flex justify-end">
+                                                    <Button variant={"secondary"} type="button" onClick={handleGenerateText} disabled={isGeneratingText || (!aiPrompt.trim() && !currentText.trim())}>
+                                                        {isGeneratingText ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                                        {isGeneratingText ? 'Generating...' : 'Generate Text'}
+                                                    </Button>
+                                                </div>
+                                                {generatedText && (
+                                                    <div className="space-y-2 pt-4">
+                                                        <Label htmlFor="generated-text">Generated Text</Label>
+                                                        <div className="border rounded-md">
+                                                            <RichTextEditor
+                                                                id='generated-text'
+                                                                value={generatedText}
+                                                                disabled={true}
+                                                                init={{
+                                                                    height: 400,
+                                                                    max_height: 600,
+                                                                    plugins: ["lists", "link", "code"],
+                                                                    toolbar: false,
+                                                                    placeholder: "AI generated text will appear here...",
+                                                                    content_style: `
                                                                     body { font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; font-size:14px }
                                                                 `,
-                                                                setup: (editor: any) => {
-                                                                    editor.on('Init', () => {
-                                                                        const doc = editor.getDoc();
-                                                                        const head = doc.head;
+                                                                    setup: (editor: any) => {
+                                                                        editor.on('Init', () => {
+                                                                            const doc = editor.getDoc();
+                                                                            const head = doc.head;
 
-                                                                        // Config script
-                                                                        const configScript = doc.createElement('script');
-                                                                        configScript.type = 'text/javascript';
-                                                                        configScript.text = `
+                                                                            // Config script
+                                                                            const configScript = doc.createElement('script');
+                                                                            configScript.type = 'text/javascript';
+                                                                            configScript.text = `
                                                                             window.MathJax = {
                                                                                 tex: {
                                                                                     inlineMath: [['\\\\(', '\\\\)']],
@@ -1125,65 +1129,68 @@ export default function GenerateCourseAiPage() {
                                                                                 }
                                                                             };
                                                                         `;
-                                                                        head.appendChild(configScript);
+                                                                            head.appendChild(configScript);
 
-                                                                        // Loader script
-                                                                        const loaderScript = doc.createElement('script');
-                                                                        loaderScript.id = 'mathjax-script';
-                                                                        loaderScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
-                                                                        loaderScript.async = true;
-                                                                        head.appendChild(loaderScript);
-                                                                    });
+                                                                            // Loader script
+                                                                            const loaderScript = doc.createElement('script');
+                                                                            loaderScript.id = 'mathjax-script';
+                                                                            loaderScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+                                                                            loaderScript.async = true;
+                                                                            head.appendChild(loaderScript);
+                                                                        });
 
-                                                                    editor.on('SetContent', () => {
-                                                                        const win: any = editor.getWin();
-                                                                        if (win && win.MathJax && win.MathJax.typesetPromise) {
-                                                                            win.MathJax.typesetPromise().catch((err: any) => console.log('MathJax typeset error:', err));
-                                                                        }
-                                                                    });
-                                                                }
-                                                            }}
-                                                        />
+                                                                        editor.on('SetContent', () => {
+                                                                            const win: any = editor.getWin();
+                                                                            if (win && win.MathJax && win.MathJax.typesetPromise) {
+                                                                                win.MathJax.typesetPromise().catch((err: any) => console.log('MathJax typeset error:', err));
+                                                                            }
+                                                                        });
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </div>
+                                                        <div className="flex justify-end">
+                                                            <Button variant={"secondary"} type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
+                                                                <PlusCircle className="mr-2 h-4 w-4" />
+                                                                Add as Source
+                                                            </Button>
+                                                        </div>
                                                     </div>
-                                                    <div className="flex justify-end">
-                                                        <Button variant={"secondary"} type="button" size="sm" onClick={handleAddGeneratedTextAsSource}>
-                                                            <PlusCircle className="mr-2 h-4 w-4" />
-                                                            Add as Source
-                                                        </Button>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </TabsContent>
-                                </Tabs>
-                            </CardContent>
-                        </Card>
-                    </div>
+                                                )}
+                                            </div>
+                                        </TabsContent>
+                                    </Tabs>
+                                </CardContent>
+                            </Card>
+                        </div>
 
-                    <div className="lg:col-span-1 sticky top-24">
-                        <ContentSourceList
-                            sources={contentSources}
-                            onRemove={handleRemoveSource}
-                            onSelect={setSelectedSource}
-                            totalUserTextChars={totalUserTextChars}
-                            maxUserTextChars={MAX_USER_TEXT_CHARS}
-                        />
+                        <div className="lg:col-span-1 sticky top-24">
+                            <ContentSourceList
+                                sources={contentSources}
+                                onRemove={handleRemoveSource}
+                                onSelect={setSelectedSource}
+                                totalUserTextChars={totalUserTextChars}
+                                maxUserTextChars={MAX_USER_TEXT_CHARS}
+                            />
+                        </div>
                     </div>
-                </div>
-                <div className="flex justify-end mt-8">
-                    <Button variant={"secondary"} onClick={handleNextFromAddContent} disabled={contentSources.length === 0 || isLoadingMetadata}>
-                        {isLoadingMetadata ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Generating Metadata...
-                            </>
-                        ) : (
-                            <>
-                                Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
-                            </>
-                        )}
-                    </Button>
-                </div>
+                    <div className="flex justify-end mt-8">
+                        <Button variant={"secondary"} onClick={() => {
+                            setDisableButton(true);
+                            handleNextFromAddContent()
+                        }} disabled={disableButton || contentSources.length === 0 || isLoadingMetadata || disableButton}>
+                            {isLoadingMetadata ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Generating Metadata...
+                                </>
+                            ) : (
+                                <>
+                                    Next: Course Information <ArrowRight className="ml-2 h-4 w-4" />
+                                </>
+                            )}
+                        </Button>
+                    </div>
                 </>
             )}
 
@@ -1424,7 +1431,10 @@ export default function GenerateCourseAiPage() {
                         <Button variant="outline" onClick={prevStep}>
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
-                        <Button variant={"secondary"} onClick={() => handleGenerateOutline(false)} disabled={isGenerating}>
+                        <Button variant={"secondary"} onClick={() => {
+                            setDisableButton(true)
+                            handleGenerateOutline(false)
+                        }} disabled={isGenerating || disableButton}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
                             {isGenerating ? 'Generating Outline ...' : 'Next: Generate Outline'}
                         </Button>
@@ -1586,7 +1596,7 @@ export default function GenerateCourseAiPage() {
                     <div className="py-4 space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="edit-lesson-title">Lesson Title</Label>
-                            <Input id="edit-lesson-title" value={editingLesson?.title || ''} 
+                            <Input id="edit-lesson-title" value={editingLesson?.title || ''}
                                 onChange={(e) => {
                                     setEditingLesson(prev => prev && { ...prev, title: e.target.value });
                                     if (editLessonError) setEditLessonError(null);
