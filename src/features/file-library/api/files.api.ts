@@ -251,26 +251,87 @@ export async function getFileDetails(fileId: string): Promise<FileDetailsRespons
   const token = getAuthTokenCookie();
   if (!token) throw new Error('Not authenticated');
 
-  // Prefer path param endpoint, fall back to query param if needed
-  const tryFetch = async (url: string) => {
+  // Try the main files endpoint first
+  const url = `${API_BASE_URL}/api/files/${encodeURIComponent(fileId)}`;
+  
+  try {
     const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Accept': 'application/json'
+      },
+    });
+
+    if (res.ok) {
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        const result = await res.json();
+        if (result.data) return result as FileDetailsResponse;
+        return {
+          success: true,
+          status: 200,
+          message: 'Success',
+          data: result
+        };
+      }
+      
+      // If it's not JSON, try headers
+      const contentDisposition = res.headers.get('Content-Disposition');
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="?(.+)"?/i);
+        if (filenameMatch?.[1]) {
+          return {
+            success: true,
+            status: 200,
+            message: 'Metadata from headers',
+            data: {
+              id: fileId,
+              originalFilename: filenameMatch[1],
+              fileSize: parseInt(res.headers.get('content-length') || '0'),
+              contentType: res.headers.get('content-type') || '',
+            } as any
+          };
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Failed to fetch from main files endpoint:', error);
+  }
+
+  // SECONDARY RECOVERY: Search in the file library list
+  // Many backends allow searching for the file ID or including it in the general list
+  try {
+    // We search the first 50 files for a match. Most recent attachments will be here.
+    const listResponse = await getFiles(1, 50);
+    if (listResponse.success && listResponse.data?.files) {
+      const found = listResponse.data.files.find(f => f.id === fileId);
+      if (found) {
+        return {
+          success: true,
+          status: 200,
+          message: 'Recovered from library list',
+          data: found as any
+        };
+      }
+    }
+  } catch (e) {
+    console.error('Failed recovery via library list:', e);
+  }
+
+  // Fallback to the details endpoint
+  const detailsUrl = `${API_BASE_URL}/api/files/details/${encodeURIComponent(fileId)}`;
+  try {
+    const res = await fetch(detailsUrl, {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(text || `Failed to fetch file details (${res.status})`);
-    }
-    return (await res.json()) as FileDetailsResponse;
-  };
-
-  const pathUrl = `${API_BASE_URL}/api/files/details/${encodeURIComponent(fileId)}`;
-  try {
-    return await tryFetch(pathUrl);
+    if (res.ok) return await res.json();
   } catch (e) {
-    const queryUrl = `${API_BASE_URL}/api/files/details?${new URLSearchParams({ fileId }).toString()}`;
-    return await tryFetch(queryUrl);
+    // Ignore
   }
+
+  throw new Error('Could not retrieve file details from any endpoint');
 }
 
 export async function deleteFile(fileId: string): Promise<void> {

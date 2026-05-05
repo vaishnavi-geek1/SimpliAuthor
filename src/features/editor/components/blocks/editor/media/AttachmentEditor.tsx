@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useAttachmentUpload } from '@/features/editor/hooks/useAttachmentUpload';
+import { getFileDetails } from '@/features/file-library/api/files.api';
 import { formatBytes, cn } from '@/lib/utils';
 
 const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, lesson, onUploadingChange }) => {
@@ -24,6 +25,32 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
     const [pendingAction, setPendingAction] = React.useState<'remove' | 'replace' | null>(null);
+
+    // Fetch file details if missing but fileId exists
+    React.useEffect(() => {
+        const fetchDetails = async () => {
+            if (content.fileId && (!content.originalFilename || content.originalFilename === '')) {
+                try {
+                    const response = await getFileDetails(content.fileId);
+                    if (response.success && response.data) {
+                        onBlockUpdate({
+                            ...block,
+                            content: {
+                                ...content,
+                                originalFilename: response.data.originalFilename,
+                                fileSize: response.data.fileSize,
+                                contentType: response.data.contentType,
+                            }
+                        });
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch file details:', error);
+                }
+            }
+        };
+
+        fetchDetails();
+    }, [content.fileId, content.originalFilename]);
 
     const handleChange = (updates: Partial<AttachmentContent>) => {
         onBlockUpdate({
@@ -139,8 +166,8 @@ const AttachmentEditor: React.FC<BlockEditorProps> = ({ block, onBlockUpdate, le
                             </div>
 
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-bold text-slate-800 truncate" title={content.originalFilename || content.displayName}>
-                                    {content.originalFilename || content.displayName}
+                                <p className="text-sm font-bold text-slate-800 truncate" title={content.originalFilename || content.displayName || 'Attached File'}>
+                                    {content.originalFilename || content.displayName || 'Attached File'}
                                 </p>
                             </div>
 
