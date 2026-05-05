@@ -1090,8 +1090,9 @@ export default function BlockRenderer({
                         break;
                     }
                     case 'NAVIGATE_LESSON':
-                        // This usually requires a router or a custom event
-                        console.log("Navigating to lesson:", destination);
+                        if (typeof window !== 'undefined') {
+                            window.location.hash = `#lesson-${destination}`;
+                        }
                         break;
                     case 'EXIT_COURSE':
                         window.close();
@@ -1155,7 +1156,9 @@ export default function BlockRenderer({
                         break;
                     }
                     case 'NAVIGATE_LESSON':
-                        console.log("Navigating to lesson:", destination);
+                        if (typeof window !== 'undefined') {
+                            window.location.hash = `#lesson-${destination}`;
+                        }
                         break;
                     case 'EXIT_COURSE':
                         window.close();
