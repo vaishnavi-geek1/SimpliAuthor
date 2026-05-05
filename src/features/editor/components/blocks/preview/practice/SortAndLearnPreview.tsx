@@ -246,10 +246,10 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
               <div className="flex items-center justify-between px-4">
                 <div className="flex items-center gap-3">
                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-                    {pool.length}
+                    {completed.length}
                   </div>
                   <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground/80">
-                    Remaining Cards
+                    Sorted {completed.length} / {initialCards.length}
                   </h4>
                 </div>
                 {selectedCardId && isMobile && (
@@ -364,6 +364,10 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
               <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
                 You successfully sorted everything.
               </p>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/5 border border-primary/10 text-primary font-bold text-sm mt-2">
+                <CheckCircle2 className="h-4 w-4" />
+                {firstAttemptCorrectCount}/{initialCards.length} correct on first attempt
+              </div>
             </div>
 
             <Button

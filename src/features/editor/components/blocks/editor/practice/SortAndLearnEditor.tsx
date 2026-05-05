@@ -148,7 +148,7 @@ export default function SortAndLearnEditor({
                       <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
                         {idx + 1}
                       </div>
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category ({groupCards.length} {groupCards.length === 1 ? 'item' : 'items'})</Label>
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
@@ -239,7 +239,7 @@ export default function SortAndLearnEditor({
                       <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
                         {idx + 1}
                       </div>
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category</Label>
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category ({groupCards.length} {groupCards.length === 1 ? 'item' : 'items'})</Label>
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
@@ -327,7 +327,7 @@ export default function SortAndLearnEditor({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">{idx + 1}</div>
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">Category ({groupCards.length} {groupCards.length === 1 ? 'item' : 'items'})</Label>
                   </div>
                   <Button type="button" variant="ghost" size="icon" onClick={() => setDeleteConfig({ type: 'group', id: group.id })} disabled={groups.length <= 1} className="h-7 w-7 text-destructive/70 hover:text-destructive hover:bg-destructive/10">
                     <Trash2 className="h-3.5 w-3.5" />
