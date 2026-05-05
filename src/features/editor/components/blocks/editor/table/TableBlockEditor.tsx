@@ -266,7 +266,6 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                         <DropdownMenuContent>
                           <DropdownMenuItem onClick={() => addColumn(colIndex)}>Add column right</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => addColumn(colIndex - 1)}>Add column left</DropdownMenuItem>
-                          <DropdownMenuSeparator />
                           <DropdownMenuItem onClick={() => removeColumn(colIndex)} className="text-destructive">Delete column</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -291,14 +290,13 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/row-action:opacity-100 transition-opacity">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-primary">
+                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
                               <ChevronDown className="h-3 w-3" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="start">
                             <DropdownMenuItem onClick={() => addRow(rowIndex)}>Add row below</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => addRow(rowIndex - 1)}>Add row above</DropdownMenuItem>
-                            <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => removeRow(rowIndex)} className="text-destructive">Delete row</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -360,7 +358,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
 
           {/* Add Column Button (Side) */}
           {content.columns < 5 && (
-            <div className="absolute top-0 bottom-0 -right-8 w-8 flex items-center justify-center opacity-0 group-hover/table-container:opacity-100 transition-opacity">
+            <div className="absolute top-0 bottom-0 -right-3 w-8 flex items-center justify-center opacity-0 group-hover/table-container:opacity-100 transition-opacity">
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -380,30 +378,31 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
           )}
 
           {/* Add Row Button (Bottom) */}
-          <div className="flex justify-center py-1 bg-muted/10 border-t opacity-0 group-hover/table-container:opacity-100 transition-opacity">
+          <div className="absolute -bottom-3 left-0 w-full flex items-center justify-center opacity-0 group-hover/table-container:opacity-100 transition-opacity">
+
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    variant="ghost"
-                    size="sm"
+                    variant="outline"
+                    size="icon"
                     onClick={() => addRow()}
-                    className="h-8 gap-2 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-primary/5"
+                    className="h-8 w-8 rounded-full border-primary/20 bg-background shadow-md text-primary hover:bg-primary/10"
                   >
-                    <Plus className="h-3 w-3" />
-                    Add Row
+                    <Plus className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Add new row</TooltipContent>
+                <TooltipContent>Add Row</TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 text-[11px] text-muted-foreground bg-muted/20 p-3 rounded-lg border border-dashed">
-        {content.columns >= 5 && <span className="text-amber-600 font-semibold">• Max columns reached.</span>}
-      </div>
+
+      {content.columns >= 5 && <div className="flex items-center gap-4 text-[11px] text-muted-foreground bg-muted/20 p-3 rounded-lg border border-dashed">
+        <span className="text-amber-600 font-semibold">• Max columns reached.</span>
+      </div>}
     </div>
   );
 };
