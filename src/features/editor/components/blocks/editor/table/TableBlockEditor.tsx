@@ -215,7 +215,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 gap-2 font-semibold text-primary border-primary/20 bg-primary/5 hover:bg-primary/10">
+              <Button variant="outline" size="sm" className="h-9 gap-2 font-semibold text-primary border-primary/20 bg-primary/5 hover:bg-primary/10" aria-label="Table options">
                 <Settings2 className="h-4 w-4" />
                 Table options
                 <ChevronDown className="h-3 w-3 opacity-50" />
@@ -250,16 +250,16 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
           <table className={cn(
             "w-full border-collapse min-w-[600px] table-fixed",
             content.config.bordered ? "" : "[&_td]:border-transparent [&_th]:border-transparent"
-          )}>
+          )} aria-label="Table editor">
             <thead>
               <tr className="bg-muted/30">
-                <th className="w-8 border-b border-r bg-muted/10" />
+                <th className="w-8 border-b border-r bg-muted/10" aria-label="Row actions header" />
                 {Array(content.columns).fill(0).map((_, colIndex) => (
-                  <th key={colIndex} className="relative group/col-header h-10 border-b border-r last:border-r-0 px-4">
+                  <th key={colIndex} scope="col" className="relative group/col-header h-10 border-b border-r last:border-r-0 px-4" aria-label={`Column ${colIndex + 1} actions`}>
                     <div className="flex items-center justify-center opacity-0 group-hover/col-header:opacity-100 transition-opacity">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted-foreground/10">
+                          <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md hover:bg-muted-foreground/10" aria-label="Column actions">
                             <MoreHorizontal className="h-3 w-3" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -286,11 +286,11 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                     )}
                   >
                     {/* Row Action Handle (on the left) */}
-                    <td className="w-8 border-r bg-muted/10 text-center relative group/row-action">
+                    <td className="w-8 border-r bg-muted/10 text-center relative group/row-action" aria-label={`Row ${rowIndex + 1} actions`}>
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/row-action:opacity-100 transition-opacity">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground">
+                            <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label="Row actions">
                               <ChevronDown className="h-3 w-3" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -314,8 +314,42 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                             isHeaderCol && !isHeaderRow ? "bg-muted/10 font-semibold" : ""
                           )}
                         >
-                          {/* Cell Alignment Toolbar - Appears on Hover */}
-                          <div className="absolute top-1 right-1 flex items-center bg-white/90 backdrop-blur-sm border border-primary/10 rounded-lg p-0.5 opacity-0 group-hover/cell:opacity-100 transition-opacity z-20 shadow-sm scale-90 origin-top-right">
+                          <textarea
+                            id={`cell-${rowIndex}-${colIndex}`}
+                            value={cell.content}
+                            onChange={(e) => updateCell(rowIndex, colIndex, { content: e.target.value })}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Tab') {
+                                const isShift = e.shiftKey;
+                                let targetRow = rowIndex;
+                                let targetCol = isShift ? colIndex - 1 : colIndex + 1;
+
+                                if (targetCol >= content.columns) {
+                                  targetCol = 0;
+                                  targetRow++;
+                                } else if (targetCol < 0) {
+                                  targetCol = content.columns - 1;
+                                  targetRow--;
+                                }
+
+                                if (targetRow >= 0 && targetRow < content.rows) {
+                                  e.preventDefault();
+                                  const nextId = `cell-${targetRow}-${targetCol}`;
+                                  document.getElementById(nextId)?.focus();
+                                }
+                              }
+                            }}
+                            aria-label={`Cell Row ${rowIndex + 1}, Column ${colIndex + 1}`}
+                            className={cn(
+                              "w-full h-full min-h-[50px] p-3 text-sm bg-transparent border-none focus:outline-none focus:ring-0 resize-none transition-all",
+                              cell.hAlign === 'center' ? 'text-center' : cell.hAlign === 'right' ? 'text-right' : 'text-left',
+                              isHeaderRow ? "text-primary uppercase tracking-wider text-xs" : ""
+                            )}
+                            placeholder={isHeaderRow ? "Header" : "Type"}
+                          />
+
+                          {/* Cell Alignment Toolbar - Appears on Hover or Focus */}
+                          <div className="absolute top-1 right-1 flex items-center bg-white/90 backdrop-blur-sm border border-primary/10 rounded-lg p-0.5 opacity-0 group-hover/cell:opacity-100 group-focus-within/cell:opacity-100 focus-within:opacity-100 transition-opacity z-20 shadow-sm scale-90 origin-top-right">
                             {(['left', 'center', 'right'] as const).map((align) => {
                               const isSelected = cell.hAlign === align;
                               return (
@@ -328,6 +362,8 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                                     isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50"
                                   )}
                                   onClick={() => updateCell(rowIndex, colIndex, { hAlign: align })}
+                                  aria-label={`Align ${align}`}
+                                  tabIndex={-1}
                                 >
                                   {align === 'left' ? <ChevronLeft className="h-4 w-4" /> :
                                     align === 'right' ? <ChevronRight className="h-4 w-4" /> :
@@ -336,17 +372,6 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                               );
                             })}
                           </div>
-
-                          <textarea
-                            value={cell.content}
-                            onChange={(e) => updateCell(rowIndex, colIndex, { content: e.target.value })}
-                            className={cn(
-                              "w-full h-full min-h-[50px] p-3 text-sm bg-transparent border-none focus:outline-none focus:ring-0 resize-none transition-all",
-                              cell.hAlign === 'center' ? 'text-center' : cell.hAlign === 'right' ? 'text-right' : 'text-left',
-                              isHeaderRow ? "text-primary uppercase tracking-wider text-xs" : ""
-                            )}
-                            placeholder={isHeaderRow ? "Header" : "Type"}
-                          />
                         </td>
                       );
                     })}
@@ -367,6 +392,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                       size="icon"
                       onClick={() => addColumn()}
                       className="h-8 w-8 rounded-full border-primary/20 bg-background shadow-md text-primary hover:bg-primary/10"
+                      aria-label="Add Column"
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -388,6 +414,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                     size="icon"
                     onClick={() => addRow()}
                     className="h-8 w-8 rounded-full border-primary/20 bg-background shadow-md text-primary hover:bg-primary/10"
+                    aria-label="Add Row"
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
