@@ -33,6 +33,12 @@ import ScormMultiColumnEditor from '@/features/scorm/components/ScormMultiColumn
 import ScormContinueEditor from '@/features/scorm/components/ScormContinueEditor';
 import ScormStatementVariantEditor from '@/features/scorm/components/ScormStatementVariantEditor';
 import ScormHeadingParagraphEditor from '@/features/scorm/components/ScormHeadingParagraphEditor';
+import ScormButtonEditor from '@/features/scorm/components/ScormButtonEditor';
+import ScormButtonStackEditor from '@/features/scorm/components/ScormButtonStackEditor';
+import ScormTableEditor from '@/features/scorm/components/ScormTableEditor';
+import ScormCodeEditor from '@/features/scorm/components/ScormCodeEditor';
+import ScormGalleryEditor from '@/features/scorm/components/ScormGalleryEditor';
+import ScormAttachmentEditor from '@/features/scorm/components/ScormAttachmentEditor';
 
 
 
@@ -290,6 +296,12 @@ export default function ScormEditorPage() {
         if (t === 'continue') return 'Continue / Divider';
         if (['a', 'b', 'c', 'd'].includes(t)) return `Statement (${t.toUpperCase()})`;
         if (t === 'heading paragraph') return 'Heading + Paragraph';
+        if (t === 'button') return 'Button';
+        if (t === 'buttonstack') return 'Button Stack';
+        if (t === 'table') return 'Table';
+        if (t === 'code') return 'Code';
+        if (t === 'gallery') return 'Gallery';
+        if (t === 'attachment') return 'Attachment';
         return type.toUpperCase();
     };
 
@@ -304,7 +316,10 @@ export default function ScormEditorPage() {
             ['timeline', 'process', 'sorting', 'multiplechoice'].includes(t) ||
             t === 'video' ||
             t === 'two column' ||
-            t === 'three column'
+            t === 'three column' ||
+            t === 'table' ||
+            t === 'gallery' ||
+            t === 'buttonstack'
         );
     };
 
@@ -329,6 +344,12 @@ export default function ScormEditorPage() {
             'timeline',
             'two column',
             'video',
+            'button',
+            'buttonstack',
+            'table',
+            'code',
+            'gallery',
+            'attachment',
         ].includes(t);
     };
 
@@ -754,6 +775,72 @@ export default function ScormEditorPage() {
                                                             />
                                                         );
                                                     }
+                                                    if (type === 'button') {
+                                                        return (
+                                                            <ScormButtonEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'buttonstack') {
+                                                        return (
+                                                            <ScormButtonStackEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'table') {
+                                                        return (
+                                                            <ScormTableEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'code') {
+                                                        return (
+                                                            <ScormCodeEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'gallery') {
+                                                        return (
+                                                            <ScormGalleryEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
+                                                    if (type === 'attachment') {
+                                                        return (
+                                                            <ScormAttachmentEditor
+                                                                block={block}
+                                                                originalBlock={originalBlock}
+                                                                onUpdate={(updated) =>
+                                                                    handleBlockUpdate(selectedSlideId!, block.blockId, updated)
+                                                                }
+                                                            />
+                                                        );
+                                                    }
                                                     if (type === 'image') {
                                                         const imageUrl = block.content?.url
                                                             ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/scorm/editor/sessions/${sessionId}/media/serve?mediaId=${encodeURIComponent(block.content.url)}`
@@ -807,7 +894,7 @@ export default function ScormEditorPage() {
                                                         className={cn(
                                                             "shadow-none border-2 transition-all duration-300 h-full flex flex-col",
                                                             isChanged ? "border-green-500/20 bg-green-50/5" : "border-slate-100",
-                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'STEP_FLOW', 'sorting', 'multiplechoice', 'two column', 'three column'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
+                                                            (block.type === 'tabs' || block.type === 'accordion' || block.type === 'flash_cards_grid' || block.type === 'flashcards' || ['timeline', 'STEP_FLOW', 'sorting', 'multiplechoice', 'two column', 'three column', 'buttonstack', 'gallery', 'table'].includes(block.type?.toLowerCase())) ? "xl:col-span-2" : ""
                                                         )}
                                                     >
                                                         <CardContent className="p-4 flex flex-col h-full">
