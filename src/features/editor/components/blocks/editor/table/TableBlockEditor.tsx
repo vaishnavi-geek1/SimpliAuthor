@@ -2,13 +2,13 @@ import React from "react";
 import { Block } from "@/types/course";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { 
-  Plus, 
-  Trash2, 
-  AlignLeft, 
-  AlignCenter, 
-  AlignRight, 
-  MoreHorizontal, 
+import {
+  Plus,
+  Trash2,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  MoreHorizontal,
   ChevronDown,
   Settings2,
   Check,
@@ -62,7 +62,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
   // Migration logic and Initialization
   const content: TableContent = React.useMemo(() => {
     let raw = block.content;
-    
+
     if (typeof raw === 'string') {
       try {
         raw = JSON.parse(raw);
@@ -70,7 +70,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
         console.error("Failed to parse table content in editor:", e);
       }
     }
-    
+
     if (raw?.data && Array.isArray(raw.data) && raw.config) {
       return {
         rows: raw.rows || raw.data.length,
@@ -89,8 +89,8 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
       const oldRows = raw.rows as any[][];
       const oldHasHeader = !!raw.hasHeader;
       const oldColumns = (raw.columns || []) as string[];
-      
-      let newData: TableCell[][] = oldRows.map(row => 
+
+      let newData: TableCell[][] = oldRows.map(row =>
         row.map(cell => {
           if (typeof cell === 'string') return { content: cell, hAlign: "left", vAlign: "middle" };
           return {
@@ -123,7 +123,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
     }
 
     // Default state
-    const defaultData = Array(3).fill(0).map(() => 
+    const defaultData = Array(3).fill(0).map(() =>
       Array(3).fill(0).map(() => ({ content: "", hAlign: "left", vAlign: "middle" } as TableCell))
     );
 
@@ -143,7 +143,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
     const nextContent = { ...content, ...updates };
     nextContent.rows = nextContent.data.length;
     nextContent.columns = nextContent.data[0]?.length || 0;
-    
+
     onBlockUpdate({
       ...block,
       content: nextContent,
@@ -158,10 +158,10 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
 
   const addRow = (index?: number) => {
     const colCount = content.columns || 3;
-    const newRow: TableCell[] = Array(colCount).fill(0).map(() => ({ 
-      content: "", hAlign: "left", vAlign: "middle" 
+    const newRow: TableCell[] = Array(colCount).fill(0).map(() => ({
+      content: "", hAlign: "left", vAlign: "middle"
     }));
-    
+
     const newData = [...content.data];
     if (typeof index === 'number') {
       newData.splice(index + 1, 0, newRow);
@@ -179,7 +179,7 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
 
   const addColumn = (index?: number) => {
     if (content.columns >= 5) return;
-    
+
     const newData = content.data.map((row) => {
       const newCell: TableCell = { content: "", hAlign: "left", vAlign: "middle" };
       const newRow = [...row];
@@ -279,8 +279,8 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
               {content.data.map((row: TableCell[], rowIndex: number) => {
                 const isHeaderRow = content.config.hasHeaderRow && rowIndex === 0;
                 return (
-                  <tr 
-                    key={rowIndex} 
+                  <tr
+                    key={rowIndex}
                     className={cn(
                       "group/row border-b last:border-b-0 hover:bg-muted/5 transition-colors",
                       isHeaderRow ? "bg-muted/40 font-bold" : ""
@@ -308,8 +308,8 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                     {row.map((cell: TableCell, colIndex: number) => {
                       const isHeaderCol = content.config.hasHeaderColumn && colIndex === 0;
                       return (
-                        <td 
-                          key={colIndex} 
+                        <td
+                          key={colIndex}
                           className={cn(
                             "p-0 border-r last:border-r-0 relative group/cell",
                             cell.vAlign === 'middle' ? 'align-middle' : cell.vAlign === 'bottom' ? 'align-bottom' : 'align-top',
@@ -331,9 +331,9 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                                   )}
                                   onClick={() => updateCell(rowIndex, colIndex, { hAlign: align })}
                                 >
-                                  {align === 'left' ? <ChevronLeft className="h-4 w-4" /> : 
-                                   align === 'right' ? <ChevronRight className="h-4 w-4" /> : 
-                                   <Settings2 className="h-4 w-4" />}
+                                  {align === 'left' ? <ChevronLeft className="h-4 w-4" /> :
+                                    align === 'right' ? <ChevronRight className="h-4 w-4" /> :
+                                      <Settings2 className="h-4 w-4" />}
                                 </Button>
                               );
                             })}
@@ -364,9 +364,9 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button 
-                      variant="outline" 
-                      size="icon" 
+                    <Button
+                      variant="outline"
+                      size="icon"
                       onClick={() => addColumn()}
                       className="h-8 w-8 rounded-full border-primary/20 bg-background shadow-md text-primary hover:bg-primary/10"
                     >
@@ -384,9 +384,9 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => addRow()}
                     className="h-8 gap-2 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-primary/5"
                   >
@@ -402,12 +402,6 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
       </div>
 
       <div className="flex items-center gap-4 text-[11px] text-muted-foreground bg-muted/20 p-3 rounded-lg border border-dashed">
-        <div className="flex items-center gap-1.5 font-medium text-foreground/70">
-          <Settings2 className="h-3.5 w-3.5" />
-          Quick Tips:
-        </div>
-        <span>• Hover over column headers or the right-side menu to manage your table.</span>
-        <span>• Use the per-cell toolbar to change text alignment.</span>
         {content.columns >= 5 && <span className="text-amber-600 font-semibold">• Max columns reached.</span>}
       </div>
     </div>

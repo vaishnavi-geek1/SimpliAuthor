@@ -283,7 +283,7 @@ export default function TimelineEditor({
                           value={item.description || ""}
                           onEditorChange={(newValue) => handleUpdateItem(index, "description", newValue)}
                           height={200}
-                          placeholder="Provide some details about this event..."
+                          placeholder="Provide some details about this event"
                         />
                       </div>
                     </div>
