@@ -18,7 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, RotateCcw, AlertCircle, GripVertical, Layers } from "lucide-react";
+import { CheckCircle2, RotateCcw, AlertCircle, GripVertical } from "lucide-react";
 
 function shuffleArray<T>(array: T[]): T[] {
   const newArray = [...array];
@@ -382,18 +382,7 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
         )}
       </AnimatePresence>
 
-      <div className="pt-6 border-t flex items-center justify-between text-[11px] font-bold text-muted-foreground/40 uppercase tracking-widest">
-        <span className="flex items-center gap-2">
-          <Layers className="h-3 w-3" />
-          Sort & Learn
-        </span>
-        <div className="flex gap-6">
-          <span className="flex items-center gap-1.5">
-            <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
-            Practice Mode
-          </span>
-        </div>
-      </div>
+
     </div>
   );
 }

@@ -616,7 +616,9 @@ export default function BlockSettings({
             break;
           }
           case "FLASH_CARDS_GRID":
-          case "flash_cards_grid": {
+          case "flash_cards_grid":
+          case "FLASH_CARDS_STACK":
+          case "flash_cards_stack": {
             const cards = Array.isArray(content?.cards)
               ? content.cards
               : Array.isArray(content)
@@ -634,7 +636,7 @@ export default function BlockSettings({
               if (!silent) {
                 setValidationError(`Empty card(s): ${emptyIndexes
                   .map((i) => i + 1)
-                  .join(", ")}. Please fill all flash cards.`);
+                  .join(", ")}. Please fill all flashcards.`);
               }
               return false;
             }

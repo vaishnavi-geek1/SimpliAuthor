@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Trash2, PlusCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import * as React from "react";
 import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
 import {
@@ -197,7 +198,7 @@ export default function FlashCardsGridEditor({
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
                                             <Label htmlFor={`front-${index}`} className="text-sm">
-                                                Front
+                                                Front <span className="text-destructive ml-0.5">*</span>
                                             </Label>
                                             <span className="text-xs text-muted-foreground">
                                                 {(card.front || "").length}/100
@@ -210,14 +211,17 @@ export default function FlashCardsGridEditor({
                                             onChange={(e) => handleUpdateCard(index, "front", e.target.value)}
                                             rows={2}
                                             maxLength={100}
-                                            className="resize-none"
+                                            className={cn(
+                                                "resize-none",
+                                                showErrors && !card.front?.trim() && "border-destructive focus-visible:ring-destructive"
+                                            )}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
                                             <Label htmlFor={`back-${index}`} className="text-sm">
-                                                Back
+                                                Back <span className="text-destructive ml-0.5">*</span>
                                             </Label>
                                             <span className="text-xs text-muted-foreground">
                                                 {(card.back || "").length}/150
@@ -230,7 +234,10 @@ export default function FlashCardsGridEditor({
                                             onChange={(e) => handleUpdateCard(index, "back", e.target.value)}
                                             rows={3}
                                             maxLength={150}
-                                            className="resize-none"
+                                            className={cn(
+                                                "resize-none",
+                                                showErrors && !card.back?.trim() && "border-destructive focus-visible:ring-destructive"
+                                            )}
                                         />
                                     </div>
                                 </div>
