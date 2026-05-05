@@ -272,23 +272,22 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
 
       return (
         <div className={cn(
-          "w-full overflow-x-auto rounded-lg bg-background my-4 shadow-sm",
-          bordered ? "border" : ""
+          "w-full overflow-hidden rounded-xl bg-background my-6 shadow-md transition-all",
+          bordered ? "border border-slate-200" : ""
         )}>
           <table className={cn(
-            "w-full border-collapse min-w-[600px] text-sm",
-            !bordered && "[&_td]:border-transparent [&_th]:border-transparent"
-          )}>
+            "w-full border-collapse min-w-[600px] text-sm table-fixed",
+          )} aria-label="Data Table">
             {hasHeaderRow && headerRow && (
               <thead>
-                <tr className={cn("bg-muted/50", bordered && "border-b")}>
+                <tr className="bg-slate-50/50">
                   {headerRow.map((cell: any, i: number) => {
                     const content = typeof cell === 'string' ? cell : (cell?.content || "");
                     const hAlign = typeof cell === 'object' ? (cell?.hAlign || "center") : "center";
                     return (
-                      <th key={i} className={cn(
-                        "p-3 font-bold",
-                        bordered && "border-r last:border-r-0",
+                      <th key={i} scope="col" className={cn(
+                        "p-3 font-bold text-primary uppercase tracking-wider text-xs",
+                        bordered && "border border-slate-200",
                         hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left'
                       )}
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
@@ -300,10 +299,7 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
             )}
             <tbody>
               {tableData.map((row: any[], rowIndex: number) => (
-                <tr key={rowIndex} className={cn(
-                  "hover:bg-muted/5",
-                  bordered && "border-b last:border-b-0"
-                )}>
+                <tr key={rowIndex} className="hover:bg-slate-50/30 transition-colors">
                   {row.map((cell: any, colIndex: number) => {
                     const isObj = cell && typeof cell === 'object';
                     const content = isObj ? (cell.content || "") : (cell || "");
@@ -311,15 +307,17 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
                     const vAlign = isObj ? (cell.vAlign || "middle") : "middle";
                     const isHeaderCol = hasHeaderColumn && colIndex === 0;
 
+                    const CellTag = isHeaderCol ? "th" : "td";
                     return (
-                      <td
+                      <CellTag
                         key={colIndex}
+                        scope={isHeaderCol ? "row" : undefined}
                         className={cn(
-                          "p-3 break-words",
-                          bordered && "border-r last:border-r-0",
+                          "p-3 break-words min-h-[40px]",
+                          bordered && "border border-slate-200",
                           hAlign === 'center' ? 'text-center' : hAlign === 'right' ? 'text-right' : 'text-left',
                           vAlign === 'bottom' ? 'align-bottom' : vAlign === 'top' ? 'align-top' : 'align-middle',
-                          isHeaderCol ? "bg-muted/10 font-bold" : ""
+                          isHeaderCol ? "bg-slate-50/50 font-bold text-slate-900" : "text-slate-700"
                         )}
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
                       />

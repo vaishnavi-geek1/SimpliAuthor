@@ -386,16 +386,15 @@ export default function BlockRenderer({
                 }
             }
             const config = content.config || {};
+            const isBordered = config.bordered !== false;
+            const hasHeaderColumn = config.hasHeaderColumn === true;
 
-            // Handle new structure: data as array of arrays of objects/strings
-            // Handle old structure: columns and rows as separate arrays
             let tableData: any[][] = [];
             let hasHeaderRow = config.hasHeaderRow ?? content.hasHeader ?? true;
 
             if (Array.isArray(content.data)) {
                 tableData = content.data;
             } else if (Array.isArray(content.rows)) {
-                // Backward compatibility for old rows format
                 if (Array.isArray(content.columns) && content.columns.length > 0) {
                     tableData = [content.columns, ...content.rows];
                     hasHeaderRow = true;
@@ -406,19 +405,19 @@ export default function BlockRenderer({
 
             if (tableData.length === 0) return null;
 
-            const renderCell = (cell: any) => {
-                const content = typeof cell === 'string' ? cell : (cell?.content || "");
-                const hAlign = cell?.hAlign || 'left';
+            const renderCell = (cell: any, isHeader: boolean = false) => {
+                const cellContent = typeof cell === 'string' ? cell : (cell?.content || "");
+                const hAlign = cell?.hAlign || (isHeader ? 'center' : 'left');
                 const vAlign = cell?.vAlign || 'middle';
 
                 return (
                     <div
                         className={cn(
-                            "w-full",
+                            "w-full break-words",
                             hAlign === 'center' ? "text-center" : hAlign === 'right' ? "text-right" : "text-left",
                             vAlign === 'top' ? "align-top" : vAlign === 'bottom' ? "align-bottom" : "align-middle"
                         )}
-                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}
+                        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cellContent) }}
                     />
                 );
             };
@@ -428,33 +427,45 @@ export default function BlockRenderer({
 
             return (
                 <div className={cn(
-                    "my-8 rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden",
-                    config.bordered === false ? "border-none shadow-none" : ""
+                    "my-8 overflow-hidden rounded-xl bg-background shadow-md transition-all",
+                    isBordered ? "border border-slate-200" : ""
                 )}>
-                    <Table>
-                        {headerRow && (
-                            <TableHeader className="bg-muted/50">
-                                <TableRow>
-                                    {headerRow.map((cell: any, i: number) => (
-                                        <TableHead key={i} className="font-bold text-primary">
-                                            {renderCell(cell)}
-                                        </TableHead>
-                                    ))}
-                                </TableRow>
-                            </TableHeader>
-                        )}
-                        <TableBody>
-                            {bodyRows.map((row: any[], i: number) => (
-                                <TableRow key={i} className="hover:bg-muted/30 transition-colors">
-                                    {row.map((cell: any, j: number) => (
-                                        <TableCell key={j} className="text-sm">
-                                            {renderCell(cell)}
-                                        </TableCell>
-                                    ))}
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                    <div className="overflow-x-auto">
+                        <Table className={cn("w-full border-collapse table-fixed", isBordered && "[&_td]:border [&_td]:border-slate-200 [&_th]:border [&_th]:border-slate-200")} aria-label="Data Table">
+                            {headerRow && (
+                                <TableHeader className="bg-slate-50/50">
+                                    <TableRow className={cn(isBordered && "border-b border-slate-200")}>
+                                        {headerRow.map((cell: any, i: number) => (
+                                            <TableHead key={i} scope="col" className="h-auto p-4 font-bold text-primary uppercase tracking-wider text-xs">
+                                                {renderCell(cell, true)}
+                                            </TableHead>
+                                        ))}
+                                    </TableRow>
+                                </TableHeader>
+                            )}
+                            <TableBody>
+                                {bodyRows.map((row: any[], i: number) => (
+                                    <TableRow key={i} className={cn("hover:bg-slate-50/30 transition-colors", isBordered && "border-b last:border-b-0 border-slate-200")}>
+                                        {row.map((cell: any, j: number) => {
+                                            const isHeaderCol = hasHeaderColumn && j === 0;
+                                            return (
+                                                <TableCell 
+                                                    key={j} 
+                                                    scope={isHeaderCol ? "row" : undefined}
+                                                    className={cn(
+                                                        "p-4 text-sm min-h-[48px]",
+                                                        isHeaderCol ? "bg-slate-50/50 font-bold text-slate-900" : "text-slate-700"
+                                                    )}
+                                                >
+                                                    {renderCell(cell)}
+                                                </TableCell>
+                                            );
+                                        })}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
                 </div>
             );
         }
