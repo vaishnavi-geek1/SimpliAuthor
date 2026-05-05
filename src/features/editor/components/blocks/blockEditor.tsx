@@ -3159,7 +3159,7 @@ export default function BlockEditor({
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">Control progression with completion prerequisites.</p>
             <div className="space-y-2">
-              <Label htmlFor="checkpoint-label">Label text</Label>
+              <Label htmlFor="checkpoint-label">Label Text <span className="text-destructive" aria-hidden="true">*</span></Label>
               <Input
                 id="checkpoint-label"
                 value={labelText}
@@ -3174,7 +3174,7 @@ export default function BlockEditor({
             </div>
             {completionRule !== "none" && (
               <div className="space-y-2">
-                <Label htmlFor="checkpoint-hint">Hint text</Label>
+                <Label htmlFor="checkpoint-hint">Hint Text</Label>
                 <Textarea
                   id="checkpoint-hint"
                   value={hintText}
@@ -3190,7 +3190,7 @@ export default function BlockEditor({
               </div>
             )}
             <div className="space-y-2">
-              <Label>Completion rule</Label>
+              <Label>Completion Rule</Label>
               <Select
                 value={completionRule}
                 onValueChange={(value) =>

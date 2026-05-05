@@ -158,7 +158,7 @@ export default function ChartEditor({
     <div className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="chart-title" className="text-sm font-semibold tracking-tight">
-          Chart Title
+          Chart Title <span className="text-destructive" aria-hidden="true">*</span>
         </Label>
         <Input
           id="chart-title"
@@ -176,25 +176,25 @@ export default function ChartEditor({
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="chart-items-label" className="text-sm font-semibold tracking-tight">
-              xaxis label
+              X Axis Label
             </Label>
             <Input
               id="chart-items-label"
               value={content.xAxisLabel}
               onChange={(e) => updateContent({ xAxisLabel: e.target.value })}
-              placeholder="xaxis label"
+              placeholder="X Axis Label"
               className="h-9 border-primary/20"
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="chart-values-label" className="text-sm font-semibold tracking-tight">
-              yaxis label
+              Y Axis Label
             </Label>
             <Input
               id="chart-values-label"
               value={content.yAxisLabel}
               onChange={(e) => updateContent({ yAxisLabel: e.target.value })}
-              placeholder="yaxis label"
+              placeholder="Y Axis Label"
               className="h-9 border-primary/20"
             />
           </div>
@@ -205,8 +205,12 @@ export default function ChartEditor({
         <div className="flex items-center gap-3 px-2">
           <div className="w-10 shrink-0" /> {/* Spacer for grip handle */}
           <div className="flex-1 grid grid-cols-2 gap-3 px-1 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-            <div>{isPie ? "" : "Label"}</div>
-            <div>{isPie ? "" : "Value"}</div>
+            <div>
+              Label <span className="text-destructive" aria-hidden="true">*</span>
+            </div>
+            <div>
+              Value <span className="text-destructive" aria-hidden="true">*</span>
+            </div>
           </div>
           <div className="w-8 shrink-0" /> {/* Spacer for delete button */}
         </div>
