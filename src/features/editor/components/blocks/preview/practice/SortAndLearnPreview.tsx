@@ -8,6 +8,7 @@ import {
   useDroppable,
   DragEndEvent,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragStartEvent,
@@ -97,7 +98,7 @@ function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, inde
   const isTop = index === total - 1;
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
-    disabled: isMobile || !isTop
+    disabled: !isTop
   });
 
   const style = transform ? {
@@ -112,7 +113,7 @@ function DraggableCard({ card, isIncorrect, isSelected, onSelect, isMobile, inde
     <motion.div
       ref={setNodeRef}
       style={style}
-      {...(isTop && !isMobile ? { ...listeners, ...attributes } : {})}
+      {...(isTop ? { ...listeners, ...attributes } : {})}
       onClick={isTop && isMobile ? onSelect : undefined}
       initial={{ opacity: 0, scale: 0.8, y: 20 }}
       animate={{
@@ -163,6 +164,12 @@ export default function SortAndLearnPreview({ block }: { block: Block }) {
     useSensor(PointerSensor, {
       activationConstraint: {
         distance: 8,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
       },
     })
   );

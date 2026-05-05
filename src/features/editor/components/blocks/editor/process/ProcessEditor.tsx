@@ -353,7 +353,7 @@ export default function ProcessEditor({
                             value={step.description || ""}
                             onEditorChange={(newValue) => handleUpdateItem(step.id, "description", newValue)}
                             height={150}
-                            placeholder="Describe this step..."
+                            placeholder="Describe this step"
                           />
                         </div>
                       </div>
@@ -442,7 +442,7 @@ export default function ProcessEditor({
               value={summary.description || ""}
               onEditorChange={(newValue) => handleUpdateItem('summary', 'description', newValue)}
               height={180}
-              placeholder="Summarize the outcome..."
+              placeholder="Summarize the outcome"
             />
           </div>
         </div>
