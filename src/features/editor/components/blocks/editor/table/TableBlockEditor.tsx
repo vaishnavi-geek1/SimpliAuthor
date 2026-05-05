@@ -367,51 +367,19 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
                                   variant="ghost"
                                   size="icon"
                                   className={cn(
-                                    "h-7 w-7 rounded-md transition-all",
-                                    isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50"
+                                    "h-6 w-6 rounded-md transition-all",
+                                    isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
                                   )}
                                   onClick={() => updateCell(rowIndex, colIndex, { hAlign: align })}
                                   aria-label={`Align ${align}`}
                                   tabIndex={-1}
                                 >
-                                  {align === 'left' ? <AlignLeft className="h-4 w-4" /> :
-                                    align === 'right' ? <AlignRight className="h-4 w-4" /> :
-                                      <AlignCenter className="h-4 w-4" />}
+                                  {align === 'left' ? <ChevronLeft className="h-3 w-3" /> :
+                                    align === 'right' ? <ChevronRight className="h-3 w-3" /> :
+                                      <Settings2 className="h-3 w-3" />}
                                 </Button>
                               );
                             })}
-
-                            <div className="w-[1px] h-4 bg-border mx-1" />
-
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-muted-foreground hover:bg-muted/50" aria-label="Row options">
-                                  <ChevronDown className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Row Options</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => addRow(rowIndex)}>Add row below</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => addRow(rowIndex - 1)}>Add row above</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => removeRow(rowIndex)} className="text-destructive" disabled={content.data.length <= 1}>Delete row</DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-muted-foreground hover:bg-muted/50" aria-label="Column options">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Column Options</DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => addColumn(colIndex)}>Add column right</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => addColumn(colIndex - 1)}>Add column left</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => removeColumn(colIndex)} className="text-destructive" disabled={content.columns <= 1}>Delete column</DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
                           </div>
                         </td>
                       );
