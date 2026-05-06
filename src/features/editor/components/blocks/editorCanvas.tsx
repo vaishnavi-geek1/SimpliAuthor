@@ -60,7 +60,10 @@ export default function EditorCanvas({
                 block={block}
                 stepNumber={lesson.blocks
                   .slice(0, index + 1)
-                  .filter((b) => b.type === "step-marker").length}
+                  .filter(
+                    (b) =>
+                      b.type === "step-marker" || b.type === "STEP_MARKER"
+                  ).length}
                 onSelectBlock={onSelectBlock}
                 onRemoveBlock={onRemoveBlock}
                 onAddBlock={onAddBlock}
