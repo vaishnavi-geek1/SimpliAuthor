@@ -166,7 +166,7 @@ export default function QuoteCarouselEditor({
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor={`author-${index}`} className="text-sm">Author</Label>
+                    <Label htmlFor={`author-${index}`} className="text-sm required">Author</Label>
                     <Input
                       id={`author-${index}`}
                       value={quote.author || ""}
