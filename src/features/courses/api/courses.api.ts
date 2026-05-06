@@ -81,12 +81,12 @@ export async function listCoursesPaged(
     sortBy,
     sortDir,
   });
-  if (params.search) searchParams.set("search", params.search);
+  if (params.search) searchParams.set("title", params.search);
   if (params.language) searchParams.set("language", params.language);
-  if (params.createdBy) searchParams.set("createdBy", params.createdBy);
+  if (params.createdBy) searchParams.set("userId", params.createdBy);
 
   const wrapper = await apiGet<ListCoursesResponse>(
-    `/courses?${searchParams.toString()}`
+    `/courses/search?${searchParams.toString()}`
   );
   const items = Array.isArray(wrapper?.data) ? wrapper.data : [];
   return { items, total: wrapper?.count };
@@ -155,12 +155,12 @@ export async function getModuleLessonsByCourseId(courseId: string): Promise<any[
   if (!token) throw new Error("Not authenticated");
 
   const wrapper = await apiGet<any>(`/courses/${encodeURIComponent(courseId)}/module-lessons`);
-  
+
   // The API returns { data: { modules: [...] } }
   if (wrapper?.data?.modules && Array.isArray(wrapper.data.modules)) {
     return wrapper.data.modules;
   }
-  
+
   // Fallback for flat array responses
   return Array.isArray(wrapper?.data) ? wrapper.data : [];
 }
