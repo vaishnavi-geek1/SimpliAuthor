@@ -1276,7 +1276,7 @@ export default function GenerateCourseAiPage() {
                                     name="course-language"
                                     className='hidden'
                                 />
-                                <Select value={courseLanguage} onValueChange={setCourseLanguage}>
+                                <Select value={courseLanguage} onValueChange={setCourseLanguage} disabled>
                                     <SelectTrigger id="course-language">
                                         <SelectValue placeholder="Select course language" />
                                     </SelectTrigger>
