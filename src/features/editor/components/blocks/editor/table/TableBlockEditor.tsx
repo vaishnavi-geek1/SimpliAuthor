@@ -243,6 +243,11 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
         </div>
       </div>
 
+
+      {content.columns >= 5 && <div className="flex items-center gap-4 text-[11px] text-destructive bg-destructive/20 p-3 rounded-lg border border-dashed">
+        <span className="font-semibold">• Max columns reached.</span>
+      </div>}
+
       <div className="relative group/table-container">
         {/* Scrollable Table Wrapper */}
         <div className={cn(
@@ -434,11 +439,6 @@ const TableBlockEditor: React.FC<TableBlockEditorProps> = ({
           </div>
         </div>
       </div>
-
-
-      {content.columns >= 5 && <div className="flex items-center gap-4 text-[11px] text-muted-foreground bg-muted/20 p-3 rounded-lg border border-dashed">
-        <span className="text-amber-600 font-semibold">• Max columns reached.</span>
-      </div>}
     </div>
   );
 };
