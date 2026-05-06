@@ -2864,6 +2864,54 @@ export default function LessonEditor({
                 (newBlock.content as any).cards[0].groupId = (newBlock.content as any).groups[0].id;
                 (newBlock.content as any).cards[1].groupId = (newBlock.content as any).groups[1].id;
                 break;
+            case "SCENARIO":
+            case "scenario":
+                newBlock = {
+                    id: newId,
+                    type: "SCENARIO",
+                    content: {
+                        version: 1,
+                        settings: { allowBackNavigation: true },
+                        scenes: [
+                            {
+                                id: `scene_${crypto.randomUUID()}`,
+                                title: "Scene 1",
+                                orderIndex: 1,
+                                persona: "female",
+                                defaultExpression: "neutral",
+                                showCharacter: true,
+                                blurBackground: false,
+                                description: "",
+                                background: { fileId: null, url: "", altText: "" },
+                                character: { fileId: null, url: "", altText: "" },
+                                contents: [
+                                    {
+                                        id: `content_${crypto.randomUUID()}`,
+                                        orderIndex: 1,
+                                        type: "dialogue",
+                                        heading: "",
+                                        text: "",
+                                        showCharacter: true,
+                                        expression: "neutral",
+                                        description: "",
+                                        responses: [
+                                            {
+                                                id: `res_${crypto.randomUUID()}`,
+                                                orderIndex: 1,
+                                                text: "",
+                                                expression: "neutral",
+                                                feedback: "",
+                                                description: "",
+                                                nextAction: { type: "NEXT_CONTENT", targetSceneId: null, targetContentId: null }
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                };
+                break;
             default:
                 return;
         }

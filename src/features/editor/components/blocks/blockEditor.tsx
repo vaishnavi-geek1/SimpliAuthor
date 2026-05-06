@@ -64,6 +64,7 @@ import InteractiveImageEditor from "./editor/interactive-image/InteractiveImageE
 import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
 import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
 import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
+import ScenarioEditor from "./editor/scenario/ScenarioEditor";
 import CodeExampleEditor from "./editor/media/CodeExampleEditor";
 import AttachmentEditor from "./editor/media/AttachmentEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
@@ -3290,6 +3291,14 @@ export default function BlockEditor({
       case "SORT_AND_LEARN":
         return (
           <SortAndLearnEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
+      case "SCENARIO":
+      case "scenario":
+        return (
+          <ScenarioEditor
             block={block}
             onBlockUpdate={onBlockUpdate}
           />
