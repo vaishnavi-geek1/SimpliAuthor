@@ -20,40 +20,46 @@ function Calendar({
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
       classNames={{
-        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
+        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 relative",
         month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center",
+        month_caption: "flex justify-center pt-1 relative items-center",
         caption_label: "text-sm font-medium",
         nav: "space-x-1 flex items-center",
-        nav_button: cn(
+        button_previous: cn(
           buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100"
+          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 absolute left-1 top-1"
         ),
-        nav_button_previous: "absolute left-1",
-        nav_button_next: "absolute right-1",
-        table: "w-full border-collapse space-y-1",
-        head_row: "flex",
-        head_cell:
-          "text-slate-600 rounded-md w-9 font-normal text-[0.8rem]",
-        row: "flex w-full mt-2",
-        cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-blue-100/50 [&:has([aria-selected])]:bg-blue-100 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-        day: cn(
+        button_next: cn(
+          buttonVariants({ variant: "outline" }),
+          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 absolute right-1 top-1"
+        ),
+        month_grid: "w-full border-collapse space-y-1",
+        weekdays: "flex w-full justify-between",
+        weekday: "text-slate-600 rounded-md w-9 font-normal text-[0.8rem] flex-1 flex items-center justify-center",
+        week: "flex w-full mt-2 justify-between",
+        day: "h-9 w-9 text-center text-sm p-0 relative flex-1 flex items-center justify-center",
+        day_button: cn(
           buttonVariants({ variant: "ghost" }),
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
         ),
-        day_range_end: "day-range-end",
-        day_selected:
-          "bg-[#4338CA] text-primary-foreground hover:bg-[#4338CA] hover:text-primary-foreground focus:bg-[#4338CA] focus:text-primary-foreground",
-        day_today: "bg-blue-100 text-slate-900",
-        day_outside:
-          "day-outside text-slate-500 aria-selected:bg-blue-100/50 aria-selected:text-slate-900",
-        day_disabled: "text-slate-500",
-        day_range_middle:
-          "aria-selected:bg-blue-100 aria-selected:text-blue-900",
-        day_hidden: "invisible",
+        range_start: "day-range-start",
+        range_end: "day-range-end",
+        selected: "bg-[#4338CA] text-primary-foreground hover:bg-[#4338CA] hover:text-primary-foreground focus:bg-[#4338CA] focus:text-primary-foreground",
+        today: "bg-blue-100 text-slate-900",
+        outside: "day-outside text-slate-500 aria-selected:bg-blue-100/50 aria-selected:text-slate-900",
+        disabled: "text-slate-500",
+        range_middle: "aria-selected:bg-blue-100 aria-selected:text-blue-900",
+        hidden: "invisible",
         ...classNames,
       }}
-
+      components={{
+        Chevron: (props) => {
+          if (props.orientation === "left") {
+            return <ChevronLeft className="h-4 w-4" />
+          }
+          return <ChevronRight className="h-4 w-4" />
+        },
+      }}
       {...props}
     />
   )
