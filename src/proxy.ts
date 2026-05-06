@@ -25,7 +25,7 @@ function isPublicPath(pathname: string): boolean {
 
 export async function proxy(req: NextRequest) {
     // const maintenance = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true'
-    const maintenance = true
+    const maintenance = false
     if (maintenance && req.nextUrl.pathname !== '/maintenance') {
         return NextResponse.redirect(new URL('/maintenance', req.url))
     }

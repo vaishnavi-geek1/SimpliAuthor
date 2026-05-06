@@ -81,9 +81,9 @@ export async function listCoursesPaged(
     sortBy,
     sortDir,
   });
-  if (params.search) searchParams.set("title", params.search);
-  if (params.language) searchParams.set("language", params.language);
-  if (params.createdBy) searchParams.set("userId", params.createdBy);
+  if (params.search) searchParams.set("title", encodeURIComponent(params.search || ""));
+  if (params.language) searchParams.set("language", encodeURIComponent(params.language || ""));
+  if (params.createdBy) searchParams.set("userId", encodeURIComponent(params.createdBy || ""));
 
   const wrapper = await apiGet<ListCoursesResponse>(
     `/courses/search?${searchParams.toString()}`
