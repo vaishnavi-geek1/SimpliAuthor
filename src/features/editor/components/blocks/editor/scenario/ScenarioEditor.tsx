@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -124,8 +125,8 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
   };
 
   return (
-    <div className="grid gap-0 md:grid-cols-[240px_1fr]">
-      <div className="space-y-3 border-r bg-[#f6f6f6] p-3">
+    <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-0">
+      <div className="min-w-0 space-y-2 border-r bg-[#f6f6f6] p-2.5">
         <div className="flex items-center justify-between">
           <Label className="text-[11px] uppercase tracking-wide text-muted-foreground">Content Order</Label>
           <Button size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={() => updateScenario((curr) => ({ ...curr, scenes: [...curr.scenes, defaultScene(curr.scenes.length + 1)] }))}><Plus className="mr-1 h-3.5 w-3.5" />Add Scene</Button>
@@ -205,17 +206,17 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
       </div>
 
       {selectedScene && selectedContent && (
-        <div className="space-y-5 bg-[#fcfcfc] p-6">
+        <div className="min-w-0 space-y-3 bg-[#fcfcfc] p-3.5">
           {selectedMode === "scene" ? (
             <>
-              <div className="space-y-2 border-b pb-3">
-                <p className="text-2xl font-medium">Scene {selectedScene.orderIndex}</p>
+              <div className="space-y-1.5 border-b pb-2.5">
+                <p className="text-xl font-medium">Scene {selectedScene.orderIndex}</p>
                 <p className="text-[13px] text-muted-foreground">Edit the background and character for this scene.</p>
               </div>
 
               <ScenePreview scene={selectedScene} />
 
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5">
                 <div className="rounded border bg-white p-3">
                   <div className="mb-2 flex items-center justify-between text-sm font-medium">
                     <span>Background</span>
@@ -298,53 +299,63 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                       : { type: "text", responses: undefined, nextAction: selectedContent.nextAction || defaultAction() });
                   }}
                 >
-                  <SelectTrigger className="w-[130px]"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-8 w-[120px]"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="dialogue">Dialogue</SelectItem><SelectItem value="text">Text</SelectItem></SelectContent>
                 </Select>
               </div>
 
-              <div className="space-y-3">
-                <Input value={selectedContent.heading || ""} onChange={(e) => updateContent({ heading: e.target.value })} placeholder="Add heading ..." className="max-w-[240px] border-black/30" />
-                <Textarea rows={3} value={selectedContent.text} onChange={(e) => updateContent({ text: e.target.value })} placeholder={selectedContent.type === "dialogue" ? "Add dialogue text here..." : "Add text here..."} />
+              <Accordion type="multiple" defaultValue={["basics", "character", "responses"]} className="w-full rounded-md border bg-white">
+                <AccordionItem value="basics">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold">Content Basics</AccordionTrigger>
+                  <AccordionContent className="space-y-3 px-3 pb-3">
+                    <Input value={selectedContent.heading || ""} onChange={(e) => updateContent({ heading: e.target.value })} placeholder="Add heading ..." className="max-w-[260px] border-black/30" />
+                    <Textarea rows={3} value={selectedContent.text} onChange={(e) => updateContent({ text: e.target.value })} placeholder={selectedContent.type === "dialogue" ? "Add dialogue text here..." : "Add text here..."} />
+                  </AccordionContent>
+                </AccordionItem>
 
-                <div className="space-y-2">
-                  <Label>Character:</Label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs">Show character</span>
-                    <span className="text-xs">{selectedContent.showCharacter ? "On" : "Off"}</span>
-                    <Switch checked={selectedContent.showCharacter} onCheckedChange={(checked) => updateContent({ showCharacter: checked })} />
-                  </div>
-                  <Select value={selectedContent.expression} onValueChange={(v) => updateContent({ expression: v })}>
-                    <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-                    <SelectContent>{expressionOptions.map((exp) => <SelectItem key={exp} value={exp}>{exp[0].toUpperCase() + exp.slice(1)}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
+                <AccordionItem value="character">
+                  <AccordionTrigger className="px-3 py-2 text-sm font-semibold">Character & Accessibility</AccordionTrigger>
+                  <AccordionContent className="space-y-3 px-3 pb-3">
+                    <div className="space-y-2">
+                      <Label>Character:</Label>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs">Show character</span>
+                        <span className="text-xs">{selectedContent.showCharacter ? "On" : "Off"}</span>
+                        <Switch checked={selectedContent.showCharacter} onCheckedChange={(checked) => updateContent({ showCharacter: checked })} />
+                      </div>
+                      <Select value={selectedContent.expression} onValueChange={(v) => updateContent({ expression: v })}>
+                        <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+                        <SelectContent>{expressionOptions.map((exp) => <SelectItem key={exp} value={exp}>{exp[0].toUpperCase() + exp.slice(1)}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label>Scene description (accessibility):</Label>
+                      <Textarea rows={2} value={selectedContent.description || ""} onChange={(e) => updateContent({ description: e.target.value })} placeholder="Add description here ..." />
+                    </div>
+                    <div className="space-y-1 text-xs text-muted-foreground">
+                      <p className="font-medium text-foreground">Audio</p>
+                      <p>Record or upload audio, or create AI audio.</p>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
 
-                <div className="space-y-1">
-                  <Label>Scene description (accessibility):</Label>
-                  <Textarea rows={2} value={selectedContent.description || ""} onChange={(e) => updateContent({ description: e.target.value })} placeholder="Add description here ..." />
-                </div>
-                <div className="space-y-1 text-xs text-muted-foreground">
-                  <p className="font-medium text-foreground">Audio</p>
-                  <p>Record or upload audio, or create AI audio.</p>
-                </div>
-              </div>
-
-              {selectedContent.type === "dialogue" ? (
-                <div className="space-y-3 rounded-md border-2 border-black/70 bg-white p-3">
-                  <div className="flex items-center justify-between">
-                    <Label>Responses</Label>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={(selectedContent.responses || []).length >= 4}
-                      onClick={() => updateContent({ responses: [...(selectedContent.responses || []), defaultResponse((selectedContent.responses || []).length + 1)] })}
-                    >
-                      <Plus className="mr-1 h-3.5 w-3.5" /> Add response
-                    </Button>
-                  </div>
-                  {(selectedContent.responses || []).map((res, idx) => (
-                    <div key={res.id} className="space-y-2 border-t pt-3">
+                {selectedContent.type === "dialogue" ? (
+                  <AccordionItem value="responses">
+                    <AccordionTrigger className="px-3 py-2 text-sm font-semibold">Responses</AccordionTrigger>
+                    <AccordionContent className="space-y-3 px-3 pb-3">
+                      <div className="flex items-center justify-between">
+                        <Label>Responses</Label>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={(selectedContent.responses || []).length >= 4}
+                          onClick={() => updateContent({ responses: [...(selectedContent.responses || []), defaultResponse((selectedContent.responses || []).length + 1)] })}
+                        >
+                          <Plus className="mr-1 h-3.5 w-3.5" /> Add response
+                        </Button>
+                      </div>
+                      {(selectedContent.responses || []).map((res, idx) => (
+                        <div key={res.id} className="space-y-2 border-t pt-3">
                       <div className="flex items-center justify-between">
                         <Label className="text-sm">{String(idx + 1).padStart(2, "0")}</Label>
                         <Button
@@ -367,7 +378,7 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                       <Label>Scene description (accessibility):</Label>
                       <Textarea rows={2} value={res.description} onChange={(e) => responseUpdate(res.id, { description: e.target.value })} placeholder="Add description here..." />
 
-                      <div className="grid gap-2 md:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2">
                         <Select value={res.nextAction.type} onValueChange={(v) => responseUpdate(res.id, { nextAction: { ...res.nextAction, type: v as ScenarioNextActionType } })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>{actionOptions.map((op) => <SelectItem key={op.value} value={op.value}>{op.label}</SelectItem>)}</SelectContent>
@@ -390,18 +401,25 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                           </SelectContent>
                         </Select>
                       )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="max-w-[260px]">
-                  <Label>Go to:</Label>
-                  <Select value={selectedContent.nextAction?.type || "NEXT_CONTENT"} onValueChange={(v) => updateContent({ nextAction: { ...(selectedContent.nextAction || defaultAction()), type: v as ScenarioNextActionType } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{actionOptions.map((op) => <SelectItem key={op.value} value={op.value}>{op.label}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              )}
+                        </div>
+                      ))}
+                    </AccordionContent>
+                  </AccordionItem>
+                ) : (
+                  <AccordionItem value="navigation">
+                    <AccordionTrigger className="px-3 py-2 text-sm font-semibold">Navigation</AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <div className="max-w-[280px]">
+                        <Label>Go to:</Label>
+                        <Select value={selectedContent.nextAction?.type || "NEXT_CONTENT"} onValueChange={(v) => updateContent({ nextAction: { ...(selectedContent.nextAction || defaultAction()), type: v as ScenarioNextActionType } })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>{actionOptions.map((op) => <SelectItem key={op.value} value={op.value}>{op.label}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+              </Accordion>
             </>
           )}
         </div>

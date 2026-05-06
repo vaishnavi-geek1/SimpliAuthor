@@ -850,8 +850,7 @@ export default function BlockSettings({
       <SheetContent
         className={cn(
           "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl",
-          (block?.type === "SCENARIO" || block?.type === "scenario") && "sm:max-w-[96vw] lg:max-w-[96vw]"
+          (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl"
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
