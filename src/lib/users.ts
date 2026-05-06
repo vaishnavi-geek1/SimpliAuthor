@@ -81,9 +81,16 @@ export async function getUsers(
   // return apiGet<UserListResponse>(
   //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}`
   // );
+  // return apiGet<UserListResponse>(
+  //   `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${role || ""
+  //   }&status=${status || ""}`
+  // );
   return apiGet<UserListResponse>(
-    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${searchTerm || ""}&role=${role || ""
-    }&status=${status || ""}`
+    `/users?page=${page}&size=${size}&sortBy=${sortBy}&sortDir=${sortDir}${ws}&search=${encodeURIComponent(
+      searchTerm || ""
+    )}&role=${encodeURIComponent(role || "")}&status=${encodeURIComponent(
+      status || ""
+    )}`
   );
 }
 
