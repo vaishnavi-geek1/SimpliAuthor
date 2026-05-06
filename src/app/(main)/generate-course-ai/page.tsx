@@ -604,6 +604,8 @@ export default function GenerateCourseAiPage() {
             return;
         }
 
+        setDisableButton(true)
+
         if (!skipCheck) {
             try {
                 const status = await getLowCreditStatus('COURSE_GENERATION');
@@ -1432,7 +1434,6 @@ export default function GenerateCourseAiPage() {
                             <ArrowLeft className="mr-2 h-4 w-4" /> Previous
                         </Button>
                         <Button variant={"secondary"} onClick={() => {
-                            setDisableButton(true)
                             handleGenerateOutline(false)
                         }} disabled={isGenerating || disableButton}>
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ListOrdered className="mr-2 h-4 w-4" />}
