@@ -345,7 +345,7 @@ export default function SettingsPage() {
                                                     <SelectContent>
                                                         {textModels.map((model) => (
                                                             <SelectItem key={model.id} value={model.id}>
-                                                                {model.modelName}
+                                                                {model.displayName?.trim() || model.modelName}
                                                             </SelectItem>
                                                         ))}
                                                     </SelectContent>
@@ -432,7 +432,7 @@ export default function SettingsPage() {
                                                     <SelectContent>
                                                         {imageModels.map((model) => (
                                                             <SelectItem key={model.id} value={model.id}>
-                                                                {model.modelName}
+                                                                {model.displayName?.trim() || model.modelName}
                                                             </SelectItem>
                                                         ))}
                                                     </SelectContent>

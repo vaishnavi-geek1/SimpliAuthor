@@ -14,6 +14,8 @@ export type AiProvider = {
 export type AiModel = {
     id: string;
     modelName: string;
+    /** Human-readable label from API (e.g. "GPT-4o mini") */
+    displayName?: string | null;
     modelType: string;
     description?: string | null;
 };
