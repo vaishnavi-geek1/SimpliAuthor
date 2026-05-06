@@ -23,6 +23,7 @@ import ProcessPreview from './process/ProcessPreview';
 import ChartPreview from './chart/ChartPreview';
 import BannerImagePreview from './banner-image/BannerImagePreview';
 import InteractiveImagePreview from './interactive-image/InteractiveImagePreview';
+import ScenarioPreview from './scenario/ScenarioPreview';
 import SortAndLearnPreview from './practice/SortAndLearnPreview';
 import AttachmentPreview from './media/AttachmentPreview';
 import { LibraryAudioPlayer } from "@/features/file-library/components/LibraryAudioPlayer";
@@ -1078,6 +1079,9 @@ export default function BlockRenderer({
         case 'INTERACTIVE_IMAGE':
         case 'interactive-image':
             return <InteractiveImagePreview block={block} />;
+        case 'SCENARIO':
+        case 'scenario':
+            return <ScenarioPreview block={block} />;
         case 'ACTION_BUTTON': {
             const { buttonText, supportingText, actionType, destination } = block.content;
             const displayLabel = buttonText && buttonText.length > 20

@@ -67,6 +67,7 @@ export type BlockType =
   | 'TABLE'
   | 'TIMELINE'
   | 'EMBED'
+  | 'SCENARIO'
   // Legacy types
   | 'title'
   | 'text'
@@ -124,7 +125,8 @@ export type BlockType =
   | 'step-marker'
   | 'spacing'
   | 'checkpoint'
-  | 'interactive-image';
+  | 'interactive-image'
+  | 'scenario';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 
