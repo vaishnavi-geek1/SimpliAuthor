@@ -338,26 +338,7 @@ export function CourseExplorer() {
               <span className="ml-2">SCORM Editor</span>
             )}
           </Button>
-        ) : (
-          <Button
-            variant={getVariant("/scorm-editor")}
-            size="sm"
-            className={`w-full rounded-none ${isCollapsedDesktop ? "justify-center" : "justify-start"
-              }`}
-            disabled
-            title="SCORM Editor (Coming soon)"
-          >
-            <FileText className="h-5 w-5" />
-            {!isCollapsedDesktop && (
-              <span className="ml-2 flex flex-col items-start">
-                <span>SCORM Editor</span>
-                <span className="text-[10px] italic text-muted-foreground">
-                  Coming soon
-                </span>
-              </span>
-            )}
-          </Button>
-        ))}
+        ) : null)}
       {isPresent("assets-library") &&
         (isVisible("assets-library") ? (
           <Button

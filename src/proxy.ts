@@ -29,6 +29,9 @@ export async function proxy(req: NextRequest) {
     if (maintenance && req.nextUrl.pathname !== '/maintenance') {
         return NextResponse.redirect(new URL('/maintenance', req.url))
     }
+    if (!maintenance && req.nextUrl.pathname === '/maintenance') {
+        return NextResponse.redirect(new URL('/', req.url))
+    }
 
     const { pathname } = req.nextUrl;
 

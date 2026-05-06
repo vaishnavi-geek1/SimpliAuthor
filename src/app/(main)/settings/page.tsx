@@ -54,7 +54,7 @@ export default function SettingsPage() {
     useEffect(() => {
         if (aiConfig && aiConfig.source) {
             setAiSource(aiConfig.source);
-            
+
             if (aiConfig.source === "useCustomKey" && Array.isArray(aiConfig.models)) {
                 aiConfig.models.forEach((model: any) => {
                     if (model.ai_TYPE === "TEXT") {
@@ -262,7 +262,7 @@ export default function SettingsPage() {
                                     >
                                         <RadioGroupItem value="useCustomKey" id="own" aria-label="Use My Own OpenAI Model (External billing)" />
                                         <div className="space-y-0.5">
-                                            <div className="text-sm font-medium">Use my own OpenAI model</div>
+                                            <div className="text-sm font-medium">Use my own AI model</div>
                                             <p className="text-xs text-muted-foreground">(external billing)</p>
                                         </div>
                                     </Label>
