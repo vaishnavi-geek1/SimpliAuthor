@@ -1,7 +1,6 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { type Block } from "@/types/course";
 import { useBlocksByLesson, useSaveBlocks, useUpdateBlocks } from "@/features/courses/api/use-blocks";
 import { useLessonById } from "@/features/courses/api/use-lessons";
 import { useModuleById } from "@/features/courses/api/use-modules";

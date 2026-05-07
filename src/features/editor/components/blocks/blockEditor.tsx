@@ -36,7 +36,7 @@ import {
   saveAiGeneratedImage,
 } from "@/features/file-library/api/files.api";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { blockIcons } from "./common/SortableBlockItem";
+import { blockIcons } from "./common/block-icons";
 import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";

@@ -1,0 +1,31 @@
+# Implementation Plan - Fixing Block Initialization and "[object Object]" Issue
+
+The goal is to fix the issue where newly created blocks (especially `TEXT` blocks) display `[object Object]` in the editor. This happens because blocks are initialized with `content: {}`, which stringifies to `[object Object]` in the UI.
+
+## Proposed Changes
+
+### Editor Utilities
+
+#### [MODIFY] [block-normalization.ts](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/utils/block-normalization.ts)
+- Add a new export `getInitialBlockContent(type: BlockType): any` to provide standardized initial state for all block types.
+- This ensures that `TEXT` starts as `""`, `IMAGE` as an object with empty fields, `QUIZ` as an empty array, etc.
+
+### Editor Hooks
+
+#### [MODIFY] [use-block-operations.ts](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/hooks/use-block-operations.ts)
+- Update `handleAddBlock` to use `getInitialBlockContent(type)` instead of a hardcoded `{}`.
+
+### Block Components
+
+#### [MODIFY] [TextEditor.tsx](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/components/blocks/editor/text/TextEditor.tsx)
+- Update the `RichTextEditor` value binding to be more defensive against non-string content.
+- Ensure the placeholder is correctly displayed when content is empty.
+
+## Verification Plan
+
+### Manual Verification
+1. Open the lesson editor.
+2. Click to add a new "Text" block.
+3. Verify that the new block is empty and shows the "New text block. Edit this content." placeholder.
+4. Verify that no `[object Object]` text is visible.
+5. Repeat for other block types like "Heading", "Image", and "Quiz" to ensure they initialize without errors.
