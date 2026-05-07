@@ -32,8 +32,35 @@
 | Component count | ~33 | ~38 (new components added) |
 | Background styling | Not in scope | ✅ Sub-Feature A (Style Panel) |
 | TinyMCE toolbar | Not in scope | ✅ Sub-Feature B (Toolbar Enhancement) |
+| **Config/Style button location** | Inside sheet as a tab | ✅ **INLINE on block canvas beside pencil** |
 
 ---
+
+## UX Access Pattern — Inline Block Action Buttons
+
+> **Critical design decision (v2 correction):** The Configuration ⚙️ and Style 🎨 buttons appear **directly on the block card** in the lesson editor canvas — NOT inside the BlockSettings sheet. This matches the pattern of the existing pencil (✏️) edit button.
+
+### Block hover action bar (top-right of each block)
+```
+[✏️ Edit content]  [⚙️ Configuration]  [🎨 Style]  [🗑️ Delete]
+```
+
+| Button | Icon | Action |
+|---|---|---|
+| ✏️ Edit content | `Pencil` | Opens BlockSettings sheet → Content tab |
+| ⚙️ Configuration | `Settings2` | Opens BlockSettings sheet → Configuration tab directly |
+| 🎨 Style | `Palette` | Opens BlockStylePanel popover (Phase 5) |
+| 🗑️ Delete | `Trash2` | Opens delete confirmation |
+
+### Tab switcher inside BlockSettings sheet
+The BlockSettings sheet still contains **Content / Configuration** tabs so the author can switch between them after opening. The tab the sheet opens on is controlled by which canvas button was clicked (`initialTab` prop).
+
+### Blocks that do NOT show action buttons
+`section-break`, `step-marker`, `spacing` — these have no configurable content and show only the delete button.
+
+---
+
+
 
 ## Component Categories & Components in Scope
 
