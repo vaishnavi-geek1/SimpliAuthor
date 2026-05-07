@@ -369,3 +369,160 @@ Config is managed locally in `BlockSettings` and persisted via the existing `onB
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Based on:** `.ai/SDLC/requirement-intelligence-process/step-2-ai-expanded-requirements.md`
+
+---
+
+## Addendum: Expanded Requirements for Additional Sub-Features
+
+---
+
+### Sub-Feature A: Block Style Panel — Expanded Requirements
+
+#### New Functional Scenarios
+
+**Scenario A1: Author applies a Theme background**
+1. Author hovers over a block in the canvas — inline action icons appear (pencil, style, delete).
+2. Author clicks the **Style icon** (palette/paint icon).
+3. A popover panel opens showing 8 color swatches: Light, Gray, Theme, Theme Tint, Dark, Black, Custom, Image.
+4. Author clicks "Theme" — the block background immediately updates to the course theme color.
+5. Text contrast adjusts automatically to remain readable.
+6. Author saves the lesson — background style is persisted.
+
+**Scenario A2: Author uses a custom HEX background**
+1. Author opens the Style panel on a block.
+2. Author clicks "Custom".
+3. A HEX input field and color picker appear below the swatches.
+4. Contrast options appear: Auto / Light / Dark.
+5. Author enters `#2D6A4F` and selects "Auto" contrast.
+6. System sets background to `#2D6A4F` and auto-selects light text to maintain 4.5:1 ratio.
+7. Author saves — custom color and contrast mode are persisted.
+
+**Scenario A3: Author sets an image background with overlay**
+1. Author clicks "Image" in the Style panel.
+2. Image upload UI appears — author uploads a photo.
+3. Image is applied as the block background (CSS `background-image`).
+4. Overlay section appears below: Light / Dark + opacity slider (0–100%).
+5. Author selects "Dark" overlay at 50% opacity.
+6. Text within the block switches to a lighter color automatically.
+7. Author saves — image URL, overlay type, and opacity are persisted in `block.style`.
+
+#### New Component Specifications
+
+**`BlockStyleButton` (NEW — Inline canvas button)**
+- Rendered beside the pencil icon in the block's inline action bar (`SortableBlockItem.tsx`).
+- Icon: palette or paint-brush icon.
+- On click: opens `BlockStylePanel` as a floating popover.
+
+**`BlockStylePanel` (NEW — Popover)**
+```typescript
+interface BlockStylePanelProps {
+  block: Block;
+  onStyleChange: (style: BlockStyle) => void;
+}
+```
+Sub-sections:
+- `ColorSwatchGroup` — 8 preset options (Light → Black + Custom + Image)
+- `CustomColorPicker` — HEX input + `<input type="color">` — shown only when Custom selected
+- `ContrastSelector` — Radio: Auto / Light / Dark — shown only when Custom selected
+- `ImageBackgroundPicker` — Upload/Replace/Crop controls — shown only when Image selected
+- `OverlayControls` — Light/Dark toggle + opacity slider — shown only when Image selected
+
+**New `BlockStyle` interface:**
+```typescript
+export interface BlockStyle {
+  backgroundType: 'light' | 'gray' | 'theme' | 'theme-tint' | 'dark' | 'black' | 'custom' | 'image';
+  customColor?: string;           // HEX, only when backgroundType === 'custom'
+  contrastMode?: 'auto' | 'light' | 'dark'; // only when backgroundType === 'custom'
+  backgroundImage?: {
+    fileId: string;
+    url: string;
+    altText?: string;
+  };
+  overlayType?: 'light' | 'dark'; // only when backgroundType === 'image'
+  overlayOpacity?: number;        // 0–100, only when backgroundType === 'image'
+}
+```
+
+`Block` interface update:
+```typescript
+export interface Block {
+  id: string;
+  type: BlockType;
+  content: any;
+  config?: BlockConfig;
+  style?: BlockStyle;   // NEW — block-level visual style
+  moduleId?: string;
+}
+```
+
+---
+
+### Sub-Feature B: Enhanced TinyMCE Toolbar — Expanded Requirements
+
+#### New Functional Scenarios
+
+**Scenario B1: Author changes font size**
+1. Author clicks into a TEXT block — TinyMCE activates.
+2. Author selects a word — toolbar appears above.
+3. Author clicks the Font Size dropdown — range 6–144pt is shown.
+4. Author types `24` and presses Enter — selected text becomes 24pt.
+5. On save, the styled HTML is persisted.
+
+**Scenario B2: Author adjusts line height**
+1. Author clicks inside a paragraph.
+2. Author selects Line Height from the toolbar — options 1, 1.5, 2, 2.5, 3, 3.5, 4 shown.
+3. Author selects 2.0 — paragraph spacing doubles.
+
+**Scenario B3: Author inserts a math equation**
+1. Author positions cursor in a text block.
+2. Author clicks the Math Equation (√) button.
+3. LaTeX editor dialog opens.
+4. Author types `E = mc^2` and clicks Insert.
+5. Equation is rendered inline in the text block.
+
+**Scenario B4: Author uses "Edit with AI"**
+1. Author selects a sentence.
+2. Author clicks the AI (✨) button in the toolbar.
+3. Existing AI Assistant panel opens with the selected text pre-loaded.
+4. Author refines the text with AI and applies the result.
+
+#### TinyMCE Configuration Requirements
+
+**Plugins to enable:**
+```
+advlist autolink lists link image charmap preview anchor
+searchreplace visualblocks code fullscreen insertdatetime
+media table paste code help wordcount
+fontsize lineheight letterspacing
+tiny_mce_wiris (or mathjax alternative for LaTeX)
+```
+
+**Toolbar config string:**
+```
+aidraft |
+bold italic underline strikethrough |
+sub sup |
+fontsize | lineheight | letterspacing |
+forecolor backcolor |
+link |
+blocks |
+align |
+numlist bullist | advlist |
+outdent indent |
+math |
+selectall | removeformat |
+undo redo
+```
+
+**Font Size defaults:**
+- Available sizes: `6 7 8 9 10 11 12 14 16 18 21 24 28 32 36 42 48 56 64 72 84 96 120 144`
+- Default (non-heading): `17pt`
+
+**Line Height values:** `1 1.2 1.4 1.6 1.8 2 2.5 3 4`
+
+**Letter Spacing values:** `-2 -1 0 1 2 3 4 5 6 7 8 9 10` (in px or em)
+
+#### Files to Modify
+- TinyMCE initialization config file (find in `src/lib/` or `src/components/`)
+- Any shared `RichTextEditor` wrapper component used across block editors
+- Potentially `blockEditor.tsx` if TinyMCE config is passed inline

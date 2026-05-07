@@ -377,3 +377,133 @@
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Based on:** `.ai/SDLC/requirement-intelligence-process/step-4-test-scenarios.md`
+
+---
+
+## Addendum: Test Scenarios for Additional Sub-Features
+
+---
+
+### Sub-Feature A: Block Style Panel — Test Scenarios
+
+**Test A1: Style button is visible on block hover**
+- Setup: Lesson editor with one TEXT block
+- Action: Hover over the block
+- Expected: Style icon button appears beside the pencil icon
+
+**Test A2: Style panel opens on click**
+- Action: Click the Style icon button
+- Expected: Popover opens showing 8 background color swatches
+
+**Test A3: Preset color applied correctly**
+- Action: Click "Theme" swatch
+- Expected: Block background applies the course theme color; text contrast adjusts
+
+**Test A4: Custom HEX input updates background**
+- Action: Click "Custom" → type `#FF6B35` in HEX input
+- Expected: Block background becomes `#FF6B35`
+
+**Test A5: Auto contrast calculates 4.5:1 ratio**
+- Setup: Custom color `#1A1A2E` (very dark)
+- Action: Select "Auto" contrast
+- Expected: Text color switches to light (white or near-white) to achieve 4.5:1
+
+**Test A6: Manual Light/Dark contrast does not auto-adjust**
+- Action: Select "Dark" contrast manually on a light background
+- Expected: Dark text applied; no automatic switching if color changes
+
+**Test A7: Image background shows overlay controls**
+- Action: Select "Image" → upload a photo
+- Expected: Overlay section appears with Light/Dark options and opacity slider (0–100%)
+
+**Test A8: Dark overlay darkens background and lightens text**
+- Action: Select "Dark" overlay at 50% opacity
+- Expected: `rgba(0,0,0,0.5)` overlay applied; text becomes lighter
+
+**Test A9: Block style persists after save**
+- Action: Apply "Theme Tint" background → click Save lesson → reload page
+- Expected: Block still shows Theme Tint background
+
+**Test A10: Block style renders in lesson preview**
+- Action: Open lesson preview
+- Expected: All configured background styles render correctly; no white-flash or missing styles
+
+**E2E Journey A1: Custom color + auto contrast + save + preview**
+1. Open a TEXT block style panel
+2. Select Custom → enter `#2D6A4F`
+3. Set contrast to Auto
+4. Save lesson
+5. Open preview
+- Expected: Block has green background; text is light-colored; 4.5:1 contrast maintained
+
+**E2E Journey A2: Image background with dark overlay**
+1. Open any block style panel
+2. Select Image → upload photo
+3. Set Dark overlay at 50%
+4. Save → open preview
+- Expected: Photo is background; dark overlay applied; text is legible
+
+---
+
+### Sub-Feature B: Enhanced TinyMCE Toolbar — Test Scenarios
+
+**Test B1: Font size dropdown shows 6–144pt range**
+- Setup: Open any text block
+- Action: Click Font Size control in toolbar
+- Expected: Range 6–144pt visible; current selection highlighted
+
+**Test B2: Default font size is 17pt for body text**
+- Setup: New TEXT block with no formatting
+- Action: Click into text
+- Expected: Font size selector shows 17pt
+
+**Test B3: Setting font size 24pt persists on save**
+- Action: Select text → set font size 24pt → save block
+- Expected: Block content HTML contains `font-size: 24pt` (or equivalent)
+
+**Test B4: Line height selector applies correctly**
+- Action: Click inside paragraph → select Line Height → choose 2.0
+- Expected: CSS `line-height: 2` applied to paragraph
+
+**Test B5: Letter spacing applies correctly**
+- Action: Select text → choose Letter Spacing 3
+- Expected: CSS `letter-spacing: 3px` applied
+
+**Test B6: Math equation dialog opens**
+- Action: Position cursor in text → click √ (Math) button
+- Expected: LaTeX editor dialog opens
+
+**Test B7: Math equation inserts inline**
+- Action: Type `x^2 + y^2 = r^2` in LaTeX dialog → click Insert
+- Expected: Rendered equation appears inline in the text block
+
+**Test B8: "Edit with AI" button launches AI panel**
+- Action: Select text → click ✨ (AI) button
+- Expected: Existing AI Assistant panel opens with selected text pre-loaded
+
+**Test B9: Bullet style color change works**
+- Action: Create bulleted list → click Bullet Styles → select red color
+- Expected: Bullet points render in red
+
+**Test B10: Clear Formatting removes all inline styles**
+- Action: Apply Bold + 24pt + red color → click Clear Formatting
+- Expected: Text returns to default styling
+
+**Test B11: Undo/Redo work correctly**
+- Action: Apply Bold → click Undo
+- Expected: Bold is removed
+- Action: Click Redo
+- Expected: Bold is re-applied
+
+**Accessibility Test B12: Toolbar keyboard navigation**
+- Action: Tab into TinyMCE toolbar
+- Expected: Each toolbar button is focusable and activatable via keyboard
+
+**E2E Journey B1: Full formatting workflow**
+1. Open TEXT block
+2. Select a sentence → set font size 24pt
+3. Select another sentence → set line-height 2
+4. Insert math equation `E = mc^2`
+5. Save block
+6. Open lesson preview
+- Expected: All formatting is visible and correctly rendered in preview

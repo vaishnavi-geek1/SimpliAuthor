@@ -278,3 +278,124 @@ Currently, authoring blocks in SimpliAuthor (the Course Forge editor) do not sup
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Based on:** `.ai/SDLC/requirement-intelligence-process/step-1-requirement-input-template.md`
+
+---
+
+## Addendum: Additional Sub-Features
+
+> **Added:** May 2026 — based on updated requirements from UI screenshots and toolbar specification.
+
+---
+
+### Sub-Feature A: Block Style Panel (Background Styling)
+
+**Entry Point:** A **Style icon button** displayed inline on each block in the lesson editor canvas, beside the existing pencil (edit) icon.
+
+#### Problem Statement
+Authors currently have no way to set block-level background styles (colors, themes, or images) directly from the editor. This limits design flexibility and visual differentiation between lesson sections.
+
+#### User Stories
+- As a **course author**, I want to apply a themed background to any block so that I can visually separate sections of a lesson.
+- As a **course author**, I want to use a custom color as a block background so that I can match my organization's brand palette.
+- As a **course author**, I want to use an image as a block background so that I can create visually rich lesson content.
+- As a **course author**, I want to control an overlay over background images so that text remains readable.
+
+#### Functional Requirements
+
+**Background Style Options (all blocks):**
+| Option | Behavior |
+|---|---|
+| Light | Applies a light/white background theme |
+| Gray | Applies a neutral gray background |
+| Theme | Applies the course's primary theme color |
+| Theme Tint | Lighter variant of the theme color |
+| Dark | Dark background with light text |
+| Black | Full black background |
+| Custom | Opens a color picker + HEX input |
+| Image | Adds a background image to the block |
+
+**Custom Background Color:**
+- User can enter a HEX code directly.
+- User can open a color picker to select visually.
+- When Custom is selected, contrast options become available:
+  - **Auto** — System auto-adjusts text/graphics to maintain 4.5:1 contrast ratio (WCAG AA).
+  - **Light** — Forces light contrast style (text may not auto-adjust).
+  - **Dark** — Forces dark contrast style (text may not auto-adjust).
+
+**Image Background:**
+- User can: Upload an image, Replace an existing image, Crop an image.
+- Background images may vary per block (not globally locked).
+- **Overlay Configuration:**
+  - Light transparent overlay
+  - Dark transparent overlay
+  - Opacity adjustment by percentage (0–100%)
+- **Overlay Behavior:**
+  - Dark overlay → text appears lighter.
+  - Light overlay → text appears darker.
+  - Overlay affects inline graphical elements as well.
+
+#### Acceptance Criteria
+- [ ] Style button visible beside pencil icon on each block in the editor canvas.
+- [ ] All 8 background style options are available in the style panel popover.
+- [ ] Custom color option shows HEX input + color picker.
+- [ ] Auto contrast maintains 4.5:1 contrast ratio automatically.
+- [ ] Image background supports Upload, Replace, and Crop actions.
+- [ ] Overlay options (Light/Dark) are available when Image background is selected.
+- [ ] Opacity can be adjusted from 0–100%.
+- [ ] Background style persists with the block and renders correctly in preview.
+
+---
+
+### Sub-Feature B: Enhanced TinyMCE Text Formatting Toolbar
+
+**Entry Point:** The rich text formatting toolbar that appears when a user selects text within a text-based block in the editor.
+
+#### Problem Statement
+The current TinyMCE toolbar does not expose the full set of formatting controls that authors need (font size, line height, letter spacing, math equations, AI editing, etc.), limiting the quality of text-based course content.
+
+#### User Stories
+- As a **course author**, I want to set precise font sizes (6–144pt) so that I can create visually clear hierarchies.
+- As a **course author**, I want to adjust line height and letter spacing so that I can fine-tune text readability.
+- As a **course author**, I want to insert math equations using LaTeX so that I can author STEM content.
+- As a **course author**, I want to launch AI assistance to rewrite selected text so that I can improve content quality quickly.
+
+#### Required Toolbar Controls
+
+| Control | Function |
+|---|---|
+| Edit with AI | Launch AI Assistant to edit the current text selection |
+| Bold, Italic, Underline, Strikethrough | Standard inline formatting |
+| Subscript, Superscript | Apply sub/superscript formatting |
+| Font Size | Select font size from 6–144pt or enter custom. Default: 17pt |
+| Line Height | Select spacing between lines: 1 to 4 |
+| Letter Spacing | Select spacing between letters: -2 to 10 |
+| Color | Select or enter HEX code for font color or text background color |
+| URL / Hyperlink | Insert a hyperlink to selected text |
+| Paragraph Format | Select heading style (H1–H6) or apply normal text |
+| Align | Set text alignment (Left / Center / Right / Justify) |
+| Ordered List / Bulleted List | Convert paragraph to numbered or bulleted list |
+| Bullet Styles | Select color and adjust size of bullets/numbers |
+| Decrease Indent / Increase Indent | Adjust paragraph indent level |
+| Math Equation | Insert LaTeX math equation via built-in editor |
+| Select All | Select all text in the current paragraph |
+| Clear Formatting | Remove all formatting from selected text |
+| Undo / Redo | Undo or redo the last formatting action |
+
+#### Technical Requirements
+- Toolbar is configured via TinyMCE's `toolbar` and `plugins` configuration in the existing TinyMCE setup file.
+- Font Size range: 6–144pt (with 17pt as default for non-heading content).
+- Line Height range: 1–4 (step 0.1 recommended).
+- Letter Spacing range: -2 to 10 (em or px).
+- Math Equation: requires `tiny_mce_wiris` or equivalent LaTeX plugin.
+- "Edit with AI" button: invokes the existing AI text editing flow (GenKit / AI feature).
+- Color picker: must support both font color and text highlight/background color.
+
+#### Acceptance Criteria
+- [ ] All listed toolbar controls are visible and functional in the TinyMCE toolbar.
+- [ ] Font size range 6–144pt is enforced; default 17pt is applied for non-heading blocks.
+- [ ] Line Height and Letter Spacing controls function correctly.
+- [ ] Math equation editor opens and inserts LaTeX correctly.
+- [ ] "Edit with AI" launches the existing AI assistant flow.
+- [ ] Bullet Styles allows color and size customization.
+- [ ] Undo/Redo work correctly after any formatting action.
+- [ ] All formatting is preserved on save and visible in lesson preview.

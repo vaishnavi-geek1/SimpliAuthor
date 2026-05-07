@@ -413,3 +413,238 @@ END
 **Document Version:** 1.0
 **Feature:** Block Configuration System
 **Created:** May 2026
+
+---
+
+## Addendum: User Flows & Wireframes for Additional Sub-Features
+
+---
+
+### Flow 5: Author Applies Background Style to a Block
+
+```
+START: Author is in Lesson Editor, viewing a block on the canvas
+    │
+    ▼
+Author hovers over the block
+    │
+    ▼
+Inline action icons appear [✏️ Pencil] [🎨 Style] [🗑️ Delete]
+    │
+    ▼
+Author clicks 🎨 Style button
+    │
+    ▼
+BlockStylePanel popover opens (floating beside block)
+    │
+    ├── Shows 8 color swatches: Light / Gray / Theme / Theme Tint / Dark / Black / Custom / Image
+    │
+    ├── [Author clicks preset swatch]
+    │       │
+    │       ▼
+    │   Block background updates immediately (live preview in editor)
+    │   Lesson auto-saves or author clicks Save lesson
+    │
+    ├── [Author clicks "Custom"]
+    │       │
+    │       ▼
+    │   HEX input + color picker appear
+    │   Contrast options appear: Auto / Light / Dark
+    │   Author enters HEX → background updates
+    │   Author selects contrast mode
+    │
+    └── [Author clicks "Image"]
+            │
+            ▼
+        Image upload UI appears (reuses existing image library)
+        Author uploads / selects image
+        Image is applied as CSS background-image
+            │
+            ▼
+        Overlay section appears
+        Author selects: Light overlay / Dark overlay
+        Author adjusts opacity (0–100%)
+            │
+            ▼
+        Block renders with image + overlay
+    │
+    ▼
+Author saves lesson
+    │
+    ▼
+block.style is persisted with the lesson
+    │
+END
+```
+
+---
+
+### Flow 6: Author Formats Text Using Enhanced TinyMCE Toolbar
+
+```
+START: Author is editing a text-based block (TEXT, HEADING, QUOTE, etc.)
+    │
+    ▼
+Author clicks inside the block text area
+    │
+    ▼
+TinyMCE becomes active — formatting toolbar appears above
+    │
+    ▼
+Author selects text
+    │
+    ├── Clicks B / I / U / S for bold/italic/underline/strikethrough
+    ├── Clicks X₁ / X¹ for subscript/superscript
+    ├── Clicks Font Size → selects from 6–144pt range
+    ├── Clicks Line Height → selects spacing 1–4
+    ├── Clicks Letter Spacing → selects -2 to 10
+    ├── Clicks Color → picks font or background color (HEX)
+    ├── Clicks Link → enters URL → inserts hyperlink
+    ├── Clicks Paragraph Format → selects H1–H6 or Normal
+    ├── Clicks Align → Left / Center / Right / Justify
+    ├── Clicks List → Numbered or Bulleted
+    ├── Clicks Bullet Styles → picks bullet color/size
+    ├── Clicks Indent / Outdent
+    ├── Clicks √ Math → LaTeX dialog opens → inserts equation
+    ├── Clicks ✨ AI → AI Assistant panel opens with selected text
+    ├── Clicks Select All → all text in block selected
+    ├── Clicks Clear Formatting → removes all styles
+    └── Clicks Undo / Redo
+    │
+    ▼
+Formatting is applied in the TinyMCE content area
+    │
+    ▼
+Author saves block
+    │
+    ▼
+Formatted HTML is persisted; visible in lesson preview
+    │
+END
+```
+
+---
+
+### WF-08: Block Inline Action Bar (Updated)
+
+```
+┌──────────────────────────────────────────────┐
+│  [Block content area]                        │
+│                                              │
+│  ────────────────────────────────────────    │
+│                         ┌──────────────────┐ │
+│  [Drag handle ≡]        │ ✏️  🎨  🗑️      │ │
+│                         └──────────────────┘ │
+└──────────────────────────────────────────────┘
+                          ↑
+              ✏️ = Edit block (opens BlockSettings sheet)
+              🎨 = Style block (opens BlockStylePanel popover) ← NEW
+              🗑️ = Delete block
+```
+
+---
+
+### WF-09: BlockStylePanel Popover — Color Swatches State
+
+```
+┌────────────────────────────────┐
+│  Style                     ✕  │
+│  ─────────────────────────     │
+│  Color                         │
+│  ┌──────┐ ┌──────┐ ┌──────┐  │
+│  │Light │ │ Gray │ │Theme │  │
+│  └──────┘ └──────┘ └──────┘  │
+│  ┌──────────┐ ┌──────┐        │
+│  │Theme Tint│ │ Dark │        │
+│  └──────────┘ └──────┘        │
+│  ┌───────┐ ┌────────┐         │
+│  │ Black │ │ Custom │← click  │
+│  └───────┘ └────────┘         │
+│  ┌───────────────────────────┐ │
+│  │       📷 Image            │ │
+│  └───────────────────────────┘ │
+└────────────────────────────────┘
+```
+
+---
+
+### WF-10: BlockStylePanel — Custom Color State
+
+```
+┌────────────────────────────────┐
+│  Style                     ✕  │
+│  ─────────────────────────     │
+│  Color                         │
+│  [Light][Gray][Theme][ThemeTint]│
+│  [Dark][Black][■Custom✓][Image] │
+│                                 │
+│  Custom Background Color        │
+│  ┌──────────────────┐ [🎨]    │
+│  │  #2D6A4F         │          │
+│  └──────────────────┘          │
+│                                 │
+│  Contrast                       │
+│  ● Auto  ○ Light  ○ Dark        │
+└─────────────────────────────────┘
+```
+
+---
+
+### WF-11: BlockStylePanel — Image Background State
+
+```
+┌────────────────────────────────┐
+│  Style                     ✕  │
+│  ─────────────────────────     │
+│  [Light][Gray]...[Image ✓]     │
+│                                 │
+│  📤 Upload new image            │
+│  🤖 Replace with AI             │
+│  🔄 Replace with image source   │
+│  ❌ Remove from Content Library │
+│  ✂️  Crop image                 │
+│                                 │
+│  Overlay                        │
+│  ○ None  ● Dark  ○ Light        │
+│                                 │
+│  Opacity                        │
+│  ━━━━━━━━━●━━━━━━  [50%]       │
+└────────────────────────────────┘
+```
+
+---
+
+### WF-12: TinyMCE Enhanced Toolbar
+
+```
+Row 1:
+┌───┬─────────────────────────────────────────────────────────┐
+│ ✨│ B  I  U  S  │ X₁ X¹ │ 17pt▾ │ 1.5▾ │ 0▾ │ A🎨 │ 🔗  │
+└───┴─────────────────────────────────────────────────────────┘
+
+Row 2:
+┌──────────────────────────────────────────────────────────────┐
+│ ¶▾ │ ≡▾ │ 1. │ • │ ⊙ │ ≡→ │ ≡← │ √ │ ↖ │ ◈ │ ↺ │ ↻  │
+└──────────────────────────────────────────────────────────────┘
+
+Legend:
+  ✨  = Edit with AI
+  B I U S = Bold Italic Underline Strikethrough
+  X₁ X¹ = Subscript Superscript
+  17pt▾ = Font Size (6–144pt)
+  1.5▾ = Line Height (1–4)
+  0▾ = Letter Spacing (-2 to 10)
+  A🎨 = Color (font + background)
+  🔗 = Hyperlink
+  ¶▾ = Paragraph Format (H1–H6, Normal)
+  ≡▾ = Text Align
+  1. = Numbered List
+  •  = Bulleted List
+  ⊙  = Bullet Styles (color + size)
+  ≡→ = Increase Indent
+  ≡← = Decrease Indent
+  √  = Math Equation (LaTeX)
+  ↖  = Select All
+  ◈  = Clear Formatting
+  ↺ ↻ = Undo / Redo
+```
