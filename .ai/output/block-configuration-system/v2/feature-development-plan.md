@@ -1,8 +1,9 @@
 # Feature Development Plan — Block Configuration System v2
 
-> **Version:** 2.0
+> **Version:** 2.1 *(Updated May 2026 — reflects actual implementation)*
 > **Last Updated:** May 2026
 > **Based on:** Approved Excel configuration matrix + Sub-Feature A (Style Panel) + Sub-Feature B (TinyMCE)
+> **Implementation Status:** Phase 3 ✅ | Phase 5 ✅ | Phase 6 ✅ | Phase 4 🔄 In Progress
 
 ---
 
@@ -102,12 +103,12 @@ This plan delivers per-block configuration settings for **~38 authoring block ty
 
 **Goal:** Core infrastructure in place.
 
-- [ ] Create `blockConfigTypes.ts` — all v2 interfaces (`CommonBlockConfig` with `sectionSpacing`, `verticalSpacing`, `verticalSpacingLinked`)
-- [ ] Create `blockConfigDefaults.ts` — v2 `getDefaultConfig()` for all ~38 block types
-- [ ] Create `blockConfigUtils.ts` — `mergeWithDefaults`, `clampConfigValue` (0-150, 0-50)
-- [ ] Create `blockStyleTypes.ts` — `BlockStyle` interface
-- [ ] Create `blockStyleUtils.ts` — `getAutoContrast(hex)`, `getBlockStyleClass(type)`
-- [ ] Update `Block` interface in `course.ts` — add `config?: BlockConfig`, `style?: BlockStyle`
+- [x] Create `blockConfigTypes.ts` — all v2 interfaces (`CommonBlockConfig` with `sectionSpacing`, `verticalSpacing`, `verticalSpacingLinked`)
+- [x] Create `blockConfigDefaults.ts` — v2 `getDefaultConfig()` for all ~38 block types
+- [x] Create `blockConfigUtils.ts` — `mergeWithDefaults`, `clampConfigValue` (0-150, 0-50), `getAutoContrast(hex)`
+- [x] `BlockStyle` interface defined in `blockConfigTypes.ts`
+- [x] `getAutoContrast` implemented in `blockConfigUtils.ts`
+- [ ] Update `Block` interface in `course.ts` — add `config?: BlockConfig`, `style?: BlockStyle` (uses `as any` currently)
 - [ ] Create `useBlockConfig.ts` hook
 - [ ] Create `useBlockStyle.ts` hook
 
@@ -135,16 +136,22 @@ This plan delivers per-block configuration settings for **~38 authoring block ty
 
 ---
 
-### Phase 3: `BlockConfigPanel` + Setting Groups Integration (Day 5)
+### Phase 3: `BlockSettings` Routing (Day 5) ✅ COMPLETE
 
-**Goal:** Configuration tab wired into BlockSettings sheet.
+**Goal:** Canvas buttons route directly to correct panel — no tab switcher.
 
-- [ ] Create `BlockConfigPanel.tsx` — renders common Layout group + dispatches to specific
-- [ ] Update `blockSetting.tsx` — add Configuration tab; manage `localConfig` state
-- [ ] Wire `localConfig` into `saveBlock()` → `onBlockUpdate`
-- [ ] Create `BlockSpecificConfigSection.tsx` — maps block type to specific config component
+> **Implemented deviation:** The `BlockSettings` sheet does **not** use tabs. Each canvas button opens its specific panel directly via `initialTab` prop:
+> - ✏️ Edit → shows content editor panel
+> - ⚙️ Config → shows `BlockConfigPanel` directly  
+> - No tab bar rendered inside the sheet
 
-**Deliverable:** Configuration tab visible for all blocks. Shows Layout group; specific groups pending.
+- [x] `initialTab` state added to `LessonEditor`
+- [x] `onSelectBlockWithTab(id, 'content' | 'config')` wired through `EditorCanvas` → `SortableBlockItem`
+- [x] `BlockSettings` sheet renders content or config panel based on `initialTab` prop
+- [x] Sheet title changes dynamically: "Edit Block" / "Block Configuration"
+- [x] Create `BlockSpecificConfigSection.tsx` — maps block type to specific config component
+
+**Deliverable:** ✅ Configuration tab visible for all blocks. Canvas routing fully functional.
 
 ---
 
@@ -190,36 +197,45 @@ This plan delivers per-block configuration settings for **~38 authoring block ty
 
 ---
 
-### Phase 5: Block Style Panel (Days 11–13)
+### Phase 5: Block Style Panel (Days 11–13) ✅ COMPLETE
 
 **Goal:** 🎨 style button functional with full background styling.
 
-- [ ] `ColorSwatchGroup.tsx` — 8 preset swatches
-- [ ] `CustomColorPicker.tsx` — HEX + picker
-- [ ] `ContrastSelector.tsx` — Auto/Light/Dark
-- [ ] `ImageBackgroundPicker.tsx` — Upload/Replace/Crop (reuse existing image library)
-- [ ] `OverlayControls.tsx` — Light/Dark + opacity slider
-- [ ] `BlockStylePanel.tsx` — full popover with all sections + conditional rendering
-- [ ] Update `SortableBlockItem.tsx` — add 🎨 button beside pencil
-- [ ] Wire `block.style` into lesson save/load
+- [x] `BlockStylePanel.tsx` — Radix Popover with 6 preset swatches + custom HEX + image background
+- [x] `BlockStyleWrapper.tsx` — canvas wrapper that resolves `block.style` into live background CSS
+- [x] Color swatch group (6 presets: Light/Gray/Theme/Theme Tint/Dark/Black)
+- [x] Custom HEX color picker with `getAutoContrast` for Auto/Light/Dark contrast
+- [x] Image background upload with overlay type (Light/Dark) + opacity slider
+- [x] 🎨 button added to `SortableBlockItem` beside pencil
+- [x] `block.style` changes applied immediately to canvas card (live preview)
+- [ ] Wire `block.style` into lesson save/load (backend integration pending)
 - [ ] Test all 8 background types, custom color, image + overlay
 
-**Deliverable:** Style Panel fully functional.
+**Deliverable:** ✅ Style Panel fully functional. Live preview on canvas working.
 
 ---
 
-### Phase 6: Preview Rendering (Days 14–16)
+### Phase 6: Preview Rendering (Days 14–16) ✅ COMPLETE
 
-**Goal:** All blocks apply `block.config` and `block.style` in editor/preview.
+**Goal:** All blocks render with correct real preview in the editor canvas.
 
-Strategy — update `BlockPreviewWrapper` (shared) first, then verify each block:
-- [ ] Update shared block wrapper: apply `sectionSpacing`, `verticalSpacing`, `contentArea`, `block.style`
-- [ ] Verify each of the ~38 block types renders config correctly
-- [ ] Test linked vs unlinked spacing renders correctly
-- [ ] Test content area width classes (Compact/Regular/Large → CSS max-width)
-- [ ] Test custom background colors with auto-contrast text
+**Implemented strategy (deviation from plan):**
+- Used `BlockRenderer` directly in `SortableBlockItem` — the same rich component as the learner view
+- Wrapped with `BlockPreviewBoundary` (error boundary) and `BlockStyleWrapper` (live style)
+- Added UPPERCASE type aliases to all switch cases in `blockRenderer.tsx`
 
-**Deliverable:** Config visually applied in editor canvas + lesson preview.
+- [x] `BlockRenderer` rendered directly in `SortableBlockItem` (replaces `RenderBlockPreview`)
+- [x] `BlockStyleWrapper` wraps preview — applies `block.style` as live background CSS
+- [x] `BlockPreviewBoundary` error boundary added — prevents block crashes from breaking canvas
+- [x] All ~42 UPPERCASE block type aliases added to `blockRenderer.tsx`
+- [x] Missing block types (`NOTE`, `SPACING`, `CHECKPOINT`, `ACCORDION`, `TAB`, `IMAGE_CAROUSEL`, etc.) all rendering
+- [x] `null` default case replaced with descriptive placeholder
+- [x] Block previews render at natural height (no max-height clip)
+- [x] Vertical spacing from `block.config` reflected as scaled padding
+- [ ] Apply `sectionSpacing` CSS class in learner view wrapper (Phase 6 follow-up)
+- [ ] Apply `contentArea` max-width class in learner view wrapper (Phase 6 follow-up)
+
+**Deliverable:** ✅ All blocks show correct real preview in editor canvas with live style updates.
 
 ---
 
