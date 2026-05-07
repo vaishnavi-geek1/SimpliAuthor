@@ -64,6 +64,8 @@ export default function SortableBlockItem({
 
   const Icon = blockIcons[block.type] || Type;
   const shouldShowEditIcon = !HIDE_EDIT_ICON_TYPES.has(block.type);
+  const scenarioTypeKey = String(block.type ?? "").toUpperCase().replace(/-/g, "_");
+  const isScenarioBlockPreview = scenarioTypeKey === "SCENARIO";
 
   // Determine if the "Insert block here" button should be visible by default
   // This applies only when there are exactly 2 blocks (Title + Text) and we are at the second block (index 1)
@@ -119,8 +121,15 @@ export default function SortableBlockItem({
               ? "Heading with text"
               : block.type.replace(/-/g, " ").replace(/_/g, " ")}
           </div>
-          <div className="mt-2 whitespace-pre-wrap">
-            {block.type === "text" ? (
+          <div
+            className={cn(
+              "mt-2",
+              block.type === "text" || block.type === "TEXT"
+                ? "whitespace-pre-wrap"
+                : "min-w-0 whitespace-normal",
+            )}
+          >
+            {block.type === "text" || block.type === "TEXT" ? (
               <div className="prose max-w-none tinymce-readonly">
                 <div
                   className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
@@ -130,6 +139,14 @@ export default function SortableBlockItem({
 
               </div>
               // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
+            ) : isScenarioBlockPreview ? (
+              <div
+                className="min-w-0"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                {RenderBlockPreview(block, loadingBlocks, stepNumber)}
+              </div>
             ) : (
               RenderBlockPreview(block, loadingBlocks, stepNumber)
             )}

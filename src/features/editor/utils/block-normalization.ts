@@ -1,4 +1,5 @@
 import { Block } from "@/types/course";
+import { normalizeScenario } from "@/features/editor/components/blocks/editor/scenario/scenario-utils";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
 import {
     normalizeCheckpointContent,
@@ -866,6 +867,19 @@ export const normalizeServerBlocks = (
                         serverId: b.id,
                     } as any;
                 }
+                case "SCENARIO":
+                case "scenario": {
+                    const raw =
+                        parsed && typeof parsed === "object" && !Array.isArray(parsed)
+                            ? parsed
+                            : {};
+                    return {
+                        id: b.id || `blk-${crypto.randomUUID()}`,
+                        type: "SCENARIO",
+                        content: normalizeScenario(raw),
+                        serverId: b.id,
+                    } as any;
+                }
                 default:
                     return {
                         id: b.id || `blk-${crypto.randomUUID()}`,
@@ -1436,6 +1450,13 @@ export const makeBlockPayload = (b: any, orderIndex: number) => {
                 type: "TABLE",
                 content: b.content,
             };
+        case "SCENARIO":
+        case "scenario":
+            return {
+                ...basePayload,
+                type: "SCENARIO",
+                content: b.content,
+            };
         default:
             return {
                 ...basePayload,
@@ -1551,6 +1572,12 @@ export const getInitialBlockContent = (type: string): any => {
             return { originalUrl: "", embedUrl: "", title: "", showMetaData: true };
         case "CHECKPOINT":
             return { labelText: "Continue", completionRule: "none" };
+        case "SCENARIO":
+            return normalizeScenario({
+                version: 1,
+                settings: { allowBackNavigation: true },
+                scenes: [],
+            });
         case "SPACING":
             return { height: "medium" };
         case "SECTION_BREAK":

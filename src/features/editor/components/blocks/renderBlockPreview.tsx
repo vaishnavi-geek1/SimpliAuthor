@@ -6,11 +6,13 @@ import { LayoutPreview } from "./preview/components/LayoutPreview";
 import { InteractivePreview } from "./preview/components/InteractivePreview";
 import { ListPreview } from "./preview/components/ListPreview";
 import { MiscPreview } from "./preview/components/MiscPreview";
+import ScenarioPreview from "./preview/scenario/ScenarioPreview";
 
 export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>, stepNumber?: number) {
   if (!block) return null;
 
-  const { type } = block;
+  const type = String(block.type ?? "");
+  const typeKey = type.toUpperCase().replace(/-/g, "_");
 
   // Text-based blocks
   if (["TITLE", "title", "TEXT", "text", "HEADING_TEXT", "heading-text", "SUBHEADING_ONLY", "TEXT_WITH_SUBHEADING", "subheading", "subheading-with-paragraph", "paragraph-with-subheading", "HEADING_ONLY", "heading-only", "SUMMARY", "summary", "ANNOUNCEMENT", "announcement"].includes(type)) {
@@ -35,6 +37,11 @@ export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<str
   // Interactive blocks
   if (["QUIZ", "quiz", "FLASH_CARDS_GRID", "flash_cards_grid", "FLASH_CARDS_STACK", "flash_cards_stack", "ACCORDION", "accordion", "TAB", "tabs", "STEP_FLOW", "timeline", "TIMELINE_VIEW", "BAR_CHART", "LINE_CHART", "TREND_CHAT", "PIE_CHART", "DISTRIBUTION_CHAT", "bar-chart", "line-chart", "pie-chart", "INTERACTIVE_IMAGE", "interactive-image", "SORT_AND_LEARN"].includes(type)) {
     return <InteractivePreview block={block} />;
+  }
+
+  // Scenario — full lesson-style preview in the block list
+  if (typeKey === "SCENARIO") {
+    return <ScenarioPreview block={block} />;
   }
 
   // List and Table blocks
