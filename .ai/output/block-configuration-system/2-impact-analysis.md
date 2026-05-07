@@ -254,3 +254,85 @@ BlockSettings
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Based on:** `.ai/SDLC/requirement-intelligence-process/step-3-impact-analysis.md`
+
+---
+
+## Addendum: Impact Analysis for Additional Sub-Features
+
+---
+
+### Sub-Feature A: Block Style Panel — Impact
+
+#### New Files
+
+| File | Purpose |
+|---|---|
+| `src/features/editor/utils/blockStyleTypes.ts` | `BlockStyle` TypeScript interface |
+| `src/features/editor/utils/blockStyleUtils.ts` | `getContrastColor(hex)`, `applyBlockStyle(style)` utilities |
+| `src/features/editor/components/blocks/style/BlockStylePanel.tsx` | Popover panel — full background style UI |
+| `src/features/editor/components/blocks/style/ColorSwatchGroup.tsx` | 8 preset color swatches |
+| `src/features/editor/components/blocks/style/CustomColorPicker.tsx` | HEX input + `<input type="color">` + contrast selector |
+| `src/features/editor/components/blocks/style/ContrastSelector.tsx` | Auto / Light / Dark radio group |
+| `src/features/editor/components/blocks/style/ImageBackgroundPicker.tsx` | Upload / Replace / Crop controls (reuses existing image library) |
+| `src/features/editor/components/blocks/style/OverlayControls.tsx` | Light/Dark toggle + opacity slider |
+| `src/features/editor/hooks/useBlockStyle.ts` | Resolves final CSS class/style from `block.style` |
+
+#### Modified Files
+
+| File | Change |
+|---|---|
+| `src/types/course.ts` | Add `style?: BlockStyle` to `Block` interface |
+| `src/features/editor/components/blocks/common/SortableBlockItem.tsx` | Add `BlockStyleButton` beside existing pencil icon |
+| `src/features/editor/components/blocks/preview/*.tsx` (all) | Apply background style via `useBlockStyle(block)` |
+| `src/features/editor/api/` | Confirm `style` field is included in block payload |
+
+#### New Packages Required
+- **None** — Radix UI `Popover` + `Slider` already available. Native `<input type="color">` used for color picker. Image upload reuses existing file library UI.
+
+#### Effort Addition
+| Task | Estimate |
+|---|---|
+| Types + utilities (`BlockStyle`, contrast calc) | 0.5 day |
+| `BlockStylePanel` + sub-components | 1.5 days |
+| `SortableBlockItem` style button integration | 0.5 day |
+| Preview rendering for all blocks | 1 day |
+| Testing | 0.5 day |
+| **Sub-total** | **~4 days** |
+
+---
+
+### Sub-Feature B: Enhanced TinyMCE Toolbar — Impact
+
+#### Modified Files
+
+| File | Change |
+|---|---|
+| TinyMCE config file (in `src/lib/` or `src/components/`) | Add plugins: `fontsize`, `lineheight`, `letterspacing`, `tiny_mce_wiris` or LaTeX equivalent. Update `toolbar` string to include all new controls. |
+| Shared `RichTextEditor` wrapper (if exists) | Update to pass new toolbar/plugin config |
+| `blockEditor.tsx` | If TinyMCE config is inline, update the toolbar string there |
+
+#### New Packages Required
+| Package | Purpose |
+|---|---|
+| `@wiris/mathtype-tinymce6` OR `tinymce-mathjax` | LaTeX math equation editor plugin |
+
+> Verify TinyMCE version compatibility before selecting math plugin.
+
+#### Effort Addition
+| Task | Estimate |
+|---|---|
+| Research + install math equation plugin | 0.5 day |
+| Update TinyMCE toolbar config | 0.5 day |
+| Test all new toolbar controls | 0.5 day |
+| **Sub-total** | **~1.5 days** |
+
+---
+
+### Updated Total Effort Estimate
+
+| Area | Original | Addendum |
+|---|---|---|
+| Block Configuration Panel (all 33 blocks) | ~10.5 days | — |
+| Block Style Panel (Sub-Feature A) | — | +4 days |
+| TinyMCE Toolbar Enhancement (Sub-Feature B) | — | +1.5 days |
+| **Revised Total** | | **~16 days** |

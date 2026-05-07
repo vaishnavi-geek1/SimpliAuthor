@@ -398,3 +398,153 @@ function ImageBlockPreview({ block }: { block: Block }) {
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Ready to implement:** Start with Phase 1
+
+---
+
+## Addendum: Additional Sub-Features
+
+> **Added:** May 2026 — based on updated requirements.
+
+---
+
+## Sub-Feature A: Block Style Panel (Background Styling)
+
+### What It Is
+A **Style icon button** (🎨) appears inline on each block in the lesson editor canvas, beside the existing pencil icon. Clicking it opens a `BlockStylePanel` popover that lets authors configure the block's visual background.
+
+### Background Options
+| Option | Behavior |
+|---|---|
+| Light / Gray / Dark / Black | Preset background colors |
+| Theme / Theme Tint | Course theme colors |
+| Custom | HEX input + color picker; Auto/Light/Dark contrast mode |
+| Image | Upload/Replace/Crop image; Light/Dark overlay + opacity (0–100%) |
+
+### Updated `Block` Type
+```typescript
+export interface Block {
+  // ... existing fields
+  config?: BlockConfig;
+  style?: BlockStyle;   // NEW
+}
+
+export interface BlockStyle {
+  backgroundType: 'light' | 'gray' | 'theme' | 'theme-tint' | 'dark' | 'black' | 'custom' | 'image';
+  customColor?: string;
+  contrastMode?: 'auto' | 'light' | 'dark';
+  backgroundImage?: { fileId: string; url: string };
+  overlayType?: 'light' | 'dark';
+  overlayOpacity?: number; // 0–100
+}
+```
+
+### New Files
+```
+src/features/editor/
+├── utils/
+│   ├── blockStyleTypes.ts         [NEW]
+│   └── blockStyleUtils.ts         [NEW] getAutoContrast(), applyBlockStyle()
+├── hooks/
+│   └── useBlockStyle.ts           [NEW] Returns CSS props from block.style
+└── components/blocks/
+    └── style/                     [NEW DIRECTORY]
+        ├── BlockStylePanel.tsx
+        ├── ColorSwatchGroup.tsx
+        ├── CustomColorPicker.tsx
+        ├── ContrastSelector.tsx
+        ├── ImageBackgroundPicker.tsx
+        └── OverlayControls.tsx
+```
+
+### Modified Files
+- `src/types/course.ts` — Add `style?: BlockStyle` to `Block`
+- `SortableBlockItem.tsx` — Add 🎨 style button beside pencil icon
+- All block preview components — Apply `useBlockStyle(block)` to block wrapper
+
+### Implementation Phase (Days 12–15)
+- [ ] Create `blockStyleTypes.ts` + `blockStyleUtils.ts` + `useBlockStyle.ts`
+- [ ] Create `BlockStylePanel.tsx` + all sub-components
+- [ ] Add style button to `SortableBlockItem.tsx`
+- [ ] Apply `useBlockStyle` in all block preview wrappers
+- [ ] Wire `block.style` into lesson save/load API
+- [ ] Test all 8 background types + overlay + custom color
+
+### Acceptance Criteria
+- [ ] Style button (🎨) visible beside pencil on block hover
+- [ ] All 8 background types are selectable and render correctly
+- [ ] Custom HEX color with Auto/Light/Dark contrast works
+- [ ] Auto contrast achieves 4.5:1 WCAG ratio
+- [ ] Image background supports Upload, Replace, Crop
+- [ ] Light/Dark overlay with opacity (0–100%) works
+- [ ] Dark overlay → text becomes lighter; Light overlay → text darker
+- [ ] Block style persists on save and renders in preview
+
+---
+
+## Sub-Feature B: Enhanced TinyMCE Text Formatting Toolbar
+
+### What It Is
+The existing TinyMCE rich-text editor toolbar is enhanced with the full set of formatting controls needed for professional course authoring.
+
+### Full Toolbar Controls
+
+| Control | Detail |
+|---|---|
+| ✨ Edit with AI | Opens AI Assistant with selected text |
+| Bold, Italic, Underline, Strikethrough | Standard inline formatting |
+| Subscript, Superscript | X₁, X¹ |
+| **Font Size** | Range: 6–144pt; Default: 17pt |
+| **Line Height** | Range: 1–4 |
+| **Letter Spacing** | Range: -2 to 10 |
+| Color | Font color + text background color (HEX picker) |
+| URL / Hyperlink | Insert link on selected text |
+| Paragraph Format | H1–H6 + Normal |
+| Align | Left / Center / Right / Justify |
+| Ordered List / Bulleted List | Standard lists |
+| **Bullet Styles** | Color + size of bullets/numbers |
+| Decrease/Increase Indent | Paragraph indent |
+| **Math Equation** | LaTeX editor dialog (√) |
+| Select All | Select all text in block |
+| Clear Formatting | Remove all inline styles |
+| Undo / Redo | Format history |
+
+### Files to Modify
+- TinyMCE config file (locate in `src/lib/` or shared `RichTextEditor` component)
+- `blockEditor.tsx` (if toolbar config is inline)
+
+### New Package Required
+```
+@wiris/mathtype-tinymce6   (or tinymce-mathjax as fallback)
+```
+> Verify TinyMCE version compatibility before installing.
+
+### Implementation Phase (Days 15–16)
+- [ ] Locate existing TinyMCE init config file
+- [ ] Research + install LaTeX math plugin (verify TinyMCE version compatibility)
+- [ ] Update `plugins` and `toolbar` config strings
+- [ ] Set `font_size_formats` (6–144pt, default 17pt)
+- [ ] Set `line_height_formats` (1–4)
+- [ ] Register "Edit with AI" custom button (`aidraft`)
+- [ ] Test all toolbar controls end-to-end
+- [ ] Test math equation insert + save + preview render
+
+### Acceptance Criteria
+- [ ] All 18 toolbar controls visible and functional
+- [ ] Font Size range 6–144pt, default 17pt on body text
+- [ ] Line Height (1–4) and Letter Spacing (-2 to 10) work
+- [ ] Math equation inserts and renders in preview
+- [ ] "Edit with AI" launches existing AI Assistant panel
+- [ ] Bullet Styles color/size works
+- [ ] Undo/Redo work after any formatting action
+- [ ] All formatting persists on save and shows in lesson preview
+
+---
+
+## Updated Total Effort Estimate
+
+| Feature | Estimate |
+|---|---|
+| Block Configuration Panel (33 blocks) | ~10.5 days |
+| Block Style Panel (Sub-Feature A) | ~4 days |
+| Enhanced TinyMCE Toolbar (Sub-Feature B) | ~1.5 days |
+| **Total** | **~16 days** |

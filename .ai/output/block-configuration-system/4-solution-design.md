@@ -613,3 +613,247 @@ src/
 **Feature:** Block Configuration System
 **Created:** May 2026
 **Based on:** `.ai/SDLC/requirement-intelligence-process/step-5-solution-design.md`
+
+---
+
+## Addendum: Solution Design for Additional Sub-Features
+
+---
+
+### Sub-Feature A: Block Style Panel — Design
+
+#### Updated `Block` Interface
+```typescript
+// src/types/course.ts
+export interface Block {
+  id: string;
+  type: BlockType;
+  content: any;
+  config?: BlockConfig;
+  style?: BlockStyle;   // NEW — block-level visual style
+  moduleId?: string;
+  contentJson?: any;
+}
+```
+
+#### `BlockStyle` Interface
+```typescript
+// src/features/editor/utils/blockStyleTypes.ts
+export interface BlockStyle {
+  backgroundType: 'light' | 'gray' | 'theme' | 'theme-tint' | 'dark' | 'black' | 'custom' | 'image';
+  customColor?: string;
+  contrastMode?: 'auto' | 'light' | 'dark';
+  backgroundImage?: { fileId: string; url: string; altText?: string };
+  overlayType?: 'light' | 'dark';
+  overlayOpacity?: number; // 0–100
+}
+```
+
+#### `BlockStylePanel` Component Design
+
+**Entry Point — `SortableBlockItem.tsx`**
+The Style icon button appears on block hover, beside the pencil icon:
+```typescript
+<div className="block-actions">
+  <PencilIcon onClick={openBlockSettings} />
+  <PaletteIcon onClick={() => setStylePanelOpen(true)} />  {/* NEW */}
+  <TrashIcon onClick={deleteBlock} />
+</div>
+```
+
+**Popover Architecture:**
+```typescript
+<Popover open={styleOpen} onOpenChange={setStyleOpen}>
+  <PopoverTrigger asChild>
+    <PaletteButton />
+  </PopoverTrigger>
+  <PopoverContent>
+    <BlockStylePanel
+      block={block}
+      onStyleChange={handleStyleChange}
+    />
+  </PopoverContent>
+</Popover>
+```
+
+**`BlockStylePanel` Internal Layout:**
+```typescript
+function BlockStylePanel({ block, onStyleChange }) {
+  const style = block.style ?? { backgroundType: 'light' };
+
+  return (
+    <div className="flex flex-col gap-4 p-3 w-64">
+      <h3>Style</h3>
+      <ColorSwatchGroup value={style.backgroundType} onChange={...} />
+
+      {style.backgroundType === 'custom' && (
+        <>
+          <CustomColorPicker value={style.customColor} onChange={...} />
+          <ContrastSelector value={style.contrastMode} onChange={...} />
+        </>
+      )}
+
+      {style.backgroundType === 'image' && (
+        <>
+          <ImageBackgroundPicker value={style.backgroundImage} onChange={...} />
+          <OverlayControls
+            type={style.overlayType}
+            opacity={style.overlayOpacity}
+            onChange={...}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+```
+
+#### `useBlockStyle` Hook
+```typescript
+// src/features/editor/hooks/useBlockStyle.ts
+export function useBlockStyle(block: Block): React.CSSProperties {
+  return useMemo(() => {
+    const s = block.style;
+    if (!s) return {};
+
+    switch (s.backgroundType) {
+      case 'custom':
+        return { backgroundColor: s.customColor };
+      case 'image':
+        return {
+          backgroundImage: `url(${s.backgroundImage?.url})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          position: 'relative',
+        };
+      case 'theme':
+        return {}; // CSS class handles this
+      // ... preset cases return {} (handled by CSS classes)
+      default:
+        return {};
+    }
+  }, [block.style]);
+}
+```
+
+#### Auto Contrast Utility
+```typescript
+// src/features/editor/utils/blockStyleUtils.ts
+export function getAutoContrast(hexColor: string): 'light' | 'dark' {
+  const r = parseInt(hexColor.slice(1, 3), 16);
+  const g = parseInt(hexColor.slice(3, 5), 16);
+  const b = parseInt(hexColor.slice(5, 7), 16);
+  // W3C luminance formula
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.5 ? 'dark' : 'light';
+}
+```
+
+#### Style in Block Wrapper (Preview)
+```typescript
+// In each block preview wrapper
+function BlockWrapper({ block, children }) {
+  const styleProps = useBlockStyle(block);
+  const styleClass = getBlockStyleClass(block.style?.backgroundType); // CSS class
+
+  return (
+    <div
+      className={cn('block-wrapper', styleClass)}
+      style={styleProps}
+    >
+      {block.style?.backgroundType === 'image' && block.style?.overlayType && (
+        <div
+          className="block-overlay"
+          style={{
+            backgroundColor: block.style.overlayType === 'dark'
+              ? `rgba(0,0,0,${(block.style.overlayOpacity ?? 50) / 100})`
+              : `rgba(255,255,255,${(block.style.overlayOpacity ?? 50) / 100})`,
+          }}
+        />
+      )}
+      {children}
+    </div>
+  );
+}
+```
+
+---
+
+### Sub-Feature B: Enhanced TinyMCE Toolbar — Design
+
+#### File to Locate and Modify
+Find the TinyMCE initialization file (likely `src/lib/tinymce.ts`, `src/components/RichTextEditor.tsx`, or inline in `blockEditor.tsx`).
+
+#### Updated TinyMCE `init` Configuration
+```typescript
+const tinyMceConfig = {
+  plugins: [
+    'advlist', 'autolink', 'lists', 'link', 'image', 'charmap',
+    'searchreplace', 'code', 'table', 'wordcount',
+    // New additions:
+    'fontsize',        // custom font size ranges
+    'lineheight',      // line height control
+    'letterspacing',   // letter spacing control (custom plugin or CSS approach)
+    'math',            // LaTeX equation editor
+  ],
+  toolbar: [
+    'aidraft',                                    // AI edit button
+    'bold italic underline strikethrough',
+    'sub sup',
+    'fontsize',
+    'lineheight',
+    'letterspacing',
+    'forecolor backcolor',
+    'link',
+    'blocks',                                     // paragraph format / headings
+    'alignleft aligncenter alignright alignjustify',
+    'numlist bullist',
+    'advlist',                                    // bullet styles
+    'outdent indent',
+    'math',
+    'selectall removeformat',
+    'undo redo',
+  ].join(' | '),
+  font_size_formats: '6pt 7pt 8pt 9pt 10pt 11pt 12pt 14pt 16pt 17pt 18pt 21pt 24pt 28pt 32pt 36pt 42pt 48pt 56pt 64pt 72pt 84pt 96pt 120pt 144pt',
+  line_height_formats: '1 1.2 1.4 1.6 1.8 2 2.5 3 4',
+  content_style: 'body { font-size: 17pt; }', // default body font size
+};
+```
+
+#### "Edit with AI" Custom Button
+```typescript
+setup: (editor) => {
+  editor.ui.registry.addButton('aidraft', {
+    icon: 'ai',
+    tooltip: 'Edit with AI',
+    onAction: () => {
+      const selectedText = editor.selection.getContent({ format: 'text' });
+      openAiAssistantPanel(selectedText);
+    },
+  });
+},
+```
+
+#### Math Equation Integration
+- Install `@wiris/mathtype-tinymce6` (or `tinymce-mathjax` as fallback).
+- Register plugin in TinyMCE init.
+- The plugin adds the `math` toolbar button automatically.
+- Equations are stored as MathML or LaTeX inline in the HTML content.
+
+#### File Structure Addition
+```
+src/
+└── features/editor/
+    └── components/blocks/
+        └── style/                         [NEW DIRECTORY]
+            ├── BlockStylePanel.tsx
+            ├── ColorSwatchGroup.tsx
+            ├── CustomColorPicker.tsx
+            ├── ContrastSelector.tsx
+            ├── ImageBackgroundPicker.tsx
+            └── OverlayControls.tsx
+    └── utils/
+        ├── blockStyleTypes.ts             [NEW]
+        └── blockStyleUtils.ts             [NEW]
+    └── hooks/
+        └── useBlockStyle.ts               [NEW]
