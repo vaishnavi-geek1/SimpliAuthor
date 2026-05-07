@@ -80,6 +80,11 @@ export function ChartItemRow({
             onChange={(e) =>
               onUpdate({ title: e.target.value.slice(0, MAX_CHART_ITEM_TITLE_LENGTH) })
             }
+            onKeyDown={(e) => {
+              if (e.key === " ") {
+                e.stopPropagation();
+              }
+            }}
             placeholder="Item title"
             maxLength={MAX_CHART_ITEM_TITLE_LENGTH}
             className={cn(
