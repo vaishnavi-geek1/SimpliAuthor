@@ -1,46 +1,54 @@
 # Step 5: Solution Design — Block Configuration System v2
 
-> **Version:** 2.0
+> **Version:** 2.1 *(Updated May 2026 — reflects actual implementation)*
 > **Input:** Steps 1–4 (v2)
 
 ---
 
-## 1. Architectural Overview
+## 1. Architectural Overview ✅ UPDATED
 
-The Block Configuration System v2 adds a **configuration layer** and a **block style layer** to SimpliAuthor's authoring editor. The architecture is the same as v1 but with corrected types and new UI controls.
+The Block Configuration System v2 adds a **configuration layer** and a **block style layer** to SimpliAuthor's authoring editor.
 
 ```
-Editor Canvas
-    ↓ user clicks block
-BlockSettings (Sheet)
-    ├── [Content Tab]     → BlockEditor (existing, unchanged)
-    └── [Config Tab]      → BlockConfigPanel (UPDATED v2)
+Editor Canvas (SortableBlockItem)
+    ↓ user hovers block → inline action bar appears
+    ├── [✏️ Edit]    → BlockSettings sheet opens → shows content editor panel
+    ├── [⚙️ Config]  → BlockSettings sheet opens → shows BlockConfigPanel directly (NO TABS)
+    └── [🎨 Style]   → BlockStylePanel Radix Popover opens INLINE on canvas
+
+BlockSettings Sheet (NO TAB SWITCHER — implemented deviation)
+    ├── mode: 'content'  → BlockEditor (existing, unchanged)
+    └── mode: 'config'   → BlockConfigPanel
                                ├── SettingGroup: Layout
                                │     ├── SegmentedControl (Content area)
                                │     ├── SegmentedControl (Section spacing)
                                │     └── LinkedSpacingInput (Vertical spacing 0-150)
                                ├── SettingGroup: Shape
                                │     └── SliderNumberInput (Rounded corners 0-50)
-                               ├── SettingGroup: Style
-                               │     └── [Block-specific style controls]
-                               └── [More block-specific groups...]
+                               └── [Block-specific groups via BlockSpecificConfigSection]
 
-    [Save] → onBlockUpdate({ ...block, config: localConfig, style: localStyle })
+    [Update] → onBlockUpdate({ ...block, config: localConfig })
 
-Editor Canvas (inline)
-    ↓ user hovers block → clicks 🎨
-BlockStylePanel (Popover)
-    ├── ColorSwatchGroup (8 presets)
+BlockStylePanel (Radix Popover — inline on canvas)
+    ├── ColorSwatchGroup (6 presets: Light/Gray/Theme/Theme Tint/Dark/Black)
     ├── ConditionalSection (Custom selected)
-    │     ├── CustomColorPicker
-    │     └── ContrastSelector
+    │     ├── HEX input + native color picker
+    │     └── ContrastSelector (Auto/Light/Dark)
     └── ConditionalSection (Image selected)
-          ├── ImageBackgroundPicker
-          └── OverlayControls
+          ├── Image upload / replace
+          └── OverlayControls (Light/Dark + opacity)
 
-Preview Renderer
-    → useBlockConfig(block) → applies section spacing, vertical spacing, content area
-    → useBlockStyle(block) → applies background style
+    → changes persist immediately to block.style (live preview, no save button)
+
+SortableBlockItem (canvas card)
+    └── BlockStyleWrapper            ← resolves block.style → background CSS
+          └── BlockPreviewBoundary  ← catches render errors gracefully
+                └── BlockRenderer  ← REAL renderer (same as learner view)
+
+Preview Renderer (blockRenderer.tsx)
+    → switch (block.type as string)  ← cast allows both kebab-case and SNAKE_CASE
+    → ~42 UPPERCASE type aliases added
+    → default: shows block type name placeholder (never null)
 ```
 
 ---
@@ -649,7 +657,7 @@ function BlockPreviewWrapper({ block, children }) {
 
 ---
 
-## 6. File Structure (v2 — Complete)
+## 6. File Structure (v2 — Actual as Implemented)
 
 ```
 src/
@@ -657,32 +665,29 @@ src/
 │   └── course.ts                              [MODIFY] Block + BlockConfig + BlockStyle
 ├── features/editor/
 │   ├── utils/
-│   │   ├── blockConfigTypes.ts                [MODIFY] All v2 interfaces
-│   │   ├── blockConfigDefaults.ts             [MODIFY] v2 defaults (0-150, default 25, etc.)
-│   │   ├── blockConfigUtils.ts                [MODIFY] clamp 0-150, 0-50
-│   │   ├── blockStyleTypes.ts                 [NEW]
-│   │   └── blockStyleUtils.ts                 [NEW]
-│   ├── hooks/
-│   │   ├── useBlockConfig.ts                  [MODIFY] uses v2 defaults
-│   │   └── useBlockStyle.ts                   [NEW]
+│   │   ├── blockConfigTypes.ts                ✅ EXISTS — all v2 interfaces + BlockStyle
+│   │   ├── blockConfigDefaults.ts             ✅ EXISTS — v2 defaults
+│   │   └── blockConfigUtils.ts                ✅ EXISTS — getAutoContrast, mergeWithDefaults
 │   └── components/blocks/
-│       ├── blockSetting.tsx                   [MODIFY] Config tab + localConfig
-│       ├── blockEditor.tsx                    [MODIFY] pass config to preview
+│       ├── blockSetting.tsx                   ✅ MODIFIED — no tabs, initialTab prop routing
+│       ├── BlockStylePanel.tsx                ✅ NEW — Radix Popover for block styling
 │       ├── common/
-│       │   └── SortableBlockItem.tsx          [MODIFY] Add 🎨 style button
-│       ├── config/                            [NEW DIR]
+│       │   ├── SortableBlockItem.tsx          ✅ MODIFIED — action bar + BlockRenderer + BlockStyleWrapper
+│       │   ├── BlockStyleWrapper.tsx          ✅ NEW — canvas card background style resolver
+│       │   └── BlockPreviewBoundary.tsx       ✅ NEW — error boundary for block previews
+│       ├── config/                            ✅ EXISTS (partial implementation)
 │       │   ├── BlockConfigPanel.tsx
-│       │   ├── SettingGroup.tsx               [NEW]
-│       │   ├── SegmentedControl.tsx           [NEW]
-│       │   ├── ColorPickerInput.tsx           [NEW]
-│       │   ├── LinkedSpacingInput.tsx         [NEW]
-│       │   ├── ConditionalSection.tsx         [NEW]
+│       │   ├── SettingGroup.tsx
+│       │   ├── SegmentedControl.tsx
+│       │   ├── ColorPickerInput.tsx
+│       │   ├── LinkedSpacingInput.tsx
+│       │   ├── ConditionalSection.tsx
 │       │   ├── SliderNumberInput.tsx
 │       │   ├── ToggleOption.tsx
-│       │   ├── CheckboxOption.tsx             [NEW]
-│       │   ├── DropdownSelect.tsx             [NEW]
-│       │   ├── NumericStepper.tsx             [NEW]
-│       │   └── specific/
+│       │   ├── CheckboxOption.tsx
+│       │   ├── DropdownSelect.tsx
+│       │   ├── NumericStepper.tsx
+│       │   └── specific/                      ┄ PARTIAL — some block configs built
 │       │       ├── TextBlockConfig.tsx
 │       │       ├── HeadingBlockConfig.tsx
 │       │       ├── TableBlockConfig.tsx
@@ -695,7 +700,7 @@ src/
 │       │       ├── AudioBlockConfig.tsx
 │       │       ├── VideoBlockConfig.tsx
 │       │       ├── EmbedBlockConfig.tsx
-│       │       ├── CodeSnippetBlockConfig.tsx
+│       │       ├── CodeSnippetBlockConfig.tsx     ✅ EXISTS
 │       │       ├── LineChartBlockConfig.tsx
 │       │       ├── PieChartBlockConfig.tsx
 │       │       ├── ContinueBlockConfig.tsx
@@ -711,15 +716,8 @@ src/
 │       │       ├── FlashcardStackConfig.tsx
 │       │       ├── ButtonBlockConfig.tsx
 │       │       └── ButtonStackConfig.tsx
-│       ├── style/                             [NEW DIR]
-│       │   ├── BlockStylePanel.tsx
-│       │   ├── ColorSwatchGroup.tsx
-│       │   ├── CustomColorPicker.tsx
-│       │   ├── ContrastSelector.tsx
-│       │   ├── ImageBackgroundPicker.tsx
-│       │   └── OverlayControls.tsx
-│       └── preview/                           [MODIFY ~38 files]
-│           └── *.tsx
+│       └── preview/
+│           └── blockRenderer.tsx              ✅ MODIFIED — all UPPERCASE aliases, error guards, placeholder default
 ```
 
 ---

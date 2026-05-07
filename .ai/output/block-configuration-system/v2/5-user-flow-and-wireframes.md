@@ -1,10 +1,11 @@
 # User Flows & Wireframes — Block Configuration System v2
 
-> **Version:** 2.0
+> **Version:** 2.1 *(Updated May 2026 — reflects actual implementation)*
+> **Implementation Status:** Flows 1, 2, 3, 5, 8, 9 ✅ Implemented | Flows 4, 6, 7 🔄 Pending (Phase 4)
 
 ---
 
-## Flow 1: Author Opens Configuration Panel for Any Block
+## Flow 1: Author Opens Configuration Panel for Any Block ✅ IMPLEMENTED
 
 ```
 Author hovers over block on canvas
@@ -14,11 +15,12 @@ Inline action bar appears (top-right of block):
   [✏️ Edit content]  [⚙️ Configuration]  [🎨 Style]  [🗑️ Delete]
     │
     ├── [Clicks ✏️ Edit content]
-    │       → BlockSettings sheet opens → CONTENT tab active
+    │       → BlockSettings sheet opens → title: "Edit Block"
+    │         Content editor panel renders directly (NO TAB BAR)
     │
     ├── [Clicks ⚙️ Configuration]
-    │       → BlockSettings sheet opens → CONFIGURATION tab active (directly)
-    │         BlockConfigPanel renders with Setting Groups:
+    │       → BlockSettings sheet opens → title: "Block Configuration"
+    │         BlockConfigPanel renders directly (NO TAB BAR)
     │           ├── Layout (always shown)
     │           │     ├── Content area (Compact / Regular / Large) ← if applicable
     │           │     ├── Section spacing (Narrow / Regular / Wide)
@@ -26,16 +28,22 @@ Inline action bar appears (top-right of block):
     │           └── [Block-specific groups]
     │
     └── [Clicks 🎨 Style]
-            → BlockStylePanel popover opens (Phase 5)
+            → BlockStylePanel Radix Popover opens INLINE on canvas (anchored to 🎨 button)
+            → NO sheet opens — popover sits directly on the canvas
+            ├── 6 preset color swatches (Light/Gray/Theme/Theme Tint/Dark/Black)
+            ├── Custom: HEX input + color picker + Auto/Light/Dark contrast
+            └── Image: upload + overlay type + opacity slider
+            → Each change immediately updates block.style (live preview on card)
     │
     ▼
 Author adjusts settings
     │
     ▼
-Author clicks "Update"
-    │
-    ▼
-config / style saved with block → lesson state updated → API persists
+For Config: Author clicks "Update"
+    → config saved with block → lesson state updated → API persists
+
+For Style: Changes are LIVE (no save button needed)
+    → style saved with block automatically on each change
     │
 END
 ```

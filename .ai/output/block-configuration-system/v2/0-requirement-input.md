@@ -1,9 +1,10 @@
 # Step 1: Requirement Input — Block Configuration System v2
 
-> **Version:** 2.0
+> **Version:** 2.1 *(Updated May 2026 — reflects actual implementation)*
 > **Template:** `SDLC/requirement-intelligence-process/step-1-requirement-input-template.md`
 > **Feature Folder:** `.ai/output/block-configuration-system/v2/`
 > **Source Data:** Excel configuration matrix (May 2026)
+> **Implementation Status:** Phase 3 (routing) ✅ | Phase 5 (Style Panel) ✅ | Phase 6 (Preview Rendering) ✅
 
 ---
 
@@ -36,27 +37,33 @@
 
 ---
 
-## UX Access Pattern — Inline Block Action Buttons
+## UX Access Pattern — Inline Block Action Buttons ✅ IMPLEMENTED
 
-> **Critical design decision (v2 correction):** The Configuration ⚙️ and Style 🎨 buttons appear **directly on the block card** in the lesson editor canvas — NOT inside the BlockSettings sheet. This matches the pattern of the existing pencil (✏️) edit button.
+> **Critical design decision (implemented):** The Configuration ⚙️ and Style 🎨 buttons appear **directly on the block card** in the lesson editor canvas — NOT inside the BlockSettings sheet. This matches the pattern of the existing pencil (✏️) edit button.
 
-### Block hover action bar (top-right of each block)
+### Block hover action bar (top-right of each block) — **LIVE**
 ```
 [✏️ Edit content]  [⚙️ Configuration]  [🎨 Style]  [🗑️ Delete]
 ```
 
-| Button | Icon | Action |
-|---|---|---|
-| ✏️ Edit content | `Pencil` | Opens BlockSettings sheet → Content tab |
-| ⚙️ Configuration | `Settings2` | Opens BlockSettings sheet → Configuration tab directly |
-| 🎨 Style | `Palette` | Opens BlockStylePanel popover (Phase 5) |
-| 🗑️ Delete | `Trash2` | Opens delete confirmation |
+| Button | Icon | Action | Status |
+|---|---|---|---|
+| ✏️ Edit content | `Pencil` | Opens BlockSettings sheet → Content panel directly | ✅ Done |
+| ⚙️ Configuration | `Settings2` | Opens BlockSettings sheet → Configuration panel directly | ✅ Done |
+| 🎨 Style | `Palette` | Opens `BlockStylePanel` Radix Popover inline on canvas | ✅ Done |
+| 🗑️ Delete | `Trash2` | Removes block | ✅ Done |
 
-### Tab switcher inside BlockSettings sheet
-The BlockSettings sheet still contains **Content / Configuration** tabs so the author can switch between them after opening. The tab the sheet opens on is controlled by which canvas button was clicked (`initialTab` prop).
+### ⚠️ IMPORTANT: No tabs inside BlockSettings sheet (implemented deviation)
+The final implementation uses **no tab switcher** inside the BlockSettings sheet. Each canvas button opens its specific panel directly — the sheet title changes to "Edit Block" or "Block Configuration" based on the entry point. This avoids any tab-switching requirement.
+
+### BlockStylePanel — implemented as Radix Popover
+- Opens **inline on the canvas** anchored to the 🎨 button
+- Does **NOT** open a sheet/drawer
+- Changes persist immediately to `block.style` on each interaction (live preview)
+- Supports: 6 preset backgrounds + Custom HEX + Image with overlay
 
 ### Blocks that do NOT show action buttons
-`section-break`, `step-marker`, `spacing` — these have no configurable content and show only the delete button.
+`section-break` / `SECTION_BREAK`, `step-marker` / `STEP_MARKER`, `spacing` / `SPACING` — show only the delete button.
 
 ---
 
@@ -545,8 +552,31 @@ All 18 toolbar controls as specified (see v1 addendum — unchanged in v2).
 
 ---
 
-## Acceptance Criteria (v2)
+## Acceptance Criteria (v2 — with implementation status)
 
+### Canvas UX
+- [x] ✏️ Edit, ⚙️ Config, 🎨 Style buttons visible on block hover
+- [x] Each button opens its specific panel with no tab-switching required
+- [x] Blocks with no configurable content (section-break, step-marker, spacing) show only Delete
+
+### Block Style Panel (Sub-Feature A)
+- [x] 🎨 style button opens Radix Popover inline on canvas
+- [x] 6 preset background types (Light, Gray, Theme, Theme Tint, Dark, Black)
+- [x] Custom HEX color + Auto/Light/Dark contrast mode
+- [x] Image background with overlay (Light/Dark) + opacity 0–100%
+- [x] Style changes apply to `block.style` immediately (live preview in canvas)
+- [x] `BlockStyleWrapper` applies resolved background CSS to canvas card
+
+### Preview Rendering (Phase 6)
+- [x] All ~42 block type strings (both SCREAMING_SNAKE_CASE and kebab-case) render correctly in canvas preview
+- [x] `BlockRenderer` used directly in `SortableBlockItem` (same as learner view)
+- [x] `BlockPreviewBoundary` error boundary prevents individual block crashes from breaking canvas
+- [x] Block previews render at natural height (no fixed max-height clip)
+- [x] Title block renders prominently with `text-2xl font-bold` and underline
+- [x] Vertical spacing from `block.config` reflected as padding in canvas preview
+- [x] Background style from `block.style` applied live via `BlockStyleWrapper`
+
+### Block Config Panel (Phase 4 — in progress)
 - [ ] All ~38 block types show only their applicable config options
 - [ ] Section spacing (Narrow/Regular/Wide) works for all blocks
 - [ ] Vertical spacing range is 0–150; default is 25
@@ -556,10 +586,11 @@ All 18 toolbar controls as specified (see v1 addendum — unchanged in v2).
 - [ ] Corner radius max is 50
 - [ ] All color pickers support HEX entry
 - [ ] Conditional settings only appear when their parent control is enabled
-- [ ] Block Style Panel (Sub-Feature A) fully functional
+
+### Remaining
 - [ ] TinyMCE toolbar (Sub-Feature C) fully functional
-- [ ] Config + style persists after save/refresh
-- [ ] All settings render correctly in lesson preview
+- [ ] Config + style persists after save/refresh (backend integration)
+- [ ] All settings render correctly in lesson learner preview
 
 ---
 

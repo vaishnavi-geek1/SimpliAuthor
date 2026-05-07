@@ -1,6 +1,6 @@
 # Step 2: AI-Expanded Requirements — Block Configuration System v2
 
-> **Version:** 2.0
+> **Version:** 2.1 *(Updated May 2026 — reflects actual implementation)*
 > **Source:** Excel configuration matrix (May 2026) + Sub-Feature A (Style Panel) + Sub-Feature B (TinyMCE)
 
 ---
@@ -19,15 +19,32 @@
 
 ---
 
+## Implementation Status (May 2026)
+
+| Scenario | Status | Notes |
+|---|---|---|
+| Canvas action bar (✏️/⚙️/🎨 buttons) | ✅ Done | In `SortableBlockItem` |
+| No-tab routing (each button opens correct panel directly) | ✅ Done | Via `initialTab` prop |
+| BlockStylePanel (🎨 Radix Popover) | ✅ Done | 6 presets + Custom HEX + Image |
+| BlockStyleWrapper (live background on canvas card) | ✅ Done | New component |
+| BlockPreviewBoundary (error boundary) | ✅ Done | New component |
+| Full real BlockRenderer in canvas (all UPPERCASE types) | ✅ Done | ~42 type aliases added |
+| Per-block config UI (Scenarios 1–6 below) | 🔄 In Progress | Phase 4 ongoing |
+| Backend save/load of `config` + `style` | ⏳ Pending | Phase 6 follow-up |
+| TinyMCE toolbar enhancement | ⏳ Pending | Phase 7 |
+
+---
+
 ## Functional Scenarios (Updated)
 
 ### Scenario 1: Author Configures Paragraph Block
-1. Author clicks on a PARAGRAPH block.
-2. `BlockSettings` sheet opens → Author clicks "Configuration" tab.
-3. Author sees:
+1. Author hovers over a PARAGRAPH block — inline action bar appears.
+2. Author clicks ⚙️ Configuration.
+3. `BlockSettings` sheet opens with title **"Block Configuration"** — **no tab bar shown**.
+4. `BlockConfigPanel` renders directly with:
    - **Layout:** Content area (Compact/Regular/Large), Section spacing (Narrow/Regular/Wide), Vertical spacing slider (0–150, default 25, linked T+B)
-4. Author sets Vertical spacing to 40 → both top and bottom become 40px.
-5. Author saves.
+5. Author sets Vertical spacing to 40 → both top and bottom become 40px.
+6. Author clicks Update → saved.
 
 ### Scenario 2: Author Configures Heading Block (Unlinked spacing)
 1. Author opens HEADING block Configuration.
