@@ -10,36 +10,32 @@
 Author hovers over block on canvas
     │
     ▼
-Inline action bar appears: [≡ Drag] [✏️ Edit] [🎨 Style] [🗑️ Delete]
+Inline action bar appears (top-right of block):
+  [✏️ Edit content]  [⚙️ Configuration]  [🎨 Style]  [🗑️ Delete]
     │
-    ▼
-Author clicks ✏️ Edit
+    ├── [Clicks ✏️ Edit content]
+    │       → BlockSettings sheet opens → CONTENT tab active
     │
-    ▼
-BlockSettings sheet opens (side panel)
+    ├── [Clicks ⚙️ Configuration]
+    │       → BlockSettings sheet opens → CONFIGURATION tab active (directly)
+    │         BlockConfigPanel renders with Setting Groups:
+    │           ├── Layout (always shown)
+    │           │     ├── Content area (Compact / Regular / Large) ← if applicable
+    │           │     ├── Section spacing (Narrow / Regular / Wide)
+    │           │     └── Vertical spacing (Slider 0–150, linked or unlinked, default 25)
+    │           └── [Block-specific groups]
     │
-    ▼
-Tabs shown: [ Content ]  [ Configuration ]
-    │
-    ▼
-Author clicks "Configuration"
-    │
-    ▼
-BlockConfigPanel renders with Setting Groups:
-    ├── Layout (always shown)
-    │     ├── Content area (Segmented: Compact / Regular / Large) ← if applicable
-    │     ├── Section spacing (Segmented: Narrow / Regular / Wide)
-    │     └── Vertical spacing (Slider 0–150, linked or unlinked, default 25)
-    └── [Block-specific groups based on block type]
+    └── [Clicks 🎨 Style]
+            → BlockStylePanel popover opens (Phase 5)
     │
     ▼
 Author adjusts settings
     │
     ▼
-Author clicks "Save Changes"
+Author clicks "Update"
     │
     ▼
-config is saved with block → lesson state updated → API persists
+config / style saved with block → lesson state updated → API persists
     │
 END
 ```
@@ -257,7 +253,27 @@ END
 
 ## Wireframes
 
-### WF-01: BlockSettings — Configuration Tab (Paragraph Block)
+### WF-00: Block Canvas — Inline Action Buttons
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  ≡  STEP FLOW                    [✏️] [⚙️] [🎨] [🗑️]     │  ← action bar on hover
+│     INTERACTIVE PROCESS                                  │
+│     3 slides (1 step + Intro/Summary)                   │
+└──────────────────────────────────────────────────────────┘
+
+Buttons (left to right):
+  ✏️  Pencil     → Opens BlockSettings on CONTENT tab
+  ⚙️  Settings2  → Opens BlockSettings on CONFIGURATION tab directly
+  🎨  Palette    → Opens BlockStylePanel popover
+  🗑️  Trash2     → Confirms and deletes block
+
+Note: ✏️ ⚙️ 🎨 are hidden for blocks: section-break, step-marker, spacing
+      🗑️ is always visible (except TITLE block)
+```
+
+---
+
 
 ```
 ┌────────────────────────────────────────────────┐
