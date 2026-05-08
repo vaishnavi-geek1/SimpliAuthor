@@ -222,75 +222,9 @@ export default function BlockSettings({
             break;
           }
           case "SCENARIO":
-          case "scenario": {
-            const scenes = Array.isArray(content?.scenes) ? content.scenes : [];
-            if (scenes.length === 0) {
-              setValidationError("At least one scene is required.");
-              return false;
-            }
-
-            const sceneIds = new Set<string>(scenes.map((s: any) => String(s?.id || "")));
-            const contentRefs = new Map<string, Set<string>>();
-            scenes.forEach((scene: any) => {
-              const sId = String(scene?.id || "");
-              const ids = new Set<string>();
-              const contents = Array.isArray(scene?.contents) ? scene.contents : [];
-              contents.forEach((c: any) => ids.add(String(c?.id || "")));
-              contentRefs.set(sId, ids);
-            });
-
-            const hasValidTarget = (action: any, currentSceneId: string) => {
-              const type = String(action?.type || "");
-              if (!type) return false;
-              if (type === "END_SCENARIO" || type === "NEXT_SCENE" || type === "NEXT_CONTENT" || type === "TRY_AGAIN") return true;
-              if (type === "ANOTHER_SCENE") return Boolean(action?.targetSceneId && sceneIds.has(String(action.targetSceneId)));
-              if (type === "SPECIFIC_CONTENT") {
-                const targetSceneId = String(action?.targetSceneId || currentSceneId);
-                const targetContentId = String(action?.targetContentId || "");
-                return Boolean(targetContentId && contentRefs.get(targetSceneId)?.has(targetContentId));
-              }
-              return false;
-            };
-
-            for (const scene of scenes) {
-              const sceneId = String(scene?.id || "");
-              const contents = Array.isArray(scene?.contents) ? scene.contents : [];
-              if (contents.length === 0) {
-                setValidationError(`Scene "${scene?.title || sceneId}" must have at least one content item.`);
-                return false;
-              }
-              for (const item of contents) {
-                const type = item?.type === "text" ? "text" : "dialogue";
-                if (!String(item?.text || "").trim()) {
-                  setValidationError("Each scenario content item must have text.");
-                  return false;
-                }
-                if (type === "dialogue") {
-                  const responses = Array.isArray(item?.responses) ? item.responses : [];
-                  if (responses.length < 1 || responses.length > 4) {
-                    setValidationError("Dialogue must have between 1 and 4 responses.");
-                    return false;
-                  }
-                  for (const response of responses) {
-                    if (!String(response?.text || "").trim()) {
-                      setValidationError("Each response must have response text.");
-                      return false;
-                    }
-                    if (!hasValidTarget(response?.nextAction, sceneId)) {
-                      setValidationError("Each response must have a valid next action/target.");
-                      return false;
-                    }
-                  }
-                } else {
-                  if (!hasValidTarget(item?.nextAction, sceneId)) {
-                    setValidationError("Text content must have a valid next action/target.");
-                    return false;
-                  }
-                }
-              }
-            }
+          case "scenario":
+            // Scenario authoring: no save-time validation for now
             break;
-          }
 
           case "two-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||
@@ -840,6 +774,9 @@ export default function BlockSettings({
     }
   }, [localBlock]);
 
+  const isScenarioBlock =
+    localBlock?.type === "SCENARIO" || localBlock?.type === "scenario";
+
   return (
     <Sheet
       open={isOpen}
@@ -849,8 +786,14 @@ export default function BlockSettings({
     >
       <SheetContent
         className={cn(
-          "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl"
+          "w-full flex flex-col min-h-0 transition-all duration-300",
+          isScenarioBlock
+            ? "overflow-hidden w-full max-w-full sm:w-[50vw] sm:max-w-[50vw]"
+            : cn(
+                "overflow-y-auto sm:max-w-md lg:max-w-lg",
+                (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") &&
+                  "sm:max-w-2xl lg:max-w-4xl",
+              ),
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
@@ -871,7 +814,14 @@ export default function BlockSettings({
             <p className="text-sm text-red-700 font-semibold">{validationError}</p>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">
+        <div
+          className={cn(
+            "flex-1 min-h-0",
+            isScenarioBlock
+              ? "flex flex-col overflow-hidden"
+              : "overflow-y-auto",
+          )}
+        >
           {lesson && localBlock ? (
             <BlockEditor
               lesson={lesson}

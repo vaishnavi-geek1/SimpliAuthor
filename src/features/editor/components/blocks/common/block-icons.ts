@@ -29,6 +29,7 @@ import {
   MousePointer2,
   Terminal,
   Headphones,
+  Clapperboard,
 } from "lucide-react";
 
 export const blockIcons: Record<string, React.ElementType> = {
@@ -93,6 +94,8 @@ export const blockIcons: Record<string, React.ElementType> = {
   RESOURCE_FILE: FileText,
   AUDIO_PLAYER: Headphones,
   EMBED: PictureInPicture,
+  SCENARIO: Clapperboard,
+  scenario: Clapperboard,
   // Legacy mappings for stability during transition
   title: Type,
   text: Type,

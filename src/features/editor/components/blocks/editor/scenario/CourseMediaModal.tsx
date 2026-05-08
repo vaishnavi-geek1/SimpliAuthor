@@ -244,7 +244,7 @@ export default function CourseMediaModal({ open, onOpenChange, initialTab = "ai"
 
           <TabsContent value="upload" className="space-y-4 pt-3">
             <div
-              className={`rounded-lg border-2 border-dashed p-8 text-center transition ${isDragOver ? "border-primary bg-primary/5" : "border-muted-foreground/30"}`}
+              className={`rounded-lg border-2 border-dashed p-8 text-center transition-colors ${isDragOver ? "border-primary bg-muted" : "border-muted-foreground/30 bg-transparent hover:border-muted-foreground/50 hover:bg-muted/50"}`}
               onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
               onDragLeave={() => setIsDragOver(false)}
               onDrop={(e) => {

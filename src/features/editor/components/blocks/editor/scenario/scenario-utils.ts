@@ -1,12 +1,12 @@
 import { ScenarioContent, ScenarioContentRoot, ScenarioContentType, ScenarioNextAction, ScenarioNextActionType, ScenarioResponse, ScenarioScene } from "./types";
 
 export const actionOptions: { value: ScenarioNextActionType; label: string }[] = [
-  { value: "NEXT_CONTENT", label: "Next Content" },
-  { value: "SPECIFIC_CONTENT", label: "Specific Content" },
-  { value: "ANOTHER_SCENE", label: "Another Scene" },
-  { value: "NEXT_SCENE", label: "Next Scene" },
-  { value: "END_SCENARIO", label: "End Scenario" },
-  { value: "TRY_AGAIN", label: "Try Again" },
+  { value: "NEXT_CONTENT", label: "Next step" },
+  { value: "SPECIFIC_CONTENT", label: "Specific step" },
+  { value: "ANOTHER_SCENE", label: "Another scene" },
+  { value: "NEXT_SCENE", label: "Next scene" },
+  { value: "END_SCENARIO", label: "End scenario" },
+  { value: "TRY_AGAIN", label: "Try again" },
 ];
 
 export const expressionOptions = ["neutral", "happy", "serious", "confused", "sad", "excited"];
