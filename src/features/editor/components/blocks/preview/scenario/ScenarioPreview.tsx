@@ -2,11 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronRight, ImageIcon, RefreshCw, User2 } from "lucide-react";
+import { ChevronRight, ImageIcon, RefreshCw } from "lucide-react";
 import { Block } from "@/types/course";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { defaultAction, normalizeScenario } from "../../editor/scenario/scenario-utils";
+import ScenarioCharacterImage from "../../editor/scenario/ScenarioCharacterImage";
+import {
+  DEFAULT_AVATAR_PORTRAIT_IMAGE,
+  resolveSceneBackgroundImage,
+} from "../../editor/scenario/scenario-assets";
 import type {
   ScenarioContent,
   ScenarioContentRoot,
@@ -209,31 +214,28 @@ function Stage({
 }) {
   const hasBackground = Boolean(scene.background?.url);
   const hasCharacter = Boolean(scene.character?.url);
+  const backgroundUrl = resolveSceneBackgroundImage(scene.background?.url);
 
   return (
     <div className="relative h-full min-h-[320px] w-full">
-      {hasBackground ? (
-        <Image
-          src={scene.background!.url as string}
-          alt={scene.background?.altText || "Scenario background"}
-          fill
-          unoptimized
-          className={cn(
-            "object-cover",
-            scene.blurBackground && "scale-[1.02] blur-[3px]",
-          )}
-          sizes="(max-width: 768px) 100vw, 720px"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#2a2a2a] via-[#1f1f1f] to-[#0f0f0f]" />
-      )}
+      <Image
+        src={backgroundUrl}
+        alt={scene.background?.altText || "Scenario background"}
+        fill
+        unoptimized
+        className={cn(
+          "object-cover",
+          scene.blurBackground && "scale-[1.02] blur-[3px]",
+        )}
+        sizes="(max-width: 768px) 100vw, 720px"
+      />
       {scene.blurBackground && hasBackground ? (
         <div aria-hidden className="absolute inset-0 bg-black/20" />
       ) : null}
 
       {showCharacter && hasCharacter ? (
         <div className="pointer-events-none absolute bottom-0 left-[6%] flex h-[88%] items-end">
-          <Image
+          <ScenarioCharacterImage
             src={scene.character!.url as string}
             alt={scene.character?.altText || "Character"}
             width={520}
@@ -244,11 +246,22 @@ function Stage({
         </div>
       ) : null}
       {showCharacter && !hasCharacter ? (
-        <div className="pointer-events-none absolute bottom-4 left-[6%] flex h-[65%] max-h-[280px] items-end">
-          <div className="flex h-full w-[120px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/40 bg-white/5 px-2 py-3 text-center text-[11px] font-medium text-white/70 backdrop-blur-sm">
-            <User2 className="h-6 w-6" />
-            <span>No character</span>
-          </div>
+        <div
+          className="pointer-events-none absolute bottom-4 left-[6%] flex flex-col items-center gap-1.5"
+          aria-hidden
+        >
+          <span className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-white/90 bg-[#f3f3f3] shadow-[0_6px_20px_rgba(0,0,0,0.45)]">
+            <Image
+              src={DEFAULT_AVATAR_PORTRAIT_IMAGE}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          </span>
+          <span className="rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#3d3d3d] shadow-sm">
+            Default character
+          </span>
         </div>
       ) : null}
 

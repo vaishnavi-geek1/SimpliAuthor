@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -8,6 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { expressionOptions } from "./scenario-utils";
 import ScenarioToggle from "./ScenarioToggle";
+import ScenarioCharacterImage from "./ScenarioCharacterImage";
+import CharacterCombobox from "./CharacterCombobox";
+import {
+  ScenarioCharacterAsset,
+  resolveAvatarPortraitImage,
+} from "./scenario-assets";
 
 type CharacterControlsProps = {
   /** Optional toggle (omit to render the avatar + expression only, e.g. inside a response card). */
@@ -15,7 +20,7 @@ type CharacterControlsProps = {
   showCharacter?: boolean;
   onToggleShowCharacter?: (next: boolean) => void;
 
-  /** Avatar URL (resolved character image) - falls back to a neutral placeholder. */
+  /** Avatar URL (resolved character image) - falls back to default pose when empty. */
   avatarUrl?: string;
   avatarAltText?: string;
 
@@ -25,8 +30,11 @@ type CharacterControlsProps = {
   /** Customize available expression options (defaults to scenario-utils.expressionOptions). */
   options?: string[];
 
-  /** Show "Edit" pencil that opens the character picker. */
-  onEditCharacter?: () => void;
+  /**
+   * If provided, the pencil button opens the searchable character combobox
+   * and reports the selected character via this handler.
+   */
+  onSelectCharacter?: (character: ScenarioCharacterAsset) => void;
 
   /** "stacked" = label above + toggle row + avatar+expression row.
    *  "row"     = single horizontal row [avatar | expression dropdown | edit]. */
@@ -35,22 +43,17 @@ type CharacterControlsProps = {
   className?: string;
 };
 
-const DEFAULT_AVATAR =
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%23e6e6e6'/><circle cx='32' cy='26' r='10' fill='%23a3a3a3'/><path d='M14 56c0-9 8-16 18-16s18 7 18 16' fill='%23a3a3a3'/></svg>`,
-  );
-
 function Avatar({ url, alt }: { url?: string; alt?: string }) {
+  const resolved = resolveAvatarPortraitImage(url);
   return (
     <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e2e2e2] bg-[#f3f3f3]">
-      <Image
-        src={url || DEFAULT_AVATAR}
-        alt={url ? alt || "Character avatar" : ""}
+      <ScenarioCharacterImage
+        src={resolved}
+        alt={alt || "Character avatar"}
+        fallback="badge"
         fill
         className="object-cover"
         unoptimized
-        aria-hidden={!url}
       />
     </span>
   );
@@ -65,10 +68,24 @@ export default function CharacterControls({
   expression,
   onExpressionChange,
   options = expressionOptions,
-  onEditCharacter,
+  onSelectCharacter,
   layout = "stacked",
   className,
 }: CharacterControlsProps) {
+  const editButton = onSelectCharacter ? (
+    <CharacterCombobox selectedUrl={avatarUrl} onSelect={onSelectCharacter}>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        aria-label="Change character"
+        className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted data-[state=open]:bg-muted data-[state=open]:text-foreground"
+      >
+        <Pencil className="h-3.5 w-3.5" />
+      </Button>
+    </CharacterCombobox>
+  ) : null;
+
   if (layout === "row") {
     return (
       <div className={cn("flex items-center gap-2", className)}>
@@ -85,18 +102,7 @@ export default function CharacterControls({
             ))}
           </SelectContent>
         </Select>
-        {onEditCharacter && (
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            onClick={onEditCharacter}
-            aria-label="Change character"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </Button>
-        )}
+        {editButton}
       </div>
     );
   }
@@ -127,18 +133,7 @@ export default function CharacterControls({
             ))}
           </SelectContent>
         </Select>
-        {onEditCharacter && (
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            onClick={onEditCharacter}
-            aria-label="Change character"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </Button>
-        )}
+        {editButton}
       </div>
 
       {/* "Character:" label kept here for legacy; consumer may render their own. */}

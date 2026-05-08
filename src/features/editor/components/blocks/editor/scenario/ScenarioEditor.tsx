@@ -21,9 +21,8 @@ import {
 import ScenarioSidebar from "./ScenarioSidebar";
 import SceneEditor from "./SceneEditor";
 import ContentEditor from "./ContentEditor";
-import CharacterSelectionModal from "./CharacterSelectionModal";
 import CourseMediaModal from "./CourseMediaModal";
-import { mockCharacters } from "./mockCharacters";
+import { ScenarioCharacterAsset } from "./scenario-assets";
 
 /**
  * Scenario authoring shell.
@@ -46,7 +45,6 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
     Object.fromEntries(scenario.scenes.map((s) => [s.id, true])),
   );
 
-  const [characterPickerOpen, setCharacterPickerOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTab, setMediaTab] = useState<"ai" | "upload" | "library" | "sources">("ai");
 
@@ -175,6 +173,58 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
       return { ...curr, scenes };
     });
 
+  const duplicateContent = (sceneId: string, contentId: string) =>
+    updateScenario((curr) => {
+      const sceneIdx = curr.scenes.findIndex((s) => s.id === sceneId);
+      if (sceneIdx < 0) return curr;
+      const contents = curr.scenes[sceneIdx].contents;
+      const sourceIdx = contents.findIndex((c) => c.id === contentId);
+      if (sourceIdx < 0) return curr;
+      const source = contents[sourceIdx];
+      const cloneId = `content_${crypto.randomUUID()}`;
+      const cloned: ScenarioContent = {
+        ...source,
+        id: cloneId,
+        responses: source.responses?.map((r) => ({
+          ...r,
+          id: `res_${crypto.randomUUID()}`,
+        })),
+      };
+      const nextContents = [
+        ...contents.slice(0, sourceIdx + 1),
+        cloned,
+        ...contents.slice(sourceIdx + 1),
+      ].map((c, i) => ({ ...c, orderIndex: i + 1 }));
+      const scenes = [...curr.scenes];
+      scenes[sceneIdx] = { ...scenes[sceneIdx], contents: nextContents };
+      setSelectedSceneId(sceneId);
+      setSelectedContentId(cloneId);
+      setSelectedMode("content");
+      return { ...curr, scenes };
+    });
+
+  const applyCharacterToScene = (
+    targetSceneId: string,
+    character: ScenarioCharacterAsset,
+  ) =>
+    updateScenario((curr) => ({
+      ...curr,
+      scenes: curr.scenes.map((s) =>
+        s.id !== targetSceneId
+          ? s
+          : {
+              ...s,
+              persona: character.gender.toLowerCase() as "male" | "female",
+              character: {
+                ...(s.character || { fileId: null, url: "", altText: "" }),
+                url: character.image,
+                altText: character.name,
+              },
+              showCharacter: true,
+            },
+      ),
+    }));
+
   /* -------------------------- DnD handlers -------------------------- */
 
   const handleSceneSort = (event: DragEndEvent) => {
@@ -246,6 +296,7 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
             onAddContent={addContent}
             onDeleteScene={deleteScene}
             onDeleteContent={deleteContent}
+            onDuplicateContent={duplicateContent}
             onReorderScenes={handleSceneSort}
             onReorderContents={handleContentSort}
           />
@@ -262,7 +313,9 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                     setMediaTab(tab);
                     setMediaOpen(true);
                   }}
-                  onOpenCharacterPicker={() => setCharacterPickerOpen(true)}
+                  onSelectCharacter={(character) =>
+                    applyCharacterToScene(selectedScene.id, character)
+                  }
                 />
               ) : (
                 <ContentEditor
@@ -271,31 +324,15 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                   scenes={scenario.scenes}
                   onUpdateContent={updateContent}
                   onResponseUpdate={responseUpdate}
-                  onOpenCharacterPicker={() => setCharacterPickerOpen(true)}
+                  onSelectCharacter={(character) =>
+                    applyCharacterToScene(selectedScene.id, character)
+                  }
                 />
               )}
             </div>
           )}
         </main>
       </div>
-
-      <CharacterSelectionModal
-        open={characterPickerOpen}
-        onOpenChange={setCharacterPickerOpen}
-        characters={mockCharacters}
-        selectedCharacterUrl={selectedScene?.character?.url}
-        onSelect={(character) => {
-          updateScene({
-            persona: character.gender.toLowerCase() as "male" | "female",
-            character: {
-              ...(selectedScene?.character || {}),
-              url: character.image,
-              altText: character.name,
-            },
-            showCharacter: true,
-          });
-        }}
-      />
 
       <CourseMediaModal
         open={mediaOpen}
