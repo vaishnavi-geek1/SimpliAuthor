@@ -1,9 +1,14 @@
 "use client";
 
-import { Pencil } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { expressionOptions } from "./scenario-utils";
 import ScenarioToggle from "./ScenarioToggle";
@@ -11,6 +16,7 @@ import ScenarioCharacterImage from "./ScenarioCharacterImage";
 import CharacterCombobox from "./CharacterCombobox";
 import {
   ScenarioCharacterAsset,
+  getCharacterByImage,
   resolveAvatarPortraitImage,
 } from "./scenario-assets";
 
@@ -31,8 +37,8 @@ type CharacterControlsProps = {
   options?: string[];
 
   /**
-   * If provided, the pencil button opens the searchable character combobox
-   * and reports the selected character via this handler.
+   * If provided, renders a searchable character picker as the avatar trigger
+   * (instead of a static avatar pill). Reports the chosen character.
    */
   onSelectCharacter?: (character: ScenarioCharacterAsset) => void;
 
@@ -43,7 +49,7 @@ type CharacterControlsProps = {
   className?: string;
 };
 
-function Avatar({ url, alt }: { url?: string; alt?: string }) {
+function ReadOnlyAvatar({ url, alt }: { url?: string; alt?: string }) {
   const resolved = resolveAvatarPortraitImage(url);
   return (
     <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e2e2e2] bg-[#f3f3f3]">
@@ -56,6 +62,52 @@ function Avatar({ url, alt }: { url?: string; alt?: string }) {
         unoptimized
       />
     </span>
+  );
+}
+
+function CharacterPickerTrigger({
+  url,
+  altText,
+  onSelectCharacter,
+}: {
+  url?: string;
+  altText?: string;
+  onSelectCharacter: (character: ScenarioCharacterAsset) => void;
+}) {
+  const known = getCharacterByImage(url);
+  const label = known?.name || altText || "Choose character";
+
+  return (
+    <CharacterCombobox selectedUrl={url} onSelect={onSelectCharacter}>
+      <button
+        type="button"
+        aria-label="Choose character"
+        className={cn(
+          "group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#dcdcdc] bg-background pl-1 pr-3 text-left text-[13px] text-foreground",
+          "transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted",
+        )}
+      >
+        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e2e2e2] bg-[#f3f3f3]">
+          <ScenarioCharacterImage
+            src={resolveAvatarPortraitImage(url)}
+            alt={label}
+            fallback="badge"
+            fill
+            className="object-cover"
+            unoptimized
+          />
+        </span>
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate font-medium",
+            !known && "text-muted-foreground",
+          )}
+        >
+          {label}
+        </span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+      </button>
+    </CharacterCombobox>
   );
 }
 
@@ -72,37 +124,41 @@ export default function CharacterControls({
   layout = "stacked",
   className,
 }: CharacterControlsProps) {
-  const editButton = onSelectCharacter ? (
-    <CharacterCombobox selectedUrl={avatarUrl} onSelect={onSelectCharacter}>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        aria-label="Change character"
-        className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted data-[state=open]:bg-muted data-[state=open]:text-foreground"
-      >
-        <Pencil className="h-3.5 w-3.5" />
-      </Button>
-    </CharacterCombobox>
-  ) : null;
+  const expressionSelect = (
+    <Select value={expression} onValueChange={onExpressionChange}>
+      <SelectTrigger className="h-9 w-[160px] rounded-full border-[#dcdcdc] bg-background px-3 text-[13px]">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((exp) => (
+          <SelectItem key={exp} value={exp}>
+            {exp[0].toUpperCase() + exp.slice(1)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  const characterControl = onSelectCharacter ? (
+    <CharacterPickerTrigger
+      url={avatarUrl}
+      altText={avatarAltText}
+      onSelectCharacter={onSelectCharacter}
+    />
+  ) : (
+    <ReadOnlyAvatar url={avatarUrl} alt={avatarAltText} />
+  );
+
+  // When the searchable character picker is shown, the per-pose registry
+  // already conveys expression (Thinking / Happy / Worried / ...), so we
+  // don't render the separate expression dropdown to avoid duplication.
+  const showExpression = !onSelectCharacter;
 
   if (layout === "row") {
     return (
       <div className={cn("flex items-center gap-2", className)}>
-        <Avatar url={avatarUrl} alt={avatarAltText} />
-        <Select value={expression} onValueChange={onExpressionChange}>
-          <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full border-[#dcdcdc] bg-white px-3 text-[13px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((exp) => (
-              <SelectItem key={exp} value={exp}>
-                {exp[0].toUpperCase() + exp.slice(1)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {editButton}
+        {characterControl}
+        {showExpression && expressionSelect}
       </div>
     );
   }
@@ -120,20 +176,8 @@ export default function CharacterControls({
       )}
 
       <div className="flex items-center gap-2">
-        <Avatar url={avatarUrl} alt={avatarAltText} />
-        <Select value={expression} onValueChange={onExpressionChange}>
-          <SelectTrigger className="h-9 min-w-0 flex-1 rounded-full border-[#dcdcdc] bg-white px-3 text-[13px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((exp) => (
-              <SelectItem key={exp} value={exp}>
-                {exp[0].toUpperCase() + exp.slice(1)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {editButton}
+        {characterControl}
+        {showExpression && expressionSelect}
       </div>
 
       {/* "Character:" label kept here for legacy; consumer may render their own. */}
