@@ -69,14 +69,14 @@ export const CoursesTable = ({
               {course.description}
             </TableCell>
             <TableCell className="hidden md:table-cell text-muted-foreground">
-              {new Date(course.updatedAt).toLocaleDateString("en-US", {
+              {course.updatedAt ? new Date(course.updatedAt).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
-              })}
+              }) : "N/A"}
             </TableCell>
             <TableCell className="hidden md:table-cell text-muted-foreground">
-              {(course as any).updatedByName}
+              {course.updatedByName}
             </TableCell>
             <TableCell className="hidden md:table-cell">
               {course.language && (
