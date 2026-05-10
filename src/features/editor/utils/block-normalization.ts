@@ -901,12 +901,17 @@ export const normalizeServerBlocks = (
     return normalizedBlocks;
 };
 
-export const makeBlockPayload = (b: any, orderIndex: number) => {
-    const basePayload = {
-        id: b.serverId,
+export const makeBlockPayload = (b: any, orderIndex: number, excludeId: boolean = false) => {
+    const basePayload: any = {
         orderIndex,
         order: orderIndex,
     };
+
+    if (!excludeId) {
+        basePayload.id = (b.serverId !== undefined && b.serverId !== null) ? b.serverId : null;
+    }
+
+    const content = b.content || {};
 
     switch (b.type) {
         case "FLASH_CARDS_GRID": {

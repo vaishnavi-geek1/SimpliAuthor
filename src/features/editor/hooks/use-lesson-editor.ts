@@ -11,6 +11,7 @@ import {
     readCheckpointAuthoringDraft, 
     writeCheckpointAuthoringDraft 
 } from "@/lib/checkpointUtils";
+import { getBlocksByLesson } from "@/features/courses/api/blocks.api";
 import { useEditorNavigation } from "./use-editor-navigation";
 import { useBlockOperations } from "./use-block-operations";
 
@@ -124,13 +125,32 @@ export const useLessonEditor = ({
         writeCheckpointAuthoringDraft(lessonId, checkpointDraft);
 
         try {
-            const payload = lesson.blocks.map((b, idx) => makeBlockPayload(b, idx + 1));
+            const currentBlocks = [...lesson.blocks];
+            const newBlocks = currentBlocks.filter(b => !(b as any).serverId);
+            const existingBlocks = currentBlocks.filter(b => (b as any).serverId);
             
-            const hasServerIds = lesson.blocks.every(b => (b as any).serverId);
-            if (hasServerIds) {
-                await onUpdateBlocks(payload);
+            // 1. If there are new blocks, create them first
+            if (newBlocks.length > 0) {
+                const newPayload = newBlocks.map((b, idx) => 
+                    makeBlockPayload(b, existingBlocks.length + idx + 1, true)
+                );
+                await onSaveBlocks(newPayload);
+                
+                // 2. Fetch the latest blocks from the server to get the new IDs
+                const refreshedServerBlocks = await getBlocksByLesson(lessonId);
+                
+                // Update our local state with the new server IDs
+                const checkpointDraft = readCheckpointAuthoringDraft(lessonId);
+                const normalized = normalizeServerBlocks(refreshedServerBlocks, checkpointDraft);
+                setLesson(prev => prev ? { ...prev, blocks: normalized } : null);
+                
+                // 3. Final bulk update for the entire lesson using the newly acquired IDs
+                const finalPayload = normalized.map((b, idx) => makeBlockPayload(b, idx + 1));
+                await onUpdateBlocks(finalPayload);
             } else {
-                await onSaveBlocks(payload);
+                // 3. If all blocks have IDs, just do a bulk update
+                const payload = currentBlocks.map((b, idx) => makeBlockPayload(b, idx + 1));
+                await onUpdateBlocks(payload);
             }
             
             setIsDirty(false);
