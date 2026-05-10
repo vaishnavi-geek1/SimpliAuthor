@@ -20,17 +20,24 @@ import {
     AlertDialogTitle 
 } from '@/components/ui/alert-dialog';
 
+import { TableHead, TableRow } from '@/components/ui/table';
+
 import { 
     ImageDetailsSlider, 
     UploadImageSheet, 
     GenerateImageSheet,
-    ImageLibraryHeader,
-    ImageFilters,
-    ImageGridView,
-    ImageTableView
 } from '../components';
 
-import { useImageLibrary, useImageActions } from '../hooks';
+import { 
+    AssetLibraryHeader,
+    AssetFilters,
+    AssetGridView,
+    AssetTableView,
+    ImageCard,
+    ImageRow
+} from '@/features/file-library/components/asset-management';
+
+import { useAssetLibrary, useAssetActions } from '@/features/file-library/hooks/index';
 
 export default function ImagesPage() {
     const {
@@ -53,22 +60,36 @@ export default function ImagesPage() {
         listResetKey,
         isLoadingTypes,
         isLoadingUsers
-    } = useImageLibrary();
+    } = useAssetLibrary('image');
 
     const {
         selectedAsset,
         assetToDelete,
         setAssetToDelete,
-        isImageSliderOpen,
-        setIsImageSliderOpen,
+        isDetailsSliderOpen,
+        setIsDetailsSliderOpen,
         handleAssetClick,
         handleSaveAsset,
         handleDeleteAsset,
         isDeleting
-    } = useImageActions(() => infinite.refetch());
+    } = useAssetActions(() => infinite.refetch(), 'Image');
 
     const [isUploadImageSheetOpen, setIsUploadImageSheetOpen] = useState(false);
     const [isGenerateSheetOpen, setIsGenerateSheetOpen] = useState(false);
+
+    const renderHeader = (showPrompt?: boolean) => (
+        <TableRow>
+            <TableHead className="w-20">Thumbnail</TableHead>
+            <TableHead className="flex-1">File Name</TableHead>
+            <TableHead className="hidden md:table-cell w-32">
+                {showPrompt ? 'Created Date' : 'Upload Date'}
+            </TableHead>
+            <TableHead className="hidden lg:table-cell w-32">
+                {showPrompt ? 'Created By' : 'Uploaded By'}
+            </TableHead>
+            <TableHead className="text-right w-16">Actions</TableHead>
+        </TableRow>
+    );
 
     return (
         <div className="h-full flex flex-col">
@@ -92,7 +113,7 @@ export default function ImagesPage() {
                     </div>
 
                     <TabsContent value="uploaded" className="mt-0 border bg-white rounded-lg p-4 sm:p-6">
-                        <ImageLibraryHeader 
+                        <AssetLibraryHeader 
                             title="Uploaded Images"
                             description="Images uploaded manually by your team."
                             actionButton={{
@@ -104,7 +125,7 @@ export default function ImagesPage() {
                             setView={setView}
                         />
 
-                        <ImageFilters 
+                        <AssetFilters 
                             searchQuery={searchQuery}
                             setSearchQuery={setSearchQuery}
                             fileTypeFilter={fileTypeFilter}
@@ -120,33 +141,46 @@ export default function ImagesPage() {
                         />
 
                         {view === 'grid' ? (
-                            <ImageGridView 
+                            <AssetGridView 
                                 assets={assets}
                                 isLoading={infinite.isLoading || infinite.isFetching}
                                 hasNextPage={!!infinite.hasNextPage}
                                 isFetchingNextPage={infinite.isFetchingNextPage}
                                 fetchNextPage={() => infinite.fetchNextPage()}
-                                onAssetClick={handleAssetClick}
-                                onDeleteAsset={setAssetToDelete}
                                 emptyMessage="No uploaded images found matching your search."
+                                renderItem={(asset) => (
+                                    <ImageCard 
+                                        key={asset.id} 
+                                        asset={asset} 
+                                        onClick={handleAssetClick} 
+                                        onDelete={setAssetToDelete} 
+                                    />
+                                )}
                             />
                         ) : (
-                            <ImageTableView 
+                            <AssetTableView 
                                 assets={assets}
                                 isLoading={infinite.isLoading || infinite.isFetching}
                                 hasNextPage={!!infinite.hasNextPage}
                                 isFetchingNextPage={infinite.isFetchingNextPage}
                                 fetchNextPage={() => infinite.fetchNextPage()}
-                                onAssetClick={handleAssetClick}
-                                onDeleteAsset={setAssetToDelete}
                                 emptyMessage="No uploaded images found matching your search."
+                                renderHeader={() => renderHeader()}
+                                renderRow={(asset) => (
+                                    <ImageRow 
+                                        key={asset.id} 
+                                        asset={asset} 
+                                        onClick={handleAssetClick} 
+                                        onDelete={setAssetToDelete} 
+                                    />
+                                )}
                                 listResetKey={listResetKey}
                             />
                         )}
                     </TabsContent>
 
                     <TabsContent value="ai" className="mt-0 border bg-white rounded-lg p-4 sm:p-6">
-                        <ImageLibraryHeader 
+                        <AssetLibraryHeader 
                             title="AI Generated Images"
                             description="Images created using AI generation tools."
                             actionButton={{
@@ -158,7 +192,7 @@ export default function ImagesPage() {
                             setView={setView}
                         />
 
-                        <ImageFilters 
+                        <AssetFilters 
                             searchQuery={searchQuery}
                             setSearchQuery={setSearchQuery}
                             fileTypeFilter={fileTypeFilter}
@@ -174,28 +208,41 @@ export default function ImagesPage() {
                         />
 
                         {view === 'grid' ? (
-                            <ImageGridView 
+                            <AssetGridView 
                                 assets={assets}
                                 isLoading={infinite.isLoading || infinite.isFetching}
                                 hasNextPage={!!infinite.hasNextPage}
                                 isFetchingNextPage={infinite.isFetchingNextPage}
                                 fetchNextPage={() => infinite.fetchNextPage()}
-                                onAssetClick={handleAssetClick}
-                                onDeleteAsset={setAssetToDelete}
                                 emptyMessage="No AI generated images found matching your search."
-                                showPrompt
+                                renderItem={(asset) => (
+                                    <ImageCard 
+                                        key={asset.id} 
+                                        asset={asset} 
+                                        onClick={handleAssetClick} 
+                                        onDelete={setAssetToDelete} 
+                                        showPrompt
+                                    />
+                                )}
                             />
                         ) : (
-                            <ImageTableView 
+                            <AssetTableView 
                                 assets={assets}
                                 isLoading={infinite.isLoading || infinite.isFetching}
                                 hasNextPage={!!infinite.hasNextPage}
                                 isFetchingNextPage={infinite.isFetchingNextPage}
                                 fetchNextPage={() => infinite.fetchNextPage()}
-                                onAssetClick={handleAssetClick}
-                                onDeleteAsset={setAssetToDelete}
                                 emptyMessage="No AI generated images found matching your search."
-                                showPrompt
+                                renderHeader={() => renderHeader(true)}
+                                renderRow={(asset) => (
+                                    <ImageRow 
+                                        key={asset.id} 
+                                        asset={asset} 
+                                        onClick={handleAssetClick} 
+                                        onDelete={setAssetToDelete} 
+                                        showPrompt
+                                    />
+                                )}
                                 listResetKey="ai-table"
                             />
                         )}
@@ -207,8 +254,8 @@ export default function ImagesPage() {
             {selectedAsset && (
                 <ImageDetailsSlider
                     asset={selectedAsset}
-                    open={isImageSliderOpen}
-                    onOpenChange={setIsImageSliderOpen}
+                    open={isDetailsSliderOpen}
+                    onOpenChange={setIsDetailsSliderOpen}
                     onSave={handleSaveAsset}
                 />
             )}
