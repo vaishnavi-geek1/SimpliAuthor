@@ -129,8 +129,8 @@ export const useLessonEditor = ({
 
         try {
             const currentBlocks = [...lesson.blocks];
-            const newBlocks = currentBlocks.filter(b => !(b as any).serverId);
-            const existingBlocks = currentBlocks.filter(b => (b as any).serverId);
+            const newBlocks = currentBlocks.filter(b => !b.serverId);
+            const existingBlocks = currentBlocks.filter(b => b.serverId);
             
             // 1. If there are new blocks, create them first
             if (newBlocks.length > 0) {
@@ -145,26 +145,26 @@ export const useLessonEditor = ({
                     ? await getTemplateBlocksByLesson(lessonId)
                     : await getBlocksByLesson(lessonId);
                 
+                // Normalize them to ensure types match our local state
+                const normalizedServerBlocks = normalizeServerBlocks(refreshedServerBlocks);
+                
                 // 3. Map the new server IDs back to our local blocks to preserve order
-                // We match by type and content since we don't have a better unique identifier
-                // but we only do this for blocks that didn't have a serverId before.
-                const newServerBlocks = refreshedServerBlocks.filter(rb => 
-                    !existingBlocks.some(eb => (eb as any).serverId === rb.id)
+                // We match by type since we've now normalized both
+                const newServerBlocks = normalizedServerBlocks.filter(nsb => 
+                    !existingBlocks.some(eb => eb.serverId === nsb.serverId)
                 );
 
                 const updatedBlocks = currentBlocks.map(localBlock => {
-                    if ((localBlock as any).serverId) return localBlock;
+                    if (localBlock.serverId) return localBlock;
                     
                     // Find a match in newServerBlocks
                     const matchIndex = newServerBlocks.findIndex(nsb => 
                         nsb.type === localBlock.type
-                        // Note: content might be slightly different after normalization, 
-                        // but it's the best we have.
                     );
                     
                     if (matchIndex !== -1) {
                         const match = newServerBlocks.splice(matchIndex, 1)[0];
-                        return { ...localBlock, serverId: match.id };
+                        return { ...localBlock, serverId: match.serverId };
                     }
                     return localBlock;
                 });

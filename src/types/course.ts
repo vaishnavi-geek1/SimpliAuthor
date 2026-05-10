@@ -209,6 +209,7 @@ export interface Block {
   type: BlockType;
   content: any;
   moduleId?: string;
+  serverId?: string;
   contentJson?: any; // Add this to associate with a module for AI context
 }
 
