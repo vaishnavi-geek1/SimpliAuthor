@@ -6,9 +6,9 @@ import { Template } from '@/types/course';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import TemplateActions from './template-actions';
-import TemplatesGrid from './templates-grid';
-import TemplatesTable from './templates-table';
+import TemplateActions from '@/features/templates/components/list/template-actions';
+import TemplatesGrid from '@/features/templates/components/list/templates-grid';
+import TemplatesTable from '@/features/templates/components/list/templates-table';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TemplatesListContainer() {
@@ -22,11 +22,16 @@ export default function TemplatesListContainer() {
     const [sortBy, setSortBy] = useState<'name' | 'createdAt'>('createdAt');
 
     const filteredTemplates = useMemo(() => {
-        if (!templates) return [];
-        let filtered = templates.filter(t => 
-            t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase()))
-        );
+        if (!templates?.items) return [];
+        
+        let filtered = [...templates.items] as unknown as Template[];
+        
+        if (searchQuery) {
+            filtered = filtered.filter(t => 
+                t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (t.description && t.description.toLowerCase().includes(searchQuery.toLowerCase()))
+            );
+        }
 
         if (sortBy === 'name') {
             filtered.sort((a, b) => a.name.localeCompare(b.name));

@@ -276,6 +276,9 @@ export interface Template {
   // For 'course' type
   modules?: TemplateModule[];
   blockCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  language?: string;
 }
 
 export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR' | 'BILLING_ADMIN' | 'CO_ADMIN';

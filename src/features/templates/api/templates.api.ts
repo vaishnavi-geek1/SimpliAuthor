@@ -19,6 +19,7 @@ export type TemplateDto = {
   createdByUserId?: string;
   createdByName?: string;
   authorId?: string; // mirrors backend createdBy for filtering
+  language?: string;
 };
 
 type TemplatesApiSuccess = {
@@ -41,6 +42,7 @@ function mapToTemplateDto(raw: any): TemplateDto {
       ? ([raw.createdByUser.firstName, raw.createdByUser.lastName].filter(Boolean).join(' ') || raw.createdByUser.email)
       : undefined,
     authorId: raw?.createdBy || undefined,
+    language: typeof raw?.language === 'string' ? raw.language : undefined,
   };
 }
 

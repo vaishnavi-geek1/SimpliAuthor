@@ -73,7 +73,7 @@ export function useAssetLibrary(assetType: AssetType) {
                 return filtered.map(mapApiFileToAsset);
             }
             
-            const typePrefix = assetType === 'files' ? '' : `${assetType}/`;
+            const typePrefix = `${assetType}/`;
             const filtered = typePrefix 
                 ? allFiles.filter(file => (file.contentType || '').startsWith(typePrefix))
                 : allFiles;

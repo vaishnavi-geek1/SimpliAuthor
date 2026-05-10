@@ -25,7 +25,7 @@ export const CourseDetailHeader = ({ course, onEdit }: CourseDetailHeaderProps) 
                 <div className="relative h-24 w-24 flex-shrink-0">
                   <Image
                     src={`${API_BASE_URL}${course?.profileImage}`}
-                    alt={course?.title}
+                    alt={course?.title || "Course profile image"}
                     fill
                     className="rounded-md object-cover"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -37,7 +37,7 @@ export const CourseDetailHeader = ({ course, onEdit }: CourseDetailHeaderProps) 
                 <div className="relative h-24 w-24 flex-shrink-0">
                   <Image
                     src="/polar-lights-5858656_1280.jpg"
-                    alt={course?.title}
+                    alt={course?.title || "Course thumbnail"}
                     fill
                     className="rounded-md object-cover"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
