@@ -1,11 +1,11 @@
 import { Block } from "@/types/course";
-import { TextPreview } from "./preview/components/TextPreview";
-import { QuotePreview } from "./preview/components/QuotePreview";
-import { MediaPreview } from "./preview/components/MediaPreview";
-import { LayoutPreview } from "./preview/components/LayoutPreview";
-import { InteractivePreview } from "./preview/components/InteractivePreview";
-import { ListPreview } from "./preview/components/ListPreview";
-import { MiscPreview } from "./preview/components/MiscPreview";
+import { TextPreview } from "./preview/text/TextPreview";
+import { QuotePreview } from "./preview/quote/QuotePreview";
+import { MediaPreview } from "./preview/media/MediaPreview";
+import { LayoutPreview } from "./preview/layout/LayoutPreview";
+import { InteractivePreview } from "./preview/interactive/InteractivePreview";
+import { ListPreview } from "./preview/list/ListPreview";
+import { MiscPreview } from "./preview/misc/MiscPreview";
 import ScenarioPreview from "./preview/scenario/ScenarioPreview";
 
 export default function RenderBlockPreview(block: Block, loadingBlocks?: Set<string>, stepNumber?: number) {
