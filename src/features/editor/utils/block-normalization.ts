@@ -23,7 +23,7 @@ export const normalizeServerBlocks = (
     const normalizedBlocks = blocks
         .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
         .map((b: any) => {
-            let parsed: any = b?.content;
+            let parsed: any = b?.content ?? b?.contentJson;
             if (typeof parsed === "string") {
                 try { parsed = JSON.parse(parsed); } catch { parsed = {}; }
             }
@@ -908,7 +908,8 @@ export const makeBlockPayload = (b: any, orderIndex: number, excludeId: boolean 
     };
 
     if (!excludeId) {
-        basePayload.id = (b.serverId !== undefined && b.serverId !== null) ? b.serverId : null;
+        const sid = b.serverId || (b.id && !b.id.startsWith("blk-") ? b.id : null);
+        basePayload.id = sid || null;
     }
 
     const content = b.content || {};

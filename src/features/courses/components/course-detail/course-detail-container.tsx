@@ -13,7 +13,7 @@ import { getLastTrigger } from "@/lib/focus-tracker";
 import { useCourseDetail } from "../../hooks/use-course-detail";
 import { useCourseDetailSheets } from "../../hooks/use-course-detail-sheets";
 import { useCourseMutations } from "../../hooks/use-course-mutations";
-import { useLessonTemplates } from "@/features/courses/api/use-lessons";
+import { useLessonTemplates } from "@/features/templates/api/use-lesson-templates";
 
 import { CourseDetailHeader } from "./course-detail-header";
 import { CourseContentHeader } from "./course-content-header";
