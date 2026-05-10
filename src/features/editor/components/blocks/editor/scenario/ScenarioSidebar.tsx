@@ -3,11 +3,19 @@
 import {
   ChevronDown,
   ChevronRight,
+  Copy,
   GripVertical,
   MoreHorizontal,
   Plus,
   Trash2,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   DndContext,
   DragEndEvent,
@@ -43,6 +51,7 @@ type ScenarioSidebarProps = {
   onAddContent: () => void;
   onDeleteScene: (sceneId: string) => void;
   onDeleteContent: (sceneId: string, contentId: string) => void;
+  onDuplicateContent: (sceneId: string, contentId: string) => void;
   onReorderScenes: (event: DragEndEvent) => void;
   onReorderContents: (sceneId: string, event: DragEndEvent) => void;
 };
@@ -157,9 +166,18 @@ type ContentRowProps = {
   canDelete: boolean;
   onSelect: () => void;
   onDelete: () => void;
+  onDuplicate: () => void;
 };
 
-function ContentRow({ scene, content, active, canDelete, onSelect, onDelete }: ContentRowProps) {
+function ContentRow({
+  scene,
+  content,
+  active,
+  canDelete,
+  onSelect,
+  onDelete,
+  onDuplicate,
+}: ContentRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: content.id,
   });
@@ -213,25 +231,42 @@ function ContentRow({ scene, content, active, canDelete, onSelect, onDelete }: C
         </span>
       </button>
 
-      {active ? (
-        <button
-          type="button"
-          aria-label="Content actions"
-          className="mt-[1px] text-[#6b6b6b] hover:text-foreground"
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label="Content actions"
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className={cn(
+              "mt-[1px] text-[#6b6b6b] hover:text-foreground",
+              active ? "visible" : "invisible group-hover:visible",
+            )}
+          >
+            <MoreHorizontal className="h-3.5 w-3.5" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="w-40"
           onClick={(e) => e.stopPropagation()}
         >
-          <MoreHorizontal className="h-3.5 w-3.5" />
-        </button>
-      ) : canDelete ? (
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label="Delete content"
-          className="invisible mt-[1px] text-[#9a9a9a] hover:text-destructive group-hover:visible"
-        >
-          <Trash2 className="h-3 w-3" />
-        </button>
-      ) : null}
+          <DropdownMenuItem onSelect={onDuplicate}>
+            <Copy className="mr-2 h-3.5 w-3.5" /> Duplicate
+          </DropdownMenuItem>
+          {canDelete && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={onDelete}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
@@ -251,6 +286,7 @@ export default function ScenarioSidebar({
   onAddContent,
   onDeleteScene,
   onDeleteContent,
+  onDuplicateContent,
   onReorderScenes,
   onReorderContents,
 }: ScenarioSidebarProps) {
@@ -317,6 +353,7 @@ export default function ScenarioSidebar({
                                   canDelete={scene.contents.length > 1}
                                   onSelect={() => onSelectContent(scene.id, content.id)}
                                   onDelete={() => onDeleteContent(scene.id, content.id)}
+                                  onDuplicate={() => onDuplicateContent(scene.id, content.id)}
                                 />
                               );
                             })}

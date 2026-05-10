@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import CharacterCard from "./CharacterCard";
 import { CharacterAgeGroup, CharacterClothing, CharacterFilters, CharacterGender, MockCharacter } from "./character";
+import { resolveCharacterImage } from "./scenario-assets";
 
 type CharacterSelectionModalProps = {
   open: boolean;
@@ -22,6 +23,8 @@ const ageOptions: CharacterAgeGroup[] = ["20s-30s", "40s-50s", "60s+"];
 const toggleOption = <T extends string>(arr: T[], value: T) => (arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]);
 
 export default function CharacterSelectionModal({ open, onOpenChange, characters, selectedCharacterUrl, onSelect }: CharacterSelectionModalProps) {
+  const resolvedSelection = selectedCharacterUrl ? resolveCharacterImage(selectedCharacterUrl) : "";
+
   const [filters, setFilters] = useState<CharacterFilters>({
     clothing: [],
     gender: [],
@@ -98,7 +101,7 @@ export default function CharacterSelectionModal({ open, onOpenChange, characters
                   <CharacterCard
                     key={character.id}
                     character={character}
-                    selected={selectedCharacterUrl === character.image}
+                    selected={Boolean(resolvedSelection) && resolvedSelection === character.image}
                     onSelect={(picked) => {
                       onSelect(picked);
                       onOpenChange(false);

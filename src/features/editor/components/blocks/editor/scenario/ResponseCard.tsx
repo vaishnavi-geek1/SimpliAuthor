@@ -86,6 +86,7 @@ export default function ResponseCard({
 
       <div className="space-y-4 px-4 py-4">
         <CharacterControls
+          layout="row"
           showToggle={false}
           avatarUrl={characterAvatarUrl}
           expression={response.expression}
