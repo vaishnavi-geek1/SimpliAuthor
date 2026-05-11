@@ -1,5 +1,11 @@
 import { Block } from "@/types/course";
 import { normalizeScenario } from "@/features/editor/components/blocks/editor/scenario/scenario-utils";
+import {
+    isScenarioApiPayload,
+    isScenarioApiPayloadEnvelope,
+    parseScenarioApiPayload,
+    serializeScenarioApiPayload,
+} from "@/features/editor/components/blocks/editor/scenario/api";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
 import {
     normalizeCheckpointContent,
@@ -873,10 +879,13 @@ export const normalizeServerBlocks = (
                         parsed && typeof parsed === "object" && !Array.isArray(parsed)
                             ? parsed
                             : {};
+                    const isApiPayload =
+                        isScenarioApiPayload(raw) || isScenarioApiPayloadEnvelope(raw);
+                    const internal = isApiPayload ? parseScenarioApiPayload(raw) : raw;
                     return {
                         id: b.id || `blk-${crypto.randomUUID()}`,
                         type: "SCENARIO",
-                        content: normalizeScenario(raw),
+                        content: normalizeScenario(internal),
                         serverId: b.id,
                     } as any;
                 }
@@ -1803,7 +1812,9 @@ export const makeBlockPayload = (b: any, orderIndex: number, excludeId: boolean 
             return {
                 ...basePayload,
                 type: "SCENARIO",
-                content: b.content,
+                content: serializeScenarioApiPayload(normalizeScenario(content), {
+                    blockId: basePayload.id ?? null,
+                }),
             };
         default:
             return {
