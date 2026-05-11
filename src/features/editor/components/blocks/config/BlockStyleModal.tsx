@@ -33,7 +33,20 @@ export function BlockStyleModal({ isOpen, onOpenChange, block, onUpdate }: Block
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[320px] h-full flex flex-col p-0 gap-0 overflow-hidden">
+      <SheetContent 
+        className="sm:max-w-[320px] h-full flex flex-col p-0 gap-0 overflow-hidden"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        onPointerDownOutside={(e) => {
+          if (e.target instanceof Element && e.target.closest('.tox-tinymce-aux, .moxman-window, .tam-assetmanager-root')) {
+            e.preventDefault();
+          }
+        }}
+        onFocusOutside={(e) => {
+          if (e.target instanceof Element && e.target.closest('.tox-tinymce-aux, .moxman-window, .tam-assetmanager-root')) {
+            e.preventDefault();
+          }
+        }}
+      >
         <SheetHeader className="p-4 border-b flex flex-row items-center justify-between sticky top-0 bg-background z-10">
           <SheetTitle className="text-base font-semibold">Style</SheetTitle>
         </SheetHeader>
