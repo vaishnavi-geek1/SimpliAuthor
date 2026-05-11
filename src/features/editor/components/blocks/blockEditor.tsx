@@ -1019,6 +1019,12 @@ export default function BlockEditor({
           fileId: uploaded.fileId,
         };
         newContent.images = images;
+      } else if (field === "backgroundImage") {
+        newContent.backgroundImage = {
+          ...(newContent.backgroundImage || {}),
+          url: previewUrl,
+          fileId: uploaded.fileId,
+        };
       } else {
         newContent = {
           ...newContent,
@@ -1278,6 +1284,25 @@ export default function BlockEditor({
           };
           newContent.images = images;
         }
+      } else if (typeof field === "string" && field.startsWith("marker-")) {
+        const markerId = field.replace("marker-", "");
+        const markers = Array.isArray(newContent.markers) ? [...newContent.markers] : [];
+        const markerIdx = markers.findIndex((m: any) => m.id === markerId);
+        if (markerIdx !== -1) {
+          markers[markerIdx] = {
+            ...markers[markerIdx],
+            media: {
+              ...(markers[markerIdx].media || { type: "image" }),
+              type: "image",
+              image: {
+                ...(markers[markerIdx].media?.image || {}),
+                url: finalUrl,
+                fileId: uploaded.fileId || uploaded.id,
+              }
+            }
+          };
+        }
+        newContent.markers = markers;
       } else if (typeof field === "string" && field.startsWith("carousel-")) {
         const idx = parseInt(field.split("-")[1]);
         const quotes = Array.isArray(newContent.quotes) ? [...newContent.quotes] : [];
@@ -1289,6 +1314,12 @@ export default function BlockEditor({
           };
         }
         newContent.quotes = quotes;
+      } else if (field === "backgroundImage") {
+        newContent.backgroundImage = {
+          ...(newContent.backgroundImage || {}),
+          url: finalUrl,
+          fileId: uploaded.fileId || uploaded.id,
+        };
       } else {
         // Root level image (e.g. basic image block)
         newContent = {
