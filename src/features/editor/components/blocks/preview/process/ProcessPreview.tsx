@@ -103,7 +103,7 @@ export default function ProcessPreview({ content, onComplete }: ProcessPreviewPr
               x: { type: "spring", stiffness: 300, damping: 30 },
               opacity: { duration: 0.2 }
             }}
-            className="absolute inset-0 p-8 flex flex-col gap-6"
+            className="absolute inset-0 p-5 sm:p-8 flex flex-col gap-6 overflow-y-auto"
           >
             <div className="space-y-4">
               <h2 className="text-2xl font-bold tracking-tight text-foreground">

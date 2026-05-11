@@ -85,7 +85,31 @@ export default function BlockRenderer({
         return [];
     };
 
-    switch (block.type) {
+    const rawType = String(block.type || "");
+    let lookupType = rawType;
+
+    // Auto-normalize UPPERCASE_SNAKE to lowercase-kebab
+    if (rawType === rawType.toUpperCase() && rawType.length > 0) {
+        lookupType = rawType.toLowerCase().replace(/_/g, '-');
+    }
+
+    // Special exact-match fallbacks for BlockRenderer's mixed case statements
+    const mapToUppercase: Record<string, string> = {
+        'sort-and-learn': 'SORT_AND_LEARN',
+        'resource-file': 'RESOURCE_FILE',
+        'action-button': 'ACTION_BUTTON',
+        'action-button-group': 'ACTION_BUTTON_GROUP',
+        'code-example': 'CODE_EXAMPLE',
+        'embed': 'EMBED',
+        'audio-player': 'AUDIO_PLAYER',
+        'banner-image': 'BANNER_IMAGE'
+    };
+
+    if (mapToUppercase[lookupType]) {
+        lookupType = mapToUppercase[lookupType];
+    }
+
+    switch (lookupType) {
         case "section-break":
             return <div className="my-8 h-px w-full bg-border" />;
         case "step-marker":
@@ -178,6 +202,8 @@ export default function BlockRenderer({
                 </div>
             );
         case 'subheading':
+        case 'text-with-subheading':
+        case 'TEXT_WITH_SUBHEADING':
         case 'subheading-with-paragraph':
             const subHeading = block?.content?.subheading || block?.content?.heading || "";
             const safeSubHeading = DOMPurify.sanitize(subHeading);
@@ -213,6 +239,7 @@ export default function BlockRenderer({
                 </div>
             );
         case 'heading-only':
+        case 'subheading-only':
             const headingOnly = block?.content?.heading || "";
             const safeHeadingOnly = DOMPurify.sanitize(headingOnly);
             return (
@@ -229,7 +256,7 @@ export default function BlockRenderer({
             return (
                 <div className={cn(
                     "my-6 md:my-10 rounded-2xl bg-muted/30 p-6 md:p-12 border transition-all duration-300",
-                    block.type === 'quote-boxed'
+                    lookupType === 'quote-boxed'
                         ? "border-emerald-600/30 shadow-md"
                         : "border-emerald-600/10 border-l-4 md:border-l-8 border-l-emerald-600 shadow-sm",
                     "flex flex-col items-center text-center gap-6 md:gap-8"
@@ -238,7 +265,7 @@ export default function BlockRenderer({
                         <div className="flex flex-col items-center gap-2 md:gap-3">
                             <p className={cn(
                                 "font-semibold text-emerald-700 tracking-wide uppercase",
-                                block.type === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
+                                lookupType === 'quote-large-text' ? "text-base md:text-lg" : "text-sm md:text-base"
                             )}>
                                 {content.author}
                             </p>
@@ -249,7 +276,7 @@ export default function BlockRenderer({
                         <QuoteIcon className="h-8 w-8 md:h-12 md:w-12 text-emerald-600/10 mx-auto" />
                         <p className={cn(
                             "italic text-foreground leading-relaxed break-words",
-                            block.type === 'quote-large-text'
+                            lookupType === 'quote-large-text'
                                 ? "text-xl md:text-4xl font-bold tracking-tight"
                                 : "text-lg md:text-2xl font-medium"
                         )}>
@@ -309,6 +336,7 @@ export default function BlockRenderer({
             );
         }
         case 'quote-bg-image':
+        case 'quote-with-image':
         case 'QUOTE_WITH_IMAGE': {
             const bgUrl = block.content?.backgroundImage?.url || block.content?.bgImage?.url;
             const avatarUrl = block.content?.avatar?.url;
@@ -450,8 +478,8 @@ export default function BlockRenderer({
                                         {row.map((cell: any, j: number) => {
                                             const isHeaderCol = hasHeaderColumn && j === 0;
                                             return (
-                                                <TableCell 
-                                                    key={j} 
+                                                <TableCell
+                                                    key={j}
                                                     scope={isHeaderCol ? "row" : undefined}
                                                     className={cn(
                                                         "p-4 text-sm min-h-[48px]",
@@ -622,9 +650,9 @@ export default function BlockRenderer({
                                         ) : (
                                             <Image src={defaultImageAsset} alt="Default" fill className="object-cover" unoptimized />
                                         )}
-                                        {(img.alt || img.altText) && (
+                                        {img.caption && (
                                             <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
-                                                <p className="text-sm font-medium">{img.alt || img.altText}</p>
+                                                <p className="text-sm font-medium">{img.caption}</p>
                                             </div>
                                         )}
                                     </div>
@@ -907,8 +935,10 @@ export default function BlockRenderer({
         case 'quiz-drag-and-drop':
             return <QuizRenderer questions={block.content} onComplete={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_grid':
+        case 'flash-cards-grid':
             return <FlashCardsGridPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'flash_cards_stack':
+        case 'flash-cards-stack':
             return <FlashCardsStackPreview cards={block.content?.cards || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'accordion':
             return (
@@ -918,10 +948,13 @@ export default function BlockRenderer({
                 />
             );
         case 'tabs':
+        case 'tab':
             return <TabPreview tabs={block.content?.tabs || block.content || []} onInteraction={() => onMarkComplete?.(block.id)} />;
         case 'timeline':
+        case 'timeline-view':
         case 'TIMELINE_VIEW':
             return <TimelinePreview items={Array.isArray(block.content) ? block.content : []} />;
+        case 'step-flow':
         case 'STEP_FLOW':
             {
                 let parsedContent = block.content;
@@ -942,10 +975,16 @@ export default function BlockRenderer({
         case 'pie-chart':
         case 'BAR_CHART':
         case 'LINE_CHART':
+        case 'trend-chat':
         case 'TREND_CHAT':
         case 'PIE_CHART':
-        case 'DISTRIBUTION_CHAT':
-            return <ChartPreview type={block.type} content={block.content} />;
+        case 'distribution-chat':
+        case 'DISTRIBUTION_CHAT': {
+            let chartType = lookupType;
+            if (lookupType === 'TREND_CHAT') chartType = 'line-chart';
+            if (lookupType === 'DISTRIBUTION_CHAT') chartType = 'pie-chart';
+            return <ChartPreview type={chartType as any} content={block.content} />;
+        }
         case 'bulleted-list':
         case 'checkbox-list':
         case 'number-list':
@@ -955,11 +994,11 @@ export default function BlockRenderer({
             const items = normalizeListItems(block.content);
             const normalizedListType = String((block as any)?.content?.listType || "").toLowerCase();
             const renderMode =
-                (block.type === "checkbox-list" || block.type === "CHECKBOX_LIST")
+                (lookupType === "checkbox-list" || lookupType === "CHECKBOX_LIST")
                     ? "checkbox"
-                    : (block.type === "number-list" || block.type === "NUMBERED_LIST")
+                    : (lookupType === "number-list" || lookupType === "NUMBERED_LIST")
                         ? "number"
-                        : (block.type === "bulleted-list" || block.type === "BULLETED_LIST")
+                        : (lookupType === "bulleted-list" || lookupType === "BULLETED_LIST")
                             ? "bullet"
                             : normalizedListType === "checkbox"
                                 ? "checkbox"
@@ -1044,6 +1083,7 @@ export default function BlockRenderer({
             );
         }
         case "ANNOUNCEMENT_NOTE":
+        case "announcement-note":
         case "callout-note": {
             const content = (typeof block.content === 'object' && block.content !== null) ? block.content : { text: block.content };
             const text = typeof content.text === 'string' ? content.text : (typeof content === 'string' ? content : "");
@@ -1324,6 +1364,8 @@ export default function BlockRenderer({
                 </div>
             );
         }
+        case 'RESOURCE_FILE':
+            return <AttachmentPreview content={block.content} isAuthoring={true} />;
         case 'SORT_AND_LEARN':
             return <SortAndLearnPreview block={block} />;
         default:

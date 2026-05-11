@@ -9,7 +9,6 @@ import { PlusCircle } from "lucide-react";
 import {
   DndContext,
   closestCenter,
-  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -18,7 +17,6 @@ import {
 import {
   arrayMove,
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import {
@@ -35,7 +33,8 @@ const ensureChartContent = (block: Block) => {
   const items = Array.isArray(c.items) ? c.items : [];
   const normalizedItems: ChartItem[] = items.map((it: any, idx: number) => ({
     id: String(it?.id || `chart-item-${Date.now()}-${idx}`),
-    title: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`).trim(),
+    // Preserve user-entered spacing while typing (validation uses trim separately).
+    title: String(it?.title ?? it?.label ?? it?.name ?? `Item ${idx + 1}`),
     value: Number.isFinite(Number(it?.value)) ? Number(it.value) : 0,
     color: typeof it?.color === "string" ? it.color : DEFAULT_CHART_COLORS[idx % DEFAULT_CHART_COLORS.length],
     orderIndex: Number.isFinite(it?.orderIndex) ? it.orderIndex : idx + 1,
@@ -93,10 +92,7 @@ export default function ChartEditor({
   const isPie = block.type === "PIE_CHART" || block.type === "DISTRIBUTION_CHAT" || block.type === "pie-chart";
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(PointerSensor)
   );
 
   const handleDragEnd = (event: DragEndEvent) => {

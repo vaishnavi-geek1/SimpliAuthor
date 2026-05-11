@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import {
   Block,
   BlockType,
@@ -10,7 +11,9 @@ import {
   Trash2,
   GripVertical,
   Pencil,
-  Type
+  Type,
+  Settings,
+  Palette
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -18,10 +21,13 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import RenderBlockPreview from "../renderBlockPreview";
+import BlockRenderer from "../preview/blockRenderer";
 import AddBlockMenu from "../addBlockMenu";
 import { setLastTrigger } from "@/lib/focus-tracker";
 import { blockIcons } from "./block-icons";
+import { BlockConfigModal } from "../config/BlockConfigModal";
+import { BlockStyleModal } from "../config/BlockStyleModal";
+import { BlockStyleWrapper } from "../config/BlockStyleWrapper";
 
 export default function SortableBlockItem({
   block,
@@ -46,6 +52,9 @@ export default function SortableBlockItem({
   loadingBlocks?: Set<string>;
   totalBlocks?: number;
 }) {
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [isStyleOpen, setIsStyleOpen] = useState(false);
+  
   const HIDE_EDIT_ICON_TYPES = new Set<BlockType>(["section-break", "step-marker", "spacing"]);
   const {
     attributes,
@@ -76,24 +85,8 @@ export default function SortableBlockItem({
       <div
         ref={setNodeRef}
         style={style}
-        onClick={(e) => {
-          setLastTrigger(e.currentTarget as HTMLElement);
-          onSelectBlock(block.id);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            if (e.target !== e.currentTarget) return; // Don't trigger if a child (like a button) is focused
-            e.preventDefault();
-            setLastTrigger(e.currentTarget as HTMLElement);
-            onSelectBlock(block.id);
-          }
-        }}
-        tabIndex={0}
-        role="button"
-        aria-pressed={selectedBlockId === block.id}
-        aria-label={`Select ${block.type.replace(/-/g, " ").replace(/_/g, " ")} block`}
         className={cn(
-          "rounded-md border bg-card p-4 cursor-pointer transition-all relative group/block flex gap-4 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          "rounded-md border bg-card p-4 transition-all relative group/block flex gap-4",
           selectedBlockId === block.id
             ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
             : "hover:border-primary/50",
@@ -115,41 +108,26 @@ export default function SortableBlockItem({
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase text-muted-foreground mb-2">
             <Icon className="h-3 w-3" />
             {block.type === "heading-text" || block.type === "HEADING_TEXT"
               ? "Heading with text"
               : block.type.replace(/-/g, " ").replace(/_/g, " ")}
           </div>
-          <div
-            className={cn(
-              "mt-2",
-              block.type === "text" || block.type === "TEXT"
-                ? "whitespace-pre-wrap"
-                : "min-w-0 whitespace-normal",
-            )}
-          >
-            {block.type === "text" || block.type === "TEXT" ? (
-              <div className="prose max-w-none tinymce-readonly">
+          <div className="min-w-0 whitespace-normal">
+            <BlockStyleWrapper block={block}>
+              {isScenarioBlockPreview ? (
                 <div
-                  className="prose prose-slate max-w-none [&_ol]:list-decimal [&_ul]:list-disc [&_li]:ml-5 [&_ol_li]:list-decimal [&_ul_li]:list-disc"
-                  style={{ maxHeight: "200px", overflowY: "scroll" }}
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(block.content) }}
-                />
-
-              </div>
-              // <TextBlock content={block.content as string} onUpdate={(content) => onBlockUpdate({ ...block, content })} isRecentlyDropped={block.id === selectedBlockId}/>
-            ) : isScenarioBlockPreview ? (
-              <div
-                className="min-w-0"
-                onClick={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-              >
-                {RenderBlockPreview(block, loadingBlocks, stepNumber)}
-              </div>
-            ) : (
-              RenderBlockPreview(block, loadingBlocks, stepNumber)
-            )}
+                  className="min-w-0"
+                  onClick={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                >
+                  <BlockRenderer block={block} loadingIds={loadingBlocks || new Set()} stepNumber={stepNumber} />
+                </div>
+              ) : (
+                <BlockRenderer block={block} loadingIds={loadingBlocks || new Set()} stepNumber={stepNumber} />
+              )}
+            </BlockStyleWrapper>
           </div>
         </div>
 
@@ -167,6 +145,36 @@ export default function SortableBlockItem({
               }}
             >
               <Pencil className="h-4 w-4" />
+            </Button>
+          )}
+          {shouldShowEditIcon && (
+            <Button
+              aria-label="Configure block"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
+                setIsConfigOpen(true);
+              }}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          )}
+          {shouldShowEditIcon && (
+            <Button
+              aria-label="Style block"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
+                setIsStyleOpen(true);
+              }}
+            >
+              <Palette className="h-4 w-4" />
             </Button>
           )}
           {block.type.toLowerCase() !== "title" && (
@@ -204,6 +212,19 @@ export default function SortableBlockItem({
           }
         />
       </div>
+
+      <BlockConfigModal
+        isOpen={isConfigOpen}
+        onOpenChange={setIsConfigOpen}
+        block={block}
+        onUpdate={onBlockUpdate}
+      />
+      <BlockStyleModal
+        isOpen={isStyleOpen}
+        onOpenChange={setIsStyleOpen}
+        block={block}
+        onUpdate={onBlockUpdate}
+      />
     </div>
   );
 }

@@ -25,7 +25,7 @@ const HeadingEditor: React.FC<HeadingEditorProps> = ({
   const isSubheading =
     type === "SUBHEADING_ONLY" ||
     type === "TEXT_WITH_SUBHEADING" ||
-    type === "SUBHEADING" ||
+    type === "SUBHEADING_ONLY" ||
     type === "SUBHEADING_WITH_PARAGRAPH" ||
     type === "PARAGRAPH_WITH_SUBHEADING" ||
     block.type === "subheading" ||

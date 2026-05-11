@@ -547,13 +547,13 @@ export const normalizeServerBlocks = (
                         serverId: b.id,
                     } as Block & { serverId?: string };
                 }
-                case "SUBHEADING":
+                case "SUBHEADING_ONLY":
                 case "SUBHEADING_ONLY":
                 case "PARAGRAPH_WITH_SUBHEADING":
                 case "TEXT_WITH_SUBHEADING": {
                     return {
                         id: b.id || `blk-${crypto.randomUUID()}`,
-                        type: (b.type === "SUBHEADING" || b.type === "SUBHEADING_ONLY") ? "SUBHEADING_ONLY" : "TEXT_WITH_SUBHEADING",
+                        type: (b.type === "SUBHEADING_ONLY" || b.type === "SUBHEADING_ONLY") ? "SUBHEADING_ONLY" : "TEXT_WITH_SUBHEADING",
                         content: {
                             heading: typeof parsed?.subheading === "string" ? parsed.subheading : (typeof parsed?.heading === "string" ? parsed.heading : ""),
                             text: typeof parsed?.text === "string" ? parsed.text : "",
@@ -1055,7 +1055,7 @@ export const normalizePreviewBlocks = (serverBlocks: any[]): Block[] => {
                 return { id: b.id, type: 'flash_cards_stack', content: parsed || {} } as Block;
             case 'ACCORDION':
                 return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
-            case 'SUBHEADING':
+            case 'SUBHEADING_ONLY':
                 return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
             case 'PARAGRAPH_WITH_SUBHEADING':
                 return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
@@ -1627,7 +1627,7 @@ export const makeBlockPayload = (b: any, orderIndex: number, excludeId: boolean 
         case "SUBHEADING_ONLY":
             return {
                 ...basePayload,
-                type: "SUBHEADING",
+                type: "SUBHEADING_ONLY",
                 content: { subheading: b.content?.heading || "" },
             } as any;
         case "TEXT_WITH_SUBHEADING":
@@ -1842,7 +1842,7 @@ export const getInitialBlockContent = (type: string): any => {
         case "HEADING_TEXT":
             return { heading: "", text: "" };
         case "SUBHEADING_ONLY":
-        case "SUBHEADING":
+        case "SUBHEADING_ONLY":
             return { heading: "" };
         case "TEXT_WITH_SUBHEADING":
         case "SUBHEADING_WITH_PARAGRAPH":

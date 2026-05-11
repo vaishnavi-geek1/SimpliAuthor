@@ -256,7 +256,7 @@ export default function CoursePreviewPage() {
                                             return { id: b.id, type: 'flash_cards_stack', content: parsed || {} } as Block;
                                         case 'ACCORDION':
                                             return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
-                                        case 'SUBHEADING':
+                                        case 'SUBHEADING_ONLY':
                                         case 'SUBHEADING_ONLY':
                                             return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                                         case 'PARAGRAPH_WITH_SUBHEADING':
