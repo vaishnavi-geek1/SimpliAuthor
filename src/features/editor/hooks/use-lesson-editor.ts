@@ -11,6 +11,8 @@ import {
     readCheckpointAuthoringDraft, 
     writeCheckpointAuthoringDraft 
 } from "@/lib/checkpointUtils";
+import { getBlocksByLesson } from "@/features/courses/api/blocks.api";
+import { getTemplateBlocksByLesson } from "@/features/templates/api/template-lessons.api";
 import { useEditorNavigation } from "./use-editor-navigation";
 import { useBlockOperations } from "./use-block-operations";
 
@@ -24,6 +26,7 @@ export interface UseLessonEditorProps {
     onSaveBlocks: (payload: any[]) => Promise<void>;
     onUpdateBlocks: (payload: any[]) => Promise<void>;
     onDeleteBlock: (serverId: string) => Promise<void>;
+    isLessonTemplate?: boolean;
 }
 
 export const useLessonEditor = ({
@@ -36,6 +39,7 @@ export const useLessonEditor = ({
     onSaveBlocks,
     onUpdateBlocks,
     onDeleteBlock,
+    isLessonTemplate = false,
 }: UseLessonEditorProps) => {
     const { toast } = useToast();
     const router = useRouter();
@@ -124,13 +128,55 @@ export const useLessonEditor = ({
         writeCheckpointAuthoringDraft(lessonId, checkpointDraft);
 
         try {
-            const payload = lesson.blocks.map((b, idx) => makeBlockPayload(b, idx + 1));
+            const currentBlocks = [...lesson.blocks];
+            const newBlocks = currentBlocks.filter(b => !b.serverId);
+            const existingBlocks = currentBlocks.filter(b => b.serverId);
             
-            const hasServerIds = lesson.blocks.every(b => (b as any).serverId);
-            if (hasServerIds) {
-                await onUpdateBlocks(payload);
+            // 1. If there are new blocks, create them first
+            if (newBlocks.length > 0) {
+                const newPayload = newBlocks.map((b) => {
+                    const idx = currentBlocks.findIndex(cb => cb.id === b.id);
+                    return makeBlockPayload(b, idx + 1, true);
+                });
+                await onSaveBlocks(newPayload);
+                
+                // 2. Fetch the latest blocks from the server to get the new IDs
+                const refreshedServerBlocks = isLessonTemplate 
+                    ? await getTemplateBlocksByLesson(lessonId)
+                    : await getBlocksByLesson(lessonId);
+                
+                // Normalize them to ensure types match our local state
+                const normalizedServerBlocks = normalizeServerBlocks(refreshedServerBlocks);
+                
+                // 3. Map the new server IDs back to our local blocks to preserve order
+                // We match by type since we've now normalized both
+                const newServerBlocks = normalizedServerBlocks.filter(nsb => 
+                    !existingBlocks.some(eb => eb.serverId === nsb.serverId)
+                );
+
+                const updatedBlocks = currentBlocks.map(localBlock => {
+                    if (localBlock.serverId) return localBlock;
+                    
+                    // Find a match in newServerBlocks
+                    const matchIndex = newServerBlocks.findIndex(nsb => 
+                        nsb.type === localBlock.type
+                    );
+                    
+                    if (matchIndex !== -1) {
+                        const match = newServerBlocks.splice(matchIndex, 1)[0];
+                        return { ...localBlock, serverId: match.serverId };
+                    }
+                    return localBlock;
+                });
+
+                // 4. Final bulk update for the entire lesson using the newly acquired IDs in correct order
+                const finalPayload = updatedBlocks.map((b, idx) => makeBlockPayload(b, idx + 1));
+                await onUpdateBlocks(finalPayload);
+                setLesson(prev => prev ? { ...prev, blocks: updatedBlocks as Block[] } : null);
             } else {
-                await onSaveBlocks(payload);
+                // 3. If all blocks have IDs, just do a bulk update
+                const payload = currentBlocks.map((b, idx) => makeBlockPayload(b, idx + 1));
+                await onUpdateBlocks(payload);
             }
             
             setIsDirty(false);
