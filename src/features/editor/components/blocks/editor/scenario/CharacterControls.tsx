@@ -47,6 +47,8 @@ type CharacterControlsProps = {
   layout?: "stacked" | "row";
 
   className?: string;
+  /** Merged onto the expression `SelectTrigger` (e.g. `flex-1` for Text step layout). */
+  expressionTriggerClassName?: string;
 };
 
 function ReadOnlyAvatar({ url, alt }: { url?: string; alt?: string }) {
@@ -123,10 +125,16 @@ export default function CharacterControls({
   onSelectCharacter,
   layout = "stacked",
   className,
+  expressionTriggerClassName,
 }: CharacterControlsProps) {
   const expressionSelect = (
     <Select value={expression} onValueChange={onExpressionChange}>
-      <SelectTrigger className="h-9 w-[160px] rounded-full border-[#dcdcdc] bg-background px-3 text-[13px]">
+      <SelectTrigger
+        className={cn(
+          "h-9 rounded-full border-[#dcdcdc] bg-background px-3 text-[13px]",
+          expressionTriggerClassName ?? "w-[160px] shrink-0",
+        )}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

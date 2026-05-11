@@ -840,14 +840,14 @@ export default function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
 
-        {/* Explore — interactive / branching blocks */}
+        {/* Interactive Elements — interactive / branching blocks */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <div className="flex items-center gap-3">
               <div className="w-5 h-5 flex items-center justify-center">
                 <Sparkles className="h-4 w-4" />
               </div>
-              Explore
+              Interactive Elements
             </div>
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
