@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import {
   Block,
   BlockType,
@@ -10,7 +11,9 @@ import {
   Trash2,
   GripVertical,
   Pencil,
-  Type
+  Type,
+  Settings,
+  Palette
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
@@ -22,6 +25,8 @@ import RenderBlockPreview from "../renderBlockPreview";
 import AddBlockMenu from "../addBlockMenu";
 import { setLastTrigger } from "@/lib/focus-tracker";
 import { blockIcons } from "./block-icons";
+import { BlockConfigModal } from "../config/BlockConfigModal";
+import { BlockStyleModal } from "../config/BlockStyleModal";
 
 export default function SortableBlockItem({
   block,
@@ -46,6 +51,9 @@ export default function SortableBlockItem({
   loadingBlocks?: Set<string>;
   totalBlocks?: number;
 }) {
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [isStyleOpen, setIsStyleOpen] = useState(false);
+  
   const HIDE_EDIT_ICON_TYPES = new Set<BlockType>(["section-break", "step-marker", "spacing"]);
   const {
     attributes,
@@ -169,6 +177,36 @@ export default function SortableBlockItem({
               <Pencil className="h-4 w-4" />
             </Button>
           )}
+          {shouldShowEditIcon && (
+            <Button
+              aria-label="Configure block"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
+                setIsConfigOpen(true);
+              }}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          )}
+          {shouldShowEditIcon && (
+            <Button
+              aria-label="Style block"
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground focus-visible:ring-primary font-mono"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLastTrigger(e.currentTarget as HTMLElement);
+                setIsStyleOpen(true);
+              }}
+            >
+              <Palette className="h-4 w-4" />
+            </Button>
+          )}
           {block.type.toLowerCase() !== "title" && (
             <Button
               aria-label="Delete block"
@@ -204,6 +242,19 @@ export default function SortableBlockItem({
           }
         />
       </div>
+
+      <BlockConfigModal
+        isOpen={isConfigOpen}
+        onOpenChange={setIsConfigOpen}
+        block={block}
+        onUpdate={onBlockUpdate}
+      />
+      <BlockStyleModal
+        isOpen={isStyleOpen}
+        onOpenChange={setIsStyleOpen}
+        block={block}
+        onUpdate={onBlockUpdate}
+      />
     </div>
   );
 }
