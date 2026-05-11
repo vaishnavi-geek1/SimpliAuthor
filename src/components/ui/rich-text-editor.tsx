@@ -25,10 +25,22 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     "searchreplace", "visualblocks", "code", "fullscreen", 
     "insertdatetime", "media", "table", "help", "wordcount"
   ],
-  toolbar = "aidraft | fontfamily fontsize lineheight | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | forecolor backcolor | bullist numlist outdent indent | removeformat | charmap | link image media | code",
+  toolbar = "fontfamily fontsize lineheight | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | forecolor backcolor | bullist numlist outdent indent | removeformat | charmap | link image media | code",
   init,
   ...props
 }) => {
+  React.useEffect(() => {
+    const handleFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && typeof target.closest === 'function' && target.closest(".tox-tinymce-aux, .moxman-window, .tam-assetmanager-root") !== null) {
+        e.stopImmediatePropagation();
+      }
+    };
+
+    document.addEventListener("focusin", handleFocusIn, true); // Use capture phase
+    return () => document.removeEventListener("focusin", handleFocusIn, true);
+  }, []);
+
   return (
     <TinyMCEEditor
       tinymceScriptSrc="/tinymce/tinymce.min.js"
@@ -49,17 +61,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         placeholder: placeholder,
         content_style: DEFAULT_CONTENT_STYLE,
         setup: (editor) => {
-          editor.ui.registry.addButton('aidraft', {
-            text: '✨ AI Assistant',
-            tooltip: 'Draft with AI',
-            onAction: () => {
-              const event = new CustomEvent('onAIAssistantClick', {
-                detail: { editor }
-              });
-              document.dispatchEvent(event);
-            }
-          });
-          
           if (init?.setup) {
             init.setup(editor);
           }
