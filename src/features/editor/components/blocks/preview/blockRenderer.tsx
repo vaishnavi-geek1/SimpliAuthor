@@ -202,6 +202,8 @@ export default function BlockRenderer({
                 </div>
             );
         case 'subheading':
+        case 'text-with-subheading':
+        case 'TEXT_WITH_SUBHEADING':
         case 'subheading-with-paragraph':
             const subHeading = block?.content?.subheading || block?.content?.heading || "";
             const safeSubHeading = DOMPurify.sanitize(subHeading);
@@ -648,9 +650,9 @@ export default function BlockRenderer({
                                         ) : (
                                             <Image src={defaultImageAsset} alt="Default" fill className="object-cover" unoptimized />
                                         )}
-                                        {(img.alt || img.altText) && (
+                                        {img.caption && (
                                             <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm p-4 text-white">
-                                                <p className="text-sm font-medium">{img.alt || img.altText}</p>
+                                                <p className="text-sm font-medium">{img.caption}</p>
                                             </div>
                                         )}
                                     </div>
