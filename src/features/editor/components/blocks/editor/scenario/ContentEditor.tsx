@@ -75,17 +75,24 @@ export default function ContentEditor({
 }: ContentEditorProps) {
   const isDialogue = content.type === "dialogue";
   const responses = content.responses || [];
+  const hasScenePickedCharacter = Boolean(scene.character?.url);
   /**
    * Per-step avatar — resolved from the scene's character identity
    * (gender baseline) PLUS the step's own `expression`. This ensures the
    * avatar pill reflects the step's saved pose, even after the scene-level
    * `character.url` is changed by another step or response.
+   *
+   * Stays `undefined` until the author actually picks a character so the
+   * pill shows the neutral "Choose character" portrait instead of falling
+   * back to a hard-coded pose (e.g. `male_thinking.png`).
    */
-  const characterAvatarUrl = getCharacterImageForExpression(
-    scene.character?.url,
-    content.expression,
-    scene.persona,
-  );
+  const characterAvatarUrl = hasScenePickedCharacter
+    ? getCharacterImageForExpression(
+        scene.character?.url,
+        content.expression,
+        scene.persona,
+      )
+    : undefined;
   const responsesAtLimit = responses.length >= MAX_RESPONSES;
 
   const [tab, setTab] = useState<DialogueTab>("content");
@@ -124,11 +131,15 @@ export default function ContentEditor({
   // Build a scene shape whose character URL reflects the *current step's*
   // resolved pose so the canvas preview stays in sync with the pill below it
   // (without mutating the underlying scene).
+  //
+  // When the author has not picked a character yet, we leave the URL empty
+  // so the canvas renders its built-in "default character" placeholder badge
+  // instead of a hard-coded full-body fallback.
   const sceneForPreview: ScenarioScene = {
     ...scene,
     character: {
       ...(scene.character || { fileId: null, url: "", altText: "" }),
-      url: characterAvatarUrl,
+      url: characterAvatarUrl ?? "",
     },
   };
 
@@ -308,11 +319,15 @@ function DialogueEditor({
                 index={idx}
                 scenes={scenes}
                 currentSceneId={scene.id}
-                characterAvatarUrl={getCharacterImageForExpression(
-                  scene.character?.url,
-                  response.expression,
-                  scene.persona,
-                )}
+                characterAvatarUrl={
+                  scene.character?.url
+                    ? getCharacterImageForExpression(
+                        scene.character?.url,
+                        response.expression,
+                        scene.persona,
+                      )
+                    : undefined
+                }
                 characterAltText={scene.character?.altText}
                 canDelete={responses.length > 1}
                 onDelete={() => onDeleteResponse(response.id)}

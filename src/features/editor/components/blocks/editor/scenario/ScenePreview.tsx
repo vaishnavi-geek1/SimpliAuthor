@@ -5,6 +5,7 @@ import { ScenarioScene } from "./types";
 import ScenarioCharacterImage from "./ScenarioCharacterImage";
 import {
   DEFAULT_AVATAR_PORTRAIT_IMAGE,
+  getCharacterImageForExpression,
   resolveSceneBackgroundImage,
 } from "./scenario-assets";
 
@@ -51,6 +52,18 @@ export default function ScenePreview({
   const backgroundUrl = resolveSceneBackgroundImage(scene.background?.url);
   const usingDefaultBackground = !scene.background?.url;
   const hasPickedCharacter = Boolean(scene.character?.url);
+  /**
+   * Full-body art: only resolved when the author has actually picked a
+   * character. For a fresh / un-picked scene we render the small avatar
+   * badge instead (no full-body fallback to e.g. `male_thinking.png`).
+   */
+  const characterDisplayUrl = hasPickedCharacter
+    ? getCharacterImageForExpression(
+        scene.character?.url,
+        scene.defaultExpression,
+        scene.persona,
+      )
+    : "";
 
   return (
     <div
@@ -85,7 +98,8 @@ export default function ScenePreview({
           className={`pointer-events-none absolute top-[4%] bottom-[4%] ${characterAlignClass[characterPosition]} flex w-[28%] max-w-[260px] items-end`}
         >
           <ScenarioCharacterImage
-            src={scene.character!.url as string}
+            key={characterDisplayUrl}
+            src={characterDisplayUrl}
             alt={scene.character?.altText || "Character"}
             width={420}
             height={560}
