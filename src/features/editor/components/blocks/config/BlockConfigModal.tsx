@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Block } from "@/types/course";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import { TextBlockConfig } from "./panels/TextBlockConfig";
 import { StepFlowConfig } from "./panels/StepFlowConfig";
 
@@ -17,29 +19,50 @@ interface BlockConfigModalProps {
 }
 
 export function BlockConfigModal({ isOpen, onOpenChange, block, onUpdate }: BlockConfigModalProps) {
+  const [localBlock, setLocalBlock] = useState<Block>(block);
+
+  useEffect(() => {
+    if (isOpen) {
+      setLocalBlock(block);
+    }
+  }, [block, isOpen]);
+
+  const handleApply = () => {
+    onUpdate(localBlock);
+    onOpenChange(false);
+  };
+
   const renderConfigPanel = () => {
-    switch (block.type) {
+    switch (localBlock.type) {
       case "TEXT":
       case "text":
-        return <TextBlockConfig block={block} onUpdate={onUpdate} />;
+        return <TextBlockConfig block={localBlock} onUpdate={setLocalBlock} />;
       case "STEP_FLOW":
-        return <StepFlowConfig block={block} onUpdate={onUpdate} />;
+        return <StepFlowConfig block={localBlock} onUpdate={setLocalBlock} />;
       default:
         // Render a generic configuration panel for other blocks
-        return <TextBlockConfig block={block} onUpdate={onUpdate} />;
+        return <TextBlockConfig block={localBlock} onUpdate={setLocalBlock} />;
     }
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
-        <DialogHeader className="p-4 border-b flex flex-row items-center justify-between sticky top-0 bg-background z-10">
-          <DialogTitle className="text-base font-semibold">Format</DialogTitle>
-        </DialogHeader>
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent className="sm:max-w-[400px] h-full flex flex-col p-0 gap-0 overflow-hidden">
+        <SheetHeader className="p-4 border-b flex flex-row items-center justify-between sticky top-0 bg-background z-10">
+          <SheetTitle className="text-base font-semibold">Format</SheetTitle>
+        </SheetHeader>
         <div className="p-4 overflow-y-auto flex-1 space-y-6">
           {renderConfigPanel()}
         </div>
-      </DialogContent>
-    </Dialog>
+        <SheetFooter className="p-4 border-t flex flex-row justify-end gap-2 bg-background">
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button variant="secondary" size="sm" onClick={handleApply}>
+            Update
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

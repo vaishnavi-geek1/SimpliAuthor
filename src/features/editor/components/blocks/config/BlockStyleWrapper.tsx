@@ -25,20 +25,29 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
   };
 
   const getPaddingClass = (padding?: string) => {
-    switch (padding) {
-      case "s": return "py-4 px-4 sm:px-6";
-      case "m": return "py-8 px-4 sm:px-8";
-      case "l": return "py-12 px-4 sm:px-12";
-      case "custom": return ""; // Handled by inline styles
+    // Map sectionSpacing from TextBlockConfig if blockPadding is missing
+    const resolvedPadding = padding || config.sectionSpacing;
+    switch (resolvedPadding) {
+      case "s":
+      case "narrow": return "py-4 px-4 sm:px-6";
+      case "m":
+      case "regular": return "py-8 px-4 sm:px-8";
+      case "l":
+      case "wide": return "py-12 px-4 sm:px-12";
       default: return "";
     }
   };
 
   const getContentWidthClass = (width?: string) => {
-    switch (width) {
-      case "s": return "max-w-2xl mx-auto";
-      case "m": return "max-w-4xl mx-auto";
-      case "l": return "max-w-6xl mx-auto";
+    // Map contentArea from TextBlockConfig if contentWidth is missing
+    const resolvedWidth = width || config.contentArea;
+    switch (resolvedWidth) {
+      case "s":
+      case "compact": return "max-w-2xl mx-auto";
+      case "m":
+      case "regular": return "max-w-4xl mx-auto";
+      case "l":
+      case "large": return "max-w-6xl mx-auto";
       default: return "w-full";
     }
   };
@@ -49,9 +58,14 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
 
   const customStyle: React.CSSProperties = {};
   
-  if (config.blockPadding === "custom") {
-    if (config.paddingTop !== undefined) customStyle.paddingTop = `${config.paddingTop}px`;
-    if (config.paddingBottom !== undefined) customStyle.paddingBottom = `${config.paddingBottom}px`;
+  // Always apply vertical spacing if present, or if blockPadding is custom
+  const topPadding = config.paddingTop ?? config.verticalSpacingTop ?? config.verticalSpacing;
+  const bottomPadding = config.paddingBottom ?? config.verticalSpacingBottom ?? config.verticalSpacing;
+
+  if (topPadding !== undefined) customStyle.paddingTop = `${topPadding}px`;
+  if (bottomPadding !== undefined) customStyle.paddingBottom = `${bottomPadding}px`;
+  
+  if (config.blockPadding === "custom" || config.verticalSpacing !== undefined) {
     customStyle.paddingLeft = "1.5rem";
     customStyle.paddingRight = "1.5rem";
   }
@@ -60,12 +74,19 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
     customStyle.backgroundColor = style.customColor;
   }
 
-  const isCustomBg = bgClass !== "bg-transparent" || !!style.customColor;
+  if (style.backgroundColor === "image" && style.backgroundImage?.url) {
+    customStyle.backgroundImage = `url(${style.backgroundImage.url})`;
+    customStyle.backgroundSize = "cover";
+    customStyle.backgroundPosition = "center";
+    customStyle.backgroundRepeat = "no-repeat";
+  }
+
+  const isCustomBg = bgClass !== "bg-transparent" || !!style.customColor || (style.backgroundColor === "image" && !!style.backgroundImage?.url);
 
   return (
     <div 
       className={cn(
-        "w-full transition-all duration-300 rounded-md overflow-hidden", 
+        "w-full transition-all duration-300 rounded-md overflow-hidden relative", 
         bgClass, 
         paddingClass, 
         // When a custom background is applied, force the immediate inner block wrappers to be transparent
@@ -75,7 +96,7 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
       )}
       style={Object.keys(customStyle).length > 0 ? customStyle : undefined}
     >
-      <div className={cn("w-full", widthClass)}>
+      <div className={cn("w-full relative z-10", widthClass)}>
         {children}
       </div>
     </div>
