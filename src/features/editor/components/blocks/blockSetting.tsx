@@ -17,6 +17,7 @@ import {
 } from "./chart/chartUtils";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { cn } from "@/lib/utils";
+import { validateScenarioForSave } from "./editor/scenario/scenario-validation";
 
 export default function BlockSettings({
   lesson,
@@ -222,9 +223,14 @@ export default function BlockSettings({
             break;
           }
           case "SCENARIO":
-          case "scenario":
-            // Scenario authoring: no save-time validation for now
+          case "scenario": {
+            const scenarioErr = validateScenarioForSave(content);
+            if (scenarioErr) {
+              setValidationError(scenarioErr);
+              return false;
+            }
             break;
+          }
 
           case "two-column-image":
             if (!content?.images?.[0]?.fileId || content.images[0].fileId === "placeholder" ||

@@ -5,11 +5,19 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   ScenarioContent,
+  ScenarioContentType,
   ScenarioResponse,
   ScenarioScene,
 } from "./types";
@@ -51,6 +59,29 @@ export default function ContentEditor({
 
   const [tab, setTab] = useState<DialogueTab>("content");
 
+  const handleTypeChange = (next: ScenarioContentType) => {
+    if (next === content.type) return;
+    if (content.type === "dialogue" && next === "text") {
+      const ok = window.confirm(
+        "Switching to Text will remove all responses for this step. Continue?",
+      );
+      if (!ok) return;
+    }
+    onUpdateContent(
+      next === "dialogue"
+        ? {
+            type: "dialogue",
+            responses: responses.length ? responses : [defaultResponse(1)],
+            nextAction: undefined,
+          }
+        : {
+            type: "text",
+            responses: undefined,
+            nextAction: content.nextAction || defaultAction(),
+          },
+    );
+  };
+
   const addResponse = () => {
     if (responsesAtLimit) return;
     onUpdateContent({
@@ -74,6 +105,18 @@ export default function ContentEditor({
           <span className="text-[12.5px] font-semibold tabular-nums text-foreground">
             {scene.orderIndex}.{content.orderIndex}
           </span>
+          <Select
+            value={content.type}
+            onValueChange={(v) => handleTypeChange(v as ScenarioContentType)}
+          >
+            <SelectTrigger className="h-9 w-[128px] text-[13px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dialogue">Dialogue</SelectItem>
+              <SelectItem value="text">Text</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -311,6 +354,7 @@ function TextEditor({
           value={content.nextAction || defaultAction()}
           onChange={(next) => onUpdateContent({ nextAction: next })}
           scenes={scenes}
+          variant="text"
         />
       </section>
     </div>
