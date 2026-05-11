@@ -4,6 +4,8 @@ import { Check, Palette, Image as ImageIcon, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import ImageLibrary from "@/features/file-library/components/ImageLibrary";
+import { Slider } from "@/components/ui/slider";
+import { AdvancedColorPicker } from "../components/AdvancedColorPicker";
 
 interface StyleConfigProps {
   block: Block;
@@ -69,39 +71,21 @@ export function StyleConfig({ block, onUpdate }: StyleConfigProps) {
                   </div>
                 )}
                 {color.id === "image" && style.backgroundImage?.url && (
-                   <div 
+                  <div
                     className="absolute inset-0 z-0 opacity-40 bg-cover bg-center"
                     style={{ backgroundImage: `url(${style.backgroundImage.url})` }}
-                   />
+                  />
                 )}
               </button>
 
               {/* Custom Color Palette */}
               {color.id === "custom" && currentColor === "custom" && (
-                <div className="p-3 bg-background border rounded-md shadow-inner space-y-3 animate-in fade-in slide-in-from-top-2">
-                  <div className="grid grid-cols-7 gap-2">
-                    {presetColors.map((hex) => (
-                      <button
-                        key={hex}
-                        onClick={() => updateStyle({ customColor: hex })}
-                        className={cn(
-                          "w-6 h-6 rounded-full border border-border shadow-sm transition-transform hover:scale-110",
-                          style.customColor === hex && "ring-2 ring-primary ring-offset-2"
-                        )}
-                        style={{ backgroundColor: hex }}
-                        title={hex}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded border border-border shrink-0" style={{ backgroundColor: style.customColor || "#ffffff" }} />
-                    <Input
-                      value={style.customColor || ""}
-                      onChange={(e) => updateStyle({ customColor: e.target.value })}
-                      placeholder="#000000"
-                      className="h-8 text-xs font-mono"
-                    />
-                  </div>
+                <div className="animate-in fade-in slide-in-from-top-2 flex justify-center py-2">
+                  <AdvancedColorPicker 
+                    color={style.customColor || "#ffffff"}
+                    onChange={(hex) => updateStyle({ customColor: hex })}
+                    onDone={() => {}}
+                  />
                 </div>
               )}
 
@@ -111,19 +95,19 @@ export function StyleConfig({ block, onUpdate }: StyleConfigProps) {
                   {style.backgroundImage?.url ? (
                     <div className="space-y-2">
                       <div className="relative aspect-video rounded-md overflow-hidden border bg-muted">
-                        <img 
-                          src={style.backgroundImage.url} 
-                          alt="Background" 
+                        <img
+                          src={style.backgroundImage.url}
+                          alt="Background"
                           className="w-full h-full object-cover"
                         />
-                        <button 
+                        <button
                           onClick={() => setShowLibrary(true)}
                           className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity"
                         >
                           <span className="text-white text-xs font-medium">Change Image</span>
                         </button>
                       </div>
-                      <button 
+                      <button
                         onClick={() => updateStyle({ backgroundImage: undefined })}
                         className="text-[10px] text-destructive hover:underline"
                       >

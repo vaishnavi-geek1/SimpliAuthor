@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { 
-  getTemplateLessonById, 
-  getTemplateBlocksByLesson 
+import {
+  getTemplateLessonById,
+  getTemplateBlocksByLesson
 } from "@/features/templates/api/template-lessons.api";
 import { Block, Lesson, Course, Module } from "@/types/course";
 import { normalizeChartContent } from "@/features/editor/components/blocks/chart/chartUtils";
@@ -205,7 +205,7 @@ export function useLessonPreview(lessonId: string | string[] | undefined) {
           return { id: b.id, type: 'flash_cards_stack', content: parsed || {} } as Block;
         case 'ACCORDION':
           return { id: b.id, type: 'accordion', content: Array.isArray(parsed) ? parsed : [] } as Block;
-        case 'SUBHEADING':
+        case 'SUBHEADING_ONLY':
           return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
         case 'PARAGRAPH_WITH_SUBHEADING':
           return { id: b.id, type: 'subheading-with-paragraph', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
@@ -383,21 +383,21 @@ export function useLessonPreview(lessonId: string | string[] | undefined) {
         const serverBlocks = await getTemplateBlocksByLesson(lessonId, { page: 0, size: 100 });
         const normalizedBlocks = normalizeBlocks(serverBlocks);
 
-        const lesson: Lesson = { 
-          id: lessonId, 
-          moduleId: meta?.moduleId || 'unknown', 
-          title: meta?.title || '', 
-          blocks: normalizedBlocks 
+        const lesson: Lesson = {
+          id: lessonId,
+          moduleId: meta?.moduleId || 'unknown',
+          title: meta?.title || '',
+          blocks: normalizedBlocks
         } as any;
-        const module = { 
-          id: meta?.moduleId || 'unknown', 
-          courseId: meta?.courseId || 'unknown', 
-          title: '', 
-          lessons: [] 
+        const module = {
+          id: meta?.moduleId || 'unknown',
+          courseId: meta?.courseId || 'unknown',
+          title: '',
+          lessons: []
         } as any;
-        const course = { 
-          id: meta?.courseId || 'unknown', 
-          title: '' 
+        const course = {
+          id: meta?.courseId || 'unknown',
+          title: ''
         } as any as Course;
 
         setLessonInfo({ lesson, module, course });
