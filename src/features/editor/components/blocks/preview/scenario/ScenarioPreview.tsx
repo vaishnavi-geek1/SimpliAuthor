@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { ChevronRight, ImageIcon, RefreshCw } from "lucide-react";
 import { Block } from "@/types/course";
@@ -17,7 +17,6 @@ import type {
   ScenarioContent,
   ScenarioContentRoot,
   ScenarioNextAction,
-  ScenarioResponse,
   ScenarioScene,
 } from "../../editor/scenario/types";
 
@@ -40,26 +39,34 @@ export default function ScenarioPreview({ block }: { block: Block }) {
     text: string;
     nextAction: ScenarioNextAction;
     expression?: string;
+    responseIdx?: number;
   } | null>(null);
   const [completed, setCompleted] = useState(false);
   /**
-   * Progressive reveal counter for the current dialogue step's responses.
-   * Starts at 1 (only the first response is visible). Clicking Continue on
-   * a dialogue step with more responses available bumps this up so the next
-   * response becomes visible. Resets to 1 whenever the step changes.
+   * Articulate-style preview walkthrough.
+   *
+   * On a dialogue step every response is rendered at once (display-only), and
+   * each click of Continue steps the learner through the responses that have
+   * feedback — showing each feedback as a chat bubble alongside the response
+   * choices. Once every feedback has been seen, the next Continue advances to
+   * the next step using `defaultAction()`.
+   *
+   *   walkIdx = -1  -> haven't started the walkthrough for this step yet
+   *   walkIdx =  n  -> currently showing the feedback for response[n]
    */
-  const [revealedResponses, setRevealedResponses] = useState(1);
+  const [walkIdx, setWalkIdx] = useState(-1);
 
   useEffect(() => {
     setCursor(startCursor(scenario));
     setFeedback(null);
     setCompleted(false);
-    setRevealedResponses(1);
+    setWalkIdx(-1);
   }, [scenario]);
 
-  // Reset the reveal counter whenever the user lands on a new step / scene.
+  // Reset the walkthrough whenever the user lands on a new step / scene.
   useEffect(() => {
-    setRevealedResponses(1);
+    setWalkIdx(-1);
+    setFeedback(null);
   }, [cursor.sceneIdx, cursor.contentIdx]);
 
   const scenes = scenario.scenes;
@@ -121,41 +128,48 @@ export default function ScenarioPreview({ block }: { block: Block }) {
     }
     setCursor(target);
     setFeedback(null);
-  };
-
-  const handleResponseClick = (response: ScenarioResponse) => {
-    if (response.feedback?.trim()) {
-      setFeedback({
-        text: response.feedback,
-        nextAction: response.nextAction,
-        expression: response.expression,
-      });
-      return;
-    }
-    advance(response.nextAction);
-  };
-
-  const handleFeedbackContinue = () => {
-    if (!feedback) return;
-    advance(feedback.nextAction);
+    setWalkIdx(-1);
   };
 
   const handleRestart = () => {
     setCursor(startCursor(scenario));
     setFeedback(null);
     setCompleted(false);
-    setRevealedResponses(1);
+    setWalkIdx(-1);
   };
 
   /**
-   * Dialogue step Continue button.
-   *  - If there are still hidden responses → reveal one more.
-   *  - Otherwise behave like before and advance to the next step.
+   * Find the next response (index strictly greater than `fromIdx`) on the
+   * current step that has non-empty feedback. Returns -1 when none remain.
+   */
+  const findNextResponseWithFeedback = (fromIdx: number): number => {
+    const responses = content?.responses ?? [];
+    for (let i = fromIdx + 1; i < responses.length; i++) {
+      if (responses[i]?.feedback?.trim()) return i;
+    }
+    return -1;
+  };
+
+  /**
+   * Continue button for dialogue steps (and the feedback bubble shown
+   * during the walkthrough). Walks through each response's feedback one at
+   * a time, then advances to the next step using `defaultAction()`.
    */
   const handleDialogueContinue = () => {
-    const total = content?.responses?.length ?? 0;
-    if (total > revealedResponses) {
-      setRevealedResponses((n) => Math.min(n + 1, total));
+    if (!content || content.type !== "dialogue") {
+      advance(defaultAction());
+      return;
+    }
+    const nextIdx = findNextResponseWithFeedback(walkIdx);
+    const response = content.responses?.[nextIdx];
+    if (nextIdx >= 0 && response) {
+      setWalkIdx(nextIdx);
+      setFeedback({
+        text: response.feedback,
+        nextAction: response.nextAction,
+        expression: response.expression,
+        responseIdx: nextIdx,
+      });
       return;
     }
     advance(defaultAction());
@@ -206,10 +220,8 @@ export default function ScenarioPreview({ block }: { block: Block }) {
             showCharacter={showCharacter}
             feedback={feedback}
             completed={completed}
-            revealedResponses={revealedResponses}
+            walkIdx={walkIdx}
             onAdvance={advance}
-            onResponseClick={handleResponseClick}
-            onFeedbackContinue={handleFeedbackContinue}
             onDialogueContinue={handleDialogueContinue}
             onRestart={handleRestart}
           />
@@ -240,10 +252,8 @@ function Stage({
   showCharacter,
   feedback,
   completed,
-  revealedResponses,
+  walkIdx,
   onAdvance,
-  onResponseClick,
-  onFeedbackContinue,
   onDialogueContinue,
   onRestart,
 }: {
@@ -254,12 +264,15 @@ function Stage({
     text: string;
     nextAction: ScenarioNextAction;
     expression?: string;
+    responseIdx?: number;
   } | null;
   completed: boolean;
-  revealedResponses: number;
+  /**
+   * Index of the response whose feedback is currently being narrated
+   * (-1 means the walkthrough hasn't started for this step yet).
+   */
+  walkIdx: number;
   onAdvance: (action?: ScenarioNextAction) => void;
-  onResponseClick: (response: ScenarioResponse) => void;
-  onFeedbackContinue: () => void;
   onDialogueContinue: () => void;
   onRestart: () => void;
 }) {
@@ -353,12 +366,6 @@ function Stage({
             <CompletedCard onRestart={onRestart} />
           ) : !content ? (
             <EmptyState />
-          ) : feedback ? (
-            <FeedbackBubble
-              text={feedback.text}
-              onContinue={onFeedbackContinue}
-              characterPresent={showCharacter && hasCharacter}
-            />
           ) : content.type === "text" ? (
             <TitleCard
               heading={content.heading}
@@ -369,8 +376,8 @@ function Stage({
             <DialogueLayout
               content={content}
               characterPresent={showCharacter && hasCharacter}
-              revealedResponses={revealedResponses}
-              onResponseClick={onResponseClick}
+              feedback={feedback}
+              walkIdx={walkIdx}
               onContinue={onDialogueContinue}
             />
           )}
@@ -421,45 +428,45 @@ function TitleCard({
 function DialogueLayout({
   content,
   characterPresent,
-  revealedResponses,
-  onResponseClick,
+  feedback,
+  walkIdx,
   onContinue,
 }: {
   content: ScenarioContent;
   characterPresent: boolean;
   /**
-   * How many responses (from the top of the list) should currently be
-   * visible. The remaining responses are revealed one-at-a-time as the
-   * learner clicks the Continue button.
+   * Active feedback being narrated for one of the responses. When present
+   * the dialogue text bubble is replaced with a feedback bubble and the
+   * matching response card is highlighted. Responses always stay visible
+   * (Articulate-style); they are display-only and not clickable in preview.
    */
-  revealedResponses: number;
-  onResponseClick: (response: ScenarioResponse) => void;
+  feedback: {
+    text: string;
+    nextAction: ScenarioNextAction;
+    expression?: string;
+    responseIdx?: number;
+  } | null;
+  /**
+   * Index of the response whose feedback is currently shown (-1 when the
+   * walkthrough hasn't started yet for this step).
+   */
+  walkIdx: number;
   onContinue: () => void;
 }) {
   const responses = content.responses || [];
-  const visibleCount = Math.min(
-    Math.max(revealedResponses, 1),
-    responses.length,
-  );
-  const visibleResponses = responses.slice(0, visibleCount);
-  const hasMoreToReveal = visibleCount < responses.length;
-  const responseRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const stepSummary =
     [content.description?.trim(), content.heading?.trim(), content.text?.trim()]
       .filter(Boolean)
       .join(". ") || "Dialogue step";
 
-  useEffect(() => {
-    responseRefs.current = responseRefs.current.slice(0, visibleResponses.length);
-  }, [visibleResponses.length]);
-
-  const moveFocus = (from: number, delta: number) => {
-    const next = Math.max(
-      0,
-      Math.min(visibleResponses.length - 1, from + delta),
-    );
-    responseRefs.current[next]?.focus();
-  };
+  // How many responses still have unseen feedback after `walkIdx`. The
+  // Continue button label flips to "Continue to next step" once they're all
+  // exhausted.
+  const remainingFeedbacks = responses.reduce((acc, r, idx) => {
+    if (idx > walkIdx && r?.feedback?.trim()) return acc + 1;
+    return acc;
+  }, 0);
+  const isFinalContinue = remainingFeedbacks === 0;
 
   return (
     <div
@@ -467,13 +474,20 @@ function DialogueLayout({
       aria-label={stepSummary}
     >
       <div className="flex w-full flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
+        {/*
+          Dialogue bubble (left). When the learner is walking through the
+          response feedbacks via Continue, this slot temporarily shows the
+          feedback text for the active response instead of the step's
+          question. The response choices column stays visible the whole
+          time so the layout mirrors Articulate-style scenarios.
+        */}
         <div
           className={cn(
             "relative max-w-[420px] rounded-2xl bg-white px-4 py-3 text-foreground shadow-2xl md:px-5 md:py-4",
             characterPresent ? "md:ml-[200px]" : "mx-auto md:mx-0",
           )}
           role="region"
-          aria-label="Scene content"
+          aria-label={feedback ? "Response feedback" : "Scene content"}
         >
           {characterPresent ? (
             <span
@@ -481,14 +495,34 @@ function DialogueLayout({
               className="absolute -left-1.5 bottom-5 hidden h-2.5 w-2.5 rotate-45 bg-white md:block"
             />
           ) : null}
-          {content.heading?.trim() ? (
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:text-[12px]">
-              {content.heading}
-            </p>
-          ) : null}
-          <p className="break-words font-serif text-sm leading-relaxed md:text-[15px]">
-            {content.text?.trim() || "Add dialogue in block settings."}
-          </p>
+          {feedback ? (
+            <>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-primary md:text-[12px]">
+                Feedback
+                {typeof feedback.responseIdx === "number"
+                  ? ` · Response ${feedback.responseIdx + 1}`
+                  : ""}
+              </p>
+              <p
+                key={`fb-${feedback.responseIdx ?? "x"}`}
+                className="break-words text-sm leading-relaxed md:text-[15px] motion-safe:animate-in motion-safe:fade-in"
+                aria-live="polite"
+              >
+                {feedback.text}
+              </p>
+            </>
+          ) : (
+            <>
+              {content.heading?.trim() ? (
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:text-[12px]">
+                  {content.heading}
+                </p>
+              ) : null}
+              <p className="break-words font-serif text-sm leading-relaxed md:text-[15px]">
+                {content.text?.trim() || "Add dialogue in block settings."}
+              </p>
+            </>
+          )}
         </div>
 
         <div
@@ -504,94 +538,64 @@ function DialogueLayout({
               Add responses in block settings.
             </div>
           ) : (
-            visibleResponses.map((response, idx) => (
-              <button
-                key={response.id}
-                ref={(el) => {
-                  responseRefs.current[idx] = el;
-                }}
-                type="button"
-                role="radio"
-                aria-checked="false"
-                aria-label={`Response ${idx + 1}: ${response.text?.trim() || `Option ${idx + 1}`}`}
-                onClick={() => onResponseClick(response)}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-                    e.preventDefault();
-                    moveFocus(idx, 1);
-                  } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-                    e.preventDefault();
-                    moveFocus(idx, -1);
-                  } else if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onResponseClick(response);
-                  }
-                }}
-                className="group flex min-h-11 touch-manipulation items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-[13px] font-medium text-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-4 md:py-3 md:text-[14px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
-              >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold tabular-nums text-background md:h-7 md:w-7 md:text-[12px]">
-                  {idx + 1}
-                </span>
-                <span className="min-w-0 flex-1 break-words">
-                  {response.text?.trim() || `Response ${idx + 1}`}
-                </span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground md:h-4 md:w-4" />
-              </button>
-            ))
+            responses.map((response, idx) => {
+              const isActive = walkIdx === idx;
+              const isSeen = walkIdx >= 0 && idx <= walkIdx;
+              return (
+                <div
+                  key={response.id}
+                  role="listitem"
+                  aria-label={`Response ${idx + 1}: ${response.text?.trim() || `Option ${idx + 1}`}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className={cn(
+                    "group flex min-h-11 items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium shadow-lg transition md:gap-3 md:px-4 md:py-3 md:text-[14px]",
+                    isActive
+                      ? "scale-[1.01] bg-primary text-primary-foreground ring-2 ring-primary/60"
+                      : isSeen
+                        ? "bg-white/85 text-foreground opacity-70"
+                        : "bg-white text-foreground",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums md:h-7 md:w-7 md:text-[12px]",
+                      isActive
+                        ? "bg-primary-foreground text-primary"
+                        : "bg-foreground text-background",
+                    )}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 break-words">
+                    {response.text?.trim() || `Response ${idx + 1}`}
+                  </span>
+                </div>
+              );
+            })
           )}
-          {hasMoreToReveal ? (
-            <p className="text-center text-[11px] font-medium uppercase tracking-wide text-white/55 md:text-[12px]">
-              {visibleCount} of {responses.length} shown — tap Continue for the next response
-            </p>
-          ) : null}
         </div>
       </div>
 
-      <div className="flex w-full justify-center md:justify-end">
+      <div className="flex w-full items-center justify-between gap-3">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-white/55 md:text-[12px]">
+          {responses.length === 0
+            ? null
+            : walkIdx < 0
+              ? remainingFeedbacks > 0
+                ? `Continue to walk through ${remainingFeedbacks} response feedback${remainingFeedbacks === 1 ? "" : "s"}`
+                : null
+              : isFinalContinue
+                ? "All responses shown — Continue to the next step"
+                : `Showing response ${walkIdx + 1} feedback`}
+        </p>
         <Button
           type="button"
           onClick={onContinue}
-          aria-label={
-            hasMoreToReveal ? "Show next response" : "Continue to next step"
-          }
+          aria-label={isFinalContinue ? "Continue to next step" : "Show next response feedback"}
           className="min-h-11 touch-manipulation rounded-full border-0 bg-white px-8 text-[12px] font-semibold uppercase tracking-wide text-foreground shadow-lg hover:bg-white/90"
         >
           Continue
           <ChevronRight className="ml-1 h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function FeedbackBubble({
-  text,
-  onContinue,
-  characterPresent,
-}: {
-  text: string;
-  onContinue: () => void;
-  characterPresent: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "w-full max-w-[460px] rounded-2xl bg-white px-5 py-4 text-foreground shadow-2xl md:px-6 md:py-5",
-        characterPresent ? "md:ml-[200px]" : "mx-auto",
-      )}
-    >
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:text-[12px]">
-        Feedback
-      </p>
-      <p className="mt-1.5 text-sm leading-relaxed md:mt-2 md:text-[15px]">{text}</p>
-      <div className="mt-3 flex justify-end md:mt-4">
-        <Button
-          type="button"
-          onClick={onContinue}
-          className="h-9 rounded-full bg-primary px-5 text-[11px] font-semibold uppercase tracking-wide text-primary-foreground hover:bg-primary/90 md:h-10 md:px-6 md:text-[12.5px]"
-        >
-          Continue
-          <ChevronRight className="ml-1 h-3.5 w-3.5 md:h-4 md:w-4" />
         </Button>
       </div>
     </div>
