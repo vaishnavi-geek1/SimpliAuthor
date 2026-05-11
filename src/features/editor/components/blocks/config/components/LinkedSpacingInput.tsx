@@ -2,7 +2,7 @@ import React from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import { Link, Unlink } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 interface LinkedSpacingInputProps {
   label?: string;
@@ -25,6 +25,22 @@ export function LinkedSpacingInput({
   onBottomChange,
   onLinkedChange,
 }: LinkedSpacingInputProps) {
+  const MAX_SPACING = 120;
+
+  const handleTopChange = (val: number) => {
+    const safeVal = Math.min(Math.max(0, val), MAX_SPACING);
+    if (isLinked) {
+      onLinkedChange(safeVal);
+    } else {
+      onTopChange(safeVal);
+    }
+  };
+
+  const handleBottomChange = (val: number) => {
+    const safeVal = Math.min(Math.max(0, val), MAX_SPACING);
+    onBottomChange(safeVal);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -43,41 +59,56 @@ export function LinkedSpacingInput({
       </div>
 
       <div className="space-y-6 pt-2">
+        {/* Top / Linked Slider Section */}
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <Label className="text-xs text-muted-foreground">
               {isLinked ? "Top & Bottom" : "Top"}
             </Label>
-            <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">{topValue}px</span>
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                value={topValue}
+                onChange={(e) => handleTopChange(parseInt(e.target.value) || 0)}
+                className="h-7 w-16 text-xs font-mono px-2"
+                min={0}
+                max={MAX_SPACING}
+              />
+              <span className="text-[10px] text-muted-foreground font-mono">px</span>
+            </div>
           </div>
           <Slider
             value={[topValue]}
             min={0}
-            max={200}
+            max={MAX_SPACING}
             step={1}
-            onValueChange={(vals) => {
-              const val = vals[0];
-              if (isLinked) {
-                onLinkedChange(val);
-              } else {
-                onTopChange(val);
-              }
-            }}
+            onValueChange={(vals) => handleTopChange(vals[0])}
           />
         </div>
 
+        {/* Bottom Slider Section (Only if not linked) */}
         {!isLinked && (
           <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
             <div className="flex justify-between items-center">
               <Label className="text-xs text-muted-foreground">Bottom</Label>
-              <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">{bottomValue}px</span>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  value={bottomValue}
+                  onChange={(e) => handleBottomChange(parseInt(e.target.value) || 0)}
+                  className="h-7 w-16 text-xs font-mono px-2"
+                  min={0}
+                  max={MAX_SPACING}
+                />
+                <span className="text-[10px] text-muted-foreground font-mono">px</span>
+              </div>
             </div>
             <Slider
               value={[bottomValue]}
               min={0}
-              max={200}
+              max={MAX_SPACING}
               step={1}
-              onValueChange={(vals) => onBottomChange(vals[0])}
+              onValueChange={(vals) => handleBottomChange(vals[0])}
             />
           </div>
         )}

@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { TextBlockConfig } from "./panels/TextBlockConfig";
 import { StepFlowConfig } from "./panels/StepFlowConfig";
+import { QuoteConfig } from "./panels/QuoteConfig";
 
 interface BlockConfigModalProps {
   isOpen: boolean;
@@ -39,6 +40,9 @@ export function BlockConfigModal({ isOpen, onOpenChange, block, onUpdate }: Bloc
         return <TextBlockConfig block={localBlock} onUpdate={setLocalBlock} />;
       case "STEP_FLOW":
         return <StepFlowConfig block={localBlock} onUpdate={setLocalBlock} />;
+      case "QUOTE":
+      case "quote":
+        return <QuoteConfig block={localBlock} onUpdate={setLocalBlock} />;
       default:
         // Render a generic configuration panel for other blocks
         return <TextBlockConfig block={localBlock} onUpdate={setLocalBlock} />;

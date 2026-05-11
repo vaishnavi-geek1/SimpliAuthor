@@ -263,7 +263,7 @@ export default function PreviewPage() {
                             const items = Array.isArray(parsed) ? parsed : (parsed?.items || []);
                             return { id: b.id, type: 'accordion', content: { items } } as Block;
                         }
-                        case 'SUBHEADING':
+                        case 'SUBHEADING_ONLY':
                         case 'SUBHEADING_ONLY':
                             return { id: b.id, type: 'subheading', content: { heading: parsed?.subheading || parsed?.heading || '', text: parsed?.text || '' } } as Block;
                         case 'PARAGRAPH_WITH_SUBHEADING':

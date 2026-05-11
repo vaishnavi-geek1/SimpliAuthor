@@ -57,14 +57,14 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
   const widthClass = getContentWidthClass(config.contentWidth);
 
   const customStyle: React.CSSProperties = {};
-  
+
   // Always apply vertical spacing if present, or if blockPadding is custom
   const topPadding = config.paddingTop ?? config.verticalSpacingTop ?? config.verticalSpacing;
   const bottomPadding = config.paddingBottom ?? config.verticalSpacingBottom ?? config.verticalSpacing;
 
   if (topPadding !== undefined) customStyle.paddingTop = `${topPadding}px`;
   if (bottomPadding !== undefined) customStyle.paddingBottom = `${bottomPadding}px`;
-  
+
   if (config.blockPadding === "custom" || config.verticalSpacing !== undefined) {
     customStyle.paddingLeft = "1.5rem";
     customStyle.paddingRight = "1.5rem";
@@ -81,17 +81,19 @@ export function BlockStyleWrapper({ block, children, className }: BlockStyleWrap
     customStyle.backgroundRepeat = "no-repeat";
   }
 
-  const isCustomBg = bgClass !== "bg-transparent" || !!style.customColor || (style.backgroundColor === "image" && !!style.backgroundImage?.url);
+  const borderRadiusValue = config.borderRadius ?? style.borderRadius;
+  if (borderRadiusValue !== undefined) {
+    customStyle.borderRadius = `${borderRadiusValue}px`;
+  }
+
+  const isCustomBg = bgClass !== "bg-transparent" || !!style.customColor || (style.backgroundColor === "image" && !!style.backgroundImage?.url) || borderRadiusValue !== undefined;
 
   return (
-    <div 
+    <div
       className={cn(
-        "w-full transition-all duration-300 rounded-md overflow-hidden relative", 
-        bgClass, 
-        paddingClass, 
-        // When a custom background is applied, force the immediate inner block wrappers to be transparent
-        // so the wrapper background is visible, overriding the hardcoded bg classes in components
-        isCustomBg && "[&>div>div]:!bg-transparent [&>div>div>div]:!bg-transparent",
+        "w-full transition-all duration-300 rounded-md overflow-hidden relative",
+        bgClass,
+        paddingClass,
         className
       )}
       style={Object.keys(customStyle).length > 0 ? customStyle : undefined}
