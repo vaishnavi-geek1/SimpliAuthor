@@ -211,6 +211,8 @@ export interface Block {
   moduleId?: string;
   serverId?: string;
   contentJson?: any; // Add this to associate with a module for AI context
+  config?: any;
+  style?: any;
 }
 
 export interface Lesson {
