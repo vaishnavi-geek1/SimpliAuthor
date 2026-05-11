@@ -276,6 +276,44 @@ export const resolveCharacterImage = (url?: string | null): string => {
   return url;
 };
 
+/**
+ * Pose key derived from a character slug (e.g. `male-thinking` → `thinking`).
+ * Used to align the registry with the per-step / per-response `expression` value.
+ */
+export const poseKeyFromCharacterSlug = (slug?: string | null): string =>
+  (slug || "").replace(/^male-|^female-/, "").replace(/-/g, "").toLowerCase();
+
+/**
+ * Returns the URL of the pose that best matches the scene's character identity
+ * (gender derived from `sceneCharacterUrl`) **and** the per-step / per-response
+ * `expression`.
+ *
+ * Falls back to:
+ *  1. The scene's chosen character image (when the expression doesn't match
+ *     any registered pose, e.g. "neutral").
+ *  2. The default scene character image when the scene has none picked yet.
+ */
+export const getCharacterImageForExpression = (
+  sceneCharacterUrl: string | null | undefined,
+  expression: string | null | undefined,
+  fallbackPersona?: "male" | "female",
+): string => {
+  const sceneAsset = getCharacterByImage(sceneCharacterUrl ?? undefined);
+  const gender: CharacterGender =
+    sceneAsset?.gender ??
+    (fallbackPersona === "male" ? "Male" : fallbackPersona === "female" ? "Female" : "Female");
+  const key = (expression || "").trim().toLowerCase();
+
+  if (key) {
+    const match = CHARACTER_REGISTRY.find(
+      (c) => c.gender === gender && poseKeyFromCharacterSlug(c.slug) === key,
+    );
+    if (match) return match.image;
+  }
+
+  return sceneAsset?.image ?? resolveSceneCharacterImage(sceneCharacterUrl);
+};
+
 export const listCharacters = (): MockCharacter[] =>
   CHARACTER_REGISTRY.map(({ id, name, image, clothing, gender, ageGroup }) => ({
     id,

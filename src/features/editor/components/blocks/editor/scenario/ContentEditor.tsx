@@ -26,9 +26,14 @@ import ScenePreview from "./ScenePreview";
 import ScenarioToggle from "./ScenarioToggle";
 import CharacterControls from "./CharacterControls";
 import AccessibilitySection from "./AccessibilitySection";
-import NavigationActionSelect from "./NavigationActionSelect";
+import NavigationActionSelect, {
+  NewContentDraft,
+} from "./NavigationActionSelect";
 import ResponseCard from "./ResponseCard";
-import { ScenarioCharacterAsset } from "./scenario-assets";
+import {
+  ScenarioCharacterAsset,
+  getCharacterImageForExpression,
+} from "./scenario-assets";
 
 const MAX_RESPONSES = 4;
 
@@ -38,7 +43,22 @@ type ContentEditorProps = {
   scenes: ScenarioScene[];
   onUpdateContent: (patch: Partial<ScenarioContent>) => void;
   onResponseUpdate: (responseId: string, patch: Partial<ScenarioResponse>) => void;
+  /**
+   * Picker on the step's "Character" tab / Text section.
+   * Atomically applies the chosen character to the scene AND tags the
+   * current step's `expression` with that pose (see `ScenarioEditor`).
+   */
   onSelectCharacter: (character: ScenarioCharacterAsset) => void;
+  /**
+   * Picker on each response card.
+   * Same atomic semantics, scoped to the given response.
+   */
+  onSelectCharacterForResponse?: (
+    responseId: string,
+    character: ScenarioCharacterAsset,
+  ) => void;
+  /** Inline "New content" creator used by `NavigationActionSelect`. */
+  onCreateContent?: (draft: NewContentDraft) => string | null;
 };
 
 type DialogueTab = "content" | "character" | "branching";
@@ -50,10 +70,22 @@ export default function ContentEditor({
   onUpdateContent,
   onResponseUpdate,
   onSelectCharacter,
+  onSelectCharacterForResponse,
+  onCreateContent,
 }: ContentEditorProps) {
   const isDialogue = content.type === "dialogue";
   const responses = content.responses || [];
-  const characterAvatarUrl = scene.character?.url || undefined;
+  /**
+   * Per-step avatar — resolved from the scene's character identity
+   * (gender baseline) PLUS the step's own `expression`. This ensures the
+   * avatar pill reflects the step's saved pose, even after the scene-level
+   * `character.url` is changed by another step or response.
+   */
+  const characterAvatarUrl = getCharacterImageForExpression(
+    scene.character?.url,
+    content.expression,
+    scene.persona,
+  );
   const responsesAtLimit = responses.length >= MAX_RESPONSES;
 
   const [tab, setTab] = useState<DialogueTab>("content");
@@ -89,10 +121,21 @@ export default function ContentEditor({
         .map((r, i) => ({ ...r, orderIndex: i + 1 })),
     });
 
+  // Build a scene shape whose character URL reflects the *current step's*
+  // resolved pose so the canvas preview stays in sync with the pill below it
+  // (without mutating the underlying scene).
+  const sceneForPreview: ScenarioScene = {
+    ...scene,
+    character: {
+      ...(scene.character || { fileId: null, url: "", altText: "" }),
+      url: characterAvatarUrl,
+    },
+  };
+
   return (
     <div>
       <div className="space-y-3 px-3 pt-3">
-        <ScenePreview scene={scene} characterPosition="left" />
+        <ScenePreview scene={sceneForPreview} characterPosition="left" />
         <div className="flex items-center justify-between gap-2">
           <span className="text-[12.5px] font-semibold tabular-nums text-foreground">
             {scene.orderIndex}.{content.orderIndex}
@@ -138,15 +181,19 @@ export default function ContentEditor({
           onAddResponse={addResponse}
           onDeleteResponse={deleteResponse}
           onSelectCharacter={onSelectCharacter}
+          onSelectCharacterForResponse={onSelectCharacterForResponse}
+          onCreateContent={onCreateContent}
         />
       ) : (
         <TextEditor
           content={content}
+          scene={scene}
           scenes={scenes}
           characterAvatarUrl={characterAvatarUrl}
           characterAltText={scene.character?.altText}
           onUpdateContent={onUpdateContent}
           onSelectCharacter={onSelectCharacter}
+          onCreateContent={onCreateContent}
         />
       )}
     </div>
@@ -169,6 +216,11 @@ type DialogueEditorProps = {
   onAddResponse: () => void;
   onDeleteResponse: (responseId: string) => void;
   onSelectCharacter: (character: ScenarioCharacterAsset) => void;
+  onSelectCharacterForResponse?: (
+    responseId: string,
+    character: ScenarioCharacterAsset,
+  ) => void;
+  onCreateContent?: (draft: NewContentDraft) => string | null;
 };
 
 function DialogueEditor({
@@ -185,6 +237,8 @@ function DialogueEditor({
   onAddResponse,
   onDeleteResponse,
   onSelectCharacter,
+  onSelectCharacterForResponse,
+  onCreateContent,
 }: DialogueEditorProps) {
   return (
     <Tabs value={tab} onValueChange={(v) => onTabChange(v as DialogueTab)} className="mt-3">
@@ -253,12 +307,22 @@ function DialogueEditor({
                 response={response}
                 index={idx}
                 scenes={scenes}
-                characterAvatarUrl={characterAvatarUrl}
+                currentSceneId={scene.id}
+                characterAvatarUrl={getCharacterImageForExpression(
+                  scene.character?.url,
+                  response.expression,
+                  scene.persona,
+                )}
                 characterAltText={scene.character?.altText}
                 canDelete={responses.length > 1}
                 onDelete={() => onDeleteResponse(response.id)}
                 onChange={(patch) => onResponseUpdate(response.id, patch)}
-                onSelectCharacter={onSelectCharacter}
+                onSelectCharacter={
+                  onSelectCharacterForResponse
+                    ? (character) => onSelectCharacterForResponse(response.id, character)
+                    : onSelectCharacter
+                }
+                onCreateContent={onCreateContent}
               />
             ))}
 
@@ -291,20 +355,24 @@ function DialogueEditor({
 
 type TextEditorProps = {
   content: ScenarioContent;
+  scene: ScenarioScene;
   scenes: ScenarioScene[];
   characterAvatarUrl?: string;
   characterAltText?: string;
   onUpdateContent: (patch: Partial<ScenarioContent>) => void;
   onSelectCharacter: (character: ScenarioCharacterAsset) => void;
+  onCreateContent?: (draft: NewContentDraft) => string | null;
 };
 
 function TextEditor({
   content,
+  scene,
   scenes,
   characterAvatarUrl,
   characterAltText,
   onUpdateContent,
   onSelectCharacter,
+  onCreateContent,
 }: TextEditorProps) {
   return (
     <div className="space-y-5 px-3 pb-8 pt-4">
@@ -372,6 +440,8 @@ function TextEditor({
           onChange={(next) => onUpdateContent({ nextAction: next })}
           scenes={scenes}
           variant="text"
+          currentSceneId={scene.id}
+          onCreateContent={onCreateContent}
         />
       </section>
     </div>

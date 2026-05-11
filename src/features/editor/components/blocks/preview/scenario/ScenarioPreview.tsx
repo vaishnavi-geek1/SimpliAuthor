@@ -10,6 +10,7 @@ import { defaultAction, normalizeScenario } from "../../editor/scenario/scenario
 import ScenarioCharacterImage from "../../editor/scenario/ScenarioCharacterImage";
 import {
   DEFAULT_AVATAR_PORTRAIT_IMAGE,
+  getCharacterImageForExpression,
   resolveSceneBackgroundImage,
 } from "../../editor/scenario/scenario-assets";
 import type {
@@ -38,6 +39,7 @@ export default function ScenarioPreview({ block }: { block: Block }) {
   const [feedback, setFeedback] = useState<{
     text: string;
     nextAction: ScenarioNextAction;
+    expression?: string;
   } | null>(null);
   const [completed, setCompleted] = useState(false);
 
@@ -110,7 +112,11 @@ export default function ScenarioPreview({ block }: { block: Block }) {
 
   const handleResponseClick = (response: ScenarioResponse) => {
     if (response.feedback?.trim()) {
-      setFeedback({ text: response.feedback, nextAction: response.nextAction });
+      setFeedback({
+        text: response.feedback,
+        nextAction: response.nextAction,
+        expression: response.expression,
+      });
       return;
     }
     advance(response.nextAction);
@@ -212,7 +218,11 @@ function Stage({
   scene: ScenarioScene;
   content?: ScenarioContent;
   showCharacter: boolean;
-  feedback: { text: string; nextAction: ScenarioNextAction } | null;
+  feedback: {
+    text: string;
+    nextAction: ScenarioNextAction;
+    expression?: string;
+  } | null;
   completed: boolean;
   onAdvance: (action?: ScenarioNextAction) => void;
   onResponseClick: (response: ScenarioResponse) => void;
@@ -222,6 +232,16 @@ function Stage({
   const hasBackground = Boolean(scene.background?.url);
   const hasCharacter = Boolean(scene.character?.url);
   const backgroundUrl = resolveSceneBackgroundImage(scene.background?.url);
+
+  // Active expression drives which pose is rendered:
+  //   - while showing per-response feedback, use the response's expression
+  //   - otherwise use the current step's expression
+  const activeExpression = feedback?.expression ?? content?.expression;
+  const characterImage = getCharacterImageForExpression(
+    scene.character?.url,
+    activeExpression,
+    scene.persona,
+  );
 
   return (
     <div className="relative h-full min-h-[320px] w-full">
@@ -243,7 +263,8 @@ function Stage({
       {showCharacter && hasCharacter ? (
         <div className="pointer-events-none absolute bottom-0 left-[6%] flex h-[88%] items-end">
           <ScenarioCharacterImage
-            src={scene.character!.url as string}
+            key={characterImage}
+            src={characterImage}
             alt={scene.character?.altText || "Character"}
             width={520}
             height={780}
