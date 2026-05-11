@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScenarioNextAction, ScenarioResponse, ScenarioScene } from "./types";
 import { defaultAction } from "./scenario-utils";
 import CharacterControls from "./CharacterControls";
-import NavigationActionSelect from "./NavigationActionSelect";
+import NavigationActionSelect, { NewContentDraft } from "./NavigationActionSelect";
 import AccessibilitySection from "./AccessibilitySection";
 import { ScenarioCharacterAsset } from "./scenario-assets";
 
@@ -17,6 +17,8 @@ type ResponseCardProps = {
   response: ScenarioResponse;
   index: number;
   scenes: ScenarioScene[];
+  /** Scene the response belongs to (default target for inline "New content"). */
+  currentSceneId?: string;
   characterAvatarUrl?: string;
   characterAltText?: string;
   onChange: (patch: Partial<ScenarioResponse>) => void;
@@ -28,18 +30,22 @@ type ResponseCardProps = {
    * picker (changes the scene's character — same model used elsewhere).
    */
   onSelectCharacter?: (character: ScenarioCharacterAsset) => void;
+  /** Inline "New content" creator used by `NavigationActionSelect`. */
+  onCreateContent?: (draft: NewContentDraft) => string | null;
 };
 
 export default function ResponseCard({
   response,
   index,
   scenes,
+  currentSceneId,
   characterAvatarUrl,
   characterAltText,
   onChange,
   onDelete,
   canDelete,
   onSelectCharacter,
+  onCreateContent,
 }: ResponseCardProps) {
   const isTryAgain = response.nextAction.type === "TRY_AGAIN";
 
@@ -141,6 +147,8 @@ export default function ResponseCard({
               onChange={(next) => onChange({ nextAction: next })}
               scenes={scenes}
               excludeTryAgain
+              currentSceneId={currentSceneId}
+              onCreateContent={onCreateContent}
             />
           </div>
           <div className="flex items-center gap-2">

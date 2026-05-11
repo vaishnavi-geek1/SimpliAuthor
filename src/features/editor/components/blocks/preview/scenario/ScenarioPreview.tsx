@@ -10,6 +10,7 @@ import { defaultAction, normalizeScenario } from "../../editor/scenario/scenario
 import ScenarioCharacterImage from "../../editor/scenario/ScenarioCharacterImage";
 import {
   DEFAULT_AVATAR_PORTRAIT_IMAGE,
+  getCharacterImageForExpression,
   resolveSceneBackgroundImage,
 } from "../../editor/scenario/scenario-assets";
 import type {
@@ -38,14 +39,28 @@ export default function ScenarioPreview({ block }: { block: Block }) {
   const [feedback, setFeedback] = useState<{
     text: string;
     nextAction: ScenarioNextAction;
+    expression?: string;
   } | null>(null);
   const [completed, setCompleted] = useState(false);
+  /**
+   * Progressive reveal counter for the current dialogue step's responses.
+   * Starts at 1 (only the first response is visible). Clicking Continue on
+   * a dialogue step with more responses available bumps this up so the next
+   * response becomes visible. Resets to 1 whenever the step changes.
+   */
+  const [revealedResponses, setRevealedResponses] = useState(1);
 
   useEffect(() => {
     setCursor(startCursor(scenario));
     setFeedback(null);
     setCompleted(false);
+    setRevealedResponses(1);
   }, [scenario]);
+
+  // Reset the reveal counter whenever the user lands on a new step / scene.
+  useEffect(() => {
+    setRevealedResponses(1);
+  }, [cursor.sceneIdx, cursor.contentIdx]);
 
   const scenes = scenario.scenes;
   const scene: ScenarioScene | undefined = scenes[cursor.sceneIdx];
@@ -110,7 +125,11 @@ export default function ScenarioPreview({ block }: { block: Block }) {
 
   const handleResponseClick = (response: ScenarioResponse) => {
     if (response.feedback?.trim()) {
-      setFeedback({ text: response.feedback, nextAction: response.nextAction });
+      setFeedback({
+        text: response.feedback,
+        nextAction: response.nextAction,
+        expression: response.expression,
+      });
       return;
     }
     advance(response.nextAction);
@@ -125,6 +144,21 @@ export default function ScenarioPreview({ block }: { block: Block }) {
     setCursor(startCursor(scenario));
     setFeedback(null);
     setCompleted(false);
+    setRevealedResponses(1);
+  };
+
+  /**
+   * Dialogue step Continue button.
+   *  - If there are still hidden responses → reveal one more.
+   *  - Otherwise behave like before and advance to the next step.
+   */
+  const handleDialogueContinue = () => {
+    const total = content?.responses?.length ?? 0;
+    if (total > revealedResponses) {
+      setRevealedResponses((n) => Math.min(n + 1, total));
+      return;
+    }
+    advance(defaultAction());
   };
 
   if (!scenes.length) {
@@ -172,9 +206,11 @@ export default function ScenarioPreview({ block }: { block: Block }) {
             showCharacter={showCharacter}
             feedback={feedback}
             completed={completed}
+            revealedResponses={revealedResponses}
             onAdvance={advance}
             onResponseClick={handleResponseClick}
             onFeedbackContinue={handleFeedbackContinue}
+            onDialogueContinue={handleDialogueContinue}
             onRestart={handleRestart}
           />
         ) : (
@@ -204,24 +240,50 @@ function Stage({
   showCharacter,
   feedback,
   completed,
+  revealedResponses,
   onAdvance,
   onResponseClick,
   onFeedbackContinue,
+  onDialogueContinue,
   onRestart,
 }: {
   scene: ScenarioScene;
   content?: ScenarioContent;
   showCharacter: boolean;
-  feedback: { text: string; nextAction: ScenarioNextAction } | null;
+  feedback: {
+    text: string;
+    nextAction: ScenarioNextAction;
+    expression?: string;
+  } | null;
   completed: boolean;
+  revealedResponses: number;
   onAdvance: (action?: ScenarioNextAction) => void;
   onResponseClick: (response: ScenarioResponse) => void;
   onFeedbackContinue: () => void;
+  onDialogueContinue: () => void;
   onRestart: () => void;
 }) {
   const hasBackground = Boolean(scene.background?.url);
   const hasCharacter = Boolean(scene.character?.url);
   const backgroundUrl = resolveSceneBackgroundImage(scene.background?.url);
+
+  // Active expression drives which pose is rendered:
+  //   - while showing per-response feedback, use the response's expression
+  //   - otherwise use the current step's expression
+  const activeExpression = feedback?.expression ?? content?.expression;
+  /**
+   * Full-body art is only resolved when a character has actually been
+   * picked. A fresh scene with `showCharacter` on falls back to the small
+   * default avatar badge below instead of a hard-coded full-body pose
+   * (e.g. `male_thinking.png`).
+   */
+  const characterImage = hasCharacter
+    ? getCharacterImageForExpression(
+        scene.character?.url,
+        activeExpression,
+        scene.persona,
+      )
+    : "";
 
   return (
     <div className="relative h-full min-h-[320px] w-full">
@@ -241,20 +303,20 @@ function Stage({
       ) : null}
 
       {showCharacter && hasCharacter ? (
-        <div className="pointer-events-none absolute bottom-0 left-[6%] flex h-[88%] items-end">
+        <div className="pointer-events-none absolute inset-y-0 left-[3%] flex w-[26%] max-w-[280px] items-center">
           <ScenarioCharacterImage
-            src={scene.character!.url as string}
+            key={characterImage}
+            src={characterImage}
             alt={scene.character?.altText || "Character"}
             width={520}
             height={780}
             unoptimized
-            className="h-full w-auto max-h-full object-contain drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
+            className="h-full w-full object-contain object-left drop-shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
           />
         </div>
-      ) : null}
-      {showCharacter && !hasCharacter ? (
+      ) : showCharacter ? (
         <div
-          className="pointer-events-none absolute bottom-4 left-[6%] flex flex-col items-center gap-1.5"
+          className="pointer-events-none absolute bottom-4 left-4 flex flex-col items-center gap-1.5"
           aria-hidden
         >
           <span className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-white/90 bg-[#f3f3f3] shadow-[0_6px_20px_rgba(0,0,0,0.45)]">
@@ -279,7 +341,14 @@ function Stage({
         >
           {feedback?.text ? `Feedback: ${feedback.text}` : ""}
         </div>
-        <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-6 md:px-8">
+        {/*
+          `items-start` (instead of `items-center`) ensures tall response stacks
+          scroll from the TOP rather than getting cropped at the head.
+          `my-auto` on the inner content keeps short content vertically centered
+          when there's spare room.
+        */}
+        <div className="flex flex-1 items-start justify-center overflow-y-auto px-4 py-6 md:px-8">
+          <div className="my-auto flex w-full justify-center">
           {completed ? (
             <CompletedCard onRestart={onRestart} />
           ) : !content ? (
@@ -300,10 +369,12 @@ function Stage({
             <DialogueLayout
               content={content}
               characterPresent={showCharacter && hasCharacter}
+              revealedResponses={revealedResponses}
               onResponseClick={onResponseClick}
-              onContinue={() => onAdvance(defaultAction())}
+              onContinue={onDialogueContinue}
             />
           )}
+          </div>
         </div>
       </div>
     </div>
@@ -350,15 +421,28 @@ function TitleCard({
 function DialogueLayout({
   content,
   characterPresent,
+  revealedResponses,
   onResponseClick,
   onContinue,
 }: {
   content: ScenarioContent;
   characterPresent: boolean;
+  /**
+   * How many responses (from the top of the list) should currently be
+   * visible. The remaining responses are revealed one-at-a-time as the
+   * learner clicks the Continue button.
+   */
+  revealedResponses: number;
   onResponseClick: (response: ScenarioResponse) => void;
   onContinue: () => void;
 }) {
   const responses = content.responses || [];
+  const visibleCount = Math.min(
+    Math.max(revealedResponses, 1),
+    responses.length,
+  );
+  const visibleResponses = responses.slice(0, visibleCount);
+  const hasMoreToReveal = visibleCount < responses.length;
   const responseRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const stepSummary =
     [content.description?.trim(), content.heading?.trim(), content.text?.trim()]
@@ -366,11 +450,14 @@ function DialogueLayout({
       .join(". ") || "Dialogue step";
 
   useEffect(() => {
-    responseRefs.current = responseRefs.current.slice(0, responses.length);
-  }, [responses.length]);
+    responseRefs.current = responseRefs.current.slice(0, visibleResponses.length);
+  }, [visibleResponses.length]);
 
   const moveFocus = (from: number, delta: number) => {
-    const next = Math.max(0, Math.min(responses.length - 1, from + delta));
+    const next = Math.max(
+      0,
+      Math.min(visibleResponses.length - 1, from + delta),
+    );
     responseRefs.current[next]?.focus();
   };
 
@@ -417,7 +504,7 @@ function DialogueLayout({
               Add responses in block settings.
             </div>
           ) : (
-            responses.map((response, idx) => (
+            visibleResponses.map((response, idx) => (
               <button
                 key={response.id}
                 ref={(el) => {
@@ -440,7 +527,7 @@ function DialogueLayout({
                     onResponseClick(response);
                   }
                 }}
-                className="group flex min-h-11 touch-manipulation items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-[13px] font-medium text-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-4 md:py-3 md:text-[14px]"
+                className="group flex min-h-11 touch-manipulation items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-[13px] font-medium text-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-4 md:py-3 md:text-[14px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold tabular-nums text-background md:h-7 md:w-7 md:text-[12px]">
                   {idx + 1}
@@ -452,6 +539,11 @@ function DialogueLayout({
               </button>
             ))
           )}
+          {hasMoreToReveal ? (
+            <p className="text-center text-[11px] font-medium uppercase tracking-wide text-white/55 md:text-[12px]">
+              {visibleCount} of {responses.length} shown — tap Continue for the next response
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -459,6 +551,9 @@ function DialogueLayout({
         <Button
           type="button"
           onClick={onContinue}
+          aria-label={
+            hasMoreToReveal ? "Show next response" : "Continue to next step"
+          }
           className="min-h-11 touch-manipulation rounded-full border-0 bg-white px-8 text-[12px] font-semibold uppercase tracking-wide text-foreground shadow-lg hover:bg-white/90"
         >
           Continue

@@ -14,6 +14,7 @@ import {
 import {
   ScenarioContent,
   ScenarioContentRoot,
+  ScenarioContentType,
   ScenarioResponse,
   ScenarioScene,
 } from "./types";
@@ -23,7 +24,7 @@ import SceneEditor from "./SceneEditor";
 import ContentEditor from "./ContentEditor";
 import CourseMediaModal from "./CourseMediaModal";
 import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
-import { ScenarioCharacterAsset } from "./scenario-assets";
+import { ScenarioCharacterAsset, poseKeyFromCharacterSlug } from "./scenario-assets";
 import {
   removeContentAndSanitizeBranches,
   removeSceneAndSanitizeBranches,
@@ -161,6 +162,35 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
     });
   };
 
+  /**
+   * Inline "New content" creator used by the navigation popover.
+   * Appends the step to the chosen scene and returns its id so the caller
+   * can immediately wire its `nextAction` to point at the new step.
+   */
+  const createContentInScene = (draft: {
+    type: ScenarioContentType;
+    heading: string;
+    text: string;
+    sceneId: string;
+  }): string | null => {
+    const targetScene = scenario.scenes.find((s) => s.id === draft.sceneId);
+    if (!targetScene) return null;
+    const orderIndex = targetScene.contents.length + 1;
+    const base = defaultContent(orderIndex, draft.type);
+    const created: ScenarioContent = {
+      ...base,
+      heading: draft.heading,
+      text: draft.text,
+    };
+    updateScenario((curr) => ({
+      ...curr,
+      scenes: curr.scenes.map((s) =>
+        s.id !== draft.sceneId ? s : { ...s, contents: [...s.contents, created] },
+      ),
+    }));
+    return created.id;
+  };
+
   const requestDeleteScene = (sceneId: string) => {
     if (scenario.scenes.length <= 1) return;
     setPendingSceneDeleteId(sceneId);
@@ -236,6 +266,108 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
             },
       ),
     }));
+
+  /**
+   * Decide if a step/response-level character pick should also rewrite the
+   * scene-level character (gender baseline + URL).
+   *
+   * Yes, when:
+   *   - the scene has no character chosen yet (first pick establishes the baseline), or
+   *   - the picked gender differs from the scene's current gender (user actually
+   *     switched the actor).
+   *
+   * Otherwise we leave `scene.character` untouched so that picking a different
+   * pose on one response/step does NOT leak into others that resolve to the
+   * scene baseline (e.g. responses with the default "neutral" expression).
+   */
+  const shouldRewriteSceneCharacter = (
+    scene: ScenarioScene,
+    character: ScenarioCharacterAsset,
+  ) => {
+    const sceneGender = (scene.persona || "").toLowerCase();
+    const pickedGender = character.gender.toLowerCase();
+    return !scene.character?.url || sceneGender !== pickedGender;
+  };
+
+  const mergedSceneAfterCharacterPick = (
+    scene: ScenarioScene,
+    character: ScenarioCharacterAsset,
+  ): Pick<ScenarioScene, "persona" | "character" | "showCharacter"> | null =>
+    shouldRewriteSceneCharacter(scene, character)
+      ? {
+          persona: character.gender.toLowerCase() as "male" | "female",
+          character: {
+            ...(scene.character || { fileId: null, url: "", altText: "" }),
+            url: character.image,
+            altText: character.name,
+          },
+          showCharacter: true,
+        }
+      : { persona: scene.persona, character: scene.character, showCharacter: true };
+
+  /**
+   * Picker on a step's Character tab / Text section.
+   * Atomically:
+   *   1. tags the current step's `expression` with the chosen pose so the
+   *      preview/pill can render that pose just for this step.
+   *   2. updates the scene character only when actually needed (see
+   *      `shouldRewriteSceneCharacter`).
+   *
+   * Doing all of this in a single `updateScenario` call avoids the closure
+   * race where two consecutive updates would overwrite each other.
+   */
+  const applyCharacterToCurrentStep = (character: ScenarioCharacterAsset) => {
+    if (!selectedScene || !selectedContent) return;
+    const pose = poseKeyFromCharacterSlug(character.slug);
+    updateScenario((curr) => ({
+      ...curr,
+      scenes: curr.scenes.map((s) =>
+        s.id !== selectedScene.id
+          ? s
+          : {
+              ...s,
+              ...mergedSceneAfterCharacterPick(s, character),
+              contents: s.contents.map((c) =>
+                c.id !== selectedContent.id || !pose ? c : { ...c, expression: pose },
+              ),
+            },
+      ),
+    }));
+  };
+
+  /**
+   * Same as `applyCharacterToCurrentStep` but the expression is written onto
+   * a specific response inside the current dialogue step.
+   */
+  const applyCharacterToResponse = (
+    responseId: string,
+    character: ScenarioCharacterAsset,
+  ) => {
+    if (!selectedScene || !selectedContent) return;
+    const pose = poseKeyFromCharacterSlug(character.slug);
+    updateScenario((curr) => ({
+      ...curr,
+      scenes: curr.scenes.map((s) =>
+        s.id !== selectedScene.id
+          ? s
+          : {
+              ...s,
+              ...mergedSceneAfterCharacterPick(s, character),
+              contents: s.contents.map((c) => {
+                if (c.id !== selectedContent.id || c.type !== "dialogue" || !c.responses) {
+                  return c;
+                }
+                return {
+                  ...c,
+                  responses: c.responses.map((r) =>
+                    r.id === responseId && pose ? { ...r, expression: pose } : r,
+                  ),
+                };
+              }),
+            },
+      ),
+    }));
+  };
 
   /* -------------------------- DnD handlers -------------------------- */
 
@@ -339,9 +471,9 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
                   scenes={scenario.scenes}
                   onUpdateContent={updateContent}
                   onResponseUpdate={responseUpdate}
-                  onSelectCharacter={(character) =>
-                    applyCharacterToScene(selectedScene.id, character)
-                  }
+                  onSelectCharacter={applyCharacterToCurrentStep}
+                  onSelectCharacterForResponse={applyCharacterToResponse}
+                  onCreateContent={createContentInScene}
                 />
               )}
             </div>
