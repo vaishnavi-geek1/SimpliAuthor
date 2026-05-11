@@ -11,16 +11,23 @@ import { defaultAction } from "./scenario-utils";
 import CharacterControls from "./CharacterControls";
 import NavigationActionSelect from "./NavigationActionSelect";
 import AccessibilitySection from "./AccessibilitySection";
+import { ScenarioCharacterAsset } from "./scenario-assets";
 
 type ResponseCardProps = {
   response: ScenarioResponse;
   index: number;
   scenes: ScenarioScene[];
   characterAvatarUrl?: string;
+  characterAltText?: string;
   onChange: (patch: Partial<ScenarioResponse>) => void;
   onDelete?: () => void;
   /** Disabled when this is the only response in the dialogue. */
   canDelete: boolean;
+  /**
+   * Optional. When provided, the response shows the searchable character
+   * picker (changes the scene's character — same model used elsewhere).
+   */
+  onSelectCharacter?: (character: ScenarioCharacterAsset) => void;
 };
 
 export default function ResponseCard({
@@ -28,9 +35,11 @@ export default function ResponseCard({
   index,
   scenes,
   characterAvatarUrl,
+  characterAltText,
   onChange,
   onDelete,
   canDelete,
+  onSelectCharacter,
 }: ResponseCardProps) {
   const isTryAgain = response.nextAction.type === "TRY_AGAIN";
 
@@ -57,9 +66,10 @@ export default function ResponseCard({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span className="shrink-0 text-[13px] font-semibold tabular-nums text-foreground">
             {String(index + 1).padStart(2, "0")}
+            <span aria-hidden className="ml-0.5 text-[#8b1313]">*</span>
           </span>
           <Label htmlFor={responseInputId} className="sr-only">
-            Response {index + 1}
+            Response {index + 1} text (required)
           </Label>
           <Input
             id={responseInputId}
@@ -67,6 +77,7 @@ export default function ResponseCard({
             onChange={(e) => onChange({ text: e.target.value })}
             placeholder="Add response text"
             className="h-9 flex-1"
+            aria-required="true"
           />
         </div>
         {onDelete && (
@@ -89,8 +100,10 @@ export default function ResponseCard({
           layout="row"
           showToggle={false}
           avatarUrl={characterAvatarUrl}
+          avatarAltText={characterAltText}
           expression={response.expression}
           onExpressionChange={(expression) => onChange({ expression })}
+          onSelectCharacter={onSelectCharacter}
         />
 
         <div className="space-y-1.5">

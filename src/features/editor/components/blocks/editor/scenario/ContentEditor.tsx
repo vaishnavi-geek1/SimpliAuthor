@@ -252,9 +252,11 @@ function DialogueEditor({
                 index={idx}
                 scenes={scenes}
                 characterAvatarUrl={characterAvatarUrl}
+                characterAltText={scene.character?.altText}
                 canDelete={responses.length > 1}
                 onDelete={() => onDeleteResponse(response.id)}
                 onChange={(patch) => onResponseUpdate(response.id, patch)}
+                onSelectCharacter={onSelectCharacter}
               />
             ))}
 
@@ -315,7 +317,10 @@ function TextEditor({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="text-body" className="text-[13px] font-semibold text-foreground">
+        <Label
+          htmlFor="text-body"
+          className="required text-[13px] font-semibold text-foreground"
+        >
           Body text
         </Label>
         <Textarea
@@ -325,6 +330,7 @@ function TextEditor({
           onChange={(e) => onUpdateContent({ text: e.target.value })}
           placeholder="Add body text"
           className="resize-none"
+          aria-required="true"
         />
       </div>
 
@@ -405,7 +411,10 @@ function DialogueComposer({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="dialogue-text" className="text-[13px] font-semibold text-foreground">
+        <Label
+          htmlFor="dialogue-text"
+          className="required text-[13px] font-semibold text-foreground"
+        >
           Dialogue
         </Label>
         <Textarea
@@ -415,6 +424,7 @@ function DialogueComposer({
           onChange={(e) => onUpdate({ text: e.target.value })}
           placeholder="Prompt a choice for the learner"
           className="resize-none"
+          aria-required="true"
         />
       </div>
     </div>

@@ -49,6 +49,12 @@ type CharacterControlsProps = {
   className?: string;
   /** Merged onto the expression `SelectTrigger` (e.g. `flex-1` for Text step layout). */
   expressionTriggerClassName?: string;
+  /**
+   * Show the expression dropdown even when the searchable character picker
+   * is also rendered. Defaults to `false` (picker-only). Response cards set
+   * this to `true` so the per-response expression remains editable.
+   */
+  forceShowExpression?: boolean;
 };
 
 function ReadOnlyAvatar({ url, alt }: { url?: string; alt?: string }) {
@@ -126,6 +132,7 @@ export default function CharacterControls({
   layout = "stacked",
   className,
   expressionTriggerClassName,
+  forceShowExpression = false,
 }: CharacterControlsProps) {
   const expressionSelect = (
     <Select value={expression} onValueChange={onExpressionChange}>
@@ -158,9 +165,11 @@ export default function CharacterControls({
   );
 
   // When the searchable character picker is shown, the per-pose registry
-  // already conveys expression (Thinking / Happy / Worried / ...), so we
-  // don't render the separate expression dropdown to avoid duplication.
-  const showExpression = !onSelectCharacter;
+  // already conveys expression (Thinking / Happy / Worried / ...), so by
+  // default we don't render the separate expression dropdown to avoid
+  // duplication. Callers that need *per-instance* expression (e.g. response
+  // cards) pass `forceShowExpression`.
+  const showExpression = !onSelectCharacter || forceShowExpression;
 
   if (layout === "row") {
     return (
