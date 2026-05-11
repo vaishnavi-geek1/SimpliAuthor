@@ -1,15 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { FileText, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import {
   ScenarioContent,
+  ScenarioContentType,
   ScenarioResponse,
   ScenarioScene,
 } from "./types";
@@ -18,7 +26,6 @@ import ScenePreview from "./ScenePreview";
 import ScenarioToggle from "./ScenarioToggle";
 import CharacterControls from "./CharacterControls";
 import AccessibilitySection from "./AccessibilitySection";
-import AudioSection from "./AudioSection";
 import NavigationActionSelect from "./NavigationActionSelect";
 import ResponseCard from "./ResponseCard";
 import { ScenarioCharacterAsset } from "./scenario-assets";
@@ -51,6 +58,23 @@ export default function ContentEditor({
 
   const [tab, setTab] = useState<DialogueTab>("content");
 
+  const handleTypeChange = (next: ScenarioContentType) => {
+    if (next === content.type) return;
+    onUpdateContent(
+      next === "dialogue"
+        ? {
+            type: "dialogue",
+            responses: responses.length ? responses : [defaultResponse(1)],
+            nextAction: undefined,
+          }
+        : {
+            type: "text",
+            responses: undefined,
+            nextAction: content.nextAction || defaultAction(),
+          },
+    );
+  };
+
   const addResponse = () => {
     if (responsesAtLimit) return;
     onUpdateContent({
@@ -67,13 +91,35 @@ export default function ContentEditor({
 
   return (
     <div>
-      {/* anchored preview + identity strip (type toggle hidden — same UX for both kinds) */}
       <div className="space-y-3 px-3 pt-3">
         <ScenePreview scene={scene} characterPosition="left" />
         <div className="flex items-center justify-between gap-2">
           <span className="text-[12.5px] font-semibold tabular-nums text-foreground">
             {scene.orderIndex}.{content.orderIndex}
           </span>
+          <Select
+            value={content.type}
+            onValueChange={(v) => handleTypeChange(v as ScenarioContentType)}
+          >
+            <SelectTrigger className="h-9 min-w-[148px] max-w-[55%] shrink-0 px-3 text-[13px]">
+              {/*
+                Use a div (not span) as the first child: SelectTrigger applies [&>span]:line-clamp-1
+                to direct spans, which breaks flex row and stacks icon + label vertically.
+              */}
+              <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden">
+                {content.type === "text" ? (
+                  <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                ) : (
+                  <MessageCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                )}
+                <SelectValue />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dialogue">Dialogue</SelectItem>
+              <SelectItem value="text">Text</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -100,7 +146,6 @@ export default function ContentEditor({
           characterAvatarUrl={characterAvatarUrl}
           characterAltText={scene.character?.altText}
           onUpdateContent={onUpdateContent}
-          onSelectCharacter={onSelectCharacter}
         />
       )}
     </div>
@@ -178,9 +223,6 @@ function DialogueEditor({
           onExpressionChange={(expression) => onUpdateContent({ expression })}
           onSelectCharacter={onSelectCharacter}
         />
-        <div className="rounded-lg border border-border bg-muted/30 p-3">
-          <AudioSection />
-        </div>
       </TabsContent>
 
       <TabsContent value="branching" className="mt-0 px-3 pb-6 pt-4">
@@ -210,9 +252,11 @@ function DialogueEditor({
                 index={idx}
                 scenes={scenes}
                 characterAvatarUrl={characterAvatarUrl}
+                characterAltText={scene.character?.altText}
                 canDelete={responses.length > 1}
                 onDelete={() => onDeleteResponse(response.id)}
                 onChange={(patch) => onResponseUpdate(response.id, patch)}
+                onSelectCharacter={onSelectCharacter}
               />
             ))}
 
@@ -249,7 +293,6 @@ type TextEditorProps = {
   characterAvatarUrl?: string;
   characterAltText?: string;
   onUpdateContent: (patch: Partial<ScenarioContent>) => void;
-  onSelectCharacter: (character: ScenarioCharacterAsset) => void;
 };
 
 function TextEditor({
@@ -258,42 +301,57 @@ function TextEditor({
   characterAvatarUrl,
   characterAltText,
   onUpdateContent,
-  onSelectCharacter,
 }: TextEditorProps) {
   return (
-    <div className="space-y-6 px-3 pb-8 pt-4">
-      <div className="space-y-3">
+    <div className="space-y-5 px-3 pb-8 pt-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="text-heading" className="text-[13px] font-semibold text-foreground">
+          Heading
+        </Label>
         <Input
+          id="text-heading"
           value={content.heading || ""}
           onChange={(e) => onUpdateContent({ heading: e.target.value })}
-          placeholder="Add heading ..."
-          className="h-12 border-0 bg-transparent px-0 text-[20px] font-semibold leading-tight text-foreground shadow-none placeholder:text-[#9a9a9a] focus-visible:ring-0"
-        />
-        <Textarea
-          value={content.text || ""}
-          onChange={(e) => onUpdateContent({ text: e.target.value })}
-          placeholder="Add body text ..."
-          rows={4}
-          className="resize-none border-0 bg-transparent p-0 text-[14px] leading-relaxed text-foreground shadow-none placeholder:text-[#9a9a9a] focus-visible:ring-0"
+          placeholder="Add a heading"
         />
       </div>
 
-      <section className="space-y-3 border-t border-border pt-5">
-        <p className="text-[13px] font-semibold text-foreground">Character:</p>
+      <div className="space-y-1.5">
+        <Label
+          htmlFor="text-body"
+          className="required text-[13px] font-semibold text-foreground"
+        >
+          Body text
+        </Label>
+        <Textarea
+          id="text-body"
+          rows={5}
+          value={content.text || ""}
+          onChange={(e) => onUpdateContent({ text: e.target.value })}
+          placeholder="Add body text"
+          className="resize-none"
+          aria-required="true"
+        />
+      </div>
+
+      <section className="space-y-3 border-t border-border pt-4">
+        <ScenarioToggle
+          label="Show character"
+          checked={content.showCharacter}
+          onCheckedChange={(showCharacter) => onUpdateContent({ showCharacter })}
+        />
         <CharacterControls
           layout="row"
-          showToggle
-          showCharacter={content.showCharacter}
-          onToggleShowCharacter={(showCharacter) => onUpdateContent({ showCharacter })}
+          showToggle={false}
           avatarUrl={characterAvatarUrl}
           avatarAltText={characterAltText}
           expression={content.expression}
           onExpressionChange={(expression) => onUpdateContent({ expression })}
-          onSelectCharacter={onSelectCharacter}
+          expressionTriggerClassName="min-w-0 flex-1"
         />
       </section>
 
-      <section className="border-t border-border pt-5">
+      <section className="border-t border-border pt-4">
         <AccessibilitySection
           value={content.description || ""}
           onChange={(description) => onUpdateContent({ description })}
@@ -301,16 +359,13 @@ function TextEditor({
         />
       </section>
 
-      <section className="rounded-lg border border-border bg-muted/30 p-3">
-        <AudioSection />
-      </section>
-
-      <section className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
+      <section className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
         <span className="text-[13px] font-semibold text-foreground">Go to:</span>
         <NavigationActionSelect
           value={content.nextAction || defaultAction()}
           onChange={(next) => onUpdateContent({ nextAction: next })}
           scenes={scenes}
+          variant="text"
         />
       </section>
     </div>
@@ -356,7 +411,10 @@ function DialogueComposer({
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="dialogue-text" className="text-[13px] font-semibold text-foreground">
+        <Label
+          htmlFor="dialogue-text"
+          className="required text-[13px] font-semibold text-foreground"
+        >
           Dialogue
         </Label>
         <Textarea
@@ -366,6 +424,7 @@ function DialogueComposer({
           onChange={(e) => onUpdate({ text: e.target.value })}
           placeholder="Prompt a choice for the learner"
           className="resize-none"
+          aria-required="true"
         />
       </div>
     </div>

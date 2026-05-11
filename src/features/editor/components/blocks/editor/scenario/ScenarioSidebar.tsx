@@ -248,23 +248,33 @@ function ContentRow({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="w-40"
+          className="w-44 p-1"
           onClick={(e) => e.stopPropagation()}
         >
-          <DropdownMenuItem onSelect={onDuplicate}>
-            <Copy className="mr-2 h-3.5 w-3.5" /> Duplicate
+          <DropdownMenuItem
+            onClick={() => onDuplicate()}
+            className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-black hover:bg-black/10 hover:text-black focus:bg-black/10 focus:text-black"
+          >
+            <Copy className="h-4 w-4 shrink-0" aria-hidden />
+            Duplicate
           </DropdownMenuItem>
-          {canDelete && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onSelect={onDelete}
-                className="text-destructive focus:text-destructive"
-              >
-                <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
-              </DropdownMenuItem>
-            </>
-          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onClick={() => {
+              if (canDelete) onDelete();
+            }}
+            disabled={!canDelete}
+            className={cn(
+              "flex cursor-pointer items-center gap-2 px-3 py-2 text-sm",
+              canDelete
+                ? "text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive"
+                : "cursor-not-allowed text-muted-foreground focus:bg-transparent focus:text-muted-foreground",
+            )}
+            title={canDelete ? undefined : "A scene must have at least one step"}
+          >
+            <Trash2 className="h-4 w-4 shrink-0" aria-hidden />
+            Delete
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

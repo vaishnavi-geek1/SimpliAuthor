@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronRight, ImageIcon, RefreshCw } from "lucide-react";
 import { Block } from "@/types/course";
@@ -65,7 +65,14 @@ export default function ScenarioPreview({ block }: { block: Block }) {
     }
     if (type === "ANOTHER_SCENE") {
       const idx = scenes.findIndex((s) => s.id === action?.targetSceneId);
-      return { sceneIdx: idx >= 0 ? idx : cursor.sceneIdx, contentIdx: 0 };
+      if (idx < 0) return cursor;
+      const targetScene = scenes[idx];
+      let cIdx = 0;
+      if (action?.targetContentId) {
+        const found = targetScene?.contents.findIndex((c) => c.id === action.targetContentId);
+        if (found !== undefined && found >= 0) cIdx = found;
+      }
+      return { sceneIdx: idx, contentIdx: cIdx };
     }
     if (type === "SPECIFIC_CONTENT") {
       const sIdx = action?.targetSceneId
@@ -266,6 +273,12 @@ function Stage({
       ) : null}
 
       <div className="absolute inset-0 flex flex-col">
+        <div
+          aria-live="polite"
+          className="sr-only"
+        >
+          {feedback?.text ? `Feedback: ${feedback.text}` : ""}
+        </div>
         <div className="flex flex-1 items-center justify-center overflow-y-auto px-4 py-6 md:px-8">
           {completed ? (
             <CompletedCard onRestart={onRestart} />
@@ -314,7 +327,7 @@ function TitleCard({
         {heading?.trim() || "Untitled step"}
       </h2>
       {text?.trim() ? (
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-[15px]">
+        <p className="mt-2 break-words text-sm leading-relaxed text-muted-foreground md:text-[15px]">
           {text}
         </p>
       ) : (
@@ -346,15 +359,34 @@ function DialogueLayout({
   onContinue: () => void;
 }) {
   const responses = content.responses || [];
+  const responseRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const stepSummary =
+    [content.description?.trim(), content.heading?.trim(), content.text?.trim()]
+      .filter(Boolean)
+      .join(". ") || "Dialogue step";
+
+  useEffect(() => {
+    responseRefs.current = responseRefs.current.slice(0, responses.length);
+  }, [responses.length]);
+
+  const moveFocus = (from: number, delta: number) => {
+    const next = Math.max(0, Math.min(responses.length - 1, from + delta));
+    responseRefs.current[next]?.focus();
+  };
 
   return (
-    <div className="flex w-full max-w-[960px] flex-col gap-3 md:gap-4">
+    <div
+      className="flex w-full max-w-[960px] flex-col gap-3 md:gap-4"
+      aria-label={stepSummary}
+    >
       <div className="flex w-full flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
         <div
           className={cn(
             "relative max-w-[420px] rounded-2xl bg-white px-4 py-3 text-foreground shadow-2xl md:px-5 md:py-4",
             characterPresent ? "md:ml-[200px]" : "mx-auto md:mx-0",
           )}
+          role="region"
+          aria-label="Scene content"
         >
           {characterPresent ? (
             <span
@@ -367,7 +399,7 @@ function DialogueLayout({
               {content.heading}
             </p>
           ) : null}
-          <p className="font-serif text-sm leading-relaxed md:text-[15px]">
+          <p className="break-words font-serif text-sm leading-relaxed md:text-[15px]">
             {content.text?.trim() || "Add dialogue in block settings."}
           </p>
         </div>
@@ -377,6 +409,8 @@ function DialogueLayout({
             "flex w-full max-w-[380px] flex-col gap-2",
             characterPresent ? "md:ml-auto" : "mx-auto",
           )}
+          role="group"
+          aria-label="Response choices"
         >
           {responses.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/30 bg-white/5 px-3 py-2.5 text-center text-xs text-white/70 md:text-[13px]">
@@ -386,9 +420,27 @@ function DialogueLayout({
             responses.map((response, idx) => (
               <button
                 key={response.id}
+                ref={(el) => {
+                  responseRefs.current[idx] = el;
+                }}
                 type="button"
+                role="radio"
+                aria-checked="false"
+                aria-label={`Response ${idx + 1}: ${response.text?.trim() || `Option ${idx + 1}`}`}
                 onClick={() => onResponseClick(response)}
-                className="group flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-[13px] font-medium text-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-4 md:py-3 md:text-[14px]"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+                    e.preventDefault();
+                    moveFocus(idx, 1);
+                  } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    moveFocus(idx, -1);
+                  } else if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onResponseClick(response);
+                  }
+                }}
+                className="group flex min-h-11 touch-manipulation items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-[13px] font-medium text-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl md:gap-3 md:px-4 md:py-3 md:text-[14px]"
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold tabular-nums text-background md:h-7 md:w-7 md:text-[12px]">
                   {idx + 1}
@@ -407,7 +459,7 @@ function DialogueLayout({
         <Button
           type="button"
           onClick={onContinue}
-          className="h-10 rounded-full border-0 bg-white px-8 text-[12px] font-semibold uppercase tracking-wide text-foreground shadow-lg hover:bg-white/90"
+          className="min-h-11 touch-manipulation rounded-full border-0 bg-white px-8 text-[12px] font-semibold uppercase tracking-wide text-foreground shadow-lg hover:bg-white/90"
         >
           Continue
           <ChevronRight className="ml-1 h-4 w-4" />

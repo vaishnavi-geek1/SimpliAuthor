@@ -840,7 +840,7 @@ export default function AddBlockMenu({
           </DropdownMenuPortal>
         </DropdownMenuSub>
 
-        {/* Interactive Category */}
+        {/* Interactive Elements — interactive / branching blocks */}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className="flex items-center justify-between px-3 py-2 text-black hover:text-black focus:text-black hover:bg-black/10 focus:bg-black/10 data-[state=open]:text-black data-[state=open]:bg-black/10">
             <div className="flex items-center gap-3">
@@ -999,7 +999,7 @@ export default function AddBlockMenu({
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium">Scenario</div>
+                  <div className="font-medium">Decision Path</div>
                   <div className="text-xs text-gray-500 mt-1 bg-gray-100 rounded p-2">
                     Decision path with scenes and responses
                   </div>

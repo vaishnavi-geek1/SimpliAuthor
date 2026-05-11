@@ -22,7 +22,12 @@ import ScenarioSidebar from "./ScenarioSidebar";
 import SceneEditor from "./SceneEditor";
 import ContentEditor from "./ContentEditor";
 import CourseMediaModal from "./CourseMediaModal";
+import { DeleteConfirmationModal } from "../../common/DeleteConfirmationModal";
 import { ScenarioCharacterAsset } from "./scenario-assets";
+import {
+  removeContentAndSanitizeBranches,
+  removeSceneAndSanitizeBranches,
+} from "./scenario-branching";
 
 /**
  * Scenario authoring shell.
@@ -47,6 +52,11 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
 
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTab, setMediaTab] = useState<"ai" | "upload" | "library" | "sources">("ai");
+  const [pendingSceneDeleteId, setPendingSceneDeleteId] = useState<string | null>(null);
+  const [pendingContentDelete, setPendingContentDelete] = useState<{
+    sceneId: string;
+    contentId: string;
+  } | null>(null);
 
   /* keep selection consistent if scenes / contents are mutated externally */
   useEffect(() => {
@@ -57,7 +67,7 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
       setSelectedSceneId(scene.id);
     }
     if (!selectedContentId || !scene.contents.some((c) => c.id === selectedContentId)) {
-      setSelectedContentId(scene.contents[0]?.id);
+      setSelectedContentId(scene.contents[0]?.id ?? "");
     }
     setExpanded((prev) => {
       const next = { ...prev };
@@ -151,27 +161,29 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
     });
   };
 
-  const deleteScene = (sceneId: string) =>
-    updateScenario((curr) => ({
-      ...curr,
-      scenes: curr.scenes
-        .filter((s) => s.id !== sceneId)
-        .map((s, i) => ({ ...s, orderIndex: i + 1 })),
-    }));
+  const requestDeleteScene = (sceneId: string) => {
+    if (scenario.scenes.length <= 1) return;
+    setPendingSceneDeleteId(sceneId);
+  };
 
-  const deleteContent = (sceneId: string, contentId: string) =>
-    updateScenario((curr) => {
-      const sceneIdx = curr.scenes.findIndex((s) => s.id === sceneId);
-      if (sceneIdx < 0) return curr;
-      const scenes = [...curr.scenes];
-      scenes[sceneIdx] = {
-        ...scenes[sceneIdx],
-        contents: scenes[sceneIdx].contents
-          .filter((c) => c.id !== contentId)
-          .map((c, i) => ({ ...c, orderIndex: i + 1 })),
-      };
-      return { ...curr, scenes };
-    });
+  const confirmDeleteScene = () => {
+    if (!pendingSceneDeleteId) return;
+    updateScenario((curr) => removeSceneAndSanitizeBranches(curr, pendingSceneDeleteId));
+    setPendingSceneDeleteId(null);
+  };
+
+  const requestDeleteContent = (sceneId: string, contentId: string) => {
+    const scene = scenario.scenes.find((s) => s.id === sceneId);
+    if (!scene || scene.contents.length <= 1) return;
+    setPendingContentDelete({ sceneId, contentId });
+  };
+
+  const confirmDeleteContent = () => {
+    if (!pendingContentDelete) return;
+    const { sceneId, contentId } = pendingContentDelete;
+    updateScenario((curr) => removeContentAndSanitizeBranches(curr, sceneId, contentId));
+    setPendingContentDelete(null);
+  };
 
   const duplicateContent = (sceneId: string, contentId: string) =>
     updateScenario((curr) => {
@@ -247,6 +259,9 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
       const sceneIdx = curr.scenes.findIndex((s) => s.id === sceneId);
       if (sceneIdx < 0) return curr;
       const contents = curr.scenes[sceneIdx].contents;
+      const activeIn = contents.some((c) => c.id === event.active.id);
+      const overIn = contents.some((c) => c.id === event.over?.id);
+      if (!activeIn || !overIn) return curr;
       const oldIndex = contents.findIndex((c) => c.id === event.active.id);
       const newIndex = contents.findIndex((c) => c.id === event.over?.id);
       if (oldIndex < 0 || newIndex < 0) return curr;
@@ -294,8 +309,8 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
             onSelectContent={onSelectContent}
             onAddScene={addScene}
             onAddContent={addContent}
-            onDeleteScene={deleteScene}
-            onDeleteContent={deleteContent}
+            onDeleteScene={requestDeleteScene}
+            onDeleteContent={requestDeleteContent}
             onDuplicateContent={duplicateContent}
             onReorderScenes={handleSceneSort}
             onReorderContents={handleContentSort}
@@ -347,6 +362,28 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
             },
           });
         }}
+      />
+
+      <DeleteConfirmationModal
+        open={pendingSceneDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingSceneDeleteId(null);
+        }}
+        onConfirm={confirmDeleteScene}
+        title="Delete scene?"
+        description="This will remove the scene and all of its steps. Branching that pointed here will be reset to the default next step."
+        itemType="scene"
+      />
+
+      <DeleteConfirmationModal
+        open={pendingContentDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingContentDelete(null);
+        }}
+        onConfirm={confirmDeleteContent}
+        title="Delete step?"
+        description="This will remove this step from the scene. Branching that pointed here will be reset to the default next step."
+        itemType="step"
       />
     </div>
   );
