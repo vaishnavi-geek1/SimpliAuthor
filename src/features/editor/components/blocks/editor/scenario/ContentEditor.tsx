@@ -146,6 +146,7 @@ export default function ContentEditor({
           characterAvatarUrl={characterAvatarUrl}
           characterAltText={scene.character?.altText}
           onUpdateContent={onUpdateContent}
+          onSelectCharacter={onSelectCharacter}
         />
       )}
     </div>
@@ -222,6 +223,7 @@ function DialogueEditor({
           expression={content.expression}
           onExpressionChange={(expression) => onUpdateContent({ expression })}
           onSelectCharacter={onSelectCharacter}
+          disabled={!content.showCharacter}
         />
       </TabsContent>
 
@@ -293,6 +295,7 @@ type TextEditorProps = {
   characterAvatarUrl?: string;
   characterAltText?: string;
   onUpdateContent: (patch: Partial<ScenarioContent>) => void;
+  onSelectCharacter: (character: ScenarioCharacterAsset) => void;
 };
 
 function TextEditor({
@@ -301,6 +304,7 @@ function TextEditor({
   characterAvatarUrl,
   characterAltText,
   onUpdateContent,
+  onSelectCharacter,
 }: TextEditorProps) {
   return (
     <div className="space-y-5 px-3 pb-8 pt-4">
@@ -348,6 +352,8 @@ function TextEditor({
           expression={content.expression}
           onExpressionChange={(expression) => onUpdateContent({ expression })}
           expressionTriggerClassName="min-w-0 flex-1"
+          onSelectCharacter={onSelectCharacter}
+          disabled={!content.showCharacter}
         />
       </section>
 

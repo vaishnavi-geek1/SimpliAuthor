@@ -20,9 +20,18 @@ const characterAlignClass: Record<
   NonNullable<ScenePreviewProps["characterPosition"]>,
   string
 > = {
-  left: "left-[12%] -translate-x-1/2",
+  left: "left-[3%]",
   center: "left-1/2 -translate-x-1/2",
-  right: "right-[12%] translate-x-1/2",
+  right: "right-[3%]",
+};
+
+const characterObjectPosition: Record<
+  NonNullable<ScenePreviewProps["characterPosition"]>,
+  string
+> = {
+  left: "object-left-bottom",
+  center: "object-bottom",
+  right: "object-right-bottom",
 };
 
 const defaultBadgeAnchor: Record<
@@ -73,7 +82,7 @@ export default function ScenePreview({
 
       {scene.showCharacter && hasPickedCharacter ? (
         <div
-          className={`pointer-events-none absolute bottom-0 ${characterAlignClass[characterPosition]} flex h-[88%] items-end`}
+          className={`pointer-events-none absolute top-[4%] bottom-[4%] ${characterAlignClass[characterPosition]} flex w-[28%] max-w-[260px] items-end`}
         >
           <ScenarioCharacterImage
             src={scene.character!.url as string}
@@ -81,7 +90,7 @@ export default function ScenePreview({
             width={420}
             height={560}
             unoptimized
-            className="h-full w-auto object-contain drop-shadow-md"
+            className={`h-full w-full object-contain ${characterObjectPosition[characterPosition]} drop-shadow-md`}
           />
         </div>
       ) : scene.showCharacter ? (

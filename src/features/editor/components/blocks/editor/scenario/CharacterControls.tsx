@@ -55,6 +55,12 @@ type CharacterControlsProps = {
    * this to `true` so the per-response expression remains editable.
    */
   forceShowExpression?: boolean;
+  /**
+   * Disable the character picker + expression dropdown.
+   * Typically wired to the "Show character" toggle so that, when the step
+   * hides the character, neither control accepts input.
+   */
+  disabled?: boolean;
 };
 
 function ReadOnlyAvatar({ url, alt }: { url?: string; alt?: string }) {
@@ -77,10 +83,12 @@ function CharacterPickerTrigger({
   url,
   altText,
   onSelectCharacter,
+  disabled,
 }: {
   url?: string;
   altText?: string;
   onSelectCharacter: (character: ScenarioCharacterAsset) => void;
+  disabled?: boolean;
 }) {
   const known = getCharacterByImage(url);
   const label = known?.name || altText || "Choose character";
@@ -90,9 +98,12 @@ function CharacterPickerTrigger({
       <button
         type="button"
         aria-label="Choose character"
+        disabled={disabled}
+        aria-disabled={disabled || undefined}
         className={cn(
           "group flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#dcdcdc] bg-background pl-1 pr-3 text-left text-[13px] text-foreground",
           "transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted",
+          disabled && "cursor-not-allowed opacity-60 hover:bg-background",
         )}
       >
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e2e2e2] bg-[#f3f3f3]">
@@ -133,13 +144,15 @@ export default function CharacterControls({
   className,
   expressionTriggerClassName,
   forceShowExpression = false,
+  disabled = false,
 }: CharacterControlsProps) {
   const expressionSelect = (
-    <Select value={expression} onValueChange={onExpressionChange}>
+    <Select value={expression} onValueChange={onExpressionChange} disabled={disabled}>
       <SelectTrigger
         className={cn(
           "h-9 rounded-full border-[#dcdcdc] bg-background px-3 text-[13px]",
           expressionTriggerClassName ?? "w-[160px] shrink-0",
+          disabled && "cursor-not-allowed opacity-60",
         )}
       >
         <SelectValue />
@@ -159,6 +172,7 @@ export default function CharacterControls({
       url={avatarUrl}
       altText={avatarAltText}
       onSelectCharacter={onSelectCharacter}
+      disabled={disabled}
     />
   ) : (
     <ReadOnlyAvatar url={avatarUrl} alt={avatarAltText} />
