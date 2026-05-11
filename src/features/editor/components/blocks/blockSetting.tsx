@@ -17,6 +17,7 @@ import {
 } from "./chart/chartUtils";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
 import { cn } from "@/lib/utils";
+import { validateScenarioForSave } from "./editor/scenario/scenario-validation";
 
 export default function BlockSettings({
   lesson,
@@ -217,6 +218,15 @@ export default function BlockSettings({
             }
             if (!bgImage.altText?.trim()) {
               setValidationError("Alt text is required for the interactive image.");
+              return false;
+            }
+            break;
+          }
+          case "SCENARIO":
+          case "scenario": {
+            const scenarioErr = validateScenarioForSave(content);
+            if (scenarioErr) {
+              setValidationError(scenarioErr);
               return false;
             }
             break;
@@ -770,6 +780,9 @@ export default function BlockSettings({
     }
   }, [localBlock]);
 
+  const isScenarioBlock =
+    localBlock?.type === "SCENARIO" || localBlock?.type === "scenario";
+
   return (
     <Sheet
       open={isOpen}
@@ -779,8 +792,14 @@ export default function BlockSettings({
     >
       <SheetContent
         className={cn(
-          "w-full sm:max-w-md lg:max-w-lg overflow-y-auto flex flex-col transition-all duration-300",
-          (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") && "sm:max-w-2xl lg:max-w-4xl"
+          "w-full flex flex-col min-h-0 transition-all duration-300",
+          isScenarioBlock
+            ? "overflow-hidden w-full max-w-full sm:w-[50vw] sm:max-w-[50vw]"
+            : cn(
+                "overflow-y-auto sm:max-w-md lg:max-w-lg",
+                (block?.type === "interactive-image" || block?.type === "INTERACTIVE_IMAGE" || block?.type === "SORT_AND_LEARN" || block?.type === "TABLE") &&
+                  "sm:max-w-2xl lg:max-w-4xl",
+              ),
         )}
         onInteractOutside={(e) => {
           const target = e.target as Element;
@@ -801,7 +820,14 @@ export default function BlockSettings({
             <p className="text-sm text-red-700 font-semibold">{validationError}</p>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto">
+        <div
+          className={cn(
+            "flex-1 min-h-0",
+            isScenarioBlock
+              ? "flex flex-col overflow-hidden"
+              : "overflow-y-auto",
+          )}
+        >
           {lesson && localBlock ? (
             <BlockEditor
               lesson={lesson}

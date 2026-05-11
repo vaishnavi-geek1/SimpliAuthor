@@ -36,7 +36,7 @@ import {
   saveAiGeneratedImage,
 } from "@/features/file-library/api/files.api";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { blockIcons } from "./common/SortableBlockItem";
+import { blockIcons } from "./common/block-icons";
 import ImageLibrary from "@/features/file-library/components/ImageLibrary";
 import { Separator } from "@radix-ui/react-separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -64,6 +64,7 @@ import InteractiveImageEditor from "./editor/interactive-image/InteractiveImageE
 import ActionButtonEditor from "./editor/interactive/ActionButtonEditor";
 import ButtonStackEditor from "./editor/interactive/ButtonStackEditor";
 import SortAndLearnEditor from "./editor/practice/SortAndLearnEditor";
+import ScenarioEditor from "./editor/scenario/ScenarioEditor";
 import CodeExampleEditor from "./editor/media/CodeExampleEditor";
 import AttachmentEditor from "./editor/media/AttachmentEditor";
 import { isTrackableBlockType, normalizeCheckpointContent } from "@/lib/checkpointUtils";
@@ -3294,6 +3295,14 @@ export default function BlockEditor({
             onBlockUpdate={onBlockUpdate}
           />
         );
+      case "SCENARIO":
+      case "scenario":
+        return (
+          <ScenarioEditor
+            block={block}
+            onBlockUpdate={onBlockUpdate}
+          />
+        );
       case "RESOURCE_FILE":
         return (
           <AttachmentEditor
@@ -3341,16 +3350,33 @@ export default function BlockEditor({
   };
 
   const Icon = block ? blockIcons[block.type] || Type : null;
+  const isScenarioBlock = block?.type === "SCENARIO" || block?.type === "scenario";
 
   return (
-    <div className="flex-1 rounded-md border bg-background p-4 overflow-auto">
+    <div
+      className={cn(
+        "flex-1 rounded-md border bg-background",
+        isScenarioBlock
+          ? "flex min-h-0 flex-col overflow-hidden p-3"
+          : "overflow-auto p-4",
+      )}
+    >
       {block && Icon && (
-        <div className="flex items-center gap-2 font-mono text-sm uppercase text-muted-foreground mb-4">
+        <div
+          className={cn(
+            "flex items-center gap-2 font-mono text-sm uppercase text-muted-foreground",
+            isScenarioBlock ? "mb-2 shrink-0" : "mb-4",
+          )}
+        >
           <Icon className="h-3 w-3" />
           {block.type.replace(/-/g, " ").replace(/_/g, " ")}
         </div>
       )}
-      {block && renderEditor()}
+      {block && (
+        <div className={cn(isScenarioBlock && "min-h-0 flex-1 flex flex-col overflow-hidden")}>
+          {renderEditor()}
+        </div>
+      )}
       {openImageLibrayModal && (
         <ImageLibrary
           isAssetLibraryOpen={openImageLibrayModal}

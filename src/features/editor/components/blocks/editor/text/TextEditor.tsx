@@ -37,7 +37,7 @@ const TextEditor: React.FC<TextEditorProps> = ({
         >
           <RichTextEditor
             id="text-content"
-            value={String(block.content || "")}
+            value={typeof block.content === "string" ? block.content : ""}
             onEditorChange={(newValue) =>
               onBlockUpdate({ ...block, content: newValue })
             }

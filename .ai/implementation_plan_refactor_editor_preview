@@ -1,0 +1,51 @@
+# Refactoring Editor Block Preview & Sortable Items
+
+The current `renderBlockPreview.tsx` is a large, monolithic file (~1450 lines) that is difficult to maintain and leads to performance bottlenecks due to its size and complexity. We will refactor it into a modular, feature-based structure.
+
+## User Review Required
+
+> [!IMPORTANT]
+> This refactor will change the file structure of the editor components. While functionality will remain identical, any ongoing work on specific block types should be coordinated to avoid merge conflicts.
+
+## Proposed Changes
+
+### Editor Components Refactoring
+
+#### [NEW] [Block Preview Directory Structure](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/components/blocks/preview/components/)
+We will create individual components for groups of block types:
+- `TextPreview.tsx`: Handles TITLE, TEXT, HEADING_TEXT, etc.
+- `QuotePreview.tsx`: Handles all QUOTE variants and carousels.
+- `MediaPreview.tsx`: Handles IMAGE, VIDEO, AUDIO, EMBED.
+- `LayoutPreview.tsx`: Handles all column-based layouts.
+- `InteractivePreview.tsx`: Handles QUIZ, FLASH_CARDS, TAB, ACCORDION, etc.
+- `ListPreview.tsx`: Handles all list types (bullet, number, checkbox).
+- `MiscPreview.tsx`: Handles SPACING, SECTION_BREAK, STEP_MARKER, etc.
+
+#### [MODIFY] [renderBlockPreview.tsx](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/components/blocks/renderBlockPreview.tsx)
+- This file will become a lightweight registry/entry point.
+- It will export a `RenderBlockPreview` component that delegates to the specific preview components.
+- Shared normalization logic will be moved to a utility file.
+
+#### [NEW] [preview-utils.ts](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/components/blocks/preview/utils.ts)
+- Extract `normalizeListItems` and other helper functions here.
+
+#### [MODIFY] [SortableBlockItem.tsx](file:///c:/mundrisoft/course_forge/course-forge-frontend/src/features/editor/components/blocks/common/SortableBlockItem.tsx)
+- Extract the `blockIcons` constant to a separate configuration file to reduce component size.
+- Ensure `RenderBlockPreview` is used efficiently.
+
+### Performance Optimization
+- Wrap each new preview component in `React.memo`.
+- Ensure props passed to these components are stable.
+
+## Verification Plan
+
+### Automated Tests
+- Since this is a UI refactor, we will rely on manual visual verification and existing unit tests if any.
+- I will use the browser tool to verify that the editor still renders all block types correctly.
+
+### Manual Verification
+1. Open the Editor.
+2. Scroll through an existing lesson with various block types (Text, Image, Video, Quiz, etc.).
+3. Verify that all blocks render exactly as they did before.
+4. Add new blocks of different types and verify their previews.
+5. Reorder blocks and verify that dragging still works smoothly.

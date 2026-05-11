@@ -67,6 +67,7 @@ export type BlockType =
   | 'TABLE'
   | 'TIMELINE'
   | 'EMBED'
+  | 'SCENARIO'
   // Legacy types
   | 'title'
   | 'text'
@@ -124,7 +125,8 @@ export type BlockType =
   | 'step-marker'
   | 'spacing'
   | 'checkpoint'
-  | 'interactive-image';
+  | 'interactive-image'
+  | 'scenario';
 
 export type QuizQuestionType = 'single-choice' | 'multiple-choice' | 'true-false' | 'fill-in-the-blanks' | 'drag-and-drop';
 
@@ -207,7 +209,10 @@ export interface Block {
   type: BlockType;
   content: any;
   moduleId?: string;
+  serverId?: string;
   contentJson?: any; // Add this to associate with a module for AI context
+  config?: any;
+  style?: any;
 }
 
 export interface Lesson {
@@ -273,6 +278,9 @@ export interface Template {
   // For 'course' type
   modules?: TemplateModule[];
   blockCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  language?: string;
 }
 
 export type UserRole = 'SUPER_ADMIN' | 'TENANT' | 'AUTHOR' | 'BILLING_ADMIN' | 'CO_ADMIN';

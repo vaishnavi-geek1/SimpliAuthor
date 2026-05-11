@@ -1,0 +1,320 @@
+"use client";
+
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { EyeIcon, EyeOffIcon, Lock } from "lucide-react";
+
+import { useChangePassword } from "@/features/auth/api/use-login";
+import { hexToRgba } from "@/lib/utils";
+import { PasswordSchema, type PasswordFormInputs } from "../types/password";
+
+
+export const ChangePasswordForm = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+    reset,
+  } = useForm<PasswordFormInputs>({
+    resolver: zodResolver(PasswordSchema),
+    defaultValues: {
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
+  const [submissionStatus, setSubmissionStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const changePassword = useChangePassword();
+
+  const passwordValue = watch("newPassword") || "";
+  const hasInput = Boolean(passwordValue && passwordValue.length > 0);
+
+  const passwordRules = [
+    { label: "8-20 characters", test: (v: string) => v.length >= 8 && v.length <= 20 },
+    { label: "At least one uppercase letter", test: (v: string) => /[A-Z]/.test(v) },
+    { label: "At least one lowercase letter", test: (v: string) => /[a-z]/.test(v) },
+    { label: "At least one number", test: (v: string) => /[0-9]/.test(v) },
+    { label: "At least one special character", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+  ];
+
+  const strength = (() => {
+    const passed = passwordRules.reduce((acc, r) => acc + (r.test(passwordValue) ? 1 : 0), 0);
+    if (passed >= 4) {
+      return { label: "Strong", textClass: "text-green-600", baseColor: "#16a34a", widthClass: "w-full" };
+    }
+    if (passed === 3) {
+      return { label: "Medium", textClass: "text-yellow-600", baseColor: "#f59e0b", widthClass: "w-2/3" };
+    }
+    if (passed === 2) {
+      return { label: "Weak", textClass: "text-orange-600", baseColor: "#f97316", widthClass: "w-1/2" };
+    }
+    return { label: "Weak", textClass: "text-red-600", baseColor: "#ef4444", widthClass: "w-1/3" };
+  })();
+
+  const onSubmit = async (data: PasswordFormInputs) => {
+    setSubmissionStatus("idle");
+    setSubmissionError(null);
+    try {
+      await changePassword.mutateAsync({
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      });
+      setSubmissionStatus("success");
+      reset({ newPassword: "", confirmPassword: "" });
+    } catch (err: any) {
+      const message = err?.message || "Failed to change password.";
+      setSubmissionError(message);
+      setSubmissionStatus("error");
+    }
+  };
+
+  return (
+    <div className="bg-gray-50 dark:bg-gray-900 p-4 font-inter">
+      <div className="bg-white dark:bg-gray-800 shadow-xl rounded-xl p-6 sm:p-8 space-y-8">
+        {/* Header Section */}
+        <div className="flex items-center space-x-3 border-b border-gray-200 dark:border-gray-700 pb-6">
+          <Lock className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <h1 className="text-lg sm:text-md font-semibold text-gray-900 dark:text-white">
+            Change Your Password
+          </h1>
+        </div>
+
+        {/* Form Section */}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-5">
+              {/* New Password */}
+              <div>
+                <label
+                  htmlFor="newPassword"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Enter New Password{" "}
+                  <span className="text-red-700 font-semibold" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
+                  <input
+                    id="newPassword"
+                    type={showNewPassword ? "text" : "password"}
+                    {...register("newPassword")}
+                    disabled={changePassword.isPending}
+                    aria-invalid={!!errors.newPassword}
+                    aria-describedby={errors.newPassword ? "newPassword-error" : undefined}
+                    className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                      ${
+                        errors.newPassword
+                          ? "border-red-500"
+                          : "border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                      }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showNewPassword ? (
+                      <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    )}
+                  </button>
+                </div>
+                {errors.newPassword && (
+                  <p
+                    id="newPassword-error"
+                    role="alert"
+                    className="mt-2 text-sm font-semibold text-red-600 dark:text-red-400"
+                  >
+                    {errors.newPassword.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                >
+                  Confirm New Password{" "}
+                  <span className="text-red-700 font-semibold" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground z-10" />
+                  <input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    {...register("confirmPassword")}
+                    disabled={changePassword.isPending}
+                    aria-invalid={!!errors.confirmPassword}
+                    aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
+                    className={`block w-full px-3 py-2 pl-9 pr-10 border rounded-md shadow-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500
+                      ${
+                        errors.confirmPassword
+                          ? "border-red-500"
+                          : "border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                      }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOffIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    ) : (
+                      <EyeIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p
+                    id="confirmPassword-error"
+                    role="alert"
+                    className="mt-1 text-sm text-red-600 dark:text-red-400 font-semibold"
+                  >
+                    {errors.confirmPassword.message}
+                  </p>
+                )}
+
+                {/* Password Indicator directly below confirm field */}
+                <div className="mt-4">
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="text-gray-700 dark:text-gray-300">Password Indicator</span>
+                    <span className={`font-semibold ${strength.textClass}`}>{strength.label}</span>
+                  </div>
+                  <div className="h-4 w-full bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
+                    <div
+                      className={`h-4 ${strength.widthClass}`}
+                      style={{
+                        backgroundImage: `repeating-linear-gradient(45deg, ${hexToRgba(
+                          strength.baseColor,
+                          0.9
+                        )} 0, ${hexToRgba(strength.baseColor, 0.9)} 10px, ${hexToRgba(
+                          strength.baseColor,
+                          0.7
+                        )} 10px, ${hexToRgba(strength.baseColor, 0.7)} 20px)`,
+                        transition: "width 200ms ease",
+                        borderRadius: "9999px",
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Requirements card with dynamic checks */}
+            <div className="p-4 border rounded-lg bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-2">
+                Password must meet the following requirements:
+              </h3>
+              <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                {passwordRules.map((rule, idx) => {
+                  const passed = hasInput && rule.test(passwordValue);
+                  return (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-0.5">
+                        {passed ? (
+                          <svg width="16" height="16" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="10" cy="10" r="9" fill="#15803d" />
+                            <path
+                              d="M6 10.5l2.5 2.5L14 8"
+                              stroke="#fff"
+                              strokeWidth="2"
+                              fill="none"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            width="8"
+                            height="8"
+                            viewBox="0 0 8 8"
+                            className="fill-gray-600 dark:fill-gray-300 mt-1"
+                            aria-hidden="true"
+                          >
+                            <circle cx="4" cy="4" r="4" />
+                          </svg>
+                        )}
+                      </span>
+                      <span>{rule.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 flex justify-end">
+            <button
+              type="submit"
+              disabled={changePassword.isPending}
+              className={`px-6 py-2 rounded-md font-semibold transition-all duration-200 shadow-md
+                ${
+                  changePassword.isPending
+                    ? "bg-blue-300 dark:bg-blue-600 text-white cursor-not-allowed"
+                    : "bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white transform active:scale-95"
+                }`}
+            >
+              {changePassword.isPending ? (
+                <span className="flex items-center">
+                  <svg
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Updating ...
+                </span>
+              ) : (
+                "Save"
+              )}
+            </button>
+          </div>
+        </form>
+
+        {submissionStatus === "error" && submissionError && (
+          <div className="mt-4 p-3 rounded-md bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+            {submissionError}
+          </div>
+        )}
+
+        {submissionStatus === "success" && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-2xl max-w-sm w-full text-center">
+              <h3 className="text-xl font-semibold text-green-600 dark:text-green-400 mb-4">Success!</h3>
+              <p className="text-gray-700 dark:text-gray-300">Your password has been changed successfully.</p>
+              <button
+                onClick={() => setSubmissionStatus("idle")}
+                className="mt-4 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
