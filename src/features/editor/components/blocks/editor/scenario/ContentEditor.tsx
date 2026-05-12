@@ -132,11 +132,16 @@ export default function ContentEditor({
   // resolved pose so the canvas preview stays in sync with the pill below it
   // (without mutating the underlying scene).
   //
+  // `showCharacter` is intersected with the per-step toggle so disabling
+  // "Show character" on the current step hides the avatar in both the
+  // canvas above AND the lesson preview — matching learner expectations.
+  //
   // When the author has not picked a character yet, we leave the URL empty
   // so the canvas renders its built-in "default character" placeholder badge
   // instead of a hard-coded full-body fallback.
   const sceneForPreview: ScenarioScene = {
     ...scene,
+    showCharacter: Boolean(scene.showCharacter && content.showCharacter !== false),
     character: {
       ...(scene.character || { fileId: null, url: "", altText: "" }),
       url: characterAvatarUrl ?? "",

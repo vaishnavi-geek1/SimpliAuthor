@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DragEndEvent } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 
@@ -91,10 +91,27 @@ export default function ScenarioEditor({ block, onBlockUpdate }: BlockEditorProp
 
   /* -------------------------- mutators -------------------------- */
 
+  /**
+   * Ref to the latest scenario state. We can't rely on the `scenario` from
+   * closure inside `updateScenario` because callers occasionally fire two
+   * updates back-to-back in the same render (e.g. "Go to → New content"
+   * creates a step and then wires the nextAction to it). Using the previous
+   * render's snapshot causes the second update to overwrite the first.
+   *
+   * The ref is refreshed eagerly inside `updateScenario` so the *next* call
+   * in the same tick sees the merged state.
+   */
+  const scenarioRef = useRef(scenario);
+  useEffect(() => {
+    scenarioRef.current = scenario;
+  }, [scenario]);
+
   const updateScenario = (
     updater: (current: ScenarioContentRoot) => ScenarioContentRoot,
   ) => {
-    onBlockUpdate({ ...block, content: updater(scenario) });
+    const next = updater(scenarioRef.current);
+    scenarioRef.current = next;
+    onBlockUpdate({ ...block, content: next });
   };
 
   const updateScene = (patch: Partial<ScenarioScene>) => {
