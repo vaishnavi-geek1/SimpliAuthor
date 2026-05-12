@@ -1,10 +1,13 @@
 'use client';
 
+import { useRouter } from "next/navigation";
 import { Template } from '@/types/course';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Trash2, Edit2, Eye, Copy } from 'lucide-react';
 import Link from 'next/link';
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,56 +21,64 @@ interface TemplatesGridProps {
 }
 
 export default function TemplatesGrid({ templates, onDelete }: TemplatesGridProps) {
+    const router = useRouter();
+
+    const handleNavigate = (id: string) => {
+        router.push(`/templates/${id}`);
+    };
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {templates.map((template) => (
-                <Card key={template.id} className="group overflow-hidden border-2 hover:border-primary/20 transition-all duration-300">
-                    <CardHeader className="p-0">
-                        <div className="aspect-[16/9] bg-muted flex items-center justify-center relative overflow-hidden">
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
-                            <span className="text-4xl font-bold text-primary/20 uppercase tracking-widest select-none">
-                                {template.name.charAt(0)}
-                            </span>
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                                <Button asChild size="sm" variant="secondary" className="rounded-full shadow-lg">
-                                    <Link href={`/templates/${template.id}`}>
-                                        <Edit2 className="h-4 w-4 mr-2" /> Edit
-                                    </Link>
-                                </Button>
-                                <Button asChild size="sm" variant="secondary" className="rounded-full shadow-lg">
-                                    <Link href={`/templates/preview/course/${template.id}`}>
-                                        <Eye className="h-4 w-4 mr-2" /> Preview
-                                    </Link>
-                                </Button>
-                            </div>
+                <Card key={template.id} className="flex flex-col hover:shadow-md transition-shadow transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+                    <div 
+                        className="flex-grow cursor-pointer outline-none"
+                        onClick={() => handleNavigate(template.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                handleNavigate(template.id);
+                            }
+                        }}
+                    >
+                        <CardContent className="p-6 flex-1">
+                            <h3 className="font-bold text-xl line-clamp-1">
+                                {template.name}
+                            </h3>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                                {template.description || "No description provided."}
+                            </p>
+                        </CardContent>
+                    </div>
+                    <CardFooter className="flex items-center justify-between pt-0 px-6 pb-4">
+                        <div className={cn(badgeVariants({ variant: "secondary" }), "capitalize cursor-default")}>
+                            Course
                         </div>
-                    </CardHeader>
-                    <CardContent className="p-5">
-                        <h3 className="font-bold text-lg line-clamp-1 group-hover:text-primary transition-colors">
-                            {template.name}
-                        </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2 mt-2 h-10">
-                            {template.description || "No description provided."}
-                        </p>
-                    </CardContent>
-                    <CardFooter className="p-4 bg-muted/30 flex items-center justify-between border-t">
-                        <span className="text-xs text-muted-foreground">
-                            Created {new Date(template.createdAt || 0).toLocaleDateString()}
-                        </span>
+                        
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <MoreHorizontal className="h-4 w-4" />
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    className="h-8 w-8 text-muted-foreground hover:text-white"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <MoreHorizontal className="h-5 w-5" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem asChild>
-                                    <Link href={`/templates/${template.id}`} className="flex items-center">
-                                        <Edit2 className="h-4 w-4 mr-2" /> Edit Template
+                            <DropdownMenuContent align="end" className="w-40 rounded-xl shadow-xl border-muted/40">
+                                <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+                                    <Link href={`/templates/${template.id}`} className="flex items-center w-full">
+                                        <Eye className="h-4 w-4 mr-3 opacity-70" /> Open
                                     </Link>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive" onClick={() => onDelete(template.id)}>
-                                    <Trash2 className="h-4 w-4 mr-2" /> Delete
+                                <DropdownMenuItem className="cursor-pointer py-2.5">
+                                    <Edit2 className="h-4 w-4 mr-3 opacity-70" /> Rename
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="text-destructive cursor-pointer py-2.5 focus:text-destructive focus:bg-destructive/5" onClick={() => onDelete(template.id)}>
+                                    <Trash2 className="h-4 w-4 mr-3 opacity-70" /> Delete
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>

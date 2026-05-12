@@ -52,11 +52,11 @@ export default function TemplateModuleList({
                 <AccordionItem
                     value={module.id}
                     key={module.id}
-                    className="border rounded-lg bg-card overflow-hidden shadow-sm"
+                    className="border rounded-lg bg-card"
                 >
-                    <div className="flex items-center w-full p-4 md:p-6 group">
+                    <div className="flex items-center w-full p-6 group">
                         <AccordionTrigger className="p-0 text-lg font-semibold hover:no-underline flex-1 text-left">
-                            <span className="group-hover:text-primary transition-colors">{module.title}</span>
+                            <span>{module.title}</span>
                         </AccordionTrigger>
                         <div className="flex items-center gap-2 ml-4">
                             <Button
@@ -83,21 +83,21 @@ export default function TemplateModuleList({
                             </Button>
                         </div>
                     </div>
-                    <AccordionContent className="px-4 md:px-6 pb-6 pt-0">
-                        <div className="border-t pt-4">
+                    <AccordionContent className="p-6 pt-0">
+                        <div className="pt-4">
                             {module.lessons.length > 0 ? (
                                 <ul className="space-y-2">
                                     {module.lessons.map((lesson) => (
                                         <li
                                             key={lesson.id}
-                                            className="flex items-center justify-between rounded-md p-3 bg-muted/30 hover:bg-muted/50 transition-colors border border-transparent hover:border-border"
+                                            className="flex items-center justify-between rounded-md p-3 hover:bg-muted/50 transition-colors"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="p-2 bg-background rounded border">
                                                     <FileText className="h-4 w-4 text-muted-foreground" />
                                                 </div>
                                                 <Link href={`/templates/editor/${lesson.id}`}>
-                                                    <span className="font-medium hover:text-primary transition-colors cursor-pointer">
+                                                    <span className="font-medium cursor-pointer">
                                                         {lesson.title}
                                                     </span>
                                                 </Link>
@@ -137,12 +137,11 @@ export default function TemplateModuleList({
                                     No lessons in this module yet.
                                 </p>
                             )}
-                            <div className="mt-4 flex justify-end">
+                            <div className="mt-4 flex justify-start">
                                 <Button
-                                    variant="outline"
+                                    variant="secondary"
                                     size="sm"
                                     onClick={(e) => onAddLesson(module.id, e)}
-                                    className="bg-background hover:bg-muted"
                                 >
                                     <PlusCircle className="mr-2 h-4 w-4" />
                                     Add Lesson
