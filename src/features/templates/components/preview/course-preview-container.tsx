@@ -134,14 +134,14 @@ export default function CoursePreviewContainer({ templateId }: CoursePreviewCont
 
     if (previewLoading) {
         return (
-            <div className="max-w-6xl mx-auto p-8 space-y-8">
+            <div className="p-8 space-y-8">
                 <Skeleton className="h-12 w-2/3" />
-                <div className="flex gap-8">
-                    <Skeleton className="hidden xl:block h-[600px] w-80 rounded-xl" />
-                    <div className="flex-1 space-y-6">
-                        <Skeleton className="h-10 w-3/4" />
-                        <Skeleton className="h-[400px] w-full rounded-xl" />
-                    </div>
+                <Skeleton className="h-8 w-1/3 mt-8" />
+                <Skeleton className="h-10 w-3/4" />
+                <div className="space-y-6 pt-4">
+                    <Skeleton className="h-80 w-full" />
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-6 w-5/6" />
                 </div>
             </div>
         );
@@ -150,21 +150,31 @@ export default function CoursePreviewContainer({ templateId }: CoursePreviewCont
     if (!templateInfo) return <div className="text-center py-20">Template not found.</div>;
 
     return (
-        <div className="bg-background min-h-screen">
-            <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b print:hidden">
-                <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-                    <nav className="flex items-center gap-2 text-sm">
-                        <Link href={`/templates/${templateId}`} className="text-muted-foreground hover:text-primary transition-colors">Template</Link>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium text-foreground">{navigationInfo.moduleTitle}</span>
-                        {navigationInfo.lessonTitle && (
-                            <>
-                                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-muted-foreground">{navigationInfo.lessonTitle}</span>
-                            </>
-                        )}
+        <div className="bg-background w-full pb-24 overflow-x-hidden">
+            <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm print:hidden">
+                <div className="flex-1 p-4 flex items-start">
+                    <nav className="text-sm text-muted-foreground flex flex-wrap items-center gap-2 w-full min-w-0">
+                        <Link href={`/templates/${templateId}`} className="hover:underline text-foreground">Template</Link>
+                        <span>›</span>
+                        <a
+                            href={templateInfo.modules.length ? `#module-${templateInfo.modules.find(m => m.title === navigationInfo.moduleTitle)?.id || templateInfo.modules[0].id}` : '#'}
+                            className="hover:underline break-words"
+                        >
+                            {navigationInfo.moduleTitle || 'Module'}
+                        </a>
+                        {navigationInfo.lessonTitle && <>
+                            <span>›</span>
+                            <a
+                                href={`#lesson-${templateInfo.modules.flatMap(m => m.lessons).find(l => l.title === navigationInfo.lessonTitle)?.id || ''}`}
+                                className="hover:underline break-words"
+                            >
+                                {navigationInfo.lessonTitle}
+                            </a>
+                        </>}
                     </nav>
-                    <Button asChild variant="outline" size="sm">
+                </div>
+                <div className="p-4 flex flex-wrap md:flex-wrap lg:flex-nowrap xl:flex-nowrap justify-between gap-3">
+                    <Button asChild variant="outline" size="sm" className="px-3 py-2 text-sm" aria-label="Back to Template">
                         <Link href={`/templates/${templateId}`}>
                             <ArrowLeft className="mr-2 h-4 w-4" />
                             Back to Template
@@ -172,150 +182,138 @@ export default function CoursePreviewContainer({ templateId }: CoursePreviewCont
                     </Button>
                 </div>
             </header>
-
-            <div className="max-w-7xl mx-auto px-4 flex flex-col xl:flex-row gap-8 py-8">
-                <aside className="hidden xl:block w-80 shrink-0 sticky top-24 h-[calc(100vh-8rem)] overflow-y-auto">
-                    <div className="space-y-6">
-                        <div>
-                            <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Template Preview</h2>
-                            <h3 className="text-xl font-bold line-clamp-2">{templateInfo.template.name}</h3>
+            <div className="w-full px-2 sm:px-4 flex flex-col xl:flex-row gap-8">
+                <aside className="hidden xl:block w-80 py-8 print:hidden">
+                    <div className="space-y-4">
+                        <div className='px-2'>
+                            <h2 className="text-lg font-semibold text-muted-foreground tracking-wider uppercase">{templateInfo.template.name}</h2>
+                            <p className="text-sm text-muted-foreground mt-2 mb-3">{navigationInfo.moduleTitle}</p>
+                            <hr />
                         </div>
-
-                        <div className="border rounded-xl bg-card overflow-hidden shadow-sm">
-                            <div className="p-4 bg-muted/50 border-b">
-                                <h4 className="font-semibold flex items-center gap-2">
-                                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                                    Course Content
-                                </h4>
+                        <div className="border border-muted rounded-md overflow-hidden">
+                            <div className="bg-muted px-2 py-3 text-base font-semibold border-b">Course Content</div>
+                            <div className="p-0">
+                                <Accordion type="multiple" defaultValue={templateInfo.modules.map(m => m.id)} className="w-full">
+                                    {templateInfo.modules.map((module, moduleIndex) => (
+                                        <AccordionItem key={module.id} value={module.id} className="last:border-b-0">
+                                            <AccordionTrigger
+                                                className="py-3 px-2 text-base font-semibold hover:no-underline bg-muted/30 border-b text-left items-start"
+                                                aria-label={`Toggle module ${module.title}`}
+                                            >
+                                                <span className="hover:underline">
+                                                    {`${String(moduleIndex + 1).padStart(2, '0')}: ${module.title}`}
+                                                </span>
+                                            </AccordionTrigger>
+                                            <AccordionContent className="px-4 pb-3 my-1">
+                                                <ul className="space-y-1">
+                                                    {module.lessons.map((lesson, idx) => {
+                                                        const hash = `#lesson-${lesson.id}`;
+                                                        const isActive = activeHash === hash;
+                                                        return (
+                                                            <li key={lesson.id}>
+                                                                <a
+                                                                    href={hash}
+                                                                    className={cn(
+                                                                        "block rounded px-3 py-2 text-base",
+                                                                        "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                                                                        isActive && "bg-primary/10 text-primary"
+                                                                    )}
+                                                                >
+                                                                    {`Lesson ${String(idx + 1).padStart(2, '0')}: ${lesson.title}`}
+                                                                </a>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    ))}
+                                </Accordion>
                             </div>
-                            <Accordion type="multiple" defaultValue={templateInfo.modules.map(m => m.id)} className="w-full">
-                                {templateInfo.modules.map((module, mIdx) => (
-                                    <AccordionItem key={module.id} value={module.id} className="border-none">
-                                        <AccordionTrigger className="px-4 py-3 hover:bg-muted/30 hover:no-underline text-sm font-semibold">
-                                            <span className="text-left line-clamp-1">{mIdx + 1}. {module.title}</span>
-                                        </AccordionTrigger>
-                                        <AccordionContent className="p-0">
-                                            <ul className="pb-2">
-                                                {module.lessons.map((lesson, lIdx) => {
-                                                    const hash = `#lesson-${lesson.id}`;
-                                                    const isActive = activeHash === hash;
-                                                    return (
-                                                        <li key={lesson.id}>
-                                                            <a
-                                                                href={hash}
-                                                                className={cn(
-                                                                    "block px-8 py-2 text-sm border-l-2 transition-all",
-                                                                    isActive 
-                                                                        ? "border-primary bg-primary/5 text-primary font-medium" 
-                                                                        : "border-transparent text-muted-foreground hover:bg-muted/50"
-                                                                )}
-                                                            >
-                                                                {lIdx + 1}. {lesson.title}
-                                                            </a>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                ))}
-                            </Accordion>
+                            {(() => {
+                                const total = flatLessons.length || 1;
+                                const percent = Math.min(100, Math.max(0, Math.round(((currentIdx + 1) / total) * 100)));
+                                return (
+                                    <div className="mt-4 rounded-md bg-slate-800 text-white p-4">
+                                        <div className="text-sm mb-2">Progress</div>
+                                        <div className="h-2 w-full rounded bg-slate-600 overflow-hidden">
+                                            <div className="h-2 rounded bg-emerald-500" style={{ width: `${percent}%` }} />
+                                        </div>
+                                        <div className="text-xs mt-2">Lesson {currentIdx + 1} of {total} ({percent}%)</div>
+                                    </div>
+                                );
+                            })()}
                         </div>
                     </div>
                 </aside>
 
-                <main className="flex-1 min-w-0">
-                    <div className="mb-12">
-                        <h1 className="text-4xl font-extrabold tracking-tight mb-4">{templateInfo.template.name}</h1>
-                        <p className="text-xl text-muted-foreground leading-relaxed">{templateInfo.template.description}</p>
-                    </div>
+                <main className="flex-1 min-w-0 py-4 pb-12 px-4 md:px-8">
+                    <div className="max-w-5xl mx-auto w-full">
+                        <div className="mb-6">
+                            <h1 className="text-2xl font-bold tracking-tight mb-2 underline">{templateInfo.template.name}</h1>
+                            <p className="text-base text-muted-foreground">{templateInfo.template.description}</p>
+                        </div>
 
-                    <div className="space-y-20">
-                        {templateInfo.modules.map((module, mIdx) => (
-                            <section key={module.id} id={`module-${module.id}`} className="scroll-mt-24">
-                                <div className="mb-8 pb-4 border-b">
-                                    <span className="text-sm font-bold text-primary uppercase tracking-widest">Module {mIdx + 1}</span>
-                                    <h2 className="text-3xl font-bold mt-1">{module.title}</h2>
-                                </div>
-
-                                <div className="space-y-16">
-                                    {module.lessons.map((lesson, lIdx) => (
-                                        <article key={lesson.id} id={`lesson-${lesson.id}`} className="scroll-mt-24 bg-card rounded-2xl border p-6 md:p-10 shadow-sm">
-                                            <div className="mb-10 text-center">
-                                                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Lesson {lIdx + 1}</span>
-                                                <h3 className="text-2xl font-bold mt-2">{lesson.title}</h3>
-                                                <div className="h-1 w-12 bg-primary mx-auto mt-4 rounded-full" />
-                                            </div>
-
-                                            <div className="space-y-4">
-                                                {lesson.blocks
-                                                    .filter((_, idx, allBlocks) => {
-                                                        const firstUnpassed = allBlocks.findIndex(
-                                                            (b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id)
-                                                        );
-                                                        return firstUnpassed < 0 || idx <= firstUnpassed;
-                                                    })
-                                                    .map((block) => {
-                                                        if (block.type === 'title') return null;
-                                                        const globalIdx = lesson.blocks.findIndex(b => b.id === block.id);
-                                                        const checkpointEnabled = isCheckpointButtonEnabled(block, lesson.blocks, completedBlocks);
-                                                        
-                                                        return (
-                                                            <BlockRenderer
-                                                                key={block.id}
-                                                                block={block}
-                                                                loadingIds={new Set()}
-                                                                stepNumber={lesson.blocks.slice(0, globalIdx + 1).filter(b => b.type === "step-marker").length}
-                                                                onMarkComplete={(id) => setCompletedBlocks(prev => new Set(prev).add(id))}
-                                                                checkpointEnabled={checkpointEnabled}
-                                                                onCheckpointContinue={(id) => {
-                                                                    if (!checkpointEnabled) return;
-                                                                    setPassedCheckpoints(prev => new Set(prev).add(id));
-                                                                }}
-                                                            />
-                                                        );
-                                                    })}
-                                            </div>
-                                        </article>
-                                    ))}
-                                </div>
+                        {templateInfo.modules.map((module, moduleIndex) => (
+                            <section key={module.id} id={`module-${module.id}`} className="mb-16 scroll-mt-32">
+                                <h2 className="text-xl font-semibold border-b-2 pb-2 mb-6" style={{ borderColor: '#3498db' }}>Module {moduleIndex + 1}: {module.title}</h2>
+                                {module.lessons.map((lesson, lessonIndex) => (
+                                    <article key={lesson.id} id={`lesson-${lesson.id}`} className="mb-8 ms-0 scroll-mt-32">
+                                        <h3 className="text-lg font-semibold border-b-2 pb-2 mb-4" style={{ borderColor: '#3498db' }}>Lesson {lessonIndex + 1}: {lesson.title}</h3>
+                                        <div className="space-y-4">
+                                            {lesson.blocks
+                                                .filter((_, idx, allBlocks) => {
+                                                    const firstUnpassed = allBlocks.findIndex(
+                                                        (b) => b.type === "checkpoint" && !passedCheckpoints.has(b.id)
+                                                    );
+                                                    return firstUnpassed < 0 || idx <= firstUnpassed;
+                                                })
+                                                .map((block) => {
+                                                    if (block.type === 'title') return null;
+                                                    const globalIdx = lesson.blocks.findIndex(b => b.id === block.id);
+                                                    const checkpointEnabled = isCheckpointButtonEnabled(block, lesson.blocks, completedBlocks);
+                                                    
+                                                    return (
+                                                        <BlockRenderer
+                                                            key={block.id}
+                                                            block={block}
+                                                            loadingIds={new Set()}
+                                                            stepNumber={lesson.blocks.slice(0, globalIdx + 1).filter(b => b.type === "step-marker").length}
+                                                            onMarkComplete={(id) => setCompletedBlocks(prev => new Set(prev).add(id))}
+                                                            checkpointEnabled={checkpointEnabled}
+                                                            onCheckpointContinue={(id) => {
+                                                                if (!checkpointEnabled) return;
+                                                                setPassedCheckpoints(prev => new Set(prev).add(id));
+                                                            }}
+                                                        />
+                                                    );
+                                                })}
+                                        </div>
+                                    </article>
+                                ))}
                             </section>
                         ))}
-                    </div>
 
-                    <div className="mt-16 pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-6">
-                        <div className="flex flex-col items-center md:items-start">
-                            <span className="text-sm text-muted-foreground mb-1">Course Progress</span>
-                            <div className="flex items-center gap-4">
-                                <div className="h-2 w-48 md:w-64 bg-muted rounded-full overflow-hidden">
-                                    <div 
-                                        className="h-full bg-primary transition-all duration-500" 
-                                        style={{ width: `${Math.round(((currentIdx + 1) / flatLessons.length) * 100)}%` }} 
-                                    />
+                        {(() => {
+                            const prev = currentIdx > 0 ? flatLessons[currentIdx - 1] : null;
+                            const next = currentIdx < flatLessons.length - 1 ? flatLessons[currentIdx + 1] : null;
+                            const onNav = (target?: { id: string } | null) => {
+                                if (!target) return;
+                                window.location.hash = `#lesson-${target.id}`;
+                            };
+                            return (
+                                <div className="mt-6 z-30 border-t bg-muted/40">
+                                    <div className="py-4 px-4 flex flex-wrap md:flex-nowrap lg:flex-nowrap xl:flex-nowrap gap-3 items-center justify-between">
+                                        <Button onClick={() => onNav(prev)} disabled={!prev} className="min-w-[160px]">
+                                            Previous Lesson
+                                        </Button>
+                                        <Button onClick={() => onNav(next)} disabled={!next} className="min-w-[160px]">
+                                            {next ? 'Next Lesson' : 'Course Complete!'}
+                                        </Button>
+                                    </div>
                                 </div>
-                                <span className="text-sm font-bold">
-                                    {Math.round(((currentIdx + 1) / flatLessons.length) * 100)}%
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-4">
-                            {currentIdx > 0 && (
-                                <Button variant="outline" onClick={() => window.location.hash = `#lesson-${flatLessons[currentIdx - 1].id}`}>
-                                    Previous Lesson
-                                </Button>
-                            )}
-                            {currentIdx < flatLessons.length - 1 ? (
-                                <Button onClick={() => window.location.hash = `#lesson-${flatLessons[currentIdx + 1].id}`}>
-                                    Next Lesson
-                                </Button>
-                            ) : (
-                                <Button variant="secondary" disabled className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100">
-                                    <CheckCircle2 className="mr-2 h-4 w-4" />
-                                    Course Complete
-                                </Button>
-                            )}
-                        </div>
+                            );
+                        })()}
                     </div>
                 </main>
             </div>

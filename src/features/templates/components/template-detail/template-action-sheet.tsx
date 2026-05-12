@@ -139,7 +139,7 @@ export default function TemplateActionSheet({
                         <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="submit" disabled={isSubmitting} variant="secondary">
                             {isSubmitting ? "Saving..." : (type?.startsWith('edit') ? "Update" : "Create")}
                         </Button>
                     </SheetFooter>

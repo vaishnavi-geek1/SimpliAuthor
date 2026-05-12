@@ -176,9 +176,9 @@ export default function TemplateDetailContainer({ templateId }: TemplateDetailCo
     if (!template) return <div className="text-center py-20">Template not found.</div>;
 
     return (
-        <div className="space-y-8">
+        <div className="container-fluid mx-auto p-4 md:p-8">
             <div className="mb-6">
-                <Button asChild variant="ghost" size="sm" className="hover:bg-muted transition-colors">
+                <Button asChild variant="outline" size="sm">
                     <Link href="/templates">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back to Templates
@@ -191,14 +191,14 @@ export default function TemplateDetailContainer({ templateId }: TemplateDetailCo
                 languageDisplayName={template.language === 'en' ? 'English' : template.language === 'es' ? 'Spanish' : template.language} 
             />
 
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap md:flex-nowrap lg:flex-nowrap items-center justify-between gap-4 mb-4">
                 <h2 className="text-2xl font-bold flex items-center gap-2">
                     Template Content
-                    <span className="text-base font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                        {modules.length} {modules.length === 1 ? "Module" : "Modules"}
+                    <span className="text-lg font-normal text-muted-foreground">
+                        ({modules.length} {modules.length === 1 ? "Module" : "Modules"})
                     </span>
                 </h2>
-                <Button onClick={() => setSheetState({ open: true, type: 'add-module' })} variant="default" className="shadow-md">
+                <Button onClick={() => setSheetState({ open: true, type: 'add-module' })} variant="secondary">
                     <PlusCircle className="mr-2 h-4 w-4" />
                     New Module
                 </Button>
@@ -251,10 +251,10 @@ export default function TemplateDetailContainer({ templateId }: TemplateDetailCo
 
 function LoadingSkeleton() {
     return (
-        <div className="space-y-6">
-            <Skeleton className="h-10 w-40" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-            <div className="flex justify-between">
+        <div className="container-fluid mx-auto p-4 md:p-8">
+            <Skeleton className="h-10 w-2/3 mb-2" />
+            <Skeleton className="h-48 w-full mb-8 rounded-xl" />
+            <div className="flex justify-between mb-4">
                 <Skeleton className="h-8 w-48" />
                 <Skeleton className="h-10 w-32" />
             </div>

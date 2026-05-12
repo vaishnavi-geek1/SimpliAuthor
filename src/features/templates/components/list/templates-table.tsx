@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from "next/navigation";
 import { Template } from '@/types/course';
 import {
     Table,
@@ -12,6 +13,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Trash2, Edit2, Eye, MoreHorizontal } from 'lucide-react';
 import Link from 'next/link';
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -25,61 +28,74 @@ interface TemplatesTableProps {
 }
 
 export default function TemplatesTable({ templates, onDelete }: TemplatesTableProps) {
+    const router = useRouter();
+
+    const handleNavigate = (id: string) => {
+        router.push(`/templates/${id}`);
+    };
+
     return (
-        <div className="border rounded-xl bg-background shadow-sm overflow-hidden">
             <Table>
                 <TableHeader>
-                    <TableRow className="bg-muted/50 hover:bg-muted/50">
-                        <TableHead className="font-bold">Template Name</TableHead>
-                        <TableHead className="font-bold">Description</TableHead>
-                        <TableHead className="font-bold">Created At</TableHead>
-                        <TableHead className="text-right font-bold">Actions</TableHead>
+                    <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead className="text-right">
+                            <span className="sr-only">Actions</span>
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {templates.map((template) => (
-                        <TableRow key={template.id} className="group transition-colors">
+                        <TableRow 
+                            key={template.id} 
+                            className="cursor-pointer hover:bg-muted/50"
+                            onClick={() => handleNavigate(template.id)}
+                        >
                             <TableCell className="font-medium">
                                 <Link href={`/templates/${template.id}`} className="hover:text-primary transition-colors">
                                     {template.name}
                                 </Link>
                             </TableCell>
-                            <TableCell className="text-muted-foreground max-w-xs truncate">
+                            <TableCell className="text-muted-foreground max-w-md truncate">
                                 {template.description || "-"}
                             </TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
-                                {new Date(template.createdAt || 0).toLocaleDateString()}
-                            </TableCell>
-                            <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary">
-                                        <Link href={`/templates/preview/course/${template.id}`}>
-                                            <Eye className="h-4 w-4" />
-                                        </Link>
-                                    </Button>
-                                    <Button asChild variant="ghost" size="icon" className="h-8 w-8 hover:bg-primary/10 hover:text-primary">
-                                        <Link href={`/templates/${template.id}`}>
-                                            <Edit2 className="h-4 w-4" />
-                                        </Link>
-                                    </Button>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                <MoreHorizontal className="h-4 w-4" />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem className="text-destructive" onClick={() => onDelete(template.id)}>
-                                                <Trash2 className="h-4 w-4 mr-2" /> Delete
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                            <TableCell>
+                                <div className={cn(badgeVariants({ variant: "secondary" }), "capitalize cursor-default")}>
+                                    Course
                                 </div>
+                            </TableCell>
+                            <TableCell className="text-right py-5">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button 
+                                            variant="ghost" 
+                                            size="icon" 
+                                            className="h-8 w-8 text-muted-foreground hover:text-white"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <MoreHorizontal className="h-5 w-5" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" className="w-40 rounded-xl shadow-xl border-muted/40">
+                                        <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+                                            <Link href={`/templates/${template.id}`} className="flex items-center w-full">
+                                                <Eye className="h-4 w-4 mr-3 opacity-70" /> Open
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="cursor-pointer py-2.5">
+                                            <Edit2 className="h-4 w-4 mr-3 opacity-70" /> Rename
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="text-destructive cursor-pointer py-2.5 focus:text-destructive focus:bg-destructive/5" onClick={() => onDelete(template.id)}>
+                                            <Trash2 className="h-4 w-4 mr-3 opacity-70" /> Delete
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
             </Table>
-        </div>
     );
 }
