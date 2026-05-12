@@ -271,7 +271,7 @@ export interface TemplateModule {
 export interface Template {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   type: 'lesson' | 'course'; // To distinguish between single lesson templates and full course templates
   // For 'lesson' type
   blocks?: Omit<Block, 'id'>[];
@@ -280,6 +280,9 @@ export interface Template {
   blockCount?: number;
   createdAt?: string;
   updatedAt?: string;
+  createdByUserId?: string;
+  createdByName?: string;
+  authorId?: string;
   language?: string;
 }
 
